@@ -664,5 +664,6 @@ Essential-Tasks: signed off
 - **Experiments and reproducibility:** `av sweep` (grid/random, parallel child runs), `av compare runs|commits`, `av card model|data`, `av repro capture|check`, `av_sdk.repro` (RNG and precision capture) and an additive `precision` block in `env snapshot`, plus matching SDK methods.
 - **Domain heads `av aero|physics|math|quant`** (one pip extra each, `--flags` on the verb): ISA atmosphere, non-dimensional numbers and OpenFOAM/SU2/CGNS/FMU indexing; surrogate validation, invariants and UQ; Lean inventory/diff and SymPy equivalence as eval adapters; performance metrics, look-ahead audit, purged/walk-forward CV manifests, deflated Sharpe and PBO, and backtest records. `--record` writes policy-gateable `physics.*`/`quant.*`/`sim.*` metrics.
 - **AGENTS.md:** a phase is one major commit (the fourth number, `V1.8.0.N:`, marks only post-push follow-ups such as CI fixes), and domain tools group under their head command while general tools stay top-level.
+- **Benchmarks: unchanged.** The default hashing, staging and commit paths are untouched; the workstation profile is opt-in, so the benchmark tables are not re-captured here (the dev box has 2 cores) and workstation numbers wait for the new PC.
 
 Essential-Tasks: signed off
