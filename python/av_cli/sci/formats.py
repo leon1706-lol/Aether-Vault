@@ -355,7 +355,7 @@ def _table_container(kind: str, path: str, table_fn: Callable[[list[str] | None]
     for field_ in schema:
         t = field_.type
         numeric = pa.types.is_integer(t) or pa.types.is_floating(t) or pa.types.is_boolean(t)
-        dtype = str(np.dtype("float16") if pa.types.is_float16(t) else (np.dtype(t.to_pandas_dtype()) if numeric else str(t)))
+        dtype = str(np.dtype({"double": "float64", "float": "float32", "halffloat": "float16"}.get(str(t), str(t))) if numeric else str(t))
         if not numeric:
             box.arrays[field_.name] = ArrayRef(field_.name, (num_rows,), dtype, None)
             continue

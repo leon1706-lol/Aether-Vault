@@ -239,7 +239,7 @@ def export_transfer(root: Path, destination: Path, *, include_secrets: bool = Fa
                     allow_dirty: bool = False, include_claude: bool = True, registry_backup: bool = False,
                     dry_run: bool = False, run: Runner = run_capture, home: Path | None = None,
                     disk_usage: Callable[[Path], Any] = shutil.disk_usage,
-                    fs_type: Callable[[Path], str | None] = filesystem_type,
+                    fs_type: Callable[[Path], str | None] | None = None,
                     log: Callable[[str], None] = lambda line: None) -> dict[str, Any]:
     """Copies the untracked state to `destination/av-transfer/` with a sha256 manifest and a
     git bundle of every branch. An interrupted export resumes: identical files are skipped."""
@@ -261,7 +261,7 @@ def export_transfer(root: Path, destination: Path, *, include_secrets: bool = Fa
         row["files"] += 1
         row["bytes"] += e["size"]
     transfer = destination / TRANSFER_DIR
-    fs = fs_type(destination)
+    fs = (fs_type or filesystem_type)(destination)
     too_big = [e["path"] for e in entries if e["size"] > FAT32_MAX_FILE] if fs and fs.upper().startswith("FAT") and fs.upper() != "EXFAT" else []
     if too_big:
         raise TransferError(f"{destination} is {fs}: it cannot hold a file of 4 GiB or more "
