@@ -89,7 +89,15 @@ docker = ["PyYAML>=6.0"]
 # from that Python's environment after a plain `pip install -e .[dev]`, unlike 3.10's).
 # Both are build-only tools, so neither belongs in [project.dependencies] proper.
 dev = ["pytest>=7.4.0", "pytest-cov>=4.1.0", "httpx>=0.24.0", "jsonschema>=4.0", "PyYAML>=6.0",
-       "build>=1.0.0", "setuptools>=70.1", "setuptools-scm>=8"]
+       "build>=1.0.0", "setuptools>=70.1", "setuptools-scm>=8", "pytest-xdist>=3.5"]
+# v1.8.0 research toolkit: one extra per head command (AGENTS.md "Domain tools live under their
+# head command"). `sci` is the shared reader stack behind `av inspect` / `av diff --content` /
+# `av units`; every command still fails cleanly with an install hint when its extra is absent.
+sci = ["numpy>=1.26", "h5py>=3.10", "scipy>=1.11", "pyarrow>=15.0", "meshio>=5.3", "astropy>=6.0", "pint>=0.23", "PyYAML>=6.0"]
+aero = ["aether-vault[sci]"]
+physics = ["aether-vault[sci]"]
+math = ["sympy>=1.12"]
+quant = ["numpy>=1.26", "pyarrow>=15.0"]
 benchmarks = ["dvc>=3.55,<4", "mlflow>=2.16"]
 # v1.3.3: SSO (OIDC) — authlib does the OAuth2/OIDC protocol work (PKCE, JWKS-based ID
 # token verification); pyjwt[crypto] is used directly for the device-code flow's own
@@ -158,6 +166,7 @@ pythonpath = ["."]
 # continue-on-error so a genuine flake is still visible, never silently retried forever.
 markers = [
     "flaky: known-flaky test tracked in tests/FLAKES.md with an expiry date (not a blanket retry-forever escape hatch)",
+    "serial: must not share the box with other tests (daemon, timing gates, live stack); `av test --workers` runs these alone after the parallel pass",
 ]
 
 # v1.3.4 (todo.md item 13, W2b): coverage gate with a real, measured minimum — see

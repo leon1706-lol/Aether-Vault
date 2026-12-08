@@ -1494,6 +1494,27 @@ Group create/PATCH-add/PATCH-remove-members/delete, and scope enforcement (a
 own most important integration proof — a group SCIM creates and populates actually grants
 its bound role's permissions to its members, end to end.
 
+## Research Toolkit Contract (v1.8.0)
+
+- **Head-command rule.** Domain tools live under `av aero|physics|math|quant <verb> [--flags]`
+  (never a third level), general tools stay top-level, and each head has a pip extra of the same
+  name. Heavy libraries are imported inside function bodies; `tests/test_import_graph.py` pins
+  the top-level command list and what hot paths may load.
+- **Recording.** Anything written to history goes through `core.commit_scoped_paths`
+  (`recording.record_report` for report-plus-metrics), so the single commit writer is unchanged.
+  Metric names are `<domain>.<key>`; a unit lives in a `<key>__unit` sibling.
+- **Reading committed bytes.** `core.materialize_file(target_root=)` writes a committed file into a
+  temp root instead of the working tree and `core.read_committed_to_temp` wraps it; `inspect REF:path`
+  and `diff --content` use it, so there is still one restore path.
+- **Profiles.** `perfprofile.py` supplies the lowest-precedence defaults for the threading, staging
+  and device knobs: flag > env var > `.av/config` > profile > built-in default. A profile applies only
+  when chosen (`AV_PROFILE` or `av hardware profile --set`); nothing switches silently.
+- **Migration manifest.** `av migrate export` writes `manifest.json` (`tool`, `av_version`, files with
+  sha256 per area: `repo`, `av_home`, `claude`) next to `repo.bundle`; import verifies every hash
+  before writing and `verify` re-hashes all areas. Secrets are skipped unless `--include-secrets`.
+- **Sweeps and reproducibility.** `.av/sweeps/<id>.json` holds sweep state (atomic writes, local-first);
+  `av env snapshot` gains an unhashed top-level `precision` block.
+
 ## Testing And Verification Map
 
 | Surface | Test file(s) | Notes |

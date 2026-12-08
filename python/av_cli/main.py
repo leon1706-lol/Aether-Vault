@@ -449,6 +449,44 @@ def _load_daemon(group: click.Group) -> None:
     group.add_command(daemon)
 
 
+def _load_sci(group: click.Group) -> None:
+    from .cmd_inspect import inspect_cmd
+    from .cmd_units import units
+
+    group.add_command(inspect_cmd)
+    group.add_command(units)
+
+
+def _load_workflow(group: click.Group) -> None:
+    from .cmd_card import card
+    from .cmd_compare import compare
+    from .cmd_repro import repro
+    from .cmd_sweep import sweep
+
+    for command in (sweep, compare, card, repro):
+        group.add_command(command)
+
+
+def _load_domains(group: click.Group) -> None:
+    from .cmd_aero import aero
+    from .cmd_physics import physics
+
+    from .cmd_math import math
+    from .cmd_quant import quant
+
+    group.add_command(quant)
+    group.add_command(aero)
+    group.add_command(physics)
+    group.add_command(math)
+
+
+def _load_machine(group: click.Group) -> None:
+    from .cmd_machine import hardware, migrate
+
+    group.add_command(migrate)
+    group.add_command(hardware)
+
+
 _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("init", "update"), _load_repo),
     (("config", "add", "file", "rm", "unstage", "status"), _load_staging),
@@ -493,6 +531,10 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("sandbox", "replay-actions"), _load_sandbox),
     (("tools",), _load_tools),
     (("daemon",), _load_daemon),
+    (("migrate", "hardware"), _load_machine),
+    (("inspect", "units"), _load_sci),
+    (("sweep", "compare", "card", "repro"), _load_workflow),
+    (("aero", "physics", "math", "quant"), _load_domains),
 ]
 
 for _names, _loader in _LOADERS_BY_NAMES:

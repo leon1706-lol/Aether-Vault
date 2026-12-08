@@ -5,7 +5,7 @@ import json
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import resources_report, sysres
+from python.av_cli import core, perfprofile, resources_report, sysres
 from python.av_cli.main import cli
 
 
@@ -58,7 +58,29 @@ def test_recommended_profile_lowmem_when_ram_small(monkeypatch, tmp_path):
 def test_recommended_profile_default_on_a_big_box(monkeypatch):
     monkeypatch.setattr(sysres, "total_ram_mb", lambda: 32000.0)
     monkeypatch.setattr(sysres, "available_mb", lambda: 20000.0)
+    monkeypatch.setattr(core, "cpu_count_for_threading", lambda: 8)  # big RAM alone is not a workstation
+    monkeypatch.delenv("AV_PROFILE", raising=False)
+    perfprofile.reset_cache()
     report = resources_report.build_resources_report(None)
     assert report["recommended_profile"] == "default"
     assert report["recommendations"] == []
     assert report["daemon"] == {"running": False, "rss_mb": None, "peak_rss_mb": None}
+
+
+def test_recommended_profile_workstation_on_a_32gb_16_thread_box(monkeypatch):
+    monkeypatch.setattr(sysres, "total_ram_mb", lambda: 32000.0)
+    monkeypatch.setattr(sysres, "available_mb", lambda: 20000.0)
+    monkeypatch.setattr(core, "cpu_count_for_threading", lambda: 32)
+    monkeypatch.delenv("AV_PROFILE", raising=False)
+    perfprofile.reset_cache()
+    report = resources_report.build_resources_report(None)
+    assert report["recommended_profile"] == "workstation" and report["active_profile"] == "default"
+    joined = " | ".join(report["recommendations"])
+    assert "av hardware profile --set workstation" in joined and "workstation.env.example" in joined
+    # once the profile is active the recommendation to set it goes away
+    monkeypatch.setenv("AV_PROFILE", "workstation")
+    perfprofile.reset_cache()
+    again = resources_report.build_resources_report(None)
+    assert again["active_profile"] == "workstation"
+    assert "av hardware profile --set workstation" not in " | ".join(again["recommendations"])
+    perfprofile.reset_cache()

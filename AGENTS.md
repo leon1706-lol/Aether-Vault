@@ -42,6 +42,7 @@ defers to — part of the contract, not optional.
 | Semantic diffs | `python/av_cli/semdiff.py` |
 | Agent SDK | `python/av_sdk/` (`from av_sdk import Repo`) |
 | Server | `python/av_server/server.py`, models in `models.py`, migrations in `migrations/versions/` |
+| Research toolkit | General: `cmd_inspect/units/sweep/compare/card/repro/machine.py`; domain heads `cmd_aero/physics/math/quant.py` with logic in `python/av_cli/domains/`, shared readers in `python/av_cli/sci/`; results recorded via `recording.record_report` -> `commit_scoped_paths` (see `docs/research-toolkit.md`) |
 | Framework plugins | `python/av_plugins/` (Lightning/Transformers/MLflow/PyTorch) — seam is `_shared.commit_scoped()`/`push_pending()`, never `core.commit_staged` directly; new plugin follows `python/av_plugins/README.md`'s recipe |
 
 ## Conventions
@@ -70,6 +71,20 @@ defers to — part of the contract, not optional.
   invariants, a bug class that recurs without the reasoning, a cross-file contract) →
   keep in full — use judgment, don't cap by rule. Applies to every non-`.md` file;
   never touch a vendored file's own comments (e.g. `src/json.hpp`).
+- **One phase = one major commit; the fourth number is for what comes after the push.**
+  All of a phase's work (code, tests, docs, vault regen) lands as a single commit,
+  `V1.8.0: ...`, never split into per-step sub-commits. The fourth number marks only the
+  follow-ups to a pushed phase, mainly CI fixes: `V1.8.0.1: ci fix ...`, `V1.8.0.2: ...`,
+  counted from the first follow-up (`git log --oneline --grep "^V1.8.0"` shows how many
+  there are). It is for commit messages only: tags, the setuptools-scm version, the
+  CHANGELOG heading and Probleme.md entries keep three (`v1.8.0`, `## Phase 78 ... (v1.8.0)`).
+- **Domain tools live under their head command; general tools stay top-level.** Anything
+  specific to one research domain goes under `av <domain> <verb>`: currently `aero`,
+  `physics`, `math`, `quant`. Options are `--flags` on the verb, never a third level.
+  Each head has a pip extra of the same name (`pip install aether-vault[quant]`). Tools
+  useful across domains (`inspect`, `compare`, `sweep`, `card`, `repro`, `units`,
+  `diff --content`) stay top-level. A new domain means a new head and a new extra, not new
+  top-level verbs.
 
 ---
 
@@ -100,7 +115,7 @@ credential). Full table: `docs/for-agents.md`.
 
 Every CLI command supports `--output json` except `watch` (NDJSON — one envelope per
 auto-commit, not per invocation) and the dev-only `test`/`benchmark`/`webui` (see
-`docs/contracts.md`'s exemption list). Core: status · add · commit · push · fetch · diff · run
+`docs/contracts.md`'s exemption list). Research toolkit (V1.8.0, `docs/research-toolkit.md`): inspect · units · sweep · compare · card · repro · migrate · hardware · `diff --content` · heads `aero`/`physics`/`math`/`quant`. Core: status · add · commit · push · fetch · diff · run
 start/finish/list/show · context note/show/validate/export/search · env snapshot/replay ·
 policy set/list/remove/promote --dry-run · registry export/keygen/attest/verify · auth
 doctor/rotate · audit list/export/prune --dry-run · daemon start/stop/status/restart

@@ -164,6 +164,12 @@ def _collect(full: bool) -> dict:
             },
         },
     }
+    try:
+        from .repro_state import precision_facts
+
+        snap["precision"] = precision_facts()  # unhashed context: numerics switches + determinism env vars
+    except Exception:
+        pass
     if full:
         try:
             from importlib.metadata import distributions

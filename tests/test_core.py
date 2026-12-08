@@ -877,10 +877,12 @@ def test_release_pool_does_not_break_subsequent_hashing(tmp_path):
     aether_core.chunk_and_hash_file(str(p), min_chunk=256 * 1024, avg_chunk=512 * 1024, max_chunk=1024 * 1024)
 
 
-def test_set_max_threads_caps_at_sixteen():
+def test_set_max_threads_caps_explicit_requests_at_64_and_auto_at_16():
     try:
         aether_core.set_max_threads(999)
-        assert aether_core.get_max_threads() == 16
+        assert aether_core.get_max_threads() == 64
+        aether_core.set_max_threads(0)
+        assert aether_core.get_max_threads() == 0
     finally:
         aether_core.set_max_threads(0)
 

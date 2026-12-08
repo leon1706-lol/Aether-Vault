@@ -202,7 +202,8 @@ Time to run `av gc` on the remote CAS server after committing and pushing 20 sma
 | 2026-09-11 | 1.4.1.dev0+ga73ebdeb2.d20260911 | 14.2 ms | 29.7 ms | 16.4 ms | 661.1 ms | 619.8 ms | 20.4 ms | 105.3 ms | 1311.2 ms | 4126.7 ms |
 | 2026-11-05 | 1.7.0 | 12.6 ms | 20.4 ms | 13.0 ms | 14.3 ms | 245.3 ms | 5.0 ms | 89.9 ms | 283.0 ms | 1802.1 ms |
 | 2026-11-06 | 1.7.1 | 16.3 ms | 22.1 ms | 13.4 ms | 32.1 ms | 459.2 ms | 13.6 ms | 134.4 ms | 604.2 ms | 3101.8 ms |
+| 2026-12-07 | 1.8.0 | 13.8 ms | 19.9 ms | 11.5 ms | 31.7 ms | 312.4 ms | 19.5 ms | 111.2 ms | 446.4 ms | 2677.3 ms |
 
-8 capture(s) total, showing the most recent 8. Machine varies across captures (see each entry's `os`/`python` in `development/perf-history.json`) — read this as a rough trend, not an apples-to-apples benchmark; `av test --speed` / the perf gate (`tests/test_perf_gate.py`) are the authoritative regression check for a single machine.
+9 capture(s) total, showing the most recent 9. Machine varies across captures (see each entry's `os`/`python` in `development/perf-history.json`) — read this as a rough trend, not an apples-to-apples benchmark; `av test --speed` / the perf gate (`tests/test_perf_gate.py`) are the authoritative regression check for a single machine.
 
 <!-- PERF-HISTORY:END -->

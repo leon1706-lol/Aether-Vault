@@ -9,6 +9,10 @@ from pathlib import Path
 #: reference dev box (3.9 GB, Docker's vmmem taking ~500 MB) is the case this was built for.
 LOWMEM_TOTAL_MB = 6144
 LOWMEM_AVAILABLE_MB = 1024
+#: At or above this much RAM and this many logical CPUs the "workstation" profile is
+#: recommended (the 16C/32T + 32 GB desktop it was built for); see perfprofile.py.
+WORKSTATION_TOTAL_MB = 24 * 1024
+WORKSTATION_MIN_CPUS = 16
 
 
 def build_resources_report(repo_root: Path | None) -> dict:
@@ -39,7 +43,11 @@ def build_resources_report(repo_root: Path | None) -> dict:
     total = snap["total_ram_mb"] or 0.0
     available = snap["available_mb"] or 0.0
     lowmem = (total and total < LOWMEM_TOTAL_MB) or (available and available < LOWMEM_AVAILABLE_MB)
-    profile = "lowmem" if lowmem else "default"
+    from . import perfprofile
+
+    workstation = bool(total) and total >= WORKSTATION_TOTAL_MB and core.cpu_count_for_threading() >= WORKSTATION_MIN_CPUS
+    profile = "lowmem" if lowmem else ("workstation" if workstation else "default")
+    active_profile = perfprofile.active_profile_name()
 
     recommendations: list[str] = []
     if lowmem:
@@ -56,6 +64,15 @@ def build_resources_report(repo_root: Path | None) -> dict:
                                    "or AV_NO_DAEMON=1 to keep no resident process at all")
     import sys
 
+    if workstation and not lowmem:
+        if active_profile != "workstation":
+            recommendations.append("run `av hardware profile --set workstation` (native pool up to 32 threads, "
+                                   "staging buffer 128 MB, up to 16 staging workers, parallel tests)")
+        recommendations.append("for the registry stack copy docker/workstation.env.example to .env "
+                               "(4 uvicorn workers, 4 GB Postgres, 1 GB shared_buffers)")
+        if sys.platform == "win32":
+            recommendations.append("give Docker Desktop's WSL VM room in %USERPROFILE%\\.wslconfig "
+                                   "([wsl2] memory=16GB)")
     if sys.platform == "win32" and lowmem:
         recommendations.append("bound Docker Desktop's WSL VM in %USERPROFILE%\\.wslconfig "
                                "([wsl2] memory=1200MB) -- that VM, not the containers, is what eats the RAM")
@@ -71,6 +88,7 @@ def build_resources_report(repo_root: Path | None) -> dict:
         "stage_worker_budget_mb": per_worker_mb,
         "stage_peak_estimate_mb": stage_workers * per_worker_mb + 30,
         "recommended_profile": profile,
+        "active_profile": active_profile,
         "recommendations": recommendations,
     }
 
@@ -91,6 +109,6 @@ def render_resources_report(report: dict, echo) -> None:
         echo("  daemon       : not running")
     echo(f"  staging      : up to {report['stage_workers_effective']} worker(s) x ~{report['stage_worker_budget_mb']} MB "
          f"(AV_STAGE_BUFFER_MB={report['stage_buffer_mb']}) -> est. peak ~{report['stage_peak_estimate_mb']} MB")
-    echo(f"  profile      : {report['recommended_profile']}")
+    echo(f"  profile      : {report['recommended_profile']} recommended (active: {report['active_profile']})")
     for rec in report["recommendations"]:
         echo(f"  - {rec}")

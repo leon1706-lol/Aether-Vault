@@ -6,6 +6,7 @@ main.py (`_find_source_root`, `_update_readme_test_badge`) are accessed late-bou
 """
 
 import importlib
+import importlib.util
 import re
 import shutil  # V1.6.0 (WS2.1): core.py no longer re-exports this via `import *`.
 import subprocess
@@ -181,8 +182,12 @@ def _sync_readme_benchmark_table(results: list) -> None:
                    "(resumable) -- for machines where a single full-suite process gets OOM-killed.")
 @click.option("--min-free-mb", type=int, default=350, show_default=True,
               help="With --lowmem: free RAM required before each subprocess starts.")
+@click.option("--workers", "workers", default=None, metavar="N|auto",
+              help="Run the suite in N parallel pytest-xdist workers (auto = min(physical cores, RAM GB // 2)); "
+                   "tests marked `serial` then run alone. Defaults to the active profile's test_workers. "
+                   "Not with --lowmem.")
 def test_cmd(test_filter: str | None, cov: bool, run_webui: bool, speed: bool, lowmem: bool,
-             min_free_mb: int) -> None:
+             min_free_mb: int, workers: str | None) -> None:
     """(Development only) Run Aether-Vault's own pytest suite from source, and optionally the
     webui/ Vitest suite too.
 
@@ -204,8 +209,14 @@ def test_cmd(test_filter: str | None, cov: bool, run_webui: bool, speed: bool, l
         sys.exit(1)
 
     if lowmem:
+        if workers is not None:
+            raise click.UsageError("--lowmem and --workers are mutually exclusive: --lowmem is one process per file.")
         _run_lowmem_suite(tests_dir, test_filter, min_free_mb, json_mode, run_webui, speed)
         return
+
+    n_workers = resolve_test_workers(workers)
+    if n_workers > 1 and importlib.util.find_spec("xdist") is None:
+        fail(None, "validation", "--workers needs pytest-xdist: pip install -e .[dev]", command="test")
 
     args = [sys.executable, "-m", "pytest", str(tests_dir)]
     # Force color even though stdout is piped -- otherwise pytest auto-detects the pipe
@@ -224,31 +235,40 @@ def test_cmd(test_filter: str | None, cov: bool, run_webui: bool, speed: bool, l
     # Stream pytest's output live while also collecting it, so the final summary can be
     # parsed afterward without a second pytest run. JSON mode streams nothing to stdout
     # (one clean envelope) -- the full text still ends up in data.log.
-    process = subprocess.Popen(
-        args, cwd=source_root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1
-    )
     output_lines: list[str] = []
-    assert process.stdout is not None
-    for line in process.stdout:
-        if not json_mode:
-            click.echo(line, nl=False)
-        output_lines.append(line)
-    process.wait()
-    exit_code = process.returncode
+
+    def stream(cmd: list[str]) -> int:
+        process = subprocess.Popen(
+            cmd, cwd=source_root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1
+        )
+        assert process.stdout is not None
+        for line in process.stdout:
+            if not json_mode:
+                click.echo(line, nl=False)
+            output_lines.append(line)
+        process.wait()
+        return process.returncode
+
+    if n_workers > 1:
+        # Parallel pass over everything not marked `serial`, then the serial tests alone (a
+        # daemon, a timing gate or a live stack must not share the box with other workers).
+        exit_code = stream(args + ["-n", str(n_workers), "--dist", "loadfile", "-m", "not serial"])
+        serial_exit = stream(args + ["-m", "serial"])
+        # pytest exits 5 when a pass collected nothing (e.g. a -k filter): not a failure.
+        exit_code = 0 if exit_code in (0, 5) and serial_exit in (0, 5) else (exit_code if exit_code not in (0, 5) else serial_exit)
+    else:
+        exit_code = stream(args)
 
     passed_n = failed_n = None
     if test_filter is None:
         # Strip ANSI escapes (forced on above via --color=yes) before parsing — color codes can
         # otherwise sit between a number and "passed"/"failed" and break the regex match.
         captured = re.sub(r"\x1b\[[0-9;]*m", "", "".join(output_lines))
-        passed_match = re.search(r"(\d+) passed", captured)
-        failed_match = re.search(r"(\d+) failed", captured)
-        error_match = re.search(r"(\d+) error", captured)
-        if passed_match:
-            passed_n = int(passed_match.group(1))
-            failed_n = (int(failed_match.group(1)) if failed_match else 0) + (
-                int(error_match.group(1)) if error_match else 0
-            )
+        passed_all = [int(m) for m in re.findall(r"(\d+) passed", captured)]
+        failed_all = [int(m) for m in re.findall(r"(\d+) (?:failed|error)", captured)]
+        if passed_all:
+            passed_n = sum(passed_all)
+            failed_n = sum(failed_all)
             _root._update_readme_test_badge(passed_n, failed_n)
 
     webui_exit = None
@@ -300,6 +320,28 @@ def test_cmd(test_filter: str | None, cov: bool, run_webui: bool, speed: bool, l
         sys.exit(exit_code)
 
     sys.exit(exit_code)
+
+
+def resolve_test_workers(value: str | None) -> int:
+    """`--workers` > the active profile's `test_workers` > 1. `auto` is min(physical cores,
+    RAM GB // 2): every worker imports numpy/torch, so cores alone would over-commit RAM."""
+    if value is None:
+        from . import perfprofile
+
+        value = perfprofile.profile_value("test_workers", 1)
+    if str(value).strip().lower() == "auto":
+        from . import machine
+
+        cores = machine.cpu_facts()["physical"]
+        ram = machine.total_ram_gb()
+        return max(1, min(cores, int(ram // 2)) if ram else cores)
+    try:
+        n = int(value)
+    except (TypeError, ValueError):
+        raise click.BadParameter(f"{value!r} is not a number or 'auto'", param_hint="--workers")
+    if n < 1:
+        raise click.BadParameter("must be 1 or more", param_hint="--workers")
+    return n
 
 
 def _run_lowmem_suite(tests_dir: Path, test_filter: str | None, min_free_mb: int, json_mode: bool,

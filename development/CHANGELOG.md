@@ -655,3 +655,14 @@ Essential-Tasks: signed off
 - **Docs:** README and tests/README count 1,839 tests.
 
 Essential-Tasks: signed off
+
+## Phase 78 — A new machine, workstation speed, and a research toolkit (v1.8.0)
+
+- **`av migrate export|import|verify` and `av hardware show|verify|profile`:** moves the checkout (git bundle, untracked files, `~/.aether-vault`, Claude project memory with path remapping) to a new PC with sha256 manifests, a FAT32 4 GiB guard and secrets skipped by default; `scripts/new_pc_setup.ps1` and `docs/new-machine.md` cover the other end. `hardware verify` checks every SHA backend, CUDA and bf16 on the real box.
+- **Workstation performance profile:** `workstation|default|lowmem` supply the lowest-precedence defaults for thread pools, staging buffers, test workers and device (`AV_PROFILE`, `AV_NATIVE_THREADS_MAX`); `av test --workers N|auto` runs pytest-xdist; `docker/workstation.env.example` presets the compose stack.
+- **General research tools:** `av inspect` reads safetensors/npz/HDF5/NetCDF/CGNS/FITS/VTK/Parquet (also at `REF:path`), `av diff --content` compares the numbers inside changed arrays and diffs notebooks by cell, `av units` checks `<key>__unit` metrics, and `core.materialize_file(target_root=)` serves committed bytes without a second restore path.
+- **Experiments and reproducibility:** `av sweep` (grid/random, parallel child runs), `av compare runs|commits`, `av card model|data`, `av repro capture|check`, `av_sdk.repro` (RNG and precision capture) and an additive `precision` block in `env snapshot`, plus matching SDK methods.
+- **Domain heads `av aero|physics|math|quant`** (one pip extra each, `--flags` on the verb): ISA atmosphere, non-dimensional numbers and OpenFOAM/SU2/CGNS/FMU indexing; surrogate validation, invariants and UQ; Lean inventory/diff and SymPy equivalence as eval adapters; performance metrics, look-ahead audit, purged/walk-forward CV manifests, deflated Sharpe and PBO, and backtest records. `--record` writes policy-gateable `physics.*`/`quant.*`/`sim.*` metrics.
+- **AGENTS.md:** a phase is one major commit (the fourth number, `V1.8.0.N:`, marks only post-push follow-ups such as CI fixes), and domain tools group under their head command while general tools stay top-level.
+
+Essential-Tasks: signed off

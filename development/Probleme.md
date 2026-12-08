@@ -2515,3 +2515,13 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 **Verification:** `tests/test_integrity_hardening.py`. Next step when it appears in the log: find which thread holds the exit, since a real server's shutdown could share it.
 
+
+### 215. Committing a scoped path printed human text into JSON output
+
+**Severity:** 4/10 (agent-facing contract; found while building the research commands) · **Status:** 🟢 `fixed`
+
+**Problem:** `core.commit_scoped_paths` printed `[hash] message` on success, so any command that recorded results under `--output json` emitted text before its envelope and broke parsing. `av aero sim` on a case directory with no solver files also raised an uncaught `FileNotFoundError`.
+
+**Fix:** `commit_scoped_paths` takes an optional `result_sink` that replaces the print, and the new commands pass a silent one; `summarise_case` turns missing-file errors into a `validation` failure.
+
+**Verification:** `tests/test_workflow.py`, `tests/test_aero.py`, `tests/test_physics.py` and `tests/test_quant.py` parse the `--output json` stdout of every `--record`/`--commit` path, and a real-CLI run in a scratch repo confirmed both.

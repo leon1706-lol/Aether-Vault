@@ -22,6 +22,20 @@ from click.testing import CliRunner
 
 from python.av_cli.main import cli
 
+# Files whose tests cannot run beside others: a real daemon process, timing/memory gates, a
+# live registry stack. `av test --workers N` runs `-m "not serial"` in parallel, then these alone.
+_SERIAL_FILES = {
+    "test_daemon.py", "test_perf_gate.py", "test_memory_gate.py", "test_speedcheck.py", "test_server.py",
+    "test_engine_healthcheck.py", "test_launcher_native.py", "test_benchmark_mapping.py",
+    "test_benchmark_lowmem.py", "test_lowmem_tests.py",
+}
+
+
+def pytest_collection_modifyitems(items):
+    for item in items:
+        if os.path.basename(str(item.fspath)) in _SERIAL_FILES:
+            item.add_marker(pytest.mark.serial)
+
 
 @pytest.fixture
 def repo(tmp_path, monkeypatch):

@@ -14,6 +14,13 @@ are for — see `AGENTS.md`).
  Optional later: `contributions/extension-listings/command.aether-vault.json` publisher sidecar
    (needs numeric GitHub id; see `docs/guard/extensions/publisher-metadata.md`).
 
+## When the new PC arrives (docs/new-machine.md)
+
+- `av migrate import` then `av migrate verify`, open Claude Code at the new path and check memory loads.
+- `av hardware verify` on the RTX 5080 (SHA-NI backend, CUDA sm_120, bf16), then `av hardware profile --set workstation`.
+- `av test --workers auto` full run, then `av benchmark`.
+- Workstation compose stack from `docker/workstation.env.example`; the Docker image rebuild is the owner's call.
+
 -----
 
 ## Blocked by environment, not by choice

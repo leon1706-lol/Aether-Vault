@@ -156,7 +156,25 @@ runnable reference agent with no LLM key.
   commit stays queued in `.av/pending_push` like any other failed push.
 - `GET /api/metrics` exposes `av_process_rss_bytes` and `av_process_peak_rss_bytes`.
 
+## Research toolkit (V1.8.0)
+
+Additive only: no new exit code, every failure is `validation` (15) with a `pip install
+aether-vault[<extra>]` hint when an optional library is missing. Each command's envelope carries
+its result under `data`; `--record`/`--commit` add `data.committed` (the commit hash) and
+`data.recorded_metrics` (the `physics.*` / `quant.*` / `sim.*` metrics written), which
+`av policy set` can gate on.
+
+- General: `av inspect`, `av diff --content`, `av units`, `av sweep`, `av compare`, `av card`,
+  `av repro`, `av migrate`, `av hardware` (see `docs/research-toolkit.md`, `docs/new-machine.md`).
+- Domain heads, one pip extra each: `av aero`, `av physics`, `av math`, `av quant`. Options are
+  `--flags` on the verb; there is no third level.
+- SDK: `Repo.sweep_create/sweep_run/card/repro_check/quant_metrics/quant_backtest` and
+  `av_sdk.repro.capture/restore`.
+
 ## Where to go next
+
+- `docs/research-toolkit.md` — the research commands with worked examples.
+- `docs/new-machine.md` — moving the checkout, Claude memory and tools to a new PC.
 
 - `docs/contracts.md` — every published JSON schema and the stability policy.
 - `docs/rsi-operator-guide.md` — the RSI control plane's continuous operator+agent path.

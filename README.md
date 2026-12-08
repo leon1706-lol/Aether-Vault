@@ -9,7 +9,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.10%2B-FF8C00?style=flat-square&labelColor=1A1A1A&logo=python&logoColor=white" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/license-PolyForm%20NC-0097E8?style=flat-square&labelColor=1A1A1A" alt="PolyForm Noncommercial">
-  <img src="https://img.shields.io/badge/tests-1839%2F1839%20passing-brightgreen?style=flat-square&labelColor=1A1A1A" alt="1834 of 1834 tests passing">
+  <img src="https://img.shields.io/badge/tests-2134%2F2134%20passing-brightgreen?style=flat-square&labelColor=1A1A1A" alt="2134 of 2134 tests passing">
   <img src="https://img.shields.io/pypi/v/aether-vault?style=flat-square&labelColor=1A1A1A&label=pypi&logo=pypi&logoColor=white" alt="PyPI">
   <img src="https://img.shields.io/badge/docker-aether--vault--engine-2496ED?style=flat-square&labelColor=1A1A1A&logo=docker&logoColor=white" alt="Docker">
 </p>
@@ -86,6 +86,8 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
   - [`av test`](#av-test)
   - [`av benchmark`](#av-benchmark)
   - [`av daemon`](#av-daemon)
+  - [Research toolkit](#research-toolkit)
+  - [Machine migration and hardware](#machine-migration-and-hardware)
 - [Release Process](#release-process)
 - [Roadmap](#roadmap)
 - [Enterprise Roadmap](#enterprise-roadmap-commercial-variant)
@@ -138,7 +140,7 @@ Split into two focused diagrams — what happens on your machine, and how it tal
 ```mermaid
 graph TD
     Plugins("av_plugins<br>(Lightning · Transformers · vanilla PyTorch callbacks)")
-    CLI("av_cli<br>(init · add · status · commit · branch · checkout · merge · log ·<br>clone · pull · fetch · push · gc · auth · webui · doctor · config · list-meta ·<br>graph · handoff · test · benchmark · daemon · update · file · unstage · stash ·<br>import-lightning · import-mlflow · import-pytorch · import-transformers · diff · context ·<br>run · env/replay · policy · promote · watch · registry · webhooks · audit ·<br>improver · canary · freeze · incident · eval · task · plan · budget ·<br>scheduler · review · critique · lineage · search · strategy · lessons ·<br>blackboard · sandbox · replay-actions · tools)")
+    CLI("av_cli<br>(init · add · status · commit · branch · checkout · merge · log ·<br>clone · pull · fetch · push · gc · auth · webui · doctor · config · list-meta ·<br>graph · handoff · test · benchmark · daemon · update · file · unstage · stash ·<br>import-lightning · import-mlflow · import-pytorch · import-transformers · diff · context ·<br>research toolkit (inspect · units · sweep · compare · card · repro · migrate · hardware · aero · physics · math · quant) ·<br>run · env/replay · policy · promote · watch · registry · webhooks · audit ·<br>improver · canary · freeze · incident · eval · task · plan · budget ·<br>scheduler · review · critique · lineage · search · strategy · lessons ·<br>blackboard · sandbox · replay-actions · tools)")
     CPP("aether_core (C++)<br>(Splits Safetensors & CDC-Chunks Checkpoints,<br>Hashes & Chunks in Parallel — shared thread pool,<br>AV_THREADS/--threads)")
     LocalDAG(".av/<br>(Commits · Branch Refs · Merkle Index · LFS Pointers)")
     PendingQ("pending_push queue<br>(.av/pending_push — offline-resilient commits)")
@@ -211,7 +213,7 @@ and how it's wired in, this table is the index.
 | `python/av_server/` | FastAPI CAS registry (PostgreSQL + RedisBloom) | [README](python/av_server/README.md) |
 | `python/av_plugins/` | Lightning / Transformers / MLflow / vanilla PyTorch auto-commit callbacks | [README](python/av_plugins/README.md) |
 | `src/` | C++17 performance core (`aether_core`): hashing, safetensors split, CDC chunker | [README](src/README.md) |
-| `tests/` | 1,839-test suite across 98 files (CLI, core, server, plugins, RSI control plane) | [README](tests/README.md) |
+| `tests/` | 2,134-test suite across 105 files (CLI, core, server, plugins, RSI control plane) | [README](tests/README.md) |
 | `webui/` | Next.js dashboard incl. Weight Diff, Playwright E2E | [README](webui/README.md) |
 | `benchmarks/` | Nine cross-tool benchmarks vs Git LFS / DVC / MLflow | [README](benchmarks/README.md) |
 | `scripts/` | Checkout-local developer utilities | [README](scripts/README.md) |
@@ -325,7 +327,7 @@ For full methodology, every raw number, and the rating legend, see [`development
 
 ## Test Suite
 
-The full suite (`av test` or `pytest tests/ -q`) runs 1,839 tests across 98 files covering the CLI, C++ bindings, live registry server, plugins, webui logic, and the RSI control plane. A plain `av test` (no `-k`) keeps this README's `tests-N/M passing` badge, this row's own counts, and `tests/README.md`'s opening line all in sync with the real result — it parses pytest's summary line and rewrites all of them (turning the badge red if anything failed) so none of these numbers is ever hand-typed. A `-k`-scoped run never touches any of them.
+The full suite (`av test` or `pytest tests/ -q`) runs 2,134 tests across 105 files covering the CLI, C++ bindings, live registry server, plugins, webui logic, and the RSI control plane. A plain `av test` (no `-k`) keeps this README's `tests-N/M passing` badge, this row's own counts, and `tests/README.md`'s opening line all in sync with the real result — it parses pytest's summary line and rewrites all of them (turning the badge red if anything failed) so none of these numbers is ever hand-typed. A `-k`-scoped run never touches any of them.
 
 ```bash
 av test                  # full suite
@@ -1093,6 +1095,59 @@ av admin backup create OUTPUT_DIR --database-url URL --data-dir PATH
 av admin backup verify BACKUP_DIR
 av admin backup restore BACKUP_DIR --database-url URL --data-dir PATH --force
 ```
+
+---
+
+#### Research toolkit
+
+General tools are top-level; domain tools sit under a head command with `--flags` for the extras
+(`pip install aether-vault[sci|aero|physics|math|quant]`). Full examples in
+[`docs/research-toolkit.md`](docs/research-toolkit.md).
+
+```bash
+av inspect weights.safetensors [--stats] [--units] [--match GLOB] [--max-arrays N]   # also REF:path
+av diff v2 --from v1 --content [--rtol X] [--atol X] [--device cpu|cuda|auto] [--max-arrays N]
+av units convert VALUE SRC DST
+av units check [--file F | --commit REF] --expect key=unit
+av sweep create --name N --spec FILE [--grid | --random K] [--seed S]
+av sweep run SWEEP_ID [--parallel N] [--sandbox] [--dry-run] [--timeout S] [--rerun-failed]
+av sweep list | show SWEEP_ID | best SWEEP_ID [--metric M] [--direction min|max]
+av compare runs RUN_IDS... | commits REFS... [--metrics a,b] [--format table|md|csv] [--out F]
+av card model|data REF [--out F] [--commit] [--inspect] [--max-inspect-mb N]
+av repro capture [--run ID] [--cmd C] [--outputs GLOB]
+av repro check RUN_ID [--cmd C] [--rtol X] [--atol X] [--metrics a,b] [--outputs GLOB] [--timeout S]
+av physics validate --pred P --ref R [--fields a,b] [--norm ...] [--mask M] [--device D] [--record] [--strict]
+av physics check ARRAYS_FILE --spec FILE [--record]
+av physics uq --samples S --truth T [--fields a,b] [--level 0.9] [--record]
+av aero isa ALTITUDE [--unit m|ft] [--geopotential] [--delta-t K]
+av aero nondim --velocity V --length L (--altitude H | --rho R --mu M --temperature T) [--mean-free-path M]
+av aero sim CASE [--solver auto|openfoam|su2|cgns|fmu] [--converged-below X] [--commit] [--tag T]
+av math lean [DIRECTORY] [--build | --no-build] [--diff REF] [--timeout S] [--adapter]
+av math sympy EXPR_A EXPR_B [--symbols x,y] [--assume ...] [--numeric-samples N] [--file F] [--adapter]
+av quant metrics FILE --returns-col C [--freq F] [--rf R] [--ic LABEL --signal-col S] [--record]
+av quant leakage --features F --labels L --time-col T [--feature-time-col C] [--label-time-col C]
+av quant cv --times FILE --time-col T [--n-splits K] [--purge N] [--embargo X] [--walk-forward --train N --test M] [--commit]
+av quant dsr (--sweep ID | --sharpes FILE) [--obs N] [--trials N] [--pbo --returns-matrix FILE] [--record]
+av quant backtest DIRECTORY [--equity F] [--trades F] [--config F] [--data-ref REF] [--run NAME]
+```
+
+`--record`/`--commit` write `physics.*`, `quant.*` and `sim.*` metrics through the normal commit
+path, so `av policy set`/`av promote` can gate on them.
+
+#### Machine migration and hardware
+
+```bash
+av migrate export --dest D:\ [--include-secrets] [--no-claude] [--only PATH] [--allow-dirty] [--registry-backup] [--dry-run]
+av migrate import --source D:\av-transfer [--repo DIR] [--home DIR] [--yes] [--dry-run]
+av migrate verify --manifest D:\av-transfer\manifest.json [--repo DIR] [--home DIR]
+av hardware show
+av hardware verify [--quick] [--cpu-only] [--save]
+av hardware profile [--set workstation|default|lowmem]
+av test --workers auto                    # pytest-xdist; not with --lowmem
+```
+
+See [`docs/new-machine.md`](docs/new-machine.md). Secrets (`.env`, `*.key`, `.av/keys/`) are skipped
+unless `--include-secrets`.
 
 ---
 

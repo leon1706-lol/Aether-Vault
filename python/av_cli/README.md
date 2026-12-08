@@ -22,6 +22,15 @@ shared logic lives in `core.py`, commands live one-feature-per `cmd_*.py`, and
   THE commit seam `commit_staged()`, thread-count resolution (`resolve_threads`/
   `configure_native_threads`, V1.5.0), env-snapshot identity helpers, JSON envelope +
   exit codes.
+- `machine.py`/`cmd_machine.py` (V1.8.0) - `av migrate` (git bundle + untracked files + user home + Claude
+  memory, sha256 manifest, FAT32 guard) and `av hardware`; `perfprofile.py` holds the
+  `workstation|default|lowmem` defaults (flag > env > config > profile).
+- `sci/` (V1.8.0) - shared readers and numeric helpers (formats, arrays, device, units, notebook);
+  `cmd_inspect.py`, `cmd_units.py`, `cmd_diff.py --content` sit on top. `refs.py` resolves `REF:path`.
+- `sweeps.py`/`runtable.py`/`cards.py`/`repro_state.py` + `cmd_sweep/compare/card/repro.py` (V1.8.0) -
+  the experiment workflow; `recording.py` commits a report plus metrics through `commit_scoped_paths`.
+- `domains/` + `cmd_aero/physics/math/quant.py` (V1.8.0) - one head command per research domain
+  (AGENTS.md grouping rule); every import of numpy/h5py/sympy/pint stays inside function bodies.
 - `daemon_protocol.py`/`daemon_common.py`/`daemon_client.py`/`daemon.py`/`cmd_daemon.py`
   (V1.5.0) - the opt-in `av daemon` background command executor (`add`/`status`/`commit`
   only); see `development/architecture.md`'s Daemon Contract for the full design.

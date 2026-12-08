@@ -38,7 +38,7 @@ jobs:
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         # [watch] so tests/test_v120.py's real-watchdog `av watch` test exercises the
         # actual event-driven path, not just its polling fallback.
-        run: pip install -e .[dev,watch]
+        run: pip install -e .[dev,watch,sci,math,quant]
 
       - name: Run test suite
         # Output tee'd to a log so the freshness check below can re-parse this same
@@ -127,7 +127,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install Aether-Vault (builds the C++ core via pybind11)
-        run: pip install -e .[dev,watch]
+        run: pip install -e .[dev,watch,sci,math,quant]
 
       - name: Run test suite (coverage-gated, slowest 25 reported)
         env:
@@ -171,7 +171,7 @@ jobs:
           python-version: "3.14"
 
       - name: Install Aether-Vault
-        run: pip install -e .[dev,watch]
+        run: pip install -e .[dev,watch,sci,math,quant]
 
       - name: Run only registered-flaky tests (non-gating)
         # pytest exits 5 ("no tests collected") when the -m filter matches nothing,

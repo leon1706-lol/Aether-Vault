@@ -340,6 +340,95 @@ class Repo:
                 "metrics_summary": metrics or {},
                 "delivered_to_registry": delivered}
 
+    # -- research workflow (V1.8.0) -------------------------------------------
+
+    def sweep_create(self, name: str, spec: dict, *, random_k: int | None = None, seed: int = 0) -> dict:
+        from av_cli.sweeps import SweepError, create_sweep, validate_spec
+
+        try:
+            created = create_sweep(self.path, name, validate_spec(spec), random_k=random_k, seed=seed)
+        except SweepError as exc:
+            raise SDKError("validation", str(exc)) from None
+        return {"id": created["id"], "name": name, "mode": created["mode"], "trials": len(created["trials"]), "seed": seed}
+
+    def sweep_run(self, sweep_id: str, *, parallel: int = 1, sandbox: bool = False, dry_run: bool = False,
+                  timeout: int | None = None) -> dict:
+        from av_cli.sweeps import SweepError, load_sweep, run_sweep
+
+        try:
+            return run_sweep(self.path, load_sweep(self.path, sweep_id), parallel=parallel, use_sandbox=sandbox,
+                             dry_run=dry_run, timeout=timeout)
+        except SweepError as exc:
+            raise SDKError("validation", str(exc)) from None
+
+    def card(self, kind: str, ref: str = "HEAD", *, out: str | None = None, commit: bool = False,
+             inspect: bool = True) -> dict:
+        """Model or data card for `ref`; `out` writes it, `commit=True` also commits the file."""
+        from av_cli.cards import build_card
+        from av_cli.core import commit_scoped_paths
+        from av_cli.refs import resolve_commit
+
+        if kind not in ("model", "data"):
+            self._fail("validation", "kind must be 'model' or 'data'")
+        found = resolve_commit(self.path, ref)
+        if found is None:
+            self._fail("validation", f"unknown ref or commit: {ref}")
+        markdown, data = build_card(self.path, kind, found, inspect=inspect)
+        data["markdown"] = markdown
+        out = out or (f"{kind.upper()}_CARD.md" if commit else None)
+        if out:
+            target = (self.path / out).resolve()
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(markdown, encoding="utf-8", newline="\n")
+            data["path"] = str(target)
+            if commit:
+                rel = str(target.relative_to(self.path.resolve())).replace("\\", "/")
+                data["committed"] = commit_scoped_paths(self.path, [rel], f"{kind} card for {str(found['hash'])[:12]}",
+                                                        tags=(f"card:{kind}",), result_sink=lambda _result: None)
+        return data
+
+    def repro_check(self, run_id: str, *, cmd: str | None = None, rtol: float = 1e-6, atol: float = 0.0,
+                    metrics: list[str] | None = None, outputs: tuple = (), timeout: int = 3600) -> dict:
+        """Re-run `run_id`'s command and compare; raises SDKError(validation) with the report on mismatch."""
+        from av_cli.cmd_repro import ReproError, check_run
+
+        try:
+            return check_run(self.path, run_id, command=cmd, rtol=rtol, atol=atol,
+                             metrics_csv=",".join(metrics) if metrics else None, outputs=outputs, timeout=timeout)
+        except ReproError as exc:
+            raise SDKError("validation", str(exc)) from None
+
+    def quant_metrics(self, path: str | Path, *, returns_col: str, freq: str = "daily", rf: float = 0.0,
+                      record: bool = False, report: str = "quant/metrics-report.json") -> dict:
+        """Performance metrics of a returns file; `record=True` commits them as quant.* metrics."""
+        from av_cli.domains import quant
+        from av_cli.recording import record_report
+        from av_cli.sci.formats import SciError
+
+        try:
+            cols = quant.read_columns(str(path))
+            metrics = quant.perf_metrics(quant.column(cols, returns_col, str(path)), periods=quant.periods_per_year(freq), rf=rf)
+            recorded = {f"quant.{k}": v for k, v in metrics.items() if v is not None and k != "periods_per_year"}
+            data = {"file": str(path), "freq": freq, "rf": rf, "metrics": metrics, "recorded_metrics": recorded}
+            if record:
+                data["committed"] = record_report(self.path, dict(data), recorded, report, "quant metrics", ("quant:metrics",))
+        except SciError as exc:
+            raise SDKError("validation", str(exc)) from None
+        return data
+
+    def quant_backtest(self, directory: str | Path, *, equity: str | None = None, trades: str | None = None,
+                       config: str | None = None, data_ref: str | None = None, name: str | None = None,
+                       freq: str = "daily", rf: float = 0.0, equity_col: str = "equity") -> dict:
+        """Record a finished backtest as a run + commit (see `av quant backtest`)."""
+        from av_cli.domains import quant
+        from av_cli.sci.formats import SciError
+
+        try:
+            return quant.run_backtest(self.path, (self.path / directory).resolve(), equity_file=equity, trades_file=trades,
+                                      config_file=config, data_ref=data_ref, name=name, freq=freq, rf=rf, equity_col=equity_col)
+        except SciError as exc:
+            raise SDKError("validation", str(exc)) from None
+
     # -- context memory -------------------------------------------------------
 
     def context_note(self, note: str, agent: str | None = None) -> dict:

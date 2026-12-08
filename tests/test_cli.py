@@ -1100,6 +1100,49 @@ def test_test_command_forwards_dash_k_and_cov(repo, monkeypatch):
     assert "--cov=python" in calls[0]["args"]
 
 
+def test_test_command_workers_runs_parallel_then_serial(repo, monkeypatch):
+    """V1.8.0: --workers N is one xdist pass over everything not marked `serial`, then the serial ones alone."""
+    calls = []
+
+    import python.av_cli.main as main_module
+    monkeypatch.setattr(main_module.subprocess, "Popen", _fake_pytest_popen(captured_calls=calls), raising=False)
+    monkeypatch.setattr(main_module, "_update_readme_test_badge", lambda *a, **k: None)
+
+    result = invoke("test", "--workers", "3")
+    assert result.exit_code == 0, result.output
+    assert len(calls) == 2
+    assert calls[0]["args"][-6:] == ["-n", "3", "--dist", "loadfile", "-m", "not serial"]
+    assert calls[1]["args"][-2:] == ["-m", "serial"] and "-n" not in calls[1]["args"]
+
+
+def test_test_command_workers_and_lowmem_conflict(repo):
+    assert invoke("test", "--workers", "2", "--lowmem").exit_code == 2
+
+
+def test_resolve_test_workers(monkeypatch):
+    import click
+    from python.av_cli import cmd_devtools, machine, perfprofile
+
+    monkeypatch.setattr(machine, "cpu_facts", lambda *a, **k: {"physical": 16})
+    monkeypatch.setattr(machine, "total_ram_gb", lambda: 32.0)
+    assert cmd_devtools.resolve_test_workers("auto") == 16
+    monkeypatch.setattr(machine, "total_ram_gb", lambda: 7.9)  # RAM caps it: ~2 GB per worker
+    assert cmd_devtools.resolve_test_workers("AUTO") == 3
+    assert cmd_devtools.resolve_test_workers("4") == 4
+    for bad in ("0", "many"):
+        with pytest.raises(click.BadParameter):
+            cmd_devtools.resolve_test_workers(bad)
+    monkeypatch.setenv("AV_PROFILE", "workstation")
+    perfprofile.reset_cache()
+    monkeypatch.setattr(machine, "total_ram_gb", lambda: 32.0)
+    try:
+        assert cmd_devtools.resolve_test_workers(None) == 16  # the profile says auto
+    finally:
+        monkeypatch.delenv("AV_PROFILE")
+        perfprofile.reset_cache()
+    assert cmd_devtools.resolve_test_workers(None) == 1
+
+
 def test_test_command_missing_tests_dir_gives_clear_error(repo, monkeypatch, tmp_path):
     fake_source_root = tmp_path / "no-tests-here"
     fake_source_root.mkdir()

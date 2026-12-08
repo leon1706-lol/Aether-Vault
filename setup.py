@@ -407,8 +407,11 @@ setup(
     # even after `git add`ing it). alembic's own versions/ directories don't need
     # __init__.py (ScriptDirectory finds .py files via its own walk, not Python imports),
     # so this line existing is the ONLY thing that makes them real, wheel-visible packages.
-    packages=["av_cli", "av_server", "av_server.migrations", "av_server.migrations.versions",
-              "av_plugins", "av_sdk"],
+    # Subpackages are listed on purpose (V1.8.0): relying on setuptools_scm's tracked-file finder to
+    # sweep them in as package data worked for sandbox/ but silently dropped a new sci/ whenever
+    # egg-info's SOURCES.txt was stale.
+    packages=["av_cli", "av_cli.sandbox", "av_cli.sandbox.drivers", "av_cli.sci", "av_cli.domains", "av_server",
+              "av_server.migrations", "av_server.migrations.versions", "av_plugins", "av_sdk"],
     package_dir={"": "python"},
     package_data={
         "av_server.migrations": ["script.py.mako"],

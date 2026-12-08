@@ -54,11 +54,13 @@ size_t g_configured_threads = 0;  // 0 = auto
 // chunk_and_hash_file_core below). 16 matches what the daemon (opt-in, on by default since
 // V1.6.0) needs to stay well inside a modest machine's memory budget while idle threads sit
 // around between requests (release_pool() below is what actually frees them on idle).
-constexpr size_t kMaxPoolThreads = 16;
+constexpr size_t kMaxPoolThreads = 64;      // V1.8.0: ceiling for an explicit request (profile/env)
+constexpr size_t kDefaultAutoThreads = 16;  // an unconfigured pool still sizes to min(cores, 16)
 
 size_t resolve_thread_count(size_t requested) {
     if (requested > 0) return std::min(requested, kMaxPoolThreads);
-    size_t n = g_configured_threads > 0 ? g_configured_threads : std::thread::hardware_concurrency();
+    size_t n = g_configured_threads > 0 ? g_configured_threads
+                                        : std::min<size_t>(std::thread::hardware_concurrency(), kDefaultAutoThreads);
     n = n > 0 ? n : 1;
     return std::min(n, kMaxPoolThreads);
 }

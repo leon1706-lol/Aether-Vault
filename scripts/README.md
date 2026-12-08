@@ -17,6 +17,8 @@ you run by hand, occasionally, while working on the codebase.
   docstring): captures a speedcheck entry, appends it to `development/perf-history.json`,
   and re-renders the trend table in `development/BENCHMARKS.md`. Run AFTER
   `av benchmark --markdown development/BENCHMARKS.md`, which fully overwrites that file.
+- `new_pc_setup.ps1` (V1.8.0) - checks (`-Check`, default), installs (`-InstallTools`) and sets up the
+  project (`-Project`) on a new Windows PC; the other end of `av migrate` (see `docs/new-machine.md`).
 - `release_gate.py` - the checks behind `release.yml`'s `gate` job (perf-history has this
   tag, CHANGELOG/VERSIONING are in sync with it, BENCHMARKS.md is current and — on a
   MINOR-or-above release — genuinely fresh, every required CI check is green, `--report

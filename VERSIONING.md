@@ -11,6 +11,13 @@ when things may break, and how releases are cut.
 - **`v1.1.1` is the first stable-semver release line**: everything below is a hard promise
   from here on.
 
+## Commit-message numbering (not a version)
+
+A phase lands as one major commit (`V1.8.0: ...`). The fourth segment appears in the
+*message* only, on follow-ups after the push, mainly CI fixes (`V1.8.0.1: ci fix ...`,
+`V1.8.0.2: ...`), so they can be told apart from the phase itself. Tags, the package version, CHANGELOG headings and the `release.yml` trigger
+(`v*.*.*`) stay three-part; the fourth number never reaches a tag or a wheel.
+
 ## What each bump means per surface
 
 | Surface | MAJOR (breaking) | MINOR (additive) | PATCH (safe) |
@@ -636,3 +643,7 @@ never reintroduce removed surfaces.
 ## v1.7.1 (PATCH, see development/CHANGELOG.md Phase 77)
 
 No new command, flag, state file, JSON field or exit code. `flush_pending_push` treats a lost ref compare-and-swap as delivered when the commit is the server's ref or one of its ancestors in the local history.
+
+## v1.8.0 (MINOR, see development/CHANGELOG.md Phase 78)
+
+Additive only. New commands: `av migrate`, `av hardware`, `av inspect`, `av units`, `av sweep`, `av compare`, `av card`, `av repro` and the domain heads `av aero`, `av physics`, `av math`, `av quant`; new flags `av diff --content/--rtol/--atol/--device/--max-arrays` and `av test --workers`; an optional `content` block and `notebooks` list in the semantic-diff data and an unhashed `precision` block in `env snapshot`; `.av/sweeps/`; `AV_PROFILE` and `AV_NATIVE_THREADS_MAX`; SDK methods `sweep_create`, `sweep_run`, `card`, `repro_check`, `quant_metrics`, `quant_backtest`. No envelope field, exit code or `.avh` field changed or was removed.

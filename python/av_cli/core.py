@@ -184,7 +184,10 @@ def resolve_threads(repo_root: Path | None, cli_threads: int | None = None) -> i
             cfg_threads = None
         if isinstance(cfg_threads, int) and cfg_threads > 0:
             return cfg_threads
-    return 0
+    from . import perfprofile
+
+    profile_threads = perfprofile.profile_value("threads", 0)
+    return profile_threads if isinstance(profile_threads, int) and profile_threads > 0 else 0
 
 
 def python_pool_size(threads: int) -> int:
@@ -192,8 +195,10 @@ def python_pool_size(threads: int) -> int:
     size. Capped at 8: SHA-256 hashing is memory-bandwidth-bound well before 8 threads on
     typical hardware, and each in-flight hash holds its own read buffer -- unlike the C++
     pool (capped higher, at 16, in shared_pool()), which does finer-grained per-chunk work."""
+    from . import perfprofile
+
     n = threads if threads > 0 else cpu_count_for_threading()
-    return max(1, min(n, 8))
+    return max(1, min(n, perfprofile.profile_value("python_pool_max", 8)))
 
 
 #: Free RAM kept out of the automatic staging worker cap (`AV_STAGE_RESERVE_MB`), so a box
@@ -236,9 +241,29 @@ def effective_stage_workers(threads: int, available_mb: float | None = None) -> 
         by_ram = int((available_mb - reserve) // stage_worker_budget_mb())
         workers = min(workers, max(1, by_ram))
     hard_max = _env_int("AV_STAGE_WORKERS_MAX", None)
+    if hard_max is None:
+        from . import perfprofile
+
+        hard_max = perfprofile.profile_value("stage_workers_max", None)
     if hard_max is not None and hard_max > 0:
         workers = min(workers, hard_max)
     return max(1, workers)
+
+
+#: The C++ pool's own hard ceiling (`kMaxPoolThreads` in src/core.cpp): a request above it is clamped.
+_NATIVE_THREADS_CEILING = 64
+
+
+def native_threads_cap() -> int:
+    """Upper bound for the C++ pool when the thread count is auto: `AV_NATIVE_THREADS_MAX` >
+    the active profile's `native_threads_max` > 16 (the historical cap), never above the
+    C++ ceiling."""
+    cap = _env_int("AV_NATIVE_THREADS_MAX", None)
+    if cap is None or cap <= 0:
+        from . import perfprofile
+
+        cap = perfprofile.profile_value("native_threads_max", 16)
+    return max(1, min(int(cap), _NATIVE_THREADS_CEILING))
 
 
 def configure_native_threads(repo_root: Path | None, cli_threads: int | None = None) -> int:
@@ -257,7 +282,7 @@ def configure_native_threads(repo_root: Path | None, cli_threads: int | None = N
     if not _native_threads_configured:
         aether_core = _get_aether_core()
         if aether_core is not None and hasattr(aether_core, "set_max_threads"):
-            aether_core.set_max_threads(threads if threads > 0 else min(cpu_count_for_threading(), 16))
+            aether_core.set_max_threads(threads if threads > 0 else min(cpu_count_for_threading(), native_threads_cap()))
         _native_threads_configured = True
     return threads
 
@@ -338,13 +363,16 @@ def _stage_buffer_cap_bytes() -> int:
     per in-flight layer (documented in architecture.md's memory envelope alongside the CDC
     fused path's per-file buffers); invalid/non-numeric values fall back to the default
     rather than raising, matching this project's other env-var parsing convention."""
+    from . import perfprofile
+
+    default_mb = perfprofile.profile_value("stage_buffer_mb", 32)
     try:
-        mb = int(os.environ.get("AV_STAGE_BUFFER_MB", "32").strip())
+        mb = int(os.environ.get("AV_STAGE_BUFFER_MB", str(default_mb)).strip())
         if mb <= 0:
-            return 32 * 1024 * 1024
+            return default_mb * 1024 * 1024
         return mb * 1024 * 1024
     except ValueError:
-        return 32 * 1024 * 1024
+        return default_mb * 1024 * 1024
 
 
 def read_ignore_lines(path: Path) -> list[str]:
@@ -1137,6 +1165,8 @@ def materialize_file(
     chunks: list | None = None,
     *,
     verify: bool = False,
+    target_root: Path | None = None,
+    quiet: bool = False,
 ) -> None:
     """Writes a tracked path's content to the working tree from the CAS -- whole-object,
     reassembled from safetensors layers, or reassembled from CDC chunks, downloading
@@ -1153,17 +1183,21 @@ def materialize_file(
     re-reassembles from shards rather than short-circuiting off a cached whole blob --
     correct either way, just not free the second time. No consumer relies on that whole
     blob existing for a split entry: `push_objects`/`upload_commit_objects` already skip
-    it (it was never uploaded), and `doctor`'s orphan/missing checks are shard-aware."""
+    it (it was never uploaded), and `doctor`'s orphan/missing checks are shard-aware.
+
+    V1.8.0: `target_root` redirects the write to `<target_root>/<rel_path>` (the object store
+    stays `repo_root`'s), so `av inspect REF:path` / `av diff --content` read a committed file
+    through this same reassembly instead of a second one. `quiet` drops the progress lines."""
     layers = layers or []
     import shutil  # V1.6.0 (WS2.1): restore-only (checkout/stash/clone/pull/merge) -- never
                     # reached by status/add, so never worth core.py's own module scope.
     chunks = chunks or []
     obj_path = repo_root / ".av" / "objects" / h[:2] / h[2:]
-    dest = repo_root / rel_path
+    dest = (target_root or repo_root) / rel_path
     dest.parent.mkdir(parents=True, exist_ok=True)
 
     if layers:
-        if current_output_mode() != "json":  # progress line; never inside a JSON envelope
+        if not quiet and current_output_mode() != "json":  # progress line; never inside a JSON envelope
             click.echo(f"Reassembling {rel_path} from {len(layers)} layers...")
         try:
             with open(dest, "wb") as f_out:
@@ -1183,7 +1217,7 @@ def materialize_file(
             raise
     elif chunks:
         ordered = sorted(chunks, key=lambda c: c.get("offset", 0))
-        if current_output_mode() != "json":
+        if not quiet and current_output_mode() != "json":
             click.echo(f"Reassembling {rel_path} from {len(ordered)} chunks...")
         try:
             with open(dest, "wb") as f_out:
@@ -1209,7 +1243,7 @@ def materialize_file(
             return
         downloaded = False
         if client.server_available():
-            if current_output_mode() != "json":  # progress line; never inside a JSON envelope
+            if not quiet and current_output_mode() != "json":  # progress line; never inside a JSON envelope
                 click.echo(f"Downloading {rel_path}...")
             downloaded = client.download_object(h, dest)
         if not downloaded:
@@ -1221,6 +1255,19 @@ def materialize_file(
     if verify and hash_file_safe(str(dest)) != h:
         dest.unlink(missing_ok=True)
         raise MissingObjectError(f"Reassembled {rel_path} does not match its hash {h}.")
+
+
+def read_committed_to_temp(repo_root: Path, rel_path: str, entry: dict, temp_root: Path) -> Path:
+    """One committed file, reassembled by `materialize_file` into `temp_root/<rel_path>` (never
+    the working tree). A registry client is built only when a piece is missing locally."""
+    client = None
+    if tree_missing_objects(repo_root, {rel_path: entry}):
+        from .client import VaultClient
+
+        client = VaultClient(*resolve_remote(repo_root))
+    materialize_file(repo_root, client, rel_path, entry["hash"], entry.get("layers"), entry.get("chunks"),
+                     target_root=temp_root, quiet=True)
+    return temp_root / rel_path
 
 
 def tree_missing_objects(repo_root: Path, tree: dict, *, verify: bool = False) -> list[str]:
@@ -2118,6 +2165,7 @@ def commit_scoped_paths(
     tags: tuple = (),
     metrics: dict | None = None,
     run_id: str | None = None,
+    result_sink=None,
 ) -> str | None:
     """Stages exactly `paths` and commits ONLY them, leaving unrelated staged work alone.
     THE shared machine-driven-commit seam: framework plugins call this instead of
@@ -2191,7 +2239,7 @@ def commit_scoped_paths(
 
         return commit_staged(
             repo_root, message, tags=tuple(tags), metrics=dict(metrics or {}),
-            run_id=run_id, idx=idx,
+            run_id=run_id, idx=idx, result_sink=result_sink,
         )
     finally:
         # Post-commit index: the scoped targets present (idx already reflects their

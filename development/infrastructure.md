@@ -692,6 +692,24 @@ av gc        # POST /api/admin/gc under the hood
 
 Mark-and-sweep deletes objects no commit's Merkle tree references, respecting the one-hour grace period (`GC_GRACE_SECONDS`) that protects uploads still racing toward their commit row. Run it after large force-branch deletions, aborted pushes, or whenever the Storage tab's object count drifts from what live history justifies. GC also rebuilds the RedisBloom filter from surviving hashes, so stale positive readings clear in the same pass.
 
+## Workstation profile (v1.8.0)
+
+`av hardware show` classifies the machine and recommends a profile; `av hardware profile --set
+workstation|default|lowmem` stores it in `~/.aether-vault/config.json` (or set `AV_PROFILE`). A
+profile is the lowest-precedence default for `threads`, `native_threads_max`, `python_pool_max`,
+`stage_workers_max`, `stage_buffer_mb`, `test_workers` and `device`. `workstation` targets 16
+cores / 32 threads and 32 GB: native pool up to 32, stage buffer 128 MB, `av test --workers auto`
+(pytest-xdist, min of physical cores and RAM/2 GB), `--device auto`.
+
+| Variable | Default | Effect |
+|---|---|---|
+| `AV_PROFILE` | unset | Overrides the stored profile for this process. |
+| `AV_NATIVE_THREADS_MAX` | 16 | Cap on the native hashing pool (a profile may raise it). |
+
+`docker/workstation.env.example` is a compose `.env` preset for the same machine (Postgres
+buffers, Redis limit, uvicorn workers, DB pool). With Docker Desktop on WSL2, `memory=16GB` in
+`.wslconfig` leaves room for it. Optional pip extras: `sci`, `aero`, `physics`, `math`, `quant`.
+
 ## Releases
 
 Cutting a release is a tag push; everything else is pipeline:

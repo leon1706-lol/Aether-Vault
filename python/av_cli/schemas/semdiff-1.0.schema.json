@@ -60,6 +60,23 @@
       }
     },
     "datasets": {"type": "array", "items": {"type": "string"}},
+    "notebooks": {
+      "type": "array",
+      "description": "v1.8.0+, additive; only on `av diff` output, present when a notebook changed. Cell-level summary, outputs ignored.",
+      "items": {"type": "object", "required": ["path"], "properties": {
+        "path": {"type": "string"}, "cells_before": {"type": "integer"}, "cells_after": {"type": "integer"},
+        "added": {"type": "integer"}, "removed": {"type": "integer"}, "changed": {"type": "integer"},
+        "unchanged": {"type": "integer"}, "details": {"type": "array"}, "error": {"type": "string"}}}
+    },
+    "content": {
+      "type": "array",
+      "description": "v1.8.0+, additive; only on `av diff --content`. Per changed array file: arrays added/removed and per-array numeric comparison of new against old (max_abs, max_rel, rel_l2, frac_changed, allclose; null where a value would be infinite).",
+      "items": {"type": "object", "required": ["path"], "properties": {
+        "path": {"type": "string"}, "format": {"type": "string"}, "arrays_added": {"type": "array", "items": {"type": "string"}},
+        "arrays_removed": {"type": "array", "items": {"type": "string"}}, "arrays_unchanged": {"type": "integer"},
+        "arrays_unreadable": {"type": "integer"}, "arrays_changed": {"type": "integer"}, "arrays": {"type": "array"},
+        "error": {"type": "string"}}}
+    },
     "totals": {
       "type": "object",
       "required": ["bytes_before", "bytes_after"],
