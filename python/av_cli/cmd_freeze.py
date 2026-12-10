@@ -38,8 +38,10 @@ def freeze_guard(repo_root) -> None:
     promote`, `av improver register/propose/apply`, `av policy pack publish`) — fails
     fast with exit 18 when the project is frozen. A no-op when not frozen, offline, or
     outside a repo (fail-open by design — see `project_frozen()`)."""
+    from .freeze_gate import frozen_blocks
+
     frozen, reason = project_frozen(repo_root)
-    if frozen:
+    if frozen_blocks(frozen, "promote"):
         fail(None, "frozen",
              f"Project is frozen ({reason or 'no reason given'}) — promotions and self-"
              "edits are paused. `av improver rollback` and `av freeze off` still work. "

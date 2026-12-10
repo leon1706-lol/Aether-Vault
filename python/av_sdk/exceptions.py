@@ -1,4 +1,4 @@
-"""SDK exception types mirroring the CLI exit-code registry (docs/for-agents.md)."""
+"""SDK exception types mirroring the CLI exit-code registry (docs/agents/for-agents.md)."""
 
 from av_cli.exceptions import AetherVaultException
 
@@ -22,7 +22,7 @@ EXIT_CODES = {
 
 
 class SDKError(AetherVaultException):
-    """Raised for every SDK failure. `.code` matches docs/for-agents.md's registry.
+    """Raised for every SDK failure. `.code` matches docs/agents/for-agents.md's registry.
     Every raise goes through `error_from_code()` below, which returns the matching typed
     subclass -- `except SDKError` still catches all of them, but callers can also branch
     on `except NotARepoError`. `.exit_code` mirrors the CLI's exit-code registry exactly."""
@@ -35,8 +35,8 @@ class SDKError(AetherVaultException):
         resolved_code = code if code is not None else self.code
         super().__init__(f"[{resolved_code}] {message}")
         self.code = resolved_code
-        self.message = message
-        self.exit_code = EXIT_CODES.get(resolved_code, 15)
+        self.message = message  # type: ignore[misc]  # base declares these Final/ClassVar; the SDK sets per-instance values
+        self.exit_code = EXIT_CODES.get(resolved_code, 15)  # type: ignore[misc]
 
 
 class NotARepoError(SDKError):

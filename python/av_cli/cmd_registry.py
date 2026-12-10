@@ -128,7 +128,6 @@ def export(out_dir: str, project_id: str | None, resume: bool) -> None:
     done_objects = set(state["completed_objects"])
 
     def _get_json(path: str):
-        import requests
 
         resp = client.session.get(f"{client.server_url}{path}", timeout=60)
         resp.raise_for_status()
@@ -161,8 +160,25 @@ def export(out_dir: str, project_id: str | None, resume: bool) -> None:
         ref_offset += 5000
     manifest["refs"] = refs
 
+    # Tags (V1.9.0): name -> {commit_hash, meta} so an annotated tag survives the round trip.
+    tags: dict = {}
+    tag_offset = 0
+    while True:
+        q = f"/api/refs?kind=tag&limit=5000&offset={tag_offset}" + (f"&project_id={project_id}" if project_id else "")
+        page = _get_json(q) or {}
+        for tag_name, tag_hash in page.items():
+            try:
+                detail = _get_json(f"/api/refs/{tag_name}")
+            except Exception:
+                detail = {}
+            tags[tag_name] = {"commit_hash": tag_hash, "meta": detail.get("meta")}
+        if len(page) < 5000:
+            break
+        tag_offset += 5000
+    manifest["tags"] = tags
+
     try:
-        runs = _get_json(f"/api/runs?limit=1000" + (f"&project_id={project_id}" if project_id else ""))
+        runs = _get_json("/api/runs?limit=1000" + (f"&project_id={project_id}" if project_id else ""))
         manifest["runs"] = runs.get("runs", [])
     except Exception:
         manifest["runs"] = []
@@ -207,7 +223,7 @@ def export(out_dir: str, project_id: str | None, resume: bool) -> None:
         json.dumps(manifest, indent=1, sort_keys=True), encoding="utf-8")
 
     summary = {"dir": str(out_path), "commits": len(manifest["commits"]),
-               "refs": len(manifest["refs"]), "runs": len(manifest["runs"]),
+               "refs": len(manifest["refs"]), "tags": len(manifest["tags"]), "runs": len(manifest["runs"]),
                "objects_ok": ok, "objects_failed": failed, "objects_resumed": skipped}
     if current_output_mode() == "json":
         emit_json(None, "registry export", data=summary)
@@ -326,9 +342,19 @@ def restore(archive_dir: str, resume: bool) -> None:
         else:
             failed += 1
 
+    t_ok = 0
+    for name, info in (manifest.get("tags") or {}).items():
+        resp = client.session.put(f"{client.server_url}/api/refs/{name}", timeout=60,
+                                  json={"commit_hash": info["commit_hash"], "kind": "tag",
+                                        "meta": info.get("meta"), "force": True})
+        if resp.status_code == 200:
+            t_ok += 1
+        else:
+            failed += 1
+
     summary = {"objects_uploaded": ok, "objects_duplicate": dup, "objects_resumed": obj_resumed,
                "commits": c_ok, "commits_duplicate": c_dup, "commits_resumed": commit_resumed,
-               "refs": r_ok, "failed": failed}
+               "refs": r_ok, "tags": t_ok, "failed": failed}
     if current_output_mode() == "json":
         emit_json(None, "registry restore", data=summary)
         return

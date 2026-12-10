@@ -12,24 +12,103 @@ import pytest
 
 from python.av_cli.main import cli
 
-DOCS_DIR = Path(__file__).resolve().parents[1] / "docs"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DOCS_DIR = REPO_ROOT / "docs"
 
 # Matches a fenced code block (```bash, ```, etc.) and captures its body.
 _FENCE_RE = re.compile(r"```[a-zA-Z]*\n(.*?)```", re.DOTALL)
 
 
+def _doc_files():
+    """docs/*.md, the root README and AGENTS.md, and every sub-README (generated/vendored
+    trees are skipped)."""
+    skip = {"node_modules", "venv", ".venv", ".git", ".av", "site", "Aether-vault-Obsidian-Vault", "formal"}
+    files = set(DOCS_DIR.rglob("*.md"))
+    files.add(REPO_ROOT / "README.md")
+    files.add(REPO_ROOT / "AGENTS.md")
+    for path in REPO_ROOT.rglob("README.md"):
+        if not skip & set(path.relative_to(REPO_ROOT).parts):
+            files.add(path)
+    return sorted(f for f in files if f.is_file())
+
+
+_SLASH_RE = re.compile(r"^(av(?: [a-z][\w-]*)+?) ((?:[a-z][\w-]*/)+[a-z][\w-]*)(?=\s|$)(.*)$")
+
+
+def _expand_slash(line: str) -> list[str]:
+    """`av tenant create/list/show` -> one line per verb. Anything else passes through."""
+    match = _SLASH_RE.match(line)
+    if not match:
+        return [line]
+    head, verbs, tail = match.groups()
+    return [f"{head} {verb}{tail}" for verb in verbs.split("/")]
+
+
+def _logical_lines(block: str):
+    """(offset, line): physical lines joined across trailing backslashes."""
+    pending, start = "", 0
+    for offset, raw in enumerate(block.splitlines()):
+        line = raw.strip()
+        if not pending:
+            start = offset
+        if line.endswith("\\"):
+            pending += line[:-1].rstrip() + " "
+            continue
+        yield start, (pending + line).strip()
+        pending = ""
+    if pending:
+        yield start, pending.strip()
+
+
+def _is_synopsis(line: str) -> bool:
+    """`[opt]`, `a|b` and `(x | y)` notation: usage synopses, not literal commands."""
+    return any(c in line for c in "[]|(")
+
+
+def _subtree_flags(cmd: click.Command) -> set[str]:
+    flags = {opt for p in cmd.params if isinstance(p, click.Option) for opt in (*p.opts, *p.secondary_opts)}
+    if isinstance(cmd, click.Group):
+        for name in cmd.list_commands(None):
+            sub = cmd.get_command(None, name)
+            if sub is not None:
+                flags |= _subtree_flags(sub)
+    return flags
+
+
+def _check_synopsis(doc: str, line_no: int, raw: str) -> None:
+    """The head words must resolve; every flag must exist somewhere under the resolved command."""
+    raw_words = [w for w in re.split(r"[\s\[\]()]+", raw) if w]
+    words = [w for w in raw_words if w != "|"]
+    cmd: click.Command = cli
+    for position, word in enumerate(words[1:], start=1):
+        if position + 1 < len(raw_words) and raw_words[raw_words.index(word) + 1] == "|":
+            break  # `sweep list | show X | best X`: the alternatives are siblings, stay on the group
+        if not re.fullmatch(r"[a-z][a-z0-9-]*(\|[a-z][a-z0-9-]*)*", word) or not isinstance(cmd, click.Group):
+            break
+        alternatives = word.split("|")
+        subs = [cmd.get_command(None, alt) for alt in alternatives]
+        assert all(subs), f"{doc}:{line_no}: unknown command in {word!r}: {raw!r}"
+        cmd = subs[0]
+        if len(alternatives) > 1:
+            break
+    known = _subtree_flags(cmd) | {"--help", "-h"}
+    for flag in re.findall(r"(?<![\w-])(--?[A-Za-z][\w-]*)", raw):
+        assert flag in known, f"{doc}:{line_no}: {flag!r} is not a flag under `av {cmd.name}`: {raw!r}"
+
+
 def _iter_doc_commands():
     """Yields (doc_relpath, line_no, raw_line) for every line beginning with `av ` inside
-    a fenced code block in any docs/*.md file."""
-    for doc_path in sorted(DOCS_DIR.glob("*.md")):
+    a fenced code block of every doc in `_doc_files()`; slash notation expands per verb."""
+    for doc_path in _doc_files():
         text = doc_path.read_text(encoding="utf-8")
+        label = doc_path.relative_to(REPO_ROOT).as_posix()
         for fence_match in _FENCE_RE.finditer(text):
             block = fence_match.group(1)
-            block_start_line = text[: fence_match.start()].count("\n") + 2  # first line inside the fence
-            for offset, raw_line in enumerate(block.splitlines()):
-                stripped = raw_line.strip()
-                if stripped.startswith("av "):
-                    yield doc_path.name, block_start_line + offset, stripped
+            block_start_line = text[: fence_match.start()].count(chr(10)) + 2  # first line inside the fence
+            for offset, logical in _logical_lines(block):
+                if logical.startswith("av "):
+                    for expanded in _expand_slash(logical):
+                        yield label, block_start_line + offset, expanded
 
 
 ALL_DOC_COMMANDS = list(_iter_doc_commands())
@@ -86,6 +165,9 @@ def _resolve(tokens: list[str]) -> tuple[click.Command, list[str]]:
 @pytest.mark.parametrize("doc,line_no,raw", ALL_DOC_COMMANDS,
                          ids=[f"{d}:{n}" for d, n, _ in ALL_DOC_COMMANDS])
 def test_documented_command_and_flags_exist_in_the_live_cli(doc, line_no, raw):
+    if _is_synopsis(_strip_trailing_comment(raw)) or _is_synopsis(raw.split("#")[0]):
+        _check_synopsis(doc, line_no, raw.split("#")[0].strip())
+        return
     line = _strip_trailing_comment(raw)
     tokens = shlex.split(line)
     assert tokens and tokens[0] == "av", f"{doc}:{line_no}: expected to start with 'av', got: {raw!r}"
@@ -93,6 +175,12 @@ def test_documented_command_and_flags_exist_in_the_live_cli(doc, line_no, raw):
     leaf_cmd, remaining = _resolve(tokens[1:])
     # A Group is only wrong here if it can't be invoked bare -- some (av handoff, av
     # stash, the top-level `av`) declare invoke_without_command=True for exactly that.
+    if getattr(leaf_cmd, "accepts_shorthand", False):
+        known = _subtree_flags(leaf_cmd) | {"--help", "-h", *getattr(leaf_cmd, "shorthand_flags", ())}
+        for token in remaining:
+            if token.startswith("-"):
+                assert token.split("=", 1)[0] in known, f"{doc}:{line_no}: {token!r} unknown for `av {leaf_cmd.name}`"
+        return
     if isinstance(leaf_cmd, click.Group):
         assert leaf_cmd.invoke_without_command, (
             f"{doc}:{line_no}: {raw!r} resolves to a GROUP ({leaf_cmd.name}) that requires "
@@ -100,8 +188,8 @@ def test_documented_command_and_flags_exist_in_the_live_cli(doc, line_no, raw):
         )
 
     for token in remaining:
-        if not token.startswith("-"):
-            continue  # a positional argument or an option's value, not a flag itself
+        if not token.startswith("-") or token in ("--help", "-h"):
+            continue  # a positional argument, an option's value, or click's built-in help
         bare = token.split("=", 1)[0]
         assert _find_click_option(leaf_cmd, bare) is not None, (
             f"{doc}:{line_no}: {bare!r} is not a recognized flag of `av "
@@ -114,10 +202,18 @@ def test_at_least_one_command_was_found_in_each_doc_file():
     doc renamed out from under DOCS_DIR) for every doc that's actually a CLI-usage
     walkthrough — an empty result for one of those is itself a bug worth catching."""
     found_docs = {doc for doc, _, _ in ALL_DOC_COMMANDS}
-    all_docs = {p.name for p in DOCS_DIR.glob("*.md")}
-    # README.md is a pure index; the rest are reference/policy docs, not CLI walkthroughs,
-    # so none of them has `av` examples of its own.
-    NO_COMMANDS_EXPECTED = {"README.md", "contracts.md", "avattributes.md", "slo.md", "sla.md"}
-    expected_with_commands = all_docs - NO_COMMANDS_EXPECTED
+    all_docs = {p.relative_to(REPO_ROOT).as_posix() for p in DOCS_DIR.rglob("*.md")}
+    # Only the CLI walkthroughs are expected to have `av` examples; indexes, reference, policy
+    # and included repo-root pages are not.
+    walkthroughs = ("getting-started/", "guide/", "agents/for-agents", "agents/rsi-operator-guide", "operations/enterprise-operator-guide",
+                    "operations/dr.md", "testing/testing.md")
+    expected_with_commands = {d for d in all_docs if d.removeprefix("docs/").startswith(walkthroughs)} - {
+        "docs/guide/avattributes.md", "docs/guide/concepts.md", "docs/guide/plugins.md"}
     missing = expected_with_commands - found_docs
     assert not missing, f"no `av` commands found in: {missing} — check the fence-parsing regex"
+
+
+def test_slash_notation_expands_to_every_verb():
+    assert _expand_slash("av tenant create/list/show --x") == [
+        "av tenant create --x", "av tenant list --x", "av tenant show --x"]
+    assert _expand_slash("av status") == ["av status"]

@@ -195,7 +195,7 @@ def upgrade() -> None:
     op.create_index("ix_sessions_refresh_hash", "sessions", ["refresh_hash"], unique=True)
 
     # --- seed data ---------------------------------------------------------------
-    now = sa.func.now()
+    sa.func.now()
     tenants_t = sa.table(
         "tenants", sa.column("id", sa.String), sa.column("slug", sa.String),
         sa.column("name", sa.String), sa.column("status", sa.String),

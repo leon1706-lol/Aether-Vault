@@ -118,6 +118,8 @@ async def _truncate_all() -> None:
             " projects, users, user_identities, groups, group_members, role_bindings,"
             " api_tokens, sso_providers, sessions CASCADE"
         )
+        # Roles a test created (the seeded built-ins stay).
+        await conn.execute("DELETE FROM roles WHERE builtin IS NOT TRUE")
     finally:
         await conn.close()
 
@@ -1042,7 +1044,7 @@ def test_alembic_brings_schema_to_head(db):
             await conn.close()
 
     version, tables = asyncio.run(_probe())
-    assert version == "0017"  # current migration head — bump alongside new revisions
+    assert version == "0018"  # current migration head — bump alongside new revisions
     assert {"objects", "trees", "commits", "refs", "alembic_version"} <= tables
     assert {"extra_parents"} <= _pg_columns("commits")
     assert {"chunks"} <= _pg_columns("trees")
@@ -1180,7 +1182,7 @@ def test_legacy_database_is_healed_and_stamped(db):
         finally:
             await conn.close()
 
-    assert asyncio.run(_version()) == "0017"  # stamps to CURRENT head, not a hardcoded rev
+    assert asyncio.run(_version()) == "0018"  # stamps to CURRENT head, not a hardcoded rev
 
 
 def test_migration_chain_downgrades_and_reupgrades_cleanly(db):
@@ -1222,7 +1224,7 @@ def test_migration_chain_downgrades_and_reupgrades_cleanly(db):
         command.upgrade(cfg, "head")
 
         version = asyncio.run(_version_after())
-        assert version == "0017"
+        assert version == "0018"
         tables_at_head = asyncio.run(_tables())
         assert {"objects", "trees", "commits", "refs", "runs", "webhooks",
                 "audit_log", "webhook_deliveries", "events",
@@ -1678,7 +1680,7 @@ def test_audit_records_outcome_status_codes(db):
     "was it tried")."""
     commit = _make_commit("audited-outcome")
     resp = db.post("/api/commits", json=commit)
-    rows = db.get(f"/api/admin/audit?action=commit.push&limit=5").json()["entries"]
+    rows = db.get("/api/admin/audit?action=commit.push&limit=5").json()["entries"]
     mine = next(r for r in rows if r["details"]["hash"] == commit["hash"])
     assert mine["status_code"] == resp.status_code == 201
 
@@ -1723,7 +1725,6 @@ def test_audit_filters_action_project_time_and_pagination(db):
 
 
 def test_audit_retention_sweep_runs_during_gc(db, monkeypatch):
-    from datetime import datetime, timedelta
 
     commit = _make_commit("audit-retention")
     db.post("/api/commits", json=commit)
@@ -2872,7 +2873,7 @@ class TestHardTenancy:
         real default (off, no fixture applied), a caller can push under ANY project_id,
         read ANY project's data, and list every project -- exactly v1.3.1 behavior,
         proving this whole phase adds nothing observable until explicitly turned on."""
-        obj_hash = _upload_object(db, b"unconfigured-proof")
+        _upload_object(db, b"unconfigured-proof")
         resp = db.post("/api/commits", json={
             "hash": "c" * 64, "message": "m", "root_tree_hash": "r" * 64,
             "project_id": "anyone-can-use-this-project-id", "project_name": "p",
@@ -4130,3 +4131,60 @@ class TestFootprintV163:
         assert resp.status_code == 200
         assert "av_process_rss_bytes " in resp.text
         assert "av_process_peak_rss_bytes " in resp.text
+
+
+# ---------------------------------------------------------------------------
+# V1.9.0: tag refs, tenant lifecycle, user delete, custom roles
+# ---------------------------------------------------------------------------
+
+def test_tag_refs_are_kept_apart_from_branches(db):
+    c1, c2 = _make_commit("tag-a"), _make_commit("tag-b")
+    for c in (c1, c2):
+        assert db.post("/api/commits", json=c).status_code == 201
+    assert db.put("/api/refs/p1/main", json={"commit_hash": c1["hash"]}).status_code == 200
+    tag = {"commit_hash": c1["hash"], "kind": "tag", "meta": {"message": "r1"}}
+    assert db.put("/api/refs/p1/tags/v1", json=tag).status_code == 200
+    # idempotent re-push, but moving needs force
+    assert db.put("/api/refs/p1/tags/v1", json=tag).status_code == 200
+    moved = {**tag, "commit_hash": c2["hash"]}
+    assert db.put("/api/refs/p1/tags/v1", json=moved).status_code == 409
+    assert db.put("/api/refs/p1/tags/v1", json={**moved, "force": True}).status_code == 200
+    assert list(db.get("/api/refs", params={"project_id": "p1"}).json()) == ["p1/main"]
+    assert db.get("/api/refs", params={"project_id": "p1", "kind": "tag"}).json() == {"p1/tags/v1": c2["hash"]}
+    assert "p1/tags/v1" in db.get("/api/sync/refs").json()["tags"]
+    assert db.put("/api/refs/p1/notags", json={**tag}).status_code == 422
+    assert db.delete("/api/refs/p1/main").status_code == 422  # branches are not deletable here
+    assert db.delete("/api/refs/p1/tags/v1").status_code == 200
+    assert db.get("/api/refs", params={"project_id": "p1", "kind": "tag"}).json() == {}
+
+
+def test_tenant_lifecycle_endpoints(db):
+    slug = f"acme-{uuid.uuid4().hex[:6]}"
+    assert db.post("/api/tenants", json={"slug": slug, "name": "Acme"}).status_code == 200
+    listed = db.get("/api/tenants").json()["tenants"]
+    assert slug in {t["slug"] for t in listed}
+    assert db.patch(f"/api/tenants/{slug}", json={"name": "Acme Inc"}).json()["name"] == "Acme Inc"
+    assert db.patch(f"/api/tenants/{slug}", json={"slug": "x"}).status_code == 422
+    assert db.post(f"/api/tenants/{slug}/suspend").json()["status"] == "suspended"
+    assert db.post(f"/api/tenants/{slug}/resume").json()["status"] == "active"
+    assert db.get("/api/tenants/nope").status_code == 404
+
+
+def test_custom_role_rules(db):
+    ok = db.post("/api/roles", json={"name": "labeler", "permissions": ["read"]})
+    assert ok.status_code == 200 and ok.json()["status"] == "created"
+    assert db.post("/api/roles", json={"name": "owner", "permissions": ["read"]}).status_code == 422
+    assert db.post("/api/roles", json={"name": "wild", "permissions": ["*"]}).status_code == 422
+    assert db.get("/api/roles/labeler").json()["permissions"] == ["read"]
+
+
+def test_user_delete_frees_username_and_hides_user(db):
+    created = db.post("/api/users", json={"username": "temp-user"})
+    assert created.status_code == 200
+    uid = created.json()["id"]
+    assert db.get(f"/api/users/{uid}").json()["username"] == "temp-user"
+    assert db.delete(f"/api/users/{uid}").json()["status"] == "deleted"
+    assert db.get(f"/api/users/{uid}").json()["status"] == "deleted"  # by id, for audit lookups
+    assert uid not in {u["id"] for u in db.get("/api/users").json()["users"]}
+    assert db.delete(f"/api/users/{uid}").status_code == 404
+    assert db.post("/api/users", json={"username": "temp-user"}).status_code == 200

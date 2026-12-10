@@ -3,7 +3,6 @@ that must not regress, evaluated against HEAD's metrics using the same compariso
 primitives `cmd_policy.py`'s model-gate policies use. Suites are content-addressed
 (`casobj.py`); `.av/canaries.json` maps a human name to its suite's CAS object id.
 """
-import datetime
 import json
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)

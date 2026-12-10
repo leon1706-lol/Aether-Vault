@@ -15,7 +15,6 @@ cross-commit dedup WORK over the whole set:
 Native-core tests skip cleanly when aether_core isn't built; the attributes matrix is
 framework-free and always runs.
 """
-import shutil
 
 import pytest
 

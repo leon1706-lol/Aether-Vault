@@ -32,7 +32,7 @@ def test_snapshot_has_every_key():
 
 def test_child_sampler_sees_an_allocation():
     code = "b = bytearray(150 * 2**20); b[::4096] = b'x' * len(b[::4096]); import time; time.sleep(0.4)"
-    proc = subprocess.Popen([sys.executable, "-c", code])
+    proc = subprocess.Popen([sys.executable, "-c", code])  # isolation: ok - process-tree probe, no repo or network
     with sysres.ChildRssSampler(proc) as sampler:
         proc.wait(timeout=30)
     if sampler.source == "unavailable":
@@ -45,7 +45,7 @@ def test_child_sampler_covers_descendants():
     report the 4 MB stub. The tree's peak must see the grandchild's allocation."""
     child = "b = bytearray(120 * 2**20); b[::4096] = b'x' * len(b[::4096]); import time; time.sleep(0.6)"
     parent = f"import subprocess, sys; subprocess.run([sys.executable, '-c', {child!r}])"
-    proc = subprocess.Popen([sys.executable, "-c", parent])
+    proc = subprocess.Popen([sys.executable, "-c", parent])  # isolation: ok - process-tree probe, no repo or network
     with sysres.ChildRssSampler(proc) as sampler:
         proc.wait(timeout=60)
     if sampler.source == "unavailable":
@@ -59,7 +59,7 @@ def test_child_sampler_covers_descendants():
 def test_child_sampler_can_exclude_descendants():
     child = "b = bytearray(120 * 2**20); b[::4096] = b'x' * len(b[::4096]); import time; time.sleep(0.5)"
     parent = f"import subprocess, sys; subprocess.run([sys.executable, '-c', {child!r}])"
-    proc = subprocess.Popen([sys.executable, "-c", parent])
+    proc = subprocess.Popen([sys.executable, "-c", parent])  # isolation: ok - process-tree probe, no repo or network
     with sysres.ChildRssSampler(proc, include_descendants=False) as sampler:
         proc.wait(timeout=60)
     if sampler.source == "unavailable":
@@ -107,7 +107,7 @@ def test_module_scope_imports_stay_minimal():
         "import sys; import av_cli.sysres; "
         "print(','.join(m for m in ('ctypes','subprocess','threading','re') if m in sys.modules))"
     )
-    result = subprocess.run([sys.executable, "-S", "-c", code], capture_output=True, text=True, timeout=60,
+    result = subprocess.run([sys.executable, "-S", "-c", code], capture_output=True, text=True, timeout=60,  # isolation: ok - process-tree probe, no repo or network
                             cwd=str(__import__("pathlib").Path(__file__).resolve().parents[1] / "python"))
     assert result.returncode == 0, result.stderr
     loaded = {m for m in result.stdout.strip().split(",") if m}

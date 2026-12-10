@@ -353,7 +353,7 @@ client-side-only gate cannot protect an eval suite from the very agent being sco
 against it. A `require_scope` denial is a `403` with `{"error": "scope_denied",
 "required_scope": "<scope>"}`, distinct from `require_token`'s `401` (the caller
 authenticated fine; they lack one permission), audited as `scope.denied`, and surfaced
-by the CLI as exit code 20 wherever a call site maps it (see docs/for-agents.md's
+by the CLI as exit code 20 wherever a call site maps it (see docs/agents/for-agents.md's
 exit-code table).
 
 **Verified:** stack-free unit tests (`tests/test_scopes.py`) cover scopes parsing
@@ -461,7 +461,7 @@ pushes referencing an UNKNOWN run lazily create it in `created` state — orderi
 agents never fails a push. `metrics_summary` keeps the latest value per metric, refreshed
 on every linked commit. Client surface: `av run start/finish/list/show`, `AV_RUN_ID`,
 SDK `repo.runs`. Commits auto-tag `run:<id>` (tags remain part of the hashed payload).
-Published schema: `av_cli/schemas/run-1.0.schema.json` — see `docs/contracts.md`.
+Published schema: `av_cli/schemas/run-1.0.schema.json` — see `docs/agents/contracts.md`.
 
 **Uncapped history (migration `0005`):** `GET /api/runs/{id}/summary` bounds its
 inline `commits`/`lineage` copies (`_RUN_SUMMARY_MAX_COMMITS`/`_MAX_LINEAGE_DEPTH`) —
@@ -498,7 +498,7 @@ zero background work. Retention: `AV_EVENT_RETENTION_DAYS` (default 30) swept du
 plus manual `DELETE /api/events?before_days=N`. Published schemas:
 `av_cli/schemas/event-1.0.schema.json` (one row of `data.events`) and
 `av_cli/schemas/webhook-payload-1.0.schema.json` (the signed delivery body) — see
-`docs/contracts.md`.
+`docs/agents/contracts.md`.
 
 **Webhook delivery ledger (migration `0003`):** every fan-out attempt persists a
 `webhook_deliveries` row BEFORE its POST (`pending`) and updates it after
@@ -608,7 +608,7 @@ dataset classification (extension+name heuristics), byte totals, and a one-sente
 summary. Consumers: `av diff`, `.avh.semantic_summary`, WebUI expanded commits and the
 run-detail panel (client-side re-composition in `webui/src/lib/runDetail.ts`). The
 dict shape is additive-only by policy. Published schema:
-`av_cli/schemas/semdiff-1.0.schema.json` — see `docs/contracts.md`.
+`av_cli/schemas/semdiff-1.0.schema.json` — see `docs/agents/contracts.md`.
 
 **Server-side parity:** `server.py::_summarize_tree_diff()` independently
 re-implements the full schema above (models/chunks/datasets, not just files/totals) — it deliberately never imports `av_cli` (the server package ships and deploys
@@ -628,7 +628,7 @@ and: `lineage{run_id,parent_run_ids,code_pointer{git_remote,git_sha,dirty}}`,
 `context_memory{notes[],metrics_history_tail[]}` — notes are APPEND-ONLY in
 `.av/context/memory.jsonl` (`av context note`) and survive every regeneration.
 Readers must tolerate unknown sections; writers must run `validate_handoff()` in CI paths.
-Published schema: `av_cli/schemas/avh-2.0.schema.json` — see `docs/contracts.md`.
+Published schema: `av_cli/schemas/avh-2.0.schema.json` — see `docs/agents/contracts.md`.
 
 ## Promotion Policy Contract
 
@@ -1226,7 +1226,7 @@ pre-destruction commit and its ref both read back byte-identical, with the actua
 wall-clock restore time printed as this run's measured RTO. `tests/test_cmd_admin.py`
 covers argument validation, manifest tamper-detection, and the force-refusal contract
 with mocked subprocess calls (no Postgres/Docker needed for that layer). See
-[`docs/dr.md`](../docs/dr.md) for the measured-RTO/stated-RPO distinction.
+[`docs/operations/dr.md`](../docs/operations/dr.md) for the measured-RTO/stated-RPO distinction.
 
 ## Audit Log Hash-Chain Contract (migration 0016)
 
@@ -1307,7 +1307,7 @@ Exposes: `av_http_requests_total` (by method/path-template/status-class),
 not a counter), and `av_db_pool_checked_out` per pool. **Per-process only, honestly** —
 like the in-process rate limiter's own documented N-replica caveat, a real multi-replica
 deployment scrapes each replica independently; this file makes no attempt to aggregate
-across replicas. See `docs/slo.md` for what this does and does not yet back.
+across replicas. See `docs/operations/slo.md` for what this does and does not yet back.
 
 **Verified:** `tests/test_server.py::TestMetrics` (live) — the endpoint renders valid
 Prometheus text, correctly counts a known number of requests by path/status, and reports
@@ -1574,3 +1574,15 @@ CI parity has one bespoke guard: `scripts/check_eager_annotations.py` scans for 
 Two collection-side facts keep every invocation style working: `pyproject.toml` sets `[tool.pytest.ini_options] pythonpath = ["."]`, and `tests/conftest.py` owns shared fixtures plus the end-of-run skip-summary hook (skips-by-design print their bucket and the exact `docker compose up` command instead of a bare count). The pythonpath line was itself a CI fix — one entry covering every job instead of per-workflow churn.
 
 Environment expectations for the live-server tier: `tests/test_server.py` skips cleanly when Postgres/Redis are unreachable (env vars `AV_TEST_DATABASE_URL` / `AV_TEST_REDIS_URL`), the CI `server-tests` job provisions both as service containers, and bare-metal uvicorn jobs must export a writable `AV_DATA_DIR` — the failure story behind that last one is in [infrastructure.md](infrastructure.md).
+
+## Formal Verification Contract (v1.9.0)
+
+The pure decision logic is specified in Lean 4 under `formal/AetherVaultFormal/` and tied to the running code three ways: (1) `GenCases.lean`
+writes `tests/formal_cases/<target>.json` (with the spec's SHA-256) and `tests/test_formal_differential_*.py` run the real Python, or the
+C++ `aether_core` for chunking, on those cases; (2) a drift test fails when a spec changes without regenerated cases; (3)
+`formal/inventory.json` classifies every top-level function outside `cmd_*.py` as `spec:<Target>` or `excluded:<reason>`, with no backlog
+bucket. Logic that was buried in commands or the server was extracted into importable modules first (`policy_gate`, `freeze_gate`,
+`review_gate`, `revparse`, `refnames`, `budget_rules`, `authz`, `gc_mark`, and `src/cdc.h` for the chunker). `scripts/check_axioms.py`
+allows only the standard Lean axioms and `av prove --check-sorry` forbids `sorry`. The map of what covers what is
+`development/verification.md`; the safety modules are additionally mutation-checked (`scripts/mutation_check.py`, baseline
+`development/mutation-baseline.json`) and fuzzed (`fuzz/`).

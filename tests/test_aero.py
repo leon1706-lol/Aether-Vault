@@ -1,6 +1,5 @@
 """`av aero`: ISA atmosphere, non-dimensional numbers, simulation-case indexing (V1.8.0)."""
 import json
-import math
 import zipfile
 
 import pytest

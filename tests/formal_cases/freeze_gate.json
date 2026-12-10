@@ -1,0 +1,117 @@
+{
+ "target": "freeze_gate",
+ "spec_files": [
+  "AetherVaultFormal/FreezeGate.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "frozen": false,
+    "action": "promote"
+   },
+   "expected": {
+    "blocked": false
+   }
+  },
+  {
+   "input": {
+    "frozen": false,
+    "action": "self_edit"
+   },
+   "expected": {
+    "blocked": false
+   }
+  },
+  {
+   "input": {
+    "frozen": false,
+    "action": "rollback"
+   },
+   "expected": {
+    "blocked": false
+   }
+  },
+  {
+   "input": {
+    "frozen": false,
+    "action": "read"
+   },
+   "expected": {
+    "blocked": false
+   }
+  },
+  {
+   "input": {
+    "frozen": false,
+    "action": "status"
+   },
+   "expected": {
+    "blocked": false
+   }
+  },
+  {
+   "input": {
+    "frozen": false,
+    "action": ""
+   },
+   "expected": {
+    "blocked": false
+   }
+  },
+  {
+   "input": {
+    "frozen": true,
+    "action": "promote"
+   },
+   "expected": {
+    "blocked": true
+   }
+  },
+  {
+   "input": {
+    "frozen": true,
+    "action": "self_edit"
+   },
+   "expected": {
+    "blocked": true
+   }
+  },
+  {
+   "input": {
+    "frozen": true,
+    "action": "rollback"
+   },
+   "expected": {
+    "blocked": false
+   }
+  },
+  {
+   "input": {
+    "frozen": true,
+    "action": "read"
+   },
+   "expected": {
+    "blocked": false
+   }
+  },
+  {
+   "input": {
+    "frozen": true,
+    "action": "status"
+   },
+   "expected": {
+    "blocked": false
+   }
+  },
+  {
+   "input": {
+    "frozen": true,
+    "action": ""
+   },
+   "expected": {
+    "blocked": false
+   }
+  }
+ ],
+ "spec_sha256": "e2733d2e030a5e3e88d44c750f30b450ba29bd5f6fd073a2641960687b2814a8"
+}

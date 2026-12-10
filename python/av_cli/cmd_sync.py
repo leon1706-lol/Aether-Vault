@@ -17,13 +17,28 @@ from .core import (
 
 
 
+def _remote_target(repo_root, cfg: dict, remote_name: str | None) -> tuple[str, str | None]:
+    """(url, token) for `--remote NAME`; the default keeps the historical `.av/config` lookup."""
+    if remote_name and remote_name != "origin":
+        return resolve_remote(repo_root, cfg, remote=remote_name)
+    return cfg.get("remote_url", "http://localhost:8000"), cfg.get("remote_api_token")
+
+
+def _receive_tags(repo_root, client, cfg: dict) -> list[str]:
+    from .sync import receive_tags
+
+    return receive_tags(repo_root, client, cfg)
+
+
 @click.command("clone")
 @click.argument("project")
 @click.argument("directory", required=False)
 @click.option("--remote-url", default=None, metavar="URL",
               help="Registry to clone from (default: $AV_REMOTE_URL, else http://localhost:8000).")
 @click.option("--token", default=None, help="Access token for a Protected registry.")
-def clone(project: str, directory: str | None, remote_url: str | None, token: str | None) -> None:
+@click.option("--remote", "remote_name", default="origin", metavar="NAME",
+              help="Name to record the source registry under (default: origin; always the repo's remote_url too).")
+def clone(project: str, directory: str | None, remote_url: str | None, token: str | None, remote_name: str) -> None:
     """Clone an existing project from a registry into a new directory. Downloads the
     project's full commit history and materializes the default branch's tip; the cloned
     repo inherits the source project's identity, so pushes from either copy land in the
@@ -66,6 +81,14 @@ def clone(project: str, directory: str | None, remote_url: str | None, token: st
     })
     if api_token:
         cfg["remote_api_token"] = api_token
+    if remote_name != "origin":
+        from .remotes import RemoteConfigError, add_remote
+
+        try:
+            cfg = add_remote(cfg, remote_name, url)
+        except RemoteConfigError as exc:
+            shutil_rmtree_quiet(target, created_target)
+            fail(ctx, "validation", str(exc))
     save_config(target, cfg)
 
     # Commits are written as each page arrives (V1.6.3) -- only the tip's tree is kept in
@@ -95,20 +118,23 @@ def clone(project: str, directory: str | None, remote_url: str | None, token: st
         tip_tree = {}
 
     heads_dir = target / ".av" / "refs" / "heads"
-    atomic_write_text(heads_dir / branch, tip_hash)
-    atomic_write_text(target / ".av" / "HEAD", f"ref: refs/heads/{branch}\n")
+    from . import refs as _refs
+
+    _refs.set_head(target, f"ref: refs/heads/{branch}", "clone")
+    _refs.write_ref(target, f"refs/heads/{branch}", tip_hash, f"clone: {tip_hash[:7]}")
     for stale in heads_dir.iterdir():
         if stale.name != branch and not stale.read_text().strip():
             stale.unlink()
 
     downloaded = sync.ensure_objects_local(target, client, tip_tree)
     _materialize_tree(target, client, tip_tree, Index(target))
+    tags_received = _receive_tags(target, client, load_config(target))
 
     if output_is_json(ctx):
         emit_json(ctx, "clone", data={
             "project_id": pid, "project_name": proj.get("project_name"),
             "directory": str(target), "branch": branch, "tip": tip_hash,
-            "commits": count, "downloaded_objects": downloaded,
+            "commits": count, "downloaded_objects": downloaded, "tags_received": tags_received,
         })
         return
     msg = f"Cloned '{proj.get('project_name')}' ({count} commit(s)) into {target}"
@@ -119,6 +145,12 @@ def clone(project: str, directory: str | None, remote_url: str | None, token: st
     click.echo(detail)
 
 
+def shutil_rmtree_quiet(target, created_target: bool) -> None:
+    import shutil
+
+    shutil.rmtree(target, ignore_errors=True) if created_target else shutil.rmtree(target / ".av", ignore_errors=True)
+
+
 # Lives in core.py::tip_run_id() so _finalize_commit's ref-race path can share it too;
 # re-exported here so nothing else breaks.
 from .core import tip_run_id as _tip_run_id  # noqa: F401
@@ -127,7 +159,9 @@ from .core import tip_run_id as _tip_run_id  # noqa: F401
 @click.command()
 @click.option("--force", "-f", is_flag=True, default=False,
               help="Discard uncommitted local changes instead of aborting.")
-def pull(force: bool) -> None:
+@click.option("--remote", "remote_name", default=None, metavar="NAME",
+              help="Registry to pull from: a name from `av remote list` (default: origin).")
+def pull(force: bool, remote_name: str | None) -> None:
     """Fetch the current branch from the registry and fast-forward onto it.
 
     Pull is deliberately fast-forward-only: when local and remote histories have diverged
@@ -148,21 +182,26 @@ def pull(force: bool) -> None:
     ref_path = repo_root / ".av" / "refs" / "heads" / branch
     local_tip = ref_path.read_text().strip() if ref_path.exists() else ""
 
-    client = VaultClient(cfg.get("remote_url", "http://localhost:8000"), cfg.get("remote_api_token"))
+    remote_url, remote_token = _remote_target(repo_root, cfg, remote_name)
+    client = VaultClient(remote_url, remote_token)
     if not client.server_available():
-        fail(ctx, "validation", f"Registry unreachable at {cfg.get('remote_url')}.")
+        fail(ctx, "validation", f"Registry unreachable at {remote_url}.")
 
     remote_ref = f"{cfg['project_id']}/{branch}"
     remote_tip = client.get_ref(remote_ref)
     if not remote_tip:
+        tags_received = _receive_tags(repo_root, client, cfg)
         if output_is_json(ctx):
-            emit_json(ctx, "pull", data={"pulled": False, "reason": "no_remote_branch", "branch": branch})
+            emit_json(ctx, "pull", data={"pulled": False, "reason": "no_remote_branch", "branch": branch,
+                                         "tags_received": tags_received})
             return
         click.secho(f"No remote branch '{branch}' on the registry — nothing to pull.", fg="yellow")
         return
     if remote_tip == local_tip:
+        tags_received = _receive_tags(repo_root, client, cfg)
         if output_is_json(ctx):
-            emit_json(ctx, "pull", data={"pulled": False, "reason": "up_to_date", "tip": local_tip})
+            emit_json(ctx, "pull", data={"pulled": False, "reason": "up_to_date", "tip": local_tip,
+                                         "tags_received": tags_received})
             return
         click.secho("Already up to date.")
         return
@@ -274,12 +313,15 @@ def pull(force: bool) -> None:
     tree = tip_data.get("tree", {}) if tip_data else {}
     sync.ensure_objects_local(repo_root, client, tree)
     _materialize_tree(repo_root, client, tree, idx)
-    atomic_write_text(ref_path, remote_tip)
+    from . import refs as _refs
+
+    _refs.write_ref(repo_root, f"refs/heads/{branch}", remote_tip, "pull: fast-forward")
+    tags_received = _receive_tags(repo_root, client, cfg)
 
     if output_is_json(ctx):
         emit_json(ctx, "pull", data={
             "pulled": True, "branch": branch, "from": local_tip or None, "to": remote_tip,
-            "new_commits": len(fetched),
+            "new_commits": len(fetched), "tags_received": tags_received,
         })
         return
     click.secho(
@@ -341,18 +383,17 @@ def merge(target: str, message: str | None, policy_ours: bool, policy_theirs: bo
             candidate_ref="HEAD",  # v1.2.5: require_signature, same "ours" semantics as above
         )
 
-    heads_dir = repo_root / ".av" / "refs" / "heads"
+    repo_root / ".av" / "refs" / "heads"
 
     def _resolve_target() -> str | None:
-        if (heads_dir / target).exists():
-            return (heads_dir / target).read_text().strip()
+        from .refs import RevisionError
+
         try:
-            resolved = find_commit_file(repo_root, target)
-            return resolved.stem
-        except FileNotFoundError:
+            return resolve_rev(repo_root, target)
+        except RevisionError as exc:
+            if exc.reason == "ambiguous_revision":
+                raise
             return None
-        except AmbiguousCommitHash as exc:
-            fail(ctx, "validation", exc.message)
 
     theirs = _resolve_target()
     client = VaultClient(cfg.get("remote_url", "http://localhost:8000"), cfg.get("remote_api_token"))
@@ -396,7 +437,9 @@ def merge(target: str, message: str | None, policy_ours: bool, policy_theirs: bo
         tree = tip_data.get("tree", {})
         sync.ensure_objects_local(repo_root, client, tree)
         _materialize_tree(repo_root, client, tree, idx)
-        atomic_write_text(our_ref_path, theirs)
+        from . import refs as _refs
+
+        _refs.write_ref(repo_root, f"refs/heads/{branch}", theirs, f"merge {target}: fast-forward")
         if output_is_json(ctx):
             emit_json(ctx, "merge", data={
                 "merged": True, "fast_forward": True, "branch": branch,
@@ -558,9 +601,11 @@ def merge(target: str, message: str | None, policy_ours: bool, policy_theirs: bo
               help="Restrict a layer-split entry to just these named layers (repeatable). "
                    "Requires exactly one PATH — the single-layer partial-fetch capability "
                    "no other tool in the benchmark suite has (see benchmarks/README.md).")
+@click.option("--remote", "remote_name", default=None, metavar="NAME",
+              help="Registry to fetch from: a name from `av remote list` (default: origin).")
 @click.option("--all", "fetch_all", is_flag=True, default=False,
               help="Prefetch every object HEAD's tree references, ignoring PATHS.")
-def fetch(paths: tuple, layer_names: tuple, fetch_all: bool) -> None:
+def fetch(paths: tuple, layer_names: tuple, remote_name: str | None, fetch_all: bool) -> None:
     """Download the objects one or more tracked paths need at HEAD into `.av/objects`,
     without touching the working tree. Warms the local object store before an offline
     session, or fetches just one named layer of a large layer-split checkpoint --
@@ -580,9 +625,10 @@ def fetch(paths: tuple, layer_names: tuple, fetch_all: bool) -> None:
         selected = sync.resolve_fetch_targets(
             tree, rel_paths, fetch_all=fetch_all, layer_names=list(layer_names),
         )
-        client = VaultClient(*resolve_remote(repo_root))
+        client = VaultClient(*resolve_remote(repo_root, remote=remote_name))
         pool_size = python_pool_size(resolve_threads(repo_root))
         result = sync.download_selected_objects(repo_root, client, selected, pool_size)
+        tags_received = _receive_tags(repo_root, client, load_config(repo_root))
     except NetworkError as exc:
         fail(ctx, "unreachable_queued", f"{exc} Safe to retry once it's back.", command="fetch")
     except ValidationError as exc:
@@ -593,6 +639,7 @@ def fetch(paths: tuple, layer_names: tuple, fetch_all: bool) -> None:
     if json_mode:
         emit_json(ctx, "fetch", data={
             "fetched": fetched, "already_local": already_local, "bytes": total_bytes,
+            "tags_received": tags_received,
         })
         return
     if not fetched:

@@ -213,7 +213,7 @@ def read_env_token(compose_file: Path, key: str = "AV_API_TOKEN") -> str | None:
     env_path = compose_file.parent / ".env"
     if not env_path.exists():
         return None
-    for line in env_path.read_text(encoding="utf-8").splitlines():
+    for line in env_path.read_text(encoding="utf-8", errors="replace").splitlines():
         if line.strip().startswith(f"{key}="):
             value = _unquote_env_value(line.split("=", 1)[1])
             return value or None

@@ -75,7 +75,7 @@ shared logic lives in `core.py`, commands live one-feature-per `cmd_*.py`, and
   `run-1.0`, `webhook-payload-1.0`, `semdiff-1.0`, `avh-2.0`), shipped in the wheel via
   `package_data` so an external validator can check against the exact schema this project
   enforces structurally. Loaded via `core.load_contract_schema()`. See
-  [`docs/contracts.md`](../../docs/contracts.md) for the stability policy.
+  [`docs/agents/contracts.md`](../../docs/agents/contracts.md) for the stability policy.
 
 ## Design invariants
 

@@ -132,6 +132,9 @@ cosign verify-attestation --type slsaprovenance \
 docker buildx imagetools inspect ghcr.io/leon1706-lol/aether-vault-engine:<tag> --format '{{ json .SBOM }}'
 ```
 
+The Docker Hub mirror `12leon/aether-vault-engine` carries the same build; attestations are published to GHCR, so verify the digest there
+(the digests match because the same push produces both tags).
+
 **What this does and does not mean** (same honesty standard as signed commits above):
 it proves the artifact was built by THIS repository's `release.yml` workflow, from the
 tagged commit, on GitHub's own runners — not that the code itself is free of bugs or

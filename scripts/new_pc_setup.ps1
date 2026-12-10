@@ -15,7 +15,7 @@ the webui's packages, and runs `av doctor` and `av hardware show`. Every step ch
     powershell -File scripts/new_pc_setup.ps1 -InstallTools [-SkipBuildTools]
     powershell -File scripts/new_pc_setup.ps1 -Project -RepoPath D:\aether-vault [-FromBundle E:\av-transfer\repo.bundle]
 
-The next steps (migrate import, hardware verify) are printed at the end of -Project and are in docs/new-machine.md.
+The next steps (migrate import, hardware verify) are printed at the end of -Project and are in docs/getting-started/new-machine.md.
 #>
 param(
     [switch]$Check,
@@ -159,7 +159,7 @@ function Initialize-Project {
     Invoke-Checked "av doctor" { & $av doctor }
     Invoke-Checked "av hardware show" { & $av hardware show }
     Write-Host ""
-    Write-Host "Next (docs/new-machine.md):"
+    Write-Host "Next (docs/getting-started/new-machine.md):"
     Write-Host "  1. av migrate import --source <drive>\av-transfer --repo $RepoPath --yes ; av migrate verify --manifest <drive>\av-transfer\manifest.json --repo $RepoPath"
     Write-Host "  2. av hardware verify --save ; av hardware profile --set workstation"
     Write-Host "  3. av test --workers auto"

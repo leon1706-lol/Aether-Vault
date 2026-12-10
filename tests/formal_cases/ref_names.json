@@ -1,0 +1,2561 @@
+{
+ "target": "ref_names",
+ "spec_files": [
+  "AetherVaultFormal/RefNames.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "name": "-b\u00e9.lock//\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "featx"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "1"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": ".lock\u00e9-"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "_ feat1a"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "1-1amain1"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "\n/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\u00e9a."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".git_"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "b..."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".lock.git.._.-"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "xbfeat//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "..//b"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".git1\u00e9a\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "-\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "1"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": ".lock-"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "..mainfeat....."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "feat 11"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "b/1b_"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": ".lockfeat"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "/\\.."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\\main"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\n\u00e9b//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "main"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": ".gitmain\\..git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "feat/.. \n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": " ..lock_//\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".lockfeatb1"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "...a-"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\\1-1"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\u00e9.//.git\\1"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\n_\nmainb//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "feat\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a\\b.git\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a\\\u00e9..b-"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "1x...."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "_\\a_"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "...\u00e9.git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "feat\u00e9feat.git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "1.git../"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "/\\.lock.-"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "featfeatmain"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\n//\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "-\\_main1-"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "b\nx\\-"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".lock\nmain.."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "-bx1x.lock"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "//xbmainb"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\\.git/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "main..locka-"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a\nx\n.feat"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "1a"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "x-"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "x1"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".git\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "1\nxa"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": " .lock.."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a1main"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "//.."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "bmainfeat"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "\\\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".git.. /-\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": " /"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a\u00e9..aa"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "//-main.git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "feat"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": ".b.lock1..\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "//../1x."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\nx"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "x \\x/.git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".git//b.git.git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "b.. .\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\nb\\ "
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "/b_..\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a\\_"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a//.git\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "11.locka.\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "//feat"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "b..git\n/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "_.git-//\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "main\\main///a"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "b\u00e9\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\n1.git."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "....////.lock"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "/\u00e9main.git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\\1"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "-...git_.git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "feat//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "main.-"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "/.git\\x\\//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "_"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "b//b\u00e9.lock1"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": " "
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "main"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\u00e91"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\nbx\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".main/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "b\\.git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "feat..._"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": " feat .1feat"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "main\n..\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "/feat.git ."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "/feat"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".lock-afeat/.git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "../-b"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "feat//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "_\\//xbx"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\n _//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "/b- 1main"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "-xa"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "/a"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "////.git.lock "
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".\\.git.git/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "x_.lockx//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "_main1xa"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "..a\na\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".ab\nmain"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".git.git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "//\u00e9.lock..x"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "feat .lock "
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": " a x\u00e9\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\\_"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "_////\n .git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\u00e9_b .._"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": " .git/featx"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "x. a.1"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "_\u00e91\n\\\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "-.."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "-/x"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "_-maina1"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "  /.git\\main"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".lock1x\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "///.."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "_ //xmainfeat"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "xx"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": ".lock-x\u00e9 "
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "1x\nax"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "b//\u00e9-.git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "//1\u00e9.git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\\//11"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "bfeat- "
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "_\\1"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a\u00e9_a"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".git.._ .gitx"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "..//b a"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".x\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "xb-"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "...\n..main"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".lock. ."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".git...lockafeat"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "1"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": " -.lockx/.git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\u00e9.lock"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\u00e9a "
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "main-b"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "//feat "
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".git."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".lock"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": " "
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "1feat..//feat1"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\u00e9main"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "-\\_b"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".git\\-"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "_.. .git_.lock"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".b..\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".git-mainamain"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": " -"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "_b\\b/\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "xmainmain...b"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "ab\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\n1b.lock_//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "b.main./b"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "/..."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "_ "
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "-x.git"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "_/ -.git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".lock..main"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "_"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "- .git1"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\\.lockmain_..\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\\.."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "/main"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "1main/b\u00e9\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "bfeat"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "main.lock"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "/.-a-"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "/.lock"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\u00e9x"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "..////"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "..feat"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "x.\u00e9\n-.git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "b\n-/\\\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "main\u00e9\nx"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "1"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "\\\n\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "-/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\n-//\n//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "-\\//\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".gitmain.git//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".///.git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "mainbmain"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\n\u00e9b\u00e9...."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "../\\/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "_1feat"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "///  "
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "xa//.lock.git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".git\u00e9xxmain.git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "_mainmain.."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "axfeat"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "b ../"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "//...git../"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\n/ab/."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\n1"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a//.\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".a/.lockmain"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "b//.."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\u00e9x//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".lock"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "b\n\u00e9.."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "..b .git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\u00e9_1 xx"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".git\n\n\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "feat_\n.git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\n_//\\.."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "..-"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "b/-1"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "a-"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "__feat .lock\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "xa.lock"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "/1/.lock.git"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "_"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": ".//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "..\\ /"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\u00e9\\.._"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "feat  "
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "-.b"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "main"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "a/b"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "/a"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a//b"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a..b"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": ".a"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a/.b"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a.lock"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a.lock/b"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a/b.lock"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "x y"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a\\b"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "\u00fcn\u00ef"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "tab\there"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "name": "a/b/c-1_2.3"
+   },
+   "expected": {
+    "valid": true
+   }
+  }
+ ],
+ "spec_sha256": "59a3cd09b2a582f8d1734f088a526a3e1b79bd96316772698bd2ca2c8d1299e0"
+}

@@ -1,0 +1,4224 @@
+{
+ "target": "policy_gate",
+ "spec_files": [
+  "AetherVaultFormal/PolicyGate.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "threshold": {
+     "num": -11,
+     "den": 5
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": -3,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -1,
+     "den": 5
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -13,
+     "den": 5
+    },
+    "op": "<",
+    "candidate": {
+     "num": 1,
+     "den": 1
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -7,
+     "den": 10
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<",
+    "candidate": {
+     "num": 17,
+     "den": 10
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -3,
+     "den": 10
+    },
+    "op": "<",
+    "candidate": {
+     "num": -8,
+     "den": 5
+    },
+    "baseline": {
+     "value": {
+      "num": 12,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -9,
+     "den": 5
+    },
+    "op": "<",
+    "candidate": {
+     "num": -19,
+     "den": 10
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -13,
+     "den": 5
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 5
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": -9,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 19,
+     "den": 10
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 29,
+     "den": 10
+    },
+    "op": "<",
+    "candidate": {
+     "num": 0,
+     "den": 1
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -11,
+     "den": 10
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<",
+    "candidate": {
+     "num": -1,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 8,
+     "den": 5
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": -21,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -6,
+     "den": 5
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": 29,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 3,
+     "den": 10
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 13,
+     "den": 10
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": 27,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 2,
+     "den": 1
+    },
+    "op": "<",
+    "candidate": {
+     "num": -13,
+     "den": 10
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 8,
+     "den": 5
+    },
+    "op": "<",
+    "candidate": {
+     "num": -1,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -9,
+     "den": 10
+    },
+    "op": "<",
+    "candidate": {
+     "num": 2,
+     "den": 5
+    },
+    "baseline": {
+     "value": {
+      "num": -13,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -13,
+     "den": 5
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -11,
+     "den": 5
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 3,
+     "den": 1
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 12,
+     "den": 5
+    },
+    "op": "<",
+    "candidate": {
+     "num": -9,
+     "den": 10
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 2
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -11,
+     "den": 10
+    },
+    "op": "<",
+    "candidate": {
+     "num": 1,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<",
+    "candidate": {
+     "num": -14,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -19,
+     "den": 10
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -1,
+     "den": 1
+    },
+    "op": "<",
+    "candidate": {
+     "num": 13,
+     "den": 10
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -6,
+     "den": 5
+    },
+    "op": "<",
+    "candidate": {
+     "num": 3,
+     "den": 5
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -1,
+     "den": 2
+    },
+    "op": "<",
+    "candidate": {
+     "num": 1,
+     "den": 1
+    },
+    "baseline": {
+     "value": {
+      "num": -9,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -6,
+     "den": 5
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 10
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": -4,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 2
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": 29,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 10
+    },
+    "op": "<",
+    "candidate": {
+     "num": 0,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 2,
+     "den": 1
+    },
+    "op": "<",
+    "candidate": {
+     "num": -3,
+     "den": 5
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -3,
+     "den": 1
+    },
+    "op": "<",
+    "candidate": {
+     "num": 1,
+     "den": 5
+    },
+    "baseline": {
+     "value": {
+      "num": 19,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -9,
+     "den": 10
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": -29,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 11,
+     "den": 10
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": 3,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -1,
+     "den": 1
+    },
+    "op": "<",
+    "candidate": {
+     "num": 9,
+     "den": 5
+    },
+    "baseline": {
+     "value": {
+      "num": -7,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 3,
+     "den": 10
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -9,
+     "den": 5
+    },
+    "op": "<",
+    "candidate": {
+     "num": 3,
+     "den": 10
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -29,
+     "den": 10
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -2,
+     "den": 5
+    },
+    "op": "<",
+    "candidate": {
+     "num": 7,
+     "den": 10
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 3,
+     "den": 1
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 11,
+     "den": 5
+    },
+    "op": "<",
+    "candidate": {
+     "num": -3,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 21,
+     "den": 10
+    },
+    "op": "<",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 5
+    },
+    "op": "<",
+    "candidate": {
+     "num": -2,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<",
+    "candidate": {
+     "num": 3,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -3,
+     "den": 1
+    },
+    "op": "<",
+    "candidate": {
+     "num": 21,
+     "den": 10
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -1,
+     "den": 5
+    },
+    "op": "<",
+    "candidate": {
+     "num": 1,
+     "den": 5
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 0,
+     "den": 1
+    },
+    "op": "<",
+    "candidate": {
+     "num": 0,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 1
+    },
+    "op": "<",
+    "candidate": {
+     "num": 1,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -1,
+     "den": 1
+    },
+    "op": "<",
+    "candidate": {
+     "num": -1,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 2
+    },
+    "op": "<",
+    "candidate": {
+     "num": 1,
+     "den": 2
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<=",
+    "candidate": {
+     "num": 12,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 4,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": 13,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 10
+    },
+    "op": "<=",
+    "candidate": {
+     "num": 1,
+     "den": 2
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -12,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": {
+     "num": -7,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -6,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<=",
+    "candidate": {
+     "num": -4,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -12,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": -13,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -1,
+     "den": 2
+    },
+    "op": "<=",
+    "candidate": {
+     "num": 21,
+     "den": 10
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -6,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": 13,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -1,
+     "den": 2
+    },
+    "op": "<=",
+    "candidate": {
+     "num": 1,
+     "den": 2
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 9,
+     "den": 10
+    },
+    "op": "<=",
+    "candidate": {
+     "num": -2,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -12,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -7,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": {
+     "num": -11,
+     "den": 10
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 9,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": {
+     "num": 11,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -9,
+     "den": 10
+    },
+    "op": "<=",
+    "candidate": {
+     "num": 1,
+     "den": 10
+    },
+    "baseline": {
+     "value": {
+      "num": 23,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 3,
+     "den": 2
+    },
+    "op": "<=",
+    "candidate": {
+     "num": 1,
+     "den": 5
+    },
+    "baseline": {
+     "value": {
+      "num": 9,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 4,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 12,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": {
+     "num": 11,
+     "den": 10
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 17,
+     "den": 10
+    },
+    "op": "<=",
+    "candidate": {
+     "num": -1,
+     "den": 2
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<=",
+    "candidate": {
+     "num": -3,
+     "den": 10
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 5,
+     "den": 2
+    },
+    "op": "<=",
+    "candidate": {
+     "num": 11,
+     "den": 10
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 8,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 12,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 29,
+     "den": 10
+    },
+    "op": "<=",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": 1,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<=",
+    "candidate": {
+     "num": 11,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -12,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": {
+     "num": -14,
+     "den": 5
+    },
+    "baseline": {
+     "value": {
+      "num": -12,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -3,
+     "den": 2
+    },
+    "op": "<=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -12,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -1,
+     "den": 2
+    },
+    "op": "<=",
+    "candidate": {
+     "num": 0,
+     "den": 1
+    },
+    "baseline": {
+     "value": {
+      "num": 1,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -27,
+     "den": 10
+    },
+    "op": "<=",
+    "candidate": {
+     "num": -11,
+     "den": 10
+    },
+    "baseline": {
+     "value": {
+      "num": -11,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<=",
+    "candidate": {
+     "num": 3,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 17,
+     "den": 10
+    },
+    "op": "<=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<=",
+    "candidate": {
+     "num": 1,
+     "den": 2
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 3,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 11,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": {
+     "num": 13,
+     "den": 5
+    },
+    "baseline": {
+     "value": {
+      "num": -3,
+      "den": 1
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -1,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": {
+     "num": -4,
+     "den": 5
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 11,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": {
+     "num": 4,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 21,
+     "den": 10
+    },
+    "op": "<=",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -23,
+     "den": 10
+    },
+    "op": "<=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<=",
+    "candidate": {
+     "num": 5,
+     "den": 2
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -5,
+     "den": 2
+    },
+    "op": "<=",
+    "candidate": {
+     "num": 1,
+     "den": 2
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 12,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": {
+     "num": -11,
+     "den": 10
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -23,
+     "den": 10
+    },
+    "op": "<=",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -11,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -7,
+     "den": 10
+    },
+    "op": "<=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 3,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": {
+     "num": -6,
+     "den": 5
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -1,
+     "den": 2
+    },
+    "op": "<=",
+    "candidate": {
+     "num": -4,
+     "den": 5
+    },
+    "baseline": {
+     "value": {
+      "num": 11,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 12,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -13,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": 12,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": "<=",
+    "candidate": {
+     "num": -3,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -19,
+     "den": 10
+    },
+    "op": "<=",
+    "candidate": {
+     "num": -4,
+     "den": 5
+    },
+    "baseline": {
+     "value": {
+      "num": -11,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -3,
+     "den": 2
+    },
+    "op": "<=",
+    "candidate": {
+     "num": -2,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 7,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": {
+     "num": 2,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -4,
+     "den": 5
+    },
+    "op": "<=",
+    "candidate": {
+     "num": 11,
+     "den": 10
+    },
+    "baseline": {
+     "value": {
+      "num": -3,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 0,
+     "den": 1
+    },
+    "op": "<=",
+    "candidate": {
+     "num": 0,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 1
+    },
+    "op": "<=",
+    "candidate": {
+     "num": 1,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -1,
+     "den": 1
+    },
+    "op": "<=",
+    "candidate": {
+     "num": -1,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 2
+    },
+    "op": "<=",
+    "candidate": {
+     "num": 1,
+     "den": 2
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 6,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": {
+     "num": 5,
+     "den": 2
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -12,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -9,
+     "den": 10
+    },
+    "op": ">",
+    "candidate": {
+     "num": -11,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 3,
+     "den": 10
+    },
+    "op": ">",
+    "candidate": {
+     "num": 13,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">",
+    "candidate": {
+     "num": 14,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 4,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": {
+     "num": -5,
+     "den": 2
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -13,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": -3,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -12,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": {
+     "num": 14,
+     "den": 5
+    },
+    "baseline": {
+     "value": {
+      "num": -3,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -29,
+     "den": 10
+    },
+    "op": ">",
+    "candidate": {
+     "num": 7,
+     "den": 10
+    },
+    "baseline": {
+     "value": {
+      "num": -4,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 10
+    },
+    "op": ">",
+    "candidate": {
+     "num": 1,
+     "den": 10
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 8,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": {
+     "num": -14,
+     "den": 5
+    },
+    "baseline": {
+     "value": {
+      "num": 29,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -23,
+     "den": 10
+    },
+    "op": ">",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 13,
+     "den": 10
+    },
+    "op": ">",
+    "candidate": {
+     "num": -13,
+     "den": 10
+    },
+    "baseline": {
+     "value": {
+      "num": 13,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -6,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": {
+     "num": -13,
+     "den": 10
+    },
+    "baseline": {
+     "value": {
+      "num": -7,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": {
+     "num": -17,
+     "den": 10
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 2,
+     "den": 1
+    },
+    "op": ">",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": 3,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -12,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -27,
+     "den": 10
+    },
+    "op": ">",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 3,
+     "den": 2
+    },
+    "op": ">",
+    "candidate": {
+     "num": -11,
+     "den": 10
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 2
+    },
+    "op": ">",
+    "candidate": {
+     "num": -19,
+     "den": 10
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -11,
+     "den": 10
+    },
+    "op": ">",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -3,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -11,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": {
+     "num": -7,
+     "den": 5
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 2,
+     "den": 1
+    },
+    "op": ">",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": -1,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 7,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": 5,
+      "den": 2
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -3,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 3,
+     "den": 10
+    },
+    "op": ">",
+    "candidate": {
+     "num": 1,
+     "den": 10
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 8,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 13,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 27,
+     "den": 10
+    },
+    "op": ">",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">",
+    "candidate": {
+     "num": 13,
+     "den": 10
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 3,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": {
+     "num": 1,
+     "den": 1
+    },
+    "baseline": {
+     "value": {
+      "num": -9,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">",
+    "candidate": {
+     "num": -27,
+     "den": 10
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">",
+    "candidate": {
+     "num": 9,
+     "den": 10
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 5,
+     "den": 2
+    },
+    "op": ">",
+    "candidate": {
+     "num": 3,
+     "den": 5
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 12,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 29,
+     "den": 10
+    },
+    "op": ">",
+    "candidate": {
+     "num": -2,
+     "den": 1
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -1,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": {
+     "num": 7,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 6,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": -3,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">",
+    "candidate": {
+     "num": 3,
+     "den": 2
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 12,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 12,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": {
+     "num": -11,
+     "den": 5
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -1,
+     "den": 10
+    },
+    "op": ">",
+    "candidate": {
+     "num": -11,
+     "den": 10
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">",
+    "candidate": {
+     "num": 12,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -3,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": {
+     "num": 3,
+     "den": 2
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 0,
+     "den": 1
+    },
+    "op": ">",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">",
+    "candidate": {
+     "num": 14,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -8,
+     "den": 5
+    },
+    "op": ">",
+    "candidate": {
+     "num": -17,
+     "den": 10
+    },
+    "baseline": {
+     "value": {
+      "num": 21,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">",
+    "candidate": {
+     "num": -2,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 13,
+     "den": 10
+    },
+    "op": ">",
+    "candidate": {
+     "num": -3,
+     "den": 10
+    },
+    "baseline": {
+     "value": {
+      "num": 6,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 0,
+     "den": 1
+    },
+    "op": ">",
+    "candidate": {
+     "num": 0,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 1
+    },
+    "op": ">",
+    "candidate": {
+     "num": 1,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -1,
+     "den": 1
+    },
+    "op": ">",
+    "candidate": {
+     "num": -1,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 2
+    },
+    "op": ">",
+    "candidate": {
+     "num": 1,
+     "den": 2
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 0,
+     "den": 1
+    },
+    "op": ">=",
+    "candidate": {
+     "num": 9,
+     "den": 5
+    },
+    "baseline": {
+     "value": {
+      "num": 1,
+      "den": 2
+     }
+    }
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 17,
+     "den": 10
+    },
+    "op": ">=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -12,
+     "den": 5
+    },
+    "op": ">=",
+    "candidate": {
+     "num": 17,
+     "den": 10
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 1
+    },
+    "op": ">=",
+    "candidate": {
+     "num": 1,
+     "den": 2
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 5
+    },
+    "op": ">=",
+    "candidate": {
+     "num": 3,
+     "den": 2
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 29,
+     "den": 10
+    },
+    "op": ">=",
+    "candidate": {
+     "num": 2,
+     "den": 1
+    },
+    "baseline": {
+     "value": {
+      "num": -1,
+      "den": 1
+     }
+    }
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 5
+    },
+    "op": ">=",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -9,
+     "den": 10
+    },
+    "op": ">=",
+    "candidate": {
+     "num": 2,
+     "den": 5
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -1,
+     "den": 2
+    },
+    "op": ">=",
+    "candidate": {
+     "num": -21,
+     "den": 10
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 8,
+     "den": 5
+    },
+    "op": ">=",
+    "candidate": {
+     "num": -5,
+     "den": 2
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 2,
+     "den": 1
+    },
+    "op": ">=",
+    "candidate": {
+     "num": -27,
+     "den": 10
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -14,
+     "den": 5
+    },
+    "op": ">=",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": -23,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 14,
+     "den": 5
+    },
+    "op": ">=",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": -12,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -2,
+     "den": 1
+    },
+    "op": ">=",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 0,
+     "den": 1
+    },
+    "op": ">=",
+    "candidate": {
+     "num": 11,
+     "den": 10
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -12,
+     "den": 5
+    },
+    "op": ">=",
+    "candidate": {
+     "num": 23,
+     "den": 10
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 19,
+     "den": 10
+    },
+    "op": ">=",
+    "candidate": {
+     "num": -2,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">=",
+    "candidate": {
+     "num": -1,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -7,
+     "den": 5
+    },
+    "op": ">=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -7,
+     "den": 5
+    },
+    "op": ">=",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 19,
+     "den": 10
+    },
+    "op": ">=",
+    "candidate": {
+     "num": -27,
+     "den": 10
+    },
+    "baseline": {
+     "value": {
+      "num": -8,
+      "den": 5
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 11,
+     "den": 10
+    },
+    "op": ">=",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": 21,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -1,
+     "den": 1
+    },
+    "op": ">=",
+    "candidate": {
+     "num": 27,
+     "den": 10
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 9,
+     "den": 10
+    },
+    "op": ">=",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": -11,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 4,
+     "den": 5
+    },
+    "op": ">=",
+    "candidate": {
+     "num": 2,
+     "den": 1
+    },
+    "baseline": {
+     "value": {
+      "num": 3,
+      "den": 2
+     }
+    }
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -3,
+     "den": 10
+    },
+    "op": ">=",
+    "candidate": {
+     "num": 12,
+     "den": 5
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -11,
+     "den": 5
+    },
+    "op": ">=",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": 13,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">=",
+    "candidate": {
+     "num": 3,
+     "den": 10
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -7,
+     "den": 5
+    },
+    "op": ">=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">=",
+    "candidate": {
+     "num": 3,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -3,
+     "den": 2
+    },
+    "op": ">=",
+    "candidate": {
+     "num": 1,
+     "den": 10
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">=",
+    "candidate": {
+     "num": 1,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -12,
+     "den": 5
+    },
+    "op": ">=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -2,
+     "den": 1
+    },
+    "op": ">=",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 1
+    },
+    "op": ">=",
+    "candidate": {
+     "num": -13,
+     "den": 10
+    },
+    "baseline": {
+     "value": {
+      "num": -2,
+      "den": 1
+     }
+    }
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -6,
+     "den": 5
+    },
+    "op": ">=",
+    "candidate": {
+     "num": -7,
+     "den": 10
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 1
+    },
+    "op": ">=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 0,
+     "den": 1
+    },
+    "op": ">=",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -13,
+     "den": 5
+    },
+    "op": ">=",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 14,
+     "den": 5
+    },
+    "op": ">=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -7,
+     "den": 10
+    },
+    "op": ">=",
+    "candidate": {
+     "num": 27,
+     "den": 10
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 12,
+     "den": 5
+    },
+    "op": ">=",
+    "candidate": {
+     "num": 11,
+     "den": 10
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -1,
+     "den": 2
+    },
+    "op": ">=",
+    "candidate": {
+     "num": 4,
+     "den": 5
+    },
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -13,
+     "den": 10
+    },
+    "op": ">=",
+    "candidate": null,
+    "baseline": {
+     "value": {
+      "num": 5,
+      "den": 2
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -1,
+     "den": 2
+    },
+    "op": ">=",
+    "candidate": {
+     "num": 12,
+     "den": 5
+    },
+    "baseline": {
+     "value": {
+      "num": 1,
+      "den": 1
+     }
+    }
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">=",
+    "candidate": {
+     "num": -6,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -7,
+     "den": 10
+    },
+    "op": ">=",
+    "candidate": null,
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 5
+    },
+    "op": ">=",
+    "candidate": null,
+    "baseline": {
+     "value": null
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": null,
+    "op": ">=",
+    "candidate": {
+     "num": 7,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 7,
+     "den": 10
+    },
+    "op": ">=",
+    "candidate": {
+     "num": -1,
+     "den": 5
+    },
+    "baseline": {
+     "value": {
+      "num": 11,
+      "den": 10
+     }
+    }
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 23,
+     "den": 10
+    },
+    "op": ">=",
+    "candidate": {
+     "num": 9,
+     "den": 5
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 0,
+     "den": 1
+    },
+    "op": ">=",
+    "candidate": {
+     "num": 0,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 1
+    },
+    "op": ">=",
+    "candidate": {
+     "num": 1,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": -1,
+     "den": 1
+    },
+    "op": ">=",
+    "candidate": {
+     "num": -1,
+     "den": 1
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "threshold": {
+     "num": 1,
+     "den": 2
+    },
+    "op": ">=",
+    "candidate": {
+     "num": 1,
+     "den": 2
+    },
+    "baseline": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  }
+ ],
+ "spec_sha256": "ac6f2729d1d5cff0289747e6d609b9f9629749c8de6de0b3511868d44c8c647a"
+}

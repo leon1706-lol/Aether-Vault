@@ -2,7 +2,6 @@
 (v1.3.1, RSI R3: todo.md D.18-D.20)."""
 import json
 
-import pytest
 from click.testing import CliRunner
 
 from python.av_cli.main import cli

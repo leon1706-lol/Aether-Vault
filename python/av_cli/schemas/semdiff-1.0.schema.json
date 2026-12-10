@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aether-vault.dev/schemas/semdiff-1.0.json",
   "title": "Aether-Vault semantic diff",
-  "description": "python/av_cli/semdiff.py::diff_trees(). Feeds `av diff --output json`, .avh v2's semantic_summary, and GET /api/runs/{id}/summary's semantic_summary. See docs/contracts.md.",
+  "description": "python/av_cli/semdiff.py::diff_trees(). Feeds `av diff --output json`, .avh v2's semantic_summary, and GET /api/runs/{id}/summary's semantic_summary. See docs/agents/contracts.md.",
   "type": "object",
   "required": ["files", "models", "chunks", "datasets", "totals"],
   "properties": {

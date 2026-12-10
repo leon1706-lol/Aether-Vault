@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aether-vault.dev/schemas/backup-manifest-1.0.json",
   "title": "Aether-Vault backup manifest (av admin backup create, v1.3.2)",
-  "description": "python/av_cli/cmd_admin.py::backup_create(). Written alongside db.dump and the objects archive by `av admin backup create`; read back by `av admin backup verify`/`restore`. See docs/dr.md.",
+  "description": "python/av_cli/cmd_admin.py::backup_create(). Written alongside db.dump and the objects archive by `av admin backup create`; read back by `av admin backup verify`/`restore`. See docs/operations/dr.md.",
   "type": "object",
   "required": ["schema", "created_at", "av_version", "database", "objects"],
   "properties": {

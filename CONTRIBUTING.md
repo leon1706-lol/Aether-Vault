@@ -27,6 +27,10 @@ pytest tests/ -q               # full suite (Docker-dependent tests skip cleanly
 av doctor                      # repo/environment health check
 ```
 
+Optional but recommended: `git config core.hooksPath .githooks` enables the pre-commit guards (ruff, `sorry` scan, docs
+facts/links, formal inventory; see `.githooks/README.md`). A ready-made environment is in `.devcontainer/`. The Lean specs
+(`formal/`) are only needed if you change modeled logic: `av prove` builds them.
+
 For webui work:
 
 ```bash

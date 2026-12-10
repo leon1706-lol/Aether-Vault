@@ -5,7 +5,6 @@ already had every entry's staged flag cleared by `_materialize_tree` by the time
 there -- see `_finalize_commit`'s `changed_paths` docstring) and must keep scanning the
 full tree; these tests pin both behaviors so neither regresses silently.
 """
-import json
 
 import pytest
 from click.testing import CliRunner

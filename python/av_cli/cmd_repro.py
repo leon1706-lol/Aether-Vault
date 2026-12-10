@@ -1,5 +1,4 @@
 """av repro (V1.8.0): record what decides whether a rerun matches, and check that it does."""
-import fnmatch
 import hashlib
 import json
 import math

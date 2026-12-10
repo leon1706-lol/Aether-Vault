@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aether-vault.dev/schemas/run-1.0.json",
   "title": "Aether-Vault run (GET /api/runs/{id})",
-  "description": "python/av_server/server.py::_run_to_dict(). See docs/contracts.md.",
+  "description": "python/av_server/server.py::_run_to_dict(). See docs/agents/contracts.md.",
   "type": "object",
   "required": ["id", "project_id", "name", "status", "parent_run_id", "created_by",
                "code_pointer", "env_snapshot_id", "avh_object_id", "metrics_summary",

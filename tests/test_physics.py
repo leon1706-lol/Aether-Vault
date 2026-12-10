@@ -1,7 +1,6 @@
 """`av physics`: surrogate validation, invariant checks, uncertainty scoring (V1.8.0)."""
 import json
 import math
-import sys
 import textwrap
 
 import pytest

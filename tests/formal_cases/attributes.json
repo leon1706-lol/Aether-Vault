@@ -1,0 +1,3560 @@
+{
+ "target": "attributes",
+ "spec_files": [
+  "AetherVaultFormal/IgnoreRules.lean",
+  "AetherVaultFormal/Attributes.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "",
+     "*.pth no-layer-split chunk",
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "# comment",
+     "*.pt no-chunk",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "a?.bin chunk",
+     "*.bin chunk bogus"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "*.pt no-chunk",
+     "*.bin chunk bogus",
+     "*.pth no-layer-split chunk",
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 0,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "# comment",
+     "data/* chunk",
+     "models/** no-chunk no-layer-split",
+     "models/** no-chunk no-layer-split"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "*.pt no-chunk",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "models/** no-chunk no-layer-split",
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "*.bin chunk bogus",
+     "*.bin chunk bogus",
+     "  x*   no-chunk  ",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "*.pt no-chunk",
+     "*.pt no-chunk no-chunk",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "  x*   no-chunk  ",
+     "data/* chunk",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "*.bin chunk bogus",
+     "  x*   no-chunk  ",
+     "",
+     "*.pt no-chunk no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "*.pt no-chunk no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "# comment",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 0,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "models/** no-chunk no-layer-split"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": [
+     "no-chunk",
+     "no-layer-split"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "  x*   no-chunk  ",
+     "*.pth no-layer-split chunk",
+     "*.pt no-chunk no-chunk",
+     "*.pt no-chunk no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "*.pt no-chunk",
+     "  x*   no-chunk  ",
+     "models/** no-chunk no-layer-split"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "a?.bin chunk",
+     "a?.bin chunk",
+     "*.pth no-layer-split chunk",
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "*.pt no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "*.pt no-chunk",
+     "a?.bin chunk",
+     "# comment",
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "# comment",
+     "*.bin chunk bogus",
+     "a?.bin chunk",
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "",
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "a?.bin chunk",
+     "*.pth no-layer-split chunk",
+     "*.pth no-layer-split chunk",
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "no-layer-split",
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "*.pt",
+     "  x*   no-chunk  ",
+     "*.pt no-chunk",
+     "*.bin chunk bogus"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "*.bin chunk bogus",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "*.pt no-chunk no-chunk",
+     "*.bin chunk bogus"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "*.pt no-chunk no-chunk",
+     "a?.bin chunk",
+     "*.pt no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "*.pt",
+     "*.pt no-chunk no-chunk",
+     "*.pt no-chunk",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 0,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "*.pth no-layer-split chunk",
+     "models/** no-chunk no-layer-split",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "  x*   no-chunk  ",
+     "",
+     "*.bin chunk bogus",
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "a?.bin chunk",
+     "*.pth no-layer-split chunk",
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "# comment",
+     "*.pt no-chunk no-chunk",
+     "*.pt no-chunk no-chunk",
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "*.pth no-layer-split chunk",
+     "a?.bin chunk",
+     "*.pth no-layer-split chunk",
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "*.bin chunk bogus"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "*.pt no-chunk no-chunk",
+     "data/* chunk",
+     "models/** no-chunk no-layer-split"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "no-chunk",
+     "no-layer-split"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "*.pt",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "# comment",
+     "a?.bin chunk",
+     "a?.bin chunk",
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "*.pt no-chunk no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "models/** no-chunk no-layer-split",
+     "*.pt no-chunk no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "  x*   no-chunk  ",
+     "*.pt no-chunk no-chunk",
+     "*.pt no-chunk no-chunk",
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "a?.bin chunk",
+     "models/** no-chunk no-layer-split",
+     "*.bin chunk bogus"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "data/* chunk",
+     "*.bin chunk bogus",
+     "*.bin chunk bogus"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "*.bin chunk bogus",
+     "*.pth no-layer-split chunk",
+     "*.pt",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "",
+     "  x*   no-chunk  ",
+     "",
+     "*.bin chunk bogus"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "  x*   no-chunk  ",
+     "  x*   no-chunk  ",
+     "*.bin chunk bogus",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "models/** no-chunk no-layer-split"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "  x*   no-chunk  ",
+     "*.pt",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "*.pt no-chunk",
+     "models/** no-chunk no-layer-split",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 0,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 0,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "*.bin chunk bogus",
+     "*.bin chunk bogus",
+     "models/** no-chunk no-layer-split",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "*.bin chunk bogus",
+     "*.pt no-chunk no-chunk",
+     "*.pt",
+     "*.bin chunk bogus"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "models/** no-chunk no-layer-split",
+     "*.pth no-layer-split chunk",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "*.pth no-layer-split chunk",
+     "",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": [
+     "no-layer-split",
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "",
+     "  x*   no-chunk  ",
+     "a?.bin chunk",
+     "*.bin chunk bogus"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "*.pt no-chunk no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "*.bin chunk bogus",
+     "*.pth no-layer-split chunk",
+     "",
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "a?.bin chunk",
+     "*.pth no-layer-split chunk",
+     "a?.bin chunk",
+     "*.pt no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "*.pt no-chunk",
+     "*.pt no-chunk",
+     "*.pt",
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "*.pt no-chunk no-chunk",
+     "  x*   no-chunk  ",
+     "*.pt no-chunk no-chunk",
+     "*.pt no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "*.pt no-chunk no-chunk",
+     "data/* chunk",
+     "  x*   no-chunk  ",
+     "*.bin chunk bogus"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "a?.bin chunk",
+     "models/** no-chunk no-layer-split",
+     "*.pth no-layer-split chunk",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "no-chunk",
+     "no-layer-split"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "a?.bin chunk",
+     "*.pt no-chunk no-chunk",
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "models/** no-chunk no-layer-split"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": [
+     "no-layer-split",
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "*.pt no-chunk no-chunk",
+     "*.pt no-chunk no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "data/* chunk",
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "*.pth no-layer-split chunk",
+     "# comment",
+     "data/* chunk",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 0,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "models/** no-chunk no-layer-split",
+     "  x*   no-chunk  ",
+     "*.bin chunk bogus",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "",
+     "*.pt no-chunk",
+     "*.pt no-chunk no-chunk",
+     "*.pt no-chunk no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "models/** no-chunk no-layer-split"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "*.bin chunk bogus",
+     "*.bin chunk bogus",
+     "# comment",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "a?.bin chunk",
+     "*.pt no-chunk no-chunk",
+     "  x*   no-chunk  ",
+     "*.pt no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "  x*   no-chunk  ",
+     "# comment",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "*.pth no-layer-split chunk",
+     "models/** no-chunk no-layer-split",
+     "a?.bin chunk",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "",
+     "*.pt no-chunk no-chunk",
+     "*.pt",
+     "*.pt no-chunk no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "  x*   no-chunk  ",
+     "*.pt no-chunk no-chunk",
+     "data/* chunk",
+     "*.bin chunk bogus"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "models/** no-chunk no-layer-split",
+     "*.pt no-chunk",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "a?.bin chunk",
+     "*.pt no-chunk no-chunk",
+     "models/** no-chunk no-layer-split"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "*.pt no-chunk no-chunk",
+     "*.pth no-layer-split chunk",
+     "*.pth no-layer-split chunk",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "  x*   no-chunk  ",
+     "*.pt no-chunk no-chunk",
+     "*.pt no-chunk no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "*.bin chunk bogus",
+     "*.bin chunk bogus",
+     "*.pt no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "  x*   no-chunk  ",
+     "*.pth no-layer-split chunk",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "# comment",
+     "*.pth no-layer-split chunk",
+     "*.pth no-layer-split chunk",
+     "models/** no-chunk no-layer-split"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "  x*   no-chunk  ",
+     "",
+     "*.pt no-chunk no-chunk",
+     "*.pt no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "*.pt no-chunk no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "# comment",
+     "*.pth no-layer-split chunk",
+     "# comment",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "*.pt no-chunk no-chunk",
+     "",
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "# comment",
+     "  x*   no-chunk  ",
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "*.pt no-chunk",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "data/* chunk",
+     "*.bin chunk bogus"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "",
+     "*.pt",
+     "*.bin chunk bogus",
+     "models/** no-chunk no-layer-split"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "no-chunk",
+     "no-layer-split"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "",
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "models/** no-chunk no-layer-split",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "*.pt no-chunk",
+     "# comment",
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 0,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "data/* chunk",
+     "*.pt",
+     "data/* chunk",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "models/** no-chunk no-layer-split",
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "a?.bin chunk",
+     "*.bin chunk bogus"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "*.bin chunk bogus",
+     "*.pth no-layer-split chunk",
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "data/* chunk",
+     "*.pt no-chunk no-chunk",
+     "",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "# comment",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 0,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "a?.bin chunk",
+     "*.pt no-chunk",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "a?.bin chunk",
+     "*.pt no-chunk no-chunk",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 0,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "models/** no-chunk no-layer-split",
+     "a?.bin chunk",
+     "*.pt no-chunk",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "*.bin chunk bogus",
+     "*.bin chunk bogus",
+     "# comment",
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "models/** no-chunk no-layer-split",
+     "",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "  x*   no-chunk  ",
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "data/* chunk",
+     "*.pt no-chunk",
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "# comment",
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "# comment",
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "  x*   no-chunk  ",
+     "",
+     "*.pt no-chunk no-chunk",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "*.bin chunk bogus",
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "data/* chunk",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "*.pt no-chunk no-chunk",
+     "*.bin chunk bogus"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 0,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "",
+     "*.pt no-chunk",
+     "*.pt no-chunk no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "*.pt no-chunk no-chunk",
+     "*.pt no-chunk",
+     "*.pt no-chunk no-chunk",
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "data/* chunk",
+     "*.bin chunk bogus",
+     "# comment",
+     "models/** no-chunk no-layer-split"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "",
+     "a?.bin chunk",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "*.pt no-chunk",
+     "*.pth no-layer-split chunk",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "*.pth no-layer-split chunk",
+     "a?.bin chunk",
+     "*.pth no-layer-split chunk",
+     "models/** no-chunk no-layer-split"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "",
+     "*.bin chunk bogus",
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "*.pt no-chunk",
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "*.pt no-chunk",
+     "a?.bin chunk",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "*.pt no-chunk no-chunk",
+     "*.pt",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "*.bin chunk bogus"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "*.pt no-chunk",
+     "models/** no-chunk no-layer-split",
+     "  x*   no-chunk  ",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "*.bin chunk bogus",
+     "a?.bin chunk",
+     "*.bin chunk bogus",
+     "*.bin chunk bogus"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "*.bin chunk bogus",
+     "data/* chunk",
+     "models/** no-chunk no-layer-split"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "no-chunk",
+     "no-layer-split"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "  x*   no-chunk  ",
+     "",
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "",
+     "*.pt",
+     "models/** no-chunk no-layer-split"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "  x*   no-chunk  ",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 0,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "*.pt no-chunk no-chunk",
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "*.bin chunk bogus",
+     "",
+     "# comment",
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "*.pt no-chunk",
+     "*.bin chunk bogus",
+     "*.pt no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "*.pt no-chunk",
+     "*.bin chunk bogus",
+     "*.pth no-layer-split chunk",
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "*.pt no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "*.pt no-chunk",
+     "*.pt",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "*.pth no-layer-split chunk",
+     "# comment",
+     "models/** no-chunk no-layer-split"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "  x*   no-chunk  ",
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "  x*   no-chunk  ",
+     "*.pt",
+     "*.pt no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "data/* chunk",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "*.bin chunk bogus",
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 0,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "*.pt no-chunk no-chunk",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": [
+     "no-layer-split",
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "data/* chunk",
+     "*.pth no-layer-split chunk",
+     "*.pt no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "no-layer-split",
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "*.pt",
+     "*.pt no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "*.pt no-chunk no-chunk",
+     "  x*   no-chunk  ",
+     "*.pth no-layer-split chunk",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "*.pt no-chunk no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "*.pt no-chunk no-chunk",
+     "models/** no-chunk no-layer-split",
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "no-chunk",
+     "no-layer-split"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "*.bin chunk bogus",
+     "a?.bin chunk",
+     "  x*   no-chunk  ",
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "# comment",
+     "",
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "*.pt",
+     "  x*   no-chunk  ",
+     "models/** no-chunk no-layer-split"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "*.pt no-chunk",
+     "*.pth no-layer-split chunk",
+     "*.pt no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "data/* chunk",
+     "*.pt no-chunk",
+     "*.pt no-chunk",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "",
+     "# comment",
+     "",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "a?.bin chunk",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 0,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "*.pth no-layer-split chunk",
+     "",
+     "  x*   no-chunk  ",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "data/* chunk",
+     "models/** no-chunk no-layer-split"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": [
+     "no-chunk",
+     "no-layer-split"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "models/** no-chunk no-layer-split",
+     "# comment",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "  x*   no-chunk  ",
+     "  x*   no-chunk  ",
+     "*.bin chunk bogus",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "a?.bin chunk",
+     "a?.bin chunk",
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "*.pt no-chunk",
+     "  x*   no-chunk  ",
+     "a?.bin chunk",
+     "*.pt no-chunk no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "*.pt no-chunk no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "*.bin chunk bogus",
+     "*.bin chunk bogus",
+     "data/* chunk",
+     "*.pt no-chunk no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "# comment",
+     "# comment",
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "  x*   no-chunk  ",
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "  x*   no-chunk  ",
+     "data/* chunk",
+     "*.pth no-layer-split chunk",
+     "*.bin chunk bogus"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "# comment",
+     "*.bin chunk bogus",
+     "",
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 0,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "data/* chunk",
+     "*.pth no-layer-split chunk",
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "*.pt no-chunk",
+     "data/* chunk",
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 0,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "data/* chunk",
+     "  x*   no-chunk  ",
+     "models/** no-chunk no-layer-split"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "*.pth no-layer-split chunk",
+     "*.pth no-layer-split chunk",
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "no-layer-split",
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 0,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "*.pt no-chunk",
+     "*.pt no-chunk no-chunk",
+     "*.pt no-chunk",
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "*.pt no-chunk",
+     "*.pt no-chunk",
+     "*.pt no-chunk no-chunk",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "models/** no-chunk no-layer-split",
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "a?.bin chunk",
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 0,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "*.pt",
+     "*.pt no-chunk",
+     "*.pt no-chunk",
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "*.pt no-chunk no-chunk",
+     "data/* chunk",
+     "*.pth no-layer-split chunk",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "# comment",
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 0,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "models/** no-chunk no-layer-split",
+     "*.pt no-chunk",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "b.bin",
+    "lines": [
+     "# comment",
+     "*.pt no-chunk no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "models/** no-chunk no-layer-split",
+     "data/* chunk",
+     "*.pt",
+     "*.pt no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "*.pt no-chunk no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "a?.bin chunk",
+     "",
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "",
+     "*.pt no-chunk",
+     "*.pth no-layer-split chunk",
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "*.pth no-layer-split chunk",
+     "# comment",
+     "models/** no-chunk no-layer-split",
+     "data/* chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "data/* chunk",
+     "  x*   no-chunk  ",
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "models/x.bin",
+    "lines": [
+     "*.pth no-layer-split chunk",
+     "*.pt no-chunk",
+     "a?.bin chunk",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 4,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "data/* chunk",
+     "  x*   no-chunk  ",
+     "*.pt no-chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "*.pt no-chunk no-chunk",
+     "*.pt no-chunk",
+     "",
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "  x*   no-chunk  ",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "models/** no-chunk no-layer-split",
+     "models/** no-chunk no-layer-split"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "*.pt",
+     "*.pt"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "w.pth",
+    "lines": [
+     "a?.bin chunk"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "a.pt",
+    "lines": [
+     "*.pt no-chunk",
+     "# comment",
+     "*.pth no-layer-split chunk",
+     "*.pth no-layer-split chunk"
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "*.pt",
+     "*.bin chunk bogus",
+     "  x*   no-chunk  "
+    ]
+   },
+   "expected": {
+    "rules": 3,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "  x*   no-chunk  ",
+     "",
+     "# comment",
+     "models/** no-chunk no-layer-split"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": [
+     "no-chunk",
+     "no-layer-split"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "xa",
+    "lines": [
+     "# comment",
+     "  x*   no-chunk  ",
+     "# comment"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": [
+     "no-chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "data/a",
+    "lines": [
+     "*.bin chunk bogus"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     "data/* chunk",
+     "*.bin chunk bogus"
+    ]
+   },
+   "expected": {
+    "rules": 2,
+    "flags": [
+     "chunk"
+    ]
+   }
+  },
+  {
+   "input": {
+    "path": "ab.bin",
+    "lines": [
+     ""
+    ]
+   },
+   "expected": {
+    "rules": 0,
+    "flags": []
+   }
+  },
+  {
+   "input": {
+    "path": "models/a.pt",
+    "lines": [
+     "*.bin chunk bogus"
+    ]
+   },
+   "expected": {
+    "rules": 1,
+    "flags": []
+   }
+  }
+ ],
+ "spec_sha256": "d21864805e3a759d1bc7f076de7d7efea53b6e6bb4770c137178343f56dcbdef"
+}

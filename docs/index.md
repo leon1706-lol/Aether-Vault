@@ -1,0 +1,34 @@
+# Aether-Vault
+
+High-performance artifact version control for machine learning: models and datasets, content-addressed and chunked, with
+semantic diffs, runs and lineage, policy-gated promotion, and a JSON/SDK surface built for autonomous training loops.
+
+```bash
+pip install aether-vault
+av init                                    # Local or Enterprise; opens the interactive shell
+av add train.py model.safetensors
+av commit -m "first commit" --metric val_loss=0.034
+av push                                    # offline? it queues and drains later
+```
+
+## Where to go next
+
+| You want to | Read |
+|---|---|
+| Install it, pick extras, run the registry | [Install](getting-started/install.md) |
+| One continuous path from `init` to a handoff | [Your first repo](getting-started/first-repo.md) |
+| Understand commits, layers, chunking and refs | [Concepts](guide/concepts.md) |
+| Drive it from an agent | [For agents](agents/for-agents.md), [SDK](agents/sdk.md), [Contracts](agents/contracts.md) |
+| Run a registry for a team | [Enterprise operator guide](operations/enterprise-operator-guide.md) |
+| See what is proved and tested | [Testing](testing/testing.md), [Formal proofs](testing/formal.md) |
+| Look something up | [CLI reference](reference/cli.md), [Exit codes](reference/exit-codes.md), [HTTP API](reference/http-api.md) |
+
+## What is different
+
+- **Offline resilience is a contract.** A network failure queues work in `.av/pending_push`; it never loses it. `unreachable_queued`
+  means safe, not an error.
+- **One commit path, one restore path.** Every commit (CLI, SDK, `watch`, plugins) goes through a single writer; every working-tree
+  write goes through a single restore function.
+- **Contracts are versioned.** JSON envelopes, exit codes 10-22, `.avh` documents and HTTP payloads change additively with a MINOR bump.
+- **The pure decision logic is machine-checked.** Lean 4 specs model the gates, merge, ignore rules, chunking and more; the real
+  Python and C++ are run against them on every test run. See [Formal proofs](testing/formal.md).

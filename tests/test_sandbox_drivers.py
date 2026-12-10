@@ -4,10 +4,8 @@ prove command construction/response parsing without a real Docker/Kubernetes/Slu
 backend. LocalDriver is the one exception — it runs REAL subprocesses (`echo`, `python
 -c ...`), since local execution needs no external daemon to test for real.
 """
-import subprocess as real_subprocess
 import sys
 
-import pytest
 
 from python.av_cli.sandbox.base import JobSpec, Mount
 from python.av_cli.sandbox.drivers.local import LocalDriver

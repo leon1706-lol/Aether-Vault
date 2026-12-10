@@ -286,7 +286,7 @@ def _write_auth_users(compose_file: Path, users: dict) -> None:
                    "e.g. --scope eval:write --scope review. Omit for an unrestricted "
                    "token (the default — matches every pre-v1.3.1 user). Enforced "
                    "server-side (server.py::require_scope) on routes that declare one;"
-                   " see docs/rsi-operator-guide.md for the scope vocabulary.")
+                   " see docs/agents/rsi-operator-guide.md for the scope vocabulary.")
 def auth_add_user(name: str, token: str | None, expires_in_days: int | None,
                    scopes: tuple[str, ...]) -> None:
     """Grant NAME its own access token (generating one if TOKEN is omitted). Per-user

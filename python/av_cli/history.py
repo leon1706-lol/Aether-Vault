@@ -47,7 +47,14 @@ def resolve_start_hash(repo_root: Path, branch: str | None) -> tuple[str | None,
     if branch is not None:
         tip = resolve_branch_tip(repo_root, branch)
         if tip is None:
-            return None, f"No such branch '{branch}'."
+            from .refs import RevisionError, resolve_rev
+
+            try:
+                return resolve_rev(repo_root, branch), None
+            except RevisionError as exc:
+                if exc.reason == "ambiguous_revision":
+                    raise
+                return None, f"No such branch '{branch}'."
         return tip, None
 
     head_path = repo_root / ".av" / "HEAD"
@@ -66,12 +73,17 @@ def collect_branch_decorations(repo_root: Path) -> dict[str, list[str]]:
     """Maps commit hash -> branch names pointing at it (for `(main)`-style annotations)."""
     heads_dir = repo_root / ".av" / "refs" / "heads"
     decorations: dict[str, list[str]] = {}
-    if not heads_dir.exists():
-        return decorations
-    for ref_file in sorted(heads_dir.iterdir()):
-        tip = ref_file.read_text().strip()
-        if tip:
-            decorations.setdefault(tip, []).append(ref_file.name)
+    if heads_dir.exists():
+        for ref_file in sorted(heads_dir.iterdir()):
+            tip = ref_file.read_text().strip()
+            if tip:
+                decorations.setdefault(tip, []).append(ref_file.name)
+    from . import refs as _refs
+
+    for tag_name in _refs.tag_names(repo_root):
+        info = _refs.read_tag(repo_root, tag_name)
+        if info and info["target"]:
+            decorations.setdefault(info["target"], []).append(f"tag: {tag_name}")
     return decorations
 
 

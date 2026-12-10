@@ -2,7 +2,6 @@
 todo.md H.34/H.35)."""
 import json
 
-import pytest
 from click.testing import CliRunner
 
 from python.av_cli.main import cli

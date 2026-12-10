@@ -328,7 +328,6 @@ def _create_missing_tables(sync_conn, tables: set[str]) -> None:
     Adoption stamps the ENTIRE chain as applied, so later revisions never run on that
     volume -- a true legacy create_all database would otherwise be stamped to head and
     silently stay missing newer tables. Existing tables are never touched."""
-    import sqlalchemy as sa
 
     from .models import Base
 

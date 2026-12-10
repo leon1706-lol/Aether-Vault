@@ -355,3 +355,66 @@ def load_local_commit(repo_root: Path, commit_hash: str) -> dict | None:
             return json.load(f)
     except FileNotFoundError:
         return None
+
+
+def queue_history_for_remote(repo_root: Path, remote: str) -> None:
+    """Queues every commit reachable from a local branch tip for `remote` (pushing is idempotent)."""
+    from . import refs as _refs
+    from .core import load_config, queue_pending_push
+    from .handoff import load_commit
+
+    tips = {name: tip for name, tip in _refs.list_branches(repo_root).items() if tip}
+    seen: set[str] = set()
+    stack = list(tips.values())
+    while stack:
+        commit_hash = stack.pop()
+        if commit_hash in seen:
+            continue
+        seen.add(commit_hash)
+        stack.extend(_refs.commit_parents(load_commit(repo_root, commit_hash)))
+    project = load_config(repo_root)["project_id"]
+    tip_ref = {tip: f"{project}/{name}" for name, tip in tips.items()}
+    for commit_hash in sorted(seen):
+        queue_pending_push(repo_root, commit_hash, tip_ref.get(commit_hash), remote=remote)
+
+
+def push_queued(repo_root: Path, *, remote: str | None = None, all_tags: bool = False, flush=None) -> dict:
+    """Drains the push queue (and queued tags) for `remote`; THE shared body of `av push`
+    and `Repo.push()`. `reachable` is None when nothing was pending (never probed)."""
+    from . import refs as _refs
+    from .client import VaultClient
+    from .core import ORIGIN, flush_pending_push, load_config, load_pending_push, resolve_remote
+    from .tags_sync import flush_pending_tags, load_pending_tags, queue_tag
+
+    flush = flush or flush_pending_push
+    name = remote or ORIGIN
+    cfg = load_config(repo_root)
+    client = VaultClient(*resolve_remote(repo_root, cfg, remote=name))
+    if name != ORIGIN:
+        queue_history_for_remote(repo_root, name)
+    if all_tags:
+        for tag in _refs.tag_names(repo_root):
+            queue_tag(repo_root, tag, _refs.read_tag(repo_root, tag)["target"], remote=name)
+    mine = lambda entries: [e for e in entries if (e.get("remote") or ORIGIN) == name]  # noqa: E731
+    before, tags_before = mine(load_pending_push(repo_root)), mine(load_pending_tags(repo_root))
+    base = {"drained": 0, "still_queued": len(before), "reachable": None, "tags_pushed": 0,
+            "tags_queued": len(tags_before), "tag_conflicts": [], "remote": name}
+    if not before and not tags_before:
+        return base
+    if not client.server_available():
+        return {**base, "reachable": False}
+    still = mine(flush(repo_root, client) if name == ORIGIN else flush(repo_root, client, remote=name))
+    tag_result = flush_pending_tags(repo_root, client, cfg, name)
+    return {"drained": len(before) - len(still), "still_queued": len(still), "reachable": True,
+            "tags_pushed": tag_result["pushed"], "tags_queued": tag_result["queued"],
+            "tag_conflicts": tag_result["conflicts"], "remote": name}
+
+
+def receive_tags(repo_root: Path, client, cfg: dict) -> list[str]:
+    """Names of tags received from the registry; a registry hiccup never fails the command."""
+    from .tags_sync import fetch_tags
+
+    try:
+        return fetch_tags(repo_root, client, cfg)["received"]
+    except Exception:
+        return []

@@ -11,6 +11,7 @@ between the two surfaces freely.
 """
 from __future__ import annotations
 
+from typing import Any, NoReturn
 import datetime as dt
 import json
 import os
@@ -49,11 +50,11 @@ class Repo:
 
         return load_config(self.path)
 
-    def _client(self):
+    def _client(self, remote: str | None = None):
         from av_cli.client import VaultClient
         from av_cli.core import resolve_remote
 
-        return VaultClient(*resolve_remote(self.path, self._cfg()))
+        return VaultClient(*resolve_remote(self.path, self._cfg(), remote=remote))
 
     def _run_id(self) -> str | None:
         from av_cli.cmd_run import current_run_id
@@ -66,7 +67,7 @@ class Repo:
         return resolve_head(self.path)
 
     @staticmethod
-    def _fail(code: str, message: str):
+    def _fail(code: str, message: str) -> NoReturn:
         raise error_from_code(code, message)
 
     @staticmethod
@@ -177,26 +178,18 @@ class Repo:
 
     # -- push -----------------------------------------------------------------
 
-    def push(self) -> dict:
-        from av_cli.core import flush_pending_push, load_pending_push
+    def push(self, remote: str | None = None, tags: bool = False) -> dict:
+        """Drains the push queue and queued tags, same payload as `av push --output json`:
+        `drained`, `still_queued`, `reachable` (None when nothing was pending), `tags_pushed`,
+        `tags_queued`, `tag_conflicts`, `remote`. `tags=True` also queues every local tag."""
+        from av_cli import sync
 
-        client = self._client()
-        pending = load_pending_push(self.path)
-        if not pending:
-            # Matches cmd_history.py::push()'s own "nothing pending" branch -- reachability
-            # is genuinely UNKNOWN here (never checked), not False.
-            return {"drained": 0, "still_queued": 0, "reachable": None}
-        if not client.server_available():
-            return {"drained": 0, "still_queued": len(pending), "reachable": False}
-        still = flush_pending_push(self.path, client)
-        return {"drained": len(pending) - len(still),
-                "still_queued": len(still),
-                "reachable": True}
+        return sync.push_queued(self.path, remote=remote, all_tags=tags)
 
     # -- fetch ------------------------------------------------------------------
 
     def fetch(self, paths: list[str] | tuple = (), *, layers: list[str] | None = None,
-              fetch_all: bool = False) -> dict:
+              fetch_all: bool = False, remote: str | None = None) -> dict:
         """Downloads the objects `paths` need at HEAD into `.av/objects`, without touching
         the working tree. `layers` restricts a single layer-split path to just those named
         layers; `fetch_all=True` prefetches everything HEAD's tree references, ignoring
@@ -220,12 +213,51 @@ class Repo:
             selected = sync.resolve_fetch_targets(
                 tree, rel_paths, fetch_all=fetch_all, layer_names=list(layers or []),
             )
-            client = self._client()
-            return sync.download_selected_objects(self.path, client, selected)
+            client = self._client(remote) if remote else self._client()
+            result = sync.download_selected_objects(self.path, client, selected)
+            result["tags_received"] = sync.receive_tags(self.path, client, self._cfg())
+            return result
         except NetworkError as exc:
             raise SDKError("unreachable_queued", str(exc)) from None
         except AetherVaultException as exc:
             raise SDKError("validation", str(exc)) from None
+
+    # -- tags / show -----------------------------------------------------------
+
+    def tag(self, name: str, rev: str = "HEAD", *, message: str | None = None, force: bool = False) -> dict:
+        """Creates (or with force moves) a tag; same payload as `av tag --output json`."""
+        from av_cli.tags_sync import TagProtected, create_tag
+
+        try:
+            return create_tag(self.path, name, rev, message, force, client=self._client())
+        except TagProtected as exc:
+            raise SDKError("policy_denied", exc.message) from None
+        except AetherVaultException as exc:
+            raise SDKError("validation", str(exc)) from None
+
+    def tags(self, pattern: str = "*") -> list[dict]:
+        from av_cli.tags_sync import list_tags
+
+        return list_tags(self.path, pattern)
+
+    def delete_tag(self, name: str) -> dict:
+        from av_cli.tags_sync import delete_tag
+
+        try:
+            return delete_tag(self.path, name, client=self._client())
+        except AetherVaultException as exc:
+            raise SDKError("validation", str(exc)) from None
+
+    def show(self, rev: str = "HEAD") -> dict:
+        """Commit header, metrics, signature status and changed files; same payload as `av show`."""
+        from av_cli.cmd_rev import show_data
+
+        try:
+            return show_data(self.path, rev)
+        except AetherVaultException as exc:
+            raise SDKError("validation", str(exc)) from None
+        except SystemExit:
+            raise SDKError("validation", f"Commit '{rev}' is not stored locally.") from None
 
     # -- log ------------------------------------------------------------------
 
@@ -536,7 +568,7 @@ class Repo:
         self._freeze_guard()
         client = self._online_client()
         parent_id = parent_id or current_improver_id(self.path)
-        manifest = {
+        manifest: dict[str, Any] = {
             "kind": "improver_manifest", "manifest_version": "1.0", "parent_id": parent_id,
             "code": _hash_paths(self.path, tuple(code_paths)),
             "prompts": _hash_paths(self.path, tuple(prompt_paths)),
@@ -605,7 +637,7 @@ class Repo:
         self._freeze_guard()
         client = self._online_client()
         improver_id = improver_id or current_improver_id(self.path)
-        doc = {"kind": "change_set", "improver_id": improver_id, "diff": diff_text,
+        doc: dict[str, Any] = {"kind": "change_set", "improver_id": improver_id, "diff": diff_text,
               "rationale": rationale, "risk": risk,
               "created_at": dt.datetime.now(dt.timezone.utc).isoformat()}
         sig = casobj.sign_object(doc, self.path)
@@ -660,7 +692,7 @@ class Repo:
         new_improver_id = create_resp.json().get("id", new_id)
         self._transition_change_set(client, change_set_id, "applied")
         if previous:
-            from av_cli.core import atomic_write_text
+            from av_cli.core import atomic_write_text  # type: ignore[attr-defined]
 
             _improver_dir(self.path).mkdir(parents=True, exist_ok=True)
             atomic_write_text(_improver_dir(self.path) / "last_good", previous)
@@ -672,7 +704,7 @@ class Repo:
                          force: bool = False, dry_run: bool = False) -> dict:
         from av_cli.cmd_improver import (_evaluate_improver_policy, _promoted_path,
                                          current_improver_id, load_improver_policies)
-        from av_cli.core import atomic_write_text
+        from av_cli.core import atomic_write_text  # type: ignore[attr-defined]
 
         candidate = candidate or current_improver_id(self.path)
         if not candidate:
@@ -717,7 +749,7 @@ class Repo:
         from av_cli import casobj
         from av_cli.cmd_canary import _load_registry
         from av_cli.cmd_improver import current_improver_id
-        from av_cli.cmd_policy import _OPS
+        from av_cli.cmd_policy import _OPS  # type: ignore[attr-defined]
         from av_cli.handoff import load_commit, resolve_head
 
         object_id = _load_registry(self.path).get(name)

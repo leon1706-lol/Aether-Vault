@@ -5,11 +5,10 @@ feeds the same state.
 """
 
 import json
-import os
 import uuid
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import EXIT_UNREACHABLE_QUEUED, current_output_mode, emit_json, resolve_remote
+from .core import current_output_mode, emit_json, resolve_remote
 
 
 def _state_path(repo_root):

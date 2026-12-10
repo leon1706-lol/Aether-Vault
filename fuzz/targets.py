@@ -1,0 +1,195 @@
+"""Fuzz targets: each takes arbitrary bytes and may raise only its documented validation
+errors. `fuzz/run_fuzz.py` drives them with Atheris on CI (Linux); `tests/test_fuzz_targets.py`
+drives the same functions with hypothesis everywhere. Add a target here, give it >= 4 seeds in
+`fuzz/corpus/<name>/`, and `tests/test_fuzz_targets.py` picks it up."""
+from __future__ import annotations
+
+import io
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
+
+
+def _text(data: bytes) -> str:
+    return data.decode("utf-8", errors="replace")
+
+
+def _json(data: bytes):
+    try:
+        return json.loads(_text(data))
+    except (ValueError, RecursionError):
+        return None
+
+
+def pointer(data: bytes) -> None:
+    from av_cli.pointer import create_pointer, parse_pointer
+
+    parsed = parse_pointer(_text(data))
+    if parsed and "original_path" in parsed and len(parsed["hash"]) == 64:
+        try:
+            again = parse_pointer(create_pointer(Path(parsed["original_path"]), parsed["hash"], parsed["size"]))
+        except ValueError:
+            return
+        assert again and again["hash"] == parsed["hash"] and again["size"] == parsed["size"]
+
+
+def gitignore(data: bytes) -> None:
+    from av_cli import core
+
+    rules = core._parse_gitignore_lines(_text(data).splitlines())
+    for path in ("a", "a/b.txt", "dir/sub/f.pt", ".hidden"):
+        core._is_gitignored(path, path.rsplit("/", 1)[-1], False, rules)
+
+
+def avignore(data: bytes) -> None:
+    from av_cli import core
+
+    patterns = [line.strip() for line in _text(data).splitlines() if line.strip() and not line.startswith("#")]
+    for name in ("a.pt", "dir", "x.tmp"):
+        core._matches_avignore(name, patterns)
+
+
+def avattributes(data: bytes) -> None:
+    from av_cli import attributes
+
+    rules = []
+    for line in _text(data).splitlines():
+        parts = line.split()
+        if parts and not line.lstrip().startswith("#"):
+            rules.append((parts[0], set(parts[1:]) & attributes.KNOWN_FLAGS))
+    for path in ("m.safetensors", "a/b/c.parquet", "x"):
+        attributes.flags_for(rules, path)
+
+
+def daemon_frame(data: bytes) -> None:
+    from av_cli import daemon_protocol as proto
+
+    stream = io.BytesIO(data)
+    try:
+        proto.decode_frame(stream.read)
+    except proto.ProtocolError:
+        return
+
+
+def handoff_avh(data: bytes) -> None:
+    from av_cli import handoff
+
+    doc = _json(data)
+    if not isinstance(doc, dict):
+        return
+    handoff._validate_handoff_structural(doc)
+    upgraded = handoff.upgrade_handoff(json.loads(json.dumps(doc)))
+    assert handoff.upgrade_handoff(json.loads(json.dumps(upgraded))) == upgraded
+
+
+def json_envelope(data: bytes) -> None:
+    import jsonschema
+
+    from av_cli.core import load_contract_schema
+
+    doc = _json(data)
+    try:
+        jsonschema.validate(doc, load_contract_schema("envelope-1.0"))
+    except jsonschema.ValidationError:
+        return
+
+
+def commit_json(data: bytes) -> None:
+    from av_cli import signing
+
+    doc = _json(data)
+    if isinstance(doc, dict):
+        try:
+            signing.canonical_commit_bytes(doc)
+        except (TypeError, ValueError):
+            return
+
+
+def casobj_verify(data: bytes) -> None:
+    from av_cli import casobj
+
+    doc = _json(data)
+    if isinstance(doc, dict):
+        casobj.object_id(doc)
+        casobj.verify_object(doc)
+
+
+def audit_export_verify(data: bytes) -> None:
+    from av_cli.audit_chain_verify import verify_export
+
+    rows = [r for r in (_json(line) for line in data.splitlines()) if isinstance(r, dict)]
+    verify_export(rows, None)
+
+
+def policy_pack(data: bytes) -> None:
+    from av_cli import casobj
+
+    doc = _json(data)
+    if isinstance(doc, dict):
+        assert casobj.object_id(doc) == casobj.object_id(json.loads(json.dumps(doc)))
+
+
+def sweep_spec(data: bytes) -> None:
+    from av_cli import sweeps
+
+    try:
+        sweeps.validate_spec(_json(data))
+    except sweeps.SweepError:
+        return
+
+
+def scim_filter(data: bytes) -> None:
+    from av_server.scim import _parse_filter
+
+    try:
+        _parse_filter(_text(data))
+    except ValueError:
+        return
+
+
+def env_file(data: bytes) -> None:
+    from av_cli import docker_runtime
+
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / ".env").write_bytes(data)
+        docker_runtime.read_env_token(Path(tmp) / "docker-compose.yml")
+    value = _text(data)
+    assert docker_runtime._unquote_env_value(docker_runtime._quote_env_value(value)) == value
+
+
+def ref_name(data: bytes) -> None:
+    from av_server.refnames import ref_name_problem
+
+    ref_name_problem(_text(data))
+
+
+def rev_parse(data: bytes) -> None:
+    from av_cli import revparse
+
+    try:
+        base, ops = revparse.parse_rev(_text(data))
+    except ValueError:
+        return
+    revparse.walk(base, ops, lambda c: [c + "p"])
+
+
+def safetensors_header(data: bytes) -> None:
+    from av_cli.sci import formats
+
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "m.safetensors"
+        path.write_bytes(data)
+        try:
+            formats._open_safetensors(str(path))
+        except formats.SciError:
+            return
+
+
+TARGETS = {fn.__name__: fn for fn in (
+    pointer, gitignore, avignore, avattributes, daemon_frame, handoff_avh, json_envelope, commit_json,
+    casobj_verify, audit_export_verify, policy_pack, sweep_spec, scim_filter, env_file, ref_name, rev_parse,
+    safetensors_header,
+)}

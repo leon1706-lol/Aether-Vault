@@ -20,10 +20,6 @@ README_PATH = REPO_ROOT / "README.md"
 TESTS_README_PATH = REPO_ROOT / "tests" / "README.md"
 TESTS_DIR = REPO_ROOT / "tests"
 
-BADGE_PATTERN = re.compile(
-    r'https://img\.shields\.io/badge/tests-(\d+)%2F(\d+)%20passing-[a-z]+(?:\?[^"]*)?"'
-    r'\s+alt="\d+ of \d+ tests passing"'
-)
 ROW_PATTERN = re.compile(r"~?([\d,]+)-test suite across (\d+)\+? files")
 PROSE_PATTERN = re.compile(r"~?([\d,]+) tests across (\d+)\+? files")
 
@@ -75,22 +71,6 @@ def main() -> int:
     tests_readme_text = TESTS_README_PATH.read_text(encoding="utf-8")
 
     problems: list[str] = []
-
-    badge_match = BADGE_PATTERN.search(readme_text)
-    if badge_match is None:
-        problems.append("README.md's tests-N%2FM-passing badge not found (pattern changed?)")
-    else:
-        badge_passed, badge_total = int(badge_match.group(1)), int(badge_match.group(2))
-        if badge_total != total:
-            problems.append(
-                f"README.md's test badge denominator is {badge_total} but this run "
-                f"actually collected {total} (passed+failed+error)"
-            )
-        if badge_passed != passed:
-            problems.append(
-                f"README.md's test badge numerator is {badge_passed} but this run "
-                f"actually passed {passed}"
-            )
 
     def _check(label: str, pattern: re.Pattern, text: str) -> None:
         match = pattern.search(text)

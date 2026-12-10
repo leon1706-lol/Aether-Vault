@@ -36,7 +36,7 @@ The Dockerfile has THREE named build targets, not one - `docker build --target <
   role auto-detect above; only NEW pulls under the old alias names 404. Migrating a
   pinned two-container compose file onto the consolidated `engine` image (or rewriting
   it to the new slim tag names)? `av doctor --compose PATH --write` does it for you -
-  dry-run by default; see [`docs/migrate-engine-image.md`](../docs/migrate-engine-image.md).
+  dry-run by default; see [`docs/getting-started/migrate-engine-image.md`](../docs/getting-started/migrate-engine-image.md).
 
 Never build without an explicit `--target`/`target:` on a Dockerfile with more than one
 runtime stage - Docker defaults to the LAST stage in the file, which silently changed

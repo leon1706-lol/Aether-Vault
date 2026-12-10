@@ -209,6 +209,59 @@ class VaultClient:
         except requests.exceptions.RequestException:
             return False
 
+    def put_tag(self, ref_name: str, commit_hash: str, meta: dict | None = None, force: bool = False) -> str:
+        """Creates/moves tag ref `<project>/tags/<name>`. Returns "ok", "exists" (a tag at
+        another commit and no `force`), "unreachable" or "error"."""
+        payload: dict = {"commit_hash": commit_hash, "kind": "tag", "force": force}
+        if meta:
+            payload["meta"] = meta
+        try:
+            resp = self.session.put(f"{self.server_url}/api/refs/{ref_name}", json=payload, timeout=self._timeout)
+            self._raise_for_auth(resp)
+        except requests.exceptions.RequestException:
+            return "unreachable"
+        if resp.status_code == 200:
+            return "ok"
+        if resp.status_code == 409:
+            try:
+                if (resp.json().get("detail") or {}).get("error") == "tag_exists":
+                    return "exists"
+            except ValueError:
+                pass
+        return "error"
+
+    def delete_tag(self, ref_name: str) -> str:
+        """Deletes tag ref `ref_name`: "ok", "gone" (already absent), "unreachable" or "error"."""
+        try:
+            resp = self.session.delete(f"{self.server_url}/api/refs/{ref_name}", timeout=self._timeout)
+            self._raise_for_auth(resp)
+        except requests.exceptions.RequestException:
+            return "unreachable"
+        return {200: "ok", 404: "gone"}.get(resp.status_code, "error")
+
+    def get_ref_full(self, ref_name: str) -> dict | None:
+        """{"ref", "commit_hash", "kind", "meta"} or None."""
+        try:
+            resp = self.session.get(f"{self.server_url}/api/refs/{ref_name}", timeout=self._timeout)
+            self._raise_for_auth(resp)
+            return resp.json() if resp.status_code == 200 else None
+        except requests.exceptions.RequestException:
+            return None
+
+    def list_tags(self, project_id: str) -> dict:
+        """{ref_name: commit_hash} of the project's tags (empty on an older registry)."""
+        try:
+            resp = self.session.get(f"{self.server_url}/api/refs", params={"project_id": project_id, "kind": "tag", "limit": 5000},
+                                    timeout=self._timeout)
+            self._raise_for_auth(resp)
+            if resp.status_code != 200:
+                return {}
+            # An older registry ignores `kind` and lists branches: keep only `<project>/tags/...` names.
+            return {k: v for k, v in (resp.json() or {}).items()
+                    if isinstance(v, str) and k.split("/")[1:2] == ["tags"]}
+        except requests.exceptions.RequestException:
+            return {}
+
     def get_ref(self, ref_name: str) -> str | None:
         url = f"{self.server_url}/api/refs/{ref_name}"
         try:

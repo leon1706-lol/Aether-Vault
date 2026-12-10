@@ -30,6 +30,12 @@ workflows:
     ha-drill: 10                  # observed 5min + margin (post v1.3.3.14 fix)
     memory-budget: 14             # estimated (gate ~5min locally + scoreboard ~5min; warn-only)
     ci-summary: 3                 # estimated (a single gh api call + a render)
+    python-lint: 4                # estimated (ruff is fast)
+    typecheck: 6                  # estimated
+    docs: 6                       # estimated (mkdocs build --strict incl. mkdocstrings)
+    meta-guards: 4                # estimated
+    formal-differential: 5        # estimated (no Lean)
+    cpp-sanitizers: 20            # estimated (ASan/UBSan build + tests; TSan leg)
 
   security.yml:
     python-deps: 6                # estimated
@@ -66,3 +72,20 @@ workflows:
 
   benchmarks.yml:
     capture: 45                   # estimated (9 benchmarks x repeat=3, warm + cold capture, + DVC/MLflow subprocess overhead)
+
+  formal.yml:
+    prove: 40                     # estimated (Mathlib cache fetch + full build)
+
+  fuzz.yml:
+    atheris: 6                    # estimated (120s fuzz + setup), per matrix leg
+    libfuzzer-cpp: 6              # estimated, per matrix leg
+
+  mutation.yml:
+    mutate: 60                    # estimated
+
+  pages.yml:
+    build: 8                      # estimated
+    deploy: 3                     # estimated
+
+  scorecard.yml:
+    analysis: 6                   # estimated

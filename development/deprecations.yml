@@ -28,7 +28,17 @@ deprecations:
       from — see VERSIONING.md's "Removed in v1.3.0: legacy GHCR alias tags" section for
       the full story (including the v1.2.3/v1.2.4/v1.2.5 reaffirmed-floor detour before
       the actual removal). Migration path: `av doctor --compose PATH --write`, or manual
-      (docs/migrate-engine-image.md). The entrypoint's own legacy auto-detect
+      (docs/getting-started/migrate-engine-image.md). The entrypoint's own legacy auto-detect
       (DATABASE_URL/NEXT_PUBLIC_API_URL-based role inference) is UNCHANGED and still
       works for any already-pulled legacy-shaped container -- only the alias TAGS
       themselves stopped being published.
+
+  - surface: "Top-level av add-user / av list-users / av remove-user (use av auth add-user / list-users / remove-user)"
+    announced_in: "v1.9.0"
+    remove_in: "v2.0.0"
+    status: "pending"
+    probe: "python -c \"import sys; sys.path.insert(0, 'python'); from av_cli.main import cli; sys.exit(0 if cli.get_command(None, 'add-user') else 1)\""
+    notes: >
+      The three top-level names are aliases of the commands under `av auth`. They print a
+      one-line deprecation note on stderr (never in --output json mode) and keep working
+      until v2.0.0.

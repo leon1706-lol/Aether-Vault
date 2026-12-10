@@ -1,0 +1,1 @@
+{"params": {"lr": [0.1, 0.2]}, "command": "python t.py --lr {lr}", "metric": "loss"}

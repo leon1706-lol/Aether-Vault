@@ -248,7 +248,7 @@ def _open_hdf5(path: str) -> Container:
         import h5py
     except ImportError:
         raise MissingExtra("h5py", "sci", "HDF5/NetCDF4/CGNS files") from None
-    np = _numpy()
+    _numpy()
     handle = h5py.File(path, "r")
     attrs = {k: _plain(v) for k, v in handle.attrs.items()}
     kind = "netcdf4" if "_NCProperties" in handle.attrs else ("cgns" if "CGNSLibraryVersion" in handle else "hdf5")

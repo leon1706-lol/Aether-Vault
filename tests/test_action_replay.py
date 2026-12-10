@@ -3,7 +3,6 @@ drivers + tool manifests + action log (v1.3.1, RSI R5)."""
 import json
 import sys
 
-import pytest
 from click.testing import CliRunner
 
 from python.av_cli.main import cli

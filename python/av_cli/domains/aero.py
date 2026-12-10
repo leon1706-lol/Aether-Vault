@@ -3,7 +3,6 @@ that summarise OpenFOAM / SU2 / CGNS / FMU simulation cases into plain data."""
 from __future__ import annotations
 
 import csv
-import json
 import math
 import re
 import zipfile

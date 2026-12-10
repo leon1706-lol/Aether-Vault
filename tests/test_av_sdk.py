@@ -96,7 +96,7 @@ def test_sdk_run_lifecycle_and_handoff_lineage(repo):
     assert f"run:{started['run_id']}" in result["tags"]
     assert finished["status"] == "completed"
 
-    doc = json.loads((repo / "handoff.avh").read_text(encoding="utf-8")) \
+    json.loads((repo / "handoff.avh").read_text(encoding="utf-8")) \
         if (repo / "handoff.avh").exists() else None
 
 
@@ -155,7 +155,7 @@ def test_fetch_parity_sdk_vs_cli_when_everything_already_local(repo):
     with Repo(repo) as r:
         sdk_fetch = r.fetch(["m.bin"])
     cli_fetch = inv_cli_json(repo, "fetch", "m.bin")["data"]
-    assert sdk_fetch == cli_fetch == {"fetched": [], "already_local": 1, "bytes": 0}
+    assert sdk_fetch == cli_fetch == {"fetched": [], "already_local": 1, "bytes": 0, "tags_received": []}
 
 
 def test_fetch_via_sdk_downloads_missing_object(repo):
@@ -191,7 +191,7 @@ def test_fetch_via_sdk_downloads_missing_object(repo):
         result = r.fetch(["m.bin"])
 
     assert result == {"fetched": [{"path": "m.bin", "hash": h, "bytes": 500}],
-                       "already_local": 0, "bytes": 500}
+                       "already_local": 0, "bytes": 500, "tags_received": []}
     assert obj_path.read_bytes() == original
 
 
@@ -205,7 +205,8 @@ def test_push_parity_sdk_vs_cli_when_nothing_pending(repo):
     with Repo(repo) as r:
         sdk_push = r.push()
     cli_push = inv_cli_json(repo, "push")["data"]
-    assert sdk_push == cli_push == {"drained": 0, "still_queued": 0, "reachable": None}
+    assert sdk_push == cli_push == {"drained": 0, "still_queued": 0, "reachable": None, "tags_pushed": 0,
+                                    "tags_queued": 0, "tag_conflicts": [], "remote": "origin"}
 
 
 def test_push_parity_sdk_vs_cli_when_queued(repo, unreachable_client):
@@ -299,3 +300,24 @@ def inv_cli(repo, *args):
 def inv_cli_json(repo, *args):
     res = inv_cli(repo, "--output", "json", *args)
     return json.loads(res.output)
+
+
+def test_sdk_tags_show_and_protected_tag(repo, monkeypatch):
+    import av_cli.client as client_module
+    from av_sdk.exceptions import SDKError
+
+    monkeypatch.setattr(client_module.VaultClient, "server_available", lambda self: False)
+    (repo / "a.txt").write_text("a")
+    inv_cli(repo, "add", "a.txt")
+    inv_cli(repo, "commit", "-m", "one")
+    with Repo(repo) as r:
+        made = r.tag("v1", message="first")
+        assert made["annotated"] and made["queued"]
+        assert [t["name"] for t in r.tags()] == ["v1"]
+        shown = r.show("v1")
+        assert shown["message"] == "one" and shown["tag"]["name"] == "v1"
+        inv_cli(repo, "policy", "set", "tag:v*", "--protect-tag")
+        with pytest.raises(SDKError) as err:
+            r.tag("v1", force=True)
+        assert err.value.code == "policy_denied"
+        assert r.delete_tag("v1")["deleted"] == "v1" and r.tags() == []

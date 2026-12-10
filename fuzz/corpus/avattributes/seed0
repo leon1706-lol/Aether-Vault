@@ -1,0 +1,2 @@
+*.safetensors no-layer-split
+datasets/** chunk

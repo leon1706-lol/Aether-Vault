@@ -29,6 +29,10 @@ except ImportError:  # setuptools < 70.1 -- bdist_wheel was still the separate `
 
 _IS_MSVC = sys.platform == "win32"  # this project only ever builds Windows wheels with MSVC
 
+# AV_SANITIZE=address,undefined (or thread) builds the extension with those sanitizers (Linux/macOS, never MSVC).
+_SANITIZE = os.environ.get("AV_SANITIZE", "").strip()
+_SAN_ARGS = [f"-fsanitize={_SANITIZE}", "-fno-omit-frame-pointer", "-g", "-O1"] if _SANITIZE and not _IS_MSVC else []
+
 ext_modules = [
     Pybind11Extension(
         "aether_core",
@@ -49,7 +53,8 @@ ext_modules = [
         # that file) and needs no special flag yet either; a real ARM64 crypto kernel will
         # need one when it lands, since AArch64 GCC/Clang lack a portable per-function
         # target-attribute equivalent to x86's -- tracked alongside that follow-up work.
-        extra_compile_args=["/O2"] if _IS_MSVC else ["-O3"],
+        extra_compile_args=["/O2"] if _IS_MSVC else (_SAN_ARGS or ["-O3"]),
+        extra_link_args=_SAN_ARGS,
     ),
 ]
 

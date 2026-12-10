@@ -18,7 +18,8 @@ from sqlalchemy import and_, or_, select
 # See models.py::DEFAULT_TENANT_ID's own docstring: a fixed, well-known UUID (not
 # _new_uuid()) so it can appear as a literal in the RLS policy fallback (a later phase)
 # and be compared against directly here, in both directions, without a DB round trip.
-from .models import DBApiToken, DBRoleBinding, DBSession, DBUser, DEFAULT_TENANT_ID
+from . import authz
+from .models import DBApiToken, DBRoleBinding, DBSession, DBUser
 
 
 def _utcnow_naive() -> datetime:
@@ -147,12 +148,8 @@ async def _permissions_for_subject(
             .join(DBRoleBinding, DBRoleBinding.role_id == DBRole.id)
             .where(*conditions)
         )).all()
-    scopes: set[str] = set()
-    role_names: list[str] = []
-    for name, permissions in rows:
-        role_names.append(name)
-        scopes.update(permissions or [])
-    return sorted(scopes), role_names
+    role_names = [name for name, _ in rows]
+    return authz.union_permissions(permissions for _, permissions in rows), role_names
 
 
 async def resolve_db_token(db, raw_token: str) -> Principal | None:
@@ -180,7 +177,7 @@ async def resolve_db_token(db, raw_token: str) -> Principal | None:
         # (an intersection, not a union) — a token minted for a narrow purpose stays
         # narrow even if its holder's roles would otherwise grant more. Absent, the
         # token carries exactly its role-derived scopes.
-        scopes = sorted(set(row.scopes) & set(role_scopes)) if row.scopes else role_scopes
+        scopes = authz.effective_scopes(role_scopes, row.scopes)
         username = row.user_id and (
             (await db.execute(select(DBUser.username).where(DBUser.id == row.user_id)))
             .scalar_one_or_none()

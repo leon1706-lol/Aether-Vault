@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aether-vault.dev/schemas/envelope-1.0.json",
   "title": "Aether-Vault JSON envelope (--output json)",
-  "description": "The one response shape every `av --output json <command>` invocation returns, built by python/av_cli/core.py::json_envelope(). See docs/contracts.md.",
+  "description": "The one response shape every `av --output json <command>` invocation returns, built by python/av_cli/core.py::json_envelope(). See docs/agents/contracts.md.",
   "type": "object",
   "required": ["ok", "data", "error", "meta"],
   "additionalProperties": false,

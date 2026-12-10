@@ -1,0 +1,5041 @@
+{
+ "target": "merge_base",
+ "spec_files": [
+  "AetherVaultFormal/MergeBase.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      0,
+      2
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      1
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      3
+     ],
+     []
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2,
+      0
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 2
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      0,
+      1
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 3
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     []
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [],
+     [
+      3,
+      0
+     ],
+     [
+      2
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 6,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      0,
+      3
+     ],
+     [],
+     [],
+     [
+      5,
+      6
+     ],
+     []
+    ],
+    "ours": 4
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      0,
+      1
+     ],
+     [],
+     []
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 5,
+    "parents": [
+     [],
+     [],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      3
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      2,
+      3
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     []
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ],
+     [],
+     [],
+     [],
+     [],
+     [
+      3
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0,
+      3,
+      1
+     ],
+     [
+      0,
+      2,
+      1
+     ],
+     [],
+     [
+      4,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "ours": 6
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3
+     ]
+    ],
+    "ours": 5
+   },
+   "expected": {
+    "base": 3
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1
+     ],
+     []
+    ],
+    "ours": 4
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0,
+      3
+     ],
+     []
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 3
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [],
+     [
+      1
+     ],
+     [],
+     [],
+     [
+      2
+     ],
+     []
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      1,
+      2
+     ],
+     [],
+     []
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      0,
+      5
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2
+     ],
+     [
+      0
+     ],
+     [],
+     [
+      2,
+      3
+     ],
+     [
+      0,
+      3,
+      4
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 2
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [],
+     [
+      1
+     ],
+     []
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [],
+     [
+      3
+     ],
+     [
+      0
+     ],
+     []
+    ],
+    "ours": 4
+   },
+   "expected": {
+    "base": 3
+   }
+  },
+  {
+   "input": {
+    "theirs": 5,
+    "parents": [
+     [],
+     [],
+     [
+      1
+     ],
+     [
+      2,
+      1,
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      0
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 6,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      2,
+      1,
+      0
+     ],
+     [
+      1
+     ],
+     [
+      4
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [],
+     [
+      2
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0,
+      2,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 6
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 4,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ],
+     [
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      0
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      2,
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     []
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 6,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [],
+     [
+      1,
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      4,
+      1
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 3
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 5,
+    "parents": [
+     [],
+     [],
+     [],
+     [
+      1
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      0
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      4,
+      3
+     ],
+     []
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      0,
+      2,
+      1
+     ],
+     [],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [],
+     [
+      1
+     ]
+    ],
+    "ours": 7
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2,
+      1
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [],
+     [
+      2
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 2
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [],
+     [
+      3
+     ],
+     [
+      1,
+      2,
+      4
+     ],
+     [],
+     [
+      4
+     ],
+     [
+      7
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 8,
+    "parents": [
+     [],
+     [],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3
+     ],
+     []
+    ],
+    "ours": 6
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [],
+     [
+      0,
+      1
+     ],
+     [],
+     [],
+     [
+      4,
+      2
+     ],
+     [
+      1
+     ],
+     [
+      6
+     ]
+    ],
+    "ours": 5
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 2
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [],
+     [
+      1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 5,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0
+     ],
+     [
+      0,
+      4,
+      2
+     ],
+     [
+      0,
+      5,
+      2
+     ],
+     [
+      0
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      0,
+      3
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [],
+     [
+      5,
+      2
+     ],
+     [
+      4,
+      6
+     ]
+    ],
+    "ours": 5
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [],
+     [
+      1
+     ],
+     [],
+     [
+      1,
+      2
+     ],
+     [
+      3
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     []
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      2
+     ],
+     [
+      1
+     ],
+     [],
+     [
+      3,
+      5
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 5,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      4
+     ],
+     [
+      0
+     ],
+     []
+    ],
+    "ours": 8
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [],
+     [
+      1,
+      3,
+      2
+     ],
+     [
+      0,
+      4
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 4,
+    "parents": [
+     [],
+     [],
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 2
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 2
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0
+     ],
+     [
+      3
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      0,
+      2
+     ],
+     []
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [],
+     [
+      2,
+      3
+     ],
+     [],
+     [
+      0,
+      4
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "ours": 7
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [],
+     [],
+     [
+      5
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 8,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [],
+     [
+      4,
+      3,
+      2
+     ],
+     [
+      0,
+      5
+     ],
+     [],
+     [
+      6,
+      2,
+      0
+     ]
+    ],
+    "ours": 4
+   },
+   "expected": {
+    "base": 4
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     []
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [],
+     [],
+     [
+      2,
+      1
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [],
+     [
+      3,
+      4
+     ],
+     [],
+     [
+      1
+     ],
+     [
+      2,
+      6
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 2
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      1,
+      2
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 2
+   }
+  },
+  {
+   "input": {
+    "theirs": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0,
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      2,
+      4,
+      3
+     ],
+     []
+    ],
+    "ours": 6
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [],
+     []
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 2
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [],
+     [],
+     [
+      3
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      4,
+      0,
+      2
+     ]
+    ],
+    "ours": 8
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     []
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 7,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1,
+      0,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [],
+     [
+      4,
+      2
+     ],
+     [
+      3,
+      1
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 3
+   }
+  },
+  {
+   "input": {
+    "theirs": 6,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [],
+     [],
+     [
+      2
+     ],
+     [
+      2
+     ],
+     [
+      6
+     ]
+    ],
+    "ours": 7
+   },
+   "expected": {
+    "base": 6
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [],
+     [],
+     [],
+     [
+      3
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      0
+     ],
+     [
+      3
+     ]
+    ],
+    "ours": 4
+   },
+   "expected": {
+    "base": 3
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4
+     ],
+     [
+      2,
+      1,
+      0
+     ],
+     []
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      2,
+      0
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [],
+     [
+      1,
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      0
+     ],
+     [
+      3
+     ],
+     [
+      2
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "ours": 8
+   },
+   "expected": {
+    "base": 3
+   }
+  },
+  {
+   "input": {
+    "theirs": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [],
+     [
+      2
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 6,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [],
+     [
+      3,
+      2
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1,
+      2,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "ours": 4
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      2
+     ],
+     [
+      2
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 2
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [],
+     [
+      3,
+      2
+     ]
+    ],
+    "ours": 4
+   },
+   "expected": {
+    "base": 2
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      5,
+      2
+     ],
+     [
+      5,
+      4
+     ],
+     []
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      0
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [],
+     [
+      0,
+      1
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 5,
+    "parents": [
+     [],
+     [],
+     [
+      1,
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      4
+     ],
+     [
+      5
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     []
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      2
+     ],
+     [],
+     []
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 5,
+    "parents": [
+     [],
+     [],
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      3
+     ],
+     [],
+     [],
+     [
+      5,
+      6,
+      1
+     ]
+    ],
+    "ours": 4
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [],
+     [],
+     [
+      1,
+      4
+     ],
+     [
+      3,
+      1,
+      4
+     ],
+     [
+      3,
+      0,
+      6
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 3
+   }
+  },
+  {
+   "input": {
+    "theirs": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      4,
+      3,
+      5
+     ]
+    ],
+    "ours": 7
+   },
+   "expected": {
+    "base": 4
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 2
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [],
+     [
+      1,
+      0
+     ],
+     [
+      2
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [],
+     [],
+     [
+      2
+     ],
+     [
+      0
+     ],
+     [
+      0,
+      3,
+      2
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 2
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      1,
+      2
+     ],
+     []
+    ],
+    "ours": 4
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     []
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 3
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      1,
+      3
+     ],
+     [],
+     [
+      6
+     ]
+    ],
+    "ours": 7
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 2
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [],
+     [
+      1
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [],
+     [
+      0,
+      1
+     ],
+     [
+      3
+     ],
+     [],
+     [
+      4
+     ],
+     [
+      5
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 6,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      3
+     ],
+     [
+      4,
+      1,
+      0
+     ],
+     [],
+     [
+      2,
+      5
+     ],
+     [
+      6
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      1,
+      2
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 2
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      2
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 2
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      2
+     ],
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      5
+     ],
+     [
+      4,
+      1,
+      2
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "ours": 8
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 5,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      2
+     ],
+     [
+      2
+     ],
+     [],
+     [
+      5,
+      2,
+      3
+     ]
+    ],
+    "ours": 6
+   },
+   "expected": {
+    "base": 5
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      2
+     ],
+     []
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [],
+     [
+      2,
+      1
+     ],
+     [
+      4
+     ],
+     [
+      3
+     ],
+     [
+      0,
+      4,
+      6
+     ],
+     [
+      6,
+      7
+     ]
+    ],
+    "ours": 5
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [],
+     [
+      3
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 2
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      0,
+      1
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      0,
+      1,
+      4
+     ]
+    ],
+    "ours": 5
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 5,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      2,
+      1
+     ],
+     [],
+     [],
+     [
+      3,
+      1
+     ],
+     [
+      4
+     ]
+    ],
+    "ours": 4
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [],
+     [
+      0,
+      1
+     ],
+     []
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 6,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0
+     ],
+     [
+      2
+     ],
+     [],
+     [],
+     [
+      4,
+      1
+     ],
+     []
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [],
+     [
+      1,
+      0
+     ],
+     []
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [],
+     [
+      2,
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [],
+     [
+      3,
+      6
+     ],
+     [
+      2
+     ]
+    ],
+    "ours": 7
+   },
+   "expected": {
+    "base": 3
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [],
+     [],
+     [],
+     [],
+     [
+      4,
+      2,
+      5
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [],
+     [],
+     [
+      2,
+      0
+     ],
+     [
+      0
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 6,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      0
+     ],
+     [
+      3
+     ],
+     [
+      3,
+      4,
+      0
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      4
+     ],
+     [
+      7
+     ]
+    ],
+    "ours": 6
+   },
+   "expected": {
+    "base": 6
+   }
+  },
+  {
+   "input": {
+    "theirs": 6,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0,
+      3,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "ours": 4
+   },
+   "expected": {
+    "base": 3
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      2
+     ],
+     [
+      3
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 5,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [],
+     [],
+     [
+      0,
+      3
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [],
+     [
+      2
+     ],
+     [
+      1
+     ],
+     []
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 6,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [],
+     [
+      3
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      5
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      3,
+      4,
+      2
+     ]
+    ],
+    "ours": 8
+   },
+   "expected": {
+    "base": 3
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [],
+     [
+      1,
+      0
+     ],
+     [],
+     []
+    ],
+    "ours": 4
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      3
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ],
+     [
+      2
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      0
+     ],
+     [],
+     [
+      6
+     ]
+    ],
+    "ours": 7
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      3,
+      1,
+      0
+     ],
+     []
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     []
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [],
+     [
+      0
+     ],
+     [
+      4
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [],
+     [],
+     [],
+     [
+      2,
+      1
+     ],
+     [
+      0
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      6
+     ]
+    ],
+    "ours": 7
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [],
+     [],
+     [
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [],
+     [
+      1
+     ],
+     []
+    ],
+    "ours": 7
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [],
+     [],
+     [
+      4,
+      5,
+      3
+     ],
+     [
+      5,
+      7,
+      4
+     ]
+    ],
+    "ours": 7
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      1,
+      2
+     ],
+     [],
+     [],
+     [
+      1,
+      5,
+      2
+     ],
+     [
+      4
+     ]
+    ],
+    "ours": 7
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [],
+     [
+      0,
+      1
+     ],
+     [],
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      5
+     ],
+     [],
+     []
+    ],
+    "ours": 5
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      1,
+      0,
+      2
+     ],
+     [
+      2,
+      1,
+      3
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1
+     ],
+     [
+      3
+     ],
+     [
+      1,
+      0,
+      3
+     ],
+     [],
+     [
+      6
+     ],
+     [
+      7
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [],
+     [
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      3
+     ],
+     [
+      3,
+      2
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      0,
+      4,
+      1
+     ],
+     [
+      4,
+      6
+     ]
+    ],
+    "ours": 4
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 2
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [],
+     [
+      1
+     ],
+     [],
+     [
+      3,
+      0
+     ]
+    ],
+    "ours": 4
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [],
+     [],
+     []
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     []
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [],
+     [],
+     [
+      0,
+      1
+     ],
+     [
+      4,
+      0,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      0
+     ]
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 3
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 5,
+    "parents": [
+     [],
+     [],
+     [
+      1,
+      0
+     ],
+     [],
+     [
+      3,
+      2,
+      0
+     ],
+     [
+      4
+     ],
+     [
+      2,
+      1,
+      5
+     ],
+     [
+      0
+     ]
+    ],
+    "ours": 4
+   },
+   "expected": {
+    "base": 4
+   }
+  },
+  {
+   "input": {
+    "theirs": 6,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [],
+     [
+      2
+     ],
+     [
+      1
+     ]
+    ],
+    "ours": 5
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 8,
+    "parents": [
+     [],
+     [],
+     [
+      0,
+      1
+     ],
+     [
+      0
+     ],
+     [
+      2
+     ],
+     [
+      4
+     ],
+     [
+      3,
+      5,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     []
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [],
+     []
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [],
+     [
+      2
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "ours": 5
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2
+     ],
+     [],
+     [
+      4,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      0,
+      4
+     ]
+    ],
+    "ours": 5
+   },
+   "expected": {
+    "base": 2
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1
+     ],
+     []
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     []
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 2
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2
+     ]
+    ],
+    "ours": 1
+   },
+   "expected": {
+    "base": 1
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     []
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 5,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      0,
+      1
+     ],
+     [],
+     [
+      3
+     ],
+     [
+      1
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 2,
+    "parents": [
+     [],
+     [],
+     [],
+     []
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 3,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0
+     ],
+     [
+      2
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 6,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [],
+     [
+      5,
+      1
+     ]
+    ],
+    "ours": 2
+   },
+   "expected": {
+    "base": null
+   }
+  },
+  {
+   "input": {
+    "theirs": 0,
+    "parents": [
+     [],
+     [],
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      3
+     ],
+     [
+      3,
+      0,
+      2
+     ],
+     [
+      2,
+      5
+     ]
+    ],
+    "ours": 0
+   },
+   "expected": {
+    "base": 0
+   }
+  },
+  {
+   "input": {
+    "theirs": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      0,
+      3
+     ],
+     []
+    ],
+    "ours": 3
+   },
+   "expected": {
+    "base": 1
+   }
+  }
+ ],
+ "spec_sha256": "539183747dfd30428f3a276cecc749f43f5db9f446f2cae4ea60443612dda48d"
+}

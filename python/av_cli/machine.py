@@ -22,6 +22,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
+from .fsutil import long_path as _lp
+
 TRANSFER_DIR = "av-transfer"
 GIB = 1 << 30
 FAT32_MAX_FILE = (4 << 30) - 1
@@ -107,7 +109,9 @@ def sha256_copy(source: Path, destination: Path | None) -> str:
     """The file's sha256, copying it to `destination` in the same pass (None: hash only)."""
     digest = hashlib.sha256()
     out = None
+    source = _lp(source)
     if destination is not None:
+        destination = _lp(destination)
         destination.parent.mkdir(parents=True, exist_ok=True)
         out = destination.open("wb")
     try:
@@ -148,6 +152,7 @@ def filesystem_type(path: Path) -> str | None:
 
 
 def _walk(folder: Path) -> list[str]:
+    folder = _lp(folder)
     if not folder.is_dir():
         return []
     return sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file())
@@ -163,7 +168,7 @@ def _entries(root: Path, names: Iterable[str], area: str, *, include_secrets: bo
     for name in names:
         if is_excluded(name) or (prefixes and not any(name == p or name.startswith(p + "/") for p in prefixes)):
             continue
-        path = root / name
+        path = _lp(root / name)
         if not path.is_file():
             continue
         secret = area == "repo" and is_secret(name)
@@ -177,7 +182,7 @@ def _entries(root: Path, names: Iterable[str], area: str, *, include_secrets: bo
 def claude_keys_for(claude_home: Path, key: str) -> list[str]:
     """Project folders under ~/.claude/projects that name this repo, matched case-insensitively
     (an exact match first)."""
-    projects = claude_home / "projects"
+    projects = _lp(claude_home / "projects")
     if not projects.is_dir():
         return []
     found = [p.name for p in projects.iterdir() if p.is_dir() and p.name.lower() == key.lower()]
@@ -283,8 +288,8 @@ def export_transfer(root: Path, destination: Path, *, include_secrets: bool = Fa
         raise TransferError("repo.bundle is over FAT32's 4 GiB file limit: use an NTFS or exFAT drive")
     sources = {"repo": root, "av_home": home / ".aether-vault", "claude": home / ".claude"}
     for index, entry in enumerate(entries, 1):
-        source = sources[entry["area"]] / entry["path"]
-        target = transfer / entry["area"] / entry["path"]
+        source = _lp(sources[entry["area"]] / entry["path"])
+        target = _lp(transfer / entry["area"] / entry["path"])
         digest = sha256_copy(source, None) if target.is_file() and target.stat().st_size == entry["size"] else None
         if digest is not None and sha256_copy(target, None) == digest:
             entry["sha256"] = digest
@@ -306,7 +311,7 @@ def export_transfer(root: Path, destination: Path, *, include_secrets: bool = Fa
     manifest_path = transfer / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=1), encoding="utf-8", newline="\n")
     (transfer / "README.txt").write_text(
-        "Aether-Vault transfer.\nOn the new machine (see docs/new-machine.md):\n"
+        "Aether-Vault transfer.\nOn the new machine (see docs/getting-started/new-machine.md):\n"
         "  git clone <this folder>\\repo.bundle <project folder>\n"
         "  av migrate import --source <this folder> --repo <project folder> --yes\n"
         "  av migrate verify --manifest <this folder>\\manifest.json --repo <project folder>\n",
@@ -362,12 +367,13 @@ def _targets(manifest: Mapping[str, Any], repo: Path, home: Path) -> tuple[list[
 def _wanted(entry: Mapping[str, Any], rewrite: bool, transfer: Path, replacements: Mapping[str, str]) -> bytes | None:
     if not rewrite:
         return None
-    text = (transfer / entry["area"] / entry["path"]).read_text(encoding="utf-8", errors="replace")
+    text = _lp(transfer / entry["area"] / entry["path"]).read_text(encoding="utf-8", errors="replace")
     return remap_text(text, replacements).encode("utf-8")
 
 
 def _is_current(entry: Mapping[str, Any], target: Path, rewrite: bool, transfer: Path,
                 replacements: Mapping[str, str]) -> bool:
+    target = _lp(target)
     if not target.is_file():
         return False
     expected = _wanted(entry, rewrite, transfer, replacements)
@@ -382,7 +388,7 @@ def import_transfer(source: Path, repo: Path, *, home: Path | None = None, yes: 
     manifest, transfer = _read_manifest(source)
     problems = []
     for e in manifest["files"]:
-        path = transfer / e["area"] / e["path"]
+        path = _lp(transfer / e["area"] / e["path"])
         if not path.is_file():
             problems.append(f"missing: {e['area']}/{e['path']}")
         elif sha256_copy(path, None) != e["sha256"]:
@@ -392,7 +398,7 @@ def import_transfer(source: Path, repo: Path, *, home: Path | None = None, yes: 
                             + "; ".join(problems[:5]))
     targets, new_key = _targets(manifest, repo, home)
     replacements = {manifest["source_root"]: str(repo.resolve()), manifest["source_home"]: str(home)}
-    conflicts = [str(t) for e, t, rw in targets if t.is_file() and not _is_current(e, t, rw, transfer, replacements)]
+    conflicts = [str(t) for e, t, rw in targets if _lp(t).is_file() and not _is_current(e, t, rw, transfer, replacements)]
     result = {"files": len(manifest["files"]), "targets": len(targets), "conflicts": conflicts,
               "claude_key": new_key, "dry_run": dry_run, "written": 0, "skipped": 0}
     if dry_run:
@@ -404,10 +410,11 @@ def import_transfer(source: Path, repo: Path, *, home: Path | None = None, yes: 
         if _is_current(e, target, rewrite, transfer, replacements):
             result["skipped"] += 1
             continue
+        target = _lp(target)
         target.parent.mkdir(parents=True, exist_ok=True)
         expected = _wanted(e, rewrite, transfer, replacements)
         if expected is None:
-            shutil.copy2(transfer / e["area"] / e["path"], target)
+            shutil.copy2(_lp(transfer / e["area"] / e["path"]), target)
         else:
             target.write_bytes(expected)
         result["written"] += 1
@@ -431,7 +438,7 @@ def verify_transfer(manifest_path: Path, repo: Path, *, home: Path | None = None
     by_area: dict[str, int] = {}
     for e, target, rewrite in targets:
         by_area[e["area"]] = by_area.get(e["area"], 0) + 1
-        if not target.is_file():
+        if not _lp(target).is_file():
             missing.append(str(target))
         elif not _is_current(e, target, rewrite, transfer, replacements):
             different.append(str(target))

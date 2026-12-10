@@ -1,6 +1,6 @@
 """`av migrate` and `av hardware` (V1.8.0): move this project to a new developer machine and
 check what that machine can do. Logic lives in `machine.py` / `perfprofile.py`; this module
-only parses flags and renders. See docs/new-machine.md."""
+only parses flags and renders. See docs/getting-started/new-machine.md."""
 import json
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)

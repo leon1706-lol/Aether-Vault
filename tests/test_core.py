@@ -857,10 +857,12 @@ def test_av_sha256_backend_env_forces_scalar(tmp_path):
     import subprocess
     import sys
 
+    from _isolated_env import subprocess_env
+
     result = subprocess.run(
         [sys.executable, "-c", "import aether_core; print(aether_core.hash_backend())"],
         capture_output=True, text=True,
-        env={**os.environ, "AV_SHA256_BACKEND": "scalar"},
+        env=subprocess_env(tmp_path / "home", AV_SHA256_BACKEND="scalar"),
     )
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "scalar"

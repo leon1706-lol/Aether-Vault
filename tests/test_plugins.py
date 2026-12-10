@@ -600,7 +600,7 @@ def test_commit_scoped_commits_only_target_paths(tmp_path):
     from python.av_plugins._shared import commit_scoped
 
     repo_root = _init_repo(tmp_path)
-    unrelated = _stage_unrelated(repo_root)
+    _stage_unrelated(repo_root)
     ckpt = repo_root / "model.pt"
     ckpt.write_text("dummy weights")
 
@@ -624,7 +624,7 @@ def test_commit_scoped_restore_survives_add_failure(tmp_path):
     from python.av_plugins._shared import commit_scoped
 
     repo_root = _init_repo(tmp_path)
-    unrelated = _stage_unrelated(repo_root)
+    _stage_unrelated(repo_root)
 
     # v1.2.2 seam semantics: a missing path is SKIPPED (Lightning's before-write hook
     # ordering, Probleme.md #76) — so this neither raises nor commits anything, and the
@@ -642,7 +642,7 @@ def test_lightning_checkpoint_commit_does_not_sweep_staged_files(tmp_path):
     from python.av_plugins.lightning import AetherVaultCallback
 
     repo_root = _init_repo(tmp_path)
-    unrelated = _stage_unrelated(repo_root)
+    _stage_unrelated(repo_root)
     ckpt_path = repo_root / "best.ckpt"
     ckpt_path.write_text("dummy")
 
@@ -702,7 +702,7 @@ def test_commit_scoped_keeps_directory_targets_together(tmp_path):
     from python.av_plugins._shared import commit_scoped
 
     repo_root = _init_repo(tmp_path)
-    unrelated = _stage_unrelated(repo_root)
+    _stage_unrelated(repo_root)
     ckpt_dir = repo_root / "checkpoint-5"
     ckpt_dir.mkdir()
     (ckpt_dir / "model.safetensors").write_text("weights")

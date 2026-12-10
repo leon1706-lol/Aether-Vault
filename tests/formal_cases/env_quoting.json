@@ -1,0 +1,1809 @@
+{
+ "target": "env_quoting",
+ "spec_files": [
+  "AetherVaultFormal/EnvQuoting.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "value": "''x$=#\""
+   },
+   "expected": {
+    "roundtrip": "''x$=#\"",
+    "quoted": "\"''x$=#\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "#$x#x"
+   },
+   "expected": {
+    "roundtrip": "#$x#x",
+    "quoted": "\"#$x#x\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "'$"
+   },
+   "expected": {
+    "roundtrip": "'$",
+    "quoted": "\"'$\""
+   }
+  },
+  {
+   "input": {
+    "value": "a=#"
+   },
+   "expected": {
+    "roundtrip": "a=#",
+    "quoted": "\"a=#\""
+   }
+  },
+  {
+   "input": {
+    "value": " a=$a"
+   },
+   "expected": {
+    "roundtrip": " a=$a",
+    "quoted": "\" a=$a\""
+   }
+  },
+  {
+   "input": {
+    "value": "#a  "
+   },
+   "expected": {
+    "roundtrip": "#a  ",
+    "quoted": "\"#a  \""
+   }
+  },
+  {
+   "input": {
+    "value": "x"
+   },
+   "expected": {
+    "roundtrip": "x",
+    "quoted": "\"x\""
+   }
+  },
+  {
+   "input": {
+    "value": " x==\""
+   },
+   "expected": {
+    "roundtrip": " x==\"",
+    "quoted": "\" x==\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "\\#"
+   },
+   "expected": {
+    "roundtrip": "\\#",
+    "quoted": "\"\\\\#\""
+   }
+  },
+  {
+   "input": {
+    "value": "$$\\$=#="
+   },
+   "expected": {
+    "roundtrip": "$$\\$=#=",
+    "quoted": "\"$$\\\\$=#=\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "\\#=$$"
+   },
+   "expected": {
+    "roundtrip": "\\#=$$",
+    "quoted": "\"\\\\#=$$\""
+   }
+  },
+  {
+   "input": {
+    "value": "\\$x\""
+   },
+   "expected": {
+    "roundtrip": "\\$x\"",
+    "quoted": "\"\\\\$x\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "'\\"
+   },
+   "expected": {
+    "roundtrip": "'\\",
+    "quoted": "\"'\\\\\""
+   }
+  },
+  {
+   "input": {
+    "value": "="
+   },
+   "expected": {
+    "roundtrip": "=",
+    "quoted": "\"=\""
+   }
+  },
+  {
+   "input": {
+    "value": "# "
+   },
+   "expected": {
+    "roundtrip": "# ",
+    "quoted": "\"# \""
+   }
+  },
+  {
+   "input": {
+    "value": "$"
+   },
+   "expected": {
+    "roundtrip": "$",
+    "quoted": "\"$\""
+   }
+  },
+  {
+   "input": {
+    "value": "$ \"\\"
+   },
+   "expected": {
+    "roundtrip": "$ \"\\",
+    "quoted": "\"$ \\\"\\\\\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "#  #x=\""
+   },
+   "expected": {
+    "roundtrip": "#  #x=\"",
+    "quoted": "\"#  #x=\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "'\"\""
+   },
+   "expected": {
+    "roundtrip": "'\"\"",
+    "quoted": "\"'\\\"\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "a"
+   },
+   "expected": {
+    "roundtrip": "a",
+    "quoted": "\"a\""
+   }
+  },
+  {
+   "input": {
+    "value": "x\\=a#a"
+   },
+   "expected": {
+    "roundtrip": "x\\=a#a",
+    "quoted": "\"x\\\\=a#a\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "$ \\ "
+   },
+   "expected": {
+    "roundtrip": "$ \\ ",
+    "quoted": "\"$ \\\\ \""
+   }
+  },
+  {
+   "input": {
+    "value": "\""
+   },
+   "expected": {
+    "roundtrip": "\"",
+    "quoted": "\"\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "\\x"
+   },
+   "expected": {
+    "roundtrip": "\\x",
+    "quoted": "\"\\\\x\""
+   }
+  },
+  {
+   "input": {
+    "value": " \\ '$"
+   },
+   "expected": {
+    "roundtrip": " \\ '$",
+    "quoted": "\" \\\\ '$\""
+   }
+  },
+  {
+   "input": {
+    "value": "#$\\##"
+   },
+   "expected": {
+    "roundtrip": "#$\\##",
+    "quoted": "\"#$\\\\##\""
+   }
+  },
+  {
+   "input": {
+    "value": "#"
+   },
+   "expected": {
+    "roundtrip": "#",
+    "quoted": "\"#\""
+   }
+  },
+  {
+   "input": {
+    "value": "$#x$'"
+   },
+   "expected": {
+    "roundtrip": "$#x$'",
+    "quoted": "\"$#x$'\""
+   }
+  },
+  {
+   "input": {
+    "value": "##="
+   },
+   "expected": {
+    "roundtrip": "##=",
+    "quoted": "\"##=\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "'\""
+   },
+   "expected": {
+    "roundtrip": "'\"",
+    "quoted": "\"'\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "x\""
+   },
+   "expected": {
+    "roundtrip": "x\"",
+    "quoted": "\"x\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "' \"'"
+   },
+   "expected": {
+    "roundtrip": "' \"'",
+    "quoted": "\"' \\\"'\""
+   }
+  },
+  {
+   "input": {
+    "value": "#"
+   },
+   "expected": {
+    "roundtrip": "#",
+    "quoted": "\"#\""
+   }
+  },
+  {
+   "input": {
+    "value": "$"
+   },
+   "expected": {
+    "roundtrip": "$",
+    "quoted": "\"$\""
+   }
+  },
+  {
+   "input": {
+    "value": "=\\ $"
+   },
+   "expected": {
+    "roundtrip": "=\\ $",
+    "quoted": "\"=\\\\ $\""
+   }
+  },
+  {
+   "input": {
+    "value": "\"#\\"
+   },
+   "expected": {
+    "roundtrip": "\"#\\",
+    "quoted": "\"\\\"#\\\\\""
+   }
+  },
+  {
+   "input": {
+    "value": "\"'a"
+   },
+   "expected": {
+    "roundtrip": "\"'a",
+    "quoted": "\"\\\"'a\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "\" #$=''"
+   },
+   "expected": {
+    "roundtrip": "\" #$=''",
+    "quoted": "\"\\\" #$=''\""
+   }
+  },
+  {
+   "input": {
+    "value": "xx"
+   },
+   "expected": {
+    "roundtrip": "xx",
+    "quoted": "\"xx\""
+   }
+  },
+  {
+   "input": {
+    "value": "a\\a$'="
+   },
+   "expected": {
+    "roundtrip": "a\\a$'=",
+    "quoted": "\"a\\\\a$'=\""
+   }
+  },
+  {
+   "input": {
+    "value": "=\\#\"a"
+   },
+   "expected": {
+    "roundtrip": "=\\#\"a",
+    "quoted": "\"=\\\\#\\\"a\""
+   }
+  },
+  {
+   "input": {
+    "value": "$\\\\"
+   },
+   "expected": {
+    "roundtrip": "$\\\\",
+    "quoted": "\"$\\\\\\\\\""
+   }
+  },
+  {
+   "input": {
+    "value": "=$x\"#x "
+   },
+   "expected": {
+    "roundtrip": "=$x\"#x ",
+    "quoted": "\"=$x\\\"#x \""
+   }
+  },
+  {
+   "input": {
+    "value": "\"a\"a"
+   },
+   "expected": {
+    "roundtrip": "\"a\"a",
+    "quoted": "\"\\\"a\\\"a\""
+   }
+  },
+  {
+   "input": {
+    "value": "\\"
+   },
+   "expected": {
+    "roundtrip": "\\",
+    "quoted": "\"\\\\\""
+   }
+  },
+  {
+   "input": {
+    "value": "\\ "
+   },
+   "expected": {
+    "roundtrip": "\\ ",
+    "quoted": "\"\\\\ \""
+   }
+  },
+  {
+   "input": {
+    "value": "\"$#xa"
+   },
+   "expected": {
+    "roundtrip": "\"$#xa",
+    "quoted": "\"\\\"$#xa\""
+   }
+  },
+  {
+   "input": {
+    "value": "\\\\$=\"\"'"
+   },
+   "expected": {
+    "roundtrip": "\\\\$=\"\"'",
+    "quoted": "\"\\\\\\\\$=\\\"\\\"'\""
+   }
+  },
+  {
+   "input": {
+    "value": "x\"\\'"
+   },
+   "expected": {
+    "roundtrip": "x\"\\'",
+    "quoted": "\"x\\\"\\\\'\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": " \"#"
+   },
+   "expected": {
+    "roundtrip": " \"#",
+    "quoted": "\" \\\"#\""
+   }
+  },
+  {
+   "input": {
+    "value": "'xa\\"
+   },
+   "expected": {
+    "roundtrip": "'xa\\",
+    "quoted": "\"'xa\\\\\""
+   }
+  },
+  {
+   "input": {
+    "value": " \\= \"\\\""
+   },
+   "expected": {
+    "roundtrip": " \\= \"\\\"",
+    "quoted": "\" \\\\= \\\"\\\\\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": " ##'="
+   },
+   "expected": {
+    "roundtrip": " ##'=",
+    "quoted": "\" ##'=\""
+   }
+  },
+  {
+   "input": {
+    "value": "\"##xx'"
+   },
+   "expected": {
+    "roundtrip": "\"##xx'",
+    "quoted": "\"\\\"##xx'\""
+   }
+  },
+  {
+   "input": {
+    "value": "="
+   },
+   "expected": {
+    "roundtrip": "=",
+    "quoted": "\"=\""
+   }
+  },
+  {
+   "input": {
+    "value": "=$#$ ="
+   },
+   "expected": {
+    "roundtrip": "=$#$ =",
+    "quoted": "\"=$#$ =\""
+   }
+  },
+  {
+   "input": {
+    "value": "\\x\""
+   },
+   "expected": {
+    "roundtrip": "\\x\"",
+    "quoted": "\"\\\\x\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "'\\\" "
+   },
+   "expected": {
+    "roundtrip": "'\\\" ",
+    "quoted": "\"'\\\\\\\" \""
+   }
+  },
+  {
+   "input": {
+    "value": "="
+   },
+   "expected": {
+    "roundtrip": "=",
+    "quoted": "\"=\""
+   }
+  },
+  {
+   "input": {
+    "value": "'="
+   },
+   "expected": {
+    "roundtrip": "'=",
+    "quoted": "\"'=\""
+   }
+  },
+  {
+   "input": {
+    "value": "x=\""
+   },
+   "expected": {
+    "roundtrip": "x=\"",
+    "quoted": "\"x=\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": " a\"=$ "
+   },
+   "expected": {
+    "roundtrip": " a\"=$ ",
+    "quoted": "\" a\\\"=$ \""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": " =$' '\""
+   },
+   "expected": {
+    "roundtrip": " =$' '\"",
+    "quoted": "\" =$' '\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "'#"
+   },
+   "expected": {
+    "roundtrip": "'#",
+    "quoted": "\"'#\""
+   }
+  },
+  {
+   "input": {
+    "value": "=x= =a"
+   },
+   "expected": {
+    "roundtrip": "=x= =a",
+    "quoted": "\"=x= =a\""
+   }
+  },
+  {
+   "input": {
+    "value": "#$\"=##="
+   },
+   "expected": {
+    "roundtrip": "#$\"=##=",
+    "quoted": "\"#$\\\"=##=\""
+   }
+  },
+  {
+   "input": {
+    "value": "xx\"ax'\""
+   },
+   "expected": {
+    "roundtrip": "xx\"ax'\"",
+    "quoted": "\"xx\\\"ax'\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "#\\="
+   },
+   "expected": {
+    "roundtrip": "#\\=",
+    "quoted": "\"#\\\\=\""
+   }
+  },
+  {
+   "input": {
+    "value": "x"
+   },
+   "expected": {
+    "roundtrip": "x",
+    "quoted": "\"x\""
+   }
+  },
+  {
+   "input": {
+    "value": "xa''#="
+   },
+   "expected": {
+    "roundtrip": "xa''#=",
+    "quoted": "\"xa''#=\""
+   }
+  },
+  {
+   "input": {
+    "value": "x\\\" =x"
+   },
+   "expected": {
+    "roundtrip": "x\\\" =x",
+    "quoted": "\"x\\\\\\\" =x\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": " #a\\"
+   },
+   "expected": {
+    "roundtrip": " #a\\",
+    "quoted": "\" #a\\\\\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "x$=\\"
+   },
+   "expected": {
+    "roundtrip": "x$=\\",
+    "quoted": "\"x$=\\\\\""
+   }
+  },
+  {
+   "input": {
+    "value": "' "
+   },
+   "expected": {
+    "roundtrip": "' ",
+    "quoted": "\"' \""
+   }
+  },
+  {
+   "input": {
+    "value": "$ "
+   },
+   "expected": {
+    "roundtrip": "$ ",
+    "quoted": "\"$ \""
+   }
+  },
+  {
+   "input": {
+    "value": "aa\\ "
+   },
+   "expected": {
+    "roundtrip": "aa\\ ",
+    "quoted": "\"aa\\\\ \""
+   }
+  },
+  {
+   "input": {
+    "value": "a$'#"
+   },
+   "expected": {
+    "roundtrip": "a$'#",
+    "quoted": "\"a$'#\""
+   }
+  },
+  {
+   "input": {
+    "value": "a#\""
+   },
+   "expected": {
+    "roundtrip": "a#\"",
+    "quoted": "\"a#\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "\"#''\"x"
+   },
+   "expected": {
+    "roundtrip": "\"#''\"x",
+    "quoted": "\"\\\"#''\\\"x\""
+   }
+  },
+  {
+   "input": {
+    "value": "=$x\""
+   },
+   "expected": {
+    "roundtrip": "=$x\"",
+    "quoted": "\"=$x\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "\"'a\" \"="
+   },
+   "expected": {
+    "roundtrip": "\"'a\" \"=",
+    "quoted": "\"\\\"'a\\\" \\\"=\""
+   }
+  },
+  {
+   "input": {
+    "value": "\"x#\\$\\\""
+   },
+   "expected": {
+    "roundtrip": "\"x#\\$\\\"",
+    "quoted": "\"\\\"x#\\\\$\\\\\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "# '"
+   },
+   "expected": {
+    "roundtrip": "# '",
+    "quoted": "\"# '\""
+   }
+  },
+  {
+   "input": {
+    "value": "#$x"
+   },
+   "expected": {
+    "roundtrip": "#$x",
+    "quoted": "\"#$x\""
+   }
+  },
+  {
+   "input": {
+    "value": " \"'#x$"
+   },
+   "expected": {
+    "roundtrip": " \"'#x$",
+    "quoted": "\" \\\"'#x$\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "  "
+   },
+   "expected": {
+    "roundtrip": "  ",
+    "quoted": "\"  \""
+   }
+  },
+  {
+   "input": {
+    "value": "##a ='x"
+   },
+   "expected": {
+    "roundtrip": "##a ='x",
+    "quoted": "\"##a ='x\""
+   }
+  },
+  {
+   "input": {
+    "value": "xax"
+   },
+   "expected": {
+    "roundtrip": "xax",
+    "quoted": "\"xax\""
+   }
+  },
+  {
+   "input": {
+    "value": "xa$ "
+   },
+   "expected": {
+    "roundtrip": "xa$ ",
+    "quoted": "\"xa$ \""
+   }
+  },
+  {
+   "input": {
+    "value": "#''\\"
+   },
+   "expected": {
+    "roundtrip": "#''\\",
+    "quoted": "\"#''\\\\\""
+   }
+  },
+  {
+   "input": {
+    "value": "\"a'"
+   },
+   "expected": {
+    "roundtrip": "\"a'",
+    "quoted": "\"\\\"a'\""
+   }
+  },
+  {
+   "input": {
+    "value": "='a#"
+   },
+   "expected": {
+    "roundtrip": "='a#",
+    "quoted": "\"='a#\""
+   }
+  },
+  {
+   "input": {
+    "value": "x aa"
+   },
+   "expected": {
+    "roundtrip": "x aa",
+    "quoted": "\"x aa\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": " \"x#x"
+   },
+   "expected": {
+    "roundtrip": " \"x#x",
+    "quoted": "\" \\\"x#x\""
+   }
+  },
+  {
+   "input": {
+    "value": "=\\\"#"
+   },
+   "expected": {
+    "roundtrip": "=\\\"#",
+    "quoted": "\"=\\\\\\\"#\""
+   }
+  },
+  {
+   "input": {
+    "value": "'"
+   },
+   "expected": {
+    "roundtrip": "'",
+    "quoted": "\"'\""
+   }
+  },
+  {
+   "input": {
+    "value": "ax$\"\\x"
+   },
+   "expected": {
+    "roundtrip": "ax$\"\\x",
+    "quoted": "\"ax$\\\"\\\\x\""
+   }
+  },
+  {
+   "input": {
+    "value": "' 'x"
+   },
+   "expected": {
+    "roundtrip": "' 'x",
+    "quoted": "\"' 'x\""
+   }
+  },
+  {
+   "input": {
+    "value": " "
+   },
+   "expected": {
+    "roundtrip": " ",
+    "quoted": "\" \""
+   }
+  },
+  {
+   "input": {
+    "value": "x=x"
+   },
+   "expected": {
+    "roundtrip": "x=x",
+    "quoted": "\"x=x\""
+   }
+  },
+  {
+   "input": {
+    "value": " x x"
+   },
+   "expected": {
+    "roundtrip": " x x",
+    "quoted": "\" x x\""
+   }
+  },
+  {
+   "input": {
+    "value": "\"\"'$x"
+   },
+   "expected": {
+    "roundtrip": "\"\"'$x",
+    "quoted": "\"\\\"\\\"'$x\""
+   }
+  },
+  {
+   "input": {
+    "value": "a"
+   },
+   "expected": {
+    "roundtrip": "a",
+    "quoted": "\"a\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "\""
+   },
+   "expected": {
+    "roundtrip": "\"",
+    "quoted": "\"\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": " a$\"\""
+   },
+   "expected": {
+    "roundtrip": " a$\"\"",
+    "quoted": "\" a$\\\"\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "'"
+   },
+   "expected": {
+    "roundtrip": "'",
+    "quoted": "\"'\""
+   }
+  },
+  {
+   "input": {
+    "value": "\"\\\\'x$"
+   },
+   "expected": {
+    "roundtrip": "\"\\\\'x$",
+    "quoted": "\"\\\"\\\\\\\\'x$\""
+   }
+  },
+  {
+   "input": {
+    "value": "a$x==#"
+   },
+   "expected": {
+    "roundtrip": "a$x==#",
+    "quoted": "\"a$x==#\""
+   }
+  },
+  {
+   "input": {
+    "value": "##xxx\\\""
+   },
+   "expected": {
+    "roundtrip": "##xxx\\\"",
+    "quoted": "\"##xxx\\\\\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "x\\\"a\\#"
+   },
+   "expected": {
+    "roundtrip": "x\\\"a\\#",
+    "quoted": "\"x\\\\\\\"a\\\\#\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "#a"
+   },
+   "expected": {
+    "roundtrip": "#a",
+    "quoted": "\"#a\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "\\ \"\\'$$"
+   },
+   "expected": {
+    "roundtrip": "\\ \"\\'$$",
+    "quoted": "\"\\\\ \\\"\\\\'$$\""
+   }
+  },
+  {
+   "input": {
+    "value": "=''$"
+   },
+   "expected": {
+    "roundtrip": "=''$",
+    "quoted": "\"=''$\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "$\\# "
+   },
+   "expected": {
+    "roundtrip": "$\\# ",
+    "quoted": "\"$\\\\# \""
+   }
+  },
+  {
+   "input": {
+    "value": "x \\\\"
+   },
+   "expected": {
+    "roundtrip": "x \\\\",
+    "quoted": "\"x \\\\\\\\\""
+   }
+  },
+  {
+   "input": {
+    "value": "\\\\\\=\"a"
+   },
+   "expected": {
+    "roundtrip": "\\\\\\=\"a",
+    "quoted": "\"\\\\\\\\\\\\=\\\"a\""
+   }
+  },
+  {
+   "input": {
+    "value": "'$"
+   },
+   "expected": {
+    "roundtrip": "'$",
+    "quoted": "\"'$\""
+   }
+  },
+  {
+   "input": {
+    "value": "x=\\\\$'"
+   },
+   "expected": {
+    "roundtrip": "x=\\\\$'",
+    "quoted": "\"x=\\\\\\\\$'\""
+   }
+  },
+  {
+   "input": {
+    "value": "# x'x'"
+   },
+   "expected": {
+    "roundtrip": "# x'x'",
+    "quoted": "\"# x'x'\""
+   }
+  },
+  {
+   "input": {
+    "value": "=\"ax"
+   },
+   "expected": {
+    "roundtrip": "=\"ax",
+    "quoted": "\"=\\\"ax\""
+   }
+  },
+  {
+   "input": {
+    "value": "$#=x"
+   },
+   "expected": {
+    "roundtrip": "$#=x",
+    "quoted": "\"$#=x\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "=x #"
+   },
+   "expected": {
+    "roundtrip": "=x #",
+    "quoted": "\"=x #\""
+   }
+  },
+  {
+   "input": {
+    "value": "# =$$\"#"
+   },
+   "expected": {
+    "roundtrip": "# =$$\"#",
+    "quoted": "\"# =$$\\\"#\""
+   }
+  },
+  {
+   "input": {
+    "value": " \" a\\#"
+   },
+   "expected": {
+    "roundtrip": " \" a\\#",
+    "quoted": "\" \\\" a\\\\#\""
+   }
+  },
+  {
+   "input": {
+    "value": "\""
+   },
+   "expected": {
+    "roundtrip": "\"",
+    "quoted": "\"\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "a  \\= "
+   },
+   "expected": {
+    "roundtrip": "a  \\= ",
+    "quoted": "\"a  \\\\= \""
+   }
+  },
+  {
+   "input": {
+    "value": "'='"
+   },
+   "expected": {
+    "roundtrip": "'='",
+    "quoted": "\"'='\""
+   }
+  },
+  {
+   "input": {
+    "value": "=="
+   },
+   "expected": {
+    "roundtrip": "==",
+    "quoted": "\"==\""
+   }
+  },
+  {
+   "input": {
+    "value": "\\ x="
+   },
+   "expected": {
+    "roundtrip": "\\ x=",
+    "quoted": "\"\\\\ x=\""
+   }
+  },
+  {
+   "input": {
+    "value": "a$\\$=\""
+   },
+   "expected": {
+    "roundtrip": "a$\\$=\"",
+    "quoted": "\"a$\\\\$=\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "\"$\\"
+   },
+   "expected": {
+    "roundtrip": "\"$\\",
+    "quoted": "\"\\\"$\\\\\""
+   }
+  },
+  {
+   "input": {
+    "value": "=\\\\#"
+   },
+   "expected": {
+    "roundtrip": "=\\\\#",
+    "quoted": "\"=\\\\\\\\#\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "x=\"##"
+   },
+   "expected": {
+    "roundtrip": "x=\"##",
+    "quoted": "\"x=\\\"##\""
+   }
+  },
+  {
+   "input": {
+    "value": "#a "
+   },
+   "expected": {
+    "roundtrip": "#a ",
+    "quoted": "\"#a \""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "$\""
+   },
+   "expected": {
+    "roundtrip": "$\"",
+    "quoted": "\"$\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "\"=\"#' "
+   },
+   "expected": {
+    "roundtrip": "\"=\"#' ",
+    "quoted": "\"\\\"=\\\"#' \""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "$"
+   },
+   "expected": {
+    "roundtrip": "$",
+    "quoted": "\"$\""
+   }
+  },
+  {
+   "input": {
+    "value": "=#x='#"
+   },
+   "expected": {
+    "roundtrip": "=#x='#",
+    "quoted": "\"=#x='#\""
+   }
+  },
+  {
+   "input": {
+    "value": "a='#"
+   },
+   "expected": {
+    "roundtrip": "a='#",
+    "quoted": "\"a='#\""
+   }
+  },
+  {
+   "input": {
+    "value": " =xa'\"\\"
+   },
+   "expected": {
+    "roundtrip": " =xa'\"\\",
+    "quoted": "\" =xa'\\\"\\\\\""
+   }
+  },
+  {
+   "input": {
+    "value": "\\x\\"
+   },
+   "expected": {
+    "roundtrip": "\\x\\",
+    "quoted": "\"\\\\x\\\\\""
+   }
+  },
+  {
+   "input": {
+    "value": " =\\'"
+   },
+   "expected": {
+    "roundtrip": " =\\'",
+    "quoted": "\" =\\\\'\""
+   }
+  },
+  {
+   "input": {
+    "value": "x \"\\x"
+   },
+   "expected": {
+    "roundtrip": "x \"\\x",
+    "quoted": "\"x \\\"\\\\x\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "=$$a\\\"'"
+   },
+   "expected": {
+    "roundtrip": "=$$a\\\"'",
+    "quoted": "\"=$$a\\\\\\\"'\""
+   }
+  },
+  {
+   "input": {
+    "value": "= "
+   },
+   "expected": {
+    "roundtrip": "= ",
+    "quoted": "\"= \""
+   }
+  },
+  {
+   "input": {
+    "value": "\""
+   },
+   "expected": {
+    "roundtrip": "\"",
+    "quoted": "\"\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "#a"
+   },
+   "expected": {
+    "roundtrip": "#a",
+    "quoted": "\"#a\""
+   }
+  },
+  {
+   "input": {
+    "value": "'=\\"
+   },
+   "expected": {
+    "roundtrip": "'=\\",
+    "quoted": "\"'=\\\\\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "\"\\\\aa"
+   },
+   "expected": {
+    "roundtrip": "\"\\\\aa",
+    "quoted": "\"\\\"\\\\\\\\aa\""
+   }
+  },
+  {
+   "input": {
+    "value": "#$ xa\\\\"
+   },
+   "expected": {
+    "roundtrip": "#$ xa\\\\",
+    "quoted": "\"#$ xa\\\\\\\\\""
+   }
+  },
+  {
+   "input": {
+    "value": "'xx'\"#"
+   },
+   "expected": {
+    "roundtrip": "'xx'\"#",
+    "quoted": "\"'xx'\\\"#\""
+   }
+  },
+  {
+   "input": {
+    "value": "$a=x"
+   },
+   "expected": {
+    "roundtrip": "$a=x",
+    "quoted": "\"$a=x\""
+   }
+  },
+  {
+   "input": {
+    "value": "\"'="
+   },
+   "expected": {
+    "roundtrip": "\"'=",
+    "quoted": "\"\\\"'=\""
+   }
+  },
+  {
+   "input": {
+    "value": "ax\\\"a'"
+   },
+   "expected": {
+    "roundtrip": "ax\\\"a'",
+    "quoted": "\"ax\\\\\\\"a'\""
+   }
+  },
+  {
+   "input": {
+    "value": "'\"'$"
+   },
+   "expected": {
+    "roundtrip": "'\"'$",
+    "quoted": "\"'\\\"'$\""
+   }
+  },
+  {
+   "input": {
+    "value": "a\\x\"$"
+   },
+   "expected": {
+    "roundtrip": "a\\x\"$",
+    "quoted": "\"a\\\\x\\\"$\""
+   }
+  },
+  {
+   "input": {
+    "value": "$ ==\" "
+   },
+   "expected": {
+    "roundtrip": "$ ==\" ",
+    "quoted": "\"$ ==\\\" \""
+   }
+  },
+  {
+   "input": {
+    "value": "$x#"
+   },
+   "expected": {
+    "roundtrip": "$x#",
+    "quoted": "\"$x#\""
+   }
+  },
+  {
+   "input": {
+    "value": "$x "
+   },
+   "expected": {
+    "roundtrip": "$x ",
+    "quoted": "\"$x \""
+   }
+  },
+  {
+   "input": {
+    "value": "# $"
+   },
+   "expected": {
+    "roundtrip": "# $",
+    "quoted": "\"# $\""
+   }
+  },
+  {
+   "input": {
+    "value": "a$="
+   },
+   "expected": {
+    "roundtrip": "a$=",
+    "quoted": "\"a$=\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "#\"#=="
+   },
+   "expected": {
+    "roundtrip": "#\"#==",
+    "quoted": "\"#\\\"#==\""
+   }
+  },
+  {
+   "input": {
+    "value": "a"
+   },
+   "expected": {
+    "roundtrip": "a",
+    "quoted": "\"a\""
+   }
+  },
+  {
+   "input": {
+    "value": "\\#\\"
+   },
+   "expected": {
+    "roundtrip": "\\#\\",
+    "quoted": "\"\\\\#\\\\\""
+   }
+  },
+  {
+   "input": {
+    "value": "=\\"
+   },
+   "expected": {
+    "roundtrip": "=\\",
+    "quoted": "\"=\\\\\""
+   }
+  },
+  {
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "roundtrip": "",
+    "quoted": "\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "\""
+   },
+   "expected": {
+    "roundtrip": "\"",
+    "quoted": "\"\\\"\""
+   }
+  },
+  {
+   "input": {
+    "value": "'\\x\"\\#"
+   },
+   "expected": {
+    "roundtrip": "'\\x\"\\#",
+    "quoted": "\"'\\\\x\\\"\\\\#\""
+   }
+  },
+  {
+   "input": {
+    "value": "=#'"
+   },
+   "expected": {
+    "roundtrip": "=#'",
+    "quoted": "\"=#'\""
+   }
+  },
+  {
+   "input": {
+    "value": "x\\'"
+   },
+   "expected": {
+    "roundtrip": "x\\'",
+    "quoted": "\"x\\\\'\""
+   }
+  }
+ ],
+ "spec_sha256": "543e1a1dcc8e8ca3d002d6e4721df85c7791589817e6c7a45426301b22f1dee9"
+}

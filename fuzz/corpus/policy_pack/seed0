@@ -1,0 +1,1 @@
+{"rules": [{"metric": "val_loss", "op": "<"}]}

@@ -189,15 +189,33 @@ def _load_sync(group: click.Group) -> None:
         group.add_command(cmd)
 
 
+def _deprecated_alias(command: click.Command, replacement: str) -> click.Command:
+    import copy
+    import functools
+
+    alias = copy.copy(command)
+    inner = command.callback
+
+    @functools.wraps(inner)
+    def wrapper(*args, **kwargs):
+        from .core import current_output_mode
+
+        if current_output_mode() != "json":
+            click.echo(f"Deprecated: `av {command.name}` moves to `{replacement}` and is removed in v2.0.0.", err=True)
+        return inner(*args, **kwargs)
+
+    alias.callback = wrapper
+    return alias
+
+
 def _load_auth(group: click.Group) -> None:
     from .cmd_auth import auth, auth_add_user, auth_list_users, auth_remove_user
 
     group.add_command(auth)
-    # Top-level aliases: same click Command objects also live as subcommands of `auth`
-    # itself (`av auth add-user` == `av add-user`).
-    group.add_command(auth_add_user)
-    group.add_command(auth_list_users)
-    group.add_command(auth_remove_user)
+    # Deprecated top-level aliases (removal: v2.0.0, development/deprecations.yml). Copies, so
+    # the note shows only for the top-level spelling, never for `av auth add-user`.
+    for original in (auth_add_user, auth_list_users, auth_remove_user):
+        group.add_command(_deprecated_alias(original, f"av auth {original.name}"))
 
 
 def _load_token(group: click.Group) -> None:
@@ -263,10 +281,11 @@ def _load_maintenance(group: click.Group) -> None:
 
 
 def _load_devtools(group: click.Group) -> None:
-    from .cmd_devtools import benchmark, test_cmd
+    from .cmd_devtools import benchmark, prove_cmd, test_cmd
 
     group.add_command(test_cmd)
     group.add_command(benchmark)
+    group.add_command(prove_cmd)
 
 
 def _load_integrations(group: click.Group) -> None:
@@ -480,6 +499,32 @@ def _load_domains(group: click.Group) -> None:
     group.add_command(math)
 
 
+def _load_rev(group: click.Group) -> None:
+    from . import cmd_rev
+
+    for command in (cmd_rev.show, cmd_rev.revert, cmd_rev.reset, cmd_rev.reflog, cmd_rev.ls_files, cmd_rev.ls_tree):
+        group.add_command(command)
+
+
+def _load_shell(group: click.Group) -> None:
+    from .cmd_shell import completion, help_cmd
+
+    group.add_command(completion)
+    group.add_command(help_cmd)
+
+
+def _load_tag(group: click.Group) -> None:
+    from .cmd_tag import tag
+
+    group.add_command(tag)
+
+
+def _load_remote(group: click.Group) -> None:
+    from .cmd_remote import remote
+
+    group.add_command(remote)
+
+
 def _load_machine(group: click.Group) -> None:
     from .cmd_machine import hardware, migrate
 
@@ -492,6 +537,10 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("config", "add", "file", "rm", "unstage", "status"), _load_staging),
     (("commit", "branch", "checkout", "restore", "log", "stash", "list-meta", "push"), _load_history),
     (("clone", "pull", "merge", "fetch"), _load_sync),
+    (("show", "revert", "reset", "reflog", "ls-files", "ls-tree"), _load_rev),
+    (("completion", "help"), _load_shell),
+    (("tag",), _load_tag),
+    (("remote",), _load_remote),
     (("auth", "add-user", "list-users", "remove-user"), _load_auth),
     (("token",), _load_token),
     (("tenant",), _load_tenant),
@@ -503,7 +552,7 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("admin",), _load_admin),
     (("support-bundle",), _load_support),
     (("doctor", "gc"), _load_maintenance),
-    (("test", "benchmark"), _load_devtools),
+    (("test", "benchmark", "prove"), _load_devtools),
     (("graph", "handoff", "webui", "import-lightning", "import-transformers",
       "import-mlflow", "import-pytorch"), _load_integrations),
     (("diff",), _load_diff),
@@ -562,7 +611,7 @@ def run() -> None:
     `cli.main()` once per line typed, not once per process. Any failure in the update
     check itself is swallowed so it can never mask the real command's exit code."""
     try:
-        cli()
+        cli(prog_name="av")  # fixed: completion's env var is derived from it (av.exe would break it)
     finally:
         # V1.6.0 (WS2.1): a cheap raw read of the user config -- not a real `import
         # update_check` -- decides whether there's anything to do at all. `update_check`'s

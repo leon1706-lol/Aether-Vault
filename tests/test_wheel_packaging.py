@@ -36,7 +36,7 @@ def _looks_like_a_real_executable(payload: bytes) -> bool:
 @pytest.fixture(scope="module")
 def built_wheel(tmp_path_factory):
     out_dir = tmp_path_factory.mktemp("wheel-packaging-test")
-    result = subprocess.run(
+    result = subprocess.run(  # isolation: ok - wheel build, no repo or network
         [sys.executable, "-m", "build", "--wheel", "--no-isolation", "--outdir", str(out_dir)],
         cwd=str(REPO_ROOT), capture_output=True, timeout=300,
         # A compiler's own diagnostic text (locale-dependent -- e.g. German MSVC warning

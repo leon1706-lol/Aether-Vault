@@ -1,7 +1,6 @@
 """av physics (V1.8.0): validate surrogates against reference data, check physical invariants, score
 uncertainty. `--record` commits the numbers as `physics.<name>.<measure>` metrics, so
 `av policy set main physics.p.rel_l2 "<" --threshold 0.05` gates promotion on them."""
-import json
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import current_output_mode, emit_json

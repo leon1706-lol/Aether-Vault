@@ -10,7 +10,6 @@ bytes mod mtime, identical object-store contents, across AV_THREADS 1/4/8) -- th
 the automated, repeatable version of that same proof.
 """
 import json
-import os
 
 import pytest
 from click.testing import CliRunner

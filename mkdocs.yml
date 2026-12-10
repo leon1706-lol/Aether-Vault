@@ -1,0 +1,136 @@
+site_name: Aether-Vault
+site_description: High-performance artifact version control for ML models and datasets, built for autonomous training loops
+site_url: https://leon1706-lol.github.io/Aether-Vault/
+repo_url: https://github.com/leon1706-lol/Aether-Vault
+repo_name: leon1706-lol/Aether-Vault
+edit_uri: edit/master/docs/
+docs_dir: docs
+strict: true
+
+theme:
+  name: material
+  logo: assets/logo.png
+  favicon: assets/logo.png
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: light blue
+      accent: deep orange
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: light blue
+      accent: deep orange
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+# Pages that include a repo-root file (changelog, security, ...) carry that file's own repo-relative links, which are not pages of
+# this site; tests/test_docs_links.py checks every link in the Markdown sources themselves.
+validation:
+  links:
+    not_found: info
+    anchors: info
+    absolute_links: info
+    unrecognized_links: info
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [python]
+          options:
+            docstring_style: google
+            show_source: false
+            show_root_heading: false
+            show_signature_annotations: true
+            separate_signature: true
+            show_if_no_docstring: false
+            filters: ["!^_"]
+            members_order: alphabetical
+            heading_level: 2
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.details
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+
+exclude_docs: |
+  README.md
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Install: getting-started/install.md
+      - Your first repo: getting-started/first-repo.md
+      - A new machine: getting-started/new-machine.md
+      - Migrate to the engine image: getting-started/migrate-engine-image.md
+      - Low-memory mode: getting-started/low-memory.md
+      - Shell completion: getting-started/shell-completion.md
+  - Guide:
+      - Concepts: guide/concepts.md
+      - Branching and merging: guide/branching-and-merging.md
+      - Remotes and sync: guide/remotes-and-sync.md
+      - .avattributes: guide/avattributes.md
+      - Runs and lineage: guide/runs-and-lineage.md
+      - Policies and promotion: guide/policies-and-promotion.md
+      - Framework plugins: guide/plugins.md
+      - Research toolkit: guide/research-toolkit.md
+      - The daemon: guide/daemon.md
+  - Agents:
+      - For agents: agents/for-agents.md
+      - Contracts: agents/contracts.md
+      - Python SDK: agents/sdk.md
+      - RSI operator guide: agents/rsi-operator-guide.md
+  - Operations:
+      - Enterprise operator guide: operations/enterprise-operator-guide.md
+      - Runbooks:
+          - Overview: operations/runbooks/README.md
+          - Disaster recovery restore: operations/runbooks/dr-restore.md
+          - High-availability failover: operations/runbooks/ha-failover.md
+          - Incident response: operations/runbooks/incident-response.md
+          - Tenant provisioning: operations/runbooks/tenant-provisioning.md
+          - Upgrade and rollback: operations/runbooks/upgrade-rollback.md
+      - Disaster recovery: operations/dr.md
+      - Service levels: operations/sla.md
+      - Objectives: operations/slo.md
+      - Support: operations/support.md
+      - Security model: operations/security-model.md
+  - Testing and verification:
+      - Testing: testing/testing.md
+      - Formal proofs: testing/formal.md
+      - Benchmarks: testing/benchmarks.md
+  - Reference:
+      # AV:REFERENCE_NAV_START (scripts/build_docs.py)
+      - CLI: reference/cli.md
+      - Exit codes: reference/exit-codes.md
+      - JSON schemas: reference/json-schemas.md
+      - HTTP API: reference/http-api.md
+      - Python SDK: reference/sdk.md
+      - Plugins: reference/plugins.md
+      - Environment variables: reference/env-vars.md
+      # AV:REFERENCE_NAV_END
+  - About:
+      - License: about/license.md
+      - Security policy: about/security.md
+      - Changelog: about/changelog.md
+      - Versioning: about/versioning.md
+      - Contributing: about/contributing.md
+      - Code of conduct: about/code-of-conduct.md

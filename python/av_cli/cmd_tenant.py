@@ -1,7 +1,6 @@
 """av tenant — DB-backed tenant administration (v1.3.2), remote over HTTP. `create` is
 gated behind an operator's own `admin` scope rather than a separate platform-superadmin
-tier, which this phase does not build. There is no `list`/`update` yet -- that needs the
-same not-yet-built platform-operator concept.
+tier. `list`/`show SLUG`/`update`/`suspend`/`resume` (V1.9.0) sit behind the same scope.
 """
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
@@ -45,19 +44,83 @@ def tenant_create(slug: str, name: str) -> None:
 
 
 @tenant.command(name="show")
-def tenant_show() -> None:
-    """Show the tenant your currently-configured credential resolves to."""
+@click.argument("tenant_ref", required=False)
+def tenant_show(tenant_ref: str | None) -> None:
+    """Show your own tenant, or TENANT_REF (slug or id; needs the admin scope)."""
+    from .admin_http import call
+
     repo_root = ensure_repo()
-    client = _client(repo_root)
-    try:
-        resp = client.session.get(f"{client.server_url}/api/tenants/me")
-    except Exception:
-        fail(None, "unreachable_queued", "Registry unreachable — tenant not readable.")
-    if resp.status_code != 200:
-        fail(None, "validation", f"Show failed: HTTP {resp.status_code} {resp.text[:200]}",
-             command="tenant show")
-    result = resp.json()
+    path = f"/api/tenants/{tenant_ref}" if tenant_ref else "/api/tenants/me"
+    result = call(repo_root, "tenant show", "GET", path, missing=f"No such tenant '{tenant_ref}'.")
     if current_output_mode() == "json":
         emit_json(None, "tenant show", data=result)
         return
     click.echo(f"  {result['id']}  {result['slug']}  {result['name']}  [{result['status']}]")
+
+
+@tenant.command(name="list")
+@click.option("--status", type=click.Choice(["active", "suspended"]), default=None)
+def tenant_list(status: str | None) -> None:
+    """List every tenant on the registry (admin scope)."""
+    from .admin_http import call
+
+    result = call(ensure_repo(), "tenant list", "GET", "/api/tenants", params={"status": status} if status else None)
+    if current_output_mode() == "json":
+        emit_json(None, "tenant list", data=result)
+        return
+    for t in result["tenants"]:
+        click.echo(f"  {t['id']}  {t['slug']:<20} {t['name']}  [{t['status']}]")
+
+
+@tenant.command(name="update")
+@click.argument("tenant_ref")
+@click.option("--name", default=None, help="New display name.")
+@click.option("--settings", "settings_json", default=None, metavar="JSON", help="Replacement settings object.")
+def tenant_update(tenant_ref: str, name: str | None, settings_json: str | None) -> None:
+    """Rename a tenant and/or replace its settings."""
+    from .admin_http import call
+
+    body: dict = {}
+    if name is not None:
+        body["name"] = name
+    if settings_json is not None:
+        try:
+            body["settings"] = json.loads(settings_json)
+        except ValueError:
+            fail(None, "validation", "--settings must be a JSON object.", command="tenant update")
+    if not body:
+        fail(None, "validation", "Give --name and/or --settings.", command="tenant update")
+    result = call(ensure_repo(), "tenant update", "PATCH", f"/api/tenants/{tenant_ref}", json_body=body,
+                  missing=f"No such tenant '{tenant_ref}'.")
+    if current_output_mode() == "json":
+        emit_json(None, "tenant update", data=result)
+        return
+    click.secho(f"Updated {result['slug']}.", fg="green")
+
+
+@tenant.command(name="suspend")
+@click.argument("tenant_ref")
+def tenant_suspend(tenant_ref: str) -> None:
+    """Suspend a tenant: every one of its credentials answers tenant_denied (22) until resumed."""
+    from .admin_http import call
+
+    result = call(ensure_repo(), "tenant suspend", "POST", f"/api/tenants/{tenant_ref}/suspend",
+                  missing=f"No such tenant '{tenant_ref}'.")
+    if current_output_mode() == "json":
+        emit_json(None, "tenant suspend", data=result)
+        return
+    click.secho(f"Tenant '{result['slug']}' suspended.", fg="green")
+
+
+@tenant.command(name="resume")
+@click.argument("tenant_ref")
+def tenant_resume(tenant_ref: str) -> None:
+    """Lift a tenant suspension."""
+    from .admin_http import call
+
+    result = call(ensure_repo(), "tenant resume", "POST", f"/api/tenants/{tenant_ref}/resume",
+                  missing=f"No such tenant '{tenant_ref}'.")
+    if current_output_mode() == "json":
+        emit_json(None, "tenant resume", data=result)
+        return
+    click.secho(f"Tenant '{result['slug']}' active.", fg="green")

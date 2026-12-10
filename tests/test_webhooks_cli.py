@@ -70,7 +70,7 @@ def test_webhook_add_validation_failure_surfaces_detail(repo, monkeypatch):
 
 
 def test_webhook_list_masks_and_shows_state(repo, monkeypatch):
-    session = _fake_client(monkeypatch, [FakeResp(200, {"webhooks": [
+    _fake_client(monkeypatch, [FakeResp(200, {"webhooks": [
         {"id": "abcd1234", "url": "http://x/hook", "project_id": None,
          "kinds": ["commit"], "active": True, "secret": "s3…"}
     ]})])
@@ -81,7 +81,7 @@ def test_webhook_list_masks_and_shows_state(repo, monkeypatch):
 
 
 def test_webhook_remove_404_maps_to_clean_error(repo, monkeypatch):
-    session = _fake_client(monkeypatch, [FakeResp(404, {"detail": "Webhook not found"})])
+    _fake_client(monkeypatch, [FakeResp(404, {"detail": "Webhook not found"})])
     res = CliRunner().invoke(cli, ["webhooks", "remove", "nope1234"])
     assert res.exit_code != 0
     assert "No such webhook" in res.output
@@ -109,7 +109,7 @@ def test_webhook_enable_posts_and_confirms(repo, monkeypatch):
 
 
 def test_webhook_enable_404_maps_to_clean_error(repo, monkeypatch):
-    session = _fake_client(monkeypatch, [FakeResp(404, {"detail": "Webhook not found"})])
+    _fake_client(monkeypatch, [FakeResp(404, {"detail": "Webhook not found"})])
     res = CliRunner().invoke(cli, ["webhooks", "enable", "nope1234"])
     assert res.exit_code != 0
     assert "No such webhook" in res.output
@@ -138,7 +138,7 @@ def test_webhook_show_fetches_list_then_recent_deliveries(repo, monkeypatch):
 
 
 def test_webhook_show_unknown_id_fails_cleanly(repo, monkeypatch):
-    session = _fake_client(monkeypatch, [FakeResp(200, {"webhooks": []})])
+    _fake_client(monkeypatch, [FakeResp(200, {"webhooks": []})])
     res = CliRunner().invoke(cli, ["webhooks", "show", "nope1234"])
     assert res.exit_code != 0
     assert "No such webhook" in res.output
@@ -162,7 +162,7 @@ def test_webhook_deliveries_passes_filters_through(repo, monkeypatch):
 
 
 def test_webhook_deliveries_json_envelope(repo, monkeypatch):
-    session = _fake_client(monkeypatch, [FakeResp(200, {
+    _fake_client(monkeypatch, [FakeResp(200, {
         "deliveries": [], "total": 0, "limit": 50, "offset": 0, "next_cursor": None,
     })])
     res = CliRunner().invoke(cli, ["--output", "json", "webhooks", "deliveries"])
@@ -182,7 +182,7 @@ def test_webhook_replay_requeues(repo, monkeypatch):
 
 
 def test_webhook_replay_409_maps_to_clean_error(repo, monkeypatch):
-    session = _fake_client(monkeypatch, [
+    _fake_client(monkeypatch, [
         FakeResp(409, {"detail": "Delivery 9 is 'delivered' — only 'failed'/'dead' deliveries can be replayed."})
     ])
     res = CliRunner().invoke(cli, ["webhooks", "replay", "9"])
@@ -191,7 +191,7 @@ def test_webhook_replay_409_maps_to_clean_error(repo, monkeypatch):
 
 
 def test_webhook_replay_404_maps_to_clean_error(repo, monkeypatch):
-    session = _fake_client(monkeypatch, [FakeResp(404, {"detail": "Delivery not found"})])
+    _fake_client(monkeypatch, [FakeResp(404, {"detail": "Delivery not found"})])
     res = CliRunner().invoke(cli, ["webhooks", "replay", "999"])
     assert res.exit_code != 0
     assert "No such delivery" in res.output

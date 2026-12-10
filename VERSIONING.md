@@ -69,7 +69,7 @@ alias tags as of this release.
   `DATABASE_URL`/`NEXT_PUBLIC_API_URL`.
 - **Automated migration tool:** `av doctor --compose PATH` rewrites a pinned two-container
   compose file into the one-container `AV_ENGINE_ROLE=all` form — dry-run by default,
-  `--write` to apply. See `docs/migrate-engine-image.md` for the full walkthrough.
+  `--write` to apply. See `docs/getting-started/migrate-engine-image.md` for the full walkthrough.
 - The entrypoint's legacy auto-detect (`DATABASE_URL`/`NEXT_PUBLIC_API_URL`-based role
   inference, with its `[engine] DEPRECATED: ...` log warning) is UNCHANGED and still
   works for any already-pulled legacy-shaped container — only the alias TAGS themselves
@@ -182,7 +182,7 @@ per-surface RSI contract sections for the full design reasoning.
 
 - **New exit codes**: `budget_exhausted` (17), `frozen` (18), `review_required` (19),
   `scope_denied` (20) — additive to the existing 10–16 registry. See
-  `docs/for-agents.md`'s full table.
+  `docs/agents/for-agents.md`'s full table.
 - **HTTP API**: ~44 new routes across improvers, change-sets, policy-packs,
   canary-results, freeze, eval suites/results/adapters, tasks, plans, budgets, scheduler,
   causal-links, strategy, lessons, reviews, critiques, blackboard, cross-run search,
@@ -194,7 +194,7 @@ per-surface RSI contract sections for the full design reasoning.
   `review`, `blackboard`, `sandbox`, `anomaly` — additive to the existing `commit` · `ref`
   · `run` · `gc` · `webhook_test` set, same `GET /api/events?kinds=` filter.
 - **New schema files**: `improver-1.0`, `change-set-1.0`, `policy-pack-1.0`,
-  `eval-suite-1.0`, `tool-manifest-1.0`, `action-log-1.0` — see `docs/contracts.md`.
+  `eval-suite-1.0`, `tool-manifest-1.0`, `action-log-1.0` — see `docs/agents/contracts.md`.
   Additive optional fields on existing schemas: `run-1.0` gains `kind`, `improver_id`,
   `integrity_signals`, `plan_id`, `budget_id`, `stop_reason` (all absent/null-tolerant on
   older rows); `avh-2.0`'s `lineage` gains `improver_id`.
@@ -308,7 +308,7 @@ SAML routes aren't mounted, not a startup failure).
   `enterprise.py`'s `EnterpriseAuthProvider` Protocol never changed.
 - **Exit codes**: `login_required` (21) is now a real, produced code (`av login`'s
   device-code flow timing out) — it sat reserved-but-unregistered since v1.3.2
-  specifically until a real caller existed; see `docs/for-agents.md`.
+  specifically until a real caller existed; see `docs/agents/for-agents.md`.
 - **Behavior note, not a contract break**: `_audit_row_dict`'s JSON shape (list/export
   routes) gained two new keys (`chain_hash`, `signature`) — additive per this page's own
   rule (existing keys unchanged, consumers that read specific fields are unaffected; a
@@ -596,7 +596,7 @@ The first tag since v1.4.1, so it also carries everything from the v1.5.0-v1.6.3
 - **New commands:** `av restore --source <hash> PATH...` and `av rm [--cached] PATH...`.
 - **New `.av` state, additive:** `.av/lock` and `.av/queue.lock`; `.av/index` gains a `removed` list only while a deletion is staged, and an index without one keeps its exact bytes. An older binary reads both.
 - **New `error.data.reason` values on exit 15:** `corrupt_state`, `repo_locked`, `bad_metric`, `missing_object`, `path_outside_repo`. No new exit code.
-- **`av status --output json` and `Repo.status()` gain `removed`.** `av promote --output json` on a denial now says `ok:false` with `error.code: "policy_denied"`, as `docs/for-agents.md` always promised, and `data` keeps its fields.
+- **`av status --output json` and `Repo.status()` gain `removed`.** `av promote --output json` on a denial now says `ok:false` with `error.code: "policy_denied"`, as `docs/agents/for-agents.md` always promised, and `data` keeps its fields.
 - **Behaviour that was a bug and now fails loudly:** a corrupt index or queue stops the command; `restore` and `checkout` exit 15 on a missing or corrupt object; `checkout` refuses to overwrite an untracked file unless `--force`; `--metric` refuses a malformed entry or a non-finite number; `av log --branch missing` exits 15 in text mode.
 
 ## How a release happens
@@ -647,3 +647,7 @@ No new command, flag, state file, JSON field or exit code. `flush_pending_push` 
 ## v1.8.0 (MINOR, see development/CHANGELOG.md Phase 78)
 
 Additive only. New commands: `av migrate`, `av hardware`, `av inspect`, `av units`, `av sweep`, `av compare`, `av card`, `av repro` and the domain heads `av aero`, `av physics`, `av math`, `av quant`; new flags `av diff --content/--rtol/--atol/--device/--max-arrays` and `av test --workers`; an optional `content` block and `notebooks` list in the semantic-diff data and an unhashed `precision` block in `env snapshot`; `.av/sweeps/`; `AV_PROFILE` and `AV_NATIVE_THREADS_MAX`; SDK methods `sweep_create`, `sweep_run`, `card`, `repro_check`, `quant_metrics`, `quant_backtest`. No envelope field, exit code or `.avh` field changed or was removed.
+
+## v1.9.0 (MINOR, see development/CHANGELOG.md Phase 79)
+
+Additive only. New commands: `av tag`, `av show`, `av revert`, `av reset`, `av reflog`, `av remote`, `av ls-files`, `av ls-tree`, `av completion`, `av help`, `av prove` (dev-only, like `test`), `av tenant list|show|update|suspend|resume`, `av user show|delete`, `av role show|create`; new flags `--remote NAME` on `push`/`pull`/`fetch`/`clone`, `av audit verify --expect-last-hash`, and on the dev-only `av test`: `--formal --meta --properties --impacted --new --where --repeat --slowest --light-hypothesis --junitxml`. New schemas `tag-1.0`, `show-1.0`, `reflog-1.0`; extra `push`/`fetch` fields and `audit verify` `last_hash`/`head_mismatch` keys; `.av/pending_tags`, `.av/logs/`; revision syntax (`HEAD~N`, `REV^`, tags, short hashes) on every rev-taking command. New HTTP routes: `GET/PATCH /api/tenants/{ref}`, `POST /api/tenants/{ref}/suspend|resume`, `GET/DELETE /api/users/{id}`, `GET /api/roles/{ref}`, `POST /api/roles`; migration `0018` (`refs.kind/meta`, `tenants.suspended_at`, `users.deleted_at`). Env: `HYPOTHESIS_PROFILE`, `AV_SANITIZE`, `AV_ELAN_HOME`. Deprecated until v2.0.0: the top-level `add-user`, `list-users`, `remove-user` (use `av auth ...`). Exit codes are unchanged; the CI workflows, the docs site and the Docker Hub mirror (`12leon/aether-vault-engine`) are not part of the compatibility surface.

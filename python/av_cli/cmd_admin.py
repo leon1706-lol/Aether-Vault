@@ -91,7 +91,7 @@ def _psql_scalar(database_url: str, sql: str, db_container: str | None) -> str:
 @click.group()
 def admin() -> None:
     """Operator-facing registry administration — not repo-scoped, run against
-    infrastructure directly (see docs/dr.md)."""
+    infrastructure directly (see docs/operations/dr.md)."""
 
 
 @admin.group()
@@ -408,4 +408,4 @@ def backup_restore(backup_dir, database_url, data_dir, db_container, engine_cont
         return
     click.secho(f"[OK] Restored from {out}", fg="green")
     click.echo(f"  original alembic head: {manifest.get('alembic_head')}")
-    click.echo(f"  schema healed to this build's head")
+    click.echo("  schema healed to this build's head")

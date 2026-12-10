@@ -88,11 +88,11 @@ def test_docker_rows_are_na_without_docker(tmp_path, monkeypatch):
 def test_real_status_cold_row_in_scratch_repo(tmp_path):
     """One real `av status` measured end-to-end (small repo, one run) -- proves the script
     drives the actual CLI, not just its own stubs."""
-    import shutil
+    from _launchers import interpreter_script
 
-    av = shutil.which("av")
+    av = interpreter_script("av")
     if av is None:
-        pytest.skip("av not on PATH")
+        pytest.skip("no `av` in this interpreter's scripts dir (pip install -e . builds it)")
     mod = _load()
     out_json = tmp_path / "real.json"
     rc = mod.main(["--out-json", str(out_json), "--scenarios", "status_cold", "--runs", "1", "--files", "5",

@@ -2,7 +2,6 @@
 B.10) — v1.3.1, RSI R2."""
 import json
 
-import pytest
 from click.testing import CliRunner
 
 from python.av_cli.main import cli

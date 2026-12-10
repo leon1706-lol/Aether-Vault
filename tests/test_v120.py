@@ -5,8 +5,6 @@ lives in tests/test_server.py behind the reachability skip.
 """
 import importlib.util
 import json
-import os
-import pathlib
 
 import pytest
 from click.testing import CliRunner
@@ -436,7 +434,7 @@ def test_policy_set_with_nothing_at_all_is_rejected(repo):
 
 
 def test_promote_denies_worse_metric_exit_16(repo):
-    tip = _two_runs_with_metrics(repo, better_second=False)  # candidate is WORSE (0.6)
+    _two_runs_with_metrics(repo, better_second=False)  # candidate is WORSE (0.6)
     jinv("--output", "json", "policy", "set", "main", "val_loss", "<", "--threshold", "0.45")
     # candidate = current tip; policy compares against absolute threshold:
     from python.av_cli.cmd_policy import evaluate
@@ -504,7 +502,6 @@ def test_example_policies_load_and_evaluate():
 def test_example_policies_apply_via_the_real_cli(repo):
     """The combined-gate example, applied to a real repo exactly as a user would copy
     it in, then exercised through av promote --dry-run end to end."""
-    import json
     import shutil
     from pathlib import Path
 
@@ -533,7 +530,7 @@ def test_promote_reports_policy_outcome_for_the_active_run(repo, monkeypatch):
     )
 
     run_id = jinv("run", "start", "training-run")["data"]["run_id"]
-    tip = _two_runs_with_metrics(repo, better_second=True)
+    _two_runs_with_metrics(repo, better_second=True)
     jinv("policy", "set", "main", "val_loss", "<", "--threshold", "0.45")
 
     result = jinv("promote", "--into", "main")

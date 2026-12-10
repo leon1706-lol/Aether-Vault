@@ -1,0 +1,8944 @@
+{
+ "target": "ignore_rules",
+ "spec_files": [
+  "AetherVaultFormal/IgnoreRules.lean"
+ ],
+ "cases": [
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./x",
+    "name": "x",
+    "lines": [
+     "#?"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b",
+    "name": "b",
+    "lines": [
+     "! ",
+     "#/.",
+     "/**#",
+     "#"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b",
+    "name": "b",
+    "lines": [
+     "--"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/a.log",
+    "name": "a.log",
+    "lines": [
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-",
+    "name": "-",
+    "lines": [
+     "b",
+     " x#"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-",
+    "name": "-",
+    "lines": [
+     " a/*.logb",
+     "-#a",
+     "* x"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b",
+    "name": "b",
+    "lines": [
+     "?-"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-",
+    "name": "-",
+    "lines": [
+     "#.",
+     "*.log**a/"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/x/.",
+    "name": ".",
+    "lines": [
+     "a"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x",
+    "name": "x",
+    "lines": [
+     "x!",
+     "*b",
+     "**b/"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/x",
+    "name": "x",
+    "lines": [
+     "**/x",
+     ".b/b",
+     "",
+     "##"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/-/-",
+    "name": "-",
+    "lines": [
+     ".",
+     "?*.log#**",
+     "",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/.",
+    "name": ".",
+    "lines": [
+     "/.."
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/a/b",
+    "name": "b",
+    "lines": [
+     "*.logx",
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/a/b.log",
+    "name": "b.log",
+    "lines": [
+     "b*.log.x",
+     "!",
+     ".-",
+     "?ba"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b",
+    "name": "b",
+    "lines": [
+     ".*.log",
+     "/*.log?!",
+     "?ab#"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/x",
+    "name": "x",
+    "lines": [
+     "**-a**",
+     "#",
+     "*#"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/b",
+    "name": "b",
+    "lines": [
+     "*b"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log",
+    "name": "a.log",
+    "lines": [
+     "xa?a",
+     "",
+     "a#",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./-",
+    "name": "-",
+    "lines": [
+     "a#-",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-",
+    "name": "-",
+    "lines": [
+     "*",
+     ".?b",
+     "??",
+     "a*"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 4,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/.",
+    "name": ".",
+    "lines": [
+     "*-",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a",
+    "name": "a",
+    "lines": [
+     ".?",
+     "",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/-",
+    "name": "-",
+    "lines": [
+     "",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/a.log/a.log",
+    "name": "a.log",
+    "lines": [
+     "#"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/a/a",
+    "name": "a",
+    "lines": [
+     "a*.loga/",
+     "#/x#",
+     "b*#**"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/a.log",
+    "name": "a.log",
+    "lines": [
+     "x*x.",
+     "",
+     "*.log."
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./a.log",
+    "name": "a.log",
+    "lines": [
+     "*b *.log",
+     "a#**"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/x",
+    "name": "x",
+    "lines": [
+     "*.log**aa/",
+     "b*",
+     "."
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./b.log/a.log",
+    "name": "a.log",
+    "lines": [
+     "/** "
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/a.log",
+    "name": "a.log",
+    "lines": [
+     "!",
+     "a"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log",
+    "name": "b.log",
+    "lines": [
+     "",
+     ".b**?"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x",
+    "name": "x",
+    "lines": [
+     "*.log /",
+     " ",
+     "",
+     "/"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/a.log/b.log",
+    "name": "b.log",
+    "lines": [
+     "a bb",
+     "-!#",
+     "a",
+     "a/.a/a"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 4,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/b/b.log",
+    "name": "b.log",
+    "lines": [
+     "",
+     "a/"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": ".",
+    "name": ".",
+    "lines": [
+     ".**b"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/b/b.log",
+    "name": "b.log",
+    "lines": [
+     "!",
+     "a/",
+     "",
+     "-"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/b/x",
+    "name": "x",
+    "lines": [
+     "",
+     "*a"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a",
+    "name": "a",
+    "lines": [
+     "a/bx?",
+     "",
+     " .",
+     "/"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/a/a",
+    "name": "a",
+    "lines": [
+     "***a?",
+     "!"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x",
+    "name": "x",
+    "lines": [
+     "x"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/-/b",
+    "name": "b",
+    "lines": [
+     "xa/",
+     "*a"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/b.log/x",
+    "name": "x",
+    "lines": [
+     "a/?",
+     "#*x-"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./b/b.log",
+    "name": "b.log",
+    "lines": [
+     "x**",
+     "b",
+     " !!"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/b/x",
+    "name": "x",
+    "lines": [
+     "!",
+     "..*",
+     " ./"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-",
+    "name": "-",
+    "lines": [
+     "#.*.log",
+     "*.log",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/x",
+    "name": "x",
+    "lines": [
+     ".x?**",
+     "",
+     "a?a/"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b",
+    "name": "b",
+    "lines": [
+     "?.",
+     "#**"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/a.log",
+    "name": "a.log",
+    "lines": [
+     "",
+     "?a#a/"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/a/x",
+    "name": "x",
+    "lines": [
+     ".**"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/b",
+    "name": "b",
+    "lines": [
+     "a/",
+     " ",
+     ".?#"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/./.",
+    "name": ".",
+    "lines": [
+     "",
+     "#",
+     "b?",
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/x/x",
+    "name": "x",
+    "lines": [
+     "",
+     "#-",
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/a/.",
+    "name": ".",
+    "lines": [
+     "a",
+     "#x",
+     "?!#a"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log",
+    "name": "a.log",
+    "lines": [
+     ".a/#**",
+     "**/?",
+     "a/ !#",
+     "**"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 4,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/a.log",
+    "name": "a.log",
+    "lines": [
+     "#/ ",
+     "**"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b",
+    "name": "b",
+    "lines": [
+     "-/x",
+     "!-",
+     "xa",
+     "#**/"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./a/a.log",
+    "name": "a.log",
+    "lines": [
+     "",
+     " ***",
+     "!?",
+     ".#"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./a.log",
+    "name": "a.log",
+    "lines": [
+     "/*.log-.",
+     "? a",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/a",
+    "name": "a",
+    "lines": [
+     "**",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": ".",
+    "name": ".",
+    "lines": [
+     "",
+     "?"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": ".",
+    "name": ".",
+    "lines": [
+     "",
+     "x"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/a.log/b",
+    "name": "b",
+    "lines": [
+     "bb!-",
+     "**!",
+     "a/?"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./b",
+    "name": "b",
+    "lines": [
+     "",
+     ".*.log"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/x/-",
+    "name": "-",
+    "lines": [
+     "b",
+     " a/"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./x/a.log",
+    "name": "a.log",
+    "lines": [
+     ".x",
+     "x",
+     "**a/b*.log"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": ".",
+    "name": ".",
+    "lines": [
+     "!a/",
+     "-x/*.log",
+     "x"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x",
+    "name": "x",
+    "lines": [
+     "!"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/a.log",
+    "name": "a.log",
+    "lines": [
+     "?",
+     "*.log",
+     "*.."
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log",
+    "name": "b.log",
+    "lines": [
+     " **",
+     "a/.",
+     "",
+     "**"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-",
+    "name": "-",
+    "lines": [
+     "x ?"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log",
+    "name": "b.log",
+    "lines": [
+     "",
+     "a/",
+     "  *"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/.",
+    "name": ".",
+    "lines": [
+     "a#a/"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./x/-",
+    "name": "-",
+    "lines": [
+     ".* a",
+     "*."
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/./x",
+    "name": "x",
+    "lines": [
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/x",
+    "name": "x",
+    "lines": [
+     "**-*.logb",
+     "xb**",
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/a.log",
+    "name": "a.log",
+    "lines": [
+     "  ?x"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/-/a",
+    "name": "a",
+    "lines": [
+     "",
+     " **-**"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a",
+    "name": "a",
+    "lines": [
+     "*.loga/ .",
+     "",
+     "",
+     "!!a"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a",
+    "name": "a",
+    "lines": [
+     "",
+     "b-ab"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/b.log/a",
+    "name": "a",
+    "lines": [
+     "??-",
+     "a",
+     "#a//",
+     "-a#"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/x/-",
+    "name": "-",
+    "lines": [
+     "/#xb"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log",
+    "name": "a.log",
+    "lines": [
+     "#!.?"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log",
+    "name": "a.log",
+    "lines": [
+     "",
+     "",
+     "#a/#"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/a/x",
+    "name": "x",
+    "lines": [
+     "!a/#?",
+     ".",
+     " x"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "././.",
+    "name": ".",
+    "lines": [
+     "?*.log--",
+     "-",
+     "..x",
+     "***a/"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 4,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/a/a.log",
+    "name": "a.log",
+    "lines": [
+     "",
+     " /*?"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-",
+    "name": "-",
+    "lines": [
+     "!?ax",
+     " a",
+     "",
+     ".a!"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./b",
+    "name": "b",
+    "lines": [
+     "  ."
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a",
+    "name": "a",
+    "lines": [
+     "- *.log",
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/x/-",
+    "name": "-",
+    "lines": [
+     "*bx**",
+     "*b",
+     "#aa",
+     "x**-/"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": ".",
+    "name": ".",
+    "lines": [
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/a/a",
+    "name": "a",
+    "lines": [
+     "a-"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/x/a.log",
+    "name": "a.log",
+    "lines": [
+     "**",
+     "x"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/-/.",
+    "name": ".",
+    "lines": [
+     "a/*.log",
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/b/b",
+    "name": "b",
+    "lines": [
+     "-",
+     "*a/?!",
+     "x*.loga-",
+     "a-b#"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 4,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/./.",
+    "name": ".",
+    "lines": [
+     "*.log",
+     "?bxx"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log",
+    "name": "a.log",
+    "lines": [
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/b.log",
+    "name": "b.log",
+    "lines": [
+     "b",
+     "*-./"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/a.log",
+    "name": "a.log",
+    "lines": [
+     "-*.log b",
+     "?*x**",
+     "a//.",
+     "a/.-"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 4,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/a.log/-",
+    "name": "-",
+    "lines": [
+     "!x",
+     "a#**-"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/a.log",
+    "name": "a.log",
+    "lines": [
+     "!"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/.",
+    "name": ".",
+    "lines": [
+     "",
+     "",
+     "x*a#",
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./a/a",
+    "name": "a",
+    "lines": [
+     "",
+     "#*",
+     "#!b"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/a",
+    "name": "a",
+    "lines": [
+     "",
+     "a/-",
+     "*.log"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/b.log/a",
+    "name": "a",
+    "lines": [
+     "",
+     "*"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/b/b.log",
+    "name": "b.log",
+    "lines": [
+     "x*.log",
+     "a/#/",
+     "b-**"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/.",
+    "name": ".",
+    "lines": [
+     "",
+     "",
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/x/b",
+    "name": "b",
+    "lines": [
+     "!"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log",
+    "name": "b.log",
+    "lines": [
+     "*.logb#",
+     "",
+     "!#a/",
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/a.log",
+    "name": "a.log",
+    "lines": [
+     ".",
+     " a?a/",
+     "*"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/a.log",
+    "name": "a.log",
+    "lines": [
+     "!-",
+     ".",
+     "-a?b"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/a.log/.",
+    "name": ".",
+    "lines": [
+     ".x"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./a",
+    "name": "a",
+    "lines": [
+     "a*.logab",
+     "xb "
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": ".",
+    "name": ".",
+    "lines": [
+     ".*.log"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log",
+    "name": "b.log",
+    "lines": [
+     "/",
+     "/"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./b/a",
+    "name": "a",
+    "lines": [
+     "-!",
+     "a",
+     "a!"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/./a.log",
+    "name": "a.log",
+    "lines": [
+     "",
+     " **#**"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b",
+    "name": "b",
+    "lines": [
+     "-",
+     "!",
+     "--/a",
+     "*.log."
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-",
+    "name": "-",
+    "lines": [
+     ". ",
+     " /**a/",
+     "!.! "
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/-",
+    "name": "-",
+    "lines": [
+     ". !",
+     "a/"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/a.log",
+    "name": "a.log",
+    "lines": [
+     "*.log.**"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": ".",
+    "name": ".",
+    "lines": [
+     "",
+     " !!b",
+     "-aa/"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/a",
+    "name": "a",
+    "lines": [
+     "x?"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/-/b.log",
+    "name": "b.log",
+    "lines": [
+     "**"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./a/a.log",
+    "name": "a.log",
+    "lines": [
+     "a/b-a/"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/b.log/b.log",
+    "name": "b.log",
+    "lines": [
+     "/*.log",
+     "aa. ",
+     "?**."
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./b/b.log",
+    "name": "b.log",
+    "lines": [
+     "**",
+     "-***"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log",
+    "name": "a.log",
+    "lines": [
+     "",
+     ".a",
+     "# #*.log",
+     "? "
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/a.log",
+    "name": "a.log",
+    "lines": [
+     " /"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/a.log",
+    "name": "a.log",
+    "lines": [
+     "-",
+     "a"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/.",
+    "name": ".",
+    "lines": [
+     "xa",
+     "bx"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": ".",
+    "name": ".",
+    "lines": [
+     "a/*#!",
+     "a/xx"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b",
+    "name": "b",
+    "lines": [
+     "",
+     "a/?-b",
+     "# /?"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./a.log/a.log",
+    "name": "a.log",
+    "lines": [
+     ".x",
+     "*.log",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/b.log/-",
+    "name": "-",
+    "lines": [
+     "*.logbx",
+     "****-",
+     ".!"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b",
+    "name": "b",
+    "lines": [
+     "",
+     "b.",
+     "b",
+     "*.log."
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/b/a.log",
+    "name": "a.log",
+    "lines": [
+     "..-.",
+     "?b"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log",
+    "name": "a.log",
+    "lines": [
+     "-!",
+     "",
+     "*.log",
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-",
+    "name": "-",
+    "lines": [
+     "/*.log/",
+     " ."
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x",
+    "name": "x",
+    "lines": [
+     "a//?",
+     "a//!*"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/./-",
+    "name": "-",
+    "lines": [
+     "**",
+     "a/",
+     "",
+     "*.log"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/b.log/b",
+    "name": "b",
+    "lines": [
+     ".a",
+     "**",
+     "a/ "
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/a.log/-",
+    "name": "-",
+    "lines": [
+     "# #",
+     "*",
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log",
+    "name": "a.log",
+    "lines": [
+     "a/"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-",
+    "name": "-",
+    "lines": [
+     "*.log",
+     "#.",
+     "##xx"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log",
+    "name": "a.log",
+    "lines": [
+     "**a/",
+     "bba/",
+     "*.logxb"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/b.log/-",
+    "name": "-",
+    "lines": [
+     "*.log##"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/b/-",
+    "name": "-",
+    "lines": [
+     "##",
+     "./"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/-",
+    "name": "-",
+    "lines": [
+     "b",
+     "!?",
+     "a--!",
+     "? "
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 4,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a",
+    "name": "a",
+    "lines": [
+     " /-",
+     "",
+     "",
+     " x/"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/-",
+    "name": "-",
+    "lines": [
+     "",
+     "?**#.",
+     "?",
+     " **"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/.",
+    "name": ".",
+    "lines": [
+     "a/",
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/b.log",
+    "name": "b.log",
+    "lines": [
+     "a/",
+     "a-.",
+     "-"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/x/.",
+    "name": ".",
+    "lines": [
+     "#.-",
+     "x!*"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log",
+    "name": "a.log",
+    "lines": [
+     "",
+     "**/*.log"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/-/b",
+    "name": "b",
+    "lines": [
+     "",
+     " "
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/x/a.log",
+    "name": "a.log",
+    "lines": [
+     "?*.log.**"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/-/x",
+    "name": "x",
+    "lines": [
+     ".#",
+     "a/",
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/a.log/a.log",
+    "name": "a.log",
+    "lines": [
+     "  ",
+     "?!x"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/b",
+    "name": "b",
+    "lines": [
+     "!-",
+     "*."
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x",
+    "name": "x",
+    "lines": [
+     "-/ .",
+     "!",
+     "**.log"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/x",
+    "name": "x",
+    "lines": [
+     "",
+     "x#b",
+     ".",
+     "a/"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log",
+    "name": "b.log",
+    "lines": [
+     "-xa/*.log",
+     "**",
+     "a/* a"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/b/a.log",
+    "name": "a.log",
+    "lines": [
+     "? ",
+     "-!#",
+     ".?",
+     "#***.log"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/-",
+    "name": "-",
+    "lines": [
+     "..*-",
+     "."
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/./.",
+    "name": ".",
+    "lines": [
+     "",
+     "?*.logb",
+     "b.",
+     "*"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x",
+    "name": "x",
+    "lines": [
+     "-.* ",
+     "a/!x**",
+     "#-#",
+     " *.logxa"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/-",
+    "name": "-",
+    "lines": [
+     ".*",
+     "",
+     "x*.log*.log"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/b.log",
+    "name": "b.log",
+    "lines": [
+     "#?",
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/b.log",
+    "name": "b.log",
+    "lines": [
+     "b*.log",
+     "!",
+     ".?a/"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/a/x",
+    "name": "x",
+    "lines": [
+     "a/?x?"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a",
+    "name": "a",
+    "lines": [
+     "./",
+     "#",
+     ".#",
+     "a/#a#"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/a",
+    "name": "a",
+    "lines": [
+     "#.#?",
+     "b#"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-",
+    "name": "-",
+    "lines": [
+     "**/ "
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/b/b",
+    "name": "b",
+    "lines": [
+     ".*.log"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b",
+    "name": "b",
+    "lines": [
+     ".",
+     "a?#"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log",
+    "name": "b.log",
+    "lines": [
+     "xa.#"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/x/b.log",
+    "name": "b.log",
+    "lines": [
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/b.log/x",
+    "name": "x",
+    "lines": [
+     "*!?x",
+     "",
+     "",
+     "?"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a",
+    "name": "a",
+    "lines": [
+     "/*",
+     "a**",
+     "?b-*",
+     "x#"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 4,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-",
+    "name": "-",
+    "lines": [
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/b",
+    "name": "b",
+    "lines": [
+     " #x*.log"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/a/b",
+    "name": "b",
+    "lines": [
+     ".a/**",
+     "**."
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log",
+    "name": "b.log",
+    "lines": [
+     "!/*",
+     "**b.",
+     "**"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/-/.",
+    "name": ".",
+    "lines": [
+     "?#*.log!",
+     "a",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b",
+    "name": "b",
+    "lines": [
+     "?",
+     "/"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-",
+    "name": "-",
+    "lines": [
+     "",
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/a/.",
+    "name": ".",
+    "lines": [
+     "!#*.log"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/b.log",
+    "name": "b.log",
+    "lines": [
+     "??*.log",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": ".",
+    "name": ".",
+    "lines": [
+     "x ?",
+     "/.",
+     "a/a/*",
+     "-a/ "
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 4,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": ".",
+    "name": ".",
+    "lines": [
+     "",
+     "a/b#*",
+     "#** ",
+     "a/"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x",
+    "name": "x",
+    "lines": [
+     "b#",
+     " **",
+     "!*.log"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./b.log/b",
+    "name": "b",
+    "lines": [
+     "#!",
+     "!*a",
+     "",
+     "#a"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/.",
+    "name": ".",
+    "lines": [
+     "/",
+     "",
+     ".x*"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/a",
+    "name": "a",
+    "lines": [
+     "",
+     "",
+     "",
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b",
+    "name": "b",
+    "lines": [
+     "a!?a/",
+     "-/*",
+     "#**!."
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x",
+    "name": "x",
+    "lines": [
+     "",
+     "x",
+     "./**",
+     "*?"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log",
+    "name": "b.log",
+    "lines": [
+     "!"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log",
+    "name": "b.log",
+    "lines": [
+     "?",
+     "a##"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/-",
+    "name": "-",
+    "lines": [
+     "-",
+     "*-",
+     "  "
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": ".",
+    "name": ".",
+    "lines": [
+     "ab",
+     "#b",
+     "a/ #"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/a.log/b.log",
+    "name": "b.log",
+    "lines": [
+     "*#",
+     "",
+     ".a/!#"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./a.log/.",
+    "name": ".",
+    "lines": [
+     ".",
+     "x",
+     "a",
+     "a/*b"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 4,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/x",
+    "name": "x",
+    "lines": [
+     "/a",
+     " "
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./-/a.log",
+    "name": "a.log",
+    "lines": [
+     "",
+     "/",
+     "",
+     "-/x"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/-",
+    "name": "-",
+    "lines": [
+     "?ba/.",
+     "b?*.log?"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-",
+    "name": "-",
+    "lines": [
+     "/ ",
+     " -b "
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/b",
+    "name": "b",
+    "lines": [
+     "a/**"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-",
+    "name": "-",
+    "lines": [
+     "???"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/b",
+    "name": "b",
+    "lines": [
+     "/* "
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a",
+    "name": "a",
+    "lines": [
+     "--",
+     "/*.log-",
+     "*.log**"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./-/x",
+    "name": "x",
+    "lines": [
+     "*.logbxa",
+     "",
+     "",
+     "**-"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/a",
+    "name": "a",
+    "lines": [
+     ".*"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x",
+    "name": "x",
+    "lines": [
+     "?-*/",
+     "/",
+     "!**a/",
+     "aa/a"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": ".",
+    "name": ".",
+    "lines": [
+     "*.log ",
+     "?ax-"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/./a",
+    "name": "a",
+    "lines": [
+     "xx**",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/a/x",
+    "name": "x",
+    "lines": [
+     "x ",
+     "a#a/-",
+     " a"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x",
+    "name": "x",
+    "lines": [
+     "**/",
+     ".x!!",
+     "x"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/b",
+    "name": "b",
+    "lines": [
+     "**#"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/-",
+    "name": "-",
+    "lines": [
+     "x?b"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log",
+    "name": "b.log",
+    "lines": [
+     ".--!",
+     "***.log!",
+     "**.**b"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/b/-",
+    "name": "-",
+    "lines": [
+     "b!a."
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/.",
+    "name": ".",
+    "lines": [
+     "-*.log **",
+     "b"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/-",
+    "name": "-",
+    "lines": [
+     "*.log/",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/x/b.log",
+    "name": "b.log",
+    "lines": [
+     "bx"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./a/b",
+    "name": "b",
+    "lines": [
+     "a/*#",
+     ".a/! "
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/-/-",
+    "name": "-",
+    "lines": [
+     "x"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "././b.log",
+    "name": "b.log",
+    "lines": [
+     "."
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/./-",
+    "name": "-",
+    "lines": [
+     "##*.log",
+     "a/",
+     ".-*x"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/.",
+    "name": ".",
+    "lines": [
+     "#b",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/-/b",
+    "name": "b",
+    "lines": [
+     "b*b",
+     "!a#",
+     "ax"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log",
+    "name": "a.log",
+    "lines": [
+     ".*/ ",
+     "",
+     "  ",
+     "bx# "
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/x/a.log",
+    "name": "a.log",
+    "lines": [
+     "",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/a",
+    "name": "a",
+    "lines": [
+     "-*.log"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/a/x",
+    "name": "x",
+    "lines": [
+     "!?**",
+     "!*.log",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x",
+    "name": "x",
+    "lines": [
+     "?*.loga*.log"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-",
+    "name": "-",
+    "lines": [
+     "b-aa"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/a.log",
+    "name": "a.log",
+    "lines": [
+     "ax-",
+     "#-**b"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/a.log",
+    "name": "a.log",
+    "lines": [
+     "-*!",
+     "",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log",
+    "name": "a.log",
+    "lines": [
+     ".#a/#"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/x/a.log",
+    "name": "a.log",
+    "lines": [
+     "**-*.loga/",
+     "b"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/-",
+    "name": "-",
+    "lines": [
+     "b.",
+     "x"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./b",
+    "name": "b",
+    "lines": [
+     "**a!#",
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/b.log/b.log",
+    "name": "b.log",
+    "lines": [
+     "-",
+     "a/#a/ ",
+     "!.a",
+     "**--a/"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 4,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./-",
+    "name": "-",
+    "lines": [
+     "x!.*",
+     "x#"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/-/x",
+    "name": "x",
+    "lines": [
+     "  b",
+     "#"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/-/x",
+    "name": "x",
+    "lines": [
+     "/?.b",
+     "."
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/b.log/a.log",
+    "name": "a.log",
+    "lines": [
+     "*"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b",
+    "name": "b",
+    "lines": [
+     "",
+     "*.log"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/a.log/a",
+    "name": "a",
+    "lines": [
+     "?bxa",
+     "*x.!",
+     "#",
+     "."
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": ".",
+    "name": ".",
+    "lines": [
+     "-*.log/b",
+     "ax"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a",
+    "name": "a",
+    "lines": [
+     "!/*.log-",
+     "*.log?/"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/x/b",
+    "name": "b",
+    "lines": [
+     "*.log/",
+     "a/ /*"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/-",
+    "name": "-",
+    "lines": [
+     "x",
+     "#"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/./-",
+    "name": "-",
+    "lines": [
+     "",
+     "?"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/b.log/a.log",
+    "name": "a.log",
+    "lines": [
+     "",
+     "a/a/. ",
+     "!.**"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-",
+    "name": "-",
+    "lines": [
+     "/a**",
+     "-",
+     "b***",
+     "a?.a/"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 4,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log",
+    "name": "a.log",
+    "lines": [
+     "** a//",
+     "a#/**",
+     "b/?"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/b",
+    "name": "b",
+    "lines": [
+     "x ?",
+     "/",
+     "**!"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": ".",
+    "name": ".",
+    "lines": [
+     "? ",
+     "x"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/a",
+    "name": "a",
+    "lines": [
+     "xba/b",
+     "",
+     "**.log**"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/b/x",
+    "name": "x",
+    "lines": [
+     "",
+     "b/!",
+     "**",
+     "x**"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/b",
+    "name": "b",
+    "lines": [
+     "a-a/#",
+     "! #",
+     " **x",
+     "*.log"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 4,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log",
+    "name": "a.log",
+    "lines": [
+     " a/"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/a/b",
+    "name": "b",
+    "lines": [
+     "",
+     "",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./b/b",
+    "name": "b",
+    "lines": [
+     "?",
+     "#*.log/?",
+     " .*",
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/-/-",
+    "name": "-",
+    "lines": [
+     "**."
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/a.log",
+    "name": "a.log",
+    "lines": [
+     "?*** ",
+     "*.log*"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b/.",
+    "name": ".",
+    "lines": [
+     ".",
+     "#"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/a",
+    "name": "a",
+    "lines": [
+     "-"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-",
+    "name": "-",
+    "lines": [
+     "x**b",
+     "!#x",
+     "-.x",
+     "?#!"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 4,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x",
+    "name": "x",
+    "lines": [
+     "-/**.",
+     "//",
+     ".. ",
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log",
+    "name": "b.log",
+    "lines": [
+     "x#x",
+     "x",
+     "#"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/a.log/b.log",
+    "name": "b.log",
+    "lines": [
+     " b",
+     "",
+     "?."
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-",
+    "name": "-",
+    "lines": [
+     "",
+     "-"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/.",
+    "name": ".",
+    "lines": [
+     "!/"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/x",
+    "name": "x",
+    "lines": [
+     "/**.b"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b",
+    "name": "b",
+    "lines": [
+     " a/"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/a/b.log",
+    "name": "b.log",
+    "lines": [
+     "*.loga!",
+     "a#!",
+     "**",
+     "*"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 4,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a",
+    "name": "a",
+    "lines": [
+     " "
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/b/-",
+    "name": "-",
+    "lines": [
+     "xx",
+     "",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log",
+    "name": "b.log",
+    "lines": [
+     "?!#"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/b.log/x",
+    "name": "x",
+    "lines": [
+     "***#a/",
+     "??.",
+     "a!",
+     "!?a/a"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 4,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/x/x",
+    "name": "x",
+    "lines": [
+     "*.x",
+     "?**",
+     "*.log*.logx",
+     "?/?"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 4,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/b.log",
+    "name": "b.log",
+    "lines": [
+     "??",
+     "",
+     "- "
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/-",
+    "name": "-",
+    "lines": [
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/.",
+    "name": ".",
+    "lines": [
+     "**b-",
+     "**",
+     "*a",
+     "aaa"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 4,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/-",
+    "name": "-",
+    "lines": [
+     "x",
+     "",
+     "#",
+     "?"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-",
+    "name": "-",
+    "lines": [
+     " "
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 0,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/a.log",
+    "name": "a.log",
+    "lines": [
+     "a/a/*",
+     "a*--"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/b.log/x",
+    "name": "x",
+    "lines": [
+     "**!##",
+     "--**",
+     "a*.log**",
+     "**b!"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 4,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a/b",
+    "name": "b",
+    "lines": [
+     "*.log!-"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log",
+    "name": "b.log",
+    "lines": [
+     "a/*#"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b.log/-/-",
+    "name": "-",
+    "lines": [
+     " ",
+     "aa*.log-",
+     "ab!",
+     ""
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "b",
+    "name": "b",
+    "lines": [
+     "!//",
+     "?.b",
+     "--",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 2,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "-/a.log/-",
+    "name": "-",
+    "lines": [
+     "/-",
+     "?**!",
+     " !",
+     "!. "
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 4,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "./a.log/x",
+    "name": "x",
+    "lines": [
+     "a",
+     "**",
+     "a/.x"
+    ],
+    "is_dir": true
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "x/b/b.log",
+    "name": "b.log",
+    "lines": [
+     "-"
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 1,
+    "ignored": false
+   }
+  },
+  {
+   "kind": "ignored",
+   "input": {
+    "rel": "a.log/x",
+    "name": "x",
+    "lines": [
+     ".- a",
+     "a/ b*.log",
+     "x",
+     ""
+    ],
+    "is_dir": false
+   },
+   "expected": {
+    "rules": 3,
+    "ignored": true
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "bx",
+    "name": "a"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "*?blog",
+    "name": "x"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "x*",
+    "name": ".."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "logb.?",
+    "name": ".b"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "?",
+    "name": "aa"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "*",
+    "name": ""
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "loglogx",
+    "name": "blogba"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "?..?",
+    "name": "log"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "x.x",
+    "name": ".log."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "logalog",
+    "name": "logx."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "*",
+    "name": "b"
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "?",
+    "name": "log"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": ".???",
+    "name": "x"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "b.log?",
+    "name": "x"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "???x",
+    "name": ".."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "ba*",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "logx",
+    "name": "loglogx"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": ".log?",
+    "name": "."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "xb*",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "xa",
+    "name": "log"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "*x",
+    "name": "log.loglog"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "",
+    "name": "xlogb"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "b*ba",
+    "name": "alog"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": ".",
+    "name": ".bb"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "x",
+    "name": ".log"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "*b.a",
+    "name": "alog."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "x**x",
+    "name": ".loga"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "?*.a",
+    "name": "bx.log"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "*?.log",
+    "name": "aab."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "aa?",
+    "name": "a.log"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": ".",
+    "name": "."
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "loglog?",
+    "name": "axa"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "aa.",
+    "name": "xxx"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "xb?",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "ab",
+    "name": "xblog"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "*.*",
+    "name": ".a"
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "?",
+    "name": "a"
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "x",
+    "name": "logx"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "ba?",
+    "name": ".b.."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "?",
+    "name": "log"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "log.",
+    "name": "xxb"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "log?logb",
+    "name": "axa."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": ".",
+    "name": "loglog"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "?",
+    "name": "bxa"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "**log?",
+    "name": "log"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "?",
+    "name": "log"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "**",
+    "name": "xba"
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "",
+    "name": "loga."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": ".",
+    "name": "log"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "",
+    "name": "logba"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": ".b",
+    "name": ".a.a"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "x?x",
+    "name": ".x.a"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "aa",
+    "name": "logxb"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "aa",
+    "name": "bblog"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "bxa",
+    "name": "xloga"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "?*.",
+    "name": "log.."
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "x",
+    "name": ".log"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "b?a",
+    "name": "x.bb"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "logbx",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "xa",
+    "name": "xlog.a"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "x.ab",
+    "name": "xablog"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": ".logxlog",
+    "name": "bxlog"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "",
+    "name": ""
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "?",
+    "name": "x."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "x.a",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "x*",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "**.b",
+    "name": "axx."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "",
+    "name": ""
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "b",
+    "name": ".xa"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "",
+    "name": "log"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": ".xx",
+    "name": ".loga"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "??logb",
+    "name": "x"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "x",
+    "name": "b"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": ".",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "",
+    "name": ".."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "*b.log",
+    "name": "bbax"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "b",
+    "name": "loga"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "*??",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "x",
+    "name": "ab.x"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "b",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "?*alog",
+    "name": "b"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "b.b?",
+    "name": "."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "*ab",
+    "name": "log"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "?b*",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "b",
+    "name": "b"
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "log",
+    "name": "logx"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "loglog?b",
+    "name": "."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "log?",
+    "name": ".."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "a",
+    "name": "xb"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "x*",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "*",
+    "name": "xb"
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "*",
+    "name": ""
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "",
+    "name": "b"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "log",
+    "name": ".a"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "b",
+    "name": "bloglog."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "",
+    "name": ""
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": ".aalog",
+    "name": "a."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "..",
+    "name": "a"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": ".?aa",
+    "name": "bb"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "?bx?",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "",
+    "name": "..x."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "xa*",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "abx",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "alog",
+    "name": "a."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "log",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "..",
+    "name": "bloga"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "x",
+    "name": "."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "log*b",
+    "name": "baloglog"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "?blog",
+    "name": "a"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": ".",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "b**",
+    "name": "aaa."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "",
+    "name": ""
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "baxb",
+    "name": "log.x"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "log*",
+    "name": "aloga."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "",
+    "name": "blog"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "xblogb",
+    "name": "log.x"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": ".b",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "",
+    "name": "xlogblog"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": ".*b",
+    "name": "loga.."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "*bx",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "log*log*",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "b",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "logx",
+    "name": "b."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "log.",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "logloglog?",
+    "name": "log"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "",
+    "name": "log.ba"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "a.x.",
+    "name": "ab"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "x*",
+    "name": "blogxlog"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "log",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "xab",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "",
+    "name": "loglogab"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "",
+    "name": "."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "b?aa",
+    "name": ".."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "*",
+    "name": "aaxb"
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "",
+    "name": "logaax"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": ".x",
+    "name": "xxxlog"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "",
+    "name": ""
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "logx",
+    "name": "aax"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "bx?*",
+    "name": "x"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "xx*",
+    "name": "a."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "xlog.x",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "?",
+    "name": "b"
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "logb",
+    "name": ".x."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "..?a",
+    "name": "b.log."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "bxxlog",
+    "name": ""
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "a?*a",
+    "name": "xa."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "bxxb",
+    "name": "."
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "aab",
+    "name": "x"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "?blog",
+    "name": "xbaa"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "fnmatch",
+   "input": {
+    "pattern": "log?x",
+    "name": "bx"
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "*"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "**",
+     "b",
+     "**"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*",
+     "a",
+     "b"
+    ],
+    "path": [
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "b"
+    ],
+    "path": [
+     "x1",
+     "xz",
+     "xz",
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b",
+     "x?",
+     "**"
+    ],
+    "path": [
+     "x1",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*",
+     "**",
+     "x?"
+    ],
+    "path": [
+     "a",
+     "b",
+     "x1",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a"
+    ],
+    "path": [
+     "a",
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "*",
+     "*",
+     "a"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "a",
+     "a"
+    ],
+    "path": [
+     "x1",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "**",
+     "b"
+    ],
+    "path": [
+     "a",
+     "xz",
+     "a",
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "a"
+    ],
+    "path": [
+     "a",
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b",
+     "a",
+     "**",
+     "**"
+    ],
+    "path": [
+     "x1",
+     "xz",
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b"
+    ],
+    "path": [
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b"
+    ],
+    "path": [
+     "x1",
+     "x1",
+     "x1",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "x?"
+    ],
+    "path": [
+     "b",
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b"
+    ],
+    "path": [
+     "a",
+     "x1",
+     "x1",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "b",
+     "x?",
+     "a"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b",
+     "**",
+     "b"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "a",
+     "b"
+    ],
+    "path": [
+     "xz",
+     "xz",
+     "b",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "b"
+    ],
+    "path": [
+     "xz",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "x?"
+    ],
+    "path": [
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "**"
+    ],
+    "path": [
+     "a",
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "**"
+    ],
+    "path": [
+     "xz",
+     "xz",
+     "xz",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b",
+     "a",
+     "*",
+     "*"
+    ],
+    "path": [
+     "a",
+     "b",
+     "xz",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?"
+    ],
+    "path": [
+     "xz",
+     "x1",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*",
+     "x?",
+     "*",
+     "a"
+    ],
+    "path": [
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "*"
+    ],
+    "path": [
+     "x1",
+     "a",
+     "x1",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "b",
+     "*",
+     "**"
+    ],
+    "path": [
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b",
+     "b",
+     "x?"
+    ],
+    "path": [
+     "xz",
+     "x1",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "**",
+     "**"
+    ],
+    "path": [
+     "a",
+     "x1",
+     "x1",
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "b",
+     "**"
+    ],
+    "path": [
+     "x1",
+     "b",
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "b",
+     "**",
+     "x?"
+    ],
+    "path": [
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "x?",
+     "**",
+     "*"
+    ],
+    "path": [
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "**",
+     "x?"
+    ],
+    "path": [
+     "x1",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**"
+    ],
+    "path": [
+     "xz",
+     "b",
+     "b",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "*"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "b",
+     "x?"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "**",
+     "b",
+     "x?"
+    ],
+    "path": [
+     "x1",
+     "a",
+     "xz",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*",
+     "**"
+    ],
+    "path": [
+     "b",
+     "x1",
+     "xz",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "b"
+    ],
+    "path": [
+     "b",
+     "xz",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "b",
+     "**",
+     "x?"
+    ],
+    "path": [
+     "xz",
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a"
+    ],
+    "path": [
+     "a",
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*",
+     "*"
+    ],
+    "path": [
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "*",
+     "a"
+    ],
+    "path": [
+     "xz",
+     "xz",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "x?",
+     "x?"
+    ],
+    "path": [
+     "x1",
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b",
+     "b",
+     "**",
+     "*"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "a",
+     "a"
+    ],
+    "path": [
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*",
+     "*"
+    ],
+    "path": [
+     "xz",
+     "xz",
+     "xz",
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "*",
+     "*",
+     "x?"
+    ],
+    "path": [
+     "a",
+     "x1",
+     "x1",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "b"
+    ],
+    "path": [
+     "xz",
+     "a",
+     "xz",
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "b",
+     "b"
+    ],
+    "path": [
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "b"
+    ],
+    "path": [
+     "xz",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b",
+     "x?"
+    ],
+    "path": [
+     "xz",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "x?"
+    ],
+    "path": [
+     "b",
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "a"
+    ],
+    "path": [
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*",
+     "a",
+     "x?"
+    ],
+    "path": [
+     "xz",
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "x?",
+     "a"
+    ],
+    "path": [
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**"
+    ],
+    "path": [
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?"
+    ],
+    "path": [
+     "a",
+     "xz",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "b"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "b",
+     "a"
+    ],
+    "path": [
+     "b",
+     "a",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b",
+     "x?"
+    ],
+    "path": [
+     "a",
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "b",
+     "a",
+     "a"
+    ],
+    "path": [
+     "a",
+     "b",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "**"
+    ],
+    "path": [
+     "b",
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?"
+    ],
+    "path": [
+     "x1",
+     "xz",
+     "a",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "*"
+    ],
+    "path": [
+     "xz",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "a"
+    ],
+    "path": [
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b",
+     "b",
+     "b",
+     "a"
+    ],
+    "path": [
+     "x1",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "**",
+     "*"
+    ],
+    "path": [
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "x?",
+     "**"
+    ],
+    "path": [
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "*",
+     "a"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*",
+     "x?",
+     "b",
+     "a"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "*"
+    ],
+    "path": [
+     "x1",
+     "b",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "b",
+     "*",
+     "**"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "x?"
+    ],
+    "path": [
+     "b",
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b",
+     "b"
+    ],
+    "path": [
+     "x1",
+     "xz",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*"
+    ],
+    "path": [
+     "b",
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*",
+     "x?",
+     "a"
+    ],
+    "path": [
+     "b",
+     "xz",
+     "x1",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b",
+     "*",
+     "b"
+    ],
+    "path": [
+     "xz",
+     "b",
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "*",
+     "**",
+     "a"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "x?",
+     "x?"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "**"
+    ],
+    "path": [
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "*",
+     "**",
+     "a"
+    ],
+    "path": [
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "**",
+     "*",
+     "x?"
+    ],
+    "path": [
+     "x1",
+     "a",
+     "x1",
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "x?"
+    ],
+    "path": [
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "**"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b",
+     "x?",
+     "b"
+    ],
+    "path": [
+     "a",
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?"
+    ],
+    "path": [
+     "xz",
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "x?",
+     "**",
+     "x?"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*",
+     "b",
+     "*",
+     "**"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "*",
+     "x?",
+     "x?"
+    ],
+    "path": [
+     "xz",
+     "a",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?"
+    ],
+    "path": [
+     "a",
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "b"
+    ],
+    "path": [
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b",
+     "x?",
+     "a",
+     "x?"
+    ],
+    "path": [
+     "b",
+     "xz",
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "x?",
+     "b",
+     "a"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*",
+     "a",
+     "**"
+    ],
+    "path": [
+     "xz",
+     "xz",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?"
+    ],
+    "path": [
+     "x1",
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "**",
+     "b",
+     "x?"
+    ],
+    "path": [
+     "a",
+     "xz",
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b"
+    ],
+    "path": [
+     "b",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "x?",
+     "*"
+    ],
+    "path": [
+     "x1",
+     "a",
+     "b",
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "x?"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*",
+     "**",
+     "**"
+    ],
+    "path": [
+     "xz",
+     "b",
+     "b",
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "a"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*",
+     "x?"
+    ],
+    "path": [
+     "b",
+     "xz",
+     "xz",
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "*",
+     "**"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b"
+    ],
+    "path": [
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "a",
+     "**"
+    ],
+    "path": [
+     "b",
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "**",
+     "a",
+     "b"
+    ],
+    "path": [
+     "xz",
+     "x1",
+     "x1",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b",
+     "x?",
+     "x?",
+     "**"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b",
+     "*",
+     "x?"
+    ],
+    "path": [
+     "a",
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "*",
+     "a",
+     "**"
+    ],
+    "path": [
+     "x1",
+     "b",
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "x?"
+    ],
+    "path": [
+     "a",
+     "xz",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*",
+     "b",
+     "**"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b",
+     "x?",
+     "b"
+    ],
+    "path": [
+     "x1",
+     "a",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b",
+     "**",
+     "a",
+     "b"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**"
+    ],
+    "path": [
+     "x1",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "**",
+     "a",
+     "x?"
+    ],
+    "path": [
+     "b",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*",
+     "**",
+     "**",
+     "**"
+    ],
+    "path": [
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*",
+     "a",
+     "a",
+     "x?"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?"
+    ],
+    "path": [
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**"
+    ],
+    "path": [
+     "a",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "a",
+     "b",
+     "*"
+    ],
+    "path": [
+     "b",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "**",
+     "**",
+     "a"
+    ],
+    "path": [
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "a",
+     "b",
+     "**"
+    ],
+    "path": [
+     "x1",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b"
+    ],
+    "path": [
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*",
+     "**",
+     "**",
+     "a"
+    ],
+    "path": [
+     "b",
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*",
+     "b",
+     "*",
+     "x?"
+    ],
+    "path": [
+     "x1",
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*",
+     "**",
+     "x?"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?"
+    ],
+    "path": [
+     "b",
+     "x1",
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "**",
+     "b",
+     "x?"
+    ],
+    "path": [
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b",
+     "x?"
+    ],
+    "path": [
+     "xz",
+     "x1",
+     "xz",
+     "a"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?"
+    ],
+    "path": [
+     "b",
+     "x1"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "**",
+     "b",
+     "**"
+    ],
+    "path": [
+     "a",
+     "a",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "b",
+     "*"
+    ],
+    "path": [
+     "a",
+     "a",
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*",
+     "a",
+     "b"
+    ],
+    "path": [
+     "b",
+     "b",
+     "b",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "*"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "x?",
+     "**"
+    ],
+    "path": [
+     "x1",
+     "xz",
+     "a",
+     "b"
+    ]
+   },
+   "expected": {
+    "matches": true
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "b"
+    ],
+    "path": [
+     "xz",
+     "xz"
+    ]
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "segments",
+   "input": {
+    "pattern": [
+     "a",
+     "**",
+     "*",
+     "x?"
+    ],
+    "path": []
+   },
+   "expected": {
+    "matches": false
+   }
+  },
+  {
+   "kind": "strip",
+   "input": {
+    "line": "a"
+   },
+   "expected": {
+    "stripped": "a"
+   }
+  },
+  {
+   "kind": "strip",
+   "input": {
+    "line": "a "
+   },
+   "expected": {
+    "stripped": "a"
+   }
+  },
+  {
+   "kind": "strip",
+   "input": {
+    "line": "a  "
+   },
+   "expected": {
+    "stripped": "a"
+   }
+  },
+  {
+   "kind": "strip",
+   "input": {
+    "line": "a\\ "
+   },
+   "expected": {
+    "stripped": "a "
+   }
+  },
+  {
+   "kind": "strip",
+   "input": {
+    "line": "a\\ b"
+   },
+   "expected": {
+    "stripped": "a b"
+   }
+  },
+  {
+   "kind": "strip",
+   "input": {
+    "line": "a\\  "
+   },
+   "expected": {
+    "stripped": "a "
+   }
+  },
+  {
+   "kind": "strip",
+   "input": {
+    "line": " "
+   },
+   "expected": {
+    "stripped": ""
+   }
+  },
+  {
+   "kind": "strip",
+   "input": {
+    "line": ""
+   },
+   "expected": {
+    "stripped": ""
+   }
+  },
+  {
+   "kind": "strip",
+   "input": {
+    "line": "a\\ \\ "
+   },
+   "expected": {
+    "stripped": "a  "
+   }
+  }
+ ],
+ "spec_sha256": "ad2fa86851b71f1fae6b2f8ccceeb9bca8c4980b3f8c9c0ae2ff857ff10c23ad"
+}

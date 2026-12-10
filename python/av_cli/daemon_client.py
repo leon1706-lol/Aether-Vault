@@ -14,7 +14,6 @@ import contextlib
 import os
 import socket
 import sys
-import time
 
 from . import daemon_common
 from .daemon_protocol import (

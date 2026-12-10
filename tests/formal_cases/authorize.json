@@ -1,0 +1,7744 @@
+{
+ "target": "authorize",
+ "spec_files": [
+  "AetherVaultFormal/Authorize.lean"
+ ],
+ "cases": [
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "scim"
+    ],
+    "required": "review"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "admin"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "review",
+     "nope",
+     "read",
+     "token:write"
+    ],
+    "required": "user:write"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "read"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": null,
+    "required": "review"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "admin",
+     "*",
+     "nope"
+    ],
+    "required": "admin"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "*",
+     "*",
+     "read",
+     "scim"
+    ],
+    "required": "nope"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "token:write"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "scim",
+     "read"
+    ],
+    "required": "user:write"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "*",
+     "user:write"
+    ],
+    "required": "*"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": null,
+    "required": "nope"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "review"
+    ],
+    "required": "review"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "review",
+     "token:write"
+    ],
+    "required": "review"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "read",
+     "scim",
+     "token:write",
+     "scim"
+    ],
+    "required": "token:write"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "scim",
+     "user:write",
+     "admin",
+     "scim"
+    ],
+    "required": "*"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "user:write",
+     "token:write",
+     "review",
+     "token:write"
+    ],
+    "required": "token:write"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "user:write"
+    ],
+    "required": "token:write"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "admin",
+     "token:write"
+    ],
+    "required": "user:write"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "nope",
+     "scim"
+    ],
+    "required": "nope"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "user:write"
+    ],
+    "required": "review"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "nope",
+     "token:write",
+     "nope",
+     "user:write"
+    ],
+    "required": "*"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "scim"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "token:write",
+     "admin"
+    ],
+    "required": "admin"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "*",
+     "*",
+     "read"
+    ],
+    "required": "nope"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": null,
+    "required": "*"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": null,
+    "required": "*"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "nope"
+    ],
+    "required": "*"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "nope"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "admin",
+     "user:write",
+     "nope",
+     "review"
+    ],
+    "required": "read"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "*",
+     "nope"
+    ],
+    "required": "*"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "token:write",
+     "read",
+     "*",
+     "token:write"
+    ],
+    "required": "review"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "review"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "token:write",
+     "*",
+     "nope",
+     "admin"
+    ],
+    "required": "admin"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "*"
+    ],
+    "required": "review"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": null,
+    "required": "token:write"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "admin"
+    ],
+    "required": "admin"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "user:write",
+     "admin"
+    ],
+    "required": "scim"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "user:write",
+     "scim"
+    ],
+    "required": "token:write"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "nope",
+     "user:write"
+    ],
+    "required": "*"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "nope",
+     "*",
+     "admin"
+    ],
+    "required": "*"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "*",
+     "*"
+    ],
+    "required": "review"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": null,
+    "required": "read"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "user:write",
+     "*"
+    ],
+    "required": "user:write"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "token:write",
+     "user:write"
+    ],
+    "required": "nope"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "review",
+     "review"
+    ],
+    "required": "nope"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "review",
+     "read"
+    ],
+    "required": "read"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "token:write"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "read"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "review",
+     "read",
+     "read"
+    ],
+    "required": "user:write"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "*"
+    ],
+    "required": "read"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "review"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "read"
+    ],
+    "required": "user:write"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "review",
+     "admin",
+     "review",
+     "admin"
+    ],
+    "required": "token:write"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "review",
+     "review"
+    ],
+    "required": "nope"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "admin"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "review"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "*",
+     "scim",
+     "admin"
+    ],
+    "required": "read"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "read",
+     "review"
+    ],
+    "required": "*"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "*"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": null,
+    "required": "read"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": null,
+    "required": "review"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "token:write",
+     "scim",
+     "scim",
+     "review"
+    ],
+    "required": "admin"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "scim"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": null,
+    "required": "user:write"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "*",
+     "read",
+     "scim"
+    ],
+    "required": "token:write"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "token:write"
+    ],
+    "required": "user:write"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "scim"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "review"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "read"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "admin",
+     "read",
+     "nope",
+     "user:write"
+    ],
+    "required": "scim"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "*",
+     "token:write",
+     "*",
+     "user:write"
+    ],
+    "required": "token:write"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": null,
+    "required": "user:write"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": null,
+    "required": "scim"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "nope",
+     "scim",
+     "review"
+    ],
+    "required": "token:write"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": null,
+    "required": "review"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "admin",
+     "admin",
+     "user:write"
+    ],
+    "required": "user:write"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "token:write"
+    ],
+    "required": "admin"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "user:write",
+     "user:write"
+    ],
+    "required": "review"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "scim",
+     "review"
+    ],
+    "required": "nope"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "token:write",
+     "*"
+    ],
+    "required": "admin"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": null,
+    "required": "token:write"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "review"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "*",
+     "*"
+    ],
+    "required": "read"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "review",
+     "read",
+     "*"
+    ],
+    "required": "review"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "scim"
+    ],
+    "required": "admin"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "user:write"
+    ],
+    "required": "*"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "read",
+     "read",
+     "token:write"
+    ],
+    "required": "user:write"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "admin",
+     "review",
+     "user:write",
+     "user:write"
+    ],
+    "required": "review"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "admin",
+     "review",
+     "nope"
+    ],
+    "required": "review"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": null,
+    "required": "user:write"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "token:write",
+     "*",
+     "nope",
+     "user:write"
+    ],
+    "required": "nope"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "read",
+     "*"
+    ],
+    "required": "token:write"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "*"
+    ],
+    "required": "read"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "scim",
+     "*",
+     "token:write"
+    ],
+    "required": "*"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "admin",
+     "read",
+     "scim"
+    ],
+    "required": "*"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "admin",
+     "admin",
+     "admin"
+    ],
+    "required": "*"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "admin",
+     "*",
+     "scim"
+    ],
+    "required": "admin"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "nope",
+     "read"
+    ],
+    "required": "token:write"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": null,
+    "required": "*"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "scim",
+     "token:write",
+     "scim"
+    ],
+    "required": "admin"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": null,
+    "required": "*"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "review",
+     "user:write",
+     "nope",
+     "user:write"
+    ],
+    "required": "nope"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "review",
+     "user:write",
+     "scim",
+     "review"
+    ],
+    "required": "scim"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "admin",
+     "read"
+    ],
+    "required": "user:write"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "read"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "read"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "*"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "scim"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "read",
+     "nope",
+     "token:write",
+     "review"
+    ],
+    "required": "read"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "read",
+     "read",
+     "review",
+     "*"
+    ],
+    "required": "user:write"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "*",
+     "scim"
+    ],
+    "required": "read"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": null,
+    "required": "read"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "review",
+     "nope"
+    ],
+    "required": "user:write"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "admin",
+     "user:write",
+     "review",
+     "scim"
+    ],
+    "required": "user:write"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "*",
+     "read"
+    ],
+    "required": "admin"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "review"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "admin"
+    ],
+    "required": "user:write"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [],
+    "required": "nope"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "token:write"
+    ],
+    "required": "user:write"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "has_scope",
+   "input": {
+    "scopes": [
+     "user:write"
+    ],
+    "required": "user:write"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "read"
+    ],
+    "role_scopes": [
+     "read",
+     "nope",
+     "*"
+    ]
+   },
+   "expected": {
+    "members": [
+     "read"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "scim",
+     "*",
+     "token:write",
+     "nope"
+    ],
+    "role_scopes": [
+     "admin"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": null,
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "admin",
+     "admin"
+    ],
+    "role_scopes": [
+     "read",
+     "user:write",
+     "scim"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "nope"
+    ],
+    "role_scopes": [
+     "review",
+     "scim",
+     "token:write"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": [
+     "nope",
+     "scim",
+     "review"
+    ]
+   },
+   "expected": {
+    "members": [
+     "review",
+     "scim",
+     "nope"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "nope",
+     "admin",
+     "user:write"
+    ],
+    "role_scopes": [
+     "*",
+     "admin",
+     "scim",
+     "admin"
+    ]
+   },
+   "expected": {
+    "members": [
+     "admin"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "nope",
+     "admin",
+     "nope"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "user:write"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "scim",
+     "read",
+     "user:write"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "nope"
+    ],
+    "role_scopes": [
+     "user:write",
+     "read"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "user:write"
+    ],
+    "role_scopes": [
+     "token:write",
+     "admin",
+     "*"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "token:write",
+     "*"
+    ],
+    "role_scopes": [
+     "*",
+     "admin"
+    ]
+   },
+   "expected": {
+    "members": [
+     "*"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "user:write",
+     "read"
+    ],
+    "role_scopes": [
+     "read",
+     "user:write",
+     "token:write"
+    ]
+   },
+   "expected": {
+    "members": [
+     "read",
+     "user:write"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": null,
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": null,
+    "role_scopes": [
+     "user:write",
+     "admin",
+     "user:write"
+    ]
+   },
+   "expected": {
+    "members": [
+     "admin",
+     "user:write"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "scim"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "user:write",
+     "review"
+    ],
+    "role_scopes": [
+     "review",
+     "*"
+    ]
+   },
+   "expected": {
+    "members": [
+     "review"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "read",
+     "token:write"
+    ],
+    "role_scopes": [
+     "read",
+     "user:write"
+    ]
+   },
+   "expected": {
+    "members": [
+     "read"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "scim",
+     "user:write",
+     "scim"
+    ],
+    "role_scopes": [
+     "review"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "*"
+    ],
+    "role_scopes": [
+     "read",
+     "token:write",
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": [
+     "user:write"
+    ]
+   },
+   "expected": {
+    "members": [
+     "user:write"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": null,
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "*"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "scim",
+     "nope"
+    ],
+    "role_scopes": [
+     "nope",
+     "user:write",
+     "read"
+    ]
+   },
+   "expected": {
+    "members": [
+     "nope"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "admin"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "*",
+     "scim",
+     "nope"
+    ],
+    "role_scopes": [
+     "*"
+    ]
+   },
+   "expected": {
+    "members": [
+     "*"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "token:write"
+    ],
+    "role_scopes": [
+     "admin",
+     "*"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "review",
+     "token:write",
+     "review",
+     "read"
+    ],
+    "role_scopes": [
+     "review",
+     "admin"
+    ]
+   },
+   "expected": {
+    "members": [
+     "review"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": [
+     "admin",
+     "read"
+    ]
+   },
+   "expected": {
+    "members": [
+     "read",
+     "admin"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "admin",
+     "*",
+     "read"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "token:write",
+     "nope",
+     "review"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "admin"
+    ],
+    "role_scopes": [
+     "token:write",
+     "review"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "user:write",
+     "scim",
+     "read"
+    ],
+    "role_scopes": [
+     "read"
+    ]
+   },
+   "expected": {
+    "members": [
+     "read"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": [
+     "token:write",
+     "*"
+    ]
+   },
+   "expected": {
+    "members": [
+     "*",
+     "token:write"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "scim",
+     "scim"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "token:write",
+     "read",
+     "admin"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": [
+     "admin",
+     "review"
+    ]
+   },
+   "expected": {
+    "members": [
+     "admin",
+     "review"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": null,
+    "role_scopes": [
+     "*",
+     "scim",
+     "token:write",
+     "review"
+    ]
+   },
+   "expected": {
+    "members": [
+     "*",
+     "review",
+     "scim",
+     "token:write"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "*",
+     "read"
+    ],
+    "role_scopes": [
+     "user:write",
+     "review",
+     "user:write",
+     "token:write"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "scim",
+     "review",
+     "token:write",
+     "token:write"
+    ],
+    "role_scopes": [
+     "token:write",
+     "nope"
+    ]
+   },
+   "expected": {
+    "members": [
+     "token:write"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "*",
+     "read",
+     "review"
+    ],
+    "role_scopes": [
+     "admin",
+     "review",
+     "review",
+     "nope"
+    ]
+   },
+   "expected": {
+    "members": [
+     "review"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "admin",
+     "user:write",
+     "scim"
+    ],
+    "role_scopes": [
+     "nope",
+     "read",
+     "token:write"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "nope",
+     "nope"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "scim",
+     "token:write",
+     "token:write"
+    ],
+    "role_scopes": [
+     "token:write",
+     "token:write",
+     "review",
+     "token:write"
+    ]
+   },
+   "expected": {
+    "members": [
+     "token:write"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "nope",
+     "read"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "user:write",
+     "nope",
+     "review",
+     "admin"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "scim"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": [
+     "review",
+     "token:write",
+     "*"
+    ]
+   },
+   "expected": {
+    "members": [
+     "*",
+     "review",
+     "token:write"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "nope",
+     "user:write"
+    ],
+    "role_scopes": [
+     "read"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "*",
+     "admin",
+     "user:write",
+     "scim"
+    ],
+    "role_scopes": [
+     "read",
+     "nope",
+     "scim"
+    ]
+   },
+   "expected": {
+    "members": [
+     "scim"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "read"
+    ],
+    "role_scopes": [
+     "scim"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "scim",
+     "scim",
+     "read"
+    ],
+    "role_scopes": [
+     "scim",
+     "read",
+     "read",
+     "*"
+    ]
+   },
+   "expected": {
+    "members": [
+     "read",
+     "scim"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "nope",
+     "review",
+     "review"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "admin",
+     "*"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "token:write",
+     "read",
+     "read"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": null,
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": [
+     "scim"
+    ]
+   },
+   "expected": {
+    "members": [
+     "scim"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": [
+     "*",
+     "*",
+     "token:write",
+     "scim"
+    ]
+   },
+   "expected": {
+    "members": [
+     "*",
+     "scim",
+     "token:write"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": [
+     "*",
+     "user:write"
+    ]
+   },
+   "expected": {
+    "members": [
+     "*",
+     "user:write"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "review",
+     "admin",
+     "user:write"
+    ],
+    "role_scopes": [
+     "token:write",
+     "nope"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "review",
+     "*"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": [
+     "admin"
+    ]
+   },
+   "expected": {
+    "members": [
+     "admin"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "token:write",
+     "token:write"
+    ],
+    "role_scopes": [
+     "admin",
+     "nope",
+     "admin"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": null,
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": null,
+    "role_scopes": [
+     "nope",
+     "*",
+     "user:write",
+     "*"
+    ]
+   },
+   "expected": {
+    "members": [
+     "*",
+     "user:write",
+     "nope"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "nope",
+     "scim",
+     "*",
+     "*"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": [
+     "admin",
+     "token:write"
+    ]
+   },
+   "expected": {
+    "members": [
+     "admin",
+     "token:write"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "*",
+     "scim",
+     "read",
+     "review"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": [
+     "*"
+    ]
+   },
+   "expected": {
+    "members": [
+     "*"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "token:write",
+     "*"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "user:write"
+    ],
+    "role_scopes": [
+     "nope",
+     "read"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "token:write"
+    ],
+    "role_scopes": [
+     "*",
+     "*",
+     "*"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "read",
+     "user:write"
+    ],
+    "role_scopes": [
+     "nope",
+     "admin",
+     "*"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "review"
+    ],
+    "role_scopes": [
+     "token:write",
+     "review",
+     "review"
+    ]
+   },
+   "expected": {
+    "members": [
+     "review"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "nope",
+     "review",
+     "admin"
+    ],
+    "role_scopes": [
+     "read"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": null,
+    "role_scopes": [
+     "read",
+     "read",
+     "token:write"
+    ]
+   },
+   "expected": {
+    "members": [
+     "read",
+     "token:write"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": [
+     "nope",
+     "*"
+    ]
+   },
+   "expected": {
+    "members": [
+     "*",
+     "nope"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "nope",
+     "scim",
+     "admin",
+     "read"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": [
+     "scim",
+     "read",
+     "token:write",
+     "scim"
+    ]
+   },
+   "expected": {
+    "members": [
+     "read",
+     "scim",
+     "token:write"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "scim",
+     "*",
+     "scim",
+     "token:write"
+    ],
+    "role_scopes": [
+     "review",
+     "nope",
+     "*"
+    ]
+   },
+   "expected": {
+    "members": [
+     "*"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": null,
+    "role_scopes": [
+     "admin",
+     "token:write",
+     "scim",
+     "admin"
+    ]
+   },
+   "expected": {
+    "members": [
+     "admin",
+     "scim",
+     "token:write"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": [
+     "*",
+     "review"
+    ]
+   },
+   "expected": {
+    "members": [
+     "*",
+     "review"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": null,
+    "role_scopes": [
+     "user:write"
+    ]
+   },
+   "expected": {
+    "members": [
+     "user:write"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": [
+     "token:write",
+     "token:write",
+     "*"
+    ]
+   },
+   "expected": {
+    "members": [
+     "*",
+     "token:write"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "read"
+    ],
+    "role_scopes": [
+     "*",
+     "user:write",
+     "review",
+     "scim"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": null,
+    "role_scopes": [
+     "user:write",
+     "user:write",
+     "review",
+     "admin"
+    ]
+   },
+   "expected": {
+    "members": [
+     "admin",
+     "user:write",
+     "review"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": null,
+    "role_scopes": [
+     "read"
+    ]
+   },
+   "expected": {
+    "members": [
+     "read"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "nope",
+     "admin"
+    ],
+    "role_scopes": [
+     "review",
+     "read"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "token:write"
+    ],
+    "role_scopes": [
+     "*",
+     "token:write",
+     "read"
+    ]
+   },
+   "expected": {
+    "members": [
+     "token:write"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "admin"
+    ],
+    "role_scopes": [
+     "token:write",
+     "*",
+     "review"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "read"
+    ],
+    "role_scopes": [
+     "nope",
+     "admin"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "token:write",
+     "read"
+    ],
+    "role_scopes": [
+     "nope",
+     "user:write",
+     "scim",
+     "nope"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "nope",
+     "review",
+     "review",
+     "scim"
+    ],
+    "role_scopes": [
+     "nope"
+    ]
+   },
+   "expected": {
+    "members": [
+     "nope"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "scim"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "*",
+     "read"
+    ],
+    "role_scopes": [
+     "admin"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "review",
+     "*"
+    ],
+    "role_scopes": [
+     "token:write",
+     "*"
+    ]
+   },
+   "expected": {
+    "members": [
+     "*"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "review",
+     "scim"
+    ],
+    "role_scopes": [
+     "scim",
+     "review",
+     "admin"
+    ]
+   },
+   "expected": {
+    "members": [
+     "review",
+     "scim"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "read",
+     "admin",
+     "scim",
+     "user:write"
+    ],
+    "role_scopes": [
+     "*"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": null,
+    "role_scopes": [
+     "read",
+     "user:write"
+    ]
+   },
+   "expected": {
+    "members": [
+     "read",
+     "user:write"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "nope",
+     "user:write",
+     "review"
+    ],
+    "role_scopes": [
+     "scim",
+     "user:write",
+     "scim",
+     "*"
+    ]
+   },
+   "expected": {
+    "members": [
+     "user:write"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": [
+     "scim"
+    ]
+   },
+   "expected": {
+    "members": [
+     "scim"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "nope"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "read"
+    ],
+    "role_scopes": [
+     "token:write",
+     "*",
+     "review"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": [
+     "user:write"
+    ]
+   },
+   "expected": {
+    "members": [
+     "user:write"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "user:write",
+     "token:write",
+     "token:write",
+     "nope"
+    ],
+    "role_scopes": [
+     "review"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "token:write"
+    ],
+    "role_scopes": [
+     "read",
+     "nope"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "nope"
+    ],
+    "role_scopes": []
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "admin",
+     "user:write",
+     "token:write"
+    ],
+    "role_scopes": [
+     "admin",
+     "admin",
+     "*"
+    ]
+   },
+   "expected": {
+    "members": [
+     "admin"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "nope"
+    ],
+    "role_scopes": [
+     "admin"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [],
+    "role_scopes": [
+     "review",
+     "read",
+     "token:write",
+     "nope"
+    ]
+   },
+   "expected": {
+    "members": [
+     "read",
+     "review",
+     "token:write",
+     "nope"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "read"
+    ],
+    "role_scopes": [
+     "user:write",
+     "review",
+     "read"
+    ]
+   },
+   "expected": {
+    "members": [
+     "read"
+    ]
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "admin",
+     "scim"
+    ],
+    "role_scopes": [
+     "nope",
+     "review"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "effective",
+   "input": {
+    "token_scopes": [
+     "nope",
+     "scim"
+    ],
+    "role_scopes": [
+     "token:write"
+    ]
+   },
+   "expected": {
+    "members": []
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "nope",
+     "user:write",
+     "nope"
+    ],
+    "creator": [
+     "token:write"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "*",
+     "read",
+     "token:write"
+    ],
+    "creator": [
+     "user:write",
+     "read",
+     "scim"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "nope",
+     "token:write",
+     "admin"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "admin",
+     "nope",
+     "review",
+     "nope"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "*"
+    ],
+    "creator": [
+     "nope",
+     "token:write",
+     "token:write",
+     "read"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "read"
+    ],
+    "creator": []
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "read",
+     "token:write",
+     "*"
+    ],
+    "creator": [
+     "*",
+     "user:write",
+     "nope",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "read",
+     "read",
+     "review"
+    ],
+    "creator": [
+     "scim",
+     "review"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "admin",
+     "*",
+     "admin"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "review",
+     "user:write",
+     "token:write",
+     "read"
+    ],
+    "creator": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "read"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "user:write"
+    ],
+    "creator": [
+     "*",
+     "user:write",
+     "token:write",
+     "admin"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "review",
+     "scim",
+     "*"
+    ],
+    "creator": [
+     "review",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "read"
+    ],
+    "creator": [
+     "nope"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "review"
+    ],
+    "creator": [
+     "nope",
+     "token:write"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "review",
+     "review"
+    ],
+    "creator": [
+     "nope",
+     "nope",
+     "token:write",
+     "admin"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "scim",
+     "review"
+    ],
+    "creator": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "review",
+     "token:write"
+    ],
+    "creator": []
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "read",
+     "scim",
+     "nope"
+    ],
+    "creator": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "user:write",
+     "admin"
+    ],
+    "creator": [
+     "*",
+     "scim",
+     "admin"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "read",
+     "scim"
+    ],
+    "creator": []
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "user:write",
+     "token:write"
+    ],
+    "creator": [
+     "admin"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "review",
+     "admin"
+    ],
+    "creator": [
+     "nope",
+     "scim"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "read",
+     "nope",
+     "user:write",
+     "nope"
+    ],
+    "creator": [
+     "admin",
+     "nope",
+     "user:write",
+     "scim"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "*",
+     "review",
+     "nope",
+     "nope"
+    ],
+    "creator": [
+     "admin",
+     "token:write",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "nope",
+     "*",
+     "read"
+    ],
+    "creator": [
+     "admin"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "read",
+     "*",
+     "read"
+    ],
+    "creator": []
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "user:write",
+     "*",
+     "scim"
+    ],
+    "creator": [
+     "*",
+     "review",
+     "nope",
+     "admin"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "nope",
+     "token:write"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "user:write"
+    ],
+    "creator": [
+     "nope",
+     "token:write",
+     "read"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": []
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "scim"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "user:write",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "scim",
+     "review"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "*",
+     "token:write",
+     "*",
+     "review"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "admin",
+     "review"
+    ],
+    "creator": [
+     "user:write"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "nope"
+    ],
+    "creator": [
+     "review",
+     "token:write",
+     "token:write"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "review",
+     "read",
+     "read"
+    ],
+    "creator": [
+     "scim",
+     "read",
+     "*",
+     "nope"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "review",
+     "scim"
+    ],
+    "creator": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "user:write"
+    ],
+    "creator": [
+     "*",
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "user:write",
+     "user:write",
+     "token:write",
+     "scim"
+    ],
+    "creator": [
+     "review",
+     "read",
+     "token:write"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "user:write",
+     "read",
+     "nope"
+    ],
+    "creator": [
+     "review",
+     "read",
+     "scim",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "review",
+     "admin",
+     "nope"
+    ],
+    "creator": []
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "read",
+     "review",
+     "scim",
+     "nope"
+    ],
+    "creator": [
+     "scim",
+     "scim",
+     "nope"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "user:write"
+    ],
+    "creator": [
+     "nope"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "review"
+    ],
+    "creator": [
+     "admin",
+     "token:write",
+     "user:write",
+     "scim"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "user:write",
+     "nope"
+    ],
+    "creator": [
+     "user:write",
+     "admin",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "*",
+     "admin",
+     "admin"
+    ],
+    "creator": []
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "read"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "nope",
+     "nope",
+     "*"
+    ],
+    "creator": [
+     "user:write",
+     "nope",
+     "review",
+     "admin"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "scim",
+     "review",
+     "review",
+     "user:write"
+    ],
+    "creator": [
+     "review",
+     "read"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": []
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "nope",
+     "*",
+     "user:write"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "read",
+     "scim",
+     "admin"
+    ],
+    "creator": [
+     "nope",
+     "read"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "*",
+     "user:write"
+    ],
+    "creator": [
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "review"
+    ],
+    "creator": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "read",
+     "user:write"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "scim"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "admin",
+     "user:write",
+     "read"
+    ],
+    "creator": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "scim",
+     "*",
+     "review"
+    ],
+    "creator": [
+     "admin",
+     "admin"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "*",
+     "token:write"
+    ],
+    "creator": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "nope",
+     "read",
+     "token:write"
+    ],
+    "creator": [
+     "scim",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "*",
+     "token:write",
+     "admin",
+     "review"
+    ],
+    "creator": []
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "*",
+     "nope",
+     "review"
+    ],
+    "creator": [
+     "user:write",
+     "user:write",
+     "admin",
+     "token:write"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "*",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "read",
+     "scim",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "read",
+     "read"
+    ],
+    "creator": []
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "admin",
+     "*",
+     "*",
+     "*"
+    ],
+    "creator": [
+     "admin",
+     "scim",
+     "nope",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "admin",
+     "review",
+     "admin"
+    ],
+    "creator": [
+     "nope",
+     "scim"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "user:write",
+     "user:write"
+    ],
+    "creator": [
+     "admin"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "review",
+     "nope",
+     "read"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "token:write",
+     "nope"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "user:write",
+     "read",
+     "token:write",
+     "read"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "review"
+    ],
+    "creator": [
+     "scim"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "admin",
+     "user:write",
+     "user:write"
+    ],
+    "creator": [
+     "admin",
+     "nope"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "user:write",
+     "token:write",
+     "review"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "scim",
+     "user:write"
+    ],
+    "creator": [
+     "review"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "*",
+     "*",
+     "review",
+     "*"
+    ],
+    "creator": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "read",
+     "user:write",
+     "scim"
+    ],
+    "creator": []
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": []
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "user:write",
+     "*",
+     "*"
+    ],
+    "creator": [
+     "read"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "read",
+     "review",
+     "scim"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "nope",
+     "read"
+    ],
+    "creator": []
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "user:write",
+     "read"
+    ],
+    "creator": [
+     "review",
+     "read",
+     "review",
+     "token:write"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "nope",
+     "scim"
+    ],
+    "creator": [
+     "token:write",
+     "review",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "review",
+     "user:write",
+     "review",
+     "token:write"
+    ],
+    "creator": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "nope",
+     "*"
+    ],
+    "creator": [
+     "*",
+     "token:write"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "scim"
+    ],
+    "creator": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "*",
+     "scim",
+     "admin"
+    ],
+    "creator": [
+     "admin",
+     "token:write"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "read"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "scim",
+     "token:write",
+     "user:write"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": []
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "token:write",
+     "read"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "read",
+     "review",
+     "admin",
+     "nope"
+    ],
+    "creator": [
+     "token:write",
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "user:write"
+    ],
+    "creator": [
+     "user:write",
+     "review",
+     "scim",
+     "admin"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "scim",
+     "scim"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "scim",
+     "*"
+    ],
+    "creator": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "user:write",
+     "read"
+    ],
+    "creator": [
+     "read",
+     "nope",
+     "token:write",
+     "user:write"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "*",
+     "read",
+     "scim"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "*",
+     "read",
+     "*"
+    ],
+    "creator": [
+     "token:write"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "token:write"
+    ],
+    "creator": []
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "token:write",
+     "*",
+     "read"
+    ],
+    "creator": [
+     "token:write"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "token:write",
+     "token:write"
+    ],
+    "creator": []
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "scim",
+     "nope",
+     "scim"
+    ],
+    "creator": []
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "*",
+     "user:write",
+     "review",
+     "review"
+    ],
+    "creator": [
+     "*"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": []
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "review"
+    ],
+    "creator": [
+     "*",
+     "read"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "review"
+    ],
+    "creator": []
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "read",
+     "admin",
+     "admin"
+    ],
+    "creator": [
+     "scim"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "scim",
+     "user:write",
+     "nope",
+     "*"
+    ],
+    "creator": [
+     "scim"
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [],
+    "creator": [
+     "scim",
+     "read",
+     "scim"
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "can_grant",
+   "input": {
+    "permissions": [
+     "review",
+     "read"
+    ],
+    "creator": []
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "nope",
+     "scim",
+     "scim"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "nope"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "user:write",
+     "*",
+     "nope"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "*",
+     "nope"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "review",
+     "admin",
+     "eval:write",
+     "review"
+    ]
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "scim",
+     "admin",
+     "bogus",
+     "scim"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "bogus"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "review",
+     "nope",
+     "token:write"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "nope"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "read"
+    ]
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "*",
+     "scim"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "*"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "nope",
+     "eval:write"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "nope"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "*"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "*"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "read",
+     "admin",
+     "read"
+    ]
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "bogus"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "bogus"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "user:write",
+     "token:write",
+     "bogus"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "bogus"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "bogus",
+     "user:write",
+     "bogus"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "bogus",
+     "bogus"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "bogus",
+     "*",
+     "read"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "bogus",
+     "*"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "scim"
+    ]
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "token:write",
+     "token:write"
+    ]
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "token:write"
+    ]
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "*",
+     "review",
+     "nope",
+     "review"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "*",
+     "nope"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "eval:write",
+     "*",
+     "eval:write",
+     "token:write"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "*"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "user:write",
+     "admin"
+    ]
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "admin",
+     "scim",
+     "admin",
+     "review"
+    ]
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "admin",
+     "*",
+     "review"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "*"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "review",
+     "review",
+     "eval:write"
+    ]
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "scim",
+     "admin",
+     "scim"
+    ]
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "*",
+     "bogus",
+     "user:write"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "*",
+     "bogus"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "scim",
+     "token:write",
+     "*",
+     "scim"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "*"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "scim",
+     "nope",
+     "read",
+     "scim"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "nope"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "*",
+     "scim"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "*"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "bogus"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "bogus"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "read",
+     "review"
+    ]
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "nope",
+     "admin",
+     "nope",
+     "eval:write"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "nope",
+     "nope"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "nope"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "nope"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "review"
+    ]
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "user:write"
+    ]
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "scim",
+     "user:write"
+    ]
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "nope",
+     "*",
+     "scim"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "nope",
+     "*"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "bogus",
+     "review",
+     "read",
+     "review"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "bogus"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "nope",
+     "token:write",
+     "nope"
+    ]
+   },
+   "expected": {
+    "unknown": [
+     "nope",
+     "nope"
+    ]
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": []
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "unknown_scopes",
+   "input": {
+    "permissions": [
+     "user:write"
+    ]
+   },
+   "expected": {
+    "unknown": []
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "get",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "POST",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "get",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "put",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "DELETE",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "deny"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "POST",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "get",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "patch",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t2",
+    "method": "patch",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t2",
+    "method": "DELETE",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "deny"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "GET",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "POST",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "DELETE",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "deny"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t2",
+    "method": "patch",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "HEAD",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "DELETE",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "DELETE",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "deny"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "put",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "put",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "POST",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "GET",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t2",
+    "method": "DELETE",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "deny"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "DELETE",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t2",
+    "method": "HEAD",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "not_found"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "GET",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "patch",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t2",
+    "method": "GET",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "not_found"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "DELETE",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "HEAD",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "not_found"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "put",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "deny"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "HEAD",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "DELETE",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t2",
+    "method": "DELETE",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "deny"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "patch",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "put",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "deny"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t2",
+    "method": "GET",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "not_found"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "HEAD",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "GET",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "HEAD",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "get",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "not_found"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t2",
+    "method": "DELETE",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "deny"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t2",
+    "method": "patch",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t2",
+    "method": "HEAD",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t2",
+    "method": "GET",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "not_found"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t2",
+    "method": "GET",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "POST",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "DELETE",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t2",
+    "method": "get",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "POST",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "DELETE",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t2",
+    "method": "patch",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "put",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "deny"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "patch",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t2",
+    "method": "patch",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "POST",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "HEAD",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "not_found"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "GET",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "get",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "POST",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "HEAD",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t2",
+    "method": "DELETE",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "get",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "not_found"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "DELETE",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "DELETE",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t2",
+    "method": "GET",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "GET",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "GET",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "not_found"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "HEAD",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "HEAD",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "POST",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "deny"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "patch",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t2",
+    "method": "GET",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "patch",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "put",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "GET",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "get",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "HEAD",
+    "caller": "t2"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "get",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": "t1",
+    "method": "GET",
+    "caller": null
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "project_decision",
+   "input": {
+    "project": null,
+    "method": "put",
+    "caller": "t1"
+   },
+   "expected": {
+    "decision": "allow"
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "active",
+    "caller": "t2"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": null,
+    "caller": "t1"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "x",
+    "caller": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "active",
+    "caller": "t2"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "suspended",
+    "caller": "t1"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "suspended",
+    "caller": "t2"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "active",
+    "caller": "t2"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "suspended",
+    "caller": "t2"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "suspended",
+    "caller": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "x",
+    "caller": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": null,
+    "caller": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "suspended",
+    "caller": "t2"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "suspended",
+    "caller": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": null,
+    "caller": "t1"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": null,
+    "caller": "t2"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "x",
+    "caller": "t2"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "suspended",
+    "caller": "t2"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "suspended",
+    "caller": "t2"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "active",
+    "caller": "t1"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "active",
+    "caller": "t1"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "x",
+    "caller": "t1"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": null,
+    "caller": "t1"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "active",
+    "caller": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "suspended",
+    "caller": "t2"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "x",
+    "caller": "t2"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "x",
+    "caller": "t2"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "x",
+    "caller": "t1"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "x",
+    "caller": "t2"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "suspended",
+    "caller": "t1"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "active",
+    "caller": "t2"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "active",
+    "caller": "t1"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": null,
+    "caller": "t1"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": null,
+    "caller": "t1"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "suspended",
+    "caller": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": null,
+    "caller": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "suspended",
+    "caller": "t2"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "x",
+    "caller": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "suspended",
+    "caller": "t2"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "active",
+    "caller": "t2"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "tenant_decision",
+   "input": {
+    "status": "suspended",
+    "caller": null
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "last_admin",
+   "input": {
+    "others": 0,
+    "is_admin": false
+   },
+   "expected": {
+    "blocks": false
+   }
+  },
+  {
+   "kind": "last_admin",
+   "input": {
+    "others": 1,
+    "is_admin": false
+   },
+   "expected": {
+    "blocks": false
+   }
+  },
+  {
+   "kind": "last_admin",
+   "input": {
+    "others": 2,
+    "is_admin": false
+   },
+   "expected": {
+    "blocks": false
+   }
+  },
+  {
+   "kind": "last_admin",
+   "input": {
+    "others": 0,
+    "is_admin": true
+   },
+   "expected": {
+    "blocks": true
+   }
+  },
+  {
+   "kind": "last_admin",
+   "input": {
+    "others": 1,
+    "is_admin": true
+   },
+   "expected": {
+    "blocks": false
+   }
+  },
+  {
+   "kind": "last_admin",
+   "input": {
+    "others": 2,
+    "is_admin": true
+   },
+   "expected": {
+    "blocks": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "Admin"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "trainer labeler"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "labeler"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "Admin"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "labeler"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "ownerlabeler"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": " labeler"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "labelerlabeler"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "x"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": " "
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "labelerowner"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "xx"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "READER"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "owner"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "owner"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "x"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "xx"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "ownerlabeler"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "xx"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "admin"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "Admin"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "labelerlabeler"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "admin"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "labeler "
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "owner"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "admin"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "adminlabeler"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "Adminowner"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": " "
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "labelertrainer "
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "x"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": " admin"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "Adminlabeler"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "admin"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "READER"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "x"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "Admin"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "labeler"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "ownerlabeler"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "admin"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": " trainer "
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": " owner"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": " "
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "ownerlabeler"
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "admin"
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": ""
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "kind": "role_name",
+   "input": {
+    "name": "x "
+   },
+   "expected": {
+    "allowed": true
+   }
+  }
+ ],
+ "spec_sha256": "a9a6dd1461fb8fbebb934c1136a18fc72d5c30b00aacc7dc37e93706e78a689e"
+}

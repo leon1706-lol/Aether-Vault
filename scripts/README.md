@@ -18,7 +18,14 @@ you run by hand, occasionally, while working on the codebase.
   and re-renders the trend table in `development/BENCHMARKS.md`. Run AFTER
   `av benchmark --markdown development/BENCHMARKS.md`, which fully overwrites that file.
 - `new_pc_setup.ps1` (V1.8.0) - checks (`-Check`, default), installs (`-InstallTools`) and sets up the
-  project (`-Project`) on a new Windows PC; the other end of `av migrate` (see `docs/new-machine.md`).
+  project (`-Project`) on a new Windows PC; the other end of `av migrate` (see `docs/getting-started/new-machine.md`).
+- `build_docs.py` - generates `docs/reference/*.md`, `docs/testing/formal.md` and the mkdocs nav block (`--check` fails on drift);
+  `docs_facts.py` keeps the `<!--fact:NAME-->` values in the docs true (`--write`, `--list`).
+- `formal_inventory.py` / `check_axioms.py` - the formal inventory (`--draft` proposes entries) and the Lean axiom allow-list check.
+- `mutation_check.py` - one AST change at a time over the safety modules; survivors are compared with `development/mutation-baseline.json`.
+- `typecheck.py` - `mypy --strict` over the SDK and the pure decision modules.
+- `test_badge.py` / `coverage_badge.py` - write the Shields endpoint JSON for the tests and coverage badges from CI's reports.
+- `clean_checkout_test.ps1` - runs the suite from a copy holding only committable files, in a fresh venv.
 - `release_gate.py` - the checks behind `release.yml`'s `gate` job (perf-history has this
   tag, CHANGELOG/VERSIONING are in sync with it, BENCHMARKS.md is current and — on a
   MINOR-or-above release — genuinely fresh, every required CI check is green, `--report

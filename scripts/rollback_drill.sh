@@ -9,7 +9,7 @@
 #
 # Usage: ./scripts/rollback_drill.sh <new-image-ref> <previous-image-ref>
 #
-# See docs/runbooks/upgrade-rollback.md for the operator-facing procedure this proves.
+# See docs/operations/runbooks/upgrade-rollback.md for the operator-facing procedure this proves.
 # ============================================================================
 set -euo pipefail
 

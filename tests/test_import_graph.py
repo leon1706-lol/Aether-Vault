@@ -13,7 +13,7 @@ import sys
 
 
 def _run(code: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60)
+    return subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60)  # isolation: ok - import probe, no repo or network
 
 
 def test_import_main_does_not_load_requests():
@@ -108,7 +108,7 @@ def _run_av(args: list[str], cwd) -> subprocess.CompletedProcess:
         "ui = ('rich', 'questionary', 'prompt_toolkit', 'av_cli.ui', 'av_cli.repl')\n"
         "print('UI_LOADED=' + ','.join(sorted(m for m in sys.modules if m in ui or m.startswith(tuple(u + '.' for u in ui)))))\n"
     )
-    return subprocess.run([sys.executable, "-c", code], cwd=cwd, capture_output=True,
+    return subprocess.run([sys.executable, "-c", code], cwd=cwd, capture_output=True,  # isolation: ok - import probe, no repo or network
                            encoding="utf-8", errors="replace", timeout=60)
 
 
@@ -218,14 +218,14 @@ def test_status_and_noop_add_do_not_load_rich_or_questionary(tmp_path):
 def test_list_commands_matches_full_expected_surface_without_importing_anything():
     expected = sorted([
         "add", "add-user", "admin", "aero", "audit", "auth", "benchmark", "blackboard", "branch",
-        "budget", "canary", "card", "checkout", "clone", "commit", "compare", "config", "context", "critique",
-        "daemon", "diff", "doctor", "env", "eval", "fetch", "file", "freeze", "gc", "graph", "handoff", "hardware", "idp",
+        "budget", "canary", "card", "checkout", "clone", "commit", "compare", "completion", "config", "context", "critique",
+        "daemon", "diff", "doctor", "env", "eval", "fetch", "file", "freeze", "gc", "graph", "handoff", "hardware", "help", "idp",
         "import-lightning", "import-mlflow", "import-pytorch", "import-transformers",
         "improver", "incident", "init", "inspect", "lessons", "lineage", "list-meta", "list-users",
-        "log", "login", "logout", "math", "merge", "migrate", "physics", "plan", "policy", "promote", "pull", "push", "quant",
-        "registry", "remove-user", "replay", "replay-actions", "repro", "restore", "review", "rm", "role", "run",
-        "sandbox", "scheduler", "scim", "search", "stash", "status", "strategy",
-        "support-bundle", "sweep", "task", "tenant", "test", "token", "tools", "units", "unstage", "update",
+        "log", "login", "logout", "ls-files", "ls-tree", "math", "merge", "migrate", "physics", "plan", "policy", "promote", "prove", "pull", "push", "quant",
+        "reflog", "registry", "remote", "remove-user", "replay", "replay-actions", "repro", "reset", "restore", "revert", "review", "rm", "role", "run",
+        "sandbox", "scheduler", "scim", "search", "show", "stash", "status", "strategy",
+        "support-bundle", "sweep", "tag", "task", "tenant", "test", "token", "tools", "units", "unstage", "update",
         "user", "verify", "watch", "webhooks", "webui", "whoami",
     ])
     result = _run(

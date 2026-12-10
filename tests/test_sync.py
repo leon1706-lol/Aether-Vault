@@ -8,7 +8,6 @@ tests/test_server.py alongside the other real-wire coverage.
 """
 
 import json
-import os
 from pathlib import Path
 
 import pytest
@@ -354,7 +353,7 @@ def test_pull_preserves_signature_for_offline_verify(fake_registry, tmp_path, mo
 
     from python.av_cli.signing import generate_keypair, verify_signature
 
-    source, fake = fake_registry["source"], fake_registry["fake"]
+    source, _fake = fake_registry["source"], fake_registry["fake"]
     monkeypatch.chdir(tmp_path)
     assert invoke("clone", "source", "workcopy").exit_code == 0
     work = tmp_path / "workcopy"
@@ -466,7 +465,7 @@ def test_clone_refuses_nonempty_target(fake_registry, tmp_path, monkeypatch):
 
 
 def test_pull_fast_forwards_a_cloned_repo(fake_registry, tmp_path, monkeypatch):
-    source, fake = fake_registry["source"], fake_registry["fake"]
+    source, _fake = fake_registry["source"], fake_registry["fake"]
     monkeypatch.chdir(tmp_path)
     assert invoke("clone", "source", "workcopy").exit_code == 0
     work = tmp_path / "workcopy"
@@ -622,7 +621,7 @@ def test_fetch_project_commits_pipelines_pages_and_preserves_order():
 
 
 def test_pull_detached_head_and_unreachable_server(fake_registry, tmp_path, monkeypatch):
-    source = fake_registry["source"]
+    fake_registry["source"]
     monkeypatch.chdir(tmp_path)
     assert invoke("clone", "source", "workcopy").exit_code == 0
     work = tmp_path / "workcopy"

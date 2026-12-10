@@ -1,0 +1,137 @@
+{
+ "target": "exit_codes",
+ "spec_files": [
+  "AetherVaultFormal/ExitCodes.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "code": "not_a_repo"
+   },
+   "expected": {
+    "exit": 10
+   }
+  },
+  {
+   "input": {
+    "code": "nothing_to_commit"
+   },
+   "expected": {
+    "exit": 11
+   }
+  },
+  {
+   "input": {
+    "code": "auth_failed"
+   },
+   "expected": {
+    "exit": 12
+   }
+  },
+  {
+   "input": {
+    "code": "unreachable_queued"
+   },
+   "expected": {
+    "exit": 13
+   }
+  },
+  {
+   "input": {
+    "code": "merge_conflict"
+   },
+   "expected": {
+    "exit": 14
+   }
+  },
+  {
+   "input": {
+    "code": "validation"
+   },
+   "expected": {
+    "exit": 15
+   }
+  },
+  {
+   "input": {
+    "code": "policy_denied"
+   },
+   "expected": {
+    "exit": 16
+   }
+  },
+  {
+   "input": {
+    "code": "budget_exhausted"
+   },
+   "expected": {
+    "exit": 17
+   }
+  },
+  {
+   "input": {
+    "code": "frozen"
+   },
+   "expected": {
+    "exit": 18
+   }
+  },
+  {
+   "input": {
+    "code": "review_required"
+   },
+   "expected": {
+    "exit": 19
+   }
+  },
+  {
+   "input": {
+    "code": "scope_denied"
+   },
+   "expected": {
+    "exit": 20
+   }
+  },
+  {
+   "input": {
+    "code": "login_required"
+   },
+   "expected": {
+    "exit": 21
+   }
+  },
+  {
+   "input": {
+    "code": "tenant_denied"
+   },
+   "expected": {
+    "exit": 22
+   }
+  },
+  {
+   "input": {
+    "code": "no_such_code"
+   },
+   "expected": {
+    "exit": 15
+   }
+  },
+  {
+   "input": {
+    "code": ""
+   },
+   "expected": {
+    "exit": 15
+   }
+  },
+  {
+   "input": {
+    "code": "Validation"
+   },
+   "expected": {
+    "exit": 15
+   }
+  }
+ ],
+ "spec_sha256": "4804c3fc4923ef5101e87e147a82d654117111f5e737c27a682766d34c5e2087"
+}

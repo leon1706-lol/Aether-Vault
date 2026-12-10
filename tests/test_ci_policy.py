@@ -1,11 +1,9 @@
-"""v1.3.0: makes the "no dependency bots, no auto-merge, anywhere in the CI path" rule
-permanent instead of a convention someone re-litigates later (explicit owner instruction
-for the v1.3.0 depth pass). Stack-free, so it runs in the main `test` job on every push —
-a bot config or an auto-merge step re-entering `.github/` fails CI immediately, by name.
+"""CI policy guards, stack-free so they run in the main `test` job on every push.
 
-Dependabot was deliberately removed in Phase 55 (development/CHANGELOG.md) by owner
-decision — "dependency review is manual now" (development/infrastructure.md). This test
-is what keeps that decision from silently drifting.
+v1.3.0 made "no auto-merge, no unreviewed-PR privileges, no workflow pushing commits back" permanent. Phase 55 had also removed
+Dependabot; Phase 79 (v1.9.0) reverses only that part on the owner's instruction (2026-12-08): `.github/dependabot.yml` is now
+required and pinned to four ecosystems, while renovate configs, `pull_request_target`, auto-merge and push-back steps stay
+banned. A bot may open update PRs; nothing in CI may merge one.
 """
 import re
 from pathlib import Path
@@ -17,13 +15,12 @@ GITHUB_DIR = REPO_ROOT / ".github"
 WORKFLOWS_DIR = GITHUB_DIR / "workflows"
 
 # Config files that would re-introduce a dependency bot.
-_FORBIDDEN_BOT_CONFIGS = ["dependabot.yml", "dependabot.yaml", "renovate.json",
-                          "renovate.json5", ".renovaterc", ".renovaterc.json"]
+_FORBIDDEN_BOT_CONFIGS = ["dependabot.yaml", "renovate.json", "renovate.json5", ".renovaterc", ".renovaterc.json"]
 
 # Substrings that, if found anywhere in a workflow file, indicate a dependency bot,
 # auto-merge, or an unreviewed-PR-privilege trigger — case-insensitive.
 _FORBIDDEN_SUBSTRINGS = [
-    "dependabot", "renovate", "pull_request_target",
+    "renovate", "pull_request_target",
     "gh pr merge", "--auto", "mergify",
     "peter-evans/create-pull-request",
 ]

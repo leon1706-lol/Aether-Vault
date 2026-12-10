@@ -1,0 +1,2709 @@
+{
+ "target": "update_check",
+ "spec_files": [
+  "AetherVaultFormal/UpdateCheck.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "latest": "2.3b2",
+    "current": "1.2.1rc2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.2.0",
+    "current": "2.0.3.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1.3rc1",
+    "current": "3.1.0.2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.3.0.0rc1",
+    "current": "1.0.2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3",
+    "current": "3b1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1.1",
+    "current": "3rc2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.0.1.0",
+    "current": "0.0.2.2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1b3",
+    "current": "0a3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.0.0.2rc1",
+    "current": "0b1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.3.0",
+    "current": "1.2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1a3",
+    "current": "0.3a3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1.0",
+    "current": "1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.0.0a1",
+    "current": "2.2.0.0rc3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.3.0a1",
+    "current": "1.1.2b1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.2.1.0",
+    "current": "0.0.0rc1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.3.0",
+    "current": "1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.2.1.3b1",
+    "current": "1.1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.1.1.3rc2",
+    "current": "2.1.3.3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1.2.3",
+    "current": "2rc3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.2.3.2a3",
+    "current": "1.3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2b3",
+    "current": "3.0.2rc3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.2.2.0a2",
+    "current": "2.3.1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.3.0.2",
+    "current": "0.1.3.2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1.3.3",
+    "current": "1.3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2a3",
+    "current": "3.0.2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.0.3a2",
+    "current": "1.3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1.1b3",
+    "current": "0.1.3b3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0.1",
+    "current": "0"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.1.0.1b1",
+    "current": "0"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.3",
+    "current": "0.1.0.1rc2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.2",
+    "current": "2.1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0",
+    "current": "2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.2b1",
+    "current": "2.0.2.0b1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.2.1.1b3",
+    "current": "1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1",
+    "current": "3.2.0.3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1",
+    "current": "3.0.3a3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.0.2rc2",
+    "current": "2.2a1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.3.0.2",
+    "current": "2.3.3a3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.2",
+    "current": "2.0rc1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0",
+    "current": "3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0.1",
+    "current": "1.0.2rc3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.1",
+    "current": "1.3.2.2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.2.2.2",
+    "current": "3.0.2b1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.3a2",
+    "current": "1.0a3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.1",
+    "current": "2.2a1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1.2.3b3",
+    "current": "3.0.1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.3rc3",
+    "current": "1.3.2.3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1a3",
+    "current": "3.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1.3.0b1",
+    "current": "1b1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0b2",
+    "current": "3.1.3.1b1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.0rc2",
+    "current": "3.1.0a2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.3.0a1",
+    "current": "0a3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.1",
+    "current": "0.0.3a3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.3",
+    "current": "3.0.0.0b3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3",
+    "current": "1.1.1a2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0.2rc2",
+    "current": "2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.2.0a1",
+    "current": "3rc2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1.0b2",
+    "current": "3.0.3.0a2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.0.0.1",
+    "current": "3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0b2",
+    "current": "2.3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.0",
+    "current": "3.0.1.1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.2.1",
+    "current": "1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.2",
+    "current": "2b1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0",
+    "current": "1.0.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.0.2",
+    "current": "2.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.3.0.3",
+    "current": "3.3b3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.2rc1",
+    "current": "2a3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.0.3a2",
+    "current": "1.3.2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1.1.2",
+    "current": "2.3.0.1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.0.0.1rc3",
+    "current": "3b1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.2a3",
+    "current": "2.3rc1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.3.3.2",
+    "current": "2.2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.1.2.2",
+    "current": "0.1.0"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1.2b1",
+    "current": "1.0"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.3.2.3",
+    "current": "2.1.2b1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1.0.0rc2",
+    "current": "1.3.1.3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.2b1",
+    "current": "1.3.2a3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3",
+    "current": "2.0.1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1.3b1",
+    "current": "3.0.0.1a3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0a2",
+    "current": "1.1b2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1rc2",
+    "current": "2.3a2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.2.3.2b1",
+    "current": "3.1.3.3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0",
+    "current": "0a1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.3.0",
+    "current": "2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.3.2.1b1",
+    "current": "1.3rc1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.3.1.0rc1",
+    "current": "3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.1rc1",
+    "current": "1.0.2rc1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.2rc1",
+    "current": "3.3rc1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.3.2.0",
+    "current": "3.0.2a2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.0.3rc1",
+    "current": "2b3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.3",
+    "current": "2.2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0.0",
+    "current": "3.0.3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.3",
+    "current": "0.3.0.3b3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0.0b1",
+    "current": "0.3.1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0.0rc2",
+    "current": "0.2rc1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3",
+    "current": "3b1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.0rc1",
+    "current": "1.1.2.1a3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.2.0.0a1",
+    "current": "1.0.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.2",
+    "current": "3.0.2.1b2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.3",
+    "current": "3.3.0.2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.0",
+    "current": "1rc1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.0b1",
+    "current": "0.3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0b1",
+    "current": "2.0.1.3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1.3",
+    "current": "1.2rc1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.2.3rc3",
+    "current": "2.3.2rc2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.1.1",
+    "current": "0.3.0rc1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0b2",
+    "current": "2.1.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1.1",
+    "current": "2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2",
+    "current": "3.2.3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.1.1.0rc1",
+    "current": "0.0.3rc1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.2.3.2a3",
+    "current": "2.0.3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0.1rc1",
+    "current": "1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.3.1.2",
+    "current": "1rc2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1.2.0",
+    "current": "1.2.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.3rc1",
+    "current": "3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2",
+    "current": "2.3a2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.0.2.0",
+    "current": "2.0.3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1.1.0",
+    "current": "0.3.1.3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.2.0a2",
+    "current": "0"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2",
+    "current": "3.2.1.3b1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.0.1.0",
+    "current": "3.3.1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.2.0b1",
+    "current": "3.2.1.3b2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.1",
+    "current": "3.2.1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1a2",
+    "current": "2.2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1rc3",
+    "current": "2.0.1.2b2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1b3",
+    "current": "0.3.2.1a1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.3.0.1a1",
+    "current": "2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.1.1.3rc2",
+    "current": "1.2.1.1rc3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.2.3.1",
+    "current": "1.2b2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.1a3",
+    "current": "3.3.0.2b3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.3",
+    "current": "2.0.3b1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1.1.3rc1",
+    "current": "0"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2",
+    "current": "0.2.0.1rc3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1",
+    "current": "0.0.1.1b3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0a3",
+    "current": "0.1.2a2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.0.3.2rc3",
+    "current": "3.3.3.1rc2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0",
+    "current": "0.0.2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.3.3.0",
+    "current": "3.0.3b1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1a3",
+    "current": "2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0rc2",
+    "current": "0.3.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0",
+    "current": "1.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.3",
+    "current": "1.0.0.0"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.0.2",
+    "current": "3.2.1a1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.3.3.2",
+    "current": "0.2.0"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.3a2",
+    "current": "1.2.2.3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.0.0.1a1",
+    "current": "0a1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1",
+    "current": "3b1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.2.3",
+    "current": "3.1.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.0.0",
+    "current": "3a1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.3.1.2b1",
+    "current": "1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.3b3",
+    "current": "0"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.3.1.3",
+    "current": "2.3.3rc3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.3.0.3",
+    "current": "2.0a2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.3a2",
+    "current": "2.1.0.0a1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.1.3",
+    "current": "0.0.2rc3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1.0a3",
+    "current": "2.2rc3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2a1",
+    "current": "0.1.2b2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1.3.1b1",
+    "current": "0.1.3b1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0",
+    "current": "0a2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.2.0",
+    "current": "1.1.2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.3.1b1",
+    "current": "1b3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.0.2a3",
+    "current": "3.1.0.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2b3",
+    "current": "2.2.1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.2.1b2",
+    "current": "2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0",
+    "current": "3.3.0.3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3b2",
+    "current": "2b2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1",
+    "current": "2.0.3.3b1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.1",
+    "current": "2.0.2.1rc3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3rc3",
+    "current": "1.1.0b3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.3.1",
+    "current": "0a3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.2b2",
+    "current": "0.0.1rc3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0",
+    "current": "0b1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1.3b1",
+    "current": "2b3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.3b2",
+    "current": "1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0.2.3",
+    "current": "3rc3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0rc2",
+    "current": "2.0.2b2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.3.0.3rc3",
+    "current": "3.1rc2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0.1.3a1",
+    "current": "3.2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.0.1rc3",
+    "current": "0.1.2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0.1.3b2",
+    "current": "1.0.1a2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3a1",
+    "current": "2.3a3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0",
+    "current": "0.2.2.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0",
+    "current": "0.2.2.2rc2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0.0.0",
+    "current": "1.3.2rc2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.1.1.0",
+    "current": "1a1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.3",
+    "current": "3.3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2",
+    "current": "1.2.0.0"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1rc1",
+    "current": "1.1.3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.1.1rc2",
+    "current": "2.1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1.1.1rc2",
+    "current": "3a3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0.2.3rc1",
+    "current": "0.3.1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0",
+    "current": "0.0.1.0b3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.2",
+    "current": "0a2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1.1.1.0",
+    "current": "2.1a1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0",
+    "current": "2.2a3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.3rc3",
+    "current": "0.3.0.3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.2a3",
+    "current": "2a2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0",
+    "current": "2.0.1.3rc2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3rc3",
+    "current": "3rc1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1",
+    "current": "1.3.0.1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.0a3",
+    "current": "2.3.3a3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1.0rc3",
+    "current": "2.1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1",
+    "current": "2.2.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.2",
+    "current": "3.1.0.2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.3",
+    "current": "2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1.1.0a3",
+    "current": "1.1.2b1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.2.1",
+    "current": "2.2.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1.2.1b2",
+    "current": "3.2.1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2rc3",
+    "current": "0.3rc2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3",
+    "current": "2.2.3.0"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1.0.0.1a1",
+    "current": "0.1.3b3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.0.0.3b1",
+    "current": "0.0.3.3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1.2.2",
+    "current": "3.2.3.1rc3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.1.2.3a3",
+    "current": "2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1.3a3",
+    "current": "3.1.2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.1.1.2",
+    "current": "2.3.3.1b1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.2.0b1",
+    "current": "1.1.3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.1.2",
+    "current": "3.2.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2",
+    "current": "2.0.2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.3a3",
+    "current": "1.1rc1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3b2",
+    "current": "1.1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3",
+    "current": "3.1.0rc3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2",
+    "current": "2.2b1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.0.1.1",
+    "current": "3.0"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2",
+    "current": "1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1.1.3.3b2",
+    "current": "2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.2.3b2",
+    "current": "3.0.3.1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1.3.3",
+    "current": "2.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1.0.1a3",
+    "current": "3.2a2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.2.0",
+    "current": "1.1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0b2",
+    "current": "3.1.3.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0b1",
+    "current": "1.1.0.3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.0b2",
+    "current": "3.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1",
+    "current": "2.2.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.1",
+    "current": "0.1rc1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1.1a2",
+    "current": "0.1.0"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1b3",
+    "current": "0rc1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0.3b1",
+    "current": "1.3.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.0.1",
+    "current": "1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2b2",
+    "current": "0.1.3.3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1a3",
+    "current": "2.2a2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2rc3",
+    "current": "0.1.1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.2",
+    "current": "2.3.1.0rc2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.0.2rc1",
+    "current": "1.2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.3.1.0rc1",
+    "current": "2.2b3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1.3.3.0",
+    "current": "0"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.2.0",
+    "current": "0"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.3.3a1",
+    "current": "1.0.0rc3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1a3",
+    "current": "3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.2.1.0b1",
+    "current": "3.1.0.2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.0.1.2rc1",
+    "current": "2.2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.0.0.2b2",
+    "current": "2.1b3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1",
+    "current": "1.3.0a3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.2rc3",
+    "current": "2.2.1.0b3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.0rc3",
+    "current": "1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0",
+    "current": "1.1.1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.2.0",
+    "current": "0"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.2.1.3b2",
+    "current": "2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.2.1",
+    "current": "0"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.3.3b3",
+    "current": "2.0.3.3rc1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.2rc1",
+    "current": "1.2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.2.3.1",
+    "current": "3.3.3.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.2.0.1rc3",
+    "current": "1.2.1a1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.3a2",
+    "current": "3.2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.0.0.3b1",
+    "current": "3.3.1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1",
+    "current": "3.1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.0.3.0a3",
+    "current": "2a2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.3.3",
+    "current": "0.3.3.1rc2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.2.1rc3",
+    "current": "1.0.2rc3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.0rc1",
+    "current": "1.2rc3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1.3.1b1",
+    "current": "3.2rc2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.3.3.1",
+    "current": "1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3.3a1",
+    "current": "2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "3",
+    "current": "1.3.2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.1.3.2",
+    "current": "0rc3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1.3",
+    "current": "1.3.0a2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0",
+    "current": "0.3a3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1rc1",
+    "current": "2.0.3.2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.2.1",
+    "current": "3.0"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3",
+    "current": "3.2.1.1b2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.0a3",
+    "current": "0.2b1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1.0.3.0a1",
+    "current": "3.1a2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0rc3",
+    "current": "2a2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "1.2a3",
+    "current": "1.2a2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.0.3.2",
+    "current": "3.2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.3rc1",
+    "current": "3.1rc1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.3b2",
+    "current": "0.0.0"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "1.1",
+    "current": "2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0.0rc1",
+    "current": "1rc2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.3.3.0b1",
+    "current": "0.3.1.2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.3.1",
+    "current": "2.2a1"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.2.3.3a1",
+    "current": "3.0.3rc1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "2.1.2.3",
+    "current": "2.1.2"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0",
+    "current": "3.0.1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3.0.1",
+    "current": "1.0"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "0.1.2.3a2",
+    "current": "1.3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0",
+    "current": "3.1b1"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "0b3",
+    "current": "2.2"
+   },
+   "expected": {
+    "outdated": false
+   }
+  },
+  {
+   "input": {
+    "latest": "3",
+    "current": "0.3b3"
+   },
+   "expected": {
+    "outdated": true
+   }
+  },
+  {
+   "input": {
+    "latest": "2.1",
+    "current": "3"
+   },
+   "expected": {
+    "outdated": false
+   }
+  }
+ ],
+ "spec_sha256": "faf8e6bcc2bbf282241efe320599ab690048b5d67926146e2a28c2f13f228918"
+}

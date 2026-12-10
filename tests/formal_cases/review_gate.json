@@ -1,0 +1,1437 @@
+{
+ "target": "review_gate",
+ "spec_files": [
+  "AetherVaultFormal/ReviewGate.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     false,
+     true,
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     false,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true,
+     true,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     false,
+     true,
+     false,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     true,
+     false,
+     true,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     false,
+     false,
+     true,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     true,
+     false,
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     false,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     false,
+     true,
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     false,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     true,
+     false,
+     true,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     true,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     true,
+     true,
+     false,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     true,
+     true,
+     true,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     false,
+     true,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     false,
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     true,
+     true,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true,
+     false,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     false,
+     true,
+     false,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     false,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true,
+     false,
+     false,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     false,
+     true,
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true,
+     false,
+     false,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     false,
+     true,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     true,
+     false,
+     true,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     true,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     false,
+     true,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     false,
+     true,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     false,
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     false,
+     false,
+     true,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     false,
+     true,
+     true,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true,
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     false,
+     true,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     false,
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     false,
+     false,
+     false,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     false,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     true,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     true,
+     true,
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     true,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     false,
+     false,
+     false,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     true,
+     true,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     false,
+     true,
+     false,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     false,
+     false,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     true,
+     false,
+     true,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true,
+     true,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     true,
+     false,
+     false,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     false,
+     true,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     true,
+     true,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     false,
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": []
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     false,
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     true,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": true
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 0,
+    "approvals": [
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     true,
+     false,
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     true,
+     true,
+     false,
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     false,
+     true,
+     true,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     false,
+     false,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 1,
+    "approvals": [
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     true,
+     true,
+     true,
+     true
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  },
+  {
+   "input": {
+    "open_critiques": 2,
+    "approvals": [
+     false
+    ]
+   },
+   "expected": {
+    "allowed": false
+   }
+  }
+ ],
+ "spec_sha256": "500fcbe68ac3ab015d9c3f0f064597c24a357fef29831bd92956b5c98c4addc4"
+}

@@ -17,7 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 # Commands genuinely exempt from "single clean JSON envelope, zero leakage":
 #   watch      - streams one envelope per auto-commit by design (NDJSON); covered by its
 #                own test below instead.
-#   test, benchmark - subprocess-heavy; invoking them here would recursively run the suite.
+#   test, benchmark, prove - subprocess-heavy (prove also needs the Lean toolchain); invoking them here would recursively run the suite.
 #   webui      - starts Docker + opens a real browser tab; a human/ops tool, not agent-relevant.
 #   import-lightning/transformers/mlflow/pytorch - need the real ML framework installed
 #                to do anything beyond their own (already clean) ImportError path.
@@ -26,7 +26,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 #                running, so their clean-JSON behavior is real coverage worth keeping).
 # Entries are either a bare top-level name (exempts every subcommand under that group) or a
 # full (name, subcommand, ...) tuple for finer-grained exemption within one group.
-_LEAKAGE_EXEMPT = {"watch", "test", "benchmark", "webui", "import-lightning",
+_LEAKAGE_EXEMPT = {"watch", "test", "benchmark", "prove", "webui", "import-lightning",
                     "import-transformers", "import-mlflow", "import-pytorch",
                     ("daemon", "start"), ("daemon", "restart")}
 
@@ -169,7 +169,7 @@ class TestExitCodeRegistryIsSelfConsistent:
 
 # The exit-code "six places" checklist has three places checked above (core.py's
 # _EXIT_CODES, this file's registry, test_exit_codes.py's naming convention); these three
-# classes check the other three: av_sdk/exceptions.py, docs/for-agents.md, AGENTS.md.
+# classes check the other three: av_sdk/exceptions.py, docs/agents/for-agents.md, AGENTS.md.
 class TestExitCodeRegistryMatchesSdkExceptions:
     def test_sdk_exit_codes_dict_matches_the_registry(self):
         from python.av_sdk.exceptions import EXIT_CODES as sdk_exit_codes
@@ -195,7 +195,7 @@ class TestExitCodeRegistryMatchesForAgentsDocs:
     )
 
     def _rows(self) -> dict:
-        text = (REPO_ROOT / "docs" / "for-agents.md").read_text(encoding="utf-8")
+        text = (REPO_ROOT / "docs" / "agents" / "for-agents.md").read_text(encoding="utf-8")
         return {m.group(1): (int(m.group(2)), m.group(3)) for m in self._TABLE_ROW_RE.finditer(text)}
 
     def test_every_registry_code_has_a_matching_table_row(self):
@@ -203,13 +203,13 @@ class TestExitCodeRegistryMatchesForAgentsDocs:
         from python.av_sdk.exceptions import _CODE_TO_CLASS
 
         for code, exit_status in EXIT_CODE_REGISTRY.items():
-            assert code in rows, f"docs/for-agents.md's exit-code table has no row for {code!r}"
+            assert code in rows, f"docs/agents/for-agents.md's exit-code table has no row for {code!r}"
             doc_exit_status, doc_class_name = rows[code]
             assert doc_exit_status == exit_status, (
-                f"docs/for-agents.md says {code!r} is exit {doc_exit_status}, registry says {exit_status}"
+                f"docs/agents/for-agents.md says {code!r} is exit {doc_exit_status}, registry says {exit_status}"
             )
             assert doc_class_name == _CODE_TO_CLASS[code].__name__, (
-                f"docs/for-agents.md says {code!r}'s SDK exception is `{doc_class_name}`, "
+                f"docs/agents/for-agents.md says {code!r}'s SDK exception is `{doc_class_name}`, "
                 f"actual class is `{_CODE_TO_CLASS[code].__name__}`"
             )
 

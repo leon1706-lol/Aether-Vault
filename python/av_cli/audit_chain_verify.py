@@ -7,7 +7,7 @@ homework.
 from __future__ import annotations
 
 
-def verify_export(rows: list[dict], public_key_hex: str | None) -> dict:
+def verify_export(rows: list[dict], public_key_hex: str | None, expect_last_hash: str | None = None) -> dict:
     """`rows` is the parsed jsonl export (`av audit export --format jsonl`), already in
     ascending id order. Returns the same shape the live `/api/admin/audit/verify` route
     does, so both CLI paths render identically."""
@@ -37,11 +37,16 @@ def verify_export(rows: list[dict], public_key_hex: str | None) -> dict:
         prev_hash = row["chain_hash"]
         checked += 1
 
-    return {
+    last_hash = rows[-1]["chain_hash"] if rows else None
+    result = {
         "ok": True, "checked": checked,
         "last_id": rows[-1]["id"] if rows else None,
+        "last_hash": last_hash,
         "signature_checks": signature_checks,
     }
+    if expect_last_hash is not None and last_hash != expect_last_hash:
+        result.update(ok=False, head_mismatch=True, broken_at_id=None)
+    return result
 
 
 def _verify_signature(chain_hash: str, signature_hex: str, public_key_hex: str) -> bool:

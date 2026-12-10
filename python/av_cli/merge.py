@@ -10,9 +10,11 @@ given); these functions only compute.
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Callable
+from typing import Any
 
 
-def find_merge_base(load_commit, ours_hash: str, theirs_hash: str) -> str | None:
+def find_merge_base(load_commit: Callable[[str], dict[str, Any] | None], ours_hash: str, theirs_hash: str) -> str | None:
     """Nearest common ancestor of two commits, or None when the histories are unrelated.
     Two-phase walk: collect ALL of ours' ancestors, then BFS theirs' in generation order
     -- the first node in ours' ancestor set is the conventional merge base. Every parent
@@ -44,8 +46,8 @@ def find_merge_base(load_commit, ours_hash: str, theirs_hash: str) -> str | None
 
 
 def three_way_tree_merge(
-    base_tree: dict, ours_tree: dict, theirs_tree: dict
-) -> tuple[dict, list[str]]:
+    base_tree: dict[str, Any], ours_tree: dict[str, Any], theirs_tree: dict[str, Any]
+) -> tuple[dict[str, Any], list[str]]:
     """Per-path three-way merge over flat trees ({rel_path: entry-dict}).
 
     Semantics per path (entry absence = "deleted on this side"):
@@ -57,7 +59,7 @@ def three_way_tree_merge(
     Returns (merged_tree, sorted_conflict_paths). Entries are compared by full dict equality,
     so a layer/chunk re-split that leaves content identical still counts as unchanged.
     """
-    merged: dict = {}
+    merged: dict[str, Any] = {}
     conflicts: list[str] = []
     for path in set(base_tree) | set(ours_tree) | set(theirs_tree):
         b = base_tree.get(path)
@@ -77,13 +79,13 @@ def three_way_tree_merge(
     return merged, sorted(conflicts)
 
 
-def tree_is_flat(tree: dict) -> bool:
+def tree_is_flat(tree: dict[str, Any]) -> bool:
     """True for the unified flat format ({rel_path: {...}}); False for the legacy
     {"code": {...}, "artifacts": {...}} shape, which merge doesn't support."""
     return not ("code" in tree or "artifacts" in tree)
 
 
-def summarize_changes(before: dict, after: dict) -> tuple[int, int, int]:
+def summarize_changes(before: dict[str, Any], after: dict[str, Any]) -> tuple[int, int, int]:
     """(added, removed, changed) counts between two trees — for the merge result line."""
     added = len(set(after) - set(before))
     removed = len(set(before) - set(after))

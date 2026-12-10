@@ -1,9 +1,11 @@
-import os
 import re
 from pathlib import Path
 
+_HASH_RE = re.compile(r'^[a-f0-9]{64}$')
+
+
 def create_pointer(file_path: Path, sha256_hash: str, file_size: int) -> str:
-    if not re.match(r'^[a-f0-9]{64}$', sha256_hash):
+    if not _HASH_RE.match(sha256_hash):
         raise ValueError(f"Invalid SHA256 hash: {sha256_hash}")
     if file_size < 0:
         raise ValueError(f"Invalid file size: {file_size}")
@@ -12,10 +14,10 @@ def create_pointer(file_path: Path, sha256_hash: str, file_size: int) -> str:
     return f"version aether-vault-pointer v1\nhash-sha256 {sha256_hash}\nsize {file_size}\noriginal-path {file_path.name}\n"
 
 def parse_pointer(content: str) -> dict | None:
-    lines = content.strip().split('\n')
+    lines = [ln.rstrip('\r') for ln in content.strip().split('\n')]
     if not lines or not lines[0].startswith("version aether-vault-pointer"):
         return None
-    res = {"version": lines[0].split()[-1]}
+    res: dict = {"version": lines[0].split()[-1]}
     for line in lines[1:]:
         parts = line.split(' ', 1)
         if len(parts) == 2:
@@ -30,6 +32,8 @@ def parse_pointer(content: str) -> dict | None:
             elif key == "original-path":
                 res["original_path"] = val
     if "hash" not in res or "size" not in res:
+        return None
+    if res["size"] < 0 or not _HASH_RE.match(res["hash"]):
         return None
     return res
 

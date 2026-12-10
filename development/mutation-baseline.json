@@ -1,0 +1,75 @@
+{
+  "seed": 190,
+  "max_per_file": 40,
+  "note": "Survivors that are tolerated. Counts are per (file, mutation kind) so edits that move line numbers do not matter. Only ever shrinks.",
+  "files": {
+    "python/av_cli/merge.py": {
+      "tried": 10,
+      "survivors": []
+    },
+    "python/av_cli/policy_gate.py": {
+      "tried": 18,
+      "survivors": []
+    },
+    "python/av_cli/freeze_gate.py": {
+      "tried": 1,
+      "survivors": []
+    },
+    "python/av_cli/review_gate.py": {
+      "tried": 5,
+      "survivors": []
+    },
+    "python/av_server/budget_rules.py": {
+      "tried": 6,
+      "survivors": []
+    },
+    "python/av_server/authz.py": {
+      "tried": 13,
+      "survivors": []
+    },
+    "python/av_server/refnames.py": {
+      "tried": 11,
+      "survivors": []
+    },
+    "python/av_cli/revparse.py": {
+      "tried": 15,
+      "survivors": []
+    },
+    "python/av_server/rate_limit.py": {
+      "tried": 27,
+      "survivors": [
+        {
+          "kind": "compare",
+          "count": 1,
+          "reason": "Equivalent mutant: `ttl > 0` vs `ttl >= 0` after `ttl and ...` already excludes 0."
+        }
+      ]
+    },
+    "python/av_server/gc_mark.py": {
+      "tried": 6,
+      "survivors": []
+    },
+    "python/av_cli/signing.py": {
+      "tried": 39,
+      "survivors": [
+        {
+          "kind": "int",
+          "count": 4,
+          "reason": "Platform-equivalent: the 0o600/0o644 file modes are unobservable on Windows; test_key_files_get_owner_only_and_world_readable_modes kills them on POSIX (CI)."
+        }
+      ]
+    },
+    "python/av_server/audit_chain.py": {
+      "tried": 1,
+      "survivors": []
+    },
+    "python/av_cli/audit_chain_verify.py": {
+      "tried": 5,
+      "survivors": []
+    },
+    "python/av_cli/core.py": {
+      "tried": 20,
+      "survivors": []
+    }
+  }
+}

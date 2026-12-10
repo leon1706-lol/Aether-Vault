@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aether-vault.dev/schemas/change-set-1.0.json",
   "title": "Aether-Vault change set (GET /api/change-sets/{id}, v1.3.1)",
-  "description": "python/av_server/server.py::_change_set_to_dict(). A structured self-edit proposal — diff + rationale + predicted risk, content-addressed (object_id). See docs/contracts.md.",
+  "description": "python/av_server/server.py::_change_set_to_dict(). A structured self-edit proposal — diff + rationale + predicted risk, content-addressed (object_id). See docs/agents/contracts.md.",
   "type": "object",
   "required": ["id", "project_id", "improver_id", "object_id", "status", "risk",
                "created_by", "created_at", "updated_at"],

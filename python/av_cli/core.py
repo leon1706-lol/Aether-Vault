@@ -51,14 +51,19 @@ import os
 import re as _re
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import click
+
+if TYPE_CHECKING:
+    from .client import VaultClient
 
 from .exceptions import (
     AmbiguousCommitHash,
     AetherVaultException,
     AuthenticationError,
     NetworkError,
+    RemoteError,
     StorageError,
     ValidationError,
 )
@@ -85,7 +90,7 @@ for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
         _stream.reconfigure(encoding="utf-8", errors="replace")
 
-from . import __version__
+from . import __version__, stage_math
 from .exceptions import (
     AetherVaultException,
     AmbiguousCommitHash,
@@ -197,8 +202,7 @@ def python_pool_size(threads: int) -> int:
     pool (capped higher, at 16, in shared_pool()), which does finer-grained per-chunk work."""
     from . import perfprofile
 
-    n = threads if threads > 0 else cpu_count_for_threading()
-    return max(1, min(n, perfprofile.profile_value("python_pool_max", 8)))
+    return stage_math.pool_size(threads, cpu_count_for_threading(), perfprofile.profile_value("python_pool_max", 8))
 
 
 #: Free RAM kept out of the automatic staging worker cap (`AV_STAGE_RESERVE_MB`), so a box
@@ -221,7 +225,7 @@ def stage_worker_budget_mb() -> int:
     layer buffer of up to `AV_STAGE_BUFFER_MB` (bigger layers stream through disk) plus the
     header -- `AV_STAGE_BUFFER_MB + 2`. CDC files need ~9.5 MB, so this over-reserves for
     them; the safetensors case is the one that matters. See development/MEMORY.md."""
-    return _stage_buffer_cap_bytes() // (1024 * 1024) + 2
+    return stage_math.worker_budget_mb(_stage_buffer_cap_bytes())
 
 
 def effective_stage_workers(threads: int, available_mb: float | None = None) -> int:
@@ -229,25 +233,20 @@ def effective_stage_workers(threads: int, available_mb: float | None = None) -> 
     `(available_mb - AV_STAGE_RESERVE_MB) // stage_worker_budget_mb()`, then by
     `AV_STAGE_WORKERS_MAX` when set; floor 1. `available_mb` None (no probe on this
     platform) means no RAM cap -- never a guess."""
-    workers = python_pool_size(threads)
+    pool = python_pool_size(threads)
     if threads == 1:
         return 1
     if available_mb is None:
         from .sysres import available_mb as probe
 
         available_mb = probe()
-    if available_mb is not None:
-        reserve = _env_int("AV_STAGE_RESERVE_MB", _DEFAULT_STAGE_RESERVE_MB) or 0
-        by_ram = int((available_mb - reserve) // stage_worker_budget_mb())
-        workers = min(workers, max(1, by_ram))
+    reserve = _env_int("AV_STAGE_RESERVE_MB", _DEFAULT_STAGE_RESERVE_MB) or 0
     hard_max = _env_int("AV_STAGE_WORKERS_MAX", None)
     if hard_max is None:
         from . import perfprofile
 
         hard_max = perfprofile.profile_value("stage_workers_max", None)
-    if hard_max is not None and hard_max > 0:
-        workers = min(workers, hard_max)
-    return max(1, workers)
+    return stage_math.stage_workers(threads, pool, available_mb, reserve, stage_worker_budget_mb(), hard_max)
 
 
 #: The C++ pool's own hard ceiling (`kMaxPoolThreads` in src/core.cpp): a request above it is clamped.
@@ -263,7 +262,7 @@ def native_threads_cap() -> int:
         from . import perfprofile
 
         cap = perfprofile.profile_value("native_threads_max", 16)
-    return max(1, min(int(cap), _NATIVE_THREADS_CEILING))
+    return stage_math.native_cap(cap, _NATIVE_THREADS_CEILING)
 
 
 def configure_native_threads(repo_root: Path | None, cli_threads: int | None = None) -> int:
@@ -735,7 +734,8 @@ class _AuthRetryGroup(click.Group):
         try:
             return super().invoke(ctx)
         except ReportedValidationError as exc:
-            fail(ctx, "validation", exc.message, data={"reason": exc.reason})
+            extra = {"candidates": exc.candidates} if getattr(exc, "candidates", None) else {}
+            fail(ctx, "validation", exc.message, data={"reason": exc.reason, **extra})
         except Exception as exc:
             client_mod = sys.modules.get(f"{__name__.rsplit('.', 1)[0]}.client")
             auth_error_cls = getattr(client_mod, "AuthenticationError", None) if client_mod else None
@@ -875,22 +875,35 @@ def save_pending_push(repo_root: Path, pending: list[dict]) -> None:
     atomic_write_json_compact(path, pending)
 
 
-def queue_pending_push(repo_root: Path, commit_hash: str, ref_name: str | None) -> None:
-    """Append a commit/ref pair to the pending-push queue, once per commit: `_finalize_commit`
-    queues ahead of the ref move and its failure paths may queue again."""
+ORIGIN = "origin"
+
+
+def _entry_remote(entry: dict) -> str:
+    return entry.get("remote") or ORIGIN
+
+
+def queue_pending_push(repo_root: Path, commit_hash: str, ref_name: str | None, remote: str = ORIGIN) -> None:
+    """Append a commit/ref pair to the pending-push queue, once per (commit, remote):
+    `_finalize_commit` queues ahead of the ref move and its failure paths may queue again.
+    An entry for the default remote carries no `remote` key, so old queues read unchanged."""
     with RepoLock(repo_root, "queue.lock"):
         pending = load_pending_push(repo_root)
-        if any(entry.get("commit_hash") == commit_hash for entry in pending):
+        if any(entry.get("commit_hash") == commit_hash and _entry_remote(entry) == remote for entry in pending):
             return
-        pending.append({"commit_hash": commit_hash, "ref_name": ref_name})
+        entry = {"commit_hash": commit_hash, "ref_name": ref_name}
+        if remote != ORIGIN:
+            entry["remote"] = remote
+        pending.append(entry)
         save_pending_push(repo_root, pending)
 
 
-def remove_pending_push(repo_root: Path, commit_hashes: set[str]) -> list[dict]:
-    """Drops delivered commits from whatever the queue holds now, so an entry another process
-    queued meanwhile survives. Returns what is left."""
+def remove_pending_push(repo_root: Path, commit_hashes: set[str], remote: str = ORIGIN) -> list[dict]:
+    """Drops delivered commits of `remote` from whatever the queue holds now, so an entry
+    another process (or another remote) queued meanwhile survives. Returns what is left
+    for every remote."""
     with RepoLock(repo_root, "queue.lock"):
-        remaining = [entry for entry in load_pending_push(repo_root) if entry.get("commit_hash") not in commit_hashes]
+        remaining = [entry for entry in load_pending_push(repo_root)
+                     if not (entry.get("commit_hash") in commit_hashes and _entry_remote(entry) == remote)]
         save_pending_push(repo_root, remaining)
     return remaining
 
@@ -993,14 +1006,16 @@ def _ref_contains(repo_root: Path, ref_hash: str | None, commit_hash: str) -> bo
     return False
 
 
-def flush_pending_push(repo_root: Path, client: "VaultClient", skip: set[str] | None = None) -> list[dict]:
+def flush_pending_push(repo_root: Path, client: "VaultClient", skip: set[str] | None = None,
+                       remote: str = ORIGIN) -> list[dict]:
     """Retry pushing queued commits to the remote server. Returns the entries still
     pending. `server_available()` only proves the server is up, not that this client's
     token is valid -- a bad token surfaces as AuthenticationError, caught here and treated
     like "server unreachable" (queue and retry later), stopping the rest of the queue
     since the same bad token would fail identically for every remaining entry. `skip` holds
     commits a caller is about to push itself."""
-    pending = [entry for entry in load_pending_push(repo_root) if entry.get("commit_hash") not in (skip or set())]
+    pending = [entry for entry in load_pending_push(repo_root)
+               if entry.get("commit_hash") not in (skip or set()) and _entry_remote(entry) == remote]
     if not pending or not client.server_available():
         return load_pending_push(repo_root)
 
@@ -1035,10 +1050,10 @@ def flush_pending_push(repo_root: Path, client: "VaultClient", skip: set[str] | 
                 if ref_ok:
                     delivered.add(entry["commit_hash"])
         except AuthenticationError:
-            remove_pending_push(repo_root, delivered)  # everything not yet attempted stays queued
+            remove_pending_push(repo_root, delivered, remote)  # everything not yet attempted stays queued
             raise
 
-    return remove_pending_push(repo_root, delivered)
+    return remove_pending_push(repo_root, delivered, remote)
 
 
 def hash_file_safe(path: str) -> str:
@@ -1313,6 +1328,14 @@ def remove_file_and_pointer(repo_root: Path, rel_path: str) -> None:
     ptr_path = repo_root / (rel_path + ".av-pointer")
     if ptr_path.exists() and ptr_path.is_file():
         ptr_path.unlink()
+
+
+def resolve_rev(repo_root: Path, rev: str) -> str:
+    """THE revision resolver: full commit hash for `HEAD`, a branch, a tag or a (short)
+    hash, each with `~N`/`^`/`^N`. Raises `RevisionError` (exit 15, candidates attached)."""
+    from .refs import resolve_rev as _resolve
+
+    return _resolve(repo_root, rev)
 
 
 def resolve_head_tree(repo_root: Path) -> dict:
@@ -1773,10 +1796,13 @@ def _finalize_commit(
         atomic_write_json(repo_root / ".av" / "commits" / f"{commit_hash}.json", commit_data)
         queue_pending_push(repo_root, commit_hash, remote_ref_name)
 
+        from . import refs as _refs
+
+        action = f"commit: {(message or '').splitlines()[0][:72]}" if message else "commit"
         if ref_path:
-            atomic_write_text(ref_path, commit_hash)
+            _refs.write_ref(repo_root, ref_path.relative_to(repo_root / ".av").as_posix(), commit_hash, action)
         else:
-            atomic_write_text(head_path, commit_hash)
+            _refs.set_head(repo_root, commit_hash, action)
 
         idx.clear_staged()
     if on_persisted is not None:
@@ -2083,13 +2109,22 @@ def parse_metric_args(raw_metrics: tuple) -> dict:
     return metrics
 
 
-def resolve_remote(repo_root: Path, cfg: dict | None = None) -> tuple[str, str | None]:
+def resolve_remote(repo_root: Path, cfg: dict | None = None, remote: str | None = None) -> tuple[str, str | None]:
     """THE shared `(remote_url, api_token)` resolution, used across every call site that
     needs a client. A live `av login` session takes priority over `cfg["remote_api_token"]`
     but ONLY when issued for the SAME registry this repo points at -- a session from a
-    different server is silently ignored, never sent cross-server."""
+    different server is silently ignored, never sent cross-server. `remote` names an entry
+    of `cfg["remotes"]` (`av remote`); None/"origin" is the repo's own `remote_url`."""
     cfg = cfg if cfg is not None else load_config(repo_root)
     remote_url = cfg.get("remote_url", "http://localhost:8000")
+    if remote and remote != ORIGIN:
+        entry = (cfg.get("remotes") or {}).get(remote)
+        if not entry or not entry.get("url"):
+            raise RemoteError(f"no remote named '{remote}': see `av remote list`")
+        remote_url = entry["url"]
+        token = entry.get("token")
+    else:
+        token = cfg.get("remote_api_token")
 
     from . import session_store
 
@@ -2097,7 +2132,7 @@ def resolve_remote(repo_root: Path, cfg: dict | None = None) -> tuple[str, str |
     if session and session.get("url") == remote_url and session.get("token"):
         return remote_url, session["token"]
 
-    return remote_url, cfg.get("remote_api_token")
+    return remote_url, token
 
 
 def capture_code_pointer(repo_root: Path) -> dict | None:
@@ -2374,7 +2409,7 @@ def _materialize_tree(repo_root: Path, client: "VaultClient", tree: dict, idx: I
 # Commands reachable by agents emit either human text or a single JSON envelope,
 # selected by the root group's --output flag. The envelope shape is a compatibility
 # surface: {"ok": bool, "data": ..., "error": {"code","message"}|null, "meta": {...}}.
-# See docs/for-agents.md; the exit-code table below is part of that contract.
+# See docs/agents/for-agents.md; the exit-code table below is part of that contract.
 
 EXIT_OK = 0
 EXIT_USAGE = 2                    # click's own usage-error code
@@ -2465,12 +2500,13 @@ _CONTRACT_SCHEMA_NAMES = (
     "tool-manifest-1.0", "action-log-1.0",
     # v1.3.2 enterprise readiness additions
     "backup-manifest-1.0",
+    "tag-1.0", "show-1.0", "reflog-1.0",
 )
 
 
 def load_contract_schema(name: str) -> dict:
     """Loads and parses one of the published contracts under av_cli/schemas/<name>.schema.json
-    (see docs/contracts.md for the full list). Uses importlib.resources so this works from
+    (see docs/agents/contracts.md for the full list). Uses importlib.resources so this works from
     an installed wheel, not just a checkout."""
     import importlib.resources as resources
 

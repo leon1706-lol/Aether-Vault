@@ -37,8 +37,10 @@ versions, change sets, canary results, budgets, etc. — see each surface's own
 
 ```bash
 docker compose up -d db redis aether-vault-engine   # or your own deployment
-av init --mode remote --remote-url http://localhost:8000 --yes /path/to/demo-repo
-python examples/rsi_loop/agent.py /path/to/demo-repo
+mkdir -p /path/to/demo-repo && cd /path/to/demo-repo
+av init --mode local --yes --no-repl
+av remote set-url origin http://localhost:8000
+cd - && python examples/rsi_loop/agent.py /path/to/demo-repo
 ```
 
 A real deployment would also register a `core-capability` canary suite

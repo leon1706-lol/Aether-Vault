@@ -119,6 +119,10 @@ class DBRef(Base):
     name = Column(String, primary_key=True)
     commit_hash = Column(String, ForeignKey("commits.hash"), nullable=False)
     updated_at = Column(DateTime, default=utcnow_naive, onupdate=utcnow_naive)
+    # v1.9.0: "branch" (default, every pre-existing row) or "tag"; `meta` carries an
+    # annotated tag's tagger/message/time so `fetch` can rebuild the tag object.
+    kind = Column(String, nullable=False, default="branch", server_default="branch")
+    meta = Column(JSON, nullable=True)
 
 
 # ---------------------------------------------------------------------------
@@ -727,6 +731,7 @@ class DBTenant(Base):
     status = Column(String, nullable=False, default="active")  # active | suspended
     settings = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=utcnow_naive)
+    suspended_at = Column(DateTime, nullable=True)  # v1.9.0
 
 
 class DBProject(Base):
@@ -765,6 +770,7 @@ class DBUser(Base):
     created_at = Column(DateTime, default=utcnow_naive)
     updated_at = Column(DateTime, default=utcnow_naive, onupdate=utcnow_naive)
     last_login_at = Column(DateTime, nullable=True)
+    deleted_at = Column(DateTime, nullable=True)  # v1.9.0: soft delete, attribution survives
 
     __table_args__ = (
         Index("ix_users_tenant_username", "tenant_id", "username", unique=True),

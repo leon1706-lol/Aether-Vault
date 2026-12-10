@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aether-vault.dev/schemas/improver-1.0.json",
   "title": "Aether-Vault improver version (GET /api/improvers/{id}, v1.3.1)",
-  "description": "python/av_server/server.py::_improver_to_dict(). See docs/contracts.md.",
+  "description": "python/av_server/server.py::_improver_to_dict(). See docs/agents/contracts.md.",
   "type": "object",
   "required": ["id", "project_id", "manifest_object_id", "parent_id", "created_by", "created_at"],
   "properties": {

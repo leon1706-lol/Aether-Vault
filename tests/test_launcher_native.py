@@ -9,9 +9,10 @@ problem and is exactly what `tests/test_daemon.py`'s own end-to-end tests alread
 the same reason -- so this file runs identically (and for the identical reason) on every OS,
 not just the one this project happens to develop on.
 
-Located via `AV_TEST_LAUNCHER` (an explicit path) or `shutil.which("av-native")` (the name
-`setup.py`'s `BuildExtWithLauncher` installs it under on every platform -- see its own
-comment for why this is deliberately NOT the real `av` entry point). Every test module-
+Located via `AV_TEST_LAUNCHER` (an explicit path) or the `av-native` in the running
+interpreter's own scripts dir (the name `setup.py`'s `BuildExtWithLauncher` installs it
+under on every platform -- see its own comment for why this is deliberately NOT the real
+`av` entry point). Never bare PATH: a stale launcher from another Python must not be tested. Every test module-
 level-skips when neither resolves, so this file is a no-op on any machine/CI job that hasn't
 built the native launcher (no C++ toolchain, or a toolchain the build couldn't use) rather
 than a failure. On this project's own dev box this exercises the Windows paths; the Linux/
@@ -23,7 +24,6 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 import threading
@@ -36,13 +36,15 @@ from python.av_cli import daemon as daemon_module
 from python.av_cli import daemon_common
 from python.av_cli.daemon_protocol import PROTOCOL_VERSION
 from python.av_cli.main import cli
+from _isolated_env import subprocess_env
+from _launchers import interpreter_script
 
 
 def _find_launcher() -> str | None:
     explicit = os.environ.get("AV_TEST_LAUNCHER")
     if explicit and os.path.exists(explicit):
         return explicit
-    return shutil.which("av-native")
+    return interpreter_script("av-native")
 
 
 LAUNCHER = _find_launcher()
@@ -53,13 +55,14 @@ pytestmark = pytest.mark.skipif(
 
 
 def _info() -> dict:
-    out = subprocess.run([LAUNCHER, "--av-launcher-info"], capture_output=True, text=True, timeout=10)
+    out = subprocess.run([LAUNCHER, "--av-launcher-info"], capture_output=True, text=True, timeout=10, env=_clean_env())
     assert out.returncode == 0, out.stderr
     return json.loads(out.stdout)
 
 
 def _clean_env(extra: dict | None = None) -> dict:
-    env = dict(os.environ)
+    # Same home as this process (the autouse isolated one): the in-thread daemon's discovery file lives there.
+    env = subprocess_env(os.environ["USERPROFILE"] if os.name == "nt" else os.environ["HOME"])
     env.pop("AV_NO_DAEMON", None)  # conftest.py's global belt-and-braces guard -- must not leak here
     env.pop("AV_DAEMON", None)
     env["AV_NO_UPDATE_CHECK"] = "1"
@@ -118,8 +121,8 @@ def test_launcher_info_allowlist_and_version_match_python():
 
 
 def test_version_output_byte_identical_to_av_py():
-    native = subprocess.run([LAUNCHER, "--version"], capture_output=True, timeout=10)
-    av_py = shutil.which("av-py")
+    native = subprocess.run([LAUNCHER, "--version"], capture_output=True, timeout=10, env=_clean_env())
+    av_py = interpreter_script("av-py")
     if av_py is None:
         pytest.skip("av-py not on PATH -- can't compare")
     python_side = subprocess.run([av_py, "--version"], capture_output=True,

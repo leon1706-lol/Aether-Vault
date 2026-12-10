@@ -1,7 +1,6 @@
 """Data-integrity and contract defects found by the 2026-11-05 audit (Probleme.md #195-#212)."""
 
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -13,6 +12,7 @@ from click.testing import CliRunner
 from python.av_cli import core
 from python.av_cli.index import Index
 from python.av_cli.main import cli
+from _isolated_env import point_at_dead_registry, subprocess_env
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -133,14 +133,16 @@ def test_commit_is_queued_before_the_ref_moves(repo, unreachable_client, monkeyp
     (repo / "a.txt").write_text("v1")
     invoke("add", "a.txt")
     seen: dict = {}
-    real_write = core.atomic_write_text
+    from python.av_cli import fsutil
+
+    real_write = fsutil.atomic_write_text
 
     def spy(path, text, **kwargs):
         if Path(path).parent.name == "heads":
             seen["queue"] = list(core.load_pending_push(repo))
         return real_write(path, text, **kwargs)
 
-    monkeypatch.setattr(core, "atomic_write_text", spy)
+    monkeypatch.setattr(fsutil, "atomic_write_text", spy)
     result = invoke("commit", "-m", "v1")
     assert result.exit_code in (0, 13), result.output
     assert [entry["commit_hash"] for entry in seen["queue"]] == [tip(repo)]
@@ -230,7 +232,8 @@ if result.exit_code not in (0, 11, 13):
 
 def test_parallel_writers_leave_a_linear_history_with_both(repo):
     script = _WRITER.format(root=str(REPO_ROOT), repo=str(repo))
-    env = {**os.environ, "AV_DAEMON_DISABLE": "1"}
+    point_at_dead_registry(repo)
+    env = subprocess_env(repo.parent / "home")
     processes = [
         subprocess.Popen([sys.executable, "-c", script, name], env=env, stdout=subprocess.PIPE, text=True)
         for name in ("one.txt", "two.txt", "three.txt", "four.txt")
@@ -257,7 +260,7 @@ def test_lock_times_out_as_a_validation_error(repo, monkeypatch):
         "from python.av_cli.fsutil import RepoLock\n"
         f"lock = RepoLock(Path({str(repo)!r})); lock.acquire(); print('held', flush=True); time.sleep(20)\n"
     )
-    holder = subprocess.Popen([sys.executable, "-c", script], stdout=subprocess.PIPE, text=True)
+    holder = subprocess.Popen([sys.executable, "-c", script], env=subprocess_env(repo.parent / "home"), stdout=subprocess.PIPE, text=True)
     try:
         assert holder.stdout.readline().strip() == "held"
         (repo / "a.txt").write_text("v1")
@@ -275,7 +278,7 @@ def test_lock_is_released_when_its_holder_dies(repo):
         "from python.av_cli.fsutil import RepoLock\n"
         f"RepoLock(Path({str(repo)!r})).acquire(); os._exit(0)\n"
     )
-    subprocess.run([sys.executable, "-c", script], check=True, timeout=60)
+    subprocess.run([sys.executable, "-c", script], env=subprocess_env(repo.parent / "home"), check=True, timeout=60)
     (repo / "a.txt").write_text("v1")
     assert invoke("add", "a.txt").exit_code == 0
 

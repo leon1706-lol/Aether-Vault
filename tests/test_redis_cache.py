@@ -5,7 +5,6 @@ reaching Postgres. `RedisCache.check_hashes_exist()` batches via `BF.MEXISTS` (c
 needed, unlike `tests/test_server.py`'s integration coverage of the same endpoint) --
 exercising the actual chunking/short-circuit logic directly.
 """
-import pytest
 
 from python.av_server.redis_cache import RedisCache
 

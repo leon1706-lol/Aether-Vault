@@ -72,11 +72,10 @@ def _rewrite_test_count_prose(text: str, total_str: str, file_count: int) -> str
 
 
 def _update_readme_test_badge(passed: int, failed: int) -> None:
-    """Keep every test-count figure in README.md and tests/README.md honest in one pass
-    (badge, module table row, prose mentions) — these were previously separate hand-typed
-    numbers that drifted apart as the suite grew. Only called after a full, unfiltered
-    `av test` run (no `-k`), or a scoped subset would overwrite these with a misleadingly
-    small total."""
+    """Keep the test-count prose in README.md and tests/README.md honest (module-table row,
+    Test Suite paragraph, tests/README.md's first line), then refresh the computed docs facts.
+    The badge is a CI-fed Shields endpoint and is never rewritten here. Only called after a
+    full, unfiltered `av test` run, or a subset would overwrite the counts with a small total."""
     total = passed + failed
     if total == 0:
         return  # parse failed or nothing collected -- leave the numbers alone
@@ -85,18 +84,7 @@ def _update_readme_test_badge(passed: int, failed: int) -> None:
     if not readme_path.is_file():
         return
     text = readme_path.read_text(encoding="utf-8")
-    color = "brightgreen" if failed == 0 else "red"
-    badge_pattern = re.compile(
-        r'https://img\.shields\.io/badge/tests-\d+%2F\d+%20passing-[a-z]+(\?[^"]*)"\s+alt="\d+ of \d+ tests passing"'
-    )
-
-    def _replace_badge(m: "re.Match[str]") -> str:
-        return (
-            f'https://img.shields.io/badge/tests-{passed}%2F{total}%20passing-{color}{m.group(1)}"'
-            f' alt="{passed} of {total} tests passing"'
-        )
-
-    updated = badge_pattern.sub(_replace_badge, text, count=1)
+    updated = text
 
     # File count is counted directly off disk, not parsed from pytest's summary (which
     # reports test counts, not file counts).
@@ -108,7 +96,7 @@ def _update_readme_test_badge(passed: int, failed: int) -> None:
 
     if updated != text:
         atomic_write_text(readme_path, updated)
-        click.secho(f"Updated README.md test counts: {passed}/{total} passing, {file_count} files", fg="cyan")
+        click.secho(f"Updated README.md test counts: {total:,} tests, {file_count} files", fg="cyan")
 
     tests_readme_path = tests_dir / "README.md"
     if file_count and tests_readme_path.is_file():
@@ -117,6 +105,10 @@ def _update_readme_test_badge(passed: int, failed: int) -> None:
         if tr_updated != tr_text:
             atomic_write_text(tests_readme_path, tr_updated)
             click.secho(f"Updated tests/README.md test counts: {total_str} tests across {file_count} files", fg="cyan")
+
+    facts_script = source_root / "scripts" / "docs_facts.py"
+    if facts_script.is_file():
+        subprocess.run([sys.executable, str(facts_script), "--write"], cwd=source_root, capture_output=True, timeout=120)
 
 
 def _sync_readme_benchmark_table(results: list) -> None:
@@ -186,8 +178,23 @@ def _sync_readme_benchmark_table(results: list) -> None:
               help="Run the suite in N parallel pytest-xdist workers (auto = min(physical cores, RAM GB // 2)); "
                    "tests marked `serial` then run alone. Defaults to the active profile's test_workers. "
                    "Not with --lowmem.")
+@click.option("--formal", is_flag=True, default=False, help="Only the formal-verification tests (differential, drift, no-sorry, inventory).")
+@click.option("--meta", is_flag=True, default=False, help="Only the repo-guard tests (docs links/facts, module-has-test, CI map, badges).")
+@click.option("--properties", is_flag=True, default=False, help="Only the property-based (hypothesis) tests.")
+@click.option("--impacted", is_flag=True, default=False, help="Only tests that mention a module changed since HEAD (plus changed test files).")
+@click.option("--new", "only_new", is_flag=True, default=False, help="Only test files that are new or modified since HEAD.")
+@click.option("--where", "where_module", default=None, metavar="MODULE",
+              help="Print the test files that mention MODULE (e.g. merge) and exit; runs nothing.")
+@click.option("--repeat", "repeat", type=click.IntRange(min=1), default=1, show_default=True,
+              help="Run the selection N times, stopping at the first failing run (a flake finder). Never touches the README counts.")
+@click.option("--slowest", is_flag=True, default=False, help="Report the 25 slowest tests.")
+@click.option("--light-hypothesis", is_flag=True, default=False, help="Run property tests with 25 examples (HYPOTHESIS_PROFILE=light).")
+@click.option("--junitxml", "junitxml", type=click.Path(dir_okay=False), default=None, help="Write a JUnit XML report to this path.")
+@click.argument("paths", nargs=-1)
 def test_cmd(test_filter: str | None, cov: bool, run_webui: bool, speed: bool, lowmem: bool,
-             min_free_mb: int, workers: str | None) -> None:
+             min_free_mb: int, workers: str | None, formal: bool, meta: bool, properties: bool, impacted: bool,
+             only_new: bool, where_module: str | None, repeat: int, slowest: bool, light_hypothesis: bool,
+             junitxml: str | None, paths: tuple[str, ...]) -> None:
     """(Development only) Run Aether-Vault's own pytest suite from source, and optionally the
     webui/ Vitest suite too.
 
@@ -208,6 +215,23 @@ def test_cmd(test_filter: str | None, cov: bool, run_webui: bool, speed: bool, l
         )
         sys.exit(1)
 
+    if where_module is not None:
+        found = _tests_mentioning(source_root, [where_module])
+        if json_mode:
+            emit_json(None, "test", data={"module": where_module, "tests": found})
+        else:
+            click.echo("\n".join(found) if found else f"no test file mentions {where_module!r}")
+        return
+
+    selection = _select_tests(source_root, formal, meta, properties, impacted, only_new, paths)
+    selected = selection is not None
+    if selected and not selection:
+        if json_mode:
+            emit_json(None, "test", data={"exit_code": 0, "passed": 0, "failed": 0, "webui_exit_code": None, "log": "", "selected": []})
+        else:
+            click.secho("No tests match that selection.", fg="yellow")
+        return
+
     if lowmem:
         if workers is not None:
             raise click.UsageError("--lowmem and --workers are mutually exclusive: --lowmem is one process per file.")
@@ -218,7 +242,7 @@ def test_cmd(test_filter: str | None, cov: bool, run_webui: bool, speed: bool, l
     if n_workers > 1 and importlib.util.find_spec("xdist") is None:
         fail(None, "validation", "--workers needs pytest-xdist: pip install -e .[dev]", command="test")
 
-    args = [sys.executable, "-m", "pytest", str(tests_dir)]
+    args = [sys.executable, "-m", "pytest", *(selection if selected else [str(tests_dir)])]
     # Force color even though stdout is piped -- otherwise pytest auto-detects the pipe
     # and silently drops all colorization.
     args += ["--color=yes"]
@@ -228,6 +252,12 @@ def test_cmd(test_filter: str | None, cov: bool, run_webui: bool, speed: bool, l
         args += ["--cov=python", "--cov-report=term-missing"]
     if speed:
         args += ["--durations=20"]
+    if slowest:
+        args += ["--durations=25"]
+    if junitxml:
+        args += ["--junitxml", junitxml]
+    if light_hypothesis:
+        os.environ["HYPOTHESIS_PROFILE"] = "light"
 
     if not json_mode:
         click.secho("=== Python test suite ===", bold=True, fg="cyan")
@@ -257,10 +287,16 @@ def test_cmd(test_filter: str | None, cov: bool, run_webui: bool, speed: bool, l
         # pytest exits 5 when a pass collected nothing (e.g. a -k filter): not a failure.
         exit_code = 0 if exit_code in (0, 5) and serial_exit in (0, 5) else (exit_code if exit_code not in (0, 5) else serial_exit)
     else:
-        exit_code = stream(args)
+        exit_code = 0
+        for attempt in range(repeat):
+            if repeat > 1 and not json_mode:
+                click.secho(f"--- run {attempt + 1}/{repeat} ---", fg="cyan")
+            exit_code = stream(args)
+            if exit_code not in (0, 5):
+                break
 
     passed_n = failed_n = None
-    if test_filter is None:
+    if test_filter is None and not selected and repeat == 1:
         # Strip ANSI escapes (forced on above via --color=yes) before parsing — color codes can
         # otherwise sit between a number and "passed"/"failed" and break the regex match.
         captured = re.sub(r"\x1b\[[0-9;]*m", "", "".join(output_lines))
@@ -320,6 +356,62 @@ def test_cmd(test_filter: str | None, cov: bool, run_webui: bool, speed: bool, l
         sys.exit(exit_code)
 
     sys.exit(exit_code)
+
+
+_META_TESTS = ("test_docs_links.py", "test_docs_facts.py", "test_docs_commands.py", "test_module_has_test.py", "test_verification_matrix.py",
+               "test_build_docs.py", "test_badge_scripts.py", "test_readme_badges.py", "test_ci_map.py", "test_ci_policy.py",
+               "test_contract_matrix.py", "test_mutation_baseline.py")
+
+
+def _git_lines(source_root, *args: str) -> list[str]:
+    try:
+        out = subprocess.run(["git", *args], cwd=source_root, capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return []
+    return [ln for ln in out.stdout.splitlines() if ln.strip()] if out.returncode == 0 else []
+
+
+def _changed_files(source_root) -> list[str]:
+    """Paths changed vs HEAD, including untracked files, as repo-relative posix paths."""
+    changed = set(_git_lines(source_root, "diff", "--name-only", "HEAD"))
+    changed |= set(_git_lines(source_root, "ls-files", "--others", "--exclude-standard"))
+    return sorted(changed)
+
+
+def _tests_mentioning(source_root, modules: list[str]) -> list[str]:
+    """Test files whose text mentions any of MODULES (a dotted/bare module name or file stem)."""
+    names = {m.rsplit(".", 1)[-1] if m.endswith(".py") else m for m in modules}
+    pats = [re.compile(r"\b" + re.escape(n) + r"\b") for n in names if n]
+    hits = []
+    for path in sorted((source_root / "tests").glob("test_*.py")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if any(p.search(text) for p in pats):
+            hits.append(path.relative_to(source_root).as_posix())
+    return hits
+
+
+def _select_tests(source_root, formal: bool, meta: bool, properties: bool, impacted: bool, only_new: bool,
+                  paths: tuple[str, ...]) -> list[str] | None:
+    """None = no selection flag was given (run everything); otherwise the pytest path arguments."""
+    if not (formal or meta or properties or impacted or only_new or paths):
+        return None
+    tests = source_root / "tests"
+    chosen: set[str] = set(paths)
+    if formal:
+        chosen |= {p.relative_to(source_root).as_posix() for p in tests.glob("test_formal_*.py")}
+    if meta:
+        chosen |= {f"tests/{n}" for n in _META_TESTS if (tests / n).is_file()}
+    if properties:
+        chosen |= {p.relative_to(source_root).as_posix() for p in tests.glob("test_properties_*.py")}
+        chosen |= {p.relative_to(source_root).as_posix() for p in tests.glob("test_formal_properties_*.py")}
+    if impacted or only_new:
+        changed = _changed_files(source_root)
+        chosen |= {c for c in changed if c.startswith("tests/") and c.rsplit("/", 1)[-1].startswith("test_") and c.endswith(".py")}
+        if impacted:
+            modules = [c.rsplit("/", 1)[-1][:-3] for c in changed if c.startswith("python/") and c.endswith(".py")
+                       and not c.endswith("__init__.py")]
+            chosen |= set(_tests_mentioning(source_root, modules))
+    return sorted(c for c in chosen if (source_root / c).exists())
 
 
 def resolve_test_workers(value: str | None) -> int:
@@ -601,3 +693,59 @@ def benchmark(
 
     if regressed:
         sys.exit(1)
+
+
+@click.command(name="prove")
+@click.option("--regen-cases", is_flag=True, default=False,
+              help="Also rewrite tests/formal_cases/ from the Lean models (needed after any spec edit).")
+@click.option("--check-sorry", is_flag=True, default=False,
+              help="Only scan formal/ for sorry/admit; needs no Lean install.")
+@click.option("--module", default=None, help="Build one spec (e.g. Merge) instead of the whole library.")
+@click.option("--list", "list_specs", is_flag=True, default=False, help="List the spec files and exit.")
+def prove_cmd(regen_cases: bool, check_sorry: bool, module: str | None, list_specs: bool) -> None:
+    """Build the Lean 4 proofs in formal/ and (with --regen-cases) their differential test cases.
+
+    Needs elan: set AV_ELAN_HOME to its install (kept out of PATH so its `lean` cannot shadow the
+    QuantConnect `lean` CLI), then `lake exe cache get` once in formal/. Dev command, exempt from the
+    JSON contract like `av test`.
+    """
+    import re
+    import subprocess
+
+    from . import formal
+
+    root = formal.REPO_ROOT
+    specs_dir = root / "formal" / "AetherVaultFormal"
+    if list_specs:
+        click.echo(chr(10).join(sorted(p.stem for p in specs_dir.glob("*.lean"))))
+        return
+    if check_sorry:
+        hits = [f"{p.relative_to(root).as_posix()}:{n}" for p in sorted(specs_dir.glob("*.lean"))
+                for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+                if re.search(r"(sorry|admit)", line)]
+        for hit in hits:
+            click.echo(f"unfinished proof: {hit}")
+        click.echo(f"{len(hits)} sorry/admit in formal/AetherVaultFormal/")
+        raise SystemExit(1 if hits else 0)
+    lake = formal.lake_command()
+    if lake is None:
+        click.echo("lake not found: install elan, set AV_ELAN_HOME, then run `lake exe cache get` in formal/", err=True)
+        raise SystemExit(2)
+    env = formal.lake_env()
+    target = f"AetherVaultFormal.{module}" if module else "AetherVaultFormal"
+    code = subprocess.run([lake, "build", target], cwd=root / "formal", env=env, check=False).returncode
+    if code or not regen_cases:
+        raise SystemExit(code)
+    out = formal.cases_dir()
+    out.mkdir(parents=True, exist_ok=True)
+    code = subprocess.run([lake, "env", "lean", "--run", "AetherVaultFormal/GenCases.lean", str(out)],
+                          cwd=root / "formal", env=env, check=False).returncode
+    if code:
+        raise SystemExit(code)
+    import json
+
+    for path in sorted(out.glob("*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["spec_sha256"] = formal.spec_sha256(root / "formal", data["spec_files"])
+        path.write_bytes((json.dumps(data, indent=1) + chr(10)).encode("utf-8"))
+    click.echo(f"regenerated {len(list(out.glob('*.json')))} case files in tests/formal_cases")

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aether-vault.dev/schemas/reflog-1.0.json",
+  "title": "av reflog --output json data (V1.9.0)",
+  "description": "`av reflog [REF]` payload, newest entry first.",
+  "type": "object",
+  "required": [
+    "ref",
+    "entries"
+  ],
+  "properties": {
+    "ref": {
+      "type": "string"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "old",
+          "new",
+          "action",
+          "time"
+        ],
+        "properties": {
+          "old": {
+            "type": "string"
+          },
+          "new": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

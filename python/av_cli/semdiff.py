@@ -13,19 +13,20 @@ moved and by how much* — using the layer-level and chunk-level hashes the hash
 already produces, instead of a file list.
 """
 from __future__ import annotations
+from typing import Any
 
-Tree = dict
+Tree = dict[str, Any]
 
 
-def _layer_map(entry: dict) -> dict[str, str]:
+def _layer_map(entry: dict[str, Any]) -> dict[str, str]:
     return {l["name"]: l["hash"] for l in (entry.get("layers") or [])}
 
 
-def _chunk_hashes(entry: dict) -> set[str]:
+def _chunk_hashes(entry: dict[str, Any]) -> set[str]:
     return {c["hash"] for c in (entry.get("chunks") or [])}
 
 
-def diff_trees(old_tree: Tree | None, new_tree: Tree | None) -> dict:
+def diff_trees(old_tree: Tree | None, new_tree: Tree | None) -> dict[str, Any]:
     """Semantic diff of two flat trees. Never raises on missing sides (None = empty).
 
     Returns a machine dict with per-file entries plus rollups:
@@ -43,7 +44,7 @@ def diff_trees(old_tree: Tree | None, new_tree: Tree | None) -> dict:
     changed = sorted(p for p in set(old_tree) & set(new_tree)
                      if old_tree[p].get("hash") != new_tree[p].get("hash"))
 
-    models: list[dict] = []
+    models: list[dict[str, Any]] = []
     chunks_reused = chunks_new = 0
     for path in sorted(set(new_tree) | set(old_tree)):
         entry = new_tree.get(path) or {}
@@ -103,7 +104,7 @@ def diff_trees(old_tree: Tree | None, new_tree: Tree | None) -> dict:
     DATASET_EXTS = {".parquet", ".csv", ".h5", ".hdf5", ".npz", ".npy", ".arrow",
                     ".jsonl", ".tfrecord", ".wav", ".flac"}
 
-    def _is_dataset(path: str, entry: dict) -> bool:
+    def _is_dataset(path: str, entry: dict[str, Any]) -> bool:
         low = path.lower()
         return any(low.endswith(e) for e in DATASET_EXTS) or "dataset" in low
 
@@ -140,7 +141,7 @@ def diff_trees(old_tree: Tree | None, new_tree: Tree | None) -> dict:
     }
 
 
-def human_summary(sd: dict) -> str:
+def human_summary(sd: dict[str, Any]) -> str:
     """One-sentence plain-language rendering of diff_trees output."""
     f = sd["files"]
     parts: list[str] = []

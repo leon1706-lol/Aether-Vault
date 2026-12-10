@@ -78,7 +78,7 @@ def test_push_flushes_pending_when_server_reachable(repo, monkeypatch):
     monkeypatch.setattr(main_module.VaultClient, "server_available", lambda self: True)
     # flush_pending_push moved to core in the Point-13 split; `push` resolves it from its
     # own command module's namespace, so the patch target follows the new owner.
-    monkeypatch.setattr(cmd_history, "flush_pending_push", lambda repo_root, client: [])
+    monkeypatch.setattr(cmd_history, "flush_pending_push", lambda repo_root, client, **kw: [])
 
     result = invoke("push")
     assert result.exit_code == 0, result.output
@@ -169,7 +169,7 @@ def test_upload_commit_objects_returns_false_when_any_upload_fails(repo, monkeyp
         rel: {"hash": e["hash"], "size": e["size"], "type": e["type"], "layers": e.get("layers", [])}
         for rel, e in idx_entries.items()
     }
-    all_hashes = {info["hash"] for info in tree.values()}
+    {info["hash"] for info in tree.values()}
 
     class FakeClient:
         def batch_check_objects(self, hashes):

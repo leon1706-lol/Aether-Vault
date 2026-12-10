@@ -78,21 +78,11 @@ def diff(target: str | None, base_ref: str | None, content: bool, rtol: float, a
     def _tree_of(ref_or_hash: str | None) -> tuple[str | None, dict]:
         if not ref_or_hash:
             return None, {}
-        commit = load_commit(repo_root, ref_or_hash)
-        if commit is None:
-            # try short-hash resolution through history walking
-            head_branch, head_hash = resolve_head(repo_root)
-            candidates = []
-            commits_dir = repo_root / ".av" / "commits"
-            for p in commits_dir.glob("*.json"):
-                h = p.stem
-                if h.startswith(ref_or_hash):
-                    candidates.append(h)
-            if len(candidates) == 1:
-                commit = load_commit(repo_root, candidates[0])
+        resolved = resolve_rev(repo_root, ref_or_hash)  # branch, tag, HEAD~N, short hash
+        commit = load_commit(repo_root, resolved)
         if commit is None:
             fail(None, "validation", f"Unknown ref or commit: {ref_or_hash}")
-        return commit.get("hash"), commit.get("tree", {})
+        return resolved, commit.get("tree", {})
 
     _, head_hash = resolve_head(repo_root)
     if base_ref:

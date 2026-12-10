@@ -174,7 +174,7 @@ def watch(pattern: str, interval: float, debounce: float, max_commits: int) -> N
                     # env > state). result_sink suppresses _finalize_commit's own human
                     # echoes in JSON mode, matching cmd_history.py's `commit` command.
                     sink_data: dict = {}
-                    json_sink = (lambda result: sink_data.update(result)) if json_mode else None
+                    json_sink = (lambda result: sink_data.update(result)) if json_mode else None  # noqa: B023 -- called before the next iteration
                     commit_hash = _commit(repo_root, f"watch: {rel} @ {time.strftime('%H:%M:%S')}",
                             run_id=resolve_run_id(repo_root), defer_upload=True,
                             result_sink=json_sink, outcome_sink=sink_data.update, idx=idx)

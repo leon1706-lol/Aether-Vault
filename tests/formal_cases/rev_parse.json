@@ -1,0 +1,11368 @@
+{
+ "target": "rev_parse",
+ "spec_files": [
+  "AetherVaultFormal/IgnoreRules.lean",
+  "AetherVaultFormal/RevParse.lean"
+ ],
+ "cases": [
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " main"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "main"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "HEADmain~2^ab12"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "main"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "main"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^2HEAD"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "3~0~0"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       0
+      ],
+      [
+       "~",
+       0
+      ]
+     ],
+     "base": "3"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "3~0~"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       0
+      ],
+      [
+       "~",
+       1
+      ]
+     ],
+     "base": "3"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "3^HEAD"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "12"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "12"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^03a/bHEAD"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^ab12HEAD3ab12"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^0xx"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "main~012~2 "
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       12
+      ],
+      [
+       "~",
+       2
+      ]
+     ],
+     "base": "main"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "main"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "main"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "12~2 ~"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " ^2^2~"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^^2a/b12main"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "3^012main~"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~~0x~0"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "123"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "123"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " ^0"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "12a/b^2"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       2
+      ]
+     ],
+     "base": "12a/b"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^main"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "x~0"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       0
+      ]
+     ],
+     "base": "x"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "HEAD"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "HEAD"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "ab12~^2~"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       1
+      ],
+      [
+       "^",
+       2
+      ],
+      [
+       "~",
+       1
+      ]
+     ],
+     "base": "ab12"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^ xa/b^"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " ^2ab12~2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^212main^12"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^^0^0~"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "12a/b^"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       1
+      ]
+     ],
+     "base": "12a/b"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^0main~0~0HEAD"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^^012^2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~2~2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~^ab12"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "312~0HEAD"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~~0 ~"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " ~~2main^2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^ HEAD^2 "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "main"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "main"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "ab12ab12^2^0 "
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       2
+      ],
+      [
+       "^",
+       0
+      ]
+     ],
+     "base": "ab12ab12"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "3main12x"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "3main12x"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " HEAD^2^0~"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       2
+      ],
+      [
+       "^",
+       0
+      ],
+      [
+       "~",
+       1
+      ]
+     ],
+     "base": "HEAD"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "x^2^012x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " xx^0~0"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       0
+      ],
+      [
+       "~",
+       0
+      ]
+     ],
+     "base": "xx"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " x~2~2"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       2
+      ],
+      [
+       "~",
+       2
+      ]
+     ],
+     "base": "x"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^0ab12"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "main~0^2^0"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       0
+      ],
+      [
+       "^",
+       2
+      ],
+      [
+       "^",
+       0
+      ]
+     ],
+     "base": "main"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "xa/b^"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       1
+      ]
+     ],
+     "base": "xa/b"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^2a/b^0"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~2 HEAD~0^2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "3"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "3"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~main"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^~0"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~0~2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "xmain^2x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " main^2 "
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       2
+      ]
+     ],
+     "base": "main"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "1212ab12"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "1212ab12"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "HEADx"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "HEADx"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^03a/b"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "xxx~"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       1
+      ]
+     ],
+     "base": "xxx"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "a/b"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "a/b"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "12~2~2"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       2
+      ],
+      [
+       "~",
+       2
+      ]
+     ],
+     "base": "12"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " x"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "x"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "a/b^03"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       3
+      ]
+     ],
+     "base": "a/b"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " HEAD~2 "
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       2
+      ]
+     ],
+     "base": "HEAD"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~03~2^ab12"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~0"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "1212^2^2~2"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       2
+      ],
+      [
+       "^",
+       2
+      ],
+      [
+       "~",
+       2
+      ]
+     ],
+     "base": "1212"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^2^212a/bmain"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "HEAD~0x "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "x "
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "x"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "a/ba/b"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "a/ba/b"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^012"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "x"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "x"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "123x^0"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       0
+      ]
+     ],
+     "base": "123x"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~2ab12"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^0^2~2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~03HEAD"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^0^0"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "main"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "main"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~  main~"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "HEAD"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "HEAD"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "3^HEAD3"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~0~0xa/b"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "12^2~2HEAD"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^2main^212"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "ab12"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "ab12"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "3^0a/bmain"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "ab12~0"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       0
+      ]
+     ],
+     "base": "ab12"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~^23"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "HEAD~0~2^2"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       0
+      ],
+      [
+       "~",
+       2
+      ],
+      [
+       "^",
+       2
+      ]
+     ],
+     "base": "HEAD"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "ab12x"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "ab12x"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " 3"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "3"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^0"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "xmainmaina/b~0"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       0
+      ]
+     ],
+     "base": "xmainmaina/b"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " x HEAD^"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       1
+      ]
+     ],
+     "base": "x HEAD"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "main"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "main"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "x^2main~0"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~2^0HEAD"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^2^2^0"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "mainmaina/b~2"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       2
+      ]
+     ],
+     "base": "mainmaina/b"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "x"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "x"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "x ~03"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       3
+      ]
+     ],
+     "base": "x "
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "HEAD~~2^^2"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       1
+      ],
+      [
+       "~",
+       2
+      ],
+      [
+       "^",
+       1
+      ],
+      [
+       "^",
+       2
+      ]
+     ],
+     "base": "HEAD"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "ab12"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "ab12"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "mainab12ab12^0"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       0
+      ]
+     ],
+     "base": "mainab12ab12"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "3~0~"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       0
+      ],
+      [
+       "~",
+       1
+      ]
+     ],
+     "base": "3"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "12~ab12a/b"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^0main main^"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~0^0^ab12~0"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "main~0^"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       0
+      ],
+      [
+       "^",
+       1
+      ]
+     ],
+     "base": "main"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^0main^2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^^0 "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "ab12"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "ab12"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~0~2~"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~03^0"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "a/b^0main"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~0 ^2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "xa/b"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "xa/b"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "12mainxHEAD~"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       1
+      ]
+     ],
+     "base": "12mainxHEAD"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " 3a/b~0~"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       0
+      ],
+      [
+       "~",
+       1
+      ]
+     ],
+     "base": "3a/b"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "3~2~0main~2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "ab12maina/b12~"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       1
+      ]
+     ],
+     "base": "ab12maina/b12"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "ab12 ~2^HEAD"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "HEAD"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "HEAD"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "3^0"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       0
+      ]
+     ],
+     "base": "3"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "12"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "12"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " HEADab12x"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "HEADab12x"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^~2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^2^~012"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "x~0 ^2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^0~23 "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~^23"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~2~2x^2~2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " ~0a/b3x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "a/b "
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "a/b"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^0~0a/bab12"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "ab12^23"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       23
+      ]
+     ],
+     "base": "ab12"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^2main"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "x~0HEAD~2^"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "a/b^2"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       2
+      ]
+     ],
+     "base": "a/b"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~0ab123~03"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~2 "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^0"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~3x~0x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "ab12^0^2~2"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       0
+      ],
+      [
+       "^",
+       2
+      ],
+      [
+       "~",
+       2
+      ]
+     ],
+     "base": "ab12"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^0^2^3"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^0main3"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "ab12~^0"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       1
+      ],
+      [
+       "^",
+       0
+      ]
+     ],
+     "base": "ab12"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~0^2HEADHEAD~0"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " ^12~23"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~0"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "HEAD^0HEADx"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "12"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "12"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "HEAD"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "HEAD"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "3ab12ab12"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "3ab12ab12"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^0a/b"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " ab12~0"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       0
+      ]
+     ],
+     "base": "ab12"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "main"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "main"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~0^0"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "HEAD"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "HEAD"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~2^ "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~2~0"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~2~~2~0"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~0a/bx^"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "a/bHEAD^2~2"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       2
+      ],
+      [
+       "~",
+       2
+      ]
+     ],
+     "base": "a/bHEAD"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~2a/b"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~0^0~2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "12HEADmain"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "12HEADmain"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~0"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~HEADHEAD ab12"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "12  x^2"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       2
+      ]
+     ],
+     "base": "12  x"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^^2~0"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^0 ^"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "mainmainHEAD"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "mainmainHEAD"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~2^^0"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "main^2~2HEAD"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~2^0^0HEAD"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "HEAD3~0HEAD"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "1212 ~2"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "~",
+       2
+      ]
+     ],
+     "base": "1212 "
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~2^^2"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "main^"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       1
+      ]
+     ],
+     "base": "main"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "a/b12^ab12"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " 3~ ab12"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "a/b~^2main"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "^0x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "main^ab12main"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~2~x "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "123 HEAD^"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       1
+      ]
+     ],
+     "base": "123 HEAD"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "a/b"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "a/b"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "~~2^012"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "HEAD^main"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "main12 "
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "main12"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": " ^0~0main"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "3^~"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [
+      [
+       "^",
+       1
+      ],
+      [
+       "~",
+       1
+      ]
+     ],
+     "base": "3"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": "main"
+   },
+   "expected": {
+    "parsed": {
+     "ops": [],
+     "base": "main"
+    }
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "rev": ""
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [],
+     [
+      3,
+      4
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      2
+     ],
+     [
+      "^",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ],
+     [
+      "^",
+      2
+     ],
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      1
+     ],
+     [
+      "~",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": 2
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 1
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 7,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      3
+     ],
+     [
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      2
+     ],
+     [
+      "~",
+      3
+     ],
+     [
+      "^",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "~",
+      1
+     ],
+     [
+      "~",
+      1
+     ],
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      1
+     ],
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      1
+     ],
+     [
+      "~",
+      0
+     ],
+     [
+      "^",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 1
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      1
+     ],
+     [
+      "~",
+      0
+     ],
+     [
+      "^",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 6,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [],
+     [],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": 5
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": 1
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      1,
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      2
+     ],
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      1
+     ],
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [],
+     [
+      1
+     ],
+     [
+      4
+     ],
+     [
+      0,
+      3,
+      4
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "^",
+      2
+     ],
+     [
+      "~",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      3
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 1
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 6,
+    "parents": [
+     [],
+     [],
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      2,
+      0
+     ],
+     [],
+     [
+      3,
+      0,
+      5
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      3
+     ],
+     [
+      "^",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      0
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ],
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ],
+     [
+      "^",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 6,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [],
+     [
+      0
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4
+     ],
+     [
+      4
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": 4
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "~",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      2,
+      0
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "^",
+      3
+     ],
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1,
+      2
+     ],
+     [],
+     []
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 7,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0,
+      3,
+      1
+     ],
+     [
+      0
+     ],
+     [
+      0,
+      4,
+      2
+     ],
+     [
+      4,
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      2
+     ],
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": 1
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 1
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ],
+     [
+      "^",
+      3
+     ],
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      2
+     ],
+     [
+      2,
+      1,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "^",
+      2
+     ],
+     [
+      "^",
+      3
+     ],
+     [
+      "^",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      3
+     ],
+     [
+      "^",
+      3
+     ],
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      2
+     ],
+     [
+      "^",
+      3
+     ],
+     [
+      "~",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ],
+     [
+      "~",
+      1
+     ],
+     [
+      "^",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "^",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ],
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [],
+     [
+      2,
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      3
+     ],
+     [
+      "~",
+      1
+     ],
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [],
+     [
+      1,
+      0
+     ],
+     [],
+     [],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ],
+     [
+      "^",
+      3
+     ],
+     [
+      "~",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ],
+     [],
+     [],
+     [
+      1,
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      2
+     ],
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [],
+     [
+      0,
+      1
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ],
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [],
+     [],
+     [
+      1,
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ],
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      1,
+      0
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 1
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 5,
+    "parents": [
+     [],
+     [],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      4,
+      0
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 5
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 3
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 7,
+    "parents": [
+     [],
+     [],
+     [],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      3
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ],
+     [
+      "~",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": 3
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      2
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      2
+     ],
+     [
+      "^",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [],
+     [],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      1
+     ],
+     [
+      "~",
+      1
+     ],
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": 2
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      0
+     ],
+     [
+      "^",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 6,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      3
+     ],
+     [
+      2
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 6
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [],
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 7,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [],
+     [],
+     [],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      1
+     ],
+     [
+      "~",
+      2
+     ],
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      5
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "^",
+      2
+     ],
+     [
+      "~",
+      0
+     ],
+     [
+      "~",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ],
+     [
+      "^",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      2
+     ],
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ],
+     [
+      "^",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      2,
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ],
+     [
+      "^",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      2
+     ],
+     [
+      5
+     ],
+     [
+      5
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ],
+     [
+      "^",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ],
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 5,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      0
+     ],
+     [],
+     [
+      1,
+      3
+     ],
+     [
+      6,
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": 5
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      2,
+      0
+     ],
+     [
+      1
+     ],
+     [],
+     [
+      4
+     ],
+     [
+      4
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     []
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 5,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [],
+     [],
+     [
+      4
+     ],
+     [
+      5
+     ],
+     [
+      6
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      1
+     ],
+     [
+      "~",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      1,
+      0,
+      2
+     ],
+     [
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ],
+     [
+      "~",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      2
+     ],
+     [
+      "^",
+      0
+     ],
+     [
+      "^",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      1
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "~",
+      0
+     ],
+     [
+      "^",
+      0
+     ],
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 2
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      3,
+      0,
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ],
+     [
+      "~",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1
+     ],
+     [],
+     [
+      2,
+      3,
+      0
+     ],
+     [
+      3
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 4
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [],
+     [
+      0,
+      3
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0,
+      5
+     ],
+     [
+      5,
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      0
+     ],
+     [
+      "^",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      2
+     ],
+     [
+      "^",
+      3
+     ],
+     [
+      "^",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 5,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [],
+     [
+      2
+     ],
+     [
+      0
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "~",
+      0
+     ],
+     [
+      "^",
+      2
+     ],
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 7,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ],
+     [
+      "~",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [],
+     [
+      1,
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ],
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": 1
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [],
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      0,
+      3,
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      1
+     ],
+     [
+      "~",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [],
+     [],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      2
+     ],
+     [
+      "~",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [],
+     [
+      3,
+      0
+     ],
+     [],
+     []
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 1
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ],
+     [
+      "^",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [],
+     [
+      1
+     ],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": 4
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0,
+      1,
+      2
+     ],
+     [],
+     [
+      0,
+      3
+     ],
+     [],
+     [
+      6,
+      2,
+      3
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": 1
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [],
+     [
+      2
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ],
+     [
+      "~",
+      2
+     ],
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 1
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     []
+    ],
+    "ops": [
+     [
+      "^",
+      3
+     ],
+     [
+      "~",
+      3
+     ],
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ],
+     [
+      "^",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ],
+     [
+      "~",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1
+     ],
+     [],
+     [
+      4
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ],
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 5,
+    "parents": [
+     [],
+     [],
+     [],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3,
+      2
+     ],
+     [
+      3
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      1
+     ],
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      0
+     ],
+     [
+      "^",
+      3
+     ],
+     [
+      "^",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [],
+     [
+      3
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 3
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      1
+     ],
+     [
+      "^",
+      3
+     ],
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "^",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 2
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      0,
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "~",
+      2
+     ],
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [],
+     [
+      1,
+      0
+     ],
+     [
+      2
+     ],
+     [
+      2
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ],
+     [
+      "^",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": 2
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      4,
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ],
+     [
+      "~",
+      3
+     ],
+     [
+      "^",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 6,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [],
+     []
+    ],
+    "ops": [
+     [
+      "~",
+      1
+     ],
+     [
+      "^",
+      3
+     ],
+     [
+      "~",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "~",
+      0
+     ],
+     [
+      "~",
+      0
+     ],
+     [
+      "~",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 7,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     []
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 7
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 7,
+    "parents": [
+     [],
+     [],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      3
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 7
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      1
+     ],
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [],
+     [],
+     [
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 1
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 5,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ],
+     [
+      "^",
+      2
+     ],
+     [
+      "^",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      0
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 4
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "^",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      2
+     ],
+     [
+      "~",
+      0
+     ],
+     [
+      "^",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [],
+     [],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      2
+     ],
+     [
+      "^",
+      1
+     ],
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      1
+     ],
+     [
+      "^",
+      3
+     ],
+     [
+      "^",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [],
+     [
+      4,
+      0,
+      1
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "~",
+      0
+     ],
+     [
+      "~",
+      2
+     ],
+     [
+      "^",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [],
+     [
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [],
+     [],
+     [
+      5,
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ],
+     [
+      "~",
+      3
+     ],
+     [
+      "^",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     []
+    ],
+    "ops": [
+     [
+      "~",
+      2
+     ],
+     [
+      "^",
+      0
+     ],
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [],
+     [],
+     [
+      2
+     ],
+     [
+      1
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 2
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 7,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      2,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0
+     ],
+     [
+      4,
+      3,
+      0
+     ],
+     [
+      4
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": 7
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [],
+     [
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      1
+     ],
+     [
+      "~",
+      0
+     ],
+     [
+      "~",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      2
+     ],
+     [
+      "~",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "^",
+      3
+     ],
+     [
+      "^",
+      0
+     ],
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      2
+     ],
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [],
+     []
+    ],
+    "ops": [
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 5,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      6,
+      5,
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      1
+     ],
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      2
+     ],
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      0
+     ],
+     [
+      2,
+      3
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "~",
+      2
+     ],
+     [
+      "~",
+      2
+     ],
+     [
+      "~",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [],
+     [
+      1,
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [],
+     [],
+     [
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": 2
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 4
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 1
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      2,
+      0,
+      3
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      2
+     ],
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      0
+     ],
+     [
+      "^",
+      0
+     ],
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 5,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      1,
+      0,
+      2
+     ],
+     [
+      0,
+      2,
+      3
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      2
+     ],
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 6,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      3
+     ],
+     []
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 6
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      3
+     ],
+     [
+      "~",
+      2
+     ],
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [],
+     [],
+     [
+      1,
+      0
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 3
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      1
+     ],
+     [
+      "~",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 1
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 5,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [],
+     [
+      3
+     ],
+     [
+      4,
+      0
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 5
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [],
+     [
+      1,
+      0
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0
+     ],
+     [],
+     [
+      1,
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      0
+     ],
+     [
+      "~",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 3
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ],
+     [
+      "~",
+      0
+     ],
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [],
+     [
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      2,
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      3
+     ],
+     [
+      "^",
+      0
+     ],
+     [
+      "^",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     []
+    ],
+    "ops": [
+     [
+      "^",
+      1
+     ],
+     [
+      "~",
+      3
+     ],
+     [
+      "~",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 2
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      2
+     ],
+     [
+      "^",
+      0
+     ],
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ],
+     [
+      "~",
+      0
+     ],
+     [
+      "^",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      2,
+      4,
+      3
+     ],
+     [
+      5
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      0
+     ],
+     [
+      "^",
+      3
+     ],
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [],
+     []
+    ],
+    "ops": [
+     [
+      "~",
+      1
+     ],
+     [
+      "^",
+      0
+     ],
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      1
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      4
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "^",
+      3
+     ],
+     [
+      "^",
+      3
+     ],
+     [
+      "~",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [],
+     [],
+     [
+      2,
+      0
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": 3
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      3
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      3
+     ],
+     [
+      "^",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      3
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      5
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      1
+     ],
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      0,
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ],
+     [
+      "~",
+      1
+     ],
+     [
+      "~",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "~",
+      1
+     ],
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [],
+     [],
+     [
+      2
+     ],
+     [
+      3
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      6
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      1
+     ],
+     [
+      "^",
+      3
+     ],
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      4,
+      3,
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      1
+     ],
+     [
+      "^",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      2
+     ],
+     [
+      "~",
+      3
+     ],
+     [
+      "~",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      1,
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": 3
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      1
+     ],
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [],
+     [
+      0,
+      1
+     ],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      4
+     ],
+     []
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 4
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      0
+     ],
+     [
+      2
+     ],
+     [
+      1
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "^",
+      0
+     ],
+     [
+      "^",
+      3
+     ],
+     [
+      "^",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 5,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      0,
+      3,
+      4
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 5
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 5,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      2,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [],
+     [
+      4,
+      5
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 5
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 5,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     []
+    ],
+    "ops": [
+     [
+      "~",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": 5
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [],
+     [
+      3,
+      0
+     ],
+     [
+      3
+     ],
+     [
+      5,
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      3
+     ],
+     [
+      "~",
+      3
+     ],
+     [
+      "^",
+      1
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [],
+     [
+      2,
+      3,
+      1
+     ],
+     [],
+     [
+      0,
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      3
+     ],
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     []
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 1
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [],
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      2
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      0
+     ],
+     [
+      "^",
+      2
+     ],
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 2
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 3,
+    "parents": [
+     [],
+     [],
+     [
+      1
+     ],
+     [
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      1
+     ],
+     [
+      "^",
+      0
+     ],
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      1,
+      0
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      3
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": 4
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 0,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      1
+     ],
+     [
+      "~",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "ops": [
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 5,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [
+      2,
+      1
+     ],
+     [
+      0
+     ],
+     [],
+     []
+    ],
+    "ops": [
+     [
+      "~",
+      2
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [],
+     [],
+     [],
+     [],
+     [
+      4
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      1
+     ],
+     [
+      "~",
+      0
+     ],
+     [
+      "^",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 1,
+    "parents": [
+     [],
+     []
+    ],
+    "ops": [
+     [
+      "^",
+      1
+     ],
+     [
+      "^",
+      3
+     ]
+    ]
+   },
+   "expected": {
+    "result": null
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 7,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4
+     ],
+     [
+      5
+     ],
+     [
+      1
+     ]
+    ],
+    "ops": [
+     [
+      "~",
+      2
+     ],
+     [
+      "~",
+      0
+     ],
+     [
+      "~",
+      0
+     ]
+    ]
+   },
+   "expected": {
+    "result": 0
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 2,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 2
+   }
+  },
+  {
+   "kind": "walk",
+   "input": {
+    "start": 4,
+    "parents": [
+     [],
+     [
+      0
+     ],
+     [],
+     [],
+     [
+      2,
+      1
+     ]
+    ],
+    "ops": []
+   },
+   "expected": {
+    "result": 4
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": [
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": [
+     "abcdef"
+    ]
+   },
+   "expected": {
+    "match": "abcdef",
+    "hits": [
+     "abcdef"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "12",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "1",
+    "candidates": [
+     "ab",
+     "abcdef",
+     "abce",
+     "abcd"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": [
+     "abce",
+     "ab",
+     "abcdef"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": [
+     "abce",
+     "abcdef"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": [
+     "abcd"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": [
+     "1234",
+     "ab12"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": [
+     "abcdef",
+     "1234",
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": "abcdef",
+    "hits": [
+     "abcdef"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab",
+    "candidates": [
+     "1234",
+     "abcd",
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": "ab",
+    "hits": [
+     "ab"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab12",
+    "candidates": [
+     "ab12",
+     "ab",
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": "ab12",
+    "hits": [
+     "ab12"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "1",
+    "candidates": [
+     "1234",
+     "abcd",
+     "abcdef",
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": "1234",
+    "hits": [
+     "1234"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": [
+     "abce"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "12",
+    "candidates": [
+     "abcd",
+     "abce",
+     "ab12"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "zz",
+    "candidates": [
+     "ab12",
+     "abcd",
+     "abce"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "zz",
+    "candidates": [
+     "1234",
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": [
+     "abcdef",
+     "ab12",
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": "abcdef",
+    "hits": [
+     "abcdef"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "12",
+    "candidates": [
+     "1234",
+     "abce"
+    ]
+   },
+   "expected": {
+    "match": "1234",
+    "hits": [
+     "1234"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": [
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": [
+     "abce",
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": "abce",
+    "hits": [
+     "abce"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": [
+     "ab12",
+     "1234",
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "zz",
+    "candidates": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab",
+    "candidates": [
+     "abcdef",
+     "1234",
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": "ab",
+    "hits": [
+     "ab"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "12",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "1",
+    "candidates": [
+     "abce",
+     "abcd",
+     "1234",
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": "1234",
+    "hits": [
+     "1234"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "1",
+    "candidates": [
+     "abcd",
+     "1234",
+     "ab12"
+    ]
+   },
+   "expected": {
+    "match": "1234",
+    "hits": [
+     "1234"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab",
+    "candidates": [
+     "abce"
+    ]
+   },
+   "expected": {
+    "match": "abce",
+    "hits": [
+     "abce"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "12",
+    "candidates": [
+     "1234",
+     "abcdef",
+     "abce"
+    ]
+   },
+   "expected": {
+    "match": "1234",
+    "hits": [
+     "1234"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "1",
+    "candidates": [
+     "ab12",
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": [
+     "ab12",
+     "1234",
+     "abcd"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "zz",
+    "candidates": [
+     "ab12",
+     "abcd"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": [
+     "abcdef",
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": "abcdef",
+    "hits": [
+     "abcdef"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": [
+     "abcdef",
+     "ab",
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": "abcdef",
+    "hits": [
+     "abcdef"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "1",
+    "candidates": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "1",
+    "candidates": [
+     "ab",
+     "abcdef",
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": "1234",
+    "hits": [
+     "1234"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "12",
+    "candidates": [
+     "abcdef"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab12",
+    "candidates": [
+     "ab",
+     "1234",
+     "abce",
+     "ab12"
+    ]
+   },
+   "expected": {
+    "match": "ab12",
+    "hits": [
+     "ab12"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "zz",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "1",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "12",
+    "candidates": [
+     "ab12",
+     "ab",
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": "1234",
+    "hits": [
+     "1234"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab12",
+    "candidates": [
+     "abce",
+     "ab",
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": [
+     "ab12",
+     "1234",
+     "abcd"
+    ]
+   },
+   "expected": {
+    "match": "abcd",
+    "hits": [
+     "abcd"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": [
+     "abcdef"
+    ]
+   },
+   "expected": {
+    "match": "abcdef",
+    "hits": [
+     "abcdef"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": [
+     "abcdef",
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": "abcdef",
+    "hits": [
+     "abcdef"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": [
+     "ab12",
+     "abce"
+    ]
+   },
+   "expected": {
+    "match": "abce",
+    "hits": [
+     "abce"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": [
+     "1234",
+     "abcdef"
+    ]
+   },
+   "expected": {
+    "match": "abcdef",
+    "hits": [
+     "abcdef"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab12",
+    "candidates": [
+     "abcdef",
+     "abce",
+     "abcd"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": [
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": [
+     "abcdef",
+     "abcd"
+    ]
+   },
+   "expected": {
+    "match": "abcdef",
+    "hits": [
+     "abcdef"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": [
+     "abcd",
+     "abcdef",
+     "ab12"
+    ]
+   },
+   "expected": {
+    "match": "abcdef",
+    "hits": [
+     "abcdef"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "12",
+    "candidates": [
+     "abcdef",
+     "1234",
+     "ab12"
+    ]
+   },
+   "expected": {
+    "match": "1234",
+    "hits": [
+     "1234"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "1",
+    "candidates": [
+     "ab12"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "zz",
+    "candidates": [
+     "abce"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": [
+     "ab",
+     "abce",
+     "ab12"
+    ]
+   },
+   "expected": {
+    "match": "abce",
+    "hits": [
+     "abce"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": [
+     "1234",
+     "ab12"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": [
+     "ab12",
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab",
+    "candidates": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": "ab",
+    "hits": [
+     "ab"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "1",
+    "candidates": [
+     "abcd",
+     "1234",
+     "ab12"
+    ]
+   },
+   "expected": {
+    "match": "1234",
+    "hits": [
+     "1234"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab",
+    "candidates": [
+     "1234",
+     "abcd"
+    ]
+   },
+   "expected": {
+    "match": "abcd",
+    "hits": [
+     "abcd"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": [
+     "ab",
+     "abcd",
+     "abce"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": [
+     "abcd",
+     "abce"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab12",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": [
+     "abcd",
+     "abce",
+     "abcdef",
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": "abcdef",
+    "hits": [
+     "abcdef"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": [
+     "abcd",
+     "ab",
+     "abce"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": [
+     "abcd",
+     "abce"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": [
+     "abcdef",
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": "abcdef",
+    "hits": [
+     "abcdef"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab12",
+    "candidates": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "12",
+    "candidates": [
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": "1234",
+    "hits": [
+     "1234"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab",
+    "candidates": [
+     "ab",
+     "ab12"
+    ]
+   },
+   "expected": {
+    "match": "ab",
+    "hits": [
+     "ab"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "1",
+    "candidates": [
+     "ab12",
+     "1234",
+     "abcdef",
+     "abcd"
+    ]
+   },
+   "expected": {
+    "match": "1234",
+    "hits": [
+     "1234"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab",
+    "candidates": [
+     "abce",
+     "abcd"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": [
+     "abce",
+     "abcd"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "zz",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab",
+    "candidates": [
+     "abcd",
+     "ab12"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": [
+     "abcd",
+     "ab12"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": [
+     "abcd",
+     "ab",
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": "abcd",
+    "hits": [
+     "abcd"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": [
+     "1234",
+     "abcd"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "zz",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "zz",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "12",
+    "candidates": [
+     "abce"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab",
+    "candidates": [
+     "abce",
+     "abcd"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": [
+     "abce",
+     "abcd"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab12",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "zz",
+    "candidates": [
+     "1234",
+     "abcdef",
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab12",
+    "candidates": [
+     "abcd",
+     "ab12"
+    ]
+   },
+   "expected": {
+    "match": "ab12",
+    "hits": [
+     "ab12"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "12",
+    "candidates": [
+     "ab12",
+     "abcd"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab12",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab",
+    "candidates": [
+     "ab12",
+     "abcd"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": [
+     "ab12",
+     "abcd"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab12",
+    "candidates": [
+     "abcd",
+     "abcdef",
+     "ab12",
+     "abce"
+    ]
+   },
+   "expected": {
+    "match": "ab12",
+    "hits": [
+     "ab12"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "zz",
+    "candidates": [
+     "abce",
+     "1234",
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": [
+     "abcd",
+     "ab12",
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": "abcd",
+    "hits": [
+     "abcd"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "12",
+    "candidates": [
+     "ab12",
+     "abcdef"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": [
+     "ab12"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab12",
+    "candidates": [
+     "abcd",
+     "abcdef"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "12",
+    "candidates": [
+     "ab",
+     "ab12"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": [
+     "abce",
+     "ab12"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": [
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "12",
+    "candidates": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": [
+     "abcd",
+     "abce"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": [
+     "ab",
+     "abcdef"
+    ]
+   },
+   "expected": {
+    "match": "abcdef",
+    "hits": [
+     "abcdef"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "12",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "zz",
+    "candidates": [
+     "ab12",
+     "ab",
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": [
+     "abcd",
+     "ab",
+     "abcdef"
+    ]
+   },
+   "expected": {
+    "match": "abcd",
+    "hits": [
+     "abcd"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "1",
+    "candidates": [
+     "ab12",
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": [
+     "ab",
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "1",
+    "candidates": [
+     "abcdef",
+     "abcd",
+     "1234",
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": "1234",
+    "hits": [
+     "1234"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab",
+    "candidates": [
+     "1234",
+     "ab",
+     "abce",
+     "ab12"
+    ]
+   },
+   "expected": {
+    "match": "ab",
+    "hits": [
+     "ab"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab12",
+    "candidates": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab",
+    "candidates": [
+     "abcd",
+     "1234",
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": "ab",
+    "hits": [
+     "ab"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "1",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "1",
+    "candidates": [
+     "ab",
+     "abcd"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": [
+     "ab12",
+     "abcd",
+     "ab",
+     "abcdef"
+    ]
+   },
+   "expected": {
+    "match": "abcdef",
+    "hits": [
+     "abcdef"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "zz",
+    "candidates": [
+     "abcdef"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": [
+     "abcd"
+    ]
+   },
+   "expected": {
+    "match": "abcd",
+    "hits": [
+     "abcd"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": [
+     "abcd",
+     "ab",
+     "abce"
+    ]
+   },
+   "expected": {
+    "match": "abcd",
+    "hits": [
+     "abcd"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "1",
+    "candidates": [
+     "abcd",
+     "abcdef",
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": [
+     "ab12"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": [
+     "abce",
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": "abce",
+    "hits": [
+     "abce"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": [
+     "ab",
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": [
+     "ab12",
+     "abcd",
+     "abcdef"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": [
+     "abcd",
+     "abcdef"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": [
+     "1234",
+     "ab12",
+     "abcd"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab12",
+    "candidates": [
+     "ab",
+     "abcdef"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab12",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "zz",
+    "candidates": [
+     "1234",
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "zz",
+    "candidates": [
+     "ab12",
+     "ab",
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "zz",
+    "candidates": [
+     "ab",
+     "abce",
+     "ab12"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "zz",
+    "candidates": [
+     "abcd",
+     "abce",
+     "abcdef"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": [
+     "abce",
+     "abcdef"
+    ]
+   },
+   "expected": {
+    "match": "abcdef",
+    "hits": [
+     "abcdef"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "1",
+    "candidates": [
+     "abce",
+     "abcdef",
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": "1234",
+    "hits": [
+     "1234"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abc",
+    "candidates": [
+     "ab12",
+     "abce"
+    ]
+   },
+   "expected": {
+    "match": "abce",
+    "hits": [
+     "abce"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab12",
+    "candidates": [
+     "abcd"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "zz",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "12",
+    "candidates": [
+     "abcd"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": [
+     "abcd",
+     "abcdef"
+    ]
+   },
+   "expected": {
+    "match": "abcdef",
+    "hits": [
+     "abcdef"
+    ]
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "ab12",
+    "candidates": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcdef",
+    "candidates": [
+     "ab12"
+    ]
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "abcd",
+    "candidates": []
+   },
+   "expected": {
+    "match": null,
+    "hits": []
+   }
+  },
+  {
+   "kind": "pick",
+   "input": {
+    "prefix": "1",
+    "candidates": [
+     "1234"
+    ]
+   },
+   "expected": {
+    "match": "1234",
+    "hits": [
+     "1234"
+    ]
+   }
+  },
+  {
+   "kind": "hex",
+   "input": {
+    "text": "abcd"
+   },
+   "expected": {
+    "hex": true
+   }
+  },
+  {
+   "kind": "hex",
+   "input": {
+    "text": "ABCD"
+   },
+   "expected": {
+    "hex": true
+   }
+  },
+  {
+   "kind": "hex",
+   "input": {
+    "text": "abc"
+   },
+   "expected": {
+    "hex": false
+   }
+  },
+  {
+   "kind": "hex",
+   "input": {
+    "text": "zzzz"
+   },
+   "expected": {
+    "hex": false
+   }
+  },
+  {
+   "kind": "hex",
+   "input": {
+    "text": "0123456789abcdef"
+   },
+   "expected": {
+    "hex": true
+   }
+  },
+  {
+   "kind": "hex",
+   "input": {
+    "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "hex": true
+   }
+  },
+  {
+   "kind": "hex",
+   "input": {
+    "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "hex": false
+   }
+  },
+  {
+   "kind": "hex",
+   "input": {
+    "text": "ab cd"
+   },
+   "expected": {
+    "hex": false
+   }
+  },
+  {
+   "kind": "hex",
+   "input": {
+    "text": ""
+   },
+   "expected": {
+    "hex": false
+   }
+  }
+ ],
+ "spec_sha256": "67e952a7cfc43f1321c0fbadeba28bbcaaef7c37920eef8469971748ea482d72"
+}

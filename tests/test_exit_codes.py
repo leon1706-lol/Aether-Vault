@@ -10,7 +10,6 @@ can never silently drift from the docs again.
 
 import json
 
-import pytest
 from click.testing import CliRunner
 
 from python.av_cli.main import cli

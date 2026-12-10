@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import base64
 import datetime
-import json
 import os
 from pathlib import Path
 
@@ -113,7 +112,12 @@ def fingerprint(public_key_bytes: bytes) -> str:
     fingerprint says nothing about who controls the key."""
     import hashlib
 
-    digest = hashlib.sha256(public_key_bytes).hexdigest()[:16]
+    return format_fingerprint(hashlib.sha256(public_key_bytes).hexdigest())
+
+
+def format_fingerprint(digest_hex: str) -> str:
+    """First 16 hex characters of `digest_hex` as four groups of four joined by ':'."""
+    digest = digest_hex[:16]
     return ":".join(digest[i:i + 4] for i in range(0, 16, 4))
 
 

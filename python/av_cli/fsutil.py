@@ -22,6 +22,24 @@ from .exceptions import AmbiguousCommitHash, RepoLockedError
 USER_CONFIG_DIR = Path.home() / ".aether-vault"
 
 
+_EXT = chr(92) * 2 + "?" + chr(92)  # the extended-length prefix: two backslashes, "?", backslash
+
+
+def long_path(path: Path | str) -> Path:
+    """`path` made safe past Windows' 260-char MAX_PATH: absolute with the extended-length
+    prefix there (UNC shares become the `UNC` form), unchanged elsewhere. Claude memory
+    folders encode the whole project path in their name, so `av migrate` hit the limit."""
+    p = Path(path)
+    if os.name != "nt":
+        return p
+    absolute = os.path.abspath(str(p))
+    if absolute.startswith(_EXT):
+        return Path(absolute)
+    if absolute.startswith(chr(92) * 2):
+        return Path(_EXT + "UNC" + absolute[1:])
+    return Path(_EXT + absolute)
+
+
 def get_version() -> str:
     """Banner/`--version` string, resolved locally with zero network cost. setuptools-scm
     regenerates `av_cli/_version.py` on every build; metadata and a literal fallback cover

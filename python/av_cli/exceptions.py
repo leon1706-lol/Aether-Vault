@@ -62,6 +62,12 @@ class MissingObjectError(ReportedValidationError):
     reason = "missing_object"
 
 
+class RemoteError(ReportedValidationError):
+    """`--remote NAME` names no configured remote."""
+
+    reason = "unknown_remote"
+
+
 class StorageError(AetherVaultException):
     """Raised when local storage operations fail."""
     pass

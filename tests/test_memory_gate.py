@@ -14,7 +14,6 @@ import importlib.util
 import os
 import shutil
 import statistics
-import sys
 from pathlib import Path
 
 import pytest
@@ -49,9 +48,11 @@ def _multiplier() -> float:
 
 
 def _av() -> str:
-    av = shutil.which("av")
+    from _launchers import interpreter_script
+
+    av = interpreter_script("av")
     if av is None:
-        pytest.skip("av not on PATH")
+        pytest.skip("no `av` in this interpreter's scripts dir")
     return av
 
 

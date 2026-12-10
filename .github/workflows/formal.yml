@@ -1,0 +1,106 @@
+name: Formal proofs
+
+# The Lean 4 specs in formal/ (Mathlib from its cache): the build, no `sorry`, the axioms each theorem rests on, and the
+# differential cases regenerated from the specs and compared with the committed ones. Needs no secret and writes nothing.
+on:
+  push:
+    branches: [master]
+    paths:
+      - "formal/**"
+      - "tests/formal_cases/**"
+      - "scripts/check_axioms.py"
+      - "scripts/formal_inventory.py"
+      - ".github/workflows/formal.yml"
+      - "python/av_cli/attributes.py"
+      - "python/av_cli/audit_chain_verify.py"
+      - "python/av_cli/casobj.py"
+      - "python/av_cli/core.py"
+      - "python/av_cli/daemon_common.py"
+      - "python/av_cli/daemon_protocol.py"
+      - "python/av_cli/docker_runtime.py"
+      - "python/av_cli/domains/aero.py"
+      - "python/av_cli/domains/maths.py"
+      - "python/av_cli/domains/physics.py"
+      - "python/av_cli/freeze_gate.py"
+      - "python/av_cli/handoff.py"
+      - "python/av_cli/machine.py"
+      - "python/av_cli/merge.py"
+      - "python/av_cli/pointer.py"
+      - "python/av_cli/policy_gate.py"
+      - "python/av_cli/review_gate.py"
+      - "python/av_cli/revparse.py"
+      - "python/av_cli/sandbox/drivers/kubernetes.py"
+      - "python/av_cli/sandbox/drivers/slurm.py"
+      - "python/av_cli/sandbox/manifest.py"
+      - "python/av_cli/semdiff.py"
+      - "python/av_cli/signing.py"
+      - "python/av_cli/stage_math.py"
+      - "python/av_cli/sweeps.py"
+      - "python/av_cli/sync.py"
+      - "python/av_cli/update_check.py"
+      - "python/av_sdk/exceptions.py"
+      - "python/av_server/authz.py"
+      - "python/av_server/budget_rules.py"
+      - "python/av_server/gc_mark.py"
+      - "python/av_server/rate_limit.py"
+      - "python/av_server/refnames.py"
+      - "python/av_server/server.py"
+      - "python/av_server/sso_common.py"
+      - "python/av_server/sso_crypto.py"
+      - "src/core.cpp"
+  pull_request:
+    paths:
+      - "formal/**"
+      - "tests/formal_cases/**"
+  schedule:
+    - cron: "11 5 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: formal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prove:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Aether-Vault (for `av prove`)
+        run: pip install -e .[dev]
+
+      - name: Install Lean (elan)
+        run: |
+          # The installer at a fixed commit, checked by hash, never master.
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/9605b24b08cf68b78dce0014b6fa01be1f8e2cee/elan-init.sh -o elan-init.sh
+          echo "a620ff1641616222c8d37c54845492004bb84d6877cdbc944dd65c1aa685bf53  elan-init.sh" | sha256sum -c -
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: No sorry in any spec
+        run: av prove --check-sorry
+
+      - name: Mathlib from its cache, then build every spec
+        working-directory: formal
+        run: |
+          lake exe cache get
+          lake build AetherVaultFormal
+
+      - name: Regenerate the differential cases and compare with the committed ones
+        run: |
+          av prove --regen-cases
+          git diff --exit-code -- tests/formal_cases
+
+      - name: Which axioms does each theorem rest on
+        run: python scripts/check_axioms.py
+
+      - name: Every function is classified
+        run: python scripts/formal_inventory.py

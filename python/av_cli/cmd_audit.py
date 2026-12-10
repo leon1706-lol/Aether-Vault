@@ -3,7 +3,6 @@ server-side (DBAuditLog); this is its human/agent-facing query surface for filte
 paging results. Read-only — pruning lives server-side.
 """
 
-import datetime
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import current_output_mode, emit_json, resolve_remote
@@ -176,15 +175,20 @@ def export_entries(action: str | None, action_prefix: str | None, project_id: st
               help="Hex-encoded ed25519 public key for --export mode. Without it, "
                    "--export fetches the key from the server once (still not trusting "
                    "the server's own verify computation, just its published key).")
-def verify_chain(since_id: int, export_path: str | None, public_key_hex: str | None) -> None:
+@click.option("--expect-last-hash", "expect_last_hash", default=None,
+              help="With --export: the head hash you recorded elsewhere. An export whose last row differs "
+                   "was truncated or extended, which a valid chain alone cannot reveal.")
+def verify_chain(since_id: int, export_path: str | None, public_key_hex: str | None, expect_last_hash: str | None) -> None:
     """Verify the audit log's hash chain is intact (v1.3.3, WP-32) — reports the first
     broken row, if any, and whether present signatures verify."""
     repo_root = ensure_repo()
     client = _client(repo_root)
 
     if export_path:
-        _verify_export_offline(client, export_path, public_key_hex)
+        _verify_export_offline(client, export_path, public_key_hex, expect_last_hash)
         return
+    if expect_last_hash:
+        raise click.UsageError("--expect-last-hash only applies together with --export.")
 
     try:
         resp = client.session.get(f"{client.server_url}/api/admin/audit/verify",
@@ -213,7 +217,7 @@ def verify_chain(since_id: int, export_path: str | None, public_key_hex: str | N
             raise SystemExit(15)
 
 
-def _verify_export_offline(client, export_path: str, public_key_hex: str | None) -> None:
+def _verify_export_offline(client, export_path: str, public_key_hex: str | None, expect_last_hash: str | None = None) -> None:
     """Recomputes the chain entirely locally from a jsonl export, never asking the server
     to grade its own homework. The only optional server round trip fetches the public key."""
     from .audit_chain_verify import verify_export
@@ -229,10 +233,15 @@ def _verify_export_offline(client, export_path: str, public_key_hex: str | None)
     with open(export_path, encoding="utf-8") as f:
         rows = [json.loads(line) for line in f if line.strip()]
 
-    result = verify_export(rows, public_key_hex)
+    result = verify_export(rows, public_key_hex, expect_last_hash)
     if current_output_mode() == "json":
         emit_json(None, "audit verify", data=result)
+        if result.get("head_mismatch"):
+            raise SystemExit(15)
         return
+    if not result["ok"] and result.get("head_mismatch"):
+        click.secho(f"[FAIL] The export ends at {result['last_hash']}, not the expected {expect_last_hash}: rows were cut off or added.", fg="red")
+        raise SystemExit(15)
     if result["ok"]:
         click.secho(f"[OK] Chain intact (offline, {result['checked']} row(s), "
                    f"no server trust required for the chain itself).", fg="green")

@@ -6,9 +6,7 @@ subprocess calls, so it runs with no Postgres/Docker needed.
 """
 import hashlib
 import json
-import os
 
-import pytest
 from click.testing import CliRunner
 
 from python.av_cli import cmd_admin

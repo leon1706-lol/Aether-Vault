@@ -1,0 +1,4000 @@
+{
+ "target": "pointer",
+ "spec_files": [
+  "AetherVaultFormal/IgnoreRules.lean",
+  "AetherVaultFormal/Pointer.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path x\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256\noriginal-path a b.bin"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nnope\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nsize  5\nextra line\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nsize 5\nextra line"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\nsize -3\nextra line"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "model.pt",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  size \noriginal-path x  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer\r\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\r\nsize 007\r\noriginal-path \n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "aether-vault-pointer",
+     "size": 7,
+     "path": null,
+     "hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path x"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path model.pt\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "aether-vault-pointer",
+     "size": 5,
+     "path": "model.pt",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\noriginal-path \nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path model.pt\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "model.pt",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize  5\r\noriginal-path \r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nsize 0\noriginal-path "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\r\nsize 007\r\noriginal-path "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nnope\r\nsize  5\r\noriginal-path a b.bin\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\nextra line"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nsize 007\noriginal-path "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\noriginal-path a b.bin\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path x\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v2\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 007\noriginal-path x  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\r\nsize 5\r\noriginal-path model.pt  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path a b.bin  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "a b.bin",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\r\nsize -3\r\noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v2\r\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\r\noriginal-path \r\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path a b.bin\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "a b.bin",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "nope\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\nsize \noriginal-path "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nnope\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize  5\noriginal-path model.pt\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path x"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 007\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nnope\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize \r\noriginal-path x\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v2\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 12345678901234567890\noriginal-path x\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v2",
+     "size": 12345678901234567890,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  original-path model.pt  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path x\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256\nsize 0\noriginal-path x\nhash-sha256"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nnope\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\nsize 007\noriginal-path \n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path \n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  nope\noriginal-path model.pt  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nnope\nsize 5\noriginal-path a b.bin\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nextra line\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\r\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\r\nsize -3\r\noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256\nsize 0\noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nextra line  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "nope\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\nsize  5\noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "nope\noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path a b.bin\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "a b.bin",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 \r\nsize 0\r\nextra line\r\nhash-sha256 "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path x  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  nope\r\nhash-sha256 \r\nsize 007\r\noriginal-path a b.bin\r\nhash-sha256   "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\nsize 5\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\noriginal-path a b.bin\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\r\nhash-sha256\r\noriginal-path x\r\nhash-sha256"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path a b.bin\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "a b.bin",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\r\nsize 12345678901234567890\r\noriginal-path \n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\r\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\r\nsize 5"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v2",
+     "size": 5,
+     "path": null,
+     "hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "nope\r\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\r\nsize x\r\noriginal-path "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nsize 0\noriginal-path \n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  size  5\r\noriginal-path a b.bin  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path a b.bin\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "a b.bin",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 \noriginal-path x\nhash-sha256 "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v2\nhash-sha256 \nsize 5\nextra line  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path \nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  size -3\r\nextra line  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nnope\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize \noriginal-path x\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v2\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize \noriginal-path a b.bin\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\r\nsize \r\nextra line"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path model.pt\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "model.pt",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize \noriginal-path x  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "size 0\nextra line"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path   "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer\r\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\r\nsize 0\r\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "aether-vault-pointer",
+     "size": 0,
+     "path": null,
+     "hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nsize 12345678901234567890\noriginal-path a b.bin"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path model.pt\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "model.pt",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "nope\nhash-sha256\noriginal-path "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v2\nhash-sha256\nsize x\noriginal-path x\nhash-sha256  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path \n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\noriginal-path   "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nsize  5\noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path   "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\r\nsize 0\r\nextra line"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v2\nhash-sha256 \nsize \noriginal-path model.pt\nhash-sha256   "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path a b.bin  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "a b.bin",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nnope\r\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\r\noriginal-path a b.bin\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nextra line"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path x\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer\nsize 5  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nsize 12345678901234567890\noriginal-path "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  size 007\noriginal-path   "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256 \nsize -3\noriginal-path a b.bin\nhash-sha256 "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path model.pt\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "model.pt",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256\nsize 0\noriginal-path a b.bin"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v2\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\nsize -3\noriginal-path a b.bin  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\r\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\r\nsize 0\r\noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer\nhash-sha256\nsize  5\noriginal-path model.pt\nhash-sha256  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path x"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\nsize 007\noriginal-path model.pt\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "aether-vault-pointer",
+     "size": 7,
+     "path": "model.pt",
+     "hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path a b.bin\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "a b.bin",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nsize 5\noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\r\nsize 5\r\noriginal-path \n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\r\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\r\nsize -3\r\noriginal-path model.pt\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\noriginal-path a b.bin\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path \n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path \r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\nsize 007\noriginal-path x\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "aether-vault-pointer",
+     "size": 7,
+     "path": "x",
+     "hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path a b.bin\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "a b.bin",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v2\nhash-sha256 \noriginal-path a b.bin  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\nsize  5\noriginal-path model.pt\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path model.pt\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "model.pt",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nsize -3\r\noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\r\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\r\nsize \r\nextra line\r\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path \r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "nope\nhash-sha256\nsize \nhash-sha256"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256 \nsize \nhash-sha256 "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nextra line  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\r\nhash-sha256\r\nsize \r\nextra line"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nnope\r\nsize \n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256\nsize 0\noriginal-path \nhash-sha256  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 0\r\noriginal-path x\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path a b.bin\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "a b.bin",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nsize 007"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\r\nhash-sha256 \r\nextra line\r\nhash-sha256 \n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nextra line"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\r\nsize x\r\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\nsize -3\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path x"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\r\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\r\nsize 12345678901234567890\r\noriginal-path x\r\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v2",
+     "size": 12345678901234567890,
+     "path": "x",
+     "hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v2\noriginal-path a b.bin\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path \nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\nsize \nextra line\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nsize 007\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path x"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize \noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\r\nhash-sha256 \r\nsize 0\r\noriginal-path a b.bin"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path model.pt\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "model.pt",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256\r\nsize  5\r\noriginal-path a b.bin\r\nhash-sha256"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nsize 5\noriginal-path   "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path x\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v2\nhash-sha256\nsize 007\nextra line  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  nope\r\nsize 5\r\noriginal-path model.pt  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path x"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nsize \noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer\nhash-sha256 \nsize 12345678901234567890\nhash-sha256 \n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "nope\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize x\noriginal-path a b.bin\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  nope\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\nextra line  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path a b.bin"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "a b.bin",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256 \r\noriginal-path \r\nhash-sha256 "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256\nsize 0\noriginal-path \n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 007"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nextra line\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nhash-sha256 \nsize \nextra line"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "size 12345678901234567890"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  nope\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "nope\nsize \noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nextra line\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\noriginal-path \nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\nsize x\noriginal-path x\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\r\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\r\nsize -3\r\noriginal-path "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 \nsize \noriginal-path model.pt\nhash-sha256 "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "model.pt",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  size -3\nextra line  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "nope\nsize 007"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  nope\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\nsize x\noriginal-path   "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v2\nsize 007\noriginal-path model.pt\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\r\nhash-sha256 \r\nsize 0\r\noriginal-path "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize  5\r\noriginal-path a b.bin"
+   },
+   "expected": {
+    "parsed": {
+     "version": "aether-vault-pointer",
+     "size": 5,
+     "path": "a b.bin",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v2\r\nsize 0\r\nextra line  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\r\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\r\nsize 5\r\noriginal-path \r\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nextra line"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v2\nsize 5\noriginal-path model.pt\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer\r\nsize -3\r\noriginal-path x\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\nextra line"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\r\nhash-sha256 \r\nextra line\r\nhash-sha256   "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path a b.bin\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "aether-vault-pointer",
+     "size": 5,
+     "path": "a b.bin",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nextra line  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  hash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 12345678901234567890\r\noriginal-path   "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nnope\nsize 5\noriginal-path a b.bin\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path x\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nnope\r\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\r\nsize x\r\nextra line\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v2\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path a b.bin\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "a b.bin",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\nsize -3\nextra line"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nnope\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nsize 5\noriginal-path a b.bin\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  nope\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 12345678901234567890\noriginal-path   "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer\r\nsize 5\r\noriginal-path a b.bin\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path x\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v2\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\noriginal-path model.pt  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer\r\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\r\nsize 0\r\noriginal-path model.pt  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "aether-vault-pointer",
+     "size": 0,
+     "path": "model.pt",
+     "hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nextra line\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\nsize 007"
+   },
+   "expected": {
+    "parsed": {
+     "version": "aether-vault-pointer",
+     "size": 7,
+     "path": null,
+     "hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nsize  5\noriginal-path "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path model.pt\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "model.pt",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\nsize 007\noriginal-path model.pt\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   },
+   "expected": {
+    "parsed": {
+     "version": "aether-vault-pointer",
+     "size": 7,
+     "path": "model.pt",
+     "hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v2\r\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\r\nsize 007\r\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nextra line\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  nope\nsize 5\noriginal-path x  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nsize 12345678901234567890\noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path x\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "nope\nhash-sha256 \nsize \noriginal-path a b.bin"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize -3\noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nextra line"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v2\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\nsize 007\noriginal-path   "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nsize 0\nextra line"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "size 5\r\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "nope\noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nextra line"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v2\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 007\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\noriginal-path "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path \nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\nsize 5\nextra line"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v2",
+     "size": 5,
+     "path": null,
+     "hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\noriginal-path a b.bin"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path \nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256\nsize \nextra line"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  hash-sha256 \nsize x\noriginal-path model.pt  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path model.pt\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "model.pt",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\nsize \noriginal-path a b.bin"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path   "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nextra line\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v2\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nsize 007\noriginal-path \nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path \n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\r\nsize 5\r\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "nope\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize \r\noriginal-path model.pt\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nextra line\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "size \r\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "size 007\r\nextra line"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path model.pt\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "model.pt",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v2\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nsize -3\nextra line\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nsize x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize  5\r\noriginal-path \n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nsize 0\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path x  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nsize 0\r\noriginal-path a b.bin"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\nextra line\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 12345678901234567890\nextra line\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 12345678901234567890,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 \nsize x\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path x"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize -3\r\nextra line\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\r\noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\nsize \noriginal-path a b.bin"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer\noriginal-path a b.bin  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\nsize x\noriginal-path a b.bin\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\nsize -3\noriginal-path x\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path   "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "nope\r\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\r\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  nope\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize \noriginal-path model.pt  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path \nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\nsize 007\noriginal-path \nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 7,
+     "path": "",
+     "hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  nope\r\nhash-sha256\r\nsize \r\noriginal-path model.pt  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path x\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nhash-sha256\nsize 12345678901234567890\noriginal-path x\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer\nsize  5\noriginal-path x  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nextra line  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  hash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\nsize 007\noriginal-path x  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v2\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize x\noriginal-path \nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nextra line  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256\r\noriginal-path \r\nhash-sha256"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nnope\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\nsize x\noriginal-path x\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\nextra line"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nnope\nhash-sha256 \nsize -3\noriginal-path model.pt\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  hash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\nextra line\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  size 0\noriginal-path model.pt  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer\r\nhash-sha256\r\nsize x\r\nhash-sha256  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path x\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer\nhash-sha256\nsize  5\noriginal-path model.pt\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize  5\nextra line\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "nope\nhash-sha256 \nsize -3\nhash-sha256 "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path x"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  nope\r\nhash-sha256\r\noriginal-path a b.bin  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  nope\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\nsize x\nextra line  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path a b.bin"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "a b.bin",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  hash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\noriginal-path model.pt\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  nope\nsize -3\noriginal-path x  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path x\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 \noriginal-path \n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 \r\nsize \r\noriginal-path x\r\nhash-sha256 "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path model.pt\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "model.pt",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v2\r\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\r\nsize 12345678901234567890\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer\nhash-sha256\nsize \noriginal-path a b.bin\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v2\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\nextra line  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  nope\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nsize \nextra line  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize -3\noriginal-path \nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "nope\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nsize  5\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\nextra line"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nsize 0\noriginal-path a b.bin"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\nsize  5\noriginal-path \n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v2\r\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\r\nsize 5\r\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v2\nsize  5\noriginal-path model.pt  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer\nsize 0\noriginal-path \n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "model.pt",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\r\nsize x\r\nextra line"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nsize 0\noriginal-path "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path x"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nnope\r\noriginal-path a b.bin\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nsize 007\noriginal-path "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\r\nextra line"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\nsize  5\noriginal-path "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v2",
+     "size": 5,
+     "path": null,
+     "hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path x\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  size \r\nextra line  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer\r\nsize \r\noriginal-path a b.bin\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path a b.bin\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "a b.bin",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256\r\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256 \nsize \noriginal-path \nhash-sha256 "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\r\nhash-sha256\r\nsize \r\nextra line\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "size  5\noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path x\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\noriginal-path "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v2\r\nsize 0  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path a b.bin\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "a b.bin",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nnope\nsize 5\nextra line\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path x  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "nope\r\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\r\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nsize 12345678901234567890\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v2\r\nhash-sha256 \r\nsize -3\r\noriginal-path x\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\r\nsize 007"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nextra line\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\nsize x\nextra line\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize x\noriginal-path a b.bin\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\nextra line\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nsize x\noriginal-path \nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "nope\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "model.pt",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  nope\r\nsize \r\noriginal-path model.pt  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path model.pt\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "model.pt",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 007\nextra line  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nhash-sha256 \nsize x\nhash-sha256 "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\r\nsize 0\r\noriginal-path a b.bin\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  nope\nhash-sha256 \nsize x\noriginal-path a b.bin  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path a b.bin\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "a b.bin",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\r\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\r\nsize \r\noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nsize -3\noriginal-path a b.bin\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path a b.bin\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "a b.bin",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\r\noriginal-path model.pt\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nextra line"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nnope\r\nextra line\n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path x\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize -3\noriginal-path a b.bin  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "size 007\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path model.pt  "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "model.pt",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "  nope\r\nhash-sha256 gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\r\nsize  5\r\noriginal-path model.pt  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\nsize  5\nextra line"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v2",
+     "size": 5,
+     "path": null,
+     "hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path "
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\r\nsize -3\r\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nhash-sha256\noriginal-path "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path a b.bin\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "a b.bin",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "hash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nsize \noriginal-path x"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "  version aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5  "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path x\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize  5\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": {
+     "version": "aether-vault-pointer",
+     "size": 5,
+     "path": "model.pt",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "size 0\noriginal-path a b.bin"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": null,
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "\nnope\r\nsize 5\r\noriginal-path \n"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v2\nhash-sha256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nsize 5\noriginal-path "
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer v1\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nsize 5\noriginal-path model.pt\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "model.pt",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer\nsize 5\noriginal-path model.pt"
+   },
+   "expected": {
+    "parsed": null
+   }
+  },
+  {
+   "input": {
+    "content": "\nversion aether-vault-pointer\nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\nsize 5\noriginal-path \nhash-sha256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n"
+   },
+   "expected": {
+    "parsed": {
+     "version": "aether-vault-pointer",
+     "size": 5,
+     "path": "",
+     "hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+   }
+  },
+  {
+   "input": {
+    "content": "version aether-vault-pointer v1\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nsize 5\r\noriginal-path x\r\nhash-sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "parsed": {
+     "version": "v1",
+     "size": 5,
+     "path": "x",
+     "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   }
+  }
+ ],
+ "spec_sha256": "a50311d20bcb7e12d3810ffc6479153b57b08582792fca9c9f45f2aa4df791d1"
+}

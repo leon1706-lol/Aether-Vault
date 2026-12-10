@@ -1063,9 +1063,10 @@ def test_doctor_compose_rejects_invalid_yaml(tmp_path):
 def _fake_pytest_popen(returncode=0, summary="5 passed in 0.01s\n", captured_calls=None):
     """Build a fake replacement for subprocess.Popen that mimics just enough of the real
     interface for test_cmd's `for line in process.stdout: ...; process.wait()` loop."""
-    def _popen(args, cwd=None, stdout=None, stderr=None, text=None, bufsize=None):
+    def _popen(args, cwd=None, **kwargs):
+        # **kwargs: the real Popen takes dozens of options and the code under test may add more.
         if captured_calls is not None:
-            captured_calls.append({"args": args, "cwd": cwd})
+            captured_calls.append({"args": args, "cwd": cwd, **kwargs})
         proc = type("FakePytestProcess", (), {})()
         proc.stdout = iter([summary])
         proc.returncode = returncode
@@ -1113,6 +1114,82 @@ def test_test_command_workers_runs_parallel_then_serial(repo, monkeypatch):
     assert len(calls) == 2
     assert calls[0]["args"][-6:] == ["-n", "3", "--dist", "loadfile", "-m", "not serial"]
     assert calls[1]["args"][-2:] == ["-m", "serial"] and "-n" not in calls[1]["args"]
+
+
+def _popen_calls(monkeypatch):
+    import python.av_cli.main as main_module
+
+    calls = []
+    monkeypatch.setattr(main_module.subprocess, "Popen", _fake_pytest_popen(captured_calls=calls), raising=False)
+    monkeypatch.setattr(main_module, "_update_readme_test_badge", lambda *a, **k: (_ for _ in ()).throw(AssertionError("badge touched")))
+    return calls
+
+
+def test_test_formal_selects_only_formal_files_and_leaves_the_badge(repo, monkeypatch):
+    calls = _popen_calls(monkeypatch)
+    assert invoke("test", "--formal").exit_code == 0
+    paths = [a for a in calls[0]["args"] if a.startswith("tests/") or "test_formal_" in a]
+    assert paths and all("test_formal_" in p for p in paths)
+
+
+def test_test_meta_and_properties_select_their_files(repo, monkeypatch):
+    calls = _popen_calls(monkeypatch)
+    assert invoke("test", "--meta").exit_code == 0
+    assert any(a.endswith("test_docs_links.py") for a in calls[0]["args"])
+    calls.clear()
+    assert invoke("test", "--properties").exit_code == 0
+    assert any("test_properties_" in a for a in calls[0]["args"])
+
+
+def test_test_where_lists_covering_files_and_runs_nothing(repo, monkeypatch):
+    calls = _popen_calls(monkeypatch)
+    result = invoke("test", "--where", "merge_base")
+    assert result.exit_code == 0 and "test_formal_differential_merge_base.py" in result.output and calls == []
+
+
+def test_test_repeat_stops_at_the_first_failure(repo, monkeypatch):
+    import python.av_cli.main as main_module
+
+    calls = []
+    monkeypatch.setattr(main_module.subprocess, "Popen", _fake_pytest_popen(returncode=1, summary="1 failed\n", captured_calls=calls), raising=False)
+    assert invoke("test", "--repeat", "5", "-k", "x").exit_code == 1
+    assert len(calls) == 1
+    calls.clear()
+    monkeypatch.setattr(main_module.subprocess, "Popen", _fake_pytest_popen(captured_calls=calls), raising=False)
+    assert invoke("test", "--repeat", "3", "-k", "x").exit_code == 0
+    assert len(calls) == 3
+
+
+def test_test_slowest_junitxml_and_light_hypothesis(repo, monkeypatch, tmp_path):
+    calls = _popen_calls(monkeypatch)
+    monkeypatch.delenv("HYPOTHESIS_PROFILE", raising=False)
+    assert invoke("test", "-k", "x", "--slowest", "--junitxml", str(tmp_path / "j.xml"), "--light-hypothesis").exit_code == 0
+    args = calls[0]["args"]
+    assert "--durations=25" in args and str(tmp_path / "j.xml") in args
+    import os
+    assert os.environ["HYPOTHESIS_PROFILE"] == "light"
+    monkeypatch.delenv("HYPOTHESIS_PROFILE")
+
+
+def test_test_new_and_impacted_select_changed_test_files(repo, monkeypatch):
+    from python.av_cli import cmd_devtools
+
+    calls = _popen_calls(monkeypatch)
+    monkeypatch.setattr(cmd_devtools, "_changed_files", lambda root: ["tests/test_cli.py", "python/av_cli/merge.py", "README.md"])
+    assert invoke("test", "--new").exit_code == 0
+    assert "tests/test_cli.py" in calls[0]["args"] and not any("merge_base" in a for a in calls[0]["args"])
+    calls.clear()
+    assert invoke("test", "--impacted").exit_code == 0
+    assert "tests/test_cli.py" in calls[0]["args"] and any("test_formal_differential_merge.py" in a for a in calls[0]["args"])
+
+
+def test_test_empty_selection_runs_nothing(repo, monkeypatch):
+    from python.av_cli import cmd_devtools
+
+    calls = _popen_calls(monkeypatch)
+    monkeypatch.setattr(cmd_devtools, "_changed_files", lambda root: ["README.md"])
+    result = invoke("test", "--impacted")
+    assert result.exit_code == 0 and calls == []
 
 
 def test_test_command_workers_and_lowmem_conflict(repo):
@@ -1309,28 +1386,16 @@ _FAKE_BADGE_README = (
 )
 
 
-def test_update_readme_test_badge_rewrites_url_and_alt_text(tmp_path, monkeypatch):
+def test_update_readme_test_badge_leaves_the_badge_block_byte_identical(tmp_path, monkeypatch):
+    """V1.9.0: the badge is a CI-fed Shields endpoint; only the prose counts are ever rewritten."""
     import python.av_cli.main as main_module
     (tmp_path / "README.md").write_text(_FAKE_BADGE_README, encoding="utf-8")
     monkeypatch.setattr(main_module, "_find_source_root", lambda: tmp_path)
 
     main_module._update_readme_test_badge(173, 0)
-
-    text = (tmp_path / "README.md").read_text(encoding="utf-8")
-    assert "tests-173%2F173%20passing-brightgreen" in text
-    assert 'alt="173 of 173 tests passing"' in text
-
-
-def test_update_readme_test_badge_turns_red_when_failures_present(tmp_path, monkeypatch):
-    import python.av_cli.main as main_module
-    (tmp_path / "README.md").write_text(_FAKE_BADGE_README, encoding="utf-8")
-    monkeypatch.setattr(main_module, "_find_source_root", lambda: tmp_path)
-
     main_module._update_readme_test_badge(170, 3)
 
-    text = (tmp_path / "README.md").read_text(encoding="utf-8")
-    assert "tests-170%2F173%20passing-red" in text
-    assert 'alt="170 of 173 tests passing"' in text
+    assert (tmp_path / "README.md").read_text(encoding="utf-8") == _FAKE_BADGE_README
 
 
 def test_update_readme_test_badge_is_a_noop_without_a_parsed_total(tmp_path, monkeypatch):
@@ -1444,9 +1509,7 @@ def test_test_command_updates_readme_badge_from_pytest_summary(tmp_path, monkeyp
     result = invoke("test")
     assert result.exit_code == 0, result.output  # the fake process's own returncode, not pytest's
 
-    text = (tmp_path / "README.md").read_text(encoding="utf-8")
-    assert "tests-171%2F173%20passing-red" in text
-    assert 'alt="171 of 173 tests passing"' in text
+    assert (tmp_path / "README.md").read_text(encoding="utf-8") == _FAKE_BADGE_README
 
 
 def test_test_command_with_dash_k_does_not_touch_readme_badge(tmp_path, monkeypatch):
@@ -1943,7 +2006,6 @@ def test_auth_add_user_when_docker_not_running_warns_but_still_saves(repo, monke
 
 
 def test_auth_add_user_refuses_corrupted_json_in_env(repo, monkeypatch):
-    import python.av_cli.docker_runtime as docker_runtime_module
 
     _sandbox_compose_dir(repo, monkeypatch)
     (repo / ".env").write_text("AV_AUTH_USERS=not-json-at-all\n", encoding="utf-8")
@@ -1956,7 +2018,6 @@ def test_auth_add_user_refuses_corrupted_json_in_env(repo, monkeypatch):
 
 
 def test_auth_list_users_masks_tokens(repo, monkeypatch):
-    import python.av_cli.docker_runtime as docker_runtime_module
 
     _sandbox_compose_dir(repo, monkeypatch)
 
@@ -2200,7 +2261,7 @@ def _chunk_roundtrip_repo(repo):
 
 def test_add_pt_file_chunks_instead_of_whole_blob(repo):
     import aether_core  # noqa: F401
-    blob = _chunk_roundtrip_repo(repo)
+    _chunk_roundtrip_repo(repo)
 
     result = invoke("add", "checkpoint.pt")
     assert result.exit_code == 0, result.output

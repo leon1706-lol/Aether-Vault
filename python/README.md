@@ -20,7 +20,7 @@ checkout - that split is why `[tool.pytest.ini_options] pythonpath = ["."]` exis
   (pinned by `tests/test_av_sdk.py`'s parity matrix). `exceptions.py` has one typed
   subclass of `SDKError` per exit code (`NotARepoError`, `PolicyDeniedError`, ...) plus
   `sdk_error_for()`, so `except SDKError` still catches everything while callers who want
-  to branch on a specific failure can. See [`docs/for-agents.md`](../docs/for-agents.md)
+  to branch on a specific failure can. See [`docs/agents/for-agents.md`](../docs/agents/for-agents.md)
   for the minimal recipe.
 
 New CLI features put their logic in a dedicated module (`history.py`, `sync.py`,

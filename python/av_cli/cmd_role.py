@@ -114,3 +114,35 @@ def role_revoke(binding_id: str) -> None:
         emit_json(None, "role revoke", data={"id": binding_id, "revoked": True})
         return
     click.secho(f"Binding '{binding_id}' revoked.", fg="green")
+
+
+@role.command(name="show")
+@click.argument("role_ref")
+def role_show(role_ref: str) -> None:
+    """Show one role (name or id) with its scopes."""
+    from .admin_http import call
+
+    result = call(ensure_repo(), "role show", "GET", f"/api/roles/{role_ref}", missing=f"No such role '{role_ref}'.")
+    if current_output_mode() == "json":
+        emit_json(None, "role show", data=result)
+        return
+    kind = "builtin" if result["builtin"] else "custom"
+    click.echo(f"  {result['name']} [{kind}]: {', '.join(result['permissions'])}")
+
+
+@role.command(name="create")
+@click.argument("name")
+@click.option("--scope", "scopes", multiple=True, required=True, help="A scope the role carries (repeatable).")
+@click.option("--description", default=None)
+def role_create(name: str, scopes: tuple, description: str | None) -> None:
+    """Create a custom role from existing scopes (never more than your own token holds)."""
+    from .admin_http import call
+
+    body = {"name": name, "permissions": list(scopes)}
+    if description:
+        body["description"] = description
+    result = call(ensure_repo(), "role create", "POST", "/api/roles", json_body=body)
+    if current_output_mode() == "json":
+        emit_json(None, "role create", data=result)
+        return
+    click.secho(f"Role '{name}' {result['status']} ({result['id']}).", fg="green")

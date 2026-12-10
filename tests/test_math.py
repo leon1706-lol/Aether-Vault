@@ -267,7 +267,7 @@ def test_cli_sympy_single_pair_file_and_errors(tmp_path):
 # --- eval adapter contract: a plain subprocess, raw JSON in and out ------------------------------------
 
 def adapter(*args, payload):
-    env = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1] / "python"), "AV_NO_DAEMON": "1"}
+    env = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1] / "python"), "AV_NO_DAEMON": "1", "AV_NO_UPDATE_CHECK": "1"}  # isolation: ok - stdin/stdout adapter, no repo
     return subprocess.run([sys.executable, "-c", "from av_cli.main import cli; cli()", *args], input=payload,
                           capture_output=True, text=True, env=env, timeout=120)
 

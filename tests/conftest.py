@@ -22,12 +22,24 @@ from click.testing import CliRunner
 
 from python.av_cli.main import cli
 
+try:
+    from hypothesis import HealthCheck, settings
+
+    settings.register_profile("ci", max_examples=200, derandomize=True, deadline=None,
+                              suppress_health_check=[HealthCheck.too_slow])
+    settings.register_profile("dev", deadline=None)
+    settings.register_profile("light", max_examples=25, deadline=None)
+    settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", "dev"))
+except ImportError:  # the `dev` extra is optional for plain test runs
+    pass
+
 # Files whose tests cannot run beside others: a real daemon process, timing/memory gates, a
 # live registry stack. `av test --workers N` runs `-m "not serial"` in parallel, then these alone.
 _SERIAL_FILES = {
     "test_daemon.py", "test_perf_gate.py", "test_memory_gate.py", "test_speedcheck.py", "test_server.py",
     "test_engine_healthcheck.py", "test_launcher_native.py", "test_benchmark_mapping.py",
     "test_benchmark_lowmem.py", "test_lowmem_tests.py",
+    "test_wheel_packaging.py",  # concurrent wheel builds fight over build/
 }
 
 
@@ -35,6 +47,36 @@ def pytest_collection_modifyitems(items):
     for item in items:
         if os.path.basename(str(item.fspath)) in _SERIAL_FILES:
             item.add_marker(pytest.mark.serial)
+
+
+# Env that changes CLI/perf behaviour; a developer's shell must not leak into a test.
+_LEAKY_ENV = (
+    "AV_PROFILE", "AV_THREADS", "AV_STAGE_BUFFER_MB", "AV_STAGE_FUSED", "AV_STAGE_WORKERS",
+    "AV_NATIVE_THREADS", "AV_TEST_WORKERS", "AV_REMOTE_URL", "AV_SERVER_URL", "AV_TOKEN", "AV_RUN_ID",
+)
+
+
+@pytest.fixture(scope="session")
+def isolated_home(tmp_path_factory):
+    """A per-session fake home, so tests never read the owner's real `~/.aether-vault`."""
+    return tmp_path_factory.mktemp("home")
+
+
+@pytest.fixture(autouse=True)
+def _isolate_user_config(isolated_home, monkeypatch):
+    """Points every user-level path at `isolated_home` and clears env that would change
+    behaviour. `fsutil.USER_CONFIG_DIR` is resolved at import, so the module attribute is
+    patched too; a test's own monkeypatch still wins (it runs after this autouse fixture)."""
+    for var in ("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "XDG_CONFIG_HOME"):
+        monkeypatch.setenv(var, str(isolated_home))
+    for var in _LEAKY_ENV:
+        monkeypatch.delenv(var, raising=False)
+    from python.av_cli import fsutil, perfprofile
+
+    monkeypatch.setattr(fsutil, "USER_CONFIG_DIR", isolated_home / ".aether-vault")
+    perfprofile.reset_cache()
+    yield
+    perfprofile.reset_cache()
 
 
 @pytest.fixture

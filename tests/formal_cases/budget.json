@@ -1,0 +1,6038 @@
+{
+ "target": "budget",
+ "spec_files": [
+  "AetherVaultFormal/Budget.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "storage_used": {
+     "num": 1,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 5,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 3,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 7,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 9,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 0,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 4,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 3,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 9,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 6,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 1,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 7,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 5,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 2,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 9,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 3,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 1,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 5,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 7,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 7,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 9,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 9,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 8,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 3,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 5,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 0,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 0,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 2,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 4,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 2,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 2,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 11,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 8,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 5,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 7,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 9,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 1,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 7,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 7,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 3,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 9,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 9,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 1,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 13,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 9,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 19,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 15,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 11,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 3,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 3,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 10,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 1,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 5,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 10,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 10,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 4,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 2,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 11,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 13,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 7,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 3,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 7,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 7,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 4,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 11,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 9,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 10,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 9,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 10,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 15,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 3,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 5,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 5,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 1,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 5,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 15,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 10,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 4,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 19,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 2,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 1,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 1,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 9,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 5,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds",
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 11,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 7,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 5,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 1,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 17,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 17,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 19,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 19,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 3,
+     "den": 2
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 9,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 9,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 0,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 9,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 13,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 5,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 7,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 11,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 7,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 2,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 9,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 9,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 9,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 5,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 3,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 7,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 7,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 5,
+     "den": 2
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 13,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 13,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 8,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 19,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 10,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 10,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 8,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 4,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 1,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 11,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 8,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 19,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 10,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 7,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 7,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 4,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 9,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 9,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 11,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 3,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 1,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 10,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 3,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds",
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 4,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 4,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 9,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 9,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 9,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 4,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 17,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 9,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 8,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 6,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 13,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 17,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 2,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 2,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 11,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 15,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 5,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 1,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 11,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 8,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 9,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 9,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 19,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 7,
+     "den": 2
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 15,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 13,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 9,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 1,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 2,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 7,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 17,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 8,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 1,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 9,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 2,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 2,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 9,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 3,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 2,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 2,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 2,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 2,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 5,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 1,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 15,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 0,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 0,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 9,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 15,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 7,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 11,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 7,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 7,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 7,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 3,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 3,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 3,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 0,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 9,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 15,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 1,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 13,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 9,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 13,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 19,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 8,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 5,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 1,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 5,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 2,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 8,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 8,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 5,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 5,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 1,
+     "den": 2
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 7,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 1,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 10,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 11,
+     "den": 2
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 0,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 11,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 1,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 9,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 1,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 7,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 7,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 7,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 2,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 6,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 2,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 11,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 10,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 10,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 9,
+     "den": 2
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 9,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 7,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 19,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 19,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 9,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 10,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 5,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 7,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 13,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 0,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 3,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 0,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 11,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 3,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 3,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 10,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 1,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 7,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 3,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 13,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 13,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 17,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 5,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 0,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 5,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 3,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 17,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 1,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 6,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 5,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 9,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 5,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 2,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 13,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 3,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 15,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 10,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 5,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 1,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 19,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 2,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 0,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 8,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 9,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 10,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 8,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 4,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 5,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 9,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 3,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 7,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 9,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 17,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 17,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 5,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 9,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 4,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 2,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 5,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 8,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 2,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 2,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 5,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 7,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 9,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 8,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 11,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 6,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 1,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 1,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 10,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 13,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 9,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 9,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 9,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 7,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 8,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 8,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 7,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 5,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 1,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 8,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 3,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 10,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 10,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 7,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 5,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 0,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 19,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 1,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 0,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 9,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 15,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 5,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 1,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 6,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 1,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 17,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 17,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 13,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 13,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 0,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 9,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 1,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 2,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 7,
+     "den": 2
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 9,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 5,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 9,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 3,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 8,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 6,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 11,
+     "den": 2
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 4,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 7,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 4,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 7,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 7,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 9,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 1,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 5,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 5,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 17,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 17,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 1,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 1,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 8,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 7,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 2,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 7,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 7,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 9,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 0,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 5,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 6,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 1,
+     "den": 2
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 5,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 9,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 15,
+     "den": 2
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 17,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 17,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 5,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 9,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 11,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 11,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 11,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 5,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 8,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 6,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 7,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 2,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 3,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 1,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 5,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 9,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 5,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 4,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 5,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 1,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 10,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 19,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 17,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 3,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds",
+     "storage_bytes",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 7,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 9,
+     "den": 2
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 10,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 4,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 13,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 13,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 1,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 13,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 13,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 13,
+     "den": 2
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 11,
+     "den": 2
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 2,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 2,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 2,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 13,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 5,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 9,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 4,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 15,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 1,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 19,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 19,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 0,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 0,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 17,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 17,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 13,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 13,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 5,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 2,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 10,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 19,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 19,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 6,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds",
+     "storage_bytes",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 0,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 0,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 5,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 9,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 5,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 17,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 2,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 13,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 0,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 0,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 15,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 5,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 19,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 10,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 10,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 5,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 10,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 1,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 13,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 13,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 5,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 8,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 3,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 7,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 5,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 0,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 13,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 11,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 1,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 1,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 7,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 7,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 1,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 15,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 5,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 7,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 2,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 3,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 6,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 17,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 4,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 17,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 8,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 11,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 11,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 17,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds",
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 1,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 5,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 19,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 19,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 15,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 5,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 11,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 7,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 7,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 1,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 1,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 17,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 2,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 5,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 9,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 9,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 7,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 7,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 3,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 4,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 19,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 2,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 6,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 7,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 7,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 10,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 10,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 8,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 4,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 7,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 3,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 10,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 3,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 3,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 4,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 9,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 3,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 9,
+     "den": 2
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 9,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 3,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 11,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 11,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 3,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 3,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 11,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 17,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 9,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 2,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 5,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 9,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 8,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 19,
+     "den": 2
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 13,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 3,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 2,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 2,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 1,
+     "den": 2
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 0,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 8,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 7,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 7,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 19,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 19,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 0,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 0,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 3,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 3,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 3,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 10,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 1,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 19,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 7,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 1,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 3,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 8,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 19,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 2,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 3,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 3,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 7,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 19,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 7,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 10,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 4,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 17,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 17,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 5,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 5,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 1,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 3,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 7,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 5,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 4,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 7,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 3,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 13,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 9,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 3,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 19,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 2,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 2,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 7,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 7,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 15,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 10,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 9,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 6,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 3,
+     "den": 2
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 7,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 3,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds",
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 4,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 3,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 13,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 1,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 9,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 6,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 5,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 0,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 19,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 3,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds",
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 17,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 11,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 11,
+     "den": 2
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 11,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 11,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 9,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 9,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 1,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 11,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 1,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 7,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 5,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 4,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 11,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 17,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 6,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 13,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 19,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 19,
+     "den": 2
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 17,
+     "den": 2
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 4,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 2,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 1,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 17,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 19,
+     "den": 2
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 5,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 5,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 4,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 9,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 9,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 11,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 5,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 19,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 7,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 7,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 2,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 2,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 3,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 5,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 17,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 0,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 5,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 10,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 10,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 15,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 3,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 8,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 2,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 7,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 5,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 0,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 7,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 1,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 1,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 7,
+     "den": 2
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 0,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 3,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 19,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 8,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 7,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 13,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 10,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 5,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 7,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 1,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 0,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 1,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 9,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 0,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 6,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 4,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 1,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 3,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 3,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 3,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 9,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 8,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 11,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 5,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 7,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 9,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 10,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 10,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 5,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 5,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 17,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 0,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 19,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 8,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 8,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 8,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 10,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 5,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 5,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 19,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 2,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 0,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 0,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 10,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 3,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 0,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 7,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 17,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 17,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 5,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 19,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 19,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 11,
+     "den": 2
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 4,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 1,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 8,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 5,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 9,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 9,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 3,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 17,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 17,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 13,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 17,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 9,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 2,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 15,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 7,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 3,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 3,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 11,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 17,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 3,
+     "den": 2
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 7,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 7,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 9,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 4,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 13,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 13,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 6,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 9,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 9,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 3,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 3,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 6,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 0,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 0,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 0,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 7,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 7,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 3,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 15,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 15,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 13,
+     "den": 2
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 3,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 11,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 1,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 1,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 15,
+     "den": 2
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 4,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 7,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 8,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 4,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 13,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 9,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 9,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 8,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 1,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 5,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 3,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 1,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 9,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 0,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 15,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 13,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 13,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 17,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 17,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 19,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 7,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 7,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 11,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 10,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 7,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 7,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 9,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 1,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 4,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 9,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 1,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 4,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 3,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 7,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds",
+     "storage_bytes",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 3,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 13,
+     "den": 2
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 8,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 3,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 19,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 13,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 9,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 5,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 5,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 9,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 5,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 3,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 7,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 8,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 3,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 7,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 7,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 9,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 9,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 1,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 13,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 11,
+     "den": 2
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 19,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 11,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 4,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 5,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 3,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds",
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 9,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 6,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 1,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 1,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 4,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 1,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 6,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 5,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 7,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 7,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 17,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 5,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 13,
+     "den": 2
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 7,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 3,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 1,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 7,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 6,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 15,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 9,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 0,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 3,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 6,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 17,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 4,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 11,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 7,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 1,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 6,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 6,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 4,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 7,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 7,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 11,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 0,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 15,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 7,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 3,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 3,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 0,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 10,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 9,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 5,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 0,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 5,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 11,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 9,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 3,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 7,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 11,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 5,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 19,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 1,
+     "den": 2
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 8,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 19,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 15,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 3,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 19,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 9,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 7,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 17,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 6,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 2,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 7,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 5,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 5,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 3,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 0,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 8,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 8,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 2,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 1,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 17,
+     "den": 2
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 15,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 19,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 3,
+     "den": 2
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 11,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 9,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 8,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 2,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 2,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 17,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 3,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 7,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 7,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 2,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 1,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds",
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 1,
+     "den": 2
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 4,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 4,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 13,
+     "den": 2
+    },
+    "compute_limit": {
+     "num": 1,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 13,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 9,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 13,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 9,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 10,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 6,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "compute_seconds"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 0,
+     "den": 1
+    },
+    "storage_limit": {
+     "num": 4,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 7,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 0,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 6,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 3,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 3,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 0,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 3,
+     "den": 2
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 13,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 13,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 3,
+     "den": 2
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 3,
+     "den": 2
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 5,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 2,
+     "den": 1
+    },
+    "steps_used": {
+     "num": 6,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 6,
+     "den": 1
+    },
+    "compute_used": {
+     "num": 5,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 8,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": [
+     "storage_bytes"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 0,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 4,
+     "den": 1
+    },
+    "step_limit": null,
+    "compute_used": {
+     "num": 5,
+     "den": 2
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": []
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 3,
+     "den": 2
+    },
+    "storage_limit": {
+     "num": 3,
+     "den": 2
+    },
+    "steps_used": {
+     "num": 5,
+     "den": 1
+    },
+    "step_limit": {
+     "num": 9,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 8,
+     "den": 1
+    },
+    "compute_limit": null
+   },
+   "expected": {
+    "dims": [
+     "steps"
+    ]
+   }
+  },
+  {
+   "input": {
+    "storage_used": {
+     "num": 1,
+     "den": 1
+    },
+    "storage_limit": null,
+    "steps_used": {
+     "num": 15,
+     "den": 2
+    },
+    "step_limit": {
+     "num": 15,
+     "den": 2
+    },
+    "compute_used": {
+     "num": 3,
+     "den": 1
+    },
+    "compute_limit": {
+     "num": 10,
+     "den": 1
+    }
+   },
+   "expected": {
+    "dims": []
+   }
+  }
+ ],
+ "spec_sha256": "a548047dd83467cbaf7e33e4961e4bf6aac14d4532862a2132ec764627ef44d2"
+}

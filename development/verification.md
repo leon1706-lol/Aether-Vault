@@ -1,0 +1,57 @@
+# Verification matrix
+
+For every machine-checked property: the Lean spec that states it, the tests that run the real code against it, and the other layers
+(boundary/mutation, fuzz) that cover the same code. `tests/test_verification_matrix.py` fails if a row names a file that does not exist,
+or if a formal target, fuzz target or workflow is missing from this page.
+
+## Formal targets
+
+Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), real code, extra layers.
+
+<!-- AV:MATRIX -->
+| Target | Spec | Differential test | Code | Extra layers |
+|---|---|---|---|---|
+| attributes | Attributes | test_formal_differential_attributes.py | python/av_cli/attributes.py | fuzz: avattributes |
+| audit_chain | AuditChain | test_formal_differential_audit_chain.py | python/av_server/audit_chain.py | boundary + mutation; fuzz: audit_export_verify |
+| authorize | Authorize | test_formal_differential_authorize.py | python/av_server/authz.py | boundary + mutation |
+| budget | Budget | test_formal_differential_budget.py | python/av_server/budget_rules.py | mutation |
+| cas_object | CasObject | test_formal_differential_cas_object.py | python/av_cli/casobj.py | fuzz: casobj_verify |
+| cdc | Cdc | test_formal_differential_cdc.py | src/core.cpp (CdcCutter) | property: test_properties_cdc.py |
+| daemon_protocol | DaemonProtocol | test_formal_differential_daemon_protocol.py | python/av_cli/daemon_protocol.py | fuzz: daemon_frame |
+| env_quoting | EnvQuoting | test_formal_differential_env_quoting.py | python/av_cli/docker_runtime.py | fuzz: env_file |
+| exit_codes | ExitCodes | test_formal_differential_exit_codes.py | python/av_cli/core.py | contract matrix |
+| freeze_gate | FreezeGate | test_formal_differential_freeze_gate.py | python/av_cli/freeze_gate.py | mutation |
+| gc_mark | GcMark | test_formal_differential_gc_mark.py | python/av_server/gc_mark.py | boundary + mutation |
+| ignore_rules | IgnoreRules | test_formal_differential_ignore_rules.py | python/av_cli/core.py | fuzz: gitignore, avignore |
+| merge | Merge | test_formal_differential_merge.py | python/av_cli/merge.py | boundary + mutation |
+| merge_base | MergeBase | test_formal_differential_merge_base.py | python/av_cli/merge.py | mutation |
+| pointer | Pointer | test_formal_differential_pointer.py | python/av_cli/pointer.py | fuzz: pointer |
+| policy_gate | PolicyGate | test_formal_differential_policy_gate.py | python/av_cli/policy_gate.py | boundary + mutation |
+| rate_limit | RateLimit | test_formal_differential_rate_limit.py | python/av_server/rate_limit.py | boundary + mutation |
+| ref_names | RefNames | test_formal_differential_ref_names.py | python/av_server/refnames.py | boundary + mutation; fuzz: ref_name |
+| rev_parse | RevParse | test_formal_differential_rev_parse.py | python/av_cli/revparse.py | boundary + mutation; fuzz: rev_parse |
+| review_gate | ReviewGate | test_formal_differential_review_gate.py | python/av_cli/review_gate.py | mutation |
+| semdiff | Semdiff | test_formal_differential_semdiff.py | python/av_cli/semdiff.py | |
+| signing_canonical | SigningCanonical | test_formal_differential_signing_canonical.py | python/av_cli/signing.py | boundary + mutation |
+| stage_workers | StageWorkers | test_formal_differential_stage_workers.py | python/av_cli/stage_math.py | |
+| update_check | UpdateCheck | test_formal_differential_update_check.py | python/av_cli/update_check.py | |
+<!-- /AV:MATRIX -->
+
+Specs without a generated-case differential test (their Python is checked by property tests instead, listed in
+`formal/README.md`): Handoff, SyncRows, Sweeps, SandboxNames, MaskConfig, MachineRemap, QuantStats, Physics, Aero, LeanInventory, Real.
+
+## Fuzz targets
+
+Every target in `fuzz/targets.py` has a seed corpus in `fuzz/corpus/<target>/` and runs in `.github/workflows/fuzz.yml`:
+pointer, gitignore, avignore, avattributes, daemon_frame, handoff_avh, json_envelope, commit_json, casobj_verify, audit_export_verify,
+policy_pack, sweep_spec, scim_filter, env_file, ref_name, rev_parse, safetensors_header. C++ libFuzzer harnesses: `fuzz/cpp/`.
+
+## Workflows
+
+| Workflow | Proves |
+|---|---|
+| `formal.yml` | the Lean build, no `sorry`, case files regenerated and identical, axiom check, inventory |
+| `fuzz.yml` | no crash or hang on arbitrary bytes, Python (Atheris) and C++ (libFuzzer) |
+| `mutation.yml` | the tests notice a changed operator in the modules above; survivors never grow past `development/mutation-baseline.json` |
+| `tests.yml` `cpp-sanitizers` | the native core under ASan, UBSan and TSan |
+| `tests.yml` `formal-differential` | the differential tests, without needing Lean |

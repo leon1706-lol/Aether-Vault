@@ -7,7 +7,6 @@ stays a separate, deliberately simpler mechanism (basename-only fnmatch, no nega
 anchoring) -- these tests cover the two NEW pieces: `_DEFAULT_IGNORED_DIR_NAMES` and real
 (if partial) `.gitignore` semantics.
 """
-import os
 
 import pytest
 

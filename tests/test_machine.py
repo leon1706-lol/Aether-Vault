@@ -9,6 +9,7 @@ import pytest
 from click.testing import CliRunner
 
 from av_cli import core, machine, perfprofile
+from av_cli.fsutil import long_path
 from av_cli.main import cli
 
 NEW_NOW = "2026-12-07"
@@ -45,8 +46,8 @@ def project(tmp_path):
     home = tmp_path / "home"
     key = machine.claude_project_key(root)
     memory = home / ".claude" / "projects" / key / "memory"
-    memory.mkdir(parents=True)
-    (memory / "MEMORY.md").write_text(f"root is {root} and also {str(root).replace(chr(92), '/')}\n", encoding="utf-8")
+    long_path(memory).mkdir(parents=True)
+    long_path(memory / "MEMORY.md").write_text(f"root is {root} and also {str(root).replace(chr(92), '/')}\n", encoding="utf-8")
     (home / ".claude" / "plans").mkdir()
     (home / ".claude" / "plans" / "plan.md").write_text(f"see {root}\n", encoding="utf-8")
     (home / ".aether-vault").mkdir()
@@ -143,8 +144,8 @@ def test_round_trip_places_state_and_remaps_claude_memory(project):
     assert (new_home / ".aether-vault" / "config.json").is_file()
 
     old_key, new_key = machine.claude_project_key(root), machine.claude_project_key(new_root)
-    old_md = (new_home / ".claude" / "projects" / old_key / "memory" / "MEMORY.md").read_text(encoding="utf-8")
-    new_md = (new_home / ".claude" / "projects" / new_key / "memory" / "MEMORY.md").read_text(encoding="utf-8")
+    old_md = long_path(new_home / ".claude" / "projects" / old_key / "memory" / "MEMORY.md").read_text(encoding="utf-8")
+    new_md = long_path(new_home / ".claude" / "projects" / new_key / "memory" / "MEMORY.md").read_text(encoding="utf-8")
     assert str(root) in old_md  # the old key's folder is kept exactly as it was
     assert str(new_root.resolve()) in new_md
     assert re.search(re.escape(str(root)) + r"(?![\w-])", new_md) is None  # the old root is gone (proj2 contains proj)
@@ -438,3 +439,28 @@ def test_native_pool_honours_an_explicit_request_up_to_its_ceiling():
         assert ext.get_max_threads() == 64
     finally:
         ext.set_max_threads(0)
+
+
+def test_long_path_passes_max_path_on_windows(tmp_path):
+    deep = tmp_path.joinpath(*["d" * 40] * 8)
+    assert len(str(deep)) > 300
+    long_path(deep).mkdir(parents=True)
+    long_path(deep / "f.txt").write_text("x", encoding="utf-8")
+    assert long_path(deep / "f.txt").read_text(encoding="utf-8") == "x"
+    assert machine.sha256_copy(deep / "f.txt", None) == machine.sha256_copy(long_path(deep / "f.txt"), None)
+    assert long_path(long_path(deep)) == long_path(deep)
+    assert machine._walk(tmp_path.joinpath(*["d" * 40] * 2)) == ["/".join(["d" * 40] * 6 + ["f.txt"])]
+
+
+def test_long_path_is_identity_off_windows(monkeypatch):
+    monkeypatch.setattr("os.name", "posix")
+    assert str(long_path("a/b/c")) == "a/b/c"
+
+
+def test_claude_keys_found_when_the_key_folder_itself_is_past_max_path(tmp_path):
+    root = tmp_path.joinpath(*["p" * 20] * 3)
+    key = machine.claude_project_key(root)
+    claude = tmp_path.joinpath(*["h" * 40] * 3) / ".claude"
+    long_path(claude / "projects" / key / "memory").mkdir(parents=True)
+    assert len(str(claude / "projects" / key)) > 260
+    assert machine.claude_keys_for(claude, key) == [key]

@@ -7,7 +7,7 @@ scope. `av improver promote`'s `require_review` gate checks
 `GET /api/reviews?target_type=improver&target_id=<candidate>` directly.
 """
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import EXIT_VALIDATION, current_output_mode, emit_json, resolve_remote
+from .core import current_output_mode, emit_json, resolve_remote
 
 
 def _client(repo_root):

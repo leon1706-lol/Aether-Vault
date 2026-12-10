@@ -2525,3 +2525,95 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 **Fix:** `commit_scoped_paths` takes an optional `result_sink` that replaces the print, and the new commands pass a silent one; `summarise_case` turns missing-file errors into a `validation` failure.
 
 **Verification:** `tests/test_workflow.py`, `tests/test_aero.py`, `tests/test_physics.py` and `tests/test_quant.py` parse the `--output json` stdout of every `--record`/`--commit` path, and a real-CLI run in a scratch repo confirmed both.
+
+
+### 216. `av migrate` failed on deep paths (WinError 206)
+
+**Severity:** 6/10 (real users with deep checkout paths) · **Status:** 🟢 `fixed`
+
+**Problem:** Copying Claude project-memory directories, whose names encode the full project path, exceeded Windows' 260-character limit, so `av migrate export/import/verify` crashed.
+
+**Fix:** `fsutil.long_path()` adds the `\?\` prefix on Windows and `machine.py` routes every copy, walk, stat and open through it.
+
+**Verification:** `tests/test_machine.py` builds a path over 300 characters and round-trips it.
+
+### 217. The test suite read the owner's real config and reached the live registry
+
+**Severity:** 5/10 (false failures, commits that really pushed) · **Status:** 🟢 `fixed`
+
+**Problem:** Tests resolved `~/.aether-vault` from the real home, and subprocess writers inherited an environment that pointed at `localhost:8000`, so a developer's profile changed results and test commits were really pushed.
+
+**Fix:** An autouse fixture isolates every user-level path and clears leaky `AV_*` variables, `tests/_isolated_env.py` gives subprocesses an unreachable registry, and `tests/test_subprocess_isolation.py` fails any test that spawns one without it.
+
+**Verification:** The full suite passes with the owner's workstation profile configured.
+
+### 218. A stale `av-native.exe` from another interpreter was picked up
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed`
+
+**Problem:** Launcher lookup used PATH, so a global Python's old `av-native.exe` (no `av_cli`) ran instead of the one built for the interpreter under test; users hit the same trap.
+
+**Fix:** Tests resolve the launcher from the interpreter's own scripts directory, and `av doctor` warns when an `av` on PATH belongs to a different interpreter.
+
+**Verification:** `tests/test_launcher_native.py`, `tests/test_launcher_check.py`.
+
+### 219. `av sweep` crashed on a non-numeric range bound
+
+**Severity:** 3/10 (found by fuzzing) · **Status:** 🟢 `fixed`
+
+**Problem:** `{"low": "x", "high": 1}` made `validate_spec` raise `TypeError` instead of its documented `SweepError`.
+
+**Fix:** Range bounds must be numbers; anything else is a `SweepError`.
+
+**Verification:** `fuzz/corpus/sweep_spec` seed and `tests/test_fuzz_targets.py`.
+
+### 220. A `.env` with invalid UTF-8 crashed token lookup
+
+**Severity:** 3/10 (found by fuzzing) · **Status:** 🟢 `fixed`
+
+**Problem:** `docker_runtime.read_env_token` read `.env` strictly as UTF-8 and raised `UnicodeDecodeError`.
+
+**Fix:** The file is read with `errors="replace"`, so a damaged file reads as "no token".
+
+**Verification:** `tests/test_fuzz_targets.py` (`env_file`).
+
+### 221. Shell completion never worked through the `av` executable
+
+**Severity:** 3/10 · **Status:** 🟢 `fixed`
+
+**Problem:** Click derives the completion variable from the program name; under `av.exe` it became `_AV.EXE_COMPLETE`, so completion fell through to the interactive startup.
+
+**Fix:** `run()` passes `prog_name="av"`.
+
+**Verification:** `tests/test_tags_revisions.py::test_lazy_groups_complete_subcommands` and a manual check through `av.exe`.
+
+
+### 222. A pointer file with a bad hash or a negative size was accepted
+
+**Severity:** 4/10 (found by the Lean model) · **Status:** 🟢 `fixed`
+
+**Problem:** `parse_pointer` accepted any string as the hash and a negative size (and choked on CRLF line ends), so a damaged pointer file was read as valid.
+
+**Fix:** `parse_pointer` now requires 64 lowercase hex characters and a non-negative size, returns `None` otherwise, and strips `\r`.
+
+**Verification:** `tests/test_formal_differential_pointer.py`, `tests/test_properties_core.py` and the `pointer` fuzz target.
+
+### 223. A truncated audit export still verified
+
+**Severity:** 4/10 (found by the Lean model) · **Status:** 🟢 `fixed`
+
+**Problem:** Dropping the tail of a valid hash chain leaves a valid chain (`truncation_undetected` in `AuditChain.lean`), so `av audit verify --export` passed an export with rows cut off.
+
+**Fix:** `--expect-last-hash HASH` compares the export's last row with a head recorded elsewhere and exits 15 on a mismatch; the JSON data gains `last_hash`.
+
+**Verification:** `tests/test_boundaries_security.py::test_expected_head_detects_a_truncated_or_extended_export` and the CLI test next to it.
+
+### 224. `av tag --delete` was a syntax error on Python 3.10 and 3.11
+
+**Severity:** 6/10 (found by ruff) · **Status:** 🟢 `fixed`
+
+**Problem:** `cmd_tag.py` reused the f-string's own quote character inside a replacement field, which only parses on Python 3.12+, so importing the command failed on the supported 3.10/3.11.
+
+**Fix:** The inner quotes are single quotes.
+
+**Verification:** `ruff check .` (target `py310`) is clean and runs as the `python-lint` CI job.

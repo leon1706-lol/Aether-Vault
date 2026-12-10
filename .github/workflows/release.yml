@@ -342,6 +342,21 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Docker Hub mirror, only when the repository has the DOCKERHUB_USERNAME / DOCKERHUB_TOKEN secrets.
+      - name: Docker Hub enabled?
+        id: dh
+        env:
+          DH_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+          DH_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [[ -n "$DH_USER" && -n "$DH_TOKEN" ]]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "enabled=false" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        if: steps.dh.outputs.enabled == 'true'
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
       # Same scan-before-push gate as docker-edge.yml. Deliberately no `platforms:` here
       # (defaults to linux/amd64): `load: true` only works for a single platform, and
       # scanning the amd64 build is the accepted proxy for "this image is clean" across
@@ -384,7 +399,9 @@ jobs:
           platforms: linux/amd64,linux/arm64
           tags: |
             ghcr.io/leon1706-lol/aether-vault-engine:latest
+            ${{ steps.dh.outputs.enabled == 'true' && '12leon/aether-vault-engine:latest' || '' }}
             ghcr.io/leon1706-lol/aether-vault-engine:${{ github.ref_name }}
+            ${{ steps.dh.outputs.enabled == 'true' && '12leon/aether-vault-engine:${{ github.ref_name }}' || '' }}
           build-args: |
             AV_VERSION=${{ steps.meta.outputs.av_version }}
             VCS_REF=${{ steps.meta.outputs.vcs_ref }}
@@ -415,7 +432,9 @@ jobs:
           push: true
           tags: |
             ghcr.io/leon1706-lol/aether-vault-engine:server-latest
+            ${{ steps.dh.outputs.enabled == 'true' && '12leon/aether-vault-engine:server-latest' || '' }}
             ghcr.io/leon1706-lol/aether-vault-engine:server-${{ github.ref_name }}
+            ${{ steps.dh.outputs.enabled == 'true' && '12leon/aether-vault-engine:server-${{ github.ref_name }}' || '' }}
           build-args: |
             AV_VERSION=${{ steps.meta.outputs.av_version }}
             VCS_REF=${{ steps.meta.outputs.vcs_ref }}
@@ -433,7 +452,9 @@ jobs:
           push: true
           tags: |
             ghcr.io/leon1706-lol/aether-vault-engine:webui-latest
+            ${{ steps.dh.outputs.enabled == 'true' && '12leon/aether-vault-engine:webui-latest' || '' }}
             ghcr.io/leon1706-lol/aether-vault-engine:webui-${{ github.ref_name }}
+            ${{ steps.dh.outputs.enabled == 'true' && '12leon/aether-vault-engine:webui-${{ github.ref_name }}' || '' }}
           build-args: |
             AV_VERSION=${{ steps.meta.outputs.av_version }}
             VCS_REF=${{ steps.meta.outputs.vcs_ref }}

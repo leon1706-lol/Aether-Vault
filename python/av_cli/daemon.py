@@ -424,7 +424,7 @@ def run_posix(server: DaemonServer) -> None:
                 with conn:
                     conn.settimeout(30.0)
                     _serve_connection(
-                        server, lambda n: conn.recv(n), lambda b: conn.sendall(b), lambda: None
+                        server, lambda n: conn.recv(n), lambda b: conn.sendall(b), lambda: None  # noqa: B023 -- served synchronously
                     )
         finally:
             server.cleanup_state_files()

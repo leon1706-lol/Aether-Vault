@@ -2,7 +2,6 @@
 todo.md H.36). Beyond the ordered event stream: a place for hypotheses that outlive any
 one event, with authors and evidence, resolvable once settled.
 """
-import json
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import current_output_mode, emit_json, resolve_remote

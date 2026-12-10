@@ -33,6 +33,8 @@ from .database import (
     system_session_factory,
 )
 from . import audit_signing
+from . import authz as authz_module
+from .refnames import validate_ref_name as _validate_ref_name
 from . import identity as identity_module
 from . import metrics
 from . import rate_limit
@@ -51,8 +53,6 @@ from .models import (
     DBEvalResult,
     DBEvalSuite,
     DBEvent,
-    DBGroup,
-    DBGroupMember,
     DBImproverVersion,
     DBLessons,
     DBObject,
@@ -317,7 +317,7 @@ def require_scope(scope: str):
     authenticated fine, they just lack this one permission."""
     async def _dependency(request: Request, db: AsyncSession = Depends(get_session)) -> None:
         scopes = getattr(request.state, "scopes", None) or ["*"]
-        if "*" in scopes or scope in scopes:
+        if authz_module.has_scope(scopes, scope):
             return
         identity = getattr(request.state, "username", None)
         _audit(db, identity, "scope.denied", None,
@@ -393,8 +393,9 @@ async def _enforce_project_tenant(
                              created_at=utcnow_naive()))
             await db.commit()
             return project_id
-        if project.tenant_id != tenant_id:
-            is_write = request.method in ("POST", "PUT", "PATCH", "DELETE")
+        decision = authz_module.project_decision(tenant_id, project.tenant_id, request.method)
+        if decision != "allow":
+            is_write = decision == "deny"
             _audit(db, _identity(request), "tenant.denied", project_id,
                    {"reason": "cross_tenant_project_id", "method": request.method},
                    status_code=403 if is_write else 404)
@@ -406,8 +407,37 @@ async def _enforce_project_tenant(
         return project_id
 
 
+# Tenant status is read at most once per TTL per tenant (suspend/resume in this process
+# drops the entry at once), so the guard below costs no query on a hot path.
+_TENANT_STATUS_TTL_SECS = float(os.environ.get("AV_TENANT_STATUS_TTL_SECS", "5"))
+_tenant_status_cache: Dict[str, tuple[float, str]] = {}
+
+# A suspended tenant's callers can still learn why (and anonymous health probes stay open).
+_SUSPENSION_EXEMPT_PATHS = {"/api/health", "/api/ready", "/api/tenants/me", "/api/auth/whoami"}
+
+
+async def _enforce_tenant_active(request: Request) -> None:
+    """Global dependency: every route of a SUSPENDED tenant answers 403 `tenant_denied`
+    (exit 22 in the CLI) for that tenant's credentials. Anonymous requests and the default
+    tenant's env-token identities are never gated."""
+    principal = _principal(request)
+    tenant_id = principal.tenant_id
+    if tenant_id is None or tenant_id == DEFAULT_TENANT_ID or request.url.path in _SUSPENSION_EXEMPT_PATHS:
+        return
+    now = time.monotonic()
+    cached = _tenant_status_cache.get(tenant_id)
+    if cached is None or now - cached[0] > _TENANT_STATUS_TTL_SECS:
+        async with async_session_factory() as db:
+            status = (await db.execute(select(DBTenant.status).where(DBTenant.id == tenant_id))).scalar_one_or_none()
+        cached = (now, status or "active")
+        _tenant_status_cache[tenant_id] = cached
+    if authz_module.tenant_decision(tenant_id, cached[1]) == "suspended":
+        raise HTTPException(status_code=403, detail={"error": "tenant_denied", "reason": "tenant_suspended",
+                                                     "tenant_id": tenant_id})
+
+
 app = FastAPI(title="Aether-Vault Server", version="1.4.0", lifespan=lifespan,
-             dependencies=[Depends(_enforce_project_tenant)])
+             dependencies=[Depends(_enforce_project_tenant), Depends(_enforce_tenant_active)])
 
 
 # MIDDLEWARE PIPELINE — Starlette runs the LAST-added middleware OUTERMOST, so these
@@ -549,25 +579,22 @@ class RefUpdate(BaseModel):
     # Optional/additive: when set, update_ref only advances the ref if its CURRENT
     # commit_hash equals expected_hash -- compare-and-swap instead of last-write-wins.
     expected_hash: Optional[str] = None
+    # v1.9.0, additive: "branch" (default) or "tag". A tag is immutable unless `force`;
+    # `meta` carries an annotated tag's tagger/time/message.
+    kind: Optional[str] = None
+    meta: Optional[Dict[str, Any]] = None
+    force: bool = False
 
 
 # Ref names end up as filesystem paths in the legacy CASStorage fallback
 # (refs_dir / ref_name). Because the route uses {ref_name:path}, a raw value like
 # "../../etc/passwd" would otherwise escape the data directory (path traversal / LFI).
-# Allow only safe, relative, slash-delimited names.
-_REF_NAME_RE = re.compile(r"^[A-Za-z0-9._/-]+$")
-
-
+# The rule is shared with the CLI (`av_cli.refnames`), so both sides reject the same names.
 def validate_ref_name(ref_name: str) -> str:
-    if (
-        not ref_name
-        or not _REF_NAME_RE.match(ref_name)
-        or ref_name.startswith("/")
-        or "\\" in ref_name
-        or ".." in ref_name.split("/")
-    ):
+    try:
+        return _validate_ref_name(ref_name)
+    except ValueError:
         raise HTTPException(status_code=400, detail="Invalid ref name")
-    return ref_name
 
 
 # ---------------------------------------------------------------------------
@@ -1180,12 +1207,27 @@ async def update_ref(
 ) -> dict:
     ref_name = validate_ref_name(ref_name)
     project_id = ref_name.split("/", 1)[0] if "/" in ref_name else None
+    kind = payload.kind or "branch"
+    if kind not in ("branch", "tag"):
+        raise HTTPException(status_code=422, detail="kind must be 'branch' or 'tag'")
+    if kind == "tag" and ref_name.split("/")[1:2] != ["tags"]:
+        raise HTTPException(status_code=422, detail="tag refs are named <project_id>/tags/<name>")
     # SELECT ... FOR UPDATE serializes concurrent writers on this ref row; the
     # expected_hash check below is what makes that serialization meaningful.
     stmt = select(DBRef).where(DBRef.name == ref_name).with_for_update()
     result = await db.execute(stmt)
     ref = result.scalar_one_or_none()
     current_hash = ref.commit_hash if ref else None
+    if ref is not None and (ref.kind or "branch") != kind:
+        raise HTTPException(status_code=409, detail={"error": "kind_conflict", "ref": ref_name,
+                                                     "existing_kind": ref.kind or "branch"})
+    if kind == "tag" and ref is not None and current_hash != payload.commit_hash and not payload.force:
+        _audit(db, _identity(request), "ref.update", project_id,
+               {"ref": ref_name, "commit_hash": payload.commit_hash, "current_hash": current_hash,
+                "reason": "tag_exists"}, status_code=409)
+        await db.commit()
+        raise HTTPException(status_code=409, detail={"error": "tag_exists", "ref": ref_name,
+                                                     "current": current_hash})
     if payload.expected_hash is not None and current_hash != payload.expected_hash:
         _audit(db, _identity(request), "ref.update", project_id,
                {"ref": ref_name, "commit_hash": payload.commit_hash,
@@ -1199,11 +1241,14 @@ async def update_ref(
         )
     if ref:
         ref.commit_hash = payload.commit_hash
+        if kind == "tag":
+            ref.meta = payload.meta
     else:
-        db.add(DBRef(name=ref_name, commit_hash=payload.commit_hash))
-    await _emit_event(db, project_id, "ref", {"ref": ref_name, "commit_hash": payload.commit_hash})
+        db.add(DBRef(name=ref_name, commit_hash=payload.commit_hash, kind=kind,
+                     meta=payload.meta if kind == "tag" else None))
+    await _emit_event(db, project_id, "ref", {"ref": ref_name, "commit_hash": payload.commit_hash, "kind": kind})
     _audit(db, _identity(request), "ref.update", project_id,
-           {"ref": ref_name, "commit_hash": payload.commit_hash}, status_code=200)
+           {"ref": ref_name, "commit_hash": payload.commit_hash, "kind": kind}, status_code=200)
     await db.commit()
     return {"status": "updated"}
 
@@ -1221,11 +1266,28 @@ async def get_ref(
         if commit_hash:
             return {"ref": ref_name, "commit_hash": commit_hash}
         raise HTTPException(status_code=404, detail="Ref not found")
-    return {"ref": ref.name, "commit_hash": ref.commit_hash}
+    return {"ref": ref.name, "commit_hash": ref.commit_hash, "kind": ref.kind or "branch", "meta": ref.meta}
+
+
+@app.delete("/api/refs/{ref_name:path}", dependencies=[Depends(require_scope("policy:write"))])
+async def delete_ref(ref_name: str, request: Request, db: AsyncSession = Depends(get_session)) -> dict:
+    """Deletes a TAG ref. Branches are never deleted here: their history is the registry's record."""
+    ref_name = validate_ref_name(ref_name)
+    project_id = ref_name.split("/", 1)[0] if "/" in ref_name else None
+    ref = (await db.execute(select(DBRef).where(DBRef.name == ref_name).with_for_update())).scalar_one_or_none()
+    if ref is None:
+        raise HTTPException(status_code=404, detail="Ref not found")
+    if (ref.kind or "branch") != "tag":
+        raise HTTPException(status_code=422, detail="only tag refs can be deleted")
+    await db.delete(ref)
+    await _emit_event(db, project_id, "ref", {"ref": ref_name, "deleted": True, "kind": "tag"})
+    _audit(db, _identity(request), "ref.delete", project_id, {"ref": ref_name, "commit_hash": ref.commit_hash}, status_code=200)
+    await db.commit()
+    return {"status": "deleted"}
 
 
 @app.get("/api/refs")
-async def list_refs(project_id: Optional[str] = None,
+async def list_refs(project_id: Optional[str] = None, kind: str = Query("branch", pattern="^(branch|tag|all)$"),
                     limit: int = Query(1000, ge=1, le=5000), offset: int = Query(0, ge=0),
                     db: AsyncSession = Depends(get_session)) -> dict:
     # Refs are namespaced "<project_id>/<branch>" by the client rather than via a DB
@@ -1234,7 +1296,11 @@ async def list_refs(project_id: Optional[str] = None,
     # 15 s and it used to return the whole table. The flat {name: hash} shape is
     # unchanged; a registry with more refs than `limit` pages with `offset`, or uses
     # /api/sync/refs which already carries a paging envelope.
+    # `kind` defaults to "branch" so tags never show up where callers expect branches; tag
+    # listings (kind=tag) return {name: commit_hash} too, with annotations via GET /api/refs/{name}.
     query = select(DBRef)
+    if kind != "all":
+        query = query.where(DBRef.kind == kind)
     if project_id:
         query = query.where(DBRef.name.like(f"{project_id}/%"))
     query = query.order_by(DBRef.name).limit(limit).offset(offset)
@@ -1242,7 +1308,7 @@ async def list_refs(project_id: Optional[str] = None,
     refs = result.scalars().all()
     if refs:
         return {r.name: r.commit_hash for r in refs}
-    if project_id or offset:
+    if project_id or offset or kind == "tag":
         return {}
     # Fallback to legacy storage
     legacy = storage.list_refs()
@@ -1470,11 +1536,13 @@ async def run_garbage_collection(request: Request, db: AsyncSession = Depends(ge
 async def sync_refs(limit: int = Query(1000, ge=1, le=5000), offset: int = Query(0, ge=0),
                     db: AsyncSession = Depends(get_session)):
     """Endpoint for remote teams to pull branch references with pagination."""
-    result = await db.execute(select(DBRef).limit(limit).offset(offset))
+    result = await db.execute(select(DBRef).order_by(DBRef.name).limit(limit).offset(offset))
     refs = result.scalars().all()
     return {
         "timestamp": utcnow_naive().isoformat(),
-        "refs": {r.name: r.commit_hash for r in refs},
+        # Branches only under `refs` (the shape every client expects); tags ride beside it.
+        "refs": {r.name: r.commit_hash for r in refs if (r.kind or "branch") == "branch"},
+        "tags": {r.name: {"commit_hash": r.commit_hash, "meta": r.meta} for r in refs if r.kind == "tag"},
         "next_offset": offset + limit if len(refs) == limit else None
     }
 
@@ -1695,9 +1763,6 @@ async def dashboard_summary(db: AsyncSession = Depends(get_session)) -> dict:
 #   payload's optional run_id, lazily creating unknown runs so multi-agent pushes never
 #   fail on ordering.
 
-from fastapi import Body  # noqa: E402
-
-import hashlib  # noqa: E402
 import hmac as hmac_mod  # noqa: E402
 
 EVENT_RETENTION_DAYS = int(os.environ.get("AV_EVENT_RETENTION_DAYS", "30"))
@@ -3495,14 +3560,10 @@ async def list_budgets(project_id: Optional[str] = None, scope_ref: Optional[str
 
 
 def _budget_exceeded_dims(row: DBBudget) -> List[str]:
-    dims = []
-    if row.compute_seconds_limit is not None and row.compute_seconds_used > row.compute_seconds_limit:
-        dims.append("compute_seconds")
-    if row.storage_bytes_limit is not None and row.storage_bytes_used > row.storage_bytes_limit:
-        dims.append("storage_bytes")
-    if row.step_limit is not None and row.steps_used > row.step_limit:
-        dims.append("steps")
-    return dims
+    from .budget_rules import exceeded_dims
+
+    return exceeded_dims(row.compute_seconds_used, row.compute_seconds_limit, row.storage_bytes_used,
+                         row.storage_bytes_limit, row.steps_used, row.step_limit)
 
 
 @app.post("/api/budgets/{budget_id}/consume")
@@ -4735,6 +4796,91 @@ async def get_my_tenant(request: Request, db: AsyncSession = Depends(get_session
     return {"id": row.id, "slug": row.slug, "name": row.name, "status": row.status}
 
 
+def _tenant_row_dict(row: DBTenant) -> dict:
+    return {"id": row.id, "slug": row.slug, "name": row.name, "status": row.status,
+            "settings": row.settings or {},
+            "created_at": row.created_at.isoformat() if row.created_at else None,
+            "suspended_at": row.suspended_at.isoformat() if row.suspended_at else None}
+
+
+async def _tenant_by_ref(db: AsyncSession, tenant_ref: str) -> DBTenant:
+    """A tenant by id or slug; 404 when neither matches."""
+    row = (await db.execute(
+        select(DBTenant).where(or_(DBTenant.id == tenant_ref, DBTenant.slug == tenant_ref))
+    )).scalar_one_or_none()
+    if not row:
+        raise HTTPException(status_code=404, detail="Tenant not found")
+    return row
+
+
+@app.get("/api/tenants", dependencies=[Depends(require_scope("admin"))])
+async def list_tenants(limit: int = Query(500, ge=1, le=2000), offset: int = Query(0, ge=0),
+                       status: Optional[str] = Query(None, pattern="^(active|suspended)$"),
+                       db: AsyncSession = Depends(get_session)):
+    """Every tenant on the registry (platform-level, like `create_tenant`)."""
+    stmt = select(DBTenant)
+    if status:
+        stmt = stmt.where(DBTenant.status == status)
+    rows = (await db.execute(stmt.order_by(DBTenant.created_at, DBTenant.slug).limit(limit).offset(offset))).scalars().all()
+    return {"tenants": [_tenant_row_dict(r) for r in rows]}
+
+
+@app.get("/api/tenants/{tenant_ref}", dependencies=[Depends(require_scope("admin"))])
+async def get_tenant(tenant_ref: str, db: AsyncSession = Depends(get_session)):
+    return _tenant_row_dict(await _tenant_by_ref(db, tenant_ref))
+
+
+@app.patch("/api/tenants/{tenant_ref}", dependencies=[Depends(require_scope("admin"))])
+async def update_tenant(tenant_ref: str, request: Request, body: Dict[str, Any] = Body(...),
+                        db: AsyncSession = Depends(get_session)):
+    """Renames a tenant and/or replaces its `settings` (quotas, metadata). The slug and id
+    never change: every row and audit entry refers to them."""
+    allowed = {"name", "settings"}
+    unknown = sorted(set(body) - allowed)
+    if unknown or not body:
+        raise HTTPException(status_code=422, detail=f"patch takes only {sorted(allowed)}; got {unknown or 'nothing'}")
+    row = await _tenant_by_ref(db, tenant_ref)
+    changed: Dict[str, Any] = {}
+    if "name" in body:
+        if not isinstance(body["name"], str) or not body["name"].strip():
+            raise HTTPException(status_code=422, detail="name must be a non-empty string")
+        row.name = body["name"].strip()
+        changed["name"] = row.name
+    if "settings" in body:
+        if not isinstance(body["settings"], dict):
+            raise HTTPException(status_code=422, detail="settings must be an object")
+        row.settings = body["settings"]
+        changed["settings"] = sorted(body["settings"])
+    _audit(db, _identity(request), "tenant.update", None, {"tenant_id": row.id, "changed": changed}, status_code=200)
+    await db.commit()
+    return _tenant_row_dict(row)
+
+
+async def _set_tenant_status(db: AsyncSession, request: Request, tenant_ref: str, status: str) -> dict:
+    row = await _tenant_by_ref(db, tenant_ref)
+    if row.id == DEFAULT_TENANT_ID and status == "suspended":
+        raise HTTPException(status_code=422, detail="the default tenant cannot be suspended")
+    if row.status != status:
+        row.status = status
+        row.suspended_at = utcnow_naive() if status == "suspended" else None
+        _audit(db, _identity(request), f"tenant.{'suspend' if status == 'suspended' else 'resume'}", None,
+               {"tenant_id": row.id, "slug": row.slug}, status_code=200)
+        await db.commit()
+    _tenant_status_cache.pop(row.id, None)  # takes effect at once in this process
+    return _tenant_row_dict(row)
+
+
+@app.post("/api/tenants/{tenant_ref}/suspend", dependencies=[Depends(require_scope("admin"))])
+async def suspend_tenant(tenant_ref: str, request: Request, db: AsyncSession = Depends(get_session)):
+    """Every credential of the tenant then answers 403 `tenant_denied` until `resume`."""
+    return await _set_tenant_status(db, request, tenant_ref, "suspended")
+
+
+@app.post("/api/tenants/{tenant_ref}/resume", dependencies=[Depends(require_scope("admin"))])
+async def resume_tenant(tenant_ref: str, request: Request, db: AsyncSession = Depends(get_session)):
+    return await _set_tenant_status(db, request, tenant_ref, "active")
+
+
 def _user_row_dict(row: DBUser) -> dict:
     return {"id": row.id, "username": row.username, "email": row.email,
             "display_name": row.display_name, "status": row.status, "source": row.source,
@@ -4775,8 +4921,8 @@ async def list_users(request: Request, limit: int = Query(500, ge=1, le=2000), o
                      db: AsyncSession = Depends(get_session)):
     tenant_id = _effective_tenant_id(request)
     rows = (await db.execute(
-        select(DBUser).where(DBUser.tenant_id == tenant_id).order_by(DBUser.created_at.desc())
-        .limit(limit).offset(offset)
+        select(DBUser).where(DBUser.tenant_id == tenant_id, DBUser.deleted_at.is_(None))
+        .order_by(DBUser.created_at.desc()).limit(limit).offset(offset)
     )).scalars().all()
     return {"users": [_user_row_dict(r) for r in rows]}
 
@@ -4812,6 +4958,81 @@ async def suspend_user(user_id: str, request: Request, db: AsyncSession = Depend
     return {"status": "suspended", "id": user_id}
 
 
+@app.get("/api/users/{user_id}", dependencies=[Depends(require_scope("user:write"))])
+async def get_user(user_id: str, request: Request, db: AsyncSession = Depends(get_session)):
+    """One user of the caller's tenant (by id or username), with the roles bound to them."""
+    tenant_id = _effective_tenant_id(request)
+    row = (await db.execute(
+        select(DBUser).where(DBUser.tenant_id == tenant_id, or_(DBUser.id == user_id, DBUser.username == user_id))
+        .order_by(DBUser.deleted_at.is_(None).desc())
+    )).scalars().first()
+    if not row:
+        raise HTTPException(status_code=404, detail="User not found")
+    bound = (await db.execute(
+        select(DBRole.name).join(DBRoleBinding, DBRoleBinding.role_id == DBRole.id)
+        .where(DBRoleBinding.tenant_id == tenant_id, DBRoleBinding.subject_type == "user",
+               DBRoleBinding.subject_id == row.id)
+    )).scalars().all()
+    return {**_user_row_dict(row), "roles": sorted(bound),
+            "deleted_at": row.deleted_at.isoformat() if row.deleted_at else None}
+
+
+async def _admin_user_ids(db: AsyncSession, tenant_id: str) -> set:
+    """Active users of the tenant whose role bindings include `admin` or the wildcard."""
+    roles = (await db.execute(
+        select(DBRole).where(or_(DBRole.tenant_id.is_(None), DBRole.tenant_id == tenant_id))
+    )).scalars().all()
+    admin_roles = {r.id for r in roles if authz_module.WILDCARD in (r.permissions or []) or "admin" in (r.permissions or [])}
+    if not admin_roles:
+        return set()
+    bound = (await db.execute(
+        select(DBRoleBinding.subject_id).where(
+            DBRoleBinding.tenant_id == tenant_id, DBRoleBinding.subject_type == "user",
+            DBRoleBinding.role_id.in_(admin_roles))
+    )).scalars().all()
+    if not bound:
+        return set()
+    active = (await db.execute(
+        select(DBUser.id).where(DBUser.tenant_id == tenant_id, DBUser.id.in_(set(bound)),
+                                DBUser.status == "active", DBUser.deleted_at.is_(None))
+    )).scalars().all()
+    return set(active)
+
+
+@app.delete("/api/users/{user_id}", dependencies=[Depends(require_scope("user:write"))])
+async def delete_user(user_id: str, request: Request, db: AsyncSession = Depends(get_session)):
+    """Soft delete: `deleted_at` is set, the username is freed for reuse, every token and
+    session is revoked, and the row stays so audit attribution survives. Refuses to delete
+    the last admin of a tenant."""
+    tenant_id = _effective_tenant_id(request)
+    row = (await db.execute(
+        select(DBUser).where(DBUser.id == user_id, DBUser.tenant_id == tenant_id)
+    )).scalar_one_or_none()
+    if not row or row.deleted_at is not None:
+        raise HTTPException(status_code=404, detail="User not found")
+    admins = await _admin_user_ids(db, tenant_id)
+    if authz_module.last_admin_blocks_delete(row.id in admins, len(admins - {row.id})):
+        raise HTTPException(status_code=422, detail="cannot delete the last admin of this tenant")
+    from .models import DBSession as _DBSession
+
+    now = utcnow_naive()
+    original = row.username
+    row.status = "deleted"
+    row.deleted_at = now
+    row.updated_at = now
+    row.username = f"{original}.deleted.{row.id[:8]}"
+    row.email = None
+    await db.execute(DBApiToken.__table__.update()
+                     .where(DBApiToken.user_id == row.id, DBApiToken.revoked_at.is_(None)).values(revoked_at=now))
+    await db.execute(_DBSession.__table__.update()
+                     .where(_DBSession.user_id == row.id, _DBSession.revoked_at.is_(None)).values(revoked_at=now))
+    await db.execute(DBRoleBinding.__table__.delete().where(
+        DBRoleBinding.tenant_id == tenant_id, DBRoleBinding.subject_type == "user", DBRoleBinding.subject_id == row.id))
+    _audit(db, _identity(request), "user.delete", None, {"user_id": row.id, "username": original}, status_code=200)
+    await db.commit()
+    return {"status": "deleted", "id": row.id}
+
+
 @app.get("/api/roles")
 async def list_roles(request: Request, db: AsyncSession = Depends(get_session)):
     """Every role visible to the caller's tenant: the six built-in roles plus any custom
@@ -4823,6 +5044,63 @@ async def list_roles(request: Request, db: AsyncSession = Depends(get_session)):
     )).scalars().all()
     return {"roles": [{"id": r.id, "name": r.name, "description": r.description,
                        "permissions": r.permissions, "builtin": r.builtin} for r in rows]}
+
+
+@app.get("/api/roles/{role_ref}")
+async def get_role(role_ref: str, request: Request, db: AsyncSession = Depends(get_session)):
+    """One role visible to the caller's tenant, by name or id."""
+    tenant_id = _effective_tenant_id(request)
+    rows = (await db.execute(
+        select(DBRole).where(or_(DBRole.tenant_id.is_(None), DBRole.tenant_id == tenant_id),
+                             or_(DBRole.name == role_ref, DBRole.id == role_ref))
+        .order_by(DBRole.builtin.desc())
+    )).scalars().all()
+    if not rows:
+        raise HTTPException(status_code=404, detail="Role not found")
+    r = rows[0]
+    return {"id": r.id, "name": r.name, "description": r.description, "permissions": r.permissions,
+            "builtin": r.builtin, "tenant_id": r.tenant_id}
+
+
+_ROLE_NAME_RE = re.compile(r"^[a-z][a-z0-9_-]{1,39}$")
+
+
+@app.post("/api/roles", dependencies=[Depends(require_scope("user:write"))])
+async def create_role(request: Request, body: Dict[str, Any] = Body(...),
+                      db: AsyncSession = Depends(get_session)):
+    """A custom role: a name plus a subset of the existing scope vocabulary. Built-in roles
+    are immutable (their names are reserved), and a role can never carry a scope its
+    creator lacks, so creating roles cannot escalate privilege."""
+    tenant_id = _effective_tenant_id(request)
+    name = body.get("name")
+    permissions = body.get("permissions")
+    if not isinstance(name, str) or not _ROLE_NAME_RE.match(name):
+        raise HTTPException(status_code=422, detail="name must match ^[a-z][a-z0-9_-]{1,39}$")
+    if not authz_module.role_name_allowed(name):
+        raise HTTPException(status_code=422, detail=f"'{name}' is a built-in role name; built-ins are immutable")
+    if not isinstance(permissions, list) or not permissions or not all(isinstance(p, str) for p in permissions):
+        raise HTTPException(status_code=422, detail="permissions must be a non-empty list of scope names")
+    unknown = authz_module.unknown_scopes(permissions)
+    if unknown:
+        raise HTTPException(status_code=422, detail=f"unknown scope(s): {unknown}; known: {sorted(authz_module.KNOWN_SCOPES)}")
+    creator_scopes = getattr(request.state, "scopes", None) or ["*"]
+    if not authz_module.can_grant(creator_scopes, permissions):
+        _audit(db, _identity(request), "role.create", None,
+               {"name": name, "permissions": sorted(set(permissions)), "reason": "exceeds_creator"}, status_code=403)
+        await db.commit()
+        raise HTTPException(status_code=403, detail={"error": "scope_denied", "reason": "role_exceeds_creator"})
+    existing = (await db.execute(
+        select(DBRole).where(DBRole.tenant_id == tenant_id, DBRole.name == name)
+    )).scalar_one_or_none()
+    if existing:
+        return {"status": "exists", "id": existing.id}
+    row = DBRole(id=_new_uuid(), tenant_id=tenant_id, name=name, description=body.get("description"),
+                 permissions=sorted(set(permissions)), builtin=False, created_at=utcnow_naive())
+    db.add(row)
+    _audit(db, _identity(request), "role.create", None,
+           {"role_id": row.id, "name": name, "permissions": row.permissions}, status_code=201)
+    await db.commit()
+    return {"status": "created", "id": row.id}
 
 
 @app.post("/api/role-bindings", dependencies=[Depends(require_scope("user:write"))])

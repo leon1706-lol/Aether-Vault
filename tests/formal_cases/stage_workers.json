@@ -1,0 +1,3809 @@
+{
+ "target": "stage_workers",
+ "spec_files": [
+  "AetherVaultFormal/StageWorkers.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "threads": 2,
+    "reserve_mb": 229,
+    "pool_max": 13,
+    "native_requested": 69,
+    "native_ceiling": 36,
+    "hard_max": 0,
+    "cpus": 28,
+    "buffer_cap_bytes": 35651601,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 36,
+    "budget_mb": 36
+   }
+  },
+  {
+   "input": {
+    "threads": 1,
+    "reserve_mb": 485,
+    "pool_max": 4,
+    "native_requested": 77,
+    "native_ceiling": 15,
+    "hard_max": 0,
+    "cpus": 68,
+    "buffer_cap_bytes": 181403665,
+    "available_mb": 3088
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 15,
+    "budget_mb": 175
+   }
+  },
+  {
+   "input": {
+    "threads": 9,
+    "reserve_mb": 143,
+    "pool_max": 1,
+    "native_requested": 18,
+    "native_ceiling": 51,
+    "hard_max": 8,
+    "cpus": 36,
+    "buffer_cap_bytes": 104857617,
+    "available_mb": 2110
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 18,
+    "budget_mb": 102
+   }
+  },
+  {
+   "input": {
+    "threads": 8,
+    "reserve_mb": 2,
+    "pool_max": 8,
+    "native_requested": 37,
+    "native_ceiling": 29,
+    "hard_max": 3,
+    "cpus": 63,
+    "buffer_cap_bytes": 105906193,
+    "available_mb": 1879
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 8,
+    "native": 29,
+    "budget_mb": 103
+   }
+  },
+  {
+   "input": {
+    "threads": 9,
+    "reserve_mb": 448,
+    "pool_max": 4,
+    "native_requested": 36,
+    "native_ceiling": 13,
+    "hard_max": 5,
+    "cpus": 39,
+    "buffer_cap_bytes": 125829137,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 4,
+    "native": 13,
+    "budget_mb": 122
+   }
+  },
+  {
+   "input": {
+    "threads": 6,
+    "reserve_mb": 405,
+    "pool_max": 15,
+    "native_requested": 11,
+    "native_ceiling": 39,
+    "hard_max": 4,
+    "cpus": 10,
+    "buffer_cap_bytes": 90177553,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 6,
+    "native": 11,
+    "budget_mb": 88
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 560,
+    "pool_max": 5,
+    "native_requested": 86,
+    "native_ceiling": 1,
+    "hard_max": 8,
+    "cpus": 38,
+    "buffer_cap_bytes": 192938001,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 5,
+    "pool": 5,
+    "native": 1,
+    "budget_mb": 186
+   }
+  },
+  {
+   "input": {
+    "threads": 9,
+    "reserve_mb": 378,
+    "pool_max": 6,
+    "native_requested": 76,
+    "native_ceiling": 31,
+    "hard_max": 2,
+    "cpus": 36,
+    "buffer_cap_bytes": 69206033,
+    "available_mb": 2426
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 6,
+    "native": 31,
+    "budget_mb": 68
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 70,
+    "pool_max": 5,
+    "native_requested": 70,
+    "native_ceiling": 62,
+    "hard_max": 7,
+    "cpus": 61,
+    "buffer_cap_bytes": 63963153,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 5,
+    "pool": 5,
+    "native": 62,
+    "budget_mb": 63
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 210,
+    "pool_max": 2,
+    "native_requested": 60,
+    "native_ceiling": 25,
+    "hard_max": 9,
+    "cpus": 13,
+    "buffer_cap_bytes": 122683409,
+    "available_mb": 1983
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 25,
+    "budget_mb": 119
+   }
+  },
+  {
+   "input": {
+    "threads": 11,
+    "reserve_mb": 424,
+    "pool_max": 20,
+    "native_requested": 29,
+    "native_ceiling": 21,
+    "hard_max": 3,
+    "cpus": 8,
+    "buffer_cap_bytes": 178257937,
+    "available_mb": 189
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 11,
+    "native": 21,
+    "budget_mb": 172
+   }
+  },
+  {
+   "input": {
+    "threads": 10,
+    "reserve_mb": 2,
+    "pool_max": 7,
+    "native_requested": 5,
+    "native_ceiling": 57,
+    "hard_max": null,
+    "cpus": 0,
+    "buffer_cap_bytes": 181403665,
+    "available_mb": 2355
+   },
+   "expected": {
+    "workers": 7,
+    "pool": 7,
+    "native": 5,
+    "budget_mb": 175
+   }
+  },
+  {
+   "input": {
+    "threads": 2,
+    "reserve_mb": 170,
+    "pool_max": 11,
+    "native_requested": 23,
+    "native_ceiling": 58,
+    "hard_max": 2,
+    "cpus": 67,
+    "buffer_cap_bytes": 181403665,
+    "available_mb": 2632
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 23,
+    "budget_mb": 175
+   }
+  },
+  {
+   "input": {
+    "threads": 9,
+    "reserve_mb": 386,
+    "pool_max": 2,
+    "native_requested": 3,
+    "native_ceiling": 6,
+    "hard_max": 8,
+    "cpus": 25,
+    "buffer_cap_bytes": 195035153,
+    "available_mb": 3184
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 3,
+    "budget_mb": 188
+   }
+  },
+  {
+   "input": {
+    "threads": 5,
+    "reserve_mb": 202,
+    "pool_max": 20,
+    "native_requested": 61,
+    "native_ceiling": 2,
+    "hard_max": null,
+    "cpus": 2,
+    "buffer_cap_bytes": 36700177,
+    "available_mb": 2526
+   },
+   "expected": {
+    "workers": 5,
+    "pool": 5,
+    "native": 2,
+    "budget_mb": 37
+   }
+  },
+  {
+   "input": {
+    "threads": 1,
+    "reserve_mb": 5,
+    "pool_max": 4,
+    "native_requested": 80,
+    "native_ceiling": 31,
+    "hard_max": 1,
+    "cpus": 25,
+    "buffer_cap_bytes": 187695121,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 31,
+    "budget_mb": 181
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 330,
+    "pool_max": 19,
+    "native_requested": 73,
+    "native_ceiling": 51,
+    "hard_max": 5,
+    "cpus": 61,
+    "buffer_cap_bytes": 139460625,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 5,
+    "pool": 7,
+    "native": 51,
+    "budget_mb": 135
+   }
+  },
+  {
+   "input": {
+    "threads": 9,
+    "reserve_mb": 392,
+    "pool_max": 20,
+    "native_requested": 71,
+    "native_ceiling": 61,
+    "hard_max": 8,
+    "cpus": 67,
+    "buffer_cap_bytes": 154140689,
+    "available_mb": 2152
+   },
+   "expected": {
+    "workers": 8,
+    "pool": 9,
+    "native": 61,
+    "budget_mb": 149
+   }
+  },
+  {
+   "input": {
+    "threads": 2,
+    "reserve_mb": 34,
+    "pool_max": 10,
+    "native_requested": 99,
+    "native_ceiling": 44,
+    "hard_max": 5,
+    "cpus": 31,
+    "buffer_cap_bytes": 69206033,
+    "available_mb": 933
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 44,
+    "budget_mb": 68
+   }
+  },
+  {
+   "input": {
+    "threads": 1,
+    "reserve_mb": 420,
+    "pool_max": 14,
+    "native_requested": 53,
+    "native_ceiling": 7,
+    "hard_max": null,
+    "cpus": 28,
+    "buffer_cap_bytes": 68157457,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 7,
+    "budget_mb": 67
+   }
+  },
+  {
+   "input": {
+    "threads": 8,
+    "reserve_mb": 209,
+    "pool_max": 11,
+    "native_requested": 46,
+    "native_ceiling": 16,
+    "hard_max": 7,
+    "cpus": 44,
+    "buffer_cap_bytes": 58720273,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 7,
+    "pool": 8,
+    "native": 16,
+    "budget_mb": 58
+   }
+  },
+  {
+   "input": {
+    "threads": 5,
+    "reserve_mb": 212,
+    "pool_max": 6,
+    "native_requested": 62,
+    "native_ceiling": 46,
+    "hard_max": null,
+    "cpus": 66,
+    "buffer_cap_bytes": 63963153,
+    "available_mb": 3645
+   },
+   "expected": {
+    "workers": 5,
+    "pool": 5,
+    "native": 46,
+    "budget_mb": 63
+   }
+  },
+  {
+   "input": {
+    "threads": 9,
+    "reserve_mb": 349,
+    "pool_max": 10,
+    "native_requested": 35,
+    "native_ceiling": 51,
+    "hard_max": 0,
+    "cpus": 45,
+    "buffer_cap_bytes": 57671697,
+    "available_mb": -294
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 9,
+    "native": 35,
+    "budget_mb": 57
+   }
+  },
+  {
+   "input": {
+    "threads": 10,
+    "reserve_mb": 349,
+    "pool_max": 5,
+    "native_requested": 27,
+    "native_ceiling": 9,
+    "hard_max": 2,
+    "cpus": 56,
+    "buffer_cap_bytes": 44040209,
+    "available_mb": 2528
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 5,
+    "native": 9,
+    "budget_mb": 44
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 428,
+    "pool_max": 5,
+    "native_requested": 75,
+    "native_ceiling": 40,
+    "hard_max": 7,
+    "cpus": 62,
+    "buffer_cap_bytes": 193986577,
+    "available_mb": 932
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 5,
+    "native": 40,
+    "budget_mb": 187
+   }
+  },
+  {
+   "input": {
+    "threads": 2,
+    "reserve_mb": 542,
+    "pool_max": 2,
+    "native_requested": 59,
+    "native_ceiling": 61,
+    "hard_max": 0,
+    "cpus": 62,
+    "buffer_cap_bytes": 154140689,
+    "available_mb": 2889
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 59,
+    "budget_mb": 149
+   }
+  },
+  {
+   "input": {
+    "threads": 11,
+    "reserve_mb": 295,
+    "pool_max": 3,
+    "native_requested": 83,
+    "native_ceiling": 21,
+    "hard_max": 7,
+    "cpus": 17,
+    "buffer_cap_bytes": 50331665,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 3,
+    "native": 21,
+    "budget_mb": 50
+   }
+  },
+  {
+   "input": {
+    "threads": 0,
+    "reserve_mb": 283,
+    "pool_max": 12,
+    "native_requested": 72,
+    "native_ceiling": 32,
+    "hard_max": null,
+    "cpus": 32,
+    "buffer_cap_bytes": 2097169,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 12,
+    "pool": 12,
+    "native": 32,
+    "budget_mb": 4
+   }
+  },
+  {
+   "input": {
+    "threads": 11,
+    "reserve_mb": 120,
+    "pool_max": 2,
+    "native_requested": 25,
+    "native_ceiling": 22,
+    "hard_max": 5,
+    "cpus": 10,
+    "buffer_cap_bytes": 91226129,
+    "available_mb": 1114
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 22,
+    "budget_mb": 89
+   }
+  },
+  {
+   "input": {
+    "threads": 10,
+    "reserve_mb": 421,
+    "pool_max": 20,
+    "native_requested": 88,
+    "native_ceiling": 52,
+    "hard_max": 8,
+    "cpus": 25,
+    "buffer_cap_bytes": 36700177,
+    "available_mb": -237
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 10,
+    "native": 52,
+    "budget_mb": 37
+   }
+  },
+  {
+   "input": {
+    "threads": 9,
+    "reserve_mb": 59,
+    "pool_max": 15,
+    "native_requested": 73,
+    "native_ceiling": 29,
+    "hard_max": null,
+    "cpus": 64,
+    "buffer_cap_bytes": 70254609,
+    "available_mb": 1849
+   },
+   "expected": {
+    "workers": 9,
+    "pool": 9,
+    "native": 29,
+    "budget_mb": 69
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 391,
+    "pool_max": 2,
+    "native_requested": 76,
+    "native_ceiling": 1,
+    "hard_max": 8,
+    "cpus": 52,
+    "buffer_cap_bytes": 137363473,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 1,
+    "budget_mb": 133
+   }
+  },
+  {
+   "input": {
+    "threads": 2,
+    "reserve_mb": 160,
+    "pool_max": 11,
+    "native_requested": 50,
+    "native_ceiling": 65,
+    "hard_max": 5,
+    "cpus": 19,
+    "buffer_cap_bytes": 157286417,
+    "available_mb": 249
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 2,
+    "native": 50,
+    "budget_mb": 152
+   }
+  },
+  {
+   "input": {
+    "threads": 2,
+    "reserve_mb": 421,
+    "pool_max": 8,
+    "native_requested": 84,
+    "native_ceiling": 38,
+    "hard_max": null,
+    "cpus": 31,
+    "buffer_cap_bytes": 22020113,
+    "available_mb": 1455
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 38,
+    "budget_mb": 23
+   }
+  },
+  {
+   "input": {
+    "threads": 4,
+    "reserve_mb": 148,
+    "pool_max": 5,
+    "native_requested": 36,
+    "native_ceiling": 31,
+    "hard_max": 8,
+    "cpus": 23,
+    "buffer_cap_bytes": 27262993,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 4,
+    "native": 31,
+    "budget_mb": 28
+   }
+  },
+  {
+   "input": {
+    "threads": 1,
+    "reserve_mb": 289,
+    "pool_max": 17,
+    "native_requested": 28,
+    "native_ceiling": 53,
+    "hard_max": null,
+    "cpus": 44,
+    "buffer_cap_bytes": 125829137,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 28,
+    "budget_mb": 122
+   }
+  },
+  {
+   "input": {
+    "threads": 0,
+    "reserve_mb": 510,
+    "pool_max": 12,
+    "native_requested": 81,
+    "native_ceiling": 1,
+    "hard_max": 9,
+    "cpus": 18,
+    "buffer_cap_bytes": 85983249,
+    "available_mb": 2470
+   },
+   "expected": {
+    "workers": 9,
+    "pool": 12,
+    "native": 1,
+    "budget_mb": 84
+   }
+  },
+  {
+   "input": {
+    "threads": 4,
+    "reserve_mb": 581,
+    "pool_max": 20,
+    "native_requested": 32,
+    "native_ceiling": 47,
+    "hard_max": null,
+    "cpus": 55,
+    "buffer_cap_bytes": 56623121,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 4,
+    "native": 32,
+    "budget_mb": 56
+   }
+  },
+  {
+   "input": {
+    "threads": 1,
+    "reserve_mb": 368,
+    "pool_max": 20,
+    "native_requested": 89,
+    "native_ceiling": 13,
+    "hard_max": null,
+    "cpus": 60,
+    "buffer_cap_bytes": 91226129,
+    "available_mb": 1872
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 13,
+    "budget_mb": 89
+   }
+  },
+  {
+   "input": {
+    "threads": 0,
+    "reserve_mb": 240,
+    "pool_max": 10,
+    "native_requested": 56,
+    "native_ceiling": 54,
+    "hard_max": 4,
+    "cpus": 28,
+    "buffer_cap_bytes": 77594641,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 10,
+    "native": 54,
+    "budget_mb": 76
+   }
+  },
+  {
+   "input": {
+    "threads": 11,
+    "reserve_mb": 91,
+    "pool_max": 17,
+    "native_requested": 71,
+    "native_ceiling": 66,
+    "hard_max": 8,
+    "cpus": 48,
+    "buffer_cap_bytes": 113246225,
+    "available_mb": -5
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 11,
+    "native": 66,
+    "budget_mb": 110
+   }
+  },
+  {
+   "input": {
+    "threads": 4,
+    "reserve_mb": 443,
+    "pool_max": 7,
+    "native_requested": 93,
+    "native_ceiling": 37,
+    "hard_max": 2,
+    "cpus": 37,
+    "buffer_cap_bytes": 150994961,
+    "available_mb": 3292
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 4,
+    "native": 37,
+    "budget_mb": 146
+   }
+  },
+  {
+   "input": {
+    "threads": 2,
+    "reserve_mb": 395,
+    "pool_max": 10,
+    "native_requested": 52,
+    "native_ceiling": 42,
+    "hard_max": null,
+    "cpus": 2,
+    "buffer_cap_bytes": 189792273,
+    "available_mb": -25
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 2,
+    "native": 42,
+    "budget_mb": 183
+   }
+  },
+  {
+   "input": {
+    "threads": 3,
+    "reserve_mb": 565,
+    "pool_max": 17,
+    "native_requested": 34,
+    "native_ceiling": 33,
+    "hard_max": 7,
+    "cpus": 26,
+    "buffer_cap_bytes": 102760465,
+    "available_mb": 2572
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 3,
+    "native": 33,
+    "budget_mb": 100
+   }
+  },
+  {
+   "input": {
+    "threads": 10,
+    "reserve_mb": 80,
+    "pool_max": 13,
+    "native_requested": 80,
+    "native_ceiling": 31,
+    "hard_max": null,
+    "cpus": 51,
+    "buffer_cap_bytes": 82837521,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 10,
+    "pool": 10,
+    "native": 31,
+    "budget_mb": 81
+   }
+  },
+  {
+   "input": {
+    "threads": 10,
+    "reserve_mb": 387,
+    "pool_max": 19,
+    "native_requested": 56,
+    "native_ceiling": 39,
+    "hard_max": 2,
+    "cpus": 52,
+    "buffer_cap_bytes": 12582929,
+    "available_mb": 984
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 10,
+    "native": 39,
+    "budget_mb": 14
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 117,
+    "pool_max": 16,
+    "native_requested": 43,
+    "native_ceiling": 51,
+    "hard_max": 9,
+    "cpus": 39,
+    "buffer_cap_bytes": 32505873,
+    "available_mb": 544
+   },
+   "expected": {
+    "workers": 7,
+    "pool": 7,
+    "native": 43,
+    "budget_mb": 33
+   }
+  },
+  {
+   "input": {
+    "threads": 10,
+    "reserve_mb": 57,
+    "pool_max": 13,
+    "native_requested": 12,
+    "native_ceiling": 6,
+    "hard_max": null,
+    "cpus": 36,
+    "buffer_cap_bytes": 41943057,
+    "available_mb": 358
+   },
+   "expected": {
+    "workers": 7,
+    "pool": 10,
+    "native": 6,
+    "budget_mb": 42
+   }
+  },
+  {
+   "input": {
+    "threads": 6,
+    "reserve_mb": 263,
+    "pool_max": 6,
+    "native_requested": 74,
+    "native_ceiling": 8,
+    "hard_max": 7,
+    "cpus": 45,
+    "buffer_cap_bytes": 186646545,
+    "available_mb": 1832
+   },
+   "expected": {
+    "workers": 6,
+    "pool": 6,
+    "native": 8,
+    "budget_mb": 180
+   }
+  },
+  {
+   "input": {
+    "threads": 0,
+    "reserve_mb": 281,
+    "pool_max": 1,
+    "native_requested": 37,
+    "native_ceiling": 21,
+    "hard_max": null,
+    "cpus": 54,
+    "buffer_cap_bytes": 81788945,
+    "available_mb": 2310
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 21,
+    "budget_mb": 80
+   }
+  },
+  {
+   "input": {
+    "threads": 9,
+    "reserve_mb": 153,
+    "pool_max": 6,
+    "native_requested": 35,
+    "native_ceiling": 57,
+    "hard_max": 2,
+    "cpus": 19,
+    "buffer_cap_bytes": 28311569,
+    "available_mb": 391
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 6,
+    "native": 35,
+    "budget_mb": 29
+   }
+  },
+  {
+   "input": {
+    "threads": 9,
+    "reserve_mb": 431,
+    "pool_max": 8,
+    "native_requested": 29,
+    "native_ceiling": 21,
+    "hard_max": 0,
+    "cpus": 36,
+    "buffer_cap_bytes": 5242897,
+    "available_mb": 2576
+   },
+   "expected": {
+    "workers": 8,
+    "pool": 8,
+    "native": 21,
+    "budget_mb": 7
+   }
+  },
+  {
+   "input": {
+    "threads": 9,
+    "reserve_mb": 514,
+    "pool_max": 14,
+    "native_requested": 76,
+    "native_ceiling": 9,
+    "hard_max": null,
+    "cpus": 41,
+    "buffer_cap_bytes": 7340049,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 9,
+    "pool": 9,
+    "native": 9,
+    "budget_mb": 9
+   }
+  },
+  {
+   "input": {
+    "threads": 9,
+    "reserve_mb": 49,
+    "pool_max": 20,
+    "native_requested": 48,
+    "native_ceiling": 47,
+    "hard_max": null,
+    "cpus": 46,
+    "buffer_cap_bytes": 109051921,
+    "available_mb": 3301
+   },
+   "expected": {
+    "workers": 9,
+    "pool": 9,
+    "native": 47,
+    "budget_mb": 106
+   }
+  },
+  {
+   "input": {
+    "threads": 4,
+    "reserve_mb": 488,
+    "pool_max": 16,
+    "native_requested": 41,
+    "native_ceiling": 65,
+    "hard_max": 6,
+    "cpus": 21,
+    "buffer_cap_bytes": 101711889,
+    "available_mb": 3601
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 4,
+    "native": 41,
+    "budget_mb": 99
+   }
+  },
+  {
+   "input": {
+    "threads": 1,
+    "reserve_mb": 559,
+    "pool_max": 9,
+    "native_requested": 52,
+    "native_ceiling": 33,
+    "hard_max": 7,
+    "cpus": 22,
+    "buffer_cap_bytes": 84934673,
+    "available_mb": 2214
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 33,
+    "budget_mb": 83
+   }
+  },
+  {
+   "input": {
+    "threads": 4,
+    "reserve_mb": 96,
+    "pool_max": 19,
+    "native_requested": 7,
+    "native_ceiling": 52,
+    "hard_max": 0,
+    "cpus": 2,
+    "buffer_cap_bytes": 131072017,
+    "available_mb": 174
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 4,
+    "native": 7,
+    "budget_mb": 127
+   }
+  },
+  {
+   "input": {
+    "threads": 4,
+    "reserve_mb": 266,
+    "pool_max": 14,
+    "native_requested": 27,
+    "native_ceiling": 69,
+    "hard_max": 9,
+    "cpus": 60,
+    "buffer_cap_bytes": 113246225,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 4,
+    "native": 27,
+    "budget_mb": 110
+   }
+  },
+  {
+   "input": {
+    "threads": 5,
+    "reserve_mb": 35,
+    "pool_max": 13,
+    "native_requested": 92,
+    "native_ceiling": 24,
+    "hard_max": 3,
+    "cpus": 47,
+    "buffer_cap_bytes": 200278033,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 5,
+    "native": 24,
+    "budget_mb": 193
+   }
+  },
+  {
+   "input": {
+    "threads": 10,
+    "reserve_mb": 556,
+    "pool_max": 10,
+    "native_requested": 60,
+    "native_ceiling": 43,
+    "hard_max": 1,
+    "cpus": 15,
+    "buffer_cap_bytes": 126877713,
+    "available_mb": 1910
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 10,
+    "native": 43,
+    "budget_mb": 123
+   }
+  },
+  {
+   "input": {
+    "threads": 1,
+    "reserve_mb": 46,
+    "pool_max": 3,
+    "native_requested": 88,
+    "native_ceiling": 3,
+    "hard_max": null,
+    "cpus": 33,
+    "buffer_cap_bytes": 196083729,
+    "available_mb": 948
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 3,
+    "budget_mb": 189
+   }
+  },
+  {
+   "input": {
+    "threads": 6,
+    "reserve_mb": 492,
+    "pool_max": 8,
+    "native_requested": 83,
+    "native_ceiling": 11,
+    "hard_max": 0,
+    "cpus": 6,
+    "buffer_cap_bytes": 168820753,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 6,
+    "pool": 6,
+    "native": 11,
+    "budget_mb": 163
+   }
+  },
+  {
+   "input": {
+    "threads": 1,
+    "reserve_mb": 224,
+    "pool_max": 15,
+    "native_requested": 18,
+    "native_ceiling": 18,
+    "hard_max": null,
+    "cpus": 9,
+    "buffer_cap_bytes": 71303185,
+    "available_mb": 3090
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 18,
+    "budget_mb": 70
+   }
+  },
+  {
+   "input": {
+    "threads": 3,
+    "reserve_mb": 587,
+    "pool_max": 13,
+    "native_requested": 83,
+    "native_ceiling": 56,
+    "hard_max": 7,
+    "cpus": 15,
+    "buffer_cap_bytes": 144703505,
+    "available_mb": 3076
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 3,
+    "native": 56,
+    "budget_mb": 140
+   }
+  },
+  {
+   "input": {
+    "threads": 2,
+    "reserve_mb": 312,
+    "pool_max": 19,
+    "native_requested": 11,
+    "native_ceiling": 7,
+    "hard_max": 8,
+    "cpus": 62,
+    "buffer_cap_bytes": 175112209,
+    "available_mb": 2426
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 7,
+    "budget_mb": 169
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 133,
+    "pool_max": 8,
+    "native_requested": 84,
+    "native_ceiling": 64,
+    "hard_max": 5,
+    "cpus": 39,
+    "buffer_cap_bytes": 130023441,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 5,
+    "pool": 7,
+    "native": 64,
+    "budget_mb": 126
+   }
+  },
+  {
+   "input": {
+    "threads": 11,
+    "reserve_mb": 469,
+    "pool_max": 6,
+    "native_requested": 76,
+    "native_ceiling": 11,
+    "hard_max": 6,
+    "cpus": 66,
+    "buffer_cap_bytes": 159383569,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 6,
+    "pool": 6,
+    "native": 11,
+    "budget_mb": 154
+   }
+  },
+  {
+   "input": {
+    "threads": 6,
+    "reserve_mb": 385,
+    "pool_max": 9,
+    "native_requested": 28,
+    "native_ceiling": 55,
+    "hard_max": 7,
+    "cpus": 9,
+    "buffer_cap_bytes": 79691793,
+    "available_mb": 2551
+   },
+   "expected": {
+    "workers": 6,
+    "pool": 6,
+    "native": 28,
+    "budget_mb": 78
+   }
+  },
+  {
+   "input": {
+    "threads": 9,
+    "reserve_mb": 400,
+    "pool_max": 5,
+    "native_requested": 31,
+    "native_ceiling": 34,
+    "hard_max": 5,
+    "cpus": 6,
+    "buffer_cap_bytes": 155189265,
+    "available_mb": 958
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 5,
+    "native": 31,
+    "budget_mb": 150
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 324,
+    "pool_max": 14,
+    "native_requested": 84,
+    "native_ceiling": 31,
+    "hard_max": null,
+    "cpus": 58,
+    "buffer_cap_bytes": 195035153,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 7,
+    "pool": 7,
+    "native": 31,
+    "budget_mb": 188
+   }
+  },
+  {
+   "input": {
+    "threads": 10,
+    "reserve_mb": 497,
+    "pool_max": 11,
+    "native_requested": 12,
+    "native_ceiling": 67,
+    "hard_max": 4,
+    "cpus": 66,
+    "buffer_cap_bytes": 4194321,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 10,
+    "native": 12,
+    "budget_mb": 6
+   }
+  },
+  {
+   "input": {
+    "threads": 2,
+    "reserve_mb": 558,
+    "pool_max": 7,
+    "native_requested": 44,
+    "native_ceiling": 22,
+    "hard_max": 2,
+    "cpus": 56,
+    "buffer_cap_bytes": 144703505,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 22,
+    "budget_mb": 140
+   }
+  },
+  {
+   "input": {
+    "threads": 5,
+    "reserve_mb": 420,
+    "pool_max": 16,
+    "native_requested": 3,
+    "native_ceiling": 25,
+    "hard_max": null,
+    "cpus": 47,
+    "buffer_cap_bytes": 199229457,
+    "available_mb": 1583
+   },
+   "expected": {
+    "workers": 5,
+    "pool": 5,
+    "native": 3,
+    "budget_mb": 192
+   }
+  },
+  {
+   "input": {
+    "threads": 3,
+    "reserve_mb": 68,
+    "pool_max": 17,
+    "native_requested": 30,
+    "native_ceiling": 7,
+    "hard_max": 0,
+    "cpus": 23,
+    "buffer_cap_bytes": 5242897,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 3,
+    "native": 7,
+    "budget_mb": 7
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 209,
+    "pool_max": 14,
+    "native_requested": 82,
+    "native_ceiling": 58,
+    "hard_max": 3,
+    "cpus": 6,
+    "buffer_cap_bytes": 37748753,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 7,
+    "native": 58,
+    "budget_mb": 38
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 556,
+    "pool_max": 14,
+    "native_requested": 89,
+    "native_ceiling": 3,
+    "hard_max": null,
+    "cpus": 62,
+    "buffer_cap_bytes": 207618065,
+    "available_mb": 421
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 7,
+    "native": 3,
+    "budget_mb": 200
+   }
+  },
+  {
+   "input": {
+    "threads": 6,
+    "reserve_mb": 270,
+    "pool_max": 12,
+    "native_requested": 59,
+    "native_ceiling": 50,
+    "hard_max": 1,
+    "cpus": 21,
+    "buffer_cap_bytes": 49283089,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 6,
+    "native": 50,
+    "budget_mb": 49
+   }
+  },
+  {
+   "input": {
+    "threads": 4,
+    "reserve_mb": 337,
+    "pool_max": 12,
+    "native_requested": 13,
+    "native_ceiling": 57,
+    "hard_max": 3,
+    "cpus": 37,
+    "buffer_cap_bytes": 124780561,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 4,
+    "native": 13,
+    "budget_mb": 121
+   }
+  },
+  {
+   "input": {
+    "threads": 5,
+    "reserve_mb": 560,
+    "pool_max": 6,
+    "native_requested": 84,
+    "native_ceiling": 51,
+    "hard_max": 1,
+    "cpus": 1,
+    "buffer_cap_bytes": 7340049,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 5,
+    "native": 51,
+    "budget_mb": 9
+   }
+  },
+  {
+   "input": {
+    "threads": 3,
+    "reserve_mb": 102,
+    "pool_max": 6,
+    "native_requested": 69,
+    "native_ceiling": 18,
+    "hard_max": 9,
+    "cpus": 41,
+    "buffer_cap_bytes": 91226129,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 3,
+    "native": 18,
+    "budget_mb": 89
+   }
+  },
+  {
+   "input": {
+    "threads": 2,
+    "reserve_mb": 441,
+    "pool_max": 17,
+    "native_requested": 96,
+    "native_ceiling": 57,
+    "hard_max": null,
+    "cpus": 49,
+    "buffer_cap_bytes": 5242897,
+    "available_mb": 1898
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 57,
+    "budget_mb": 7
+   }
+  },
+  {
+   "input": {
+    "threads": 3,
+    "reserve_mb": 48,
+    "pool_max": 13,
+    "native_requested": 7,
+    "native_ceiling": 64,
+    "hard_max": null,
+    "cpus": 12,
+    "buffer_cap_bytes": 169869329,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 3,
+    "native": 7,
+    "budget_mb": 164
+   }
+  },
+  {
+   "input": {
+    "threads": 6,
+    "reserve_mb": 339,
+    "pool_max": 11,
+    "native_requested": 77,
+    "native_ceiling": 23,
+    "hard_max": null,
+    "cpus": 47,
+    "buffer_cap_bytes": 74448913,
+    "available_mb": -261
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 6,
+    "native": 23,
+    "budget_mb": 73
+   }
+  },
+  {
+   "input": {
+    "threads": 3,
+    "reserve_mb": 103,
+    "pool_max": 2,
+    "native_requested": 72,
+    "native_ceiling": 64,
+    "hard_max": null,
+    "cpus": 12,
+    "buffer_cap_bytes": 123731985,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 64,
+    "budget_mb": 120
+   }
+  },
+  {
+   "input": {
+    "threads": 5,
+    "reserve_mb": 247,
+    "pool_max": 5,
+    "native_requested": 20,
+    "native_ceiling": 70,
+    "hard_max": null,
+    "cpus": 48,
+    "buffer_cap_bytes": 132120593,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 5,
+    "pool": 5,
+    "native": 20,
+    "budget_mb": 128
+   }
+  },
+  {
+   "input": {
+    "threads": 1,
+    "reserve_mb": 166,
+    "pool_max": 1,
+    "native_requested": 45,
+    "native_ceiling": 15,
+    "hard_max": 2,
+    "cpus": 37,
+    "buffer_cap_bytes": 53477393,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 15,
+    "budget_mb": 53
+   }
+  },
+  {
+   "input": {
+    "threads": 0,
+    "reserve_mb": 494,
+    "pool_max": 8,
+    "native_requested": 48,
+    "native_ceiling": 58,
+    "hard_max": null,
+    "cpus": 25,
+    "buffer_cap_bytes": 52428817,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 8,
+    "pool": 8,
+    "native": 48,
+    "budget_mb": 52
+   }
+  },
+  {
+   "input": {
+    "threads": 8,
+    "reserve_mb": 434,
+    "pool_max": 1,
+    "native_requested": 75,
+    "native_ceiling": 66,
+    "hard_max": 1,
+    "cpus": 10,
+    "buffer_cap_bytes": 196083729,
+    "available_mb": 44
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 66,
+    "budget_mb": 189
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 434,
+    "pool_max": 17,
+    "native_requested": 44,
+    "native_ceiling": 23,
+    "hard_max": null,
+    "cpus": 60,
+    "buffer_cap_bytes": 20971537,
+    "available_mb": 194
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 7,
+    "native": 23,
+    "budget_mb": 22
+   }
+  },
+  {
+   "input": {
+    "threads": 9,
+    "reserve_mb": 299,
+    "pool_max": 6,
+    "native_requested": 25,
+    "native_ceiling": 40,
+    "hard_max": null,
+    "cpus": 16,
+    "buffer_cap_bytes": 182452241,
+    "available_mb": 832
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 6,
+    "native": 25,
+    "budget_mb": 176
+   }
+  },
+  {
+   "input": {
+    "threads": 11,
+    "reserve_mb": 203,
+    "pool_max": 20,
+    "native_requested": 25,
+    "native_ceiling": 14,
+    "hard_max": null,
+    "cpus": 6,
+    "buffer_cap_bytes": 174063633,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 11,
+    "pool": 11,
+    "native": 14,
+    "budget_mb": 168
+   }
+  },
+  {
+   "input": {
+    "threads": 10,
+    "reserve_mb": 406,
+    "pool_max": 1,
+    "native_requested": 24,
+    "native_ceiling": 38,
+    "hard_max": 4,
+    "cpus": 57,
+    "buffer_cap_bytes": 192938001,
+    "available_mb": 2089
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 24,
+    "budget_mb": 186
+   }
+  },
+  {
+   "input": {
+    "threads": 10,
+    "reserve_mb": 533,
+    "pool_max": 11,
+    "native_requested": 82,
+    "native_ceiling": 14,
+    "hard_max": 2,
+    "cpus": 51,
+    "buffer_cap_bytes": 137363473,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 10,
+    "native": 14,
+    "budget_mb": 133
+   }
+  },
+  {
+   "input": {
+    "threads": 4,
+    "reserve_mb": 205,
+    "pool_max": 9,
+    "native_requested": 15,
+    "native_ceiling": 28,
+    "hard_max": 1,
+    "cpus": 39,
+    "buffer_cap_bytes": 182452241,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 4,
+    "native": 15,
+    "budget_mb": 176
+   }
+  },
+  {
+   "input": {
+    "threads": 11,
+    "reserve_mb": 516,
+    "pool_max": 9,
+    "native_requested": 4,
+    "native_ceiling": 13,
+    "hard_max": 6,
+    "cpus": 47,
+    "buffer_cap_bytes": 67108881,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 6,
+    "pool": 9,
+    "native": 4,
+    "budget_mb": 66
+   }
+  },
+  {
+   "input": {
+    "threads": 1,
+    "reserve_mb": 573,
+    "pool_max": 11,
+    "native_requested": 65,
+    "native_ceiling": 11,
+    "hard_max": 4,
+    "cpus": 54,
+    "buffer_cap_bytes": 9437201,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 11,
+    "budget_mb": 11
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 440,
+    "pool_max": 11,
+    "native_requested": 52,
+    "native_ceiling": 1,
+    "hard_max": 6,
+    "cpus": 46,
+    "buffer_cap_bytes": 79691793,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 6,
+    "pool": 7,
+    "native": 1,
+    "budget_mb": 78
+   }
+  },
+  {
+   "input": {
+    "threads": 1,
+    "reserve_mb": 391,
+    "pool_max": 9,
+    "native_requested": 17,
+    "native_ceiling": 12,
+    "hard_max": 8,
+    "cpus": 55,
+    "buffer_cap_bytes": 44040209,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 12,
+    "budget_mb": 44
+   }
+  },
+  {
+   "input": {
+    "threads": 4,
+    "reserve_mb": 249,
+    "pool_max": 11,
+    "native_requested": 63,
+    "native_ceiling": 33,
+    "hard_max": null,
+    "cpus": 43,
+    "buffer_cap_bytes": 156237841,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 4,
+    "native": 33,
+    "budget_mb": 151
+   }
+  },
+  {
+   "input": {
+    "threads": 9,
+    "reserve_mb": 196,
+    "pool_max": 19,
+    "native_requested": 49,
+    "native_ceiling": 66,
+    "hard_max": 1,
+    "cpus": 12,
+    "buffer_cap_bytes": 150994961,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 9,
+    "native": 49,
+    "budget_mb": 146
+   }
+  },
+  {
+   "input": {
+    "threads": 9,
+    "reserve_mb": 63,
+    "pool_max": 14,
+    "native_requested": 84,
+    "native_ceiling": 56,
+    "hard_max": 6,
+    "cpus": 58,
+    "buffer_cap_bytes": 97517585,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 6,
+    "pool": 9,
+    "native": 56,
+    "budget_mb": 95
+   }
+  },
+  {
+   "input": {
+    "threads": 1,
+    "reserve_mb": 110,
+    "pool_max": 13,
+    "native_requested": 30,
+    "native_ceiling": 16,
+    "hard_max": null,
+    "cpus": 52,
+    "buffer_cap_bytes": 124780561,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 16,
+    "budget_mb": 121
+   }
+  },
+  {
+   "input": {
+    "threads": 11,
+    "reserve_mb": 370,
+    "pool_max": 17,
+    "native_requested": 84,
+    "native_ceiling": 24,
+    "hard_max": 3,
+    "cpus": 54,
+    "buffer_cap_bytes": 67108881,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 11,
+    "native": 24,
+    "budget_mb": 66
+   }
+  },
+  {
+   "input": {
+    "threads": 2,
+    "reserve_mb": 212,
+    "pool_max": 4,
+    "native_requested": 39,
+    "native_ceiling": 18,
+    "hard_max": null,
+    "cpus": 0,
+    "buffer_cap_bytes": 26214417,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 18,
+    "budget_mb": 27
+   }
+  },
+  {
+   "input": {
+    "threads": 1,
+    "reserve_mb": 499,
+    "pool_max": 12,
+    "native_requested": 49,
+    "native_ceiling": 19,
+    "hard_max": 6,
+    "cpus": 52,
+    "buffer_cap_bytes": 3145745,
+    "available_mb": 552
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 19,
+    "budget_mb": 5
+   }
+  },
+  {
+   "input": {
+    "threads": 11,
+    "reserve_mb": 221,
+    "pool_max": 5,
+    "native_requested": 62,
+    "native_ceiling": 27,
+    "hard_max": 5,
+    "cpus": 53,
+    "buffer_cap_bytes": 73400337,
+    "available_mb": 2193
+   },
+   "expected": {
+    "workers": 5,
+    "pool": 5,
+    "native": 27,
+    "budget_mb": 72
+   }
+  },
+  {
+   "input": {
+    "threads": 8,
+    "reserve_mb": 514,
+    "pool_max": 2,
+    "native_requested": 39,
+    "native_ceiling": 21,
+    "hard_max": null,
+    "cpus": 64,
+    "buffer_cap_bytes": 85983249,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 21,
+    "budget_mb": 84
+   }
+  },
+  {
+   "input": {
+    "threads": 0,
+    "reserve_mb": 3,
+    "pool_max": 13,
+    "native_requested": 5,
+    "native_ceiling": 26,
+    "hard_max": 5,
+    "cpus": 51,
+    "buffer_cap_bytes": 60817425,
+    "available_mb": 2570
+   },
+   "expected": {
+    "workers": 5,
+    "pool": 13,
+    "native": 5,
+    "budget_mb": 60
+   }
+  },
+  {
+   "input": {
+    "threads": 3,
+    "reserve_mb": 86,
+    "pool_max": 18,
+    "native_requested": 96,
+    "native_ceiling": 30,
+    "hard_max": 2,
+    "cpus": 60,
+    "buffer_cap_bytes": 63963153,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 3,
+    "native": 30,
+    "budget_mb": 63
+   }
+  },
+  {
+   "input": {
+    "threads": 0,
+    "reserve_mb": 597,
+    "pool_max": 16,
+    "native_requested": 75,
+    "native_ceiling": 6,
+    "hard_max": 1,
+    "cpus": 69,
+    "buffer_cap_bytes": 200278033,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 16,
+    "native": 6,
+    "budget_mb": 193
+   }
+  },
+  {
+   "input": {
+    "threads": 9,
+    "reserve_mb": 98,
+    "pool_max": 20,
+    "native_requested": 61,
+    "native_ceiling": 44,
+    "hard_max": 0,
+    "cpus": 9,
+    "buffer_cap_bytes": 80740369,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 9,
+    "pool": 9,
+    "native": 44,
+    "budget_mb": 79
+   }
+  },
+  {
+   "input": {
+    "threads": 6,
+    "reserve_mb": 548,
+    "pool_max": 18,
+    "native_requested": 43,
+    "native_ceiling": 32,
+    "hard_max": 0,
+    "cpus": 4,
+    "buffer_cap_bytes": 79691793,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 6,
+    "pool": 6,
+    "native": 32,
+    "budget_mb": 78
+   }
+  },
+  {
+   "input": {
+    "threads": 0,
+    "reserve_mb": 274,
+    "pool_max": 6,
+    "native_requested": 94,
+    "native_ceiling": 31,
+    "hard_max": null,
+    "cpus": 18,
+    "buffer_cap_bytes": 138412049,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 6,
+    "pool": 6,
+    "native": 31,
+    "budget_mb": 134
+   }
+  },
+  {
+   "input": {
+    "threads": 6,
+    "reserve_mb": 517,
+    "pool_max": 16,
+    "native_requested": 54,
+    "native_ceiling": 45,
+    "hard_max": null,
+    "cpus": 65,
+    "buffer_cap_bytes": 34603025,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 6,
+    "pool": 6,
+    "native": 45,
+    "budget_mb": 35
+   }
+  },
+  {
+   "input": {
+    "threads": 8,
+    "reserve_mb": 124,
+    "pool_max": 4,
+    "native_requested": 39,
+    "native_ceiling": 42,
+    "hard_max": 7,
+    "cpus": 44,
+    "buffer_cap_bytes": 199229457,
+    "available_mb": -96
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 4,
+    "native": 39,
+    "budget_mb": 192
+   }
+  },
+  {
+   "input": {
+    "threads": 5,
+    "reserve_mb": 164,
+    "pool_max": 4,
+    "native_requested": 27,
+    "native_ceiling": 59,
+    "hard_max": null,
+    "cpus": 29,
+    "buffer_cap_bytes": 44040209,
+    "available_mb": 2376
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 4,
+    "native": 27,
+    "budget_mb": 44
+   }
+  },
+  {
+   "input": {
+    "threads": 8,
+    "reserve_mb": 119,
+    "pool_max": 1,
+    "native_requested": 75,
+    "native_ceiling": 60,
+    "hard_max": 5,
+    "cpus": 6,
+    "buffer_cap_bytes": 134217745,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 60,
+    "budget_mb": 130
+   }
+  },
+  {
+   "input": {
+    "threads": 2,
+    "reserve_mb": 117,
+    "pool_max": 16,
+    "native_requested": 5,
+    "native_ceiling": 12,
+    "hard_max": 7,
+    "cpus": 1,
+    "buffer_cap_bytes": 163577873,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 5,
+    "budget_mb": 158
+   }
+  },
+  {
+   "input": {
+    "threads": 1,
+    "reserve_mb": 373,
+    "pool_max": 4,
+    "native_requested": 58,
+    "native_ceiling": 31,
+    "hard_max": 4,
+    "cpus": 43,
+    "buffer_cap_bytes": 9437201,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 31,
+    "budget_mb": 11
+   }
+  },
+  {
+   "input": {
+    "threads": 10,
+    "reserve_mb": 229,
+    "pool_max": 14,
+    "native_requested": 35,
+    "native_ceiling": 11,
+    "hard_max": 3,
+    "cpus": 6,
+    "buffer_cap_bytes": 113246225,
+    "available_mb": 3278
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 10,
+    "native": 11,
+    "budget_mb": 110
+   }
+  },
+  {
+   "input": {
+    "threads": 6,
+    "reserve_mb": 564,
+    "pool_max": 17,
+    "native_requested": 65,
+    "native_ceiling": 29,
+    "hard_max": 7,
+    "cpus": 25,
+    "buffer_cap_bytes": 158334993,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 6,
+    "pool": 6,
+    "native": 29,
+    "budget_mb": 153
+   }
+  },
+  {
+   "input": {
+    "threads": 3,
+    "reserve_mb": 507,
+    "pool_max": 7,
+    "native_requested": 6,
+    "native_ceiling": 60,
+    "hard_max": null,
+    "cpus": 29,
+    "buffer_cap_bytes": 91226129,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 3,
+    "native": 6,
+    "budget_mb": 89
+   }
+  },
+  {
+   "input": {
+    "threads": 0,
+    "reserve_mb": 504,
+    "pool_max": 2,
+    "native_requested": 83,
+    "native_ceiling": 5,
+    "hard_max": 3,
+    "cpus": 24,
+    "buffer_cap_bytes": 11534353,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 5,
+    "budget_mb": 13
+   }
+  },
+  {
+   "input": {
+    "threads": 1,
+    "reserve_mb": 347,
+    "pool_max": 10,
+    "native_requested": 44,
+    "native_ceiling": 66,
+    "hard_max": 4,
+    "cpus": 57,
+    "buffer_cap_bytes": 58720273,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 44,
+    "budget_mb": 58
+   }
+  },
+  {
+   "input": {
+    "threads": 6,
+    "reserve_mb": 499,
+    "pool_max": 20,
+    "native_requested": 39,
+    "native_ceiling": 36,
+    "hard_max": 8,
+    "cpus": 7,
+    "buffer_cap_bytes": 17825809,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 6,
+    "pool": 6,
+    "native": 36,
+    "budget_mb": 19
+   }
+  },
+  {
+   "input": {
+    "threads": 4,
+    "reserve_mb": 209,
+    "pool_max": 12,
+    "native_requested": 23,
+    "native_ceiling": 55,
+    "hard_max": 0,
+    "cpus": 15,
+    "buffer_cap_bytes": 182452241,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 4,
+    "native": 23,
+    "budget_mb": 176
+   }
+  },
+  {
+   "input": {
+    "threads": 5,
+    "reserve_mb": 551,
+    "pool_max": 14,
+    "native_requested": 49,
+    "native_ceiling": 24,
+    "hard_max": 4,
+    "cpus": 50,
+    "buffer_cap_bytes": 98566161,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 5,
+    "native": 24,
+    "budget_mb": 96
+   }
+  },
+  {
+   "input": {
+    "threads": 0,
+    "reserve_mb": 64,
+    "pool_max": 8,
+    "native_requested": 57,
+    "native_ceiling": 61,
+    "hard_max": 6,
+    "cpus": 51,
+    "buffer_cap_bytes": 90177553,
+    "available_mb": 2451
+   },
+   "expected": {
+    "workers": 6,
+    "pool": 8,
+    "native": 57,
+    "budget_mb": 88
+   }
+  },
+  {
+   "input": {
+    "threads": 10,
+    "reserve_mb": 407,
+    "pool_max": 2,
+    "native_requested": 42,
+    "native_ceiling": 50,
+    "hard_max": null,
+    "cpus": 12,
+    "buffer_cap_bytes": 188743697,
+    "available_mb": 3571
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 42,
+    "budget_mb": 182
+   }
+  },
+  {
+   "input": {
+    "threads": 6,
+    "reserve_mb": 49,
+    "pool_max": 6,
+    "native_requested": 90,
+    "native_ceiling": 40,
+    "hard_max": 3,
+    "cpus": 24,
+    "buffer_cap_bytes": 117440529,
+    "available_mb": 2641
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 6,
+    "native": 40,
+    "budget_mb": 114
+   }
+  },
+  {
+   "input": {
+    "threads": 0,
+    "reserve_mb": 487,
+    "pool_max": 9,
+    "native_requested": 2,
+    "native_ceiling": 10,
+    "hard_max": null,
+    "cpus": 53,
+    "buffer_cap_bytes": 175112209,
+    "available_mb": 2765
+   },
+   "expected": {
+    "workers": 9,
+    "pool": 9,
+    "native": 2,
+    "budget_mb": 169
+   }
+  },
+  {
+   "input": {
+    "threads": 5,
+    "reserve_mb": 186,
+    "pool_max": 20,
+    "native_requested": 44,
+    "native_ceiling": 36,
+    "hard_max": 8,
+    "cpus": 32,
+    "buffer_cap_bytes": 66060305,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 5,
+    "pool": 5,
+    "native": 36,
+    "budget_mb": 65
+   }
+  },
+  {
+   "input": {
+    "threads": 1,
+    "reserve_mb": 164,
+    "pool_max": 18,
+    "native_requested": 79,
+    "native_ceiling": 22,
+    "hard_max": null,
+    "cpus": 40,
+    "buffer_cap_bytes": 29360145,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 22,
+    "budget_mb": 30
+   }
+  },
+  {
+   "input": {
+    "threads": 5,
+    "reserve_mb": 67,
+    "pool_max": 4,
+    "native_requested": 19,
+    "native_ceiling": 56,
+    "hard_max": null,
+    "cpus": 25,
+    "buffer_cap_bytes": 118489105,
+    "available_mb": 2912
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 4,
+    "native": 19,
+    "budget_mb": 115
+   }
+  },
+  {
+   "input": {
+    "threads": 8,
+    "reserve_mb": 344,
+    "pool_max": 3,
+    "native_requested": 65,
+    "native_ceiling": 70,
+    "hard_max": 2,
+    "cpus": 48,
+    "buffer_cap_bytes": 202375185,
+    "available_mb": 3299
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 3,
+    "native": 65,
+    "budget_mb": 195
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 280,
+    "pool_max": 19,
+    "native_requested": 85,
+    "native_ceiling": 66,
+    "hard_max": 7,
+    "cpus": 14,
+    "buffer_cap_bytes": 124780561,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 7,
+    "pool": 7,
+    "native": 66,
+    "budget_mb": 121
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 142,
+    "pool_max": 18,
+    "native_requested": 89,
+    "native_ceiling": 53,
+    "hard_max": 6,
+    "cpus": 63,
+    "buffer_cap_bytes": 161480721,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 6,
+    "pool": 7,
+    "native": 53,
+    "budget_mb": 156
+   }
+  },
+  {
+   "input": {
+    "threads": 4,
+    "reserve_mb": 552,
+    "pool_max": 9,
+    "native_requested": 90,
+    "native_ceiling": 62,
+    "hard_max": 2,
+    "cpus": 39,
+    "buffer_cap_bytes": 189792273,
+    "available_mb": 1854
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 4,
+    "native": 62,
+    "budget_mb": 183
+   }
+  },
+  {
+   "input": {
+    "threads": 2,
+    "reserve_mb": 515,
+    "pool_max": 17,
+    "native_requested": 84,
+    "native_ceiling": 66,
+    "hard_max": null,
+    "cpus": 61,
+    "buffer_cap_bytes": 89128977,
+    "available_mb": 41
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 2,
+    "native": 66,
+    "budget_mb": 87
+   }
+  },
+  {
+   "input": {
+    "threads": 4,
+    "reserve_mb": 48,
+    "pool_max": 14,
+    "native_requested": 23,
+    "native_ceiling": 54,
+    "hard_max": null,
+    "cpus": 7,
+    "buffer_cap_bytes": 57671697,
+    "available_mb": 2686
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 4,
+    "native": 23,
+    "budget_mb": 57
+   }
+  },
+  {
+   "input": {
+    "threads": 10,
+    "reserve_mb": 289,
+    "pool_max": 15,
+    "native_requested": 24,
+    "native_ceiling": 37,
+    "hard_max": null,
+    "cpus": 61,
+    "buffer_cap_bytes": 187695121,
+    "available_mb": 2361
+   },
+   "expected": {
+    "workers": 10,
+    "pool": 10,
+    "native": 24,
+    "budget_mb": 181
+   }
+  },
+  {
+   "input": {
+    "threads": 5,
+    "reserve_mb": 345,
+    "pool_max": 19,
+    "native_requested": 70,
+    "native_ceiling": 6,
+    "hard_max": null,
+    "cpus": 56,
+    "buffer_cap_bytes": 12582929,
+    "available_mb": 3440
+   },
+   "expected": {
+    "workers": 5,
+    "pool": 5,
+    "native": 6,
+    "budget_mb": 14
+   }
+  },
+  {
+   "input": {
+    "threads": 8,
+    "reserve_mb": 454,
+    "pool_max": 5,
+    "native_requested": 73,
+    "native_ceiling": 55,
+    "hard_max": 0,
+    "cpus": 19,
+    "buffer_cap_bytes": 62914577,
+    "available_mb": 2143
+   },
+   "expected": {
+    "workers": 5,
+    "pool": 5,
+    "native": 55,
+    "budget_mb": 62
+   }
+  },
+  {
+   "input": {
+    "threads": 0,
+    "reserve_mb": 251,
+    "pool_max": 7,
+    "native_requested": 89,
+    "native_ceiling": 20,
+    "hard_max": null,
+    "cpus": 36,
+    "buffer_cap_bytes": 134217745,
+    "available_mb": -267
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 7,
+    "native": 20,
+    "budget_mb": 130
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 173,
+    "pool_max": 7,
+    "native_requested": 58,
+    "native_ceiling": 2,
+    "hard_max": null,
+    "cpus": 43,
+    "buffer_cap_bytes": 176160785,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 7,
+    "pool": 7,
+    "native": 2,
+    "budget_mb": 170
+   }
+  },
+  {
+   "input": {
+    "threads": 0,
+    "reserve_mb": 405,
+    "pool_max": 4,
+    "native_requested": 37,
+    "native_ceiling": 43,
+    "hard_max": 1,
+    "cpus": 55,
+    "buffer_cap_bytes": 128974865,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 4,
+    "native": 37,
+    "budget_mb": 125
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 584,
+    "pool_max": 14,
+    "native_requested": 77,
+    "native_ceiling": 64,
+    "hard_max": 3,
+    "cpus": 44,
+    "buffer_cap_bytes": 48234513,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 7,
+    "native": 64,
+    "budget_mb": 48
+   }
+  },
+  {
+   "input": {
+    "threads": 5,
+    "reserve_mb": 237,
+    "pool_max": 18,
+    "native_requested": 2,
+    "native_ceiling": 69,
+    "hard_max": null,
+    "cpus": 61,
+    "buffer_cap_bytes": 198180881,
+    "available_mb": 1797
+   },
+   "expected": {
+    "workers": 5,
+    "pool": 5,
+    "native": 2,
+    "budget_mb": 191
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 546,
+    "pool_max": 20,
+    "native_requested": 79,
+    "native_ceiling": 57,
+    "hard_max": 2,
+    "cpus": 61,
+    "buffer_cap_bytes": 45088785,
+    "available_mb": -170
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 7,
+    "native": 57,
+    "budget_mb": 45
+   }
+  },
+  {
+   "input": {
+    "threads": 8,
+    "reserve_mb": 595,
+    "pool_max": 2,
+    "native_requested": 83,
+    "native_ceiling": 63,
+    "hard_max": null,
+    "cpus": 25,
+    "buffer_cap_bytes": 152043537,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 63,
+    "budget_mb": 147
+   }
+  },
+  {
+   "input": {
+    "threads": 6,
+    "reserve_mb": 95,
+    "pool_max": 17,
+    "native_requested": 10,
+    "native_ceiling": 9,
+    "hard_max": 2,
+    "cpus": 14,
+    "buffer_cap_bytes": 137363473,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 6,
+    "native": 9,
+    "budget_mb": 133
+   }
+  },
+  {
+   "input": {
+    "threads": 4,
+    "reserve_mb": 421,
+    "pool_max": 9,
+    "native_requested": 70,
+    "native_ceiling": 44,
+    "hard_max": null,
+    "cpus": 63,
+    "buffer_cap_bytes": 103809041,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 4,
+    "native": 44,
+    "budget_mb": 101
+   }
+  },
+  {
+   "input": {
+    "threads": 4,
+    "reserve_mb": 490,
+    "pool_max": 8,
+    "native_requested": 91,
+    "native_ceiling": 40,
+    "hard_max": 1,
+    "cpus": 1,
+    "buffer_cap_bytes": 72351761,
+    "available_mb": 2609
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 4,
+    "native": 40,
+    "budget_mb": 71
+   }
+  },
+  {
+   "input": {
+    "threads": 6,
+    "reserve_mb": 404,
+    "pool_max": 8,
+    "native_requested": 51,
+    "native_ceiling": 4,
+    "hard_max": 1,
+    "cpus": 26,
+    "buffer_cap_bytes": 39845905,
+    "available_mb": 3306
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 6,
+    "native": 4,
+    "budget_mb": 40
+   }
+  },
+  {
+   "input": {
+    "threads": 6,
+    "reserve_mb": 342,
+    "pool_max": 13,
+    "native_requested": 28,
+    "native_ceiling": 36,
+    "hard_max": 2,
+    "cpus": 57,
+    "buffer_cap_bytes": 200278033,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 6,
+    "native": 28,
+    "budget_mb": 193
+   }
+  },
+  {
+   "input": {
+    "threads": 3,
+    "reserve_mb": 520,
+    "pool_max": 9,
+    "native_requested": 30,
+    "native_ceiling": 24,
+    "hard_max": null,
+    "cpus": 37,
+    "buffer_cap_bytes": 199229457,
+    "available_mb": 517
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 3,
+    "native": 24,
+    "budget_mb": 192
+   }
+  },
+  {
+   "input": {
+    "threads": 3,
+    "reserve_mb": 306,
+    "pool_max": 7,
+    "native_requested": 56,
+    "native_ceiling": 52,
+    "hard_max": 7,
+    "cpus": 32,
+    "buffer_cap_bytes": 115343377,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 3,
+    "native": 52,
+    "budget_mb": 112
+   }
+  },
+  {
+   "input": {
+    "threads": 5,
+    "reserve_mb": 470,
+    "pool_max": 15,
+    "native_requested": 7,
+    "native_ceiling": 51,
+    "hard_max": 4,
+    "cpus": 23,
+    "buffer_cap_bytes": 136314897,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 5,
+    "native": 7,
+    "budget_mb": 132
+   }
+  },
+  {
+   "input": {
+    "threads": 2,
+    "reserve_mb": 94,
+    "pool_max": 1,
+    "native_requested": 9,
+    "native_ceiling": 21,
+    "hard_max": 1,
+    "cpus": 22,
+    "buffer_cap_bytes": 150994961,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 9,
+    "budget_mb": 146
+   }
+  },
+  {
+   "input": {
+    "threads": 3,
+    "reserve_mb": 473,
+    "pool_max": 1,
+    "native_requested": 42,
+    "native_ceiling": 49,
+    "hard_max": 6,
+    "cpus": 67,
+    "buffer_cap_bytes": 155189265,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 42,
+    "budget_mb": 150
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 35,
+    "pool_max": 20,
+    "native_requested": 40,
+    "native_ceiling": 23,
+    "hard_max": 2,
+    "cpus": 45,
+    "buffer_cap_bytes": 93323281,
+    "available_mb": 3532
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 7,
+    "native": 23,
+    "budget_mb": 91
+   }
+  },
+  {
+   "input": {
+    "threads": 6,
+    "reserve_mb": 74,
+    "pool_max": 1,
+    "native_requested": 16,
+    "native_ceiling": 62,
+    "hard_max": null,
+    "cpus": 9,
+    "buffer_cap_bytes": 60817425,
+    "available_mb": 960
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 16,
+    "budget_mb": 60
+   }
+  },
+  {
+   "input": {
+    "threads": 0,
+    "reserve_mb": 219,
+    "pool_max": 9,
+    "native_requested": 34,
+    "native_ceiling": 20,
+    "hard_max": null,
+    "cpus": 8,
+    "buffer_cap_bytes": 51380241,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 8,
+    "pool": 8,
+    "native": 20,
+    "budget_mb": 51
+   }
+  },
+  {
+   "input": {
+    "threads": 1,
+    "reserve_mb": 520,
+    "pool_max": 8,
+    "native_requested": 52,
+    "native_ceiling": 61,
+    "hard_max": 2,
+    "cpus": 30,
+    "buffer_cap_bytes": 204472337,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 52,
+    "budget_mb": 197
+   }
+  },
+  {
+   "input": {
+    "threads": 4,
+    "reserve_mb": 164,
+    "pool_max": 3,
+    "native_requested": 49,
+    "native_ceiling": 60,
+    "hard_max": 4,
+    "cpus": 30,
+    "buffer_cap_bytes": 12582929,
+    "available_mb": 1310
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 3,
+    "native": 49,
+    "budget_mb": 14
+   }
+  },
+  {
+   "input": {
+    "threads": 0,
+    "reserve_mb": 597,
+    "pool_max": 4,
+    "native_requested": 2,
+    "native_ceiling": 34,
+    "hard_max": null,
+    "cpus": 44,
+    "buffer_cap_bytes": 128974865,
+    "available_mb": 643
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 4,
+    "native": 2,
+    "budget_mb": 125
+   }
+  },
+  {
+   "input": {
+    "threads": 6,
+    "reserve_mb": 271,
+    "pool_max": 12,
+    "native_requested": 9,
+    "native_ceiling": 55,
+    "hard_max": 7,
+    "cpus": 16,
+    "buffer_cap_bytes": 202375185,
+    "available_mb": 2934
+   },
+   "expected": {
+    "workers": 6,
+    "pool": 6,
+    "native": 9,
+    "budget_mb": 195
+   }
+  },
+  {
+   "input": {
+    "threads": 2,
+    "reserve_mb": 113,
+    "pool_max": 19,
+    "native_requested": 98,
+    "native_ceiling": 62,
+    "hard_max": null,
+    "cpus": 22,
+    "buffer_cap_bytes": 78643217,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 62,
+    "budget_mb": 77
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 156,
+    "pool_max": 9,
+    "native_requested": 29,
+    "native_ceiling": 11,
+    "hard_max": null,
+    "cpus": 18,
+    "buffer_cap_bytes": 137363473,
+    "available_mb": 1175
+   },
+   "expected": {
+    "workers": 7,
+    "pool": 7,
+    "native": 11,
+    "budget_mb": 133
+   }
+  },
+  {
+   "input": {
+    "threads": 8,
+    "reserve_mb": 127,
+    "pool_max": 5,
+    "native_requested": 72,
+    "native_ceiling": 47,
+    "hard_max": 9,
+    "cpus": 21,
+    "buffer_cap_bytes": 117440529,
+    "available_mb": 2014
+   },
+   "expected": {
+    "workers": 5,
+    "pool": 5,
+    "native": 47,
+    "budget_mb": 114
+   }
+  },
+  {
+   "input": {
+    "threads": 9,
+    "reserve_mb": 137,
+    "pool_max": 3,
+    "native_requested": 12,
+    "native_ceiling": 32,
+    "hard_max": null,
+    "cpus": 29,
+    "buffer_cap_bytes": 109051921,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 3,
+    "native": 12,
+    "budget_mb": 106
+   }
+  },
+  {
+   "input": {
+    "threads": 10,
+    "reserve_mb": 18,
+    "pool_max": 2,
+    "native_requested": 22,
+    "native_ceiling": 35,
+    "hard_max": 2,
+    "cpus": 29,
+    "buffer_cap_bytes": 53477393,
+    "available_mb": 2749
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 22,
+    "budget_mb": 53
+   }
+  },
+  {
+   "input": {
+    "threads": 0,
+    "reserve_mb": 187,
+    "pool_max": 1,
+    "native_requested": 33,
+    "native_ceiling": 40,
+    "hard_max": 3,
+    "cpus": 13,
+    "buffer_cap_bytes": 80740369,
+    "available_mb": 3331
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 33,
+    "budget_mb": 79
+   }
+  },
+  {
+   "input": {
+    "threads": 10,
+    "reserve_mb": 239,
+    "pool_max": 5,
+    "native_requested": 49,
+    "native_ceiling": 57,
+    "hard_max": 3,
+    "cpus": 11,
+    "buffer_cap_bytes": 116391953,
+    "available_mb": -172
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 5,
+    "native": 49,
+    "budget_mb": 113
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 463,
+    "pool_max": 12,
+    "native_requested": 7,
+    "native_ceiling": 53,
+    "hard_max": null,
+    "cpus": 32,
+    "buffer_cap_bytes": 197132305,
+    "available_mb": 1263
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 7,
+    "native": 7,
+    "budget_mb": 190
+   }
+  },
+  {
+   "input": {
+    "threads": 0,
+    "reserve_mb": 166,
+    "pool_max": 20,
+    "native_requested": 45,
+    "native_ceiling": 65,
+    "hard_max": null,
+    "cpus": 29,
+    "buffer_cap_bytes": 90177553,
+    "available_mb": 1067
+   },
+   "expected": {
+    "workers": 10,
+    "pool": 20,
+    "native": 45,
+    "budget_mb": 88
+   }
+  },
+  {
+   "input": {
+    "threads": 10,
+    "reserve_mb": 510,
+    "pool_max": 11,
+    "native_requested": 9,
+    "native_ceiling": 70,
+    "hard_max": null,
+    "cpus": 45,
+    "buffer_cap_bytes": 108003345,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 10,
+    "pool": 10,
+    "native": 9,
+    "budget_mb": 105
+   }
+  },
+  {
+   "input": {
+    "threads": 2,
+    "reserve_mb": 54,
+    "pool_max": 8,
+    "native_requested": 66,
+    "native_ceiling": 29,
+    "hard_max": null,
+    "cpus": 52,
+    "buffer_cap_bytes": 153092113,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 29,
+    "budget_mb": 148
+   }
+  },
+  {
+   "input": {
+    "threads": 11,
+    "reserve_mb": 127,
+    "pool_max": 8,
+    "native_requested": 78,
+    "native_ceiling": 8,
+    "hard_max": 9,
+    "cpus": 52,
+    "buffer_cap_bytes": 46137361,
+    "available_mb": 1151
+   },
+   "expected": {
+    "workers": 8,
+    "pool": 8,
+    "native": 8,
+    "budget_mb": 46
+   }
+  },
+  {
+   "input": {
+    "threads": 4,
+    "reserve_mb": 119,
+    "pool_max": 14,
+    "native_requested": 43,
+    "native_ceiling": 26,
+    "hard_max": 9,
+    "cpus": 15,
+    "buffer_cap_bytes": 164626449,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 4,
+    "native": 26,
+    "budget_mb": 159
+   }
+  },
+  {
+   "input": {
+    "threads": 11,
+    "reserve_mb": 115,
+    "pool_max": 9,
+    "native_requested": 33,
+    "native_ceiling": 46,
+    "hard_max": 5,
+    "cpus": 37,
+    "buffer_cap_bytes": 144703505,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 5,
+    "pool": 9,
+    "native": 33,
+    "budget_mb": 140
+   }
+  },
+  {
+   "input": {
+    "threads": 5,
+    "reserve_mb": 537,
+    "pool_max": 11,
+    "native_requested": 25,
+    "native_ceiling": 12,
+    "hard_max": 8,
+    "cpus": 67,
+    "buffer_cap_bytes": 106954769,
+    "available_mb": 957
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 5,
+    "native": 12,
+    "budget_mb": 104
+   }
+  },
+  {
+   "input": {
+    "threads": 4,
+    "reserve_mb": 596,
+    "pool_max": 19,
+    "native_requested": 53,
+    "native_ceiling": 16,
+    "hard_max": null,
+    "cpus": 46,
+    "buffer_cap_bytes": 178257937,
+    "available_mb": 2363
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 4,
+    "native": 16,
+    "budget_mb": 172
+   }
+  },
+  {
+   "input": {
+    "threads": 2,
+    "reserve_mb": 130,
+    "pool_max": 17,
+    "native_requested": 89,
+    "native_ceiling": 29,
+    "hard_max": 1,
+    "cpus": 44,
+    "buffer_cap_bytes": 63963153,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 2,
+    "native": 29,
+    "budget_mb": 63
+   }
+  },
+  {
+   "input": {
+    "threads": 6,
+    "reserve_mb": 279,
+    "pool_max": 8,
+    "native_requested": 89,
+    "native_ceiling": 65,
+    "hard_max": 6,
+    "cpus": 30,
+    "buffer_cap_bytes": 39845905,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 6,
+    "pool": 6,
+    "native": 65,
+    "budget_mb": 40
+   }
+  },
+  {
+   "input": {
+    "threads": 11,
+    "reserve_mb": 583,
+    "pool_max": 15,
+    "native_requested": 74,
+    "native_ceiling": 41,
+    "hard_max": 9,
+    "cpus": 38,
+    "buffer_cap_bytes": 121634833,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 9,
+    "pool": 11,
+    "native": 41,
+    "budget_mb": 118
+   }
+  },
+  {
+   "input": {
+    "threads": 0,
+    "reserve_mb": 515,
+    "pool_max": 19,
+    "native_requested": 1,
+    "native_ceiling": 54,
+    "hard_max": 3,
+    "cpus": 47,
+    "buffer_cap_bytes": 103809041,
+    "available_mb": 724
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 19,
+    "native": 1,
+    "budget_mb": 101
+   }
+  },
+  {
+   "input": {
+    "threads": 0,
+    "reserve_mb": 73,
+    "pool_max": 10,
+    "native_requested": 30,
+    "native_ceiling": 4,
+    "hard_max": null,
+    "cpus": 64,
+    "buffer_cap_bytes": 193986577,
+    "available_mb": 2491
+   },
+   "expected": {
+    "workers": 10,
+    "pool": 10,
+    "native": 4,
+    "budget_mb": 187
+   }
+  },
+  {
+   "input": {
+    "threads": 5,
+    "reserve_mb": 64,
+    "pool_max": 6,
+    "native_requested": 25,
+    "native_ceiling": 59,
+    "hard_max": 4,
+    "cpus": 58,
+    "buffer_cap_bytes": 110100497,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 4,
+    "pool": 5,
+    "native": 25,
+    "budget_mb": 107
+   }
+  },
+  {
+   "input": {
+    "threads": 5,
+    "reserve_mb": 360,
+    "pool_max": 6,
+    "native_requested": 0,
+    "native_ceiling": 63,
+    "hard_max": 2,
+    "cpus": 51,
+    "buffer_cap_bytes": 125829137,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 5,
+    "native": 1,
+    "budget_mb": 122
+   }
+  },
+  {
+   "input": {
+    "threads": 8,
+    "reserve_mb": 228,
+    "pool_max": 10,
+    "native_requested": 20,
+    "native_ceiling": 33,
+    "hard_max": null,
+    "cpus": 2,
+    "buffer_cap_bytes": 207618065,
+    "available_mb": 1232
+   },
+   "expected": {
+    "workers": 5,
+    "pool": 8,
+    "native": 20,
+    "budget_mb": 200
+   }
+  },
+  {
+   "input": {
+    "threads": 2,
+    "reserve_mb": 393,
+    "pool_max": 5,
+    "native_requested": 56,
+    "native_ceiling": 4,
+    "hard_max": null,
+    "cpus": 56,
+    "buffer_cap_bytes": 199229457,
+    "available_mb": 1667
+   },
+   "expected": {
+    "workers": 2,
+    "pool": 2,
+    "native": 4,
+    "budget_mb": 192
+   }
+  },
+  {
+   "input": {
+    "threads": 2,
+    "reserve_mb": 319,
+    "pool_max": 1,
+    "native_requested": 0,
+    "native_ceiling": 30,
+    "hard_max": null,
+    "cpus": 65,
+    "buffer_cap_bytes": 73400337,
+    "available_mb": 127
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 1,
+    "budget_mb": 72
+   }
+  },
+  {
+   "input": {
+    "threads": 0,
+    "reserve_mb": 173,
+    "pool_max": 3,
+    "native_requested": 19,
+    "native_ceiling": 68,
+    "hard_max": null,
+    "cpus": 14,
+    "buffer_cap_bytes": 171966481,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 3,
+    "native": 19,
+    "budget_mb": 166
+   }
+  },
+  {
+   "input": {
+    "threads": 4,
+    "reserve_mb": 240,
+    "pool_max": 1,
+    "native_requested": 84,
+    "native_ceiling": 57,
+    "hard_max": null,
+    "cpus": 32,
+    "buffer_cap_bytes": 174063633,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 1,
+    "pool": 1,
+    "native": 57,
+    "budget_mb": 168
+   }
+  },
+  {
+   "input": {
+    "threads": 5,
+    "reserve_mb": 404,
+    "pool_max": 14,
+    "native_requested": 43,
+    "native_ceiling": 49,
+    "hard_max": 3,
+    "cpus": 9,
+    "buffer_cap_bytes": 190840849,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 5,
+    "native": 43,
+    "budget_mb": 184
+   }
+  },
+  {
+   "input": {
+    "threads": 11,
+    "reserve_mb": 485,
+    "pool_max": 20,
+    "native_requested": 9,
+    "native_ceiling": 4,
+    "hard_max": null,
+    "cpus": 17,
+    "buffer_cap_bytes": 105906193,
+    "available_mb": 1426
+   },
+   "expected": {
+    "workers": 9,
+    "pool": 11,
+    "native": 4,
+    "budget_mb": 103
+   }
+  },
+  {
+   "input": {
+    "threads": 5,
+    "reserve_mb": 566,
+    "pool_max": 15,
+    "native_requested": 30,
+    "native_ceiling": 30,
+    "hard_max": 5,
+    "cpus": 41,
+    "buffer_cap_bytes": 78643217,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 5,
+    "pool": 5,
+    "native": 30,
+    "budget_mb": 77
+   }
+  },
+  {
+   "input": {
+    "threads": 3,
+    "reserve_mb": 593,
+    "pool_max": 10,
+    "native_requested": 10,
+    "native_ceiling": 7,
+    "hard_max": 0,
+    "cpus": 0,
+    "buffer_cap_bytes": 165675025,
+    "available_mb": null
+   },
+   "expected": {
+    "workers": 3,
+    "pool": 3,
+    "native": 7,
+    "budget_mb": 160
+   }
+  },
+  {
+   "input": {
+    "threads": 7,
+    "reserve_mb": 595,
+    "pool_max": 11,
+    "native_requested": 98,
+    "native_ceiling": 14,
+    "hard_max": null,
+    "cpus": 37,
+    "buffer_cap_bytes": 48234513,
+    "available_mb": 2330
+   },
+   "expected": {
+    "workers": 7,
+    "pool": 7,
+    "native": 14,
+    "budget_mb": 48
+   }
+  }
+ ],
+ "spec_sha256": "0cf1df0562a27f7f2bddc3d5b8767f05c4c3ef0b12298bcff7cced9d88f49093"
+}

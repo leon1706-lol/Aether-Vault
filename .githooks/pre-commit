@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Fast guards before every commit: lint, sorry scan, docs facts and links, formal inventory. Enable with:
+#   git config core.hooksPath .githooks
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+PY="${PYTHON:-python}"
+"$PY" -m ruff check .
+av prove --check-sorry
+"$PY" scripts/docs_facts.py
+"$PY" scripts/build_docs.py --check
+"$PY" -m pytest tests/test_docs_links.py tests/test_formal_inventory.py -q -p no:randomly

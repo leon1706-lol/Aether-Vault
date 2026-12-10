@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aether-vault.dev/schemas/tag-1.0.json",
+  "title": "av tag --output json data (V1.9.0)",
+  "description": "`av tag` (create/move) payload; `av tag list` returns {tags:[{name,target,annotated,message}]}, `av tag delete` {deleted,target,queued}.",
+  "type": "object",
+  "required": [
+    "created",
+    "target",
+    "annotated",
+    "moved",
+    "queued",
+    "pushed"
+  ],
+  "properties": {
+    "created": {
+      "type": "string"
+    },
+    "target": {
+      "type": "string"
+    },
+    "annotated": {
+      "type": "boolean"
+    },
+    "moved": {
+      "type": "boolean"
+    },
+    "previous": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "queued": {
+      "type": "boolean"
+    },
+    "pushed": {
+      "type": "boolean"
+    }
+  }
+}

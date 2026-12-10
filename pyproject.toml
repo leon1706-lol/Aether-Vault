@@ -62,7 +62,7 @@ sign = ["cryptography>=42.0.0"]
 # falling back to its original pure-stdlib polling loop otherwise (never a hard
 # dependency — see cmd_watch.py).
 watch = ["watchdog>=4.0.0"]
-# v1.3.0: `av doctor --compose PATH` (docs/migrate-engine-image.md) parses/rewrites a
+# v1.3.0: `av doctor --compose PATH` (docs/getting-started/migrate-engine-image.md) parses/rewrites a
 # docker-compose YAML file — the ONLY place PyYAML is used; every other `av` command
 # stays dependency-free without it, failing cleanly with an install hint when it's
 # absent (no structural fallback — a compose rewrite is exactly the kind of thing that
@@ -89,7 +89,8 @@ docker = ["PyYAML>=6.0"]
 # from that Python's environment after a plain `pip install -e .[dev]`, unlike 3.10's).
 # Both are build-only tools, so neither belongs in [project.dependencies] proper.
 dev = ["pytest>=7.4.0", "pytest-cov>=4.1.0", "httpx>=0.24.0", "jsonschema>=4.0", "PyYAML>=6.0",
-       "build>=1.0.0", "setuptools>=70.1", "setuptools-scm>=8", "pytest-xdist>=3.5"]
+       "build>=1.0.0", "setuptools>=70.1", "setuptools-scm>=8", "pytest-xdist>=3.5", "hypothesis>=6.100",
+       "ruff>=0.6", "mypy>=1.10"]
 # v1.8.0 research toolkit: one extra per head command (AGENTS.md "Domain tools live under their
 # head command"). `sci` is the shared reader stack behind `av inspect` / `av diff --content` /
 # `av units`; every command still fails cleanly with an install hint when its extra is absent.
@@ -174,6 +175,42 @@ markers = [
 # from a real `--cov` run, then set below that floor; never invented in advance). Enforced
 # by the `test-linux` CI job's `--cov-report=` flags; pytest-cov reads `fail_under` from
 # this config automatically at report time, no separate `--cov-fail-under` CLI flag needed.
+[tool.ruff]
+line-length = 200
+target-version = "py310"
+extend-exclude = ["venv", "site", "formal/.lake", "build", "webui", "Aether-vault-Obsidian-Vault"]
+
+[tool.ruff.lint]
+# Correctness rules only (syntax errors, pyflakes, bugbear). Star-imports in the CLI facade (F403/F405) and FastAPI's
+# `Depends()` defaults (B008) are the project's idiom, not defects.
+select = ["E9", "F", "B"]
+# B904/B905/B007/B017: style rules (exception chaining, zip strictness, loop variables, blind pytest.raises) the codebase deliberately doesn't follow.
+ignore = ["F403", "F405", "B008", "B904", "B905", "B007", "B017"]
+
+[tool.ruff.lint.per-file-ignores]
+# The CLI facade re-exports names for the command modules and for tests that monkeypatch `main.<name>` / `core.<name>`.
+"python/av_cli/main.py" = ["F401"]
+"python/av_cli/core.py" = ["F401", "F811"]
+"python/av_cli/cmd_maintenance.py" = ["F401"]
+
+[tool.mypy]
+python_version = "3.10"
+mypy_path = "python"
+explicit_package_bases = true
+ignore_missing_imports = true
+follow_imports = "silent"
+strict = true
+warn_unused_ignores = false
+
+# The SDK facade returns the server's JSON payloads as plain dicts; its generics stay untyped until the payload models are typed.
+[[tool.mypy.overrides]]
+module = "av_sdk.repo"
+disallow_any_generics = false
+disallow_untyped_calls = false
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+warn_return_any = false
+
 [tool.coverage.run]
 source = ["python"]
 omit = [

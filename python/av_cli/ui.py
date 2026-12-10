@@ -55,9 +55,9 @@ _WORDMARK = "bold white"
 def _render_logo_art() -> list[str]:
     """The art lines with rich color markup applied per stroke group."""
     C, CD, E = _COPPER, _COPPER_DIM, _EDGE
-    g_open, g_close = f"[{_EDGE}]", "[/]"
-    c_open, c_close = f"[{C}]", "[/]"
-    cd_open, cd_close = f"[{CD}]", "[/]"
+    g_open, _g_close = f"[{_EDGE}]", "[/]"
+    c_open, _c_close = f"[{C}]", "[/]"
+    cd_open, _cd_close = f"[{CD}]", "[/]"
     return [
         "",
         f"        {g_open}╱╲[/]",

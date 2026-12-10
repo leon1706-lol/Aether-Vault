@@ -74,7 +74,7 @@ def _doctor_compose_migrate(path_str: str, write: bool) -> None:
     aether-vault-webui services) into the consolidated one-container AV_ENGINE_ROLE=all
     form. Detects the legacy shape narrowly (image name or DATABASE_URL/
     NEXT_PUBLIC_API_URL env markers) and fails cleanly rather than guessing at an
-    unfamiliar shape. See docs/migrate-engine-image.md."""
+    unfamiliar shape. See docs/getting-started/migrate-engine-image.md."""
     try:
         import yaml
     except ImportError:
@@ -174,7 +174,7 @@ def _doctor_compose_migrate(path_str: str, write: bool) -> None:
                    "two-container (aether-vault-server + aether-vault-webui) compose file "
                    "at PATH into the consolidated one-container AV_ENGINE_ROLE=all form. "
                    "Dry-run by default (prints the rewrite); pass --write to apply it. "
-                   "See docs/migrate-engine-image.md.")
+                   "See docs/getting-started/migrate-engine-image.md.")
 @click.option("--write", "write_compose", is_flag=True, default=False,
               help="With --compose, apply the rewrite in place instead of only previewing it.")
 @click.option("--resources", "resources", is_flag=True, default=False,
@@ -246,6 +246,15 @@ def doctor(fix: bool, dry_run: bool, speed: bool, compose_path: str | None, writ
             ok(f"SHA-256 backend: {label}")
     else:
         warn("Native core (aether_core) not loaded — falling back to slower Python hashing")
+
+    from .launcher_check import foreign_launchers
+
+    foreign = foreign_launchers()
+    if foreign:
+        warn(f"`{Path(foreign[0]).name}` on PATH ({foreign[0]}) belongs to a different Python than this CLI "
+             f"({sys.executable}) and shadows it: remove it or fix PATH order")
+    else:
+        ok("`av` on PATH belongs to this Python")
 
     if client.server_available():
         ok(f"Remote server {cfg.get('remote_url')} reachable")

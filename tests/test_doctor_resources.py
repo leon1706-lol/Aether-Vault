@@ -34,7 +34,7 @@ def test_doctor_resources_json_shape(repo):
     assert data["stage_workers_effective"] >= 1
     assert data["stage_buffer_mb"] == 32
     assert data["stage_worker_budget_mb"] == 34
-    assert data["recommended_profile"] in ("lowmem", "default")
+    assert data["recommended_profile"] in ("lowmem", "default", "workstation")  # hardware-derived
     assert isinstance(data["recommendations"], list)
 
 

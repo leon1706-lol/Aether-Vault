@@ -1,0 +1,4502 @@
+{
+ "target": "rate_limit",
+ "spec_files": [
+  "AetherVaultFormal/RateLimit.lean"
+ ],
+ "cases": [
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "4/x"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 1/S "
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 1
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "7/min"
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 7
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  10/second  "
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 10
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "-3/x"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  5x0/min/x  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  9/S  "
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 9
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  3/x  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 5x10/second "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " x-3/ "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 3/m "
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 3
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  0/min/x  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "10/day"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "9/S"
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 9
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "-2/min/x"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 7/second "
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 7
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  9/hour  "
+   },
+   "expected": {
+    "window": 3600,
+    "kind": "limit",
+    "count": 9
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "10/m"
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 10
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " x2/minute "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 8/minute "
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 8
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  6/min  "
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 6
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  5x1/sec  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  x7/Minute  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 5x6/ "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " -3/Minute "
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  -2/sec  "
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " x8/s "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "x7/Minute"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 4/second "
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 4
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  x9/min/x  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "x4/Minute"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  5x-3/x  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  x7/S  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 5x0/h "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  4/h  "
+   },
+   "expected": {
+    "window": 3600,
+    "kind": "limit",
+    "count": 4
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  4/  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  4/h  "
+   },
+   "expected": {
+    "window": 3600,
+    "kind": "limit",
+    "count": 4
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "9/h"
+   },
+   "expected": {
+    "window": 3600,
+    "kind": "limit",
+    "count": 9
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 10/hour "
+   },
+   "expected": {
+    "window": 3600,
+    "kind": "limit",
+    "count": 10
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 9/day "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 6/S "
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 6
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  5/day  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  3/  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 5x0/min "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " -3/Minute "
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "5x-1/sec"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "5/Minute"
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 5
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "x8/x"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 6/ "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "-3/min/x"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 2/day "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  5x3/  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 1/m "
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 1
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 5x3/m "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  2/  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  x3/  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  3/h  "
+   },
+   "expected": {
+    "window": 3600,
+    "kind": "limit",
+    "count": 3
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  5/s  "
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 5
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  x9/second  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 5x9/day "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "-2/hour"
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  2/minute  "
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 2
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "0/minute"
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "-1/m"
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  0/minute  "
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  2/  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " x-3/second "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  x3/second  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "7/hour"
+   },
+   "expected": {
+    "window": 3600,
+    "kind": "limit",
+    "count": 7
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 1/Minute "
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 1
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "5/min"
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 5
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  5x1/min/x  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 9/minute "
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 9
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 6/min "
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 6
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 6/S "
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 6
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "5x5/second"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "x-3/s"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  -3/m  "
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  -3/x  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  5x10/hour  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 10/S "
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 10
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 7/min/x "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  3/x  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "5x3/m"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "3/s"
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 3
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 5x3/min/x "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "-3/x"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  x-1/  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 5x5/S "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "0/minute"
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  8/S  "
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 8
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " x5/x "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 10/h "
+   },
+   "expected": {
+    "window": 3600,
+    "kind": "limit",
+    "count": 10
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "-2/Minute"
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " x6/m "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 2/Minute "
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 2
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  7/min  "
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 7
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "5/day"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "1/day"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "4/minute"
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 4
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "x4/min"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "5x7/second"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  -2/min/x  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "5x-3/hour"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "4/min/x"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  5x4/s  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  5x-2/sec  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "9/m"
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 9
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "4/Minute"
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 4
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 0/day "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  x2/S  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  x-3/m  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  6/  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 5x-2/day "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "6/min/x"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  9/h  "
+   },
+   "expected": {
+    "window": 3600,
+    "kind": "limit",
+    "count": 9
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " -3/min "
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 10/h "
+   },
+   "expected": {
+    "window": 3600,
+    "kind": "limit",
+    "count": 10
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "9/sec"
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 9
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " -1/hour "
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  5x10/day  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "x-1/day"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  0/  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  4/Minute  "
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 4
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " -2/S "
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  x10/s  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  6/h  "
+   },
+   "expected": {
+    "window": 3600,
+    "kind": "limit",
+    "count": 6
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "5x6/x"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " -3/minute "
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "3/minute"
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 3
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 8/min "
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 8
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  8/sec  "
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 8
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 7/Minute "
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 7
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  7/hour  "
+   },
+   "expected": {
+    "window": 3600,
+    "kind": "limit",
+    "count": 7
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 5x7/minute "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 5x-3/sec "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  5x4/m  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " x5/min/x "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "x8/day"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  -1/Minute  "
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  x8/minute  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 4/sec "
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 4
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 9/sec "
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 9
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  x10/  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 5x6/min/x "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " -1/sec "
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "-3/day"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 5x-2/second "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "8/h"
+   },
+   "expected": {
+    "window": 3600,
+    "kind": "limit",
+    "count": 8
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "5x8/day"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "5x0/h"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 8/s "
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 8
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 5x3/s "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "9/min"
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 9
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 5x-2/day "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  3/x  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " x5/x "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  5x10/hour  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "3/hour"
+   },
+   "expected": {
+    "window": 3600,
+    "kind": "limit",
+    "count": 3
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "0/h"
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  -2/day  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  5x4/minute  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  x5/  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 6/day "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 4/S "
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 4
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "5x8/m"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  x5/s  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "x-1/sec"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 5x1/day "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  3/S  "
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 3
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 5x-2/sec "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 7/m "
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 7
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " -1/x "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 10/min "
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 10
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "9/"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " x-1/s "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  4/second  "
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 4
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  2/second  "
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 2
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 5x4/min "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  3/sec  "
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 3
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 5x-3/h "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "5x2/sec"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  6/hour  "
+   },
+   "expected": {
+    "window": 3600,
+    "kind": "limit",
+    "count": 6
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  5/Minute  "
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 5
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "10/sec"
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 10
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 1/S "
+   },
+   "expected": {
+    "window": 1,
+    "kind": "limit",
+    "count": 1
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  1/  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  x10/x  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  -1/minute  "
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "3/h"
+   },
+   "expected": {
+    "window": 3600,
+    "kind": "limit",
+    "count": 3
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  5x7/Minute  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  1/Minute  "
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 1
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "9/"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "2/day"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  x-1/m  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  5x2/m  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  0/  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": " 9/min/x "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "8/m"
+   },
+   "expected": {
+    "window": 60,
+    "kind": "limit",
+    "count": 8
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  5x9/sec  "
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": ""
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "  "
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "off"
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "OFF"
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "disabled"
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "none"
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "abc"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "10"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "/minute"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "3/"
+   },
+   "expected": {
+    "kind": "invalid"
+   }
+  },
+  {
+   "kind": "parse",
+   "input": {
+    "spec": "-1/s"
+   },
+   "expected": {
+    "kind": "disabled"
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 7,
+    "times": [
+     0,
+     2,
+     6,
+     8,
+     9,
+     11,
+     15,
+     19,
+     19,
+     19,
+     23,
+     26,
+     30,
+     32
+    ],
+    "max_requests": 3
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     3,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 8,
+    "times": [
+     4,
+     7,
+     8,
+     10,
+     10,
+     10,
+     12,
+     15,
+     15,
+     15,
+     16,
+     18,
+     22,
+     25
+    ],
+    "max_requests": 5
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     2,
+     null,
+     null,
+     null,
+     null,
+     null,
+     2,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 4,
+    "times": [
+     1,
+     2,
+     4,
+     4,
+     4,
+     5,
+     5,
+     8,
+     8,
+     10,
+     14,
+     18,
+     18,
+     21
+    ],
+    "max_requests": 3
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     1,
+     1,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 6,
+    "times": [
+     2,
+     3,
+     6,
+     7,
+     8,
+     8,
+     10,
+     11,
+     11,
+     15,
+     18,
+     18,
+     21,
+     25
+    ],
+    "max_requests": 5
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 9,
+    "times": [
+     1,
+     2,
+     6,
+     10,
+     10,
+     14,
+     15,
+     17,
+     17,
+     20,
+     23,
+     24,
+     27,
+     27
+    ],
+    "max_requests": 2
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     4,
+     null,
+     null,
+     5,
+     4,
+     2,
+     2,
+     null,
+     null,
+     5,
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 5,
+    "times": [
+     1,
+     2,
+     4,
+     6,
+     9,
+     10,
+     14,
+     15,
+     18,
+     21,
+     24,
+     28,
+     31,
+     31
+    ],
+    "max_requests": 2
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     2,
+     null,
+     null,
+     1,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     2
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 5,
+    "times": [
+     3,
+     3,
+     7,
+     7,
+     10,
+     10,
+     11,
+     14,
+     14,
+     17,
+     21,
+     24,
+     25,
+     25
+    ],
+    "max_requests": 5
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 3,
+    "times": [
+     3,
+     6,
+     10,
+     14,
+     18,
+     19,
+     20,
+     21,
+     21,
+     24,
+     28,
+     32,
+     36,
+     36
+    ],
+    "max_requests": 2
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 7,
+    "times": [
+     1,
+     2,
+     3,
+     4,
+     7,
+     7,
+     9,
+     11,
+     14,
+     14,
+     15,
+     18,
+     21,
+     23
+    ],
+    "max_requests": 3
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     4,
+     1,
+     1,
+     null,
+     null,
+     null,
+     2,
+     1,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 6,
+    "times": [
+     0,
+     1,
+     5,
+     5,
+     5,
+     7,
+     10,
+     12,
+     15,
+     16,
+     17,
+     18,
+     22,
+     23
+    ],
+    "max_requests": 3
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     1,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     3,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 3,
+    "times": [
+     3,
+     6,
+     9,
+     12,
+     14,
+     18,
+     19,
+     19,
+     21,
+     22,
+     26,
+     29,
+     32,
+     33
+    ],
+    "max_requests": 3
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 2,
+    "times": [
+     2,
+     6,
+     9,
+     13,
+     16,
+     17,
+     20,
+     23,
+     24,
+     25,
+     27,
+     31,
+     35,
+     35
+    ],
+    "max_requests": 2
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 3,
+    "times": [
+     0,
+     0,
+     2,
+     6,
+     7,
+     10,
+     10,
+     12,
+     15,
+     18,
+     20,
+     24,
+     25,
+     25
+    ],
+    "max_requests": 2
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     2
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 4,
+    "times": [
+     2,
+     3,
+     4,
+     5,
+     5,
+     9,
+     12,
+     15,
+     15,
+     17,
+     17,
+     19,
+     19,
+     22
+    ],
+    "max_requests": 5
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 8,
+    "times": [
+     4,
+     8,
+     9,
+     10,
+     14,
+     17,
+     19,
+     21,
+     22,
+     24,
+     28,
+     28,
+     31,
+     33
+    ],
+    "max_requests": 2
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     3,
+     2,
+     null,
+     null,
+     3,
+     1,
+     null,
+     null,
+     2,
+     2,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 4,
+    "times": [
+     2,
+     2,
+     2,
+     5,
+     6,
+     8,
+     10,
+     13,
+     17,
+     21,
+     21,
+     22,
+     26,
+     29
+    ],
+    "max_requests": 2
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     4,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     3,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 6,
+    "times": [
+     2,
+     2,
+     3,
+     5,
+     8,
+     12,
+     16,
+     17,
+     19,
+     20,
+     22,
+     22,
+     25,
+     27
+    ],
+    "max_requests": 4
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 7,
+    "times": [
+     2,
+     3,
+     5,
+     8,
+     8,
+     8,
+     12,
+     14,
+     17,
+     20,
+     22,
+     23,
+     23,
+     23
+    ],
+    "max_requests": 1
+   },
+   "expected": {
+    "retry": [
+     null,
+     6,
+     4,
+     1,
+     1,
+     1,
+     null,
+     5,
+     2,
+     null,
+     5,
+     4,
+     4,
+     4
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 3,
+    "times": [
+     4,
+     5,
+     9,
+     10,
+     12,
+     13,
+     13,
+     14,
+     15,
+     17,
+     18,
+     21,
+     23,
+     25
+    ],
+    "max_requests": 3
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 3,
+    "times": [
+     0,
+     2,
+     3,
+     5,
+     6,
+     10,
+     11,
+     15,
+     15,
+     17,
+     18,
+     20,
+     24,
+     26
+    ],
+    "max_requests": 1
+   },
+   "expected": {
+    "retry": [
+     null,
+     1,
+     null,
+     1,
+     null,
+     null,
+     2,
+     null,
+     3,
+     1,
+     null,
+     1,
+     null,
+     1
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 2,
+    "times": [
+     3,
+     7,
+     11,
+     11,
+     12,
+     15,
+     15,
+     15,
+     16,
+     16,
+     16,
+     19,
+     23,
+     25
+    ],
+    "max_requests": 4
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     1,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 7,
+    "times": [
+     1,
+     2,
+     2,
+     3,
+     5,
+     7,
+     8,
+     11,
+     11,
+     11,
+     14,
+     14,
+     16,
+     19
+    ],
+    "max_requests": 3
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     5,
+     3,
+     1,
+     null,
+     null,
+     null,
+     4,
+     1,
+     1,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 1,
+    "times": [
+     2,
+     3,
+     5,
+     9,
+     11,
+     11,
+     11,
+     12,
+     15,
+     19,
+     19,
+     22,
+     22,
+     24
+    ],
+    "max_requests": 2
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 8,
+    "times": [
+     1,
+     3,
+     6,
+     9,
+     10,
+     11,
+     11,
+     15,
+     16,
+     17,
+     19,
+     23,
+     24,
+     27
+    ],
+    "max_requests": 3
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     6,
+     2,
+     1,
+     null,
+     null,
+     null,
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 7,
+    "times": [
+     4,
+     6,
+     7,
+     8,
+     9,
+     10,
+     14,
+     16,
+     20,
+     21,
+     23,
+     27,
+     30,
+     32
+    ],
+    "max_requests": 3
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     3,
+     2,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 10,
+    "times": [
+     4,
+     8,
+     9,
+     11,
+     11,
+     15,
+     15,
+     16,
+     17,
+     21,
+     22,
+     25,
+     25,
+     25
+    ],
+    "max_requests": 4
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     3,
+     null,
+     null,
+     null,
+     null,
+     4,
+     3,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 9,
+    "times": [
+     0,
+     2,
+     2,
+     2,
+     3,
+     7,
+     8,
+     9,
+     13,
+     15,
+     19,
+     22,
+     23,
+     25
+    ],
+    "max_requests": 4
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     6,
+     2,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 3,
+    "times": [
+     1,
+     1,
+     5,
+     7,
+     7,
+     10,
+     12,
+     12,
+     15,
+     18,
+     19,
+     19,
+     19,
+     21
+    ],
+    "max_requests": 2
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null,
+     2,
+     2,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 10,
+    "times": [
+     0,
+     2,
+     5,
+     8,
+     8,
+     9,
+     12,
+     14,
+     16,
+     17,
+     19,
+     22,
+     23,
+     24
+    ],
+    "max_requests": 3
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     2,
+     2,
+     1,
+     null,
+     null,
+     null,
+     5,
+     3,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 6,
+    "times": [
+     1,
+     2,
+     6,
+     10,
+     11,
+     11,
+     14,
+     14,
+     16,
+     18,
+     18,
+     18,
+     22,
+     22
+    ],
+    "max_requests": 4
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     2,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 9,
+    "times": [
+     2,
+     2,
+     6,
+     8,
+     11,
+     13,
+     14,
+     16,
+     16,
+     19,
+     19,
+     21,
+     22,
+     22
+    ],
+    "max_requests": 5
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     1,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 9,
+    "times": [
+     3,
+     4,
+     4,
+     7,
+     7,
+     7,
+     11,
+     14,
+     14,
+     15,
+     19,
+     22,
+     23,
+     23
+    ],
+    "max_requests": 3
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     5,
+     5,
+     5,
+     1,
+     null,
+     null,
+     null,
+     4,
+     1,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 10,
+    "times": [
+     4,
+     8,
+     10,
+     12,
+     14,
+     18,
+     21,
+     21,
+     24,
+     28,
+     31,
+     34,
+     34,
+     38
+    ],
+    "max_requests": 3
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     2,
+     null,
+     null,
+     null,
+     3,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 8,
+    "times": [
+     2,
+     2,
+     5,
+     8,
+     10,
+     11,
+     12,
+     16,
+     20,
+     21,
+     25,
+     26,
+     29,
+     30
+    ],
+    "max_requests": 1
+   },
+   "expected": {
+    "retry": [
+     null,
+     8,
+     5,
+     2,
+     null,
+     7,
+     6,
+     2,
+     null,
+     7,
+     3,
+     2,
+     null,
+     7
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 6,
+    "times": [
+     1,
+     4,
+     7,
+     10,
+     13,
+     14,
+     16,
+     16,
+     19,
+     21,
+     23,
+     27,
+     31,
+     31
+    ],
+    "max_requests": 1
+   },
+   "expected": {
+    "retry": [
+     null,
+     3,
+     null,
+     3,
+     null,
+     5,
+     3,
+     3,
+     null,
+     4,
+     2,
+     null,
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 4,
+    "times": [
+     1,
+     2,
+     5,
+     6,
+     6,
+     9,
+     9,
+     13,
+     15,
+     16,
+     17,
+     17,
+     19,
+     19
+    ],
+    "max_requests": 5
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 5,
+    "times": [
+     2,
+     3,
+     6,
+     9,
+     9,
+     11,
+     14,
+     14,
+     14,
+     17,
+     20,
+     21,
+     23,
+     25
+    ],
+    "max_requests": 2
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     1,
+     null,
+     null,
+     3,
+     null,
+     null,
+     5,
+     2,
+     null,
+     null,
+     2,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 7,
+    "times": [
+     2,
+     2,
+     5,
+     5,
+     5,
+     5,
+     9,
+     10,
+     14,
+     18,
+     20,
+     22,
+     25,
+     26
+    ],
+    "max_requests": 2
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     4,
+     4,
+     4,
+     4,
+     null,
+     null,
+     2,
+     null,
+     null,
+     3,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 10,
+    "times": [
+     1,
+     1,
+     1,
+     2,
+     5,
+     7,
+     9,
+     13,
+     13,
+     17,
+     19,
+     21,
+     22,
+     23
+    ],
+    "max_requests": 5
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     4,
+     2,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 9,
+    "times": [
+     4,
+     4,
+     4,
+     4,
+     6,
+     7,
+     7,
+     7,
+     11,
+     12,
+     14,
+     16,
+     16,
+     19
+    ],
+    "max_requests": 5
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     6,
+     6,
+     6,
+     2,
+     1,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 8,
+    "times": [
+     1,
+     3,
+     3,
+     4,
+     8,
+     10,
+     13,
+     14,
+     14,
+     16,
+     17,
+     19,
+     22,
+     24
+    ],
+    "max_requests": 3
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     5,
+     1,
+     null,
+     null,
+     null,
+     4,
+     2,
+     1,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 8,
+    "times": [
+     0,
+     0,
+     4,
+     4,
+     8,
+     10,
+     14,
+     18,
+     20,
+     23,
+     24,
+     26,
+     30,
+     31
+    ],
+    "max_requests": 4
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 7,
+    "times": [
+     4,
+     6,
+     9,
+     12,
+     16,
+     16,
+     20,
+     22,
+     26,
+     29,
+     30,
+     30,
+     31,
+     35
+    ],
+    "max_requests": 2
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     2,
+     null,
+     null,
+     3,
+     null,
+     null,
+     1,
+     null,
+     null,
+     6,
+     5,
+     1
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 4,
+    "times": [
+     1,
+     4,
+     8,
+     8,
+     9,
+     11,
+     12,
+     13,
+     15,
+     15,
+     16,
+     20,
+     24,
+     27
+    ],
+    "max_requests": 5
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 2,
+    "times": [
+     3,
+     5,
+     9,
+     12,
+     14,
+     17,
+     18,
+     20,
+     24,
+     28,
+     32,
+     35,
+     36,
+     36
+    ],
+    "max_requests": 2
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     1
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 8,
+    "times": [
+     0,
+     4,
+     4,
+     5,
+     5,
+     6,
+     9,
+     10,
+     11,
+     15,
+     17,
+     17,
+     17,
+     17
+    ],
+    "max_requests": 5
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     2,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 9,
+    "times": [
+     4,
+     8,
+     10,
+     11,
+     12,
+     13,
+     17,
+     21,
+     21,
+     25,
+     26,
+     28,
+     29,
+     29
+    ],
+    "max_requests": 2
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     3,
+     2,
+     1,
+     null,
+     null,
+     1,
+     1,
+     null,
+     null,
+     6,
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 2,
+    "times": [
+     3,
+     5,
+     9,
+     13,
+     16,
+     19,
+     23,
+     25,
+     27,
+     29,
+     33,
+     37,
+     41,
+     43
+    ],
+    "max_requests": 1
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 1,
+    "times": [
+     3,
+     6,
+     7,
+     7,
+     10,
+     12,
+     12,
+     13,
+     14,
+     14,
+     16,
+     19,
+     21,
+     25
+    ],
+    "max_requests": 5
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 4,
+    "times": [
+     4,
+     6,
+     8,
+     12,
+     13,
+     16,
+     17,
+     21,
+     23,
+     23,
+     26,
+     27,
+     30,
+     34
+    ],
+    "max_requests": 4
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 9,
+    "times": [
+     4,
+     5,
+     7,
+     11,
+     11,
+     15,
+     17,
+     18,
+     19,
+     23,
+     27,
+     28,
+     32,
+     33
+    ],
+    "max_requests": 5
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 9,
+    "times": [
+     4,
+     7,
+     11,
+     13,
+     14,
+     18,
+     18,
+     18,
+     22,
+     22,
+     25,
+     25,
+     29,
+     31
+    ],
+    "max_requests": 2
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     2,
+     null,
+     null,
+     4,
+     4,
+     4,
+     null,
+     null,
+     6,
+     6,
+     2,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 3,
+    "times": [
+     0,
+     3,
+     4,
+     4,
+     8,
+     8,
+     10,
+     11,
+     11,
+     14,
+     14,
+     18,
+     18,
+     21
+    ],
+    "max_requests": 2
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     2,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 4,
+    "times": [
+     2,
+     6,
+     8,
+     8,
+     8,
+     9,
+     13,
+     17,
+     17,
+     19,
+     21,
+     22,
+     22,
+     25
+    ],
+    "max_requests": 4
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 10,
+    "times": [
+     2,
+     2,
+     2,
+     6,
+     9,
+     12,
+     13,
+     17,
+     21,
+     22,
+     23,
+     27,
+     31,
+     35
+    ],
+    "max_requests": 2
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     10,
+     6,
+     3,
+     null,
+     null,
+     5,
+     1,
+     null,
+     null,
+     5,
+     1,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 8,
+    "times": [
+     0,
+     2,
+     3,
+     3,
+     5,
+     8,
+     9,
+     13,
+     17,
+     18,
+     20,
+     22,
+     24,
+     25
+    ],
+    "max_requests": 5
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 6,
+    "times": [
+     4,
+     6,
+     10,
+     14,
+     14,
+     15,
+     19,
+     20,
+     24,
+     25,
+     28,
+     30,
+     30,
+     30
+    ],
+    "max_requests": 5
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 3,
+    "times": [
+     4,
+     6,
+     7,
+     11,
+     15,
+     15,
+     15,
+     17,
+     17,
+     21,
+     24,
+     28,
+     28,
+     29
+    ],
+    "max_requests": 5
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 1,
+    "times": [
+     4,
+     8,
+     11,
+     12,
+     13,
+     17,
+     21,
+     23,
+     26,
+     28,
+     28,
+     31,
+     34,
+     35
+    ],
+    "max_requests": 2
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  {
+   "kind": "window",
+   "input": {
+    "window": 5,
+    "times": [
+     4,
+     4,
+     6,
+     8,
+     8,
+     9,
+     12,
+     12,
+     16,
+     17,
+     19,
+     22,
+     26,
+     27
+    ],
+    "max_requests": 3
+   },
+   "expected": {
+    "retry": [
+     null,
+     null,
+     null,
+     1,
+     1,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  }
+ ],
+ "spec_sha256": "29078dc0e2c199550109ebabf823ca2edd10bdf9fc40f625ac5d60c70cad97c6"
+}

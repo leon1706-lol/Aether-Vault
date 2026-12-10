@@ -782,6 +782,6 @@ DR_PROJECT="$(project_of "$WORK/repoU")"
 DR_REF="$(curl -sf "$API/api/refs?project_id=$DR_PROJECT" | jsonget "d['$DR_PROJECT/main']")"
 [[ "$DR_REF" == "$DR_HASH" ]] \
   || die "Phase U: restored refs/main ($DR_REF) does not resolve to the pre-destruction commit ($DR_HASH)"
-pass "Phase U: DR drill complete — real destroy + restore, pre-destruction commit and its ref read back byte-identical, restore took ${DR_RESTORE_SECS}s (this run's measured RTO — see docs/dr.md)"
+pass "Phase U: DR drill complete — real destroy + restore, pre-destruction commit and its ref read back byte-identical, restore took ${DR_RESTORE_SECS}s (this run's measured RTO — see docs/operations/dr.md)"
 
 fi  # AV_E2E_DR

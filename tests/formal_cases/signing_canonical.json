@@ -1,0 +1,1952 @@
+{
+ "target": "signing_canonical",
+ "spec_files": [
+  "AetherVaultFormal/CasObject.lean",
+  "AetherVaultFormal/SigningCanonical.lean"
+ ],
+ "cases": [
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": false,
+    "sig_ok": false,
+    "key_ok": false,
+    "has_signature": false,
+    "algo_ok": false
+   },
+   "expected": {
+    "verdict": "unsigned"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": true,
+    "sig_ok": false,
+    "key_ok": false,
+    "has_signature": false,
+    "algo_ok": false
+   },
+   "expected": {
+    "verdict": "unsigned"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": false,
+    "sig_ok": true,
+    "key_ok": false,
+    "has_signature": false,
+    "algo_ok": false
+   },
+   "expected": {
+    "verdict": "unsigned"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": true,
+    "sig_ok": true,
+    "key_ok": false,
+    "has_signature": false,
+    "algo_ok": false
+   },
+   "expected": {
+    "verdict": "unsigned"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": false,
+    "sig_ok": false,
+    "key_ok": true,
+    "has_signature": false,
+    "algo_ok": false
+   },
+   "expected": {
+    "verdict": "unsigned"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": true,
+    "sig_ok": false,
+    "key_ok": true,
+    "has_signature": false,
+    "algo_ok": false
+   },
+   "expected": {
+    "verdict": "unsigned"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": false,
+    "sig_ok": true,
+    "key_ok": true,
+    "has_signature": false,
+    "algo_ok": false
+   },
+   "expected": {
+    "verdict": "unsigned"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": true,
+    "sig_ok": true,
+    "key_ok": true,
+    "has_signature": false,
+    "algo_ok": false
+   },
+   "expected": {
+    "verdict": "unsigned"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": false,
+    "sig_ok": false,
+    "key_ok": false,
+    "has_signature": false,
+    "algo_ok": true
+   },
+   "expected": {
+    "verdict": "unsigned"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": true,
+    "sig_ok": false,
+    "key_ok": false,
+    "has_signature": false,
+    "algo_ok": true
+   },
+   "expected": {
+    "verdict": "unsigned"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": false,
+    "sig_ok": true,
+    "key_ok": false,
+    "has_signature": false,
+    "algo_ok": true
+   },
+   "expected": {
+    "verdict": "unsigned"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": true,
+    "sig_ok": true,
+    "key_ok": false,
+    "has_signature": false,
+    "algo_ok": true
+   },
+   "expected": {
+    "verdict": "unsigned"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": false,
+    "sig_ok": false,
+    "key_ok": true,
+    "has_signature": false,
+    "algo_ok": true
+   },
+   "expected": {
+    "verdict": "unsigned"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": true,
+    "sig_ok": false,
+    "key_ok": true,
+    "has_signature": false,
+    "algo_ok": true
+   },
+   "expected": {
+    "verdict": "unsigned"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": false,
+    "sig_ok": true,
+    "key_ok": true,
+    "has_signature": false,
+    "algo_ok": true
+   },
+   "expected": {
+    "verdict": "unsigned"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": true,
+    "sig_ok": true,
+    "key_ok": true,
+    "has_signature": false,
+    "algo_ok": true
+   },
+   "expected": {
+    "verdict": "unsigned"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": false,
+    "sig_ok": false,
+    "key_ok": false,
+    "has_signature": true,
+    "algo_ok": false
+   },
+   "expected": {
+    "verdict": "unsupported algo"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": true,
+    "sig_ok": false,
+    "key_ok": false,
+    "has_signature": true,
+    "algo_ok": false
+   },
+   "expected": {
+    "verdict": "unsupported algo"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": false,
+    "sig_ok": true,
+    "key_ok": false,
+    "has_signature": true,
+    "algo_ok": false
+   },
+   "expected": {
+    "verdict": "unsupported algo"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": true,
+    "sig_ok": true,
+    "key_ok": false,
+    "has_signature": true,
+    "algo_ok": false
+   },
+   "expected": {
+    "verdict": "unsupported algo"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": false,
+    "sig_ok": false,
+    "key_ok": true,
+    "has_signature": true,
+    "algo_ok": false
+   },
+   "expected": {
+    "verdict": "unsupported algo"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": true,
+    "sig_ok": false,
+    "key_ok": true,
+    "has_signature": true,
+    "algo_ok": false
+   },
+   "expected": {
+    "verdict": "unsupported algo"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": false,
+    "sig_ok": true,
+    "key_ok": true,
+    "has_signature": true,
+    "algo_ok": false
+   },
+   "expected": {
+    "verdict": "unsupported algo"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": true,
+    "sig_ok": true,
+    "key_ok": true,
+    "has_signature": true,
+    "algo_ok": false
+   },
+   "expected": {
+    "verdict": "unsupported algo"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": false,
+    "sig_ok": false,
+    "key_ok": false,
+    "has_signature": true,
+    "algo_ok": true
+   },
+   "expected": {
+    "verdict": "malformed public key"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": true,
+    "sig_ok": false,
+    "key_ok": false,
+    "has_signature": true,
+    "algo_ok": true
+   },
+   "expected": {
+    "verdict": "malformed public key"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": false,
+    "sig_ok": true,
+    "key_ok": false,
+    "has_signature": true,
+    "algo_ok": true
+   },
+   "expected": {
+    "verdict": "malformed public key"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": true,
+    "sig_ok": true,
+    "key_ok": false,
+    "has_signature": true,
+    "algo_ok": true
+   },
+   "expected": {
+    "verdict": "malformed public key"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": false,
+    "sig_ok": false,
+    "key_ok": true,
+    "has_signature": true,
+    "algo_ok": true
+   },
+   "expected": {
+    "verdict": "malformed signature bytes"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": true,
+    "sig_ok": false,
+    "key_ok": true,
+    "has_signature": true,
+    "algo_ok": true
+   },
+   "expected": {
+    "verdict": "malformed signature bytes"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": false,
+    "sig_ok": true,
+    "key_ok": true,
+    "has_signature": true,
+    "algo_ok": true
+   },
+   "expected": {
+    "verdict": "signature mismatch"
+   }
+  },
+  {
+   "kind": "verdict",
+   "input": {
+    "valid": true,
+    "sig_ok": true,
+    "key_ok": true,
+    "has_signature": true,
+    "algo_ok": true
+   },
+   "expected": {
+    "verdict": "verified"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "486a1a1e061f3b8cbe55a62b40834ed52a3b2e5e86a3eb5b7afaf1d000474db0"
+   },
+   "expected": {
+    "fingerprint": "486a:1a1e:061f:3b8c"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "a92df0467532e45e96cffc10862ef84eab4946b956f8966c657a6206035e79a9"
+   },
+   "expected": {
+    "fingerprint": "a92d:f046:7532:e45e"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "02ffcc28c2dc778d2e27ebe7d3d561801ff239b2081bc1d15c2f82d083c3021e"
+   },
+   "expected": {
+    "fingerprint": "02ff:cc28:c2dc:778d"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "2d130bf42d5e7237b1c410ef2ab1b8b598237a9e8a75cf4e091857aa942df2c6"
+   },
+   "expected": {
+    "fingerprint": "2d13:0bf4:2d5e:7237"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "1e94e93d04f05603f4e97438ea5f4ab83a5b498748569ac4af5511cdc835b076"
+   },
+   "expected": {
+    "fingerprint": "1e94:e93d:04f0:5603"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "8bce269e1c913ae3e0f7e59e8c4ad085046c5b1fb4f64ebfc92ee7e19920dfbb"
+   },
+   "expected": {
+    "fingerprint": "8bce:269e:1c91:3ae3"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "6aa401d72d0b6a4057688d7de59cb0eb27df23de92257e0187a83cac1d48910e"
+   },
+   "expected": {
+    "fingerprint": "6aa4:01d7:2d0b:6a40"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "6dca9cef7fbeb8f232947dedd4913eab94bf9791fb8df3f982176b03255233e0"
+   },
+   "expected": {
+    "fingerprint": "6dca:9cef:7fbe:b8f2"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "592c37f14f020a283020e296c4c64b69678d5e6cf7ad2832e8b716f66f4791bf"
+   },
+   "expected": {
+    "fingerprint": "592c:37f1:4f02:0a28"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "0f5636523f080a8a588a5e0dfc2513aa7f7c9f5817be60dc01d3ebe8116fc3ae"
+   },
+   "expected": {
+    "fingerprint": "0f56:3652:3f08:0a8a"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "107b3e7a02b83b1f284011253dcb23f4c82412a6f9c2f2651ac090063e314e02"
+   },
+   "expected": {
+    "fingerprint": "107b:3e7a:02b8:3b1f"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "4c4193f7cdb5f172a629b0c0421362a35fb232dc8391cbc577f2f42d9496e5c1"
+   },
+   "expected": {
+    "fingerprint": "4c41:93f7:cdb5:f172"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "43f35ca0ba76786e4d9b0b4d73da15110ef6fa95dbfddb6c34c61fa8bca6e805"
+   },
+   "expected": {
+    "fingerprint": "43f3:5ca0:ba76:786e"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "b42ef17e574edf3311749bbbe21ccf7cb01506953c1eeaf5c5b704cfcbc9a4a7"
+   },
+   "expected": {
+    "fingerprint": "b42e:f17e:574e:df33"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "3d469b7543350cae7c7261c56e267ee44df683c4535673b7024ccb4aaeb72275"
+   },
+   "expected": {
+    "fingerprint": "3d46:9b75:4335:0cae"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "6910f30b911dc8e6405e6be58f93606cafe8406fe19f26215ff8caad2179a94f"
+   },
+   "expected": {
+    "fingerprint": "6910:f30b:911d:c8e6"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "e6f8838d478fb46cf6dc9a2389405e068ccabb9df9bb1a5db1695dfc89489ec4"
+   },
+   "expected": {
+    "fingerprint": "e6f8:838d:478f:b46c"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "3dce2aa0eefd53296dee3d266b7a3eabccf3c7d7d2228aad6a3aea18f6cd0389"
+   },
+   "expected": {
+    "fingerprint": "3dce:2aa0:eefd:5329"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "eaf3621de3a2ff94ed617a53ff9f65f2248a14cfd66886e140f31f7155d034f4"
+   },
+   "expected": {
+    "fingerprint": "eaf3:621d:e3a2:ff94"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "868f6cd5458ed86b543dc2cb9a6a94b569dde53cd275d361a06786342c8bcf8b"
+   },
+   "expected": {
+    "fingerprint": "868f:6cd5:458e:d86b"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "790d05fef76ce0d7f6589b2f8cfad9824f1efffbb66c3cce4f55ff1dbd56bc99"
+   },
+   "expected": {
+    "fingerprint": "790d:05fe:f76c:e0d7"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "4a7e80c35eef108c81d38acf92ab9ef779b2c63f86d830157a695496140b5059"
+   },
+   "expected": {
+    "fingerprint": "4a7e:80c3:5eef:108c"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "5163fda8d440287657ad27c681faad66aae33132c85b53ddf28b9bd6fba46ffa"
+   },
+   "expected": {
+    "fingerprint": "5163:fda8:d440:2876"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "2306c03443d2aa1f14ef59c19cf60b40734e0863053fb1f5e38ece95e569e87b"
+   },
+   "expected": {
+    "fingerprint": "2306:c034:43d2:aa1f"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "06113c37ad501e4608befb280fcb4bdc930562581a7797ba0d5224360ff539ef"
+   },
+   "expected": {
+    "fingerprint": "0611:3c37:ad50:1e46"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "6ca6069511bda258ce3df4f373d83c30acff1acd171ed9cf8ac3ecfb54221d1a"
+   },
+   "expected": {
+    "fingerprint": "6ca6:0695:11bd:a258"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "ab8795690752a8eb84aa64e69a1afb873c469aa44fa6416307da7d857949aae2"
+   },
+   "expected": {
+    "fingerprint": "ab87:9569:0752:a8eb"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "f30ed1f52693e91fd34f8356a37012dbc0c7de0528bbbd219eaa4a63cca56511"
+   },
+   "expected": {
+    "fingerprint": "f30e:d1f5:2693:e91f"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "c6f5509e5a9c616ef85393359767691bf6d5832e7a7081eaea24fc91692f0f21"
+   },
+   "expected": {
+    "fingerprint": "c6f5:509e:5a9c:616e"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "55cf5ef3a22fb2cc5827ff412a8e33064a56d78333ef240c017646eb26b1b9cf"
+   },
+   "expected": {
+    "fingerprint": "55cf:5ef3:a22f:b2cc"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "ef3f84b76f088388200a2bd9ddc3128e36c69a9f82ddc57f7fa6d6c895c80d6a"
+   },
+   "expected": {
+    "fingerprint": "ef3f:84b7:6f08:8388"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "a4ee50d3479a207ad478b4e9ca65e53737034c23e806974447faa15101ecc553"
+   },
+   "expected": {
+    "fingerprint": "a4ee:50d3:479a:207a"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "d2b9bc67e131ecb57fd7602cd7d2f798b490df14fdbb6138f494b64a820826fc"
+   },
+   "expected": {
+    "fingerprint": "d2b9:bc67:e131:ecb5"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "a53139a869e0dbe6829afff8b408e1483794f481882b004f87cf1c07cb48c56d"
+   },
+   "expected": {
+    "fingerprint": "a531:39a8:69e0:dbe6"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "496b14e4fd74faf306404956cfe8b8a2179ae19bc55727da58b6f6ba384772dc"
+   },
+   "expected": {
+    "fingerprint": "496b:14e4:fd74:faf3"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "ca001ecb0f9f0a6d4b745fe90effb103aba169cd040d3dd267ddac1114be9942"
+   },
+   "expected": {
+    "fingerprint": "ca00:1ecb:0f9f:0a6d"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "531d99066490c0f169be4df453edaaaa4a7cf3a4c7c09e9d2b76728c42aaa7bc"
+   },
+   "expected": {
+    "fingerprint": "531d:9906:6490:c0f1"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "0d549873d2b8a8e29fa147983d8271a6584496d7d3ed6cc972fe15148176a2f7"
+   },
+   "expected": {
+    "fingerprint": "0d54:9873:d2b8:a8e2"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "e0fb9d3795f601e1d0fca863f34c912c2ad4fb413098bd7da1d0eb951bddf0c4"
+   },
+   "expected": {
+    "fingerprint": "e0fb:9d37:95f6:01e1"
+   }
+  },
+  {
+   "kind": "fingerprint",
+   "input": {
+    "digest": "f5cbee8b0b2d21f78b5dc8c48a9ad11fe35b4a041ace7d2c9470c15726ab33e4"
+   },
+   "expected": {
+    "fingerprint": "f5cb:ee8b:0b2d:21f7"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "parent": 33,
+     "message": 86
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 86, \"parent\": 33}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "parent": 13,
+     "metrics": 38
+    }
+   },
+   "expected": {
+    "bytes": "{\"metrics\": 38, \"parent\": 13}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 30,
+     "signature": 1,
+     "parent": 36,
+     "message": 51
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 51, \"parent\": 36, \"zeta\": 30}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 78,
+     "author": 70
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 70, \"zeta\": 78}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "parent": 94
+    }
+   },
+   "expected": {
+    "bytes": "{\"parent\": 94}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "metrics": 26
+    }
+   },
+   "expected": {
+    "bytes": "{\"metrics\": 26}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 57,
+     "parent": 5,
+     "message": 2,
+     "author": 8
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 8, \"message\": 2, \"parent\": 5, \"zeta\": 57}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "parent": 43,
+     "metrics": 19,
+     "message": 88,
+     "author": 2
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 2, \"message\": 88, \"metrics\": 19, \"parent\": 43}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "parent": 2
+    }
+   },
+   "expected": {
+    "bytes": "{\"parent\": 2}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 53,
+     "author": 98
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 98, \"zeta\": 53}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 68
+    }
+   },
+   "expected": {
+    "bytes": "{\"zeta\": 68}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "parent": 50,
+     "author": 82
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 82, \"parent\": 50}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "message": 32
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 32}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 40,
+     "message": 42,
+     "author": 63
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 63, \"message\": 42, \"zeta\": 40}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 21
+    }
+   },
+   "expected": {
+    "bytes": "{\"zeta\": 21}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "signature": 5,
+     "author": 32
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 32}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 84,
+     "message": 27
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 27, \"zeta\": 84}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 3,
+     "signature": 1,
+     "metrics": 84
+    }
+   },
+   "expected": {
+    "bytes": "{\"metrics\": 84, \"zeta\": 3}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "author": 74
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 74}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 33
+    }
+   },
+   "expected": {
+    "bytes": "{\"zeta\": 33}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 34,
+     "parent": 38,
+     "metrics": 38,
+     "message": 4
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 4, \"metrics\": 38, \"parent\": 38, \"zeta\": 34}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "parent": 49,
+     "metrics": 4
+    }
+   },
+   "expected": {
+    "bytes": "{\"metrics\": 4, \"parent\": 49}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "author": 40
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 40}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "signature": 89,
+     "parent": 49,
+     "metrics": 81,
+     "author": 67
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 67, \"metrics\": 81, \"parent\": 49}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "signature": 10,
+     "author": 3
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 3}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "parent": 86,
+     "metrics": 37
+    }
+   },
+   "expected": {
+    "bytes": "{\"metrics\": 37, \"parent\": 86}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "signature": 9,
+     "parent": 79,
+     "author": 22
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 22, \"parent\": 79}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "parent": 14,
+     "metrics": 28,
+     "message": 1
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 1, \"metrics\": 28, \"parent\": 14}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "message": 54,
+     "author": 50
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 50, \"message\": 54}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 55,
+     "message": 79,
+     "author": 39
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 39, \"message\": 79, \"zeta\": 55}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 49,
+     "signature": 23,
+     "parent": 55,
+     "message": 62
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 62, \"parent\": 55, \"zeta\": 49}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "author": 68
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 68}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 9
+    }
+   },
+   "expected": {
+    "bytes": "{\"zeta\": 9}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "signature": 76,
+     "parent": 78
+    }
+   },
+   "expected": {
+    "bytes": "{\"parent\": 78}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "signature": 93,
+     "metrics": 12,
+     "author": 54
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 54, \"metrics\": 12}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "parent": 64,
+     "message": 94
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 94, \"parent\": 64}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "parent": 14,
+     "metrics": 68
+    }
+   },
+   "expected": {
+    "bytes": "{\"metrics\": 68, \"parent\": 14}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "parent": 7,
+     "metrics": 37,
+     "message": 26
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 26, \"metrics\": 37, \"parent\": 7}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 72,
+     "signature": 2,
+     "metrics": 75,
+     "message": 9
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 9, \"metrics\": 75, \"zeta\": 72}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "parent": 21
+    }
+   },
+   "expected": {
+    "bytes": "{\"parent\": 21}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "signature": 62,
+     "metrics": 90,
+     "author": 1
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 1, \"metrics\": 90}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 49,
+     "signature": 44,
+     "message": 18,
+     "author": 74
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 74, \"message\": 18, \"zeta\": 49}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "signature": 84,
+     "parent": 61,
+     "message": 4,
+     "author": 89
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 89, \"message\": 4, \"parent\": 61}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "parent": 63,
+     "message": 7
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 7, \"parent\": 63}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "author": 69
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 69}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "signature": 32,
+     "parent": 98,
+     "author": 89
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 89, \"parent\": 98}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "signature": 4,
+     "metrics": 10,
+     "author": 13
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 13, \"metrics\": 10}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 11,
+     "message": 89
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 89, \"zeta\": 11}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "signature": 80,
+     "metrics": 56,
+     "message": 54,
+     "author": 16
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 16, \"message\": 54, \"metrics\": 56}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "signature": 78
+    }
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "parent": 83
+    }
+   },
+   "expected": {
+    "bytes": "{\"parent\": 83}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "signature": 45,
+     "author": 66
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 66}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "message": 32
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 32}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 59,
+     "parent": 5,
+     "author": 76
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 76, \"parent\": 5, \"zeta\": 59}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 77,
+     "message": 68
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 68, \"zeta\": 77}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 73
+    }
+   },
+   "expected": {
+    "bytes": "{\"zeta\": 73}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 38,
+     "parent": 91,
+     "message": 90
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 90, \"parent\": 91, \"zeta\": 38}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 89,
+     "signature": 13,
+     "parent": 34
+    }
+   },
+   "expected": {
+    "bytes": "{\"parent\": 34, \"zeta\": 89}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "signature": 82,
+     "parent": 9,
+     "metrics": 52,
+     "author": 91
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 91, \"metrics\": 52, \"parent\": 9}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "author": 31
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 31}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 50,
+     "metrics": 11,
+     "message": 44,
+     "author": 31
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 31, \"message\": 44, \"metrics\": 11, \"zeta\": 50}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 6,
+     "parent": 14,
+     "message": 89
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 89, \"parent\": 14, \"zeta\": 6}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 29,
+     "message": 48
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 48, \"zeta\": 29}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "parent": 31,
+     "message": 30
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 30, \"parent\": 31}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 96,
+     "parent": 6,
+     "message": 30,
+     "author": 21
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 21, \"message\": 30, \"parent\": 6, \"zeta\": 96}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 58,
+     "signature": 9,
+     "message": 4
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 4, \"zeta\": 58}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "metrics": 71,
+     "author": 0
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 0, \"metrics\": 71}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "message": 29,
+     "author": 2
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 2, \"message\": 29}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 67
+    }
+   },
+   "expected": {
+    "bytes": "{\"zeta\": 67}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "parent": 94
+    }
+   },
+   "expected": {
+    "bytes": "{\"parent\": 94}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "signature": 98,
+     "parent": 40,
+     "message": 46
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 46, \"parent\": 40}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 60,
+     "message": 65
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 65, \"zeta\": 60}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 90
+    }
+   },
+   "expected": {
+    "bytes": "{\"zeta\": 90}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 13,
+     "parent": 3
+    }
+   },
+   "expected": {
+    "bytes": "{\"parent\": 3, \"zeta\": 13}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "author": 68
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 68}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 38,
+     "metrics": 94
+    }
+   },
+   "expected": {
+    "bytes": "{\"metrics\": 94, \"zeta\": 38}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "signature": 25
+    }
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "signature": 83,
+     "metrics": 47,
+     "author": 90
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 90, \"metrics\": 47}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 32,
+     "parent": 93
+    }
+   },
+   "expected": {
+    "bytes": "{\"parent\": 93, \"zeta\": 32}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 90,
+     "signature": 82,
+     "metrics": 13,
+     "author": 8
+    }
+   },
+   "expected": {
+    "bytes": "{\"author\": 8, \"metrics\": 13, \"zeta\": 90}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "zeta": 93
+    }
+   },
+   "expected": {
+    "bytes": "{\"zeta\": 93}"
+   }
+  },
+  {
+   "kind": "signed_bytes",
+   "input": {
+    "doc": {
+     "message": 42
+    }
+   },
+   "expected": {
+    "bytes": "{\"message\": 42}"
+   }
+  }
+ ],
+ "spec_sha256": "6afe342157f978a4ad25e9197c1cb073350f6af0ca11e2ad98bafb3e3b5d1298"
+}

@@ -35,6 +35,14 @@ def _resolve_ref_ancestor(repo_root, ref_name: str | None) -> str | None:
     """Resolves REF or REF~N (e.g. `main~1`) to a commit hash. `~N` walks N first-parent
     hops back from REF's tip via `handoff._commit_parent()`."""
     from .handoff import _commit_parent, load_commit, resolve_head
+    from .refs import RevisionError, resolve_rev
+
+    if ref_name and ref_name != "HEAD":
+        try:
+            return resolve_rev(repo_root, ref_name)
+        except RevisionError as exc:
+            if exc.reason == "ambiguous_revision":
+                raise
 
     base_name, sep, hops_raw = (ref_name or "").partition("~")
     hops = 0
@@ -81,40 +89,7 @@ def _latest_metrics_for_ref(repo_root, ref_name: str | None) -> dict | None:
     return None
 
 
-_OPS = {
-    "<": lambda a, b: a < b,
-    "<=": lambda a, b: a <= b,
-    ">": lambda a, b: a > b,
-    ">=": lambda a, b: a >= b,
-}
-
-
-def evaluate(policy: dict, candidate_metrics: dict | None, baseline_metrics: dict | None) -> tuple[bool, str]:
-    metric = policy.get("metric")
-    op = policy.get("op", "<")
-    base_ref = policy.get("baseline_ref")
-    if not metric:
-        return False, "policy has no metric"
-    if op not in _OPS:
-        return False, f"unknown operator: {op}"
-    cand = (candidate_metrics or {}).get(metric)
-    if cand is None:
-        return False, f"candidate has no metric '{metric}'"
-    if isinstance(cand, bool) or not isinstance(cand, (int, float)):
-        return False, f"candidate metric '{metric}' is not a number: {cand!r}"
-    if base_ref:
-        base = (baseline_metrics or {}).get(metric)
-        if base is None:
-            return False, f"baseline ref '{base_ref}' has no metric '{metric}'"
-        if isinstance(base, bool) or not isinstance(base, (int, float)):
-            return False, f"baseline ref '{base_ref}' metric '{metric}' is not a number: {base!r}"
-        ok = _OPS[op](cand, base)
-        return ok, f"{metric}: {cand} {op} {base} (baseline {base_ref}) → {'PASS' if ok else 'DENY'}"
-    threshold = policy.get("threshold")
-    if threshold is None:
-        return False, "policy needs baseline_ref or threshold"
-    ok = _OPS[op](cand, float(threshold))
-    return ok, f"{metric}: {cand} {op} {threshold} → {'PASS' if ok else 'DENY'}"
+from .policy_gate import OPS as _OPS, evaluate  # noqa: E402,F401  (kept importable from here)
 
 
 @click.group()
@@ -133,8 +108,11 @@ def policy() -> None:
                    "signature on this branch. Tamper evidence, not a PKI — this does not "
                    "bind a key to an identity. Combine with METRIC/OP for both gates, or "
                    "pass alone (with no METRIC/OP) for a signature-only policy.")
+@click.option("--protect-tag", "protect_tag", is_flag=True, default=False,
+              help="V1.9.0: with a `tag:<glob>` BRANCH (e.g. 'tag:release/*'), forbid moving matching "
+                   "tags with `av tag --force` (exit 16).")
 def policy_set(branch: str, metric: str | None, op: str | None, baseline_ref: str | None,
-               threshold: float | None, require_signature: bool):
+               threshold: float | None, require_signature: bool, protect_tag: bool):
     """Require METRIC OP baseline/threshold and/or a valid signature before writes land on BRANCH.
 
     METRIC and OP are optional when --require-signature is used alone (a signature-only
@@ -160,8 +138,12 @@ def policy_set(branch: str, metric: str | None, op: str | None, baseline_ref: st
 
     if require_signature:
         entry["require_signature"] = True
+    if protect_tag:
+        if not branch.startswith("tag:"):
+            fail(None, "validation", "--protect-tag needs a 'tag:<glob>' target, e.g. 'tag:release/*'.")
+        entry["protect_tag"] = True
     if not entry:
-        fail(None, "validation", "Provide METRIC OP (with --baseline-ref/--threshold) and/or --require-signature.")
+        fail(None, "validation", "Provide METRIC OP (with --baseline-ref/--threshold), --require-signature and/or --protect-tag.")
 
     pol[branch] = entry
     save_policies(repo_root, pol)

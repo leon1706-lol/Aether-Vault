@@ -1,0 +1,10 @@
+version = 1
+SPDX-PackageName = "Aether-Vault"
+SPDX-PackageDownloadLocation = "https://github.com/leon1706-lol/Aether-Vault"
+
+# Everything is PolyForm Noncommercial unless a later annotation says otherwise; src/json.hpp carries its own MIT SPDX header.
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "Leon Schwarzkopf (Aether Vault)"
+SPDX-License-Identifier = "LicenseRef-PolyForm-Noncommercial-1.0.0"

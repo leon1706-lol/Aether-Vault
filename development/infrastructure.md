@@ -4,7 +4,7 @@ How to run Aether-Vault's Docker stack: what runs, how to start it, what to conf
 
 Stack components (ONE image, ONE container for the product):
 
-- `aether-vault-engine` — ONE container running ALL subservices: FastAPI CAS registry on :8000 AND the Next.js dashboard on :3000, dispatched/supervised by `docker/engine-entrypoint.sh` (`AV_ENGINE_ROLE=all|server|webui`; default `all`). Image: built from the root Dockerfile (dev compose) or `ghcr.io/leon1706-lol/aether-vault-engine:latest` (release compose). Legacy per-service containers (pinned to the historical, now-removed `aether-vault-server`/`-webui` alias tags) keep working via entrypoint role auto-detect.
+- `aether-vault-engine` — ONE container running ALL subservices: FastAPI CAS registry on :8000 AND the Next.js dashboard on :3000, dispatched/supervised by `docker/engine-entrypoint.sh` (`AV_ENGINE_ROLE=all|server|webui`; default `all`). Image: built from the root Dockerfile (dev compose) or `ghcr.io/leon1706-lol/aether-vault-engine:latest` (release compose; mirrored to `12leon/aether-vault-engine` on Docker Hub when the repo has the `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN` secrets, description in `docker/DOCKERHUB.md`). Legacy per-service containers (pinned to the historical, now-removed `aether-vault-server`/`-webui` alias tags) keep working via entrypoint role auto-detect.
 - `db` — PostgreSQL 15 persistence (image `postgres:15-alpine`, container `aether-vault-db`)
 - `redis` — RedisBloom existence cache (image `redis/redis-stack-server:latest`, container `aether-vault-redis`)
 
@@ -339,6 +339,15 @@ AV_WEBUI_NODE_HEAP_MB  256  (docker/engine-entrypoint.sh)
                `--max-old-space-size` for the Next.js standalone server; 0 = node's default
                (which sizes the heap to the HOST's RAM and collects late). Measured idle
                ~80 MB, so 256 is headroom, not pressure.
+HYPOTHESIS_PROFILE  dev  (tests/conftest.py)
+               dev = hypothesis defaults without a deadline; ci = 200 examples, derandomized (CI sets it);
+               light = 25 examples (`av test --light-hypothesis`).
+AV_SANITIZE    (unset)  (setup.py / CMakeLists.txt)
+               e.g. `address,undefined` or `thread`: build aether_core with those sanitizers (Linux/macOS, never MSVC).
+               Used by the `cpp-sanitizers` CI job; a normal build never sets it.
+AV_ELAN_HOME   (unset)  (`av prove`)
+               Directory of an isolated elan install whose `bin/lake` `av prove` uses, so the Lean toolchain never needs to
+               be on PATH. Falls back to `lake` on PATH.
 ```
 
 **Windows / Docker Desktop:** the container limits above are not what bounds the memory
@@ -499,7 +508,7 @@ below for the automated proof of this.
 
 ## CI Job Map
 
-Every job across all 7 workflow files, grouped by which file defines it. `tests/test_ci_map.py`
+Every job across all 12 workflow files, grouped by which file defines it. `tests/test_ci_map.py`
 parses every workflow's real job ids AND this table's "Job(s)" column and fails if
 they ever disagree in either direction — a job added here with no doc row, or a doc row
 naming a job that no longer exists, both fail CI. Keep this table's job-id backticks exact.
@@ -532,6 +541,44 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 | HA drill: real 2-replica compose topology, killed replica mid-load, webhook double-delivery + rate-limit proofs | `ha-drill` (`scripts/ha_drill.sh`) |
 | Peak-RSS budgets (`AV_MEMORY_GATE=1 tests/test_memory_gate.py`) + `scripts/rss_scoreboard.py` capture as an artifact and run-summary table — warn-only (`continue-on-error`), never a merge gate | `memory-budget` |
 | CI duration/budget dashboard, `.github/ci-budgets.yml`-driven, posts a PR comment | `ci-summary` |
+| `ruff check .` (correctness rules, config in `pyproject.toml`) | `python-lint` |
+| `mypy --strict` on the SDK and the pure decision modules (`scripts/typecheck.py`) | `typecheck` |
+| Generated docs reference fresh (`scripts/build_docs.py --check`) + `mkdocs build --strict` | `docs` |
+| Repo guards: docs links, docs facts, module-has-test, verification matrix, CI map, badges | `meta-guards` |
+| Lean-free formal tests: differential against the committed model outputs, drift, no sorry, inventory | `formal-differential` |
+| `aether_core` built with ASan+UBSan (and TSan for the thread pool), native-core tests under the sanitizer | `cpp-sanitizers` |
+
+**`formal.yml`** — push to `master` on the spec or a modelled file, PR on `formal/**`, monthly cron:
+
+| Surface | Job(s) |
+|---|---|
+| Lean 4 + Mathlib build, no `sorry`, case files regenerated and diffed, axiom check, function inventory | `prove` |
+
+**`fuzz.yml`** — push to `master` on `fuzz/**`/`python/av_cli/**`/`src/**`, PR on `fuzz/**`, weekly cron:
+
+| Surface | Job(s) |
+|---|---|
+| Atheris over every target in `fuzz/targets.py`, 120 s each | `atheris` matrix |
+| libFuzzer C++ harnesses in `fuzz/cpp/` (SHA-256, the CDC cutter), 120 s each | `libfuzzer-cpp` matrix |
+
+**`mutation.yml`** — weekly cron + dispatch:
+
+| Surface | Job(s) |
+|---|---|
+| `scripts/mutation_check.py` over the safety, policy, merge and ignore modules, compared with `development/mutation-baseline.json` | `mutate` |
+
+**`pages.yml`** — after the Tests workflow passes on `master`, plus dispatch:
+
+| Surface | Job(s) |
+|---|---|
+| MkDocs site + coverage HTML + test/coverage endpoint badges, built from the tests workflow's artifacts | `build` |
+| Deploy to GitHub Pages | `deploy` |
+
+**`scorecard.yml`** — push to `master`, weekly cron:
+
+| Surface | Job(s) |
+|---|---|
+| OpenSSF Scorecard, results to the Security tab and the public API behind the README badge | `analysis` |
 
 **`security.yml`** — PR + `push: master` + weekly cron:
 
@@ -643,7 +690,7 @@ stale — nothing to add there for a new migration.
 A NEW TABLE (rather than a new column on an existing one) needs none of items 2/5 — a
 legacy volume simply lacks the whole table, which `_create_missing_tables()` already
 handles from `Base.metadata` directly; only items 1/3/4 apply. See also the parallel
-"exit code — six places" checklist in `docs/for-agents.md` for a structurally identical
+"exit code — six places" checklist in `docs/agents/for-agents.md` for a structurally identical
 class of cross-file drift, mechanically checked by `tests/test_contract_matrix.py`.
 
 ## Inspecting PostgreSQL

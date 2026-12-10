@@ -1,0 +1,3609 @@
+{
+ "target": "cas_object",
+ "spec_files": [
+  "AetherVaultFormal/CasObject.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "order": [
+     "b",
+     "signature"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "signature": 20,
+     "b": 19
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 19}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "b",
+     "k1",
+     "c"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "k1": 83,
+     "c": 48,
+     "b": 44
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 44, \"c\": 48, \"k1\": 83}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "k1": 68
+    }
+   },
+   "expected": {
+    "bytes": "{\"k1\": 68}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k2",
+     "ab",
+     "zz",
+     "c",
+     "A"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 69,
+     "k2": 7,
+     "c": 50,
+     "ab": 16,
+     "A": 34
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 34, \"ab\": 16, \"c\": 50, \"k2\": 7, \"zz\": 69}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "zz",
+     "b"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "zz": 82,
+     "b": 38
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 38, \"zz\": 82}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "b"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "c": 44,
+     "b": 96
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 96, \"c\": 44}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "ab"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "ab": 90
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 90}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "ab"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "ab": 40
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 40}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "A"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "A": 81
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 81}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "k2"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k2": 56,
+     "c": 93
+    }
+   },
+   "expected": {
+    "bytes": "{\"c\": 93, \"k2\": 56}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k2"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "k2": 25
+    }
+   },
+   "expected": {
+    "bytes": "{\"k2\": 25}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "signature",
+     "a",
+     "zz"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 9,
+     "signature": 23,
+     "a": 80
+    }
+   },
+   "expected": {
+    "bytes": "{\"a\": 80, \"zz\": 9}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "A"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "c": 75,
+     "A": 18
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 18, \"c\": 75}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a",
+     "b"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "b": 15,
+     "a": 77
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 15}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k2",
+     "signature",
+     "c",
+     "b"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "signature": 45,
+     "k2": 69,
+     "c": 70,
+     "b": 62
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 62, \"c\": 70, \"k2\": 69, \"signature\": 45}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "a"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "zz",
+     "k1",
+     "c",
+     "signature"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 51,
+     "signature": 79,
+     "k1": 49,
+     "c": 98
+    }
+   },
+   "expected": {
+    "bytes": "{\"c\": 98, \"k1\": 49, \"zz\": 51}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k2",
+     "zz"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "zz": 20,
+     "k2": 85
+    }
+   },
+   "expected": {
+    "bytes": "{\"k2\": 85, \"zz\": 20}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "A"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "c": 71,
+     "A": 19
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 19, \"c\": 71}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1",
+     "a",
+     "b",
+     "A"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k1": 26,
+     "b": 51,
+     "a": 25,
+     "A": 16
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 16, \"a\": 25, \"b\": 51, \"k1\": 26}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "ab",
+     "b",
+     "k1"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k1": 51,
+     "b": 92,
+     "ab": 36
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 36, \"b\": 92, \"k1\": 51}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1",
+     "a",
+     "zz"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "zz": 63,
+     "k1": 25,
+     "a": 8
+    }
+   },
+   "expected": {
+    "bytes": "{\"k1\": 25, \"zz\": 63}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "signature",
+     "a"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "signature": 62,
+     "c": 85,
+     "a": 66
+    }
+   },
+   "expected": {
+    "bytes": "{\"a\": 66, \"c\": 85}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "A",
+     "zz"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 62,
+     "c": 60,
+     "A": 58
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 58, \"c\": 60, \"zz\": 62}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "a"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "ab"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "ab": 50
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 50}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1",
+     "signature"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "signature": 28,
+     "k1": 74
+    }
+   },
+   "expected": {
+    "bytes": "{\"k1\": 74, \"signature\": 28}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "signature"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "signature": 56,
+     "c": 34
+    }
+   },
+   "expected": {
+    "bytes": "{\"c\": 34, \"signature\": 56}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a",
+     "b",
+     "c"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "c": 92,
+     "b": 17,
+     "a": 45
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 17, \"c\": 92}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "A",
+     "ab"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "ab": 9,
+     "A": 53
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 53, \"ab\": 9}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1",
+     "k2",
+     "b",
+     "zz",
+     "A"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "zz": 6,
+     "k2": 73,
+     "k1": 9,
+     "b": 40,
+     "A": 43
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 43, \"b\": 40, \"k1\": 9, \"k2\": 73, \"zz\": 6}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "signature",
+     "zz",
+     "ab",
+     "k2"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "zz": 52,
+     "signature": 32,
+     "k2": 17,
+     "ab": 26
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 26, \"k2\": 17, \"signature\": 32, \"zz\": 52}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "zz"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 3
+    }
+   },
+   "expected": {
+    "bytes": "{\"zz\": 3}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "ab",
+     "k1",
+     "k2"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k2": 14,
+     "k1": 47,
+     "ab": 85
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 85, \"k1\": 47, \"k2\": 14}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "zz",
+     "k2",
+     "a",
+     "signature"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 61,
+     "signature": 15,
+     "k2": 49,
+     "a": 66
+    }
+   },
+   "expected": {
+    "bytes": "{\"a\": 66, \"k2\": 49, \"zz\": 61}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "signature",
+     "zz"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "zz": 44,
+     "signature": 55
+    }
+   },
+   "expected": {
+    "bytes": "{\"signature\": 55, \"zz\": 44}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "k2",
+     "k1"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "k2": 11,
+     "k1": 75,
+     "c": 11
+    }
+   },
+   "expected": {
+    "bytes": "{\"c\": 11, \"k1\": 75, \"k2\": 11}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "ab"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "c": 18,
+     "ab": 16
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 16, \"c\": 18}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "A",
+     "b"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "b": 80,
+     "A": 56
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 56, \"b\": 80}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "b",
+     "a"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "b": 15,
+     "a": 49
+    }
+   },
+   "expected": {
+    "bytes": "{\"a\": 49, \"b\": 15}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "ab",
+     "zz"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 45,
+     "ab": 38
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 38, \"zz\": 45}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "signature",
+     "zz",
+     "b",
+     "k2"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 73,
+     "signature": 72,
+     "k2": 14,
+     "b": 97
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 97, \"k2\": 14, \"zz\": 73}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "zz",
+     "k1",
+     "a",
+     "b"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 34,
+     "k1": 87,
+     "b": 86,
+     "a": 37
+    }
+   },
+   "expected": {
+    "bytes": "{\"a\": 37, \"b\": 86, \"k1\": 87, \"zz\": 34}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "ab",
+     "A",
+     "c",
+     "k1"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k1": 59,
+     "c": 76,
+     "ab": 29,
+     "A": 18
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 18, \"ab\": 29, \"c\": 76, \"k1\": 59}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "zz"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 42
+    }
+   },
+   "expected": {
+    "bytes": "{\"zz\": 42}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "a"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a",
+     "k1"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "k1": 95,
+     "a": 13
+    }
+   },
+   "expected": {
+    "bytes": "{\"k1\": 95}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "zz",
+     "c",
+     "A"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "zz": 62,
+     "c": 21,
+     "A": 34
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 34, \"c\": 21, \"zz\": 62}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "A"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "A": 78
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 78}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "b",
+     "signature",
+     "k1"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "signature": 84,
+     "k1": 55,
+     "c": 42,
+     "b": 38
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 38, \"c\": 42, \"k1\": 55}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1",
+     "ab"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k1": 26,
+     "ab": 49
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 49, \"k1\": 26}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a",
+     "k1"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "k1": 94,
+     "a": 1
+    }
+   },
+   "expected": {
+    "bytes": "{\"k1\": 94}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "signature",
+     "c",
+     "zz",
+     "ab"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "zz": 35,
+     "signature": 17,
+     "c": 98,
+     "ab": 44
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 44, \"c\": 98, \"signature\": 17, \"zz\": 35}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "a": 97
+    }
+   },
+   "expected": {
+    "bytes": "{\"a\": 97}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1",
+     "a",
+     "k2",
+     "A"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k2": 62,
+     "k1": 35,
+     "a": 83,
+     "A": 78
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 78, \"a\": 83, \"k1\": 35, \"k2\": 62}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "b",
+     "A",
+     "c",
+     "a"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "c": 52,
+     "b": 12,
+     "a": 23,
+     "A": 76
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 76, \"b\": 12, \"c\": 52}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "b",
+     "A"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "c": 44,
+     "b": 88,
+     "A": 25
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 25, \"b\": 88, \"c\": 44}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1",
+     "signature",
+     "ab"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "signature": 21,
+     "k1": 94,
+     "ab": 11
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 11, \"k1\": 94}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "b",
+     "zz",
+     "signature",
+     "ab"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 65,
+     "signature": 66,
+     "b": 25,
+     "ab": 26
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 26, \"b\": 25, \"zz\": 65}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "a"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "a"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "A",
+     "ab",
+     "b"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "b": 43,
+     "ab": 25,
+     "A": 75
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 75, \"ab\": 25, \"b\": 43}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "k2",
+     "k1"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k2": 81,
+     "k1": 42,
+     "c": 16
+    }
+   },
+   "expected": {
+    "bytes": "{\"c\": 16, \"k1\": 42, \"k2\": 81}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "signature",
+     "c"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "signature": 82,
+     "c": 21
+    }
+   },
+   "expected": {
+    "bytes": "{\"c\": 21, \"signature\": 82}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1",
+     "ab"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k1": 38,
+     "ab": 7
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 7, \"k1\": 38}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "a"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k2",
+     "k1",
+     "signature",
+     "c"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "signature": 25,
+     "k2": 64,
+     "k1": 45,
+     "c": 79
+    }
+   },
+   "expected": {
+    "bytes": "{\"c\": 79, \"k1\": 45, \"k2\": 64}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k2",
+     "A",
+     "c"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "k2": 37,
+     "c": 35,
+     "A": 23
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 23, \"c\": 35, \"k2\": 37}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "A",
+     "zz",
+     "signature"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "zz": 67,
+     "signature": 23,
+     "c": 90,
+     "A": 72
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 72, \"c\": 90, \"signature\": 23, \"zz\": 67}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "b",
+     "A",
+     "a"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "c": 45,
+     "b": 14,
+     "a": 96,
+     "A": 28
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 28, \"a\": 96, \"b\": 14, \"c\": 45}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "b",
+     "k1"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k1": 45,
+     "b": 44
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 44, \"k1\": 45}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "signature",
+     "ab",
+     "A"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "signature": 25,
+     "ab": 33,
+     "A": 31
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 31, \"ab\": 33}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "a"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "A"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "A": 60
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 60}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a",
+     "A"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "a": 6,
+     "A": 46
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 46}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k2",
+     "signature",
+     "k1",
+     "zz",
+     "b"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "zz": 38,
+     "signature": 88,
+     "k2": 76,
+     "k1": 2,
+     "b": 28
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 28, \"k1\": 2, \"k2\": 76, \"signature\": 88, \"zz\": 38}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "signature",
+     "k1",
+     "zz"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 56,
+     "signature": 21,
+     "k1": 64
+    }
+   },
+   "expected": {
+    "bytes": "{\"k1\": 64, \"zz\": 56}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k2",
+     "k1",
+     "signature"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "signature": 27,
+     "k2": 18,
+     "k1": 79
+    }
+   },
+   "expected": {
+    "bytes": "{\"k1\": 79, \"k2\": 18, \"signature\": 27}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "k2"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "k2": 81,
+     "c": 41
+    }
+   },
+   "expected": {
+    "bytes": "{\"c\": 41, \"k2\": 81}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "signature",
+     "A"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "signature": 21,
+     "A": 94
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 94, \"signature\": 21}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "a"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "zz",
+     "A",
+     "b"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 20,
+     "b": 49,
+     "A": 80
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 80, \"b\": 49, \"zz\": 20}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "a"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "c": 26,
+     "a": 74
+    }
+   },
+   "expected": {
+    "bytes": "{\"c\": 26}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "k1": 90
+    }
+   },
+   "expected": {
+    "bytes": "{\"k1\": 90}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1",
+     "b",
+     "signature",
+     "ab"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "signature": 17,
+     "k1": 97,
+     "b": 15,
+     "ab": 86
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 86, \"b\": 15, \"k1\": 97, \"signature\": 17}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1",
+     "a",
+     "A"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "k1": 76,
+     "a": 43,
+     "A": 36
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 36, \"k1\": 76}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "A"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "A": 90
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 90}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "ab"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "ab": 61
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 61}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "ab",
+     "b",
+     "zz"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 64,
+     "b": 91,
+     "ab": 87
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 87, \"b\": 91, \"zz\": 64}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a",
+     "k2"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "k2": 48,
+     "a": 41
+    }
+   },
+   "expected": {
+    "bytes": "{\"k2\": 48}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1",
+     "b",
+     "A",
+     "zz"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "zz": 40,
+     "k1": 64,
+     "b": 42,
+     "A": 28
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 28, \"b\": 42, \"k1\": 64, \"zz\": 40}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "b",
+     "zz"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 5,
+     "b": 23
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 23, \"zz\": 5}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "a"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "A",
+     "k2",
+     "c"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "k2": 84,
+     "c": 82,
+     "A": 9
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 9, \"c\": 82, \"k2\": 84}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "signature",
+     "ab",
+     "zz"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 62,
+     "signature": 61,
+     "c": 70,
+     "ab": 29
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 29, \"c\": 70, \"zz\": 62}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "A"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "A": 92
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 92}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a",
+     "b"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "b": 70,
+     "a": 43
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 70}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "ab"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "ab": 58
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 58}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a",
+     "k1",
+     "signature",
+     "c"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "signature": 4,
+     "k1": 92,
+     "c": 85,
+     "a": 65
+    }
+   },
+   "expected": {
+    "bytes": "{\"c\": 85, \"k1\": 92, \"signature\": 4}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "ab",
+     "signature",
+     "c",
+     "a",
+     "k2"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "signature": 51,
+     "k2": 66,
+     "c": 15,
+     "ab": 1,
+     "a": 67
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 1, \"c\": 15, \"k2\": 66, \"signature\": 51}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "k1": 84
+    }
+   },
+   "expected": {
+    "bytes": "{\"k1\": 84}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "zz"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 83,
+     "c": 52
+    }
+   },
+   "expected": {
+    "bytes": "{\"c\": 52, \"zz\": 83}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a",
+     "c",
+     "signature"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "signature": 98,
+     "c": 82,
+     "a": 77
+    }
+   },
+   "expected": {
+    "bytes": "{\"a\": 77, \"c\": 82}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "signature",
+     "a",
+     "c"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "signature": 40,
+     "c": 79,
+     "a": 1
+    }
+   },
+   "expected": {
+    "bytes": "{\"c\": 79, \"signature\": 40}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "signature",
+     "k2"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "signature": 36,
+     "k2": 54
+    }
+   },
+   "expected": {
+    "bytes": "{\"k2\": 54}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "ab"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "ab": 79
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 79}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "b",
+     "k1",
+     "c"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k1": 34,
+     "c": 65,
+     "b": 38
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 38, \"c\": 65, \"k1\": 34}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k2",
+     "b"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "k2": 14,
+     "b": 52
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 52, \"k2\": 14}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a",
+     "c"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "c": 42,
+     "a": 39
+    }
+   },
+   "expected": {
+    "bytes": "{\"c\": 42}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k2",
+     "a",
+     "ab",
+     "c"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k2": 78,
+     "c": 0,
+     "ab": 98,
+     "a": 68
+    }
+   },
+   "expected": {
+    "bytes": "{\"a\": 68, \"ab\": 98, \"c\": 0, \"k2\": 78}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a",
+     "k1",
+     "signature",
+     "b"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "signature": 3,
+     "k1": 65,
+     "b": 30,
+     "a": 77
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 30, \"k1\": 65, \"signature\": 3}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "zz",
+     "A",
+     "a",
+     "k1"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 50,
+     "k1": 92,
+     "a": 38,
+     "A": 88
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 88, \"a\": 38, \"k1\": 92, \"zz\": 50}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "A",
+     "k2",
+     "k1",
+     "c",
+     "signature"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "signature": 26,
+     "k2": 73,
+     "k1": 43,
+     "c": 64,
+     "A": 88
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 88, \"c\": 64, \"k1\": 43, \"k2\": 73, \"signature\": 26}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "a": 93
+    }
+   },
+   "expected": {
+    "bytes": "{\"a\": 93}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "ab"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "c": 8,
+     "ab": 66
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 66, \"c\": 8}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "signature",
+     "ab",
+     "k1"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "signature": 7,
+     "k1": 84,
+     "c": 27,
+     "ab": 8
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 8, \"c\": 27, \"k1\": 84, \"signature\": 7}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "A",
+     "b",
+     "zz"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "zz": 33,
+     "b": 40,
+     "A": 8
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 8, \"b\": 40, \"zz\": 33}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "b"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "b": 5
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 5}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "a"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "a": 65
+    }
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a",
+     "ab",
+     "b",
+     "k2"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k2": 82,
+     "b": 89,
+     "ab": 71,
+     "a": 94
+    }
+   },
+   "expected": {
+    "bytes": "{\"a\": 94, \"ab\": 71, \"b\": 89, \"k2\": 82}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "A",
+     "k2"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "k2": 26,
+     "A": 22
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 22, \"k2\": 26}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "a"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a",
+     "b",
+     "A",
+     "k1"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k1": 43,
+     "b": 62,
+     "a": 17,
+     "A": 53
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 53, \"a\": 17, \"b\": 62, \"k1\": 43}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "a"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "signature",
+     "a"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "signature": 3,
+     "a": 47
+    }
+   },
+   "expected": {
+    "bytes": "{\"a\": 47}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "signature",
+     "c"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "signature": 44,
+     "c": 3
+    }
+   },
+   "expected": {
+    "bytes": "{\"c\": 3}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a",
+     "ab"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "ab": 3,
+     "a": 36
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 3}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "zz",
+     "ab"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "zz": 69,
+     "ab": 20
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 20, \"zz\": 69}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "a",
+     "zz"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "zz": 71,
+     "c": 3,
+     "a": 17
+    }
+   },
+   "expected": {
+    "bytes": "{\"c\": 3, \"zz\": 71}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "k2",
+     "A"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "k2": 80,
+     "c": 84,
+     "A": 44
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 44, \"c\": 84, \"k2\": 80}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1",
+     "zz",
+     "a",
+     "A",
+     "k2"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 71,
+     "k2": 40,
+     "k1": 60,
+     "a": 31,
+     "A": 26
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 26, \"a\": 31, \"k1\": 60, \"k2\": 40, \"zz\": 71}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "A",
+     "k1"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k1": 79,
+     "A": 85
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 85, \"k1\": 79}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "ab"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "c": 4,
+     "ab": 85
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 85, \"c\": 4}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "a"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1",
+     "k2",
+     "b",
+     "a"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k2": 97,
+     "k1": 72,
+     "b": 63,
+     "a": 14
+    }
+   },
+   "expected": {
+    "bytes": "{\"a\": 14, \"b\": 63, \"k1\": 72, \"k2\": 97}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "A",
+     "ab"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "c": 26,
+     "ab": 99,
+     "A": 10
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 10, \"ab\": 99, \"c\": 26}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1",
+     "A"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k1": 33,
+     "A": 88
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 88, \"k1\": 33}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "a": 93
+    }
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "ab",
+     "k1"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k1": 36,
+     "c": 5,
+     "ab": 87
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 87, \"c\": 5, \"k1\": 36}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "a"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "A",
+     "k1",
+     "signature",
+     "ab"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "signature": 85,
+     "k1": 70,
+     "ab": 87,
+     "A": 71
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 71, \"ab\": 87, \"k1\": 70}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "b"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "b": 51
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 51}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "b",
+     "signature",
+     "a"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "signature": 30,
+     "b": 6,
+     "a": 62
+    }
+   },
+   "expected": {
+    "bytes": "{\"a\": 62, \"b\": 6}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "zz",
+     "A"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 20,
+     "A": 49
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 49, \"zz\": 20}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "signature"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "signature": 72
+    }
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "zz",
+     "b",
+     "A",
+     "k1"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "zz": 74,
+     "k1": 61,
+     "b": 32,
+     "A": 19
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 19, \"b\": 32, \"k1\": 61, \"zz\": 74}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "ab",
+     "signature",
+     "k2"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "signature": 55,
+     "k2": 13,
+     "ab": 11
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 11, \"k2\": 13, \"signature\": 55}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "k2",
+     "k1",
+     "ab"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "k2": 1,
+     "k1": 21,
+     "c": 86,
+     "ab": 24
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 24, \"c\": 86, \"k1\": 21, \"k2\": 1}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "zz"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "zz": 81
+    }
+   },
+   "expected": {
+    "bytes": "{\"zz\": 81}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "a"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a",
+     "A"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "a": 41,
+     "A": 34
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 34}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a",
+     "b",
+     "ab",
+     "signature"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "signature": 26,
+     "b": 77,
+     "ab": 81,
+     "a": 20
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 81, \"b\": 77, \"signature\": 26}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "ab",
+     "b",
+     "k2"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k2": 24,
+     "b": 41,
+     "ab": 90
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 90, \"b\": 41, \"k2\": 24}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "ab",
+     "k1"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k1": 42,
+     "ab": 76
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 76, \"k1\": 42}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k2",
+     "k1",
+     "signature"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "signature": 32,
+     "k2": 42,
+     "k1": 49
+    }
+   },
+   "expected": {
+    "bytes": "{\"k1\": 49, \"k2\": 42, \"signature\": 32}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "b",
+     "k2",
+     "zz"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 25,
+     "k2": 9,
+     "b": 90
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 90, \"k2\": 9, \"zz\": 25}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "c": 56
+    }
+   },
+   "expected": {
+    "bytes": "{\"c\": 56}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "b",
+     "k1"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k1": 68,
+     "b": 0
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 0, \"k1\": 68}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1",
+     "zz",
+     "A",
+     "signature"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "zz": 7,
+     "signature": 35,
+     "k1": 26,
+     "A": 88
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 88, \"k1\": 26, \"signature\": 35, \"zz\": 7}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1",
+     "b",
+     "a"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "k1": 23,
+     "b": 40,
+     "a": 12
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 40, \"k1\": 23}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "a"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k1": 46
+    }
+   },
+   "expected": {
+    "bytes": "{\"k1\": 46}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "zz"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 45
+    }
+   },
+   "expected": {
+    "bytes": "{\"zz\": 45}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1",
+     "signature",
+     "k2",
+     "A"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "signature": 86,
+     "k2": 37,
+     "k1": 8,
+     "A": 90
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 90, \"k1\": 8, \"k2\": 37, \"signature\": 86}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k1",
+     "ab",
+     "signature",
+     "k2"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "signature": 75,
+     "k2": 50,
+     "k1": 99,
+     "ab": 7
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 7, \"k1\": 99, \"k2\": 50, \"signature\": 75}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k2",
+     "ab"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k2": 14,
+     "ab": 25
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 25, \"k2\": 14}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "signature"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "signature": 26,
+     "c": 60
+    }
+   },
+   "expected": {
+    "bytes": "{\"c\": 60}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "A",
+     "zz",
+     "b"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "zz": 31,
+     "b": 62,
+     "A": 88
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 88, \"b\": 62, \"zz\": 31}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "zz"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 53
+    }
+   },
+   "expected": {
+    "bytes": "{\"zz\": 53}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k2",
+     "zz",
+     "ab"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 15,
+     "k2": 70,
+     "ab": 78
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 78, \"k2\": 70, \"zz\": 15}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "signature",
+     "k1"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "signature": 34,
+     "k1": 78
+    }
+   },
+   "expected": {
+    "bytes": "{\"k1\": 78}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c",
+     "ab",
+     "zz",
+     "k1"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 39,
+     "k1": 87,
+     "c": 68,
+     "ab": 97
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 97, \"c\": 68, \"k1\": 87, \"zz\": 39}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k2",
+     "A",
+     "k1"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k2": 19,
+     "k1": 46,
+     "A": 12
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 12, \"k1\": 46, \"k2\": 19}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "A",
+     "zz"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "zz": 58,
+     "A": 77
+    }
+   },
+   "expected": {
+    "bytes": "{\"A\": 77, \"zz\": 58}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "a"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "a": 3
+    }
+   },
+   "expected": {
+    "bytes": "{\"a\": 3}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "zz",
+     "signature",
+     "c"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 86,
+     "signature": 47,
+     "c": 88
+    }
+   },
+   "expected": {
+    "bytes": "{\"c\": 88, \"zz\": 86}"
+   }
+  },
+  {
+   "input": {
+    "order": [],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {}
+   },
+   "expected": {
+    "bytes": "{}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k2",
+     "ab",
+     "b",
+     "zz",
+     "signature"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "zz": 60,
+     "signature": 89,
+     "k2": 79,
+     "b": 44,
+     "ab": 21
+    }
+   },
+   "expected": {
+    "bytes": "{\"ab\": 21, \"b\": 44, \"k2\": 79, \"zz\": 60}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "c"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "c": 86
+    }
+   },
+   "expected": {
+    "bytes": "{\"c\": 86}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k2"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "k2": 53
+    }
+   },
+   "expected": {
+    "bytes": "{\"k2\": 53}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "ab",
+     "c",
+     "a"
+    ],
+    "exclude": [
+     "signature"
+    ],
+    "doc": {
+     "c": 94,
+     "ab": 0,
+     "a": 37
+    }
+   },
+   "expected": {
+    "bytes": "{\"a\": 37, \"ab\": 0, \"c\": 94}"
+   }
+  },
+  {
+   "input": {
+    "order": [
+     "k2",
+     "k1",
+     "b",
+     "a"
+    ],
+    "exclude": [
+     "a"
+    ],
+    "doc": {
+     "k2": 83,
+     "k1": 61,
+     "b": 34,
+     "a": 65
+    }
+   },
+   "expected": {
+    "bytes": "{\"b\": 34, \"k1\": 61, \"k2\": 83}"
+   }
+  }
+ ],
+ "spec_sha256": "a0f904e772231afd926253c29b53165bf46789da209b4076d4ae4bebe7c4be26"
+}

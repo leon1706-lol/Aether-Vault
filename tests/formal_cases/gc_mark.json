@@ -1,0 +1,13436 @@
+{
+ "target": "gc_mark",
+ "spec_files": [
+  "AetherVaultFormal/GcMark.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [
+        305,
+        305
+       ],
+       "child": 0
+      },
+      {
+       "object": 102,
+       "layers": [
+        203,
+        204
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        302,
+        302
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [
+        202
+       ],
+       "chunks": [],
+       "child": 1
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     102,
+     103,
+     203,
+     204,
+     205,
+     302,
+     304,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        202,
+        205
+       ],
+       "chunks": [
+        304,
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        200,
+        205
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        302,
+        300
+       ],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        200,
+        202
+       ],
+       "chunks": [
+        305
+       ],
+       "child": 2
+      },
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [],
+       "child": 2
+      }
+     ]
+    ],
+    "root": 4
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 102,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        304,
+        300
+       ],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [
+        305
+       ],
+       "child": 5
+      },
+      {
+       "object": 102,
+       "layers": [
+        205
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301
+       ],
+       "child": 3
+      },
+      {
+       "object": null,
+       "layers": [
+        202
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        301,
+        301
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [],
+       "child": 5
+      },
+      {
+       "object": null,
+       "layers": [
+        205,
+        204
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 105,
+       "layers": [
+        202,
+        200
+       ],
+       "chunks": [
+        300,
+        303
+       ],
+       "child": 4
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     102,
+     103,
+     105,
+     200,
+     202,
+     204,
+     205,
+     300,
+     301,
+     303,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301
+       ],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [
+        300
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        205,
+        200
+       ],
+       "chunks": [],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [
+        203,
+        205
+       ],
+       "chunks": [
+        304,
+        302
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [
+        203,
+        205
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 1
+      },
+      {
+       "object": 102,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        300
+       ],
+       "child": 2
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     102,
+     200,
+     203,
+     205,
+     300,
+     301,
+     302,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301,
+        302
+       ],
+       "child": 2
+      },
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [],
+       "child": 3
+      },
+      {
+       "object": 104,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        304,
+        301
+       ],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        201,
+        205
+       ],
+       "chunks": [
+        302,
+        302
+       ],
+       "child": 1
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     100,
+     104,
+     200,
+     201,
+     202,
+     203,
+     205,
+     301,
+     302,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303,
+        300
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        204,
+        201
+       ],
+       "chunks": [
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [],
+       "chunks": [
+        304,
+        305
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": 4
+      }
+     ],
+     [],
+     [
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        302,
+        301
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 4
+   },
+   "expected": {
+    "alive": [
+     205,
+     301,
+     302
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301,
+        304
+       ],
+       "child": 0
+      },
+      {
+       "object": 102,
+       "layers": [
+        202
+       ],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     102,
+     200,
+     202,
+     301,
+     303,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        203,
+        205
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        305,
+        301
+       ],
+       "child": 0
+      },
+      {
+       "object": 105,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        302
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     102,
+     105,
+     201,
+     203,
+     204,
+     205,
+     300,
+     301,
+     302,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     []
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        205,
+        204
+       ],
+       "chunks": [
+        301,
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301
+       ],
+       "child": 0
+      }
+     ],
+     [],
+     [
+      {
+       "object": 101,
+       "layers": [
+        204,
+        204
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        300,
+        303
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 2
+      }
+     ]
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": [
+     101,
+     203,
+     204,
+     300,
+     303,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [
+        205,
+        205
+       ],
+       "chunks": [],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        202,
+        201
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [
+        203,
+        205
+       ],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": 104,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     102,
+     200,
+     205,
+     303
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        203,
+        204
+       ],
+       "chunks": [
+        303,
+        305
+       ],
+       "child": 3
+      },
+      {
+       "object": null,
+       "layers": [
+        205,
+        200
+       ],
+       "chunks": [],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [
+        201,
+        204
+       ],
+       "chunks": [],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        200,
+        205
+       ],
+       "chunks": [
+        300,
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [
+        300
+       ],
+       "child": 4
+      },
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        304,
+        305
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 101,
+       "layers": [
+        204,
+        205
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        200,
+        200
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 3
+      },
+      {
+       "object": null,
+       "layers": [
+        204,
+        204
+       ],
+       "chunks": [],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        305
+       ],
+       "child": 1
+      },
+      {
+       "object": 104,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        305
+       ],
+       "child": 2
+      },
+      {
+       "object": null,
+       "layers": [
+        205,
+        203
+       ],
+       "chunks": [
+        301,
+        302
+       ],
+       "child": 4
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     100,
+     101,
+     102,
+     104,
+     200,
+     201,
+     203,
+     204,
+     205,
+     300,
+     301,
+     302,
+     304,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301
+       ],
+       "child": 4
+      },
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [
+        304,
+        305
+       ],
+       "child": 0
+      }
+     ],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        305,
+        304
+       ],
+       "child": 3
+      },
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [
+        202,
+        203
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [
+        204,
+        205
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 1
+      },
+      {
+       "object": 100,
+       "layers": [
+        202,
+        204
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        301,
+        303
+       ],
+       "child": 3
+      }
+     ]
+    ],
+    "root": 5
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 102,
+       "layers": [
+        200,
+        205
+       ],
+       "chunks": [
+        301,
+        300
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 101,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [
+        204,
+        202
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      }
+     ],
+     [],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        204,
+        204
+       ],
+       "chunks": [],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [
+        201,
+        203
+       ],
+       "chunks": [
+        303,
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        301,
+        300
+       ],
+       "child": 2
+      }
+     ]
+    ],
+    "root": 6
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 100,
+       "layers": [
+        202,
+        204
+       ],
+       "chunks": [
+        302
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        305
+       ],
+       "child": 2
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     100,
+     105,
+     202,
+     204,
+     302
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 103,
+       "layers": [
+        205,
+        202
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        301,
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 1
+      },
+      {
+       "object": 102,
+       "layers": [
+        205
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        201,
+        200
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        305,
+        305
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [
+        303,
+        304
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     103,
+     202,
+     205,
+     301
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     []
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        304,
+        304
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        300,
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [
+        204,
+        201
+       ],
+       "chunks": [
+        301,
+        302
+       ],
+       "child": 1
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     101,
+     201,
+     204,
+     300,
+     301,
+     302
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303,
+        302
+       ],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": 105,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        305
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        302,
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        305,
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        300,
+        303
+       ],
+       "child": 1
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     103,
+     105,
+     200,
+     201,
+     203,
+     300,
+     302,
+     303,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        304,
+        303
+       ],
+       "child": 5
+      },
+      {
+       "object": 104,
+       "layers": [
+        205
+       ],
+       "chunks": [],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303,
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        300
+       ],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        203,
+        202
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [
+        200,
+        201
+       ],
+       "chunks": [
+        300,
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        202,
+        202
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [],
+       "chunks": [
+        303,
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     []
+    ],
+    "root": 4
+   },
+   "expected": {
+    "alive": [
+     104,
+     303,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 104,
+       "layers": [
+        200,
+        203
+       ],
+       "chunks": [],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     104,
+     200,
+     203
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": 100,
+       "layers": [
+        204,
+        205
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 2
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301
+       ],
+       "child": 5
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        300
+       ],
+       "child": 3
+      },
+      {
+       "object": 102,
+       "layers": [
+        200,
+        203
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [
+        305
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        200,
+        200
+       ],
+       "chunks": [
+        302,
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": 5
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     102,
+     200,
+     203,
+     300
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 101,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 105,
+       "layers": [
+        200,
+        201
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 101,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        300
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     101,
+     105,
+     200,
+     201,
+     204,
+     301
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        302,
+        302
+       ],
+       "child": null
+      }
+     ],
+     []
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        205,
+        204
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     []
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 100,
+       "layers": [
+        201
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 101,
+       "layers": [
+        201
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        202,
+        205
+       ],
+       "chunks": [
+        301,
+        300
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     100,
+     104,
+     201,
+     204,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 102,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        303,
+        301
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     102,
+     204,
+     301,
+     303
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 105,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": 0
+      }
+     ],
+     []
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 105,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     105,
+     204
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [
+        203,
+        200
+       ],
+       "chunks": [
+        304,
+        300
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        201,
+        200
+       ],
+       "chunks": [],
+       "child": 3
+      }
+     ],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        200,
+        201
+       ],
+       "chunks": [
+        303,
+        304
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        203,
+        204
+       ],
+       "chunks": [
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 104,
+       "layers": [],
+       "chunks": [
+        300,
+        304
+       ],
+       "child": 1
+      },
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        205,
+        203
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [
+        202,
+        200
+       ],
+       "chunks": [],
+       "child": 1
+      },
+      {
+       "object": 103,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": 101,
+       "layers": [
+        204,
+        203
+       ],
+       "chunks": [
+        302
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [],
+       "child": 1
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     100,
+     101,
+     103,
+     200,
+     202,
+     203,
+     204,
+     205,
+     302
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303,
+        300
+       ],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [
+        203,
+        204
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        203,
+        203
+       ],
+       "chunks": [
+        304,
+        301
+       ],
+       "child": 1
+      }
+     ],
+     []
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        300,
+        301
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 1
+      },
+      {
+       "object": 104,
+       "layers": [
+        205,
+        201
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        201,
+        201
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        302
+       ],
+       "child": 1
+      },
+      {
+       "object": 101,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        300,
+        304
+       ],
+       "child": 3
+      },
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     103,
+     104,
+     200,
+     201,
+     205,
+     300,
+     301,
+     302,
+     303,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [
+        204,
+        201
+       ],
+       "chunks": [
+        300,
+        305
+       ],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [
+        205,
+        200
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        202,
+        202
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": 105,
+       "layers": [
+        205,
+        200
+       ],
+       "chunks": [],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": [
+     103,
+     105,
+     200,
+     202,
+     205,
+     300,
+     301
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        202
+       ],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        300
+       ],
+       "child": 2
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        300
+       ],
+       "child": null
+      }
+     ],
+     [],
+     []
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 101,
+       "layers": [
+        205,
+        202
+       ],
+       "chunks": [
+        302,
+        302
+       ],
+       "child": 5
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [
+        202,
+        202
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 105,
+       "layers": [
+        205,
+        204
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": 104,
+       "layers": [
+        201,
+        203
+       ],
+       "chunks": [],
+       "child": 1
+      },
+      {
+       "object": 104,
+       "layers": [],
+       "chunks": [
+        302
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 101,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        202,
+        204
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        204,
+        202
+       ],
+       "chunks": [
+        304,
+        302
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 100,
+       "layers": [
+        200,
+        203
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 105,
+       "layers": [
+        205,
+        205
+       ],
+       "chunks": [
+        301,
+        301
+       ],
+       "child": 0
+      },
+      {
+       "object": 104,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     100,
+     104,
+     105,
+     200,
+     203,
+     204,
+     205,
+     301
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        305,
+        300
+       ],
+       "child": 1
+      },
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        301
+       ],
+       "child": 2
+      },
+      {
+       "object": 103,
+       "layers": [
+        202,
+        205
+       ],
+       "chunks": [
+        302,
+        303
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        303,
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        300,
+        304
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 101,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": 102,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        300,
+        303
+       ],
+       "child": 3
+      },
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [
+        302,
+        301
+       ],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        303,
+        301
+       ],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [
+        201,
+        204
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        200,
+        202
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": 104,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        303,
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        200,
+        205
+       ],
+       "chunks": [],
+       "child": 3
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     100,
+     102,
+     200,
+     201,
+     202,
+     204,
+     301
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        202,
+        204
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        302,
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [
+        202
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        205,
+        205
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     []
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     202,
+     204
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": 103,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": 103,
+       "layers": [
+        204,
+        201
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        201,
+        205
+       ],
+       "chunks": [
+        301,
+        302
+       ],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        300,
+        303
+       ],
+       "child": 2
+      },
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        301
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [
+        305,
+        300
+       ],
+       "child": null
+      }
+     ],
+     []
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     102,
+     204,
+     300,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 103,
+       "layers": [
+        203,
+        200
+       ],
+       "chunks": [
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        203,
+        204
+       ],
+       "chunks": [
+        300
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [
+        200,
+        204
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        304,
+        305
+       ],
+       "child": 1
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     103,
+     200,
+     203,
+     204,
+     300,
+     304,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        300,
+        300
+       ],
+       "child": 0
+      },
+      {
+       "object": 101,
+       "layers": [
+        203,
+        204
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     101,
+     203,
+     204,
+     205,
+     300,
+     301
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 100,
+       "layers": [
+        201,
+        202
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 100,
+       "layers": [
+        204,
+        203
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        205,
+        203
+       ],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": 105,
+       "layers": [
+        205,
+        201
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     100,
+     105,
+     201,
+     203,
+     204,
+     205,
+     302,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     []
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        201,
+        204
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303,
+        303
+       ],
+       "child": 1
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     201,
+     204,
+     300
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        302
+       ],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        200,
+        200
+       ],
+       "chunks": [
+        302,
+        303
+       ],
+       "child": 2
+      },
+      {
+       "object": 102,
+       "layers": [
+        203,
+        204
+       ],
+       "chunks": [],
+       "child": 4
+      },
+      {
+       "object": 100,
+       "layers": [
+        203,
+        200
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [
+        204,
+        203
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        305,
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303,
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        200,
+        202
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     102,
+     103,
+     203,
+     204,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 104,
+       "layers": [
+        205,
+        205
+       ],
+       "chunks": [
+        305,
+        305
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        202,
+        203
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": 3
+      },
+      {
+       "object": null,
+       "layers": [
+        200,
+        200
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        303,
+        303
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 105,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        303,
+        305
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301,
+        300
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     100,
+     205,
+     303
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 103,
+       "layers": [
+        200,
+        202
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [
+        202,
+        205
+       ],
+       "chunks": [
+        300,
+        304
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        202,
+        205
+       ],
+       "chunks": [
+        300
+       ],
+       "child": 3
+      },
+      {
+       "object": 101,
+       "layers": [
+        200,
+        203
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     103,
+     104,
+     202,
+     205,
+     300,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 104,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        301,
+        300
+       ],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        202
+       ],
+       "chunks": [],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        302,
+        303
+       ],
+       "child": 1
+      },
+      {
+       "object": 105,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 0
+      },
+      {
+       "object": 103,
+       "layers": [
+        205,
+        200
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204,
+        203
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     104,
+     201,
+     202,
+     203,
+     204,
+     300,
+     301
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 102,
+       "layers": [
+        205,
+        201
+       ],
+       "chunks": [],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": 105,
+       "layers": [
+        203,
+        201
+       ],
+       "chunks": [
+        305,
+        301
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        302
+       ],
+       "child": 0
+      },
+      {
+       "object": 104,
+       "layers": [
+        205,
+        201
+       ],
+       "chunks": [
+        305
+       ],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": 105,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 4
+      },
+      {
+       "object": 101,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        300
+       ],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        201,
+        200
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 4
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     102,
+     105,
+     200,
+     201,
+     203,
+     205,
+     301,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 100,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        303,
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        304,
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [
+        201
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 2
+      },
+      {
+       "object": 105,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        302
+       ],
+       "child": 2
+      },
+      {
+       "object": null,
+       "layers": [
+        203,
+        205
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 2
+      }
+     ],
+     []
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [],
+     [
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        302,
+        303
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204,
+        204
+       ],
+       "chunks": [
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        205,
+        205
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        300,
+        302
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        205,
+        200
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        303,
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        304,
+        301
+       ],
+       "child": 3
+      },
+      {
+       "object": null,
+       "layers": [
+        205,
+        202
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     103,
+     204,
+     302,
+     303
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     []
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        203,
+        203
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        302,
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        205,
+        203
+       ],
+       "chunks": [
+        301,
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        302,
+        300
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [
+        203,
+        201
+       ],
+       "chunks": [
+        300,
+        302
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        305,
+        305
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     102,
+     201,
+     203,
+     205,
+     300,
+     301,
+     302,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     []
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        305,
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        204,
+        205
+       ],
+       "chunks": [
+        303,
+        305
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     204,
+     205,
+     303,
+     304,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        204,
+        202
+       ],
+       "chunks": [
+        303,
+        304
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 100,
+       "layers": [
+        202
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        303,
+        301
+       ],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [
+        205,
+        200
+       ],
+       "chunks": [
+        300,
+        301
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        205,
+        203
+       ],
+       "chunks": [
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        205,
+        200
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 102,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        304,
+        305
+       ],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        205,
+        201
+       ],
+       "chunks": [
+        302,
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": 105,
+       "layers": [
+        204,
+        205
+       ],
+       "chunks": [
+        303,
+        303
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": 101,
+       "layers": [
+        203,
+        205
+       ],
+       "chunks": [
+        300
+       ],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        300,
+        302
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        300
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [
+        304,
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [
+        305,
+        303
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     105,
+     201,
+     204,
+     205,
+     302,
+     303,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        204,
+        205
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        202,
+        203
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        302,
+        305
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        205,
+        200
+       ],
+       "chunks": [
+        303,
+        303
+       ],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": 102,
+       "layers": [
+        205,
+        204
+       ],
+       "chunks": [],
+       "child": 2
+      },
+      {
+       "object": 100,
+       "layers": [
+        204,
+        200
+       ],
+       "chunks": [
+        303
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [
+        303,
+        302
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        301,
+        300
+       ],
+       "child": 4
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": 0
+      },
+      {
+       "object": 103,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        300,
+        302
+       ],
+       "child": 1
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [],
+       "chunks": [
+        301,
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        202,
+        204
+       ],
+       "chunks": [],
+       "child": 2
+      },
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        300
+       ],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303,
+        304
+       ],
+       "child": 1
+      },
+      {
+       "object": 101,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 2
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     303
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 104,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        303,
+        300
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301
+       ],
+       "child": 4
+      },
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        302
+       ],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 105,
+       "layers": [
+        205,
+        201
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        201
+       ],
+       "chunks": [],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303,
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        200,
+        204
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     102,
+     105,
+     201,
+     205,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": 101,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        302,
+        304
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        300,
+        303
+       ],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        302,
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        305,
+        300
+       ],
+       "child": 2
+      }
+     ],
+     []
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     101,
+     201,
+     302,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     []
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        203,
+        200
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        203,
+        203
+       ],
+       "chunks": [
+        304,
+        300
+       ],
+       "child": 4
+      }
+     ],
+     [],
+     [
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [],
+       "child": 2
+      },
+      {
+       "object": 100,
+       "layers": [
+        205,
+        202
+       ],
+       "chunks": [
+        304,
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [
+        205,
+        201
+       ],
+       "chunks": [
+        303,
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [
+        200
+       ],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [],
+       "child": 1
+      },
+      {
+       "object": 105,
+       "layers": [
+        205,
+        200
+       ],
+       "chunks": [],
+       "child": 3
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     []
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        201,
+        203
+       ],
+       "chunks": [],
+       "child": 3
+      },
+      {
+       "object": 104,
+       "layers": [
+        201,
+        200
+       ],
+       "chunks": [
+        300,
+        302
+       ],
+       "child": 2
+      },
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 3
+      }
+     ],
+     [],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        200,
+        204
+       ],
+       "chunks": [
+        302,
+        302
+       ],
+       "child": 3
+      }
+     ]
+    ],
+    "root": 4
+   },
+   "expected": {
+    "alive": [
+     200,
+     204,
+     302
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 104,
+       "layers": [],
+       "chunks": [
+        300,
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [
+        301,
+        302
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        203,
+        204
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        300,
+        300
+       ],
+       "child": 0
+      },
+      {
+       "object": 101,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        303,
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [
+        201,
+        201
+       ],
+       "chunks": [
+        300
+       ],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204,
+        204
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303
+       ],
+       "child": 2
+      },
+      {
+       "object": 104,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        303,
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        205,
+        203
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        300,
+        304
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 101,
+       "layers": [
+        205,
+        203
+       ],
+       "chunks": [
+        305,
+        302
+       ],
+       "child": 3
+      },
+      {
+       "object": null,
+       "layers": [
+        205,
+        205
+       ],
+       "chunks": [],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": [
+     102,
+     103,
+     104,
+     201,
+     202,
+     203,
+     204,
+     205,
+     300,
+     302,
+     303,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        304,
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        200,
+        200
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 105,
+       "layers": [
+        205,
+        204
+       ],
+       "chunks": [
+        305,
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": 105,
+       "layers": [
+        201,
+        203
+       ],
+       "chunks": [
+        305,
+        304
+       ],
+       "child": 5
+      }
+     ],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        303,
+        300
+       ],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": 5
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        305
+       ],
+       "child": 5
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     105,
+     200,
+     201,
+     203,
+     204,
+     205,
+     300,
+     304,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 100,
+       "layers": [
+        200,
+        202
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        202,
+        200
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 2
+      },
+      {
+       "object": 101,
+       "layers": [
+        203,
+        203
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        305
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 0
+      },
+      {
+       "object": 104,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     100,
+     102,
+     104,
+     200,
+     202,
+     204,
+     205,
+     300,
+     301,
+     303
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     []
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": 102,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [],
+       "child": 1
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        304,
+        301
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [
+        302
+       ],
+       "child": 2
+      },
+      {
+       "object": 105,
+       "layers": [
+        205,
+        204
+       ],
+       "chunks": [],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [
+        204,
+        205
+       ],
+       "chunks": [
+        302,
+        305
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        205,
+        202
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 105,
+       "layers": [
+        200,
+        201
+       ],
+       "chunks": [
+        302,
+        302
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [],
+       "child": 2
+      },
+      {
+       "object": 100,
+       "layers": [
+        200,
+        202
+       ],
+       "chunks": [],
+       "child": 4
+      },
+      {
+       "object": 103,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [
+        200,
+        202
+       ],
+       "chunks": [
+        305,
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 4
+      }
+     ]
+    ],
+    "root": 4
+   },
+   "expected": {
+    "alive": [
+     100,
+     200,
+     202,
+     303,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 101,
+       "layers": [
+        200,
+        202
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        202
+       ],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        203,
+        204
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 2
+      },
+      {
+       "object": 105,
+       "layers": [
+        200,
+        205
+       ],
+       "chunks": [
+        305
+       ],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        301,
+        304
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     100,
+     101,
+     200,
+     202,
+     203,
+     204,
+     301,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        202,
+        204
+       ],
+       "chunks": [
+        305,
+        304
+       ],
+       "child": 3
+      },
+      {
+       "object": 103,
+       "layers": [
+        205,
+        200
+       ],
+       "chunks": [
+        304,
+        303
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303,
+        301
+       ],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204,
+        201
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [
+        304,
+        302
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [
+        202,
+        205
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        200,
+        203
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        304,
+        303
+       ],
+       "child": 4
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     102,
+     201,
+     204,
+     300,
+     302,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 102,
+       "layers": [
+        201
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        300
+       ],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        304,
+        303
+       ],
+       "child": 4
+      },
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        204,
+        205
+       ],
+       "chunks": [
+        303,
+        303
+       ],
+       "child": 1
+      },
+      {
+       "object": 102,
+       "layers": [
+        200
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        303,
+        301
+       ],
+       "child": 5
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     102,
+     200,
+     203,
+     204,
+     205,
+     303,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        205,
+        203
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        304,
+        303
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        201,
+        203
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 0
+      }
+     ],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        302
+       ],
+       "child": 1
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        300,
+        300
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        302
+       ],
+       "child": 2
+      },
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [
+        202,
+        201
+       ],
+       "chunks": [
+        303,
+        300
+       ],
+       "child": 0
+      },
+      {
+       "object": 103,
+       "layers": [
+        204,
+        200
+       ],
+       "chunks": [
+        302,
+        303
+       ],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        202,
+        204
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        305
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 4
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        301,
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        200,
+        203
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        204,
+        200
+       ],
+       "chunks": [
+        303
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204,
+        205
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        305,
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [
+        303
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        200,
+        204
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301,
+        305
+       ],
+       "child": 2
+      },
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        300
+       ],
+       "child": 3
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        300,
+        303
+       ],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [
+        202
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 105,
+       "layers": [
+        203,
+        203
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        300
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [
+        200,
+        205
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        301,
+        303
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     100,
+     200,
+     202,
+     204,
+     300,
+     301,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 100,
+       "layers": [
+        202,
+        201
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [
+        203,
+        203
+       ],
+       "chunks": [
+        300,
+        300
+       ],
+       "child": 1
+      },
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 101,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        303,
+        304
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     102,
+     200,
+     204,
+     301
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        200,
+        202
+       ],
+       "chunks": [
+        305
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": 101,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [
+        200,
+        205
+       ],
+       "chunks": [
+        304,
+        301
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     101,
+     103,
+     200,
+     204,
+     205,
+     301,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        300,
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [
+        204,
+        200
+       ],
+       "chunks": [],
+       "child": 1
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301
+       ],
+       "child": 1
+      },
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [
+        302
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 101,
+       "layers": [
+        204,
+        200
+       ],
+       "chunks": [
+        305,
+        300
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        300,
+        304
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        305,
+        304
+       ],
+       "child": 1
+      }
+     ],
+     []
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     101,
+     200,
+     204,
+     300,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     []
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     []
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 1
+      },
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [
+        300,
+        300
+       ],
+       "child": null
+      }
+     ],
+     []
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     100,
+     102,
+     300,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": 100,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [
+        201,
+        204
+       ],
+       "chunks": [
+        303,
+        304
+       ],
+       "child": 0
+      },
+      {
+       "object": 104,
+       "layers": [],
+       "chunks": [],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [
+        200,
+        203
+       ],
+       "chunks": [
+        303,
+        304
+       ],
+       "child": 2
+      },
+      {
+       "object": null,
+       "layers": [
+        202,
+        203
+       ],
+       "chunks": [
+        300,
+        305
+       ],
+       "child": null
+      }
+     ],
+     []
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     100,
+     104,
+     201,
+     204,
+     205,
+     303,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [],
+       "chunks": [
+        303,
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [
+        201,
+        204
+       ],
+       "chunks": [],
+       "child": 0
+      }
+     ],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        205,
+        203
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        203,
+        203
+       ],
+       "chunks": [],
+       "child": 5
+      },
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        300
+       ],
+       "child": 3
+      },
+      {
+       "object": 104,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        303,
+        302
+       ],
+       "child": 5
+      }
+     ],
+     [],
+     []
+    ],
+    "root": 4
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 104,
+       "layers": [
+        202,
+        204
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        203,
+        202
+       ],
+       "chunks": [
+        303,
+        302
+       ],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": 105,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 105,
+       "layers": [
+        202,
+        202
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      }
+     ],
+     []
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        305
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 1
+      },
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [
+        304,
+        303
+       ],
+       "child": 2
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        305
+       ],
+       "child": 2
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     105,
+     203,
+     303,
+     304,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        301,
+        304
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 101,
+       "layers": [
+        201,
+        204
+       ],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": 104,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        301,
+        301
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [
+        203,
+        202
+       ],
+       "chunks": [
+        304,
+        304
+       ],
+       "child": 1
+      },
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        303,
+        305
+       ],
+       "child": 2
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     205,
+     301,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        201,
+        201
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        204,
+        201
+       ],
+       "chunks": [
+        302,
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        303,
+        305
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        302
+       ],
+       "child": 1
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     104,
+     201,
+     202,
+     204,
+     205,
+     302,
+     303,
+     304,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        305,
+        305
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        204,
+        204
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        300,
+        303
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        202,
+        203
+       ],
+       "chunks": [
+        305,
+        301
+       ],
+       "child": 0
+      },
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        300,
+        305
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        205,
+        202
+       ],
+       "chunks": [
+        305
+       ],
+       "child": 3
+      },
+      {
+       "object": 100,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 0
+      }
+     ],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        200,
+        203
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [
+        202,
+        204
+       ],
+       "chunks": [
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [],
+       "child": 1
+      }
+     ],
+     []
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301,
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [
+        200,
+        200
+       ],
+       "chunks": [
+        302
+       ],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        304,
+        304
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [
+        201,
+        205
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 1
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     102,
+     104,
+     200,
+     201,
+     204,
+     205,
+     301,
+     302,
+     303,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        205,
+        202
+       ],
+       "chunks": [
+        303,
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [
+        201,
+        203
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [
+        201,
+        201
+       ],
+       "chunks": [],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        302,
+        300
+       ],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        204,
+        205
+       ],
+       "chunks": [
+        305,
+        304
+       ],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301,
+        301
+       ],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        302,
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": 105,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        300,
+        304
+       ],
+       "child": 2
+      },
+      {
+       "object": null,
+       "layers": [
+        203,
+        204
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 6
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 103,
+       "layers": [
+        200
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303,
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [
+        205
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        200,
+        200
+       ],
+       "chunks": [],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301,
+        300
+       ],
+       "child": 3
+      },
+      {
+       "object": 101,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [
+        203,
+        201
+       ],
+       "chunks": [],
+       "child": 1
+      }
+     ]
+    ],
+    "root": 4
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     []
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301,
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        303
+       ],
+       "child": 0
+      },
+      {
+       "object": 104,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        305
+       ],
+       "child": null
+      }
+     ],
+     []
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 102,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [
+        203,
+        203
+       ],
+       "chunks": [],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        200,
+        204
+       ],
+       "chunks": [
+        302
+       ],
+       "child": 1
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     102,
+     204
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 3
+      },
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        301,
+        302
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        301,
+        301
+       ],
+       "child": 3
+      }
+     ],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        305,
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": [
+     200,
+     302,
+     304,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     []
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 101,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        304,
+        304
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        203,
+        202
+       ],
+       "chunks": [
+        301,
+        303
+       ],
+       "child": 5
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        302
+       ],
+       "child": 5
+      },
+      {
+       "object": null,
+       "layers": [
+        204,
+        204
+       ],
+       "chunks": [
+        304,
+        301
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 4
+   },
+   "expected": {
+    "alive": [
+     202,
+     203,
+     204,
+     301,
+     302,
+     303,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [
+        201,
+        201
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        304,
+        301
+       ],
+       "child": 1
+      },
+      {
+       "object": 105,
+       "layers": [
+        202,
+        205
+       ],
+       "chunks": [],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        205
+       ],
+       "chunks": [],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        300
+       ],
+       "child": 2
+      },
+      {
+       "object": 100,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [
+        203,
+        200
+       ],
+       "chunks": [],
+       "child": 4
+      },
+      {
+       "object": 104,
+       "layers": [
+        201
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301,
+        304
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 4
+   },
+   "expected": {
+    "alive": [
+     301,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 101,
+       "layers": [
+        204,
+        201
+       ],
+       "chunks": [
+        302,
+        305
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        201,
+        205
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        201,
+        200
+       ],
+       "chunks": [
+        302
+       ],
+       "child": 2
+      },
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        304,
+        302
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     101,
+     201,
+     204,
+     302,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        305
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        305,
+        304
+       ],
+       "child": null
+      }
+     ],
+     [],
+     [],
+     []
+    ],
+    "root": 5
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     []
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        205,
+        201
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        204,
+        204
+       ],
+       "chunks": [
+        302,
+        302
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     201,
+     205,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301,
+        305
+       ],
+       "child": 0
+      },
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [
+        300,
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [
+        204,
+        203
+       ],
+       "chunks": [
+        301,
+        302
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        200,
+        201
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 1
+      },
+      {
+       "object": 100,
+       "layers": [
+        203,
+        205
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     []
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     100,
+     200,
+     201,
+     203,
+     205,
+     301
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        200,
+        202
+       ],
+       "chunks": [],
+       "child": 1
+      }
+     ],
+     [],
+     [
+      {
+       "object": 103,
+       "layers": [
+        200
+       ],
+       "chunks": [],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        302,
+        301
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": [
+     103,
+     200
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 105,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        302,
+        303
+       ],
+       "child": null
+      }
+     ],
+     []
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     105,
+     201,
+     302,
+     303
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [],
+     [],
+     [],
+     [
+      {
+       "object": 105,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        300
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     []
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     203,
+     300,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": 103,
+       "layers": [
+        202,
+        200
+       ],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        201,
+        203
+       ],
+       "chunks": [],
+       "child": 2
+      },
+      {
+       "object": 101,
+       "layers": [
+        200,
+        200
+       ],
+       "chunks": [],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": 101,
+       "layers": [
+        204,
+        204
+       ],
+       "chunks": [
+        302
+       ],
+       "child": 3
+      },
+      {
+       "object": 100,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        305,
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [
+        300
+       ],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        301,
+        305
+       ],
+       "child": 1
+      },
+      {
+       "object": 101,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        305
+       ],
+       "child": 3
+      },
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        305
+       ],
+       "child": null
+      }
+     ],
+     []
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 102,
+       "layers": [
+        200,
+        202
+       ],
+       "chunks": [],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [
+        304,
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [
+        200,
+        204
+       ],
+       "chunks": [
+        302,
+        304
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        204,
+        205
+       ],
+       "chunks": [
+        300,
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [
+        201,
+        203
+       ],
+       "chunks": [
+        303,
+        304
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 104,
+       "layers": [
+        203,
+        205
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        302,
+        301
+       ],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 2
+      },
+      {
+       "object": null,
+       "layers": [
+        200,
+        203
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        205,
+        203
+       ],
+       "chunks": [
+        305
+       ],
+       "child": 1
+      },
+      {
+       "object": 102,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        305
+       ],
+       "child": 0
+      },
+      {
+       "object": 105,
+       "layers": [
+        200,
+        201
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 5
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": 102,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        303,
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        301,
+        301
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 1
+      },
+      {
+       "object": 100,
+       "layers": [
+        204,
+        202
+       ],
+       "chunks": [
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        200,
+        203
+       ],
+       "chunks": [],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        301,
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        304,
+        302
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        202,
+        202
+       ],
+       "chunks": [],
+       "child": 1
+      },
+      {
+       "object": 105,
+       "layers": [
+        204,
+        201
+       ],
+       "chunks": [
+        300
+       ],
+       "child": 4
+      },
+      {
+       "object": 103,
+       "layers": [
+        201
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        202
+       ],
+       "chunks": [],
+       "child": 5
+      }
+     ]
+    ],
+    "root": 4
+   },
+   "expected": {
+    "alive": [
+     102,
+     103,
+     104,
+     105,
+     201,
+     202,
+     204,
+     205,
+     300,
+     301,
+     303
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [
+        303
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        302,
+        301
+       ],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        300,
+        301
+       ],
+       "child": 5
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        202,
+        205
+       ],
+       "chunks": [
+        302,
+        305
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        301,
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        200,
+        201
+       ],
+       "chunks": [],
+       "child": 2
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     202,
+     301,
+     302
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 100,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        305,
+        302
+       ],
+       "child": 3
+      },
+      {
+       "object": 100,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        200,
+        205
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        205,
+        202
+       ],
+       "chunks": [
+        305
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        203,
+        202
+       ],
+       "chunks": [
+        300,
+        303
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     100,
+     104,
+     202,
+     203,
+     205,
+     300,
+     302,
+     303,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [
+        304,
+        301
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        202,
+        203
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        305,
+        302
+       ],
+       "child": 2
+      },
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        305
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        302
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 1
+      },
+      {
+       "object": 105,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 2
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303,
+        301
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 4
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        201,
+        204
+       ],
+       "chunks": [
+        304,
+        302
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [
+        304,
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        301,
+        305
+       ],
+       "child": 2
+      },
+      {
+       "object": 102,
+       "layers": [
+        204,
+        202
+       ],
+       "chunks": [
+        305,
+        305
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     102,
+     201,
+     204,
+     302,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": 101,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 4
+      },
+      {
+       "object": 103,
+       "layers": [
+        201,
+        203
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": 101,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 2
+      },
+      {
+       "object": 100,
+       "layers": [
+        205,
+        201
+       ],
+       "chunks": [
+        300,
+        303
+       ],
+       "child": 4
+      },
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [
+        301
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 5
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 104,
+       "layers": [],
+       "chunks": [
+        303,
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        202,
+        201
+       ],
+       "chunks": [
+        305,
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        302,
+        303
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        302,
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 1
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      }
+     ],
+     []
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [
+        302
+       ],
+       "child": 3
+      },
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [],
+       "child": 2
+      }
+     ],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        303
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": [
+     203,
+     303
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [
+        202,
+        205
+       ],
+       "chunks": [
+        305,
+        300
+       ],
+       "child": 2
+      },
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [
+        303,
+        301
+       ],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        202
+       ],
+       "chunks": [],
+       "child": 1
+      },
+      {
+       "object": 100,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        305
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        202,
+        203
+       ],
+       "chunks": [
+        301,
+        305
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     100,
+     102,
+     103,
+     104,
+     201,
+     202,
+     203,
+     204,
+     205,
+     300,
+     301,
+     303,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": 102,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        300,
+        300
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        203,
+        205
+       ],
+       "chunks": [
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [],
+       "child": 1
+      },
+      {
+       "object": 104,
+       "layers": [
+        202,
+        201
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     []
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     102,
+     200,
+     204,
+     300,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     []
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 100,
+       "layers": [
+        201,
+        202
+       ],
+       "chunks": [],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     100,
+     201,
+     202
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        200,
+        202
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [],
+       "chunks": [
+        305
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        302,
+        303
+       ],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204,
+        203
+       ],
+       "chunks": [
+        303,
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [
+        205,
+        205
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        203,
+        202
+       ],
+       "chunks": [
+        303
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 4
+   },
+   "expected": {
+    "alive": [
+     100,
+     105,
+     201,
+     203,
+     204,
+     301,
+     302,
+     303
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 100,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        205,
+        202
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": 105,
+       "layers": [
+        200,
+        202
+       ],
+       "chunks": [],
+       "child": 4
+      },
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": 3
+      },
+      {
+       "object": null,
+       "layers": [
+        201,
+        200
+       ],
+       "chunks": [
+        305
+       ],
+       "child": 5
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        305,
+        301
+       ],
+       "child": 3
+      }
+     ],
+     []
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [
+        305
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     100,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 104,
+       "layers": [
+        202,
+        205
+       ],
+       "chunks": [
+        304,
+        305
+       ],
+       "child": 5
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        203,
+        202
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [
+        205
+       ],
+       "chunks": [],
+       "child": 4
+      },
+      {
+       "object": null,
+       "layers": [
+        204,
+        205
+       ],
+       "chunks": [
+        300,
+        304
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        305,
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        302,
+        305
+       ],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [
+        302,
+        301
+       ],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [
+        200
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 101,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        302
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": [
+     105,
+     301,
+     302
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": 0
+      },
+      {
+       "object": 103,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        304,
+        303
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     100,
+     103,
+     205,
+     303,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     []
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 100,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        300
+       ],
+       "child": 2
+      },
+      {
+       "object": 101,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        305
+       ],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        201,
+        200
+       ],
+       "chunks": [
+        302,
+        303
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [
+        301
+       ],
+       "child": 3
+      },
+      {
+       "object": null,
+       "layers": [
+        204,
+        204
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 105,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        300
+       ],
+       "child": 4
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 104,
+       "layers": [],
+       "chunks": [
+        301,
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        302,
+        304
+       ],
+       "child": 2
+      },
+      {
+       "object": 101,
+       "layers": [
+        201,
+        205
+       ],
+       "chunks": [],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        300
+       ],
+       "child": 1
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     301
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        202,
+        200
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        203,
+        200
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     200,
+     202,
+     203,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 105,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        303,
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        201,
+        202
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        200,
+        200
+       ],
+       "chunks": [
+        300,
+        303
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204,
+        204
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": [
+     102,
+     203,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 101,
+       "layers": [
+        202,
+        203
+       ],
+       "chunks": [
+        302
+       ],
+       "child": 1
+      },
+      {
+       "object": 100,
+       "layers": [
+        200,
+        203
+       ],
+       "chunks": [
+        300,
+        301
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        305,
+        300
+       ],
+       "child": 0
+      }
+     ],
+     []
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        304,
+        304
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [
+        301
+       ],
+       "child": 3
+      },
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        305
+       ],
+       "child": 0
+      },
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        302
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [
+        205,
+        200
+       ],
+       "chunks": [
+        303,
+        303
+       ],
+       "child": 3
+      },
+      {
+       "object": 101,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        300,
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        305,
+        304
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        205
+       ],
+       "chunks": [],
+       "child": 2
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     101,
+     102,
+     103,
+     201,
+     203,
+     205,
+     300,
+     301,
+     302,
+     304,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 100,
+       "layers": [
+        201,
+        204
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        303,
+        300
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": 100,
+       "layers": [
+        204,
+        204
+       ],
+       "chunks": [
+        300
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        305,
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        302,
+        301
+       ],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        203,
+        202
+       ],
+       "chunks": [
+        304,
+        303
+       ],
+       "child": 1
+      },
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [
+        302
+       ],
+       "child": 4
+      },
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        202
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 5
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303
+       ],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        305
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        202
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 0
+      },
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [
+        304,
+        304
+       ],
+       "child": 2
+      }
+     ],
+     []
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     100,
+     103,
+     104,
+     200,
+     201,
+     202,
+     203,
+     205,
+     300,
+     301,
+     303,
+     304,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        203,
+        201
+       ],
+       "chunks": [
+        304,
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [
+        302
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [],
+       "child": 4
+      },
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        305,
+        305
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [
+        301
+       ],
+       "child": 3
+      },
+      {
+       "object": 105,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": 4
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     100,
+     103,
+     105,
+     200,
+     201,
+     203,
+     204,
+     301,
+     302,
+     303,
+     304,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 104,
+       "layers": [],
+       "chunks": [
+        300
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        203,
+        200
+       ],
+       "chunks": [
+        300,
+        303
+       ],
+       "child": 2
+      },
+      {
+       "object": null,
+       "layers": [
+        205,
+        204
+       ],
+       "chunks": [
+        304,
+        301
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [
+        205,
+        205
+       ],
+       "chunks": [],
+       "child": 0
+      }
+     ],
+     []
+    ],
+    "root": 4
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 105,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 1
+      },
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 4
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303,
+        304
+       ],
+       "child": null
+      }
+     ],
+     [],
+     [],
+     [
+      {
+       "object": 100,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204,
+        205
+       ],
+       "chunks": [],
+       "child": 4
+      },
+      {
+       "object": 104,
+       "layers": [
+        205,
+        203
+       ],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        300
+       ],
+       "child": 5
+      }
+     ]
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": [
+     100,
+     204
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [
+        302
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204,
+        204
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 0
+      },
+      {
+       "object": 105,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [
+        302,
+        302
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        200,
+        204
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [
+        201,
+        204
+       ],
+       "chunks": [
+        301,
+        304
+       ],
+       "child": 1
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     105,
+     302
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        301,
+        305
+       ],
+       "child": 0
+      },
+      {
+       "object": 104,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        205,
+        203
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 103,
+       "layers": [
+        203,
+        203
+       ],
+       "chunks": [
+        302
+       ],
+       "child": 0
+      },
+      {
+       "object": 103,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        300,
+        304
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     103,
+     203,
+     300,
+     302,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 104,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        302,
+        302
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        202
+       ],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": 100,
+       "layers": [
+        201,
+        204
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [
+        201,
+        200
+       ],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 2
+      },
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 102,
+       "layers": [
+        203,
+        205
+       ],
+       "chunks": [
+        304,
+        305
+       ],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [],
+       "chunks": [
+        301,
+        304
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        203,
+        200
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        204,
+        204
+       ],
+       "chunks": [
+        303,
+        300
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     102,
+     104,
+     200,
+     203,
+     204,
+     205,
+     300,
+     301,
+     303,
+     304,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 102,
+       "layers": [
+        200
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        301,
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        205,
+        204
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        300,
+        304
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        303
+       ],
+       "child": null
+      }
+     ],
+     []
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [],
+     [
+      {
+       "object": 103,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        302,
+        300
+       ],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": 105,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        303,
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [
+        205
+       ],
+       "chunks": [],
+       "child": 4
+      },
+      {
+       "object": null,
+       "layers": [
+        205,
+        205
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        203,
+        205
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        305
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        303
+       ],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [
+        203,
+        203
+       ],
+       "chunks": [
+        300
+       ],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        200,
+        204
+       ],
+       "chunks": [
+        302,
+        301
+       ],
+       "child": 3
+      },
+      {
+       "object": null,
+       "layers": [
+        205,
+        200
+       ],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        202,
+        202
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 2
+      },
+      {
+       "object": null,
+       "layers": [
+        202,
+        202
+       ],
+       "chunks": [],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 101,
+       "layers": [
+        204,
+        204
+       ],
+       "chunks": [
+        302,
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        305,
+        301
+       ],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        304,
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [],
+       "child": 4
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     101,
+     104,
+     200,
+     202,
+     203,
+     204,
+     205,
+     300,
+     301,
+     302,
+     303,
+     304,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        301,
+        304
+       ],
+       "child": 0
+      },
+      {
+       "object": 100,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 3
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        305
+       ],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [
+        203,
+        201
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [
+        204,
+        201
+       ],
+       "chunks": [
+        303
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204,
+        204
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 0
+      },
+      {
+       "object": 104,
+       "layers": [
+        200
+       ],
+       "chunks": [],
+       "child": 5
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303
+       ],
+       "child": 1
+      }
+     ],
+     [],
+     [
+      {
+       "object": 103,
+       "layers": [
+        205,
+        204
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [
+        200,
+        200
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        200,
+        201
+       ],
+       "chunks": [
+        302,
+        305
+       ],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        305,
+        303
+       ],
+       "child": 2
+      }
+     ]
+    ],
+    "root": 4
+   },
+   "expected": {
+    "alive": [
+     103,
+     200,
+     201,
+     204,
+     205,
+     301,
+     302,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [],
+       "child": 4
+      },
+      {
+       "object": null,
+       "layers": [
+        200
+       ],
+       "chunks": [],
+       "child": 2
+      }
+     ],
+     [],
+     [
+      {
+       "object": 105,
+       "layers": [
+        203,
+        201
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 3
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 2
+      }
+     ],
+     [],
+     [
+      {
+       "object": 102,
+       "layers": [
+        200
+       ],
+       "chunks": [],
+       "child": 4
+      },
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        301,
+        300
+       ],
+       "child": 4
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     102,
+     105,
+     200,
+     201,
+     202,
+     203,
+     300,
+     301,
+     302,
+     303
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 103,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 101,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        300
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        205,
+        204
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        305,
+        302
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     103,
+     204
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        300,
+        300
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [
+        305,
+        305
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        302
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 105,
+       "layers": [
+        204,
+        205
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 0
+      },
+      {
+       "object": 104,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        305,
+        304
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 4
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [],
+     []
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        301
+       ],
+       "child": 0
+      },
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     100,
+     101,
+     301
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        202
+       ],
+       "chunks": [],
+       "child": 3
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303,
+        303
+       ],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        302,
+        304
+       ],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": 102,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        304,
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        301,
+        300
+       ],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301,
+        300
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 5
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     []
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": 104,
+       "layers": [
+        202,
+        205
+       ],
+       "chunks": [
+        305
+       ],
+       "child": 1
+      },
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [
+        302
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": [
+     104,
+     105,
+     202,
+     205,
+     302,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 101,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        303,
+        305
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 105,
+       "layers": [],
+       "chunks": [
+        303
+       ],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [
+        204,
+        202
+       ],
+       "chunks": [
+        302
+       ],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [
+        203,
+        205
+       ],
+       "chunks": [
+        303,
+        301
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 4
+      },
+      {
+       "object": 105,
+       "layers": [
+        202,
+        204
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 3
+      },
+      {
+       "object": null,
+       "layers": [
+        201,
+        202
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [
+        200
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": 104,
+       "layers": [
+        202,
+        201
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 4
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        302,
+        304
+       ],
+       "child": 5
+      }
+     ]
+    ],
+    "root": 5
+   },
+   "expected": {
+    "alive": [
+     104,
+     201,
+     202,
+     302,
+     304
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 105,
+       "layers": [
+        201,
+        201
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 105,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        303
+       ],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": 105,
+       "layers": [
+        203,
+        204
+       ],
+       "chunks": [
+        303,
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        303,
+        301
+       ],
+       "child": 1
+      },
+      {
+       "object": 102,
+       "layers": [
+        200,
+        201
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": 105,
+       "layers": [
+        204,
+        205
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 103,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     105,
+     202,
+     303
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        202,
+        201
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 4
+      },
+      {
+       "object": 104,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        202,
+        201
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 104,
+       "layers": [
+        200,
+        201
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [
+        203,
+        203
+       ],
+       "chunks": [],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        200,
+        201
+       ],
+       "chunks": [
+        305
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": [
+     100,
+     104,
+     200,
+     201,
+     202,
+     203,
+     301,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        205
+       ],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": 103,
+       "layers": [
+        202,
+        204
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        302,
+        303
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        202,
+        205
+       ],
+       "chunks": [
+        301,
+        305
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [
+        200,
+        200
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [
+        200,
+        203
+       ],
+       "chunks": [
+        300,
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [
+        204,
+        205
+       ],
+       "chunks": [],
+       "child": 3
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [
+        205,
+        201
+       ],
+       "chunks": [
+        305,
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 3
+   },
+   "expected": {
+    "alive": [
+     103,
+     201,
+     205,
+     302,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 101,
+       "layers": [
+        204,
+        202
+       ],
+       "chunks": [
+        301,
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": 0
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        303,
+        301
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        300,
+        303
+       ],
+       "child": 1
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 104,
+       "layers": [],
+       "chunks": [
+        303,
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": 104,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [],
+       "chunks": [],
+       "child": 2
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        300
+       ],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": 102,
+       "layers": [
+        205
+       ],
+       "chunks": [
+        304,
+        305
+       ],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [
+        301
+       ],
+       "child": 3
+      },
+      {
+       "object": 102,
+       "layers": [
+        202
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        301
+       ],
+       "child": 2
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     102,
+     203,
+     205,
+     300,
+     304,
+     305
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [
+        300,
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      }
+     ]
+    ],
+    "root": 0
+   },
+   "expected": {
+    "alive": [
+     101,
+     204,
+     300,
+     301,
+     302
+    ]
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [
+      {
+       "object": 101,
+       "layers": [
+        205
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        204
+       ],
+       "chunks": [
+        300,
+        301
+       ],
+       "child": null
+      }
+     ],
+     [],
+     [],
+     [],
+     [
+      {
+       "object": null,
+       "layers": [
+        204,
+        200
+       ],
+       "chunks": [
+        302
+       ],
+       "child": null
+      },
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [
+        304
+       ],
+       "child": null
+      },
+      {
+       "object": 105,
+       "layers": [
+        200
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ]
+    ],
+    "root": 6
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        301
+       ],
+       "child": 1
+      }
+     ],
+     [
+      {
+       "object": 103,
+       "layers": [
+        204,
+        204
+       ],
+       "chunks": [
+        305
+       ],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        302,
+        301
+       ],
+       "child": 0
+      },
+      {
+       "object": 101,
+       "layers": [
+        203
+       ],
+       "chunks": [
+        302,
+        303
+       ],
+       "child": 4
+      }
+     ],
+     [
+      {
+       "object": 105,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        304
+       ],
+       "child": 4
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        201,
+        203
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        204,
+        203
+       ],
+       "chunks": [
+        305
+       ],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [
+        201
+       ],
+       "chunks": [
+        301,
+        303
+       ],
+       "child": null
+      },
+      {
+       "object": 101,
+       "layers": [
+        202,
+        204
+       ],
+       "chunks": [],
+       "child": null
+      }
+     ],
+     [
+      {
+       "object": null,
+       "layers": [
+        200,
+        205
+       ],
+       "chunks": [
+        301,
+        304
+       ],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 5
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [],
+     [],
+     [
+      {
+       "object": 103,
+       "layers": [
+        202,
+        203
+       ],
+       "chunks": [],
+       "child": 2
+      },
+      {
+       "object": 103,
+       "layers": [],
+       "chunks": [],
+       "child": 2
+      },
+      {
+       "object": 100,
+       "layers": [],
+       "chunks": [],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 1
+   },
+   "expected": {
+    "alive": []
+   }
+  },
+  {
+   "input": {
+    "trees": [
+     [
+      {
+       "object": 101,
+       "layers": [
+        203
+       ],
+       "chunks": [],
+       "child": null
+      },
+      {
+       "object": null,
+       "layers": [
+        202,
+        201
+       ],
+       "chunks": [
+        301
+       ],
+       "child": null
+      },
+      {
+       "object": 105,
+       "layers": [
+        201,
+        203
+       ],
+       "chunks": [],
+       "child": 1
+      }
+     ],
+     [],
+     [
+      {
+       "object": 101,
+       "layers": [],
+       "chunks": [],
+       "child": 0
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [
+        300,
+        302
+       ],
+       "child": 1
+      },
+      {
+       "object": null,
+       "layers": [],
+       "chunks": [],
+       "child": 0
+      }
+     ]
+    ],
+    "root": 2
+   },
+   "expected": {
+    "alive": [
+     101,
+     105,
+     201,
+     202,
+     203,
+     300,
+     301,
+     302
+    ]
+   }
+  }
+ ],
+ "spec_sha256": "5748e0a93667de41b78eb8914bd1e6911c9e9791e9b4bf3f0113c0f9102a1b67"
+}

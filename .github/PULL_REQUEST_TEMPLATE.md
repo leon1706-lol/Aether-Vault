@@ -20,6 +20,11 @@
 - [ ] `development/CHANGELOG.md` phase entry appended; `Probleme.md` only if a real bug surfaced
 - [ ] No new top-level imports that slow cold-start (`client`/`aether_core`/`ui` stay lazy)
 - [ ] Backwards compatibility considered per VERSIONING.md (additive > breaking)
+- [ ] Guards green: `av test --meta` (docs links/facts, module-has-test, verification matrix, CI map) and `av test --formal`
+- [ ] Modeled logic changed? Spec updated, `av prove --regen-cases` run, `formal/inventory.json` still classifies every function
+- [ ] Generated docs fresh: `python scripts/build_docs.py --check` and `python scripts/docs_facts.py`
+- [ ] Safety-critical module touched? `python scripts/mutation_check.py` shows no new survivors
+- [ ] Obsidian vault regenerated (`Aether-vault-Obsidian-Vault/Essential-Tasks.md`)
 
 ## Manual verification notes
 

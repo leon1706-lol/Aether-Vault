@@ -14,7 +14,7 @@ are for — see `AGENTS.md`).
  Optional later: `contributions/extension-listings/command.aether-vault.json` publisher sidecar
    (needs numeric GitHub id; see `docs/guard/extensions/publisher-metadata.md`).
 
-## When the new PC arrives (docs/new-machine.md)
+## When the new PC arrives (docs/getting-started/new-machine.md)
 
 - `av migrate import` then `av migrate verify`, open Claude Code at the new path and check memory loads.
 - `av hardware verify` on the RTX 5080 (SHA-NI backend, CUDA sm_120, bf16), then `av hardware profile --set workstation`.

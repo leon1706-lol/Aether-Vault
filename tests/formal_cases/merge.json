@@ -1,0 +1,11442 @@
+{
+ "target": "merge",
+ "spec_files": [
+  "AetherVaultFormal/Merge.lean"
+ ],
+ "cases": [
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "base": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 2,
+     "p2": 0,
+     "p1": 1,
+     "p0": 1
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 2,
+     "p2": 0,
+     "p1": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p0": 0
+    },
+    "base": {
+     "p5": 2,
+     "p3": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p0": 1
+    },
+    "conflicts": [
+     "p5"
+    ],
+    "changed": 1,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 2,
+     "p2": 0,
+     "p1": 2
+    },
+    "conflicts": [
+     "p0",
+     "p3"
+    ],
+    "changed": 4,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p4": 0,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 2,
+     "p1": 1,
+     "p0": 1
+    },
+    "conflicts": [
+     "p5"
+    ],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 1,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p4": 2,
+     "p3": 0,
+     "p2": 1,
+     "p0": 1
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p1": 2,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p0": 1
+    },
+    "conflicts": [
+     "p1",
+     "p2",
+     "p3",
+     "p4"
+    ],
+    "changed": 2,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p2": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p3": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 4,
+    "merged": {
+     "p5": 1
+    },
+    "conflicts": [
+     "p2",
+     "p3",
+     "p4"
+    ],
+    "changed": 1,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p0": 1
+    },
+    "base": {
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p3": 2,
+     "p1": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 1,
+     "p1": 1
+    },
+    "base": {
+     "p4": 0,
+     "p3": 2,
+     "p1": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 1,
+     "p1": 1
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 5,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 2,
+     "p1": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p0": 2
+    },
+    "base": {
+     "p4": 0,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p0": 1
+    },
+    "conflicts": [
+     "p1",
+     "p3",
+     "p4",
+     "p5"
+    ],
+    "changed": 1,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 2,
+     "p2": 0,
+     "p1": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 2,
+     "p2": 0,
+     "p1": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 1,
+     "p4": 2,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p2": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p0": 0
+    },
+    "base": {
+     "p5": 2,
+     "p2": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p3": 0,
+     "p2": 0,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p3": 0,
+     "p2": 0,
+     "p1": 0,
+     "p0": 1
+    },
+    "base": {
+     "p3": 0,
+     "p2": 0,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p3": 0,
+     "p2": 0,
+     "p1": 0,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 0,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p4": 0,
+     "p3": 2,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p4": 0,
+     "p3": 2,
+     "p1": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 0,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p3": 2,
+     "p2": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p3": 2,
+     "p2": 2,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 2,
+     "p2": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p3": 2,
+     "p0": 2
+    },
+    "conflicts": [
+     "p2"
+    ],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 1,
+     "p2": 0,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 0,
+     "p1": 0,
+     "p0": 1
+    },
+    "base": {
+     "p4": 2,
+     "p2": 0,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 2,
+     "p4": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "conflicts": [
+     "p3"
+    ],
+    "changed": 1,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p1": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 0,
+     "p3": 2,
+     "p1": 0,
+     "p0": 2
+    },
+    "conflicts": [
+     "p2",
+     "p5"
+    ],
+    "changed": 5,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "base": {
+     "p5": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p2": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p3": 2,
+     "p2": 0,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p3": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p1": 1
+    },
+    "conflicts": [
+     "p0",
+     "p2"
+    ],
+    "changed": 0,
+    "added": 3
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0
+    },
+    "ours": {
+     "p4": 2,
+     "p2": 0,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 2,
+     "p4": 2,
+     "p2": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p4": 0,
+     "p3": 0,
+     "p0": 0
+    },
+    "conflicts": [
+     "p1",
+     "p2",
+     "p5"
+    ],
+    "changed": 1,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p3": 2,
+     "p2": 2,
+     "p0": 2
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 0,
+     "p3": 2,
+     "p2": 2,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p3": 2,
+     "p2": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p3": 2,
+     "p2": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 0,
+     "p4": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 4,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 1,
+     "p3": 1,
+     "p2": 0,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p2": 0,
+     "p1": 0,
+     "p0": 2
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 2,
+     "p1": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p4": 0,
+     "p2": 0,
+     "p1": 0
+    },
+    "conflicts": [
+     "p0",
+     "p3",
+     "p5"
+    ],
+    "changed": 2,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p2": 2,
+     "p1": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p2": 2,
+     "p1": 0
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p2": 2,
+     "p1": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p2": 2,
+     "p1": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p3": 0,
+     "p2": 1,
+     "p1": 1
+    },
+    "ours": {
+     "p5": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 1
+    },
+    "base": {
+     "p2": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p3": 0,
+     "p1": 1
+    },
+    "conflicts": [
+     "p2"
+    ],
+    "changed": 1,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p3": 2,
+     "p2": 1,
+     "p1": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p3": 1,
+     "p2": 2,
+     "p1": 0
+    },
+    "base": {
+     "p4": 2,
+     "p3": 2,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 2,
+     "p3": 1
+    },
+    "conflicts": [
+     "p0",
+     "p1",
+     "p2"
+    ],
+    "changed": 1,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p3": 1,
+     "p2": 0,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p0": 1
+    },
+    "base": {
+     "p3": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 0,
+     "p1": 0,
+     "p0": 1
+    },
+    "conflicts": [
+     "p5"
+    ],
+    "changed": 1,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 2,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p1": 0
+    },
+    "ours": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 1,
+     "p0": 2
+    },
+    "base": {
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 2,
+     "p2": 1
+    },
+    "conflicts": [
+     "p1"
+    ],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p2": 2,
+     "p1": 1
+    },
+    "ours": {
+     "p5": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 2
+    },
+    "base": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {},
+    "conflicts": [
+     "p1",
+     "p2",
+     "p3"
+    ],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p4": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p4": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 1,
+     "p2": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p4": 1,
+     "p2": 0,
+     "p0": 2
+    },
+    "base": {
+     "p4": 1,
+     "p2": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 1,
+     "p2": 0,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p2": 2,
+     "p1": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p1": 2
+    },
+    "base": {
+     "p4": 2,
+     "p3": 2,
+     "p1": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p2": 2,
+     "p1": 2
+    },
+    "conflicts": [
+     "p3",
+     "p4",
+     "p5"
+    ],
+    "changed": 2,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p3": 2,
+     "p2": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 2,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p4": 0,
+     "p2": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 2,
+     "p3": 2,
+     "p1": 2
+    },
+    "conflicts": [
+     "p0",
+     "p2",
+     "p4"
+    ],
+    "changed": 2,
+    "added": 3
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p2": 0,
+     "p1": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 2,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p2": 0,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 2,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p3": 1,
+     "p2": 1,
+     "p1": 0,
+     "p0": 0
+    },
+    "ours": {
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p0": 2
+    },
+    "base": {
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p3": 1,
+     "p2": 1,
+     "p1": 0,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 0,
+     "p2": 0,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 2,
+     "p0": 0
+    },
+    "conflicts": [
+     "p1",
+     "p2",
+     "p3",
+     "p5"
+    ],
+    "changed": 6,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p3": 2,
+     "p2": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p2": 1,
+     "p1": 1
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p3": 2,
+     "p1": 1
+    },
+    "conflicts": [
+     "p0",
+     "p2",
+     "p4",
+     "p5"
+    ],
+    "changed": 3,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 2,
+     "p2": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p2": 1,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p4": 2,
+     "p2": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 2,
+     "p2": 1,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 2,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 5,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 1,
+     "p3": 2,
+     "p1": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2
+    },
+    "base": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p1": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 3,
+    "merged": {
+     "p4": 1
+    },
+    "conflicts": [
+     "p1",
+     "p3"
+    ],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p3": 2,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p3": 2,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 0,
+     "p3": 2,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p3": 2,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p2": 2,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p2": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 1,
+     "p3": 0,
+     "p1": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 0,
+     "p2": 1,
+     "p1": 0
+    },
+    "base": {
+     "p4": 1,
+     "p3": 0,
+     "p1": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 2,
+     "p4": 0,
+     "p2": 1,
+     "p1": 0
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 2,
+     "p3": 1,
+     "p2": 0,
+     "p0": 0
+    },
+    "conflicts": [
+     "p1",
+     "p4"
+    ],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p3": 1,
+     "p2": 1,
+     "p1": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 1,
+     "p1": 1
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 1,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p3": 1,
+     "p2": 1,
+     "p1": 0,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 0,
+     "p1": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p2": 1,
+     "p1": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 0,
+     "p1": 1,
+     "p0": 1
+    },
+    "conflicts": [
+     "p3"
+    ],
+    "changed": 1,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p3": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 1,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p3": 2,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p1": 2
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p1": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p3": 2,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 1,
+     "p3": 2,
+     "p1": 2,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p3": 1,
+     "p2": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p3": 1,
+     "p2": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1
+    },
+    "base": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p2": 2,
+     "p1": 1
+    },
+    "conflicts": [
+     "p5"
+    ],
+    "changed": 1,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p1": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 1,
+     "p2": 1
+    },
+    "base": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 1,
+     "p2": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p1": 1,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p2": 1,
+     "p1": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p2": 1,
+     "p1": 2,
+     "p0": 0
+    },
+    "base": {
+     "p2": 1,
+     "p1": 2,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p2": 1,
+     "p1": 2,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p2": 2,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 4,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p1": 0,
+     "p0": 0
+    },
+    "ours": {
+     "p4": 1,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p4": 0,
+     "p3": 2,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 1,
+     "p3": 0,
+     "p1": 0,
+     "p0": 0
+    },
+    "conflicts": [
+     "p2"
+    ],
+    "changed": 3,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p2": 1
+    },
+    "base": {
+     "p5": 0,
+     "p2": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 1,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p1": 2
+    },
+    "ours": {
+     "p3": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p3": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p1": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 2,
+     "p3": 1,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 0
+    },
+    "base": {
+     "p4": 1,
+     "p3": 0,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 1,
+     "p2": 2,
+     "p1": 0
+    },
+    "conflicts": [
+     "p0"
+    ],
+    "changed": 1,
+    "added": 3
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p2": 2,
+     "p1": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p4": 0,
+     "p2": 0,
+     "p1": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p2": 2,
+     "p1": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p4": 0,
+     "p2": 0,
+     "p1": 1
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 0,
+     "p2": 2,
+     "p1": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 0,
+     "p2": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p2": 1,
+     "p1": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 1,
+     "p4": 2,
+     "p2": 2
+    },
+    "conflicts": [
+     "p3"
+    ],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 1,
+     "p2": 1,
+     "p1": 0
+    },
+    "ours": {
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 2
+    },
+    "base": {
+     "p3": 0,
+     "p2": 0,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p3": 1,
+     "p1": 2
+    },
+    "conflicts": [
+     "p2",
+     "p4"
+    ],
+    "changed": 2,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 0,
+     "p1": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2
+    },
+    "base": {
+     "p5": 2,
+     "p3": 2,
+     "p2": 0,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 0,
+     "p4": 0
+    },
+    "conflicts": [
+     "p0",
+     "p1",
+     "p2",
+     "p3"
+    ],
+    "changed": 3,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 2,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 2,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 2,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 2,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p1": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 0,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 0,
+     "p2": 0,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 0,
+     "p0": 2
+    },
+    "conflicts": [
+     "p1"
+    ],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 5,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p3": 1,
+     "p2": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 2,
+     "p3": 1,
+     "p2": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 2,
+     "p2": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 0,
+     "p2": 0,
+     "p1": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p4": 2,
+     "p2": 1,
+     "p0": 0
+    },
+    "conflicts": [
+     "p1",
+     "p3"
+    ],
+    "changed": 5,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p2": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p2": 1,
+     "p0": 1
+    },
+    "conflicts": [
+     "p1",
+     "p3",
+     "p4"
+    ],
+    "changed": 3,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p3": 0,
+     "p2": 0,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p1": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p0": 0
+    },
+    "conflicts": [
+     "p2",
+     "p4",
+     "p5"
+    ],
+    "changed": 1,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p2": 2,
+     "p1": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p4": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "base": {
+     "p4": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 2,
+     "p2": 2,
+     "p1": 2,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 2,
+     "p3": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p3": 1,
+     "p2": 2,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p2": 2,
+     "p0": 1
+    },
+    "conflicts": [
+     "p1",
+     "p3",
+     "p4"
+    ],
+    "changed": 1,
+    "added": 3
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p2": 1,
+     "p1": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p2": 1,
+     "p1": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 2
+    },
+    "conflicts": [
+     "p0",
+     "p2",
+     "p3"
+    ],
+    "changed": 3,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p2": 2,
+     "p1": 0,
+     "p0": 0
+    },
+    "base": {
+     "p5": 2,
+     "p4": 2,
+     "p2": 2,
+     "p1": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p3": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p3": 2,
+     "p2": 0,
+     "p1": 0
+    },
+    "base": {
+     "p5": 0,
+     "p3": 2,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p3": 2,
+     "p2": 0,
+     "p1": 0
+    },
+    "conflicts": [],
+    "changed": 1,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p3": 1,
+     "p2": 0,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p4": 0,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    },
+    "base": {
+     "p3": 1,
+     "p2": 0,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 0,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p3": 2,
+     "p2": 0,
+     "p1": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2,
+     "p2": 1,
+     "p1": 2,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p2": 0,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p3": 2,
+     "p2": 1,
+     "p1": 2
+    },
+    "conflicts": [
+     "p0",
+     "p4",
+     "p5"
+    ],
+    "changed": 4,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p2": 1,
+     "p1": 1
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p4": 2,
+     "p2": 0,
+     "p1": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p3": 1,
+     "p0": 0
+    },
+    "conflicts": [
+     "p1",
+     "p2",
+     "p4",
+     "p5"
+    ],
+    "changed": 4,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 0
+    },
+    "base": {
+     "p4": 1,
+     "p3": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0
+    },
+    "conflicts": [
+     "p0",
+     "p5"
+    ],
+    "changed": 4,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 0
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 0,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 2,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 2,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 0,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 0,
+     "p2": 1,
+     "p1": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p2": 1,
+     "p1": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p2": 1,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 0,
+     "p2": 1,
+     "p1": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p2": 0,
+     "p1": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p2": 0,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p2": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 2,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p2": 1,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p4": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "base": {
+     "p5": 2,
+     "p4": 0,
+     "p2": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p4": 2,
+     "p3": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "conflicts": [
+     "p5"
+    ],
+    "changed": 1,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1
+    },
+    "ours": {
+     "p5": 2,
+     "p3": 0,
+     "p2": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 2,
+     "p3": 0,
+     "p2": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1,
+     "p0": 1
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 4,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 2,
+     "p3": 1,
+     "p2": 0,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p3": 1,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "base": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 0,
+     "p1": 2
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p3": 1
+    },
+    "conflicts": [
+     "p0",
+     "p1",
+     "p2",
+     "p4"
+    ],
+    "changed": 2,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p2": 1,
+     "p1": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 1,
+     "p2": 0,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p2": 1,
+     "p1": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 1,
+     "p4": 1,
+     "p2": 0,
+     "p1": 1,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 2,
+     "p3": 0,
+     "p1": 0,
+     "p0": 0
+    },
+    "ours": {
+     "p2": 0,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 4,
+    "merged": {
+     "p0": 0
+    },
+    "conflicts": [
+     "p1",
+     "p2",
+     "p3",
+     "p4"
+    ],
+    "changed": 1,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 2,
+     "p2": 2,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 2,
+     "p2": 2,
+     "p1": 2,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p2": 0,
+     "p1": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 2,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p0": 0
+    },
+    "conflicts": [
+     "p1",
+     "p2",
+     "p4",
+     "p5"
+    ],
+    "changed": 1,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p3": 2,
+     "p1": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p4": 0,
+     "p3": 2,
+     "p1": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 1,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 1,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p3": 1,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 0,
+     "p4": 1,
+     "p1": 1
+    },
+    "conflicts": [
+     "p0"
+    ],
+    "changed": 3,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p4": 0,
+     "p3": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p4": 0,
+     "p3": 2,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 1,
+     "p3": 1,
+     "p2": 1,
+     "p0": 0
+    },
+    "conflicts": [
+     "p1"
+    ],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 0,
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 0,
+     "p1": 1
+    },
+    "conflicts": [
+     "p0",
+     "p2"
+    ],
+    "changed": 3,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 0,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p2": 1,
+     "p1": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "conflicts": [
+     "p2"
+    ],
+    "changed": 1,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 2,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p4": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 2
+    },
+    "base": {
+     "p4": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 2,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 0
+    },
+    "base": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p2": 1,
+     "p1": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p4": 2,
+     "p2": 0,
+     "p1": 2,
+     "p0": 0
+    },
+    "base": {
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p4": 1,
+     "p2": 1,
+     "p0": 0
+    },
+    "conflicts": [
+     "p1",
+     "p3"
+    ],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p2": 0,
+     "p1": 2,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p2": 0,
+     "p1": 2,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 2,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 2,
+     "p3": 2,
+     "p2": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 2,
+     "p2": 0,
+     "p1": 0,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 0,
+     "p1": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 0,
+     "p3": 2,
+     "p0": 0
+    },
+    "conflicts": [
+     "p1",
+     "p2"
+    ],
+    "changed": 3,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p1": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p1": 2,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 0,
+     "p2": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    },
+    "base": {
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 0,
+     "p2": 2,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p1": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 2,
+     "p3": 1,
+     "p2": 2,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p3": 1,
+     "p2": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p1": 1,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 1,
+     "p3": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "base": {
+     "p3": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p3": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "conflicts": [
+     "p4"
+    ],
+    "changed": 1,
+    "added": 3
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p1": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 0
+    },
+    "base": {
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 3,
+    "merged": {
+     "p4": 1,
+     "p3": 1
+    },
+    "conflicts": [
+     "p1",
+     "p5"
+    ],
+    "changed": 1,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "base": {
+     "p3": 0,
+     "p2": 1,
+     "p1": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 0,
+     "p1": 1
+    },
+    "conflicts": [
+     "p0",
+     "p2"
+    ],
+    "changed": 1,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p3": 2,
+     "p2": 0,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p4": 2,
+     "p2": 0,
+     "p0": 1
+    },
+    "base": {
+     "p4": 1,
+     "p3": 2,
+     "p2": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p2": 0,
+     "p1": 0,
+     "p0": 1
+    },
+    "conflicts": [
+     "p4"
+    ],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 1
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p3": 1,
+     "p2": 0,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p3": 0,
+     "p2": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 0,
+     "p2": 1,
+     "p1": 2
+    },
+    "conflicts": [
+     "p0",
+     "p3"
+    ],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p3": 0,
+     "p1": 1,
+     "p0": 1
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 1,
+     "p3": 0,
+     "p1": 1,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p1": 2,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 1,
+     "p4": 2
+    },
+    "conflicts": [
+     "p0",
+     "p1",
+     "p3"
+    ],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1
+    },
+    "base": {
+     "p4": 0,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 5,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p3": 1,
+     "p1": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p2": 1,
+     "p1": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p3": 0,
+     "p1": 0
+    },
+    "conflicts": [
+     "p2",
+     "p4"
+    ],
+    "changed": 5,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p4": 0,
+     "p3": 0,
+     "p2": 2,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p4": 0,
+     "p3": 0,
+     "p2": 2,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 1,
+     "p3": 2,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 0,
+     "p2": 1
+    },
+    "base": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 0,
+     "p2": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 1,
+     "p3": 2,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p3": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 0,
+     "p3": 2,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p1": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p0": 1
+    },
+    "base": {
+     "p5": 2,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0
+    },
+    "conflicts": [
+     "p0"
+    ],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 1,
+     "p1": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "base": {
+     "p4": 1,
+     "p1": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 3
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p2": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p2": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p2": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p2": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 1,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 2,
+     "p3": 2,
+     "p2": 0,
+     "p0": 0
+    },
+    "base": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 2,
+     "p3": 2,
+     "p2": 0,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 1,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p4": 2,
+     "p3": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p2": 2
+    },
+    "conflicts": [
+     "p0",
+     "p1"
+    ],
+    "changed": 2,
+    "added": 4
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 0,
+     "p2": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p3": 2,
+     "p2": 1,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 1,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 0,
+     "p2": 2,
+     "p0": 2
+    },
+    "conflicts": [
+     "p3",
+     "p4"
+    ],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p2": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p2": 0,
+     "p1": 0
+    },
+    "base": {
+     "p5": 0,
+     "p3": 1,
+     "p2": 0,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p4": 0,
+     "p2": 2
+    },
+    "conflicts": [
+     "p0",
+     "p3",
+     "p5"
+    ],
+    "changed": 2,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p3": 2,
+     "p2": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p1": 2,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p3": 2,
+     "p2": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p1": 2,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 1,
+    "added": 3
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p3": 1,
+     "p2": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p1": 0,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p3": 1,
+     "p2": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p1": 0,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 1,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p2": 2
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 0,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p2": 2
+    },
+    "conflicts": [
+     "p0",
+     "p1",
+     "p4",
+     "p5"
+    ],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 2,
+     "p2": 0,
+     "p1": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 2,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p3": 1,
+     "p2": 0,
+     "p1": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 2,
+     "p2": 2,
+     "p1": 2
+    },
+    "conflicts": [
+     "p0",
+     "p3",
+     "p5"
+    ],
+    "changed": 5,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p2": 0,
+     "p1": 0,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p3": 2,
+     "p2": 1,
+     "p0": 1
+    },
+    "base": {
+     "p5": 2,
+     "p3": 2,
+     "p2": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p2": 0,
+     "p1": 0,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 2,
+     "p1": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p3": 1,
+     "p2": 0,
+     "p1": 0
+    },
+    "base": {
+     "p5": 0,
+     "p3": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 2,
+     "p2": 0
+    },
+    "conflicts": [
+     "p0",
+     "p1"
+    ],
+    "changed": 0,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p1": 0,
+     "p0": 0
+    },
+    "ours": {
+     "p4": 0,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0,
+     "p0": 0
+    },
+    "base": {
+     "p4": 0,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p1": 0,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 2,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p2": 0,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 2,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 3,
+    "merged": {
+     "p5": 0,
+     "p2": 0,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 1,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 2,
+     "p2": 1,
+     "p1": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 2,
+     "p2": 1,
+     "p1": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 2,
+     "p2": 1,
+     "p1": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 2,
+     "p2": 1,
+     "p1": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 1,
+     "p2": 0,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 0
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 1,
+     "p2": 0,
+     "p1": 1,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p3": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "base": {
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 0,
+     "p3": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p3": 0,
+     "p2": 2,
+     "p1": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 0
+    },
+    "base": {
+     "p5": 2,
+     "p4": 0,
+     "p2": 1,
+     "p1": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p2": 2,
+     "p1": 2
+    },
+    "conflicts": [
+     "p3",
+     "p4"
+    ],
+    "changed": 2,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p2": 0,
+     "p1": 0,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 1
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 1,
+     "p2": 0,
+     "p1": 0,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p2": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p3": 1,
+     "p2": 1,
+     "p1": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 0,
+     "p2": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 3,
+    "merged": {
+     "p1": 1
+    },
+    "conflicts": [
+     "p0",
+     "p2",
+     "p3",
+     "p4"
+    ],
+    "changed": 2,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 0,
+     "p1": 1
+    },
+    "base": {
+     "p4": 1,
+     "p3": 0,
+     "p2": 0,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p4": 2,
+     "p3": 0
+    },
+    "conflicts": [
+     "p1",
+     "p5"
+    ],
+    "changed": 1,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p2": 1,
+     "p1": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p4": 2,
+     "p1": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p3": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "conflicts": [
+     "p4"
+    ],
+    "changed": 2,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p3": 1,
+     "p2": 0,
+     "p1": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 2,
+     "p1": 0,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p3": 1,
+     "p2": 0,
+     "p1": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 2,
+     "p1": 0,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p3": 2,
+     "p1": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p3": 2,
+     "p1": 2
+    },
+    "base": {
+     "p5": 0,
+     "p3": 2,
+     "p1": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p3": 2,
+     "p1": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 2,
+     "p2": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p1": 2,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 2,
+     "p2": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p1": 2,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p2": 1,
+     "p1": 1
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p1": 2,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 0,
+     "p4": 0,
+     "p2": 1,
+     "p1": 1
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 2,
+     "p3": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p4": 0,
+     "p2": 2,
+     "p0": 1
+    },
+    "base": {
+     "p3": 0,
+     "p2": 2,
+     "p1": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p2": 1,
+     "p0": 2
+    },
+    "conflicts": [
+     "p1",
+     "p3",
+     "p4"
+    ],
+    "changed": 0,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p1": 0,
+     "p0": 0
+    },
+    "ours": {
+     "p4": 1,
+     "p3": 2,
+     "p1": 1
+    },
+    "base": {
+     "p5": 0,
+     "p1": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p4": 1,
+     "p3": 2,
+     "p1": 1
+    },
+    "conflicts": [],
+    "changed": 1,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 0,
+     "p2": 0,
+     "p1": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 1,
+     "p2": 2,
+     "p1": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p4": 0,
+     "p0": 0
+    },
+    "conflicts": [
+     "p1",
+     "p2",
+     "p5"
+    ],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p2": 1,
+     "p1": 2,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p3": 0,
+     "p2": 1,
+     "p1": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 1,
+     "p2": 2,
+     "p1": 2
+    },
+    "conflicts": [
+     "p0",
+     "p3",
+     "p4"
+    ],
+    "changed": 3,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p2": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p2": 1
+    },
+    "base": {
+     "p5": 2,
+     "p4": 0,
+     "p2": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p2": 1
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 1,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1
+    },
+    "base": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 1,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 2
+    },
+    "base": {
+     "p5": 2,
+     "p4": 0,
+     "p2": 0,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 3,
+    "merged": {
+     "p5": 1,
+     "p4": 1
+    },
+    "conflicts": [
+     "p3"
+    ],
+    "changed": 2,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p1": 0,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p3": 2,
+     "p1": 1
+    },
+    "base": {
+     "p5": 2,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p4": 1,
+     "p1": 0,
+     "p0": 0
+    },
+    "conflicts": [
+     "p3"
+    ],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p2": 0,
+     "p0": 0
+    },
+    "ours": {
+     "p4": 0,
+     "p2": 0,
+     "p0": 0
+    },
+    "base": {
+     "p4": 0,
+     "p2": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 0,
+     "p2": 0,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 1,
+     "p2": 0,
+     "p1": 0,
+     "p0": 2
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p2": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p4": 1,
+     "p2": 1
+    },
+    "conflicts": [
+     "p0",
+     "p1"
+    ],
+    "changed": 1,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p3": 2,
+     "p2": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0
+    },
+    "conflicts": [
+     "p0",
+     "p1",
+     "p2",
+     "p3",
+     "p4"
+    ],
+    "changed": 4,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 1,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 2,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "base": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 0,
+     "p1": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 2
+    },
+    "conflicts": [
+     "p0",
+     "p4"
+    ],
+    "changed": 3,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 1,
+     "p3": 2,
+     "p2": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p1": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 1,
+     "p3": 2,
+     "p2": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p3": 2,
+     "p1": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p3": 2,
+     "p1": 2,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p3": 1,
+     "p1": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p2": 0,
+     "p1": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p3": 0,
+     "p1": 2,
+     "p0": 0
+    },
+    "conflicts": [
+     "p4"
+    ],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p3": 0,
+     "p2": 2,
+     "p1": 0
+    },
+    "ours": {
+     "p3": 0,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p3": 0,
+     "p2": 2,
+     "p1": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p3": 0,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 1,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 2,
+     "p2": 0,
+     "p1": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1
+    },
+    "base": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 2,
+     "p2": 0,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 1,
+     "p3": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 0,
+     "p2": 0
+    },
+    "base": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 2,
+     "p2": 0,
+     "p1": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p4": 1,
+     "p3": 0,
+     "p0": 0
+    },
+    "conflicts": [
+     "p1",
+     "p5"
+    ],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 0,
+     "p2": 0,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p1": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p4": 2,
+     "p3": 0,
+     "p2": 0
+    },
+    "conflicts": [
+     "p0",
+     "p1",
+     "p5"
+    ],
+    "changed": 2,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 2,
+     "p2": 0,
+     "p1": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p1": 2
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p1": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 2,
+     "p2": 0,
+     "p1": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p3": 1,
+     "p1": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p2": 1,
+     "p0": 1
+    },
+    "base": {
+     "p4": 0,
+     "p3": 0,
+     "p2": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p1": 0
+    },
+    "conflicts": [
+     "p3",
+     "p5"
+    ],
+    "changed": 0,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p2": 0,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 3,
+    "merged": {
+     "p2": 0,
+     "p1": 1,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 1,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p2": 1,
+     "p1": 0,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 0,
+     "p1": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p1": 0,
+     "p0": 2
+    },
+    "conflicts": [
+     "p5"
+    ],
+    "changed": 3,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 2,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    },
+    "base": {
+     "p4": 2,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 2,
+     "p2": 0,
+     "p1": 0,
+     "p0": 0
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p2": 0,
+     "p1": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p1": 0,
+     "p0": 0
+    },
+    "conflicts": [
+     "p4"
+    ],
+    "changed": 4,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p2": 1,
+     "p1": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p3": 0,
+     "p1": 1
+    },
+    "base": {
+     "p4": 1,
+     "p3": 2,
+     "p2": 0,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 3,
+    "merged": {
+     "p1": 1
+    },
+    "conflicts": [
+     "p2",
+     "p3",
+     "p5"
+    ],
+    "changed": 2,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p1": 2,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p1": 2,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "base": {
+     "p3": 1,
+     "p2": 2,
+     "p1": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p4": 0,
+     "p2": 0,
+     "p0": 2
+    },
+    "conflicts": [
+     "p5"
+    ],
+    "changed": 1,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p2": 0,
+     "p1": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2,
+     "p2": 1,
+     "p1": 1
+    },
+    "base": {
+     "p5": 0,
+     "p3": 1,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 1,
+     "p4": 2,
+     "p1": 1
+    },
+    "conflicts": [
+     "p0",
+     "p2"
+    ],
+    "changed": 2,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 1
+    },
+    "base": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 1
+    },
+    "conflicts": [
+     "p0",
+     "p1",
+     "p2",
+     "p3"
+    ],
+    "changed": 5,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 2,
+     "p2": 0,
+     "p1": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 2,
+     "p2": 0,
+     "p1": 2,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 0,
+     "p1": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p3": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 0,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p3": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p4": 2,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0
+    },
+    "base": {
+     "p4": 2,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p4": 1,
+     "p3": 0,
+     "p2": 1,
+     "p1": 2,
+     "p0": 0
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 2,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p4": 0,
+     "p3": 0
+    },
+    "conflicts": [
+     "p0",
+     "p1",
+     "p2"
+    ],
+    "changed": 3,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "base": {
+     "p5": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p0": 2
+    },
+    "base": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p2": 2,
+     "p1": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p2": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p2": 2,
+     "p1": 2,
+     "p0": 2
+    },
+    "conflicts": [
+     "p4"
+    ],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p4": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p4": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "conflicts": [
+     "p2"
+    ],
+    "changed": 3,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p2": 0
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p2": 0
+    },
+    "conflicts": [
+     "p0"
+    ],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p2": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p2": 1,
+     "p1": 2
+    },
+    "base": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p2": 2,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 1,
+     "p4": 0,
+     "p2": 1,
+     "p1": 2
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 2,
+     "p2": 1
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 2,
+     "p2": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 4,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p3": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p4": 0,
+     "p3": 1,
+     "p0": 0
+    },
+    "base": {
+     "p4": 0,
+     "p3": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 0,
+     "p3": 1,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 2,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 0,
+     "p1": 0,
+     "p0": 1
+    },
+    "base": {
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p1": 2
+    },
+    "conflicts": [
+     "p0",
+     "p4",
+     "p5"
+    ],
+    "changed": 2,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p2": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p2": 1
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p3": 1,
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 0,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p1": 2,
+     "p0": 1
+    },
+    "conflicts": [
+     "p3",
+     "p4",
+     "p5"
+    ],
+    "changed": 5,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 2,
+     "p1": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p2": 2,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 2,
+     "p1": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 3,
+    "merged": {
+     "p5": 0,
+     "p2": 2,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 1,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p3": 0,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p3": 0,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p3": 0,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p3": 0,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p4": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 1,
+     "p2": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "conflicts": [
+     "p3",
+     "p4",
+     "p5"
+    ],
+    "changed": 1,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 1
+    },
+    "base": {
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 4,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p2": 0,
+     "p1": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p3": 0,
+     "p2": 1,
+     "p1": 2
+    },
+    "base": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p2": 1,
+     "p1": 2
+    },
+    "conflicts": [
+     "p4",
+     "p5"
+    ],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p3": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p3": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 1
+    },
+    "base": {
+     "p3": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p3": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "base": {
+     "p5": 0,
+     "p4": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 4,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p3": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 0
+    },
+    "base": {
+     "p4": 1,
+     "p3": 1,
+     "p2": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p2": 0,
+     "p0": 1
+    },
+    "conflicts": [
+     "p1",
+     "p3",
+     "p4",
+     "p5"
+    ],
+    "changed": 1,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 1,
+     "p3": 2,
+     "p2": 2,
+     "p1": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p3": 2,
+     "p2": 2,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p3": 1,
+     "p2": 2
+    },
+    "conflicts": [
+     "p0",
+     "p1",
+     "p4"
+    ],
+    "changed": 3,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 2,
+     "p2": 2,
+     "p1": 0,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "base": {
+     "p4": 2,
+     "p3": 2,
+     "p2": 1,
+     "p1": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p4": 2,
+     "p1": 0
+    },
+    "conflicts": [
+     "p0",
+     "p2",
+     "p3"
+    ],
+    "changed": 1,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p2": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p2": 0,
+     "p1": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p2": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p2": 0,
+     "p1": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 2,
+     "p2": 1,
+     "p1": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p2": 2
+    },
+    "conflicts": [
+     "p0",
+     "p1",
+     "p3",
+     "p4",
+     "p5"
+    ],
+    "changed": 5,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 0,
+     "p2": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 0,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 0,
+     "p2": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 0,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 4,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p4": 2,
+     "p3": 1,
+     "p2": 0,
+     "p1": 0,
+     "p0": 2
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p4": 2,
+     "p3": 1,
+     "p2": 0,
+     "p1": 0,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 4,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p2": 2,
+     "p1": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p2": 2,
+     "p0": 2
+    },
+    "base": {
+     "p1": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p4": 2,
+     "p2": 2
+    },
+    "conflicts": [
+     "p5"
+    ],
+    "changed": 0,
+    "added": 3
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p3": 0,
+     "p2": 1,
+     "p1": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 1,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 1,
+     "p1": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p3": 0,
+     "p2": 1,
+     "p1": 1,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 0,
+     "p2": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p2": 0,
+     "p1": 0,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p2": 0,
+     "p1": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 0,
+     "p2": 0,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p3": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p3": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p3": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p3": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 2,
+     "p2": 1,
+     "p1": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p2": 1,
+     "p1": 2
+    },
+    "base": {
+     "p5": 2,
+     "p4": 2,
+     "p2": 1,
+     "p1": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 2,
+     "p2": 1,
+     "p1": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p3": 1,
+     "p2": 2,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p3": 0,
+     "p2": 2,
+     "p1": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 1,
+     "p3": 1,
+     "p2": 2,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 1,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p3": 2,
+     "p2": 2,
+     "p1": 0
+    },
+    "base": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p3": 2,
+     "p2": 2,
+     "p1": 0
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p1": 2
+    },
+    "base": {
+     "p1": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 1,
+     "p1": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p1": 0,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p3": 2,
+     "p2": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p3": 0,
+     "p0": 0
+    },
+    "conflicts": [
+     "p1",
+     "p4",
+     "p5"
+    ],
+    "changed": 2,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p3": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p3": 1,
+     "p1": 0,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p1": 0
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p3": 2
+    },
+    "conflicts": [
+     "p0"
+    ],
+    "changed": 0,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 0,
+     "p2": 1,
+     "p1": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 0,
+     "p1": 2,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 0,
+     "p1": 2,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 0,
+     "p2": 1,
+     "p1": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p2": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p2": 1,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 1,
+     "p1": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 2
+    },
+    "base": {
+     "p4": 1,
+     "p3": 1,
+     "p2": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p4": 2,
+     "p0": 2
+    },
+    "conflicts": [
+     "p1",
+     "p2",
+     "p5"
+    ],
+    "changed": 3,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 1,
+     "p2": 0,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 1,
+     "p0": 1
+    },
+    "conflicts": [
+     "p1",
+     "p5"
+    ],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p3": 0,
+     "p1": 1
+    },
+    "base": {
+     "p3": 0,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p3": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 1,
+     "p2": 1,
+     "p1": 0
+    },
+    "base": {
+     "p5": 1,
+     "p3": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 1,
+     "p2": 1,
+     "p1": 0
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p2": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 2,
+     "p2": 0,
+     "p1": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p2": 2
+    },
+    "conflicts": [
+     "p1",
+     "p5"
+    ],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 0,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p3": 0,
+     "p0": 1
+    },
+    "conflicts": [
+     "p1",
+     "p2",
+     "p4"
+    ],
+    "changed": 4,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 0,
+     "p1": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p3": 2,
+     "p2": 0,
+     "p1": 1
+    },
+    "ours": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p3": 2,
+     "p2": 0,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 1,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p0": 0
+    },
+    "base": {
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p2": 1,
+     "p1": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 0,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p4": 2
+    },
+    "conflicts": [
+     "p1",
+     "p2",
+     "p3",
+     "p5"
+    ],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 0,
+     "p2": 1
+    },
+    "ours": {
+     "p5": 2,
+     "p3": 1,
+     "p2": 0,
+     "p0": 0
+    },
+    "base": {
+     "p5": 2,
+     "p3": 1,
+     "p2": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 0,
+     "p2": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p2": 1,
+     "p1": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p2": 1,
+     "p1": 0
+    },
+    "base": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p2": 1,
+     "p1": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p2": 1,
+     "p1": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p3": 1,
+     "p2": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p3": 1,
+     "p2": 0,
+     "p0": 2
+    },
+    "base": {
+     "p3": 1,
+     "p2": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p3": 1,
+     "p2": 0,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 1,
+     "p3": 1,
+     "p2": 0,
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p3": 1,
+     "p2": 0,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p4": 1,
+     "p3": 1,
+     "p2": 0,
+     "p1": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p3": 1,
+     "p2": 0,
+     "p1": 2,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p2": 0,
+     "p1": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p2": 2,
+     "p1": 1,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p2": 0,
+     "p1": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p4": 0,
+     "p2": 2,
+     "p1": 1,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 4,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 0,
+     "p2": 0,
+     "p1": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p2": 0,
+     "p1": 1
+    },
+    "base": {
+     "p5": 1,
+     "p3": 2,
+     "p1": 2,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 0,
+     "p3": 0,
+     "p2": 0
+    },
+    "conflicts": [
+     "p1",
+     "p4"
+    ],
+    "changed": 1,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p1": 1
+    },
+    "ours": {
+     "p4": 2,
+     "p2": 2,
+     "p0": 0
+    },
+    "base": {
+     "p4": 2,
+     "p2": 2,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p1": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p3": 0,
+     "p2": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p4": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 2,
+     "p1": 2
+    }
+   },
+   "expected": {
+    "removed": 3,
+    "merged": {
+     "p2": 2
+    },
+    "conflicts": [
+     "p0",
+     "p3",
+     "p5"
+    ],
+    "changed": 0,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p4": 1,
+     "p3": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p4": 1,
+     "p3": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 4,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 0,
+     "p2": 2,
+     "p1": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 0,
+     "p2": 2,
+     "p1": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 0,
+     "p2": 2,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 0,
+     "p2": 2,
+     "p1": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p3": 2,
+     "p1": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p2": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 2,
+     "p0": 1
+    },
+    "conflicts": [
+     "p1",
+     "p2",
+     "p4"
+    ],
+    "changed": 3,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p1": 2
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p2": 0,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p1": 2
+    },
+    "conflicts": [
+     "p0",
+     "p5"
+    ],
+    "changed": 3,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p2": 1,
+     "p1": 0,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 1,
+     "p2": 1,
+     "p1": 0,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p2": 1,
+     "p1": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 1,
+     "p2": 1,
+     "p1": 0,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p2": 2,
+     "p1": 0,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 0,
+     "p2": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p2": 2,
+     "p1": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 2,
+     "p4": 0,
+     "p2": 1,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p4": 2,
+     "p3": 0,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p4": 2,
+     "p3": 0,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p3": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p2": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p2": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p3": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p3": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p3": 1,
+     "p1": 2
+    },
+    "conflicts": [
+     "p0",
+     "p4",
+     "p5"
+    ],
+    "changed": 2,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p3": 0,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p3": 0,
+     "p1": 0,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 1,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 1,
+     "p2": 1,
+     "p1": 0,
+     "p0": 2
+    },
+    "conflicts": [
+     "p3",
+     "p4"
+    ],
+    "changed": 5,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 2,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p4": 0,
+     "p3": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 0,
+     "p1": 2,
+     "p0": 1
+    },
+    "conflicts": [
+     "p3",
+     "p5"
+    ],
+    "changed": 1,
+    "added": 3
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 2,
+     "p1": 0,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 2,
+     "p1": 0,
+     "p0": 0
+    },
+    "base": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 2,
+     "p1": 0,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 2,
+     "p1": 0,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p2": 2,
+     "p1": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 2,
+     "p2": 1,
+     "p1": 1
+    },
+    "base": {
+     "p5": 0,
+     "p4": 2,
+     "p2": 1,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p2": 2,
+     "p1": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1
+    },
+    "ours": {
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1
+    },
+    "base": {
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p3": 2,
+     "p2": 0,
+     "p0": 2
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p2": 2,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 0,
+     "p3": 2,
+     "p2": 0,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 1,
+     "p2": 2,
+     "p1": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 0,
+     "p2": 1,
+     "p0": 2
+    },
+    "base": {
+     "p5": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 2,
+     "p2": 2,
+     "p0": 2
+    },
+    "conflicts": [
+     "p1",
+     "p3",
+     "p4"
+    ],
+    "changed": 2,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p2": 0,
+     "p1": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p2": 2,
+     "p1": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 0,
+     "p2": 0,
+     "p1": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 1,
+     "p1": 1
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 1,
+     "p1": 1
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 1,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 1,
+     "p1": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p1": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 2,
+     "p4": 2,
+     "p1": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p1": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p5": 1,
+     "p0": 0
+    },
+    "conflicts": [
+     "p1",
+     "p2",
+     "p3",
+     "p4"
+    ],
+    "changed": 3,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p2": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "base": {
+     "p2": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 0,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 3
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p1": 0,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p3": 1,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 1,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 2,
+     "p0": 2
+    },
+    "conflicts": [
+     "p1",
+     "p2",
+     "p4"
+    ],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p3": 0,
+     "p2": 0
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 2,
+     "p3": 0,
+     "p2": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p2": 0,
+     "p1": 2,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 3
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p3": 2,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p3": 2,
+     "p1": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 2
+    },
+    "ours": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p1": 2,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p3": 2,
+     "p1": 2
+    },
+    "conflicts": [
+     "p0",
+     "p2",
+     "p4"
+    ],
+    "changed": 5,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 2,
+     "p3": 1,
+     "p2": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 1,
+     "p4": 0,
+     "p3": 2,
+     "p0": 0
+    },
+    "conflicts": [],
+    "changed": 1,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 2,
+     "p3": 1,
+     "p1": 0
+    },
+    "ours": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 1,
+     "p1": 2,
+     "p0": 2
+    },
+    "base": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 1,
+     "p2": 0,
+     "p1": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p3": 2
+    },
+    "conflicts": [
+     "p0",
+     "p1",
+     "p2",
+     "p4"
+    ],
+    "changed": 5,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 2,
+     "p2": 0,
+     "p1": 2,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 1,
+     "p2": 2,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p4": 1,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p4": 0,
+     "p1": 2,
+     "p0": 1
+    },
+    "conflicts": [
+     "p2",
+     "p3",
+     "p5"
+    ],
+    "changed": 3,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p3": 0,
+     "p2": 1,
+     "p1": 1,
+     "p0": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p3": 2,
+     "p2": 0,
+     "p1": 0
+    },
+    "base": {
+     "p4": 0,
+     "p2": 2,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 1,
+     "p1": 0,
+     "p0": 0
+    },
+    "conflicts": [
+     "p2",
+     "p3"
+    ],
+    "changed": 2,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p4": 2,
+     "p3": 0,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p4": 2,
+     "p3": 0,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 1,
+     "p1": 1,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 0
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 0,
+     "p2": 2,
+     "p1": 1,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 0,
+     "p2": 2,
+     "p1": 1,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p4": 0
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p2": 0,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 2,
+     "p2": 0,
+     "p1": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 1,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 1,
+     "p1": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 1,
+     "p1": 2
+    },
+    "base": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 1,
+     "p1": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 1,
+     "p1": 2
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p4": 0,
+     "p3": 2,
+     "p2": 2,
+     "p0": 2
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1,
+     "p0": 0
+    },
+    "base": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1,
+     "p0": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 0,
+     "p2": 1,
+     "p1": 0,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p4": 2,
+     "p1": 2
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 1,
+     "p3": 0,
+     "p2": 2
+    },
+    "base": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 0,
+     "p2": 2,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p4": 1
+    },
+    "conflicts": [
+     "p1",
+     "p5"
+    ],
+    "changed": 2,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p3": 0,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 0,
+     "p2": 0,
+     "p0": 0
+    },
+    "base": {
+     "p5": 1,
+     "p2": 2,
+     "p1": 2
+    }
+   },
+   "expected": {
+    "removed": 1,
+    "merged": {
+     "p5": 2,
+     "p4": 0,
+     "p3": 0
+    },
+    "conflicts": [
+     "p0",
+     "p1",
+     "p2"
+    ],
+    "changed": 2,
+    "added": 2
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "base": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 2,
+     "p4": 2,
+     "p3": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 0,
+    "added": 0
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 2,
+     "p1": 0,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 2,
+     "p3": 0,
+     "p1": 1,
+     "p0": 2
+    },
+    "base": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 1,
+     "p2": 0,
+     "p1": 1
+    }
+   },
+   "expected": {
+    "removed": 2,
+    "merged": {
+     "p1": 0
+    },
+    "conflicts": [
+     "p0",
+     "p3",
+     "p4",
+     "p5"
+    ],
+    "changed": 2,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p0": 1
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 1,
+     "p2": 0,
+     "p1": 2
+    },
+    "base": {
+     "p5": 0,
+     "p4": 1,
+     "p3": 0,
+     "p2": 0
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 1,
+     "p4": 2,
+     "p3": 1,
+     "p1": 2,
+     "p0": 1
+    },
+    "conflicts": [],
+    "changed": 2,
+    "added": 1
+   }
+  },
+  {
+   "kind": "merge",
+   "input": {
+    "theirs": {
+     "p5": 0,
+     "p4": 2,
+     "p3": 0,
+     "p2": 0,
+     "p1": 1,
+     "p0": 2
+    },
+    "ours": {
+     "p5": 0,
+     "p4": 0,
+     "p3": 1,
+     "p2": 1,
+     "p1": 2,
+     "p0": 2
+    },
+    "base": {
+     "p5": 1,
+     "p4": 1,
+     "p3": 2,
+     "p2": 2,
+     "p0": 2
+    }
+   },
+   "expected": {
+    "removed": 0,
+    "merged": {
+     "p5": 0,
+     "p0": 2
+    },
+    "conflicts": [
+     "p1",
+     "p2",
+     "p3",
+     "p4"
+    ],
+    "changed": 4,
+    "added": 1
+   }
+  },
+  {
+   "kind": "flat",
+   "input": {
+    "keys": [
+     "a"
+    ]
+   },
+   "expected": {
+    "flat": true
+   }
+  },
+  {
+   "kind": "flat",
+   "input": {
+    "keys": [
+     "code",
+     "a"
+    ]
+   },
+   "expected": {
+    "flat": false
+   }
+  },
+  {
+   "kind": "flat",
+   "input": {
+    "keys": [
+     "artifacts"
+    ]
+   },
+   "expected": {
+    "flat": false
+   }
+  },
+  {
+   "kind": "flat",
+   "input": {
+    "keys": []
+   },
+   "expected": {
+    "flat": true
+   }
+  },
+  {
+   "kind": "flat",
+   "input": {
+    "keys": [
+     "x/code",
+     "y"
+    ]
+   },
+   "expected": {
+    "flat": true
+   }
+  }
+ ],
+ "spec_sha256": "f0024c5bc6ebe55d80ea697bd0f63b936af7f584aeaf018201c14d17663e456a"
+}

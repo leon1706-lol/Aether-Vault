@@ -61,6 +61,21 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Docker Hub mirror, only when the repository has the DOCKERHUB_USERNAME / DOCKERHUB_TOKEN secrets.
+      - name: Docker Hub enabled?
+        id: dh
+        env:
+          DH_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+          DH_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [[ -n "$DH_USER" && -n "$DH_TOKEN" ]]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "enabled=false" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        if: steps.dh.outputs.enabled == 'true'
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
       # Build once locally (load: true, no push), scan it, then push the SAME image so a
       # HIGH/CRITICAL finding blocks the publish, not just a different tag nobody pulls.
       # cache-from/to: type=gha lets the second (push) build reuse this one's layers.
@@ -96,7 +111,9 @@ jobs:
           # v1.3.0 (Probleme.md): explicit — see release.yml's identical comment.
           target: engine
           push: true
-          tags: ghcr.io/leon1706-lol/aether-vault-engine:edge
+          tags: |
+            ghcr.io/leon1706-lol/aether-vault-engine:edge
+            ${{ steps.dh.outputs.enabled == 'true' && '12leon/aether-vault-engine:edge' || '' }}
           build-args: |
             AV_VERSION=${{ steps.meta.outputs.av_version }}
             VCS_REF=${{ steps.meta.outputs.vcs_ref }}
@@ -115,7 +132,9 @@ jobs:
           context: .
           target: server
           push: true
-          tags: ghcr.io/leon1706-lol/aether-vault-engine:server-edge
+          tags: |
+            ghcr.io/leon1706-lol/aether-vault-engine:server-edge
+            ${{ steps.dh.outputs.enabled == 'true' && '12leon/aether-vault-engine:server-edge' || '' }}
           build-args: |
             AV_VERSION=${{ steps.meta.outputs.av_version }}
             VCS_REF=${{ steps.meta.outputs.vcs_ref }}
@@ -131,7 +150,9 @@ jobs:
           context: .
           target: webui
           push: true
-          tags: ghcr.io/leon1706-lol/aether-vault-engine:webui-edge
+          tags: |
+            ghcr.io/leon1706-lol/aether-vault-engine:webui-edge
+            ${{ steps.dh.outputs.enabled == 'true' && '12leon/aether-vault-engine:webui-edge' || '' }}
           build-args: |
             AV_VERSION=${{ steps.meta.outputs.av_version }}
             VCS_REF=${{ steps.meta.outputs.vcs_ref }}

@@ -8,10 +8,24 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.10%2B-FF8C00?style=flat-square&labelColor=1A1A1A&logo=python&logoColor=white" alt="Python 3.10+">
-  <img src="https://img.shields.io/badge/license-PolyForm%20NC-0097E8?style=flat-square&labelColor=1A1A1A" alt="PolyForm Noncommercial">
-  <img src="https://img.shields.io/badge/tests-2107%2F2107%20passing-brightgreen?style=flat-square&labelColor=1A1A1A" alt="2107 of 2107 tests passing">
-  <img src="https://img.shields.io/pypi/v/aether-vault?style=flat-square&labelColor=1A1A1A&label=pypi&logo=pypi&logoColor=white" alt="PyPI">
-  <img src="https://img.shields.io/badge/docker-aether--vault--engine-2496ED?style=flat-square&labelColor=1A1A1A&logo=docker&logoColor=white" alt="Docker">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20NC-0097E8?style=flat-square&labelColor=1A1A1A" alt="PolyForm Noncommercial"></a>
+  <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fleon1706-lol.github.io%2FAether-Vault%2Fbadges%2Ftests.json&style=flat-square&labelColor=1A1A1A" alt="Tests">
+  <img src="https://img.shields.io/pypi/v/aether-vault?style=flat-square&labelColor=1A1A1A&label=pypi&logo=pypi&logoColor=white&color=FF8C00" alt="PyPI">
+  <img src="https://img.shields.io/badge/docker-ghcr.io%2Faether--vault--engine-2496ED?style=flat-square&labelColor=1A1A1A&logo=docker&logoColor=white" alt="Docker">
+</p>
+
+<p align="center">
+  <a href="https://github.com/leon1706-lol/Aether-Vault/actions/workflows/tests.yml"><img src="https://github.com/leon1706-lol/Aether-Vault/actions/workflows/tests.yml/badge.svg?branch=master" alt="Tests workflow"></a>
+  <a href="https://github.com/leon1706-lol/Aether-Vault/actions/workflows/codeql.yml"><img src="https://github.com/leon1706-lol/Aether-Vault/actions/workflows/codeql.yml/badge.svg?branch=master" alt="CodeQL"></a>
+  <a href="https://github.com/leon1706-lol/Aether-Vault/actions/workflows/security.yml"><img src="https://github.com/leon1706-lol/Aether-Vault/actions/workflows/security.yml/badge.svg?branch=master" alt="Security"></a>
+  <a href="https://github.com/leon1706-lol/Aether-Vault/actions/workflows/formal.yml"><img src="https://github.com/leon1706-lol/Aether-Vault/actions/workflows/formal.yml/badge.svg?branch=master" alt="Formal proofs"></a>
+  <a href="https://github.com/leon1706-lol/Aether-Vault/actions/workflows/fuzz.yml"><img src="https://github.com/leon1706-lol/Aether-Vault/actions/workflows/fuzz.yml/badge.svg?branch=master" alt="Fuzz"></a>
+  <a href="https://leon1706-lol.github.io/Aether-Vault/coverage/"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fleon1706-lol.github.io%2FAether-Vault%2Fbadges%2Fcoverage.json&style=flat-square&labelColor=1A1A1A" alt="Coverage"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/leon1706-lol/Aether-Vault"><img src="https://api.scorecard.dev/projects/github.com/leon1706-lol/Aether-Vault/badge?style=flat-square&labelColor=1A1A1A" alt="OpenSSF Scorecard"></a>
+  <!-- AV:BESTPRACTICES <ID> -->
+  <a href="https://leon1706-lol.github.io/Aether-Vault/"><img src="https://img.shields.io/badge/docs-mkdocs-526CFE?style=flat-square&labelColor=1A1A1A&logo=materialformkdocs&logoColor=white" alt="Docs"></a>
+  <img src="https://img.shields.io/pypi/pyversions/aether-vault?style=flat-square&labelColor=1A1A1A" alt="Python versions">
+  <a href="formal/"><img src="https://img.shields.io/badge/proofs-Lean%204-4B5563?style=flat-square&labelColor=1A1A1A" alt="Lean 4 proofs"></a>
 </p>
 
 <p align="center">
@@ -24,17 +38,48 @@
   <img src="https://img.shields.io/badge/RedisBloom-4B5563?style=flat-square&labelColor=1A1A1A&logo=redis&logoColor=white" alt="RedisBloom">
   <img src="https://img.shields.io/badge/GitHub%20Actions-4B5563?style=flat-square&labelColor=1A1A1A&logo=githubactions&logoColor=white" alt="GitHub Actions">
   <img src="https://img.shields.io/badge/Alembic-4B5563?style=flat-square&labelColor=1A1A1A" alt="Alembic">
+  <img src="https://img.shields.io/badge/Lean%204-4B5563?style=flat-square&labelColor=1A1A1A" alt="Lean 4">
+  <img src="https://img.shields.io/badge/Hypothesis-4B5563?style=flat-square&labelColor=1A1A1A" alt="Hypothesis">
+  <img src="https://img.shields.io/badge/Material%20for%20MkDocs-4B5563?style=flat-square&labelColor=1A1A1A&logo=materialformkdocs&logoColor=white" alt="Material for MkDocs">
 </p>
 
-Aether-Vault is not git for big files. It is version control purpose-built for machine-learning work: **code + weights + datasets** in one atomic commit that checks out identically on any machine. Throughput comes from a **C++17 core** that hashes multi-gigabyte files in parallel and splits safetensors into per-layer shards. Storage is **deduplicated by construction** — identical layers across fine-tune epochs and identical chunks across saves store once, locally and on the registry alike. The **FastAPI registry** serves any number of independent projects from a single Dockerized engine, backed by **PostgreSQL** Merkle trees and **RedisBloom** O(1) existence checks. Agents are first-class operators: stable **JSON envelopes**, a single-writer **Python SDK**, resumable **event streams**, and **.avh v2 context memory** so the next agent inherits intent without API calls. Start at [AGENTS.md](AGENTS.md).
+Aether-Vault is not git for big files. It is version control purpose-built for machine-learning work: **code + weights + datasets** in one atomic commit that checks out identically on any machine. Throughput comes from a **C++17 core** that hashes multi-gigabyte files in parallel and splits safetensors into per-layer shards. Storage is **deduplicated by construction** — identical layers across fine-tune epochs and identical chunks across saves store once, locally and on the registry alike. The **FastAPI registry** serves any number of independent projects from a single Dockerized engine, backed by **PostgreSQL** Merkle trees and **RedisBloom** O(1) existence checks. Agents are first-class operators: stable **JSON envelopes**, a single-writer **Python SDK**, resumable **event streams**, and **.avh v2 context memory** so the next agent inherits intent without API calls. Start at [AGENTS.md](AGENTS.md). The pure decision logic (merge, policy and review gates, authorization, ignore rules, chunking, the audit chain and more) is specified in **Lean 4** and checked against the real Python and C++ on every test run; the documentation site is at <https://leon1706-lol.github.io/Aether-Vault/>.
+
+<!-- AV:STATUS_START -->
+| | |
+|---|---|
+| Test files | <!--fact:tests.files-->161<!--/fact--> (counts and coverage: the badges above, fed by CI) |
+| Formal specs / theorems | <!--fact:formal.specs-->35<!--/fact--> / <!--fact:formal.theorems-->319<!--/fact--> (Lean 4, [`formal/`](formal/README.md)) |
+| Fuzz targets | <!--fact:fuzz.targets-->17<!--/fact--> (Python) plus C++ libFuzzer harnesses |
+| Benchmarks | <!--fact:benchmarks.count-->9<!--/fact--> against Git LFS, DVC and MLflow ([`BENCHMARKS.md`](development/BENCHMARKS.md)) |
+| CLI commands / exit codes | <!--fact:cli.commands-->263<!--/fact--> / <!--fact:exit_codes.count-->13<!--/fact--> |
+| Published JSON schemas | <!--fact:schemas.count-->16<!--/fact--> |
+<!-- AV:STATUS_END -->
+
+Computed from the repository by `scripts/docs_facts.py` (a test fails if a value goes stale).
+
+## Quickstart
+
+```bash
+pip install aether-vault                      # CLI + registry server + plugins
+av init --mode local --yes --no-repl          # a repository, anonymous local mode
+av add train.py model.safetensors             # stage code and weights together
+av commit -m "baseline" --metric val_loss=0.034   # one atomic commit; offline-safe
+av push                                       # drain to the registry (queues if unreachable)
+```
+
+The full walkthrough is in [`docs/getting-started/first-repo.md`](docs/getting-started/first-repo.md); everything is also on the
+[documentation site](https://leon1706-lol.github.io/Aether-Vault/).
 
 ## Known Limitations
 
 - **Perf #4 (no-op status/add)** — ~1x slower than Git LFS at interpreter startup. Open finding, tracked in `development/BENCHMARKS.md`.
 - **Benchmarks and the full test suite on a small machine need the low-memory runners** — `av benchmark --lowmem` and `python scripts/run_tests_lowmem.py` (V1.6.3) run one benchmark / one test file per fresh subprocess with a free-RAM floor, which is what makes both runnable on this project's own 3.9 GB dev box again; a single combined `av benchmark` or `pytest tests/` process still gets OOM-killed there. `.github/workflows/benchmarks.yml` remains the source of published captures — see [`benchmarks/README.md`](benchmarks/README.md). See [Low-memory mode](#low-memory-mode) for every knob.
+- **Not yet exercised against real infrastructure** — a real Kubernetes HA drill and a live run against an external identity provider (SSO/SCIM) are on `todo.md`'s future-testing list; everything else is covered by the drills and suites below.
 
 ## Table of Contents
 
+- [Quickstart](#quickstart)
 - [Download](#download)
 - [Getting Started](#getting-started)
 - [Requirements](#requirements)
@@ -45,6 +90,8 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 - [Framework Plugins](#framework-plugins)
 - [Integrations](#integrations)
 - [Benchmark Comparison](#benchmark-comparison)
+- [Documentation Site](#documentation-site)
+- [Formal Verification](#formal-verification)
 - [Test Suite](#test-suite)
 - [Low-memory mode](#low-memory-mode)
 - [For Agents (SDK, JSON, events, .avh)](#for-agents-sdk-json-events-avh)
@@ -84,6 +131,7 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
   - [`av gc`](#av-gc)
   - [`av doctor`](#av-doctor)
   - [`av test`](#av-test)
+  - [`av prove`](#av-prove)
   - [`av benchmark`](#av-benchmark)
   - [`av daemon`](#av-daemon)
   - [Research toolkit](#research-toolkit)
@@ -99,6 +147,7 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 ```bash
 pip install aether-vault                # CLI + registry server + plugins
 docker pull ghcr.io/leon1706-lol/aether-vault-engine:latest   # the engine image (registry + dashboard)
+docker pull 12leon/aether-vault-engine:latest                 # the same image on Docker Hub
 ```
 
 ## Getting Started
@@ -213,7 +262,7 @@ and how it's wired in, this table is the index.
 | `python/av_server/` | FastAPI CAS registry (PostgreSQL + RedisBloom) | [README](python/av_server/README.md) |
 | `python/av_plugins/` | Lightning / Transformers / MLflow / vanilla PyTorch auto-commit callbacks | [README](python/av_plugins/README.md) |
 | `src/` | C++17 performance core (`aether_core`): hashing, safetensors split, CDC chunker | [README](src/README.md) |
-| `tests/` | 2,107-test suite across 105 files (CLI, core, server, plugins, RSI control plane) | [README](tests/README.md) |
+| `tests/` | 2,955-test suite across 161 files (CLI, core, server, plugins, RSI control plane) | [README](tests/README.md) |
 | `webui/` | Next.js dashboard incl. Weight Diff, Playwright E2E | [README](webui/README.md) |
 | `benchmarks/` | Nine cross-tool benchmarks vs Git LFS / DVC / MLflow | [README](benchmarks/README.md) |
 | `scripts/` | Checkout-local developer utilities | [README](scripts/README.md) |
@@ -321,13 +370,41 @@ av import-pytorch path/to/epoch12.pt --tag backfill
 | 8 | Concurrent Push Throughput | Aether-only (7.6s / 8 pushes) | no competitor has a comparable concurrent-server primitive |
 | 9 | Garbage Collection Throughput | Aether-only (13.7s / 20 objects) | no competitor has a comparable server-side GC primitive |
 
-For full methodology, every raw number, and the rating legend, see [`development/BENCHMARKS.md`](development/BENCHMARKS.md) (product default: native launcher + auto-spawned daemon) and its cold-path counterpart, [`development/BENCHMARKS-cold.md`](development/BENCHMARKS-cold.md) (`--no-daemon`). Both are captured by `.github/workflows/benchmarks.yml` on a weekly schedule (also runnable on demand) rather than committed from a maintainer's own machine — see [`benchmarks/README.md`](benchmarks/README.md#where-a-real-capture-actually-runs-v161) for where to download a fresh capture.
+For full methodology, every raw number, and the rating legend, see [`development/BENCHMARKS.md`](development/BENCHMARKS.md) (product default: native launcher + auto-spawned daemon) and its cold-path counterpart, `development/BENCHMARKS-cold.md` (`--no-daemon`). Both are captured by `.github/workflows/benchmarks.yml` on a weekly schedule (also runnable on demand) rather than committed from a maintainer's own machine — see [`benchmarks/README.md`](benchmarks/README.md#where-a-real-capture-actually-runs-v161) for where to download a fresh capture.
+
+---
+
+## Documentation Site
+
+The MkDocs Material site at <https://leon1706-lol.github.io/Aether-Vault/> is built from [`docs/`](docs/README.md) on every green `master` run: guides, the agent contracts, the operator runbooks and generated reference pages (CLI, exit codes, JSON schemas, HTTP API, SDK, plugins, environment variables, the theorem index). Preview locally with `python scripts/build_docs.py && mkdocs serve`.
+
+---
+
+## Formal Verification
+
+The pure decision logic is modeled in Lean 4 (+ Mathlib) under [`formal/`](formal/README.md): <!--fact:formal.specs-->35<!--/fact--> specs with <!--fact:formal.theorems-->319<!--/fact--> theorems, a function inventory that classifies every top-level function as modeled or explained, and generated test cases the real Python and C++ run against. `av prove` builds the specs; `av test --formal` runs the differential, drift, no-`sorry` and inventory tests without Lean. The matrix of what covers what is [`development/verification.md`](development/verification.md).
 
 ---
 
 ## Test Suite
 
-The full suite (`av test` or `pytest tests/ -q`) runs 2,107 tests across 105 files covering the CLI, C++ bindings, live registry server, plugins, webui logic, and the RSI control plane. A plain `av test` (no `-k`) keeps this README's `tests-N/M passing` badge, this row's own counts, and `tests/README.md`'s opening line all in sync with the real result — it parses pytest's summary line and rewrites all of them (turning the badge red if anything failed) so none of these numbers is ever hand-typed. A `-k`-scoped run never touches any of them.
+The full suite (`av test` or `pytest tests/ -q`) runs 2,955 tests across 161 files covering the CLI, C++ bindings, live registry server, plugins, webui logic, and the RSI control plane. A plain `av test` (no `-k`, no selection flag) keeps this row's counts and `tests/README.md`'s opening line in sync with the real result and refreshes the computed facts; the test and coverage badges are fed by CI and never rewritten locally.
+
+| Test type | What it checks | Run | In CI |
+|---|---|---|---|
+| Unit and integration | CLI, SDK, server, plugins, C++ core | `av test` | `test`, `test-linux`, `plugin-tests`, `server-tests` |
+| Contract | envelopes, schemas, exit codes, no human text in JSON mode | `pytest tests/test_contract_matrix.py` | `contract-matrix` |
+| Property (hypothesis) | invariants over generated inputs | `av test --properties` | `test-linux` (`HYPOTHESIS_PROFILE=ci`) |
+| Stateful | randomized command sequences against a model | `pytest tests/test_stateful_repo.py` | `test-linux` |
+| Fuzz | parsers and guards on arbitrary bytes | `python fuzz/run_fuzz.py --list` | `fuzz.yml` |
+| Mutation and boundary | the tests notice a changed operator | `python scripts/mutation_check.py` | `mutation.yml` |
+| Formal differential | real code against the Lean models | `av test --formal` | `formal.yml`, `formal-differential` |
+| Sanitizers | the native core under ASan, UBSan, TSan | `AV_SANITIZE=address,undefined pip install -e .` | `cpp-sanitizers` |
+| Memory and performance | RSS budgets, benchmarks | `av test --lowmem`, `av benchmark` | `memory-budget`, `benchmarks.yml` |
+| Web UI | Vitest unit tests, Playwright end to end | `cd webui && npm test` | `webui-tests`, `webui-e2e` |
+| Drills | chaos, HA, disaster recovery, rollback, migrations | `scripts/*_drill.*` | `chaos-drills`, `ha-drill`, `migrations-drill`, `nightly.yml` |
+| Repo guards | links, facts, module-has-test, CI map, badges | `av test --meta` | `meta-guards` |
+| Clean checkout | tests that secretly depend on ignored files | `scripts/clean_checkout_test.ps1` | local |
 
 ```bash
 av test                  # full suite
@@ -403,7 +480,7 @@ Aether-Vault is built so autonomous agents are first-class operators. Four stabl
    failures set `ok:false` with `error.code` in {not_a_repo, nothing_to_commit,
    auth_failed, unreachable_queued, merge_conflict, validation, policy_denied,
    budget_exhausted, frozen, review_required, scope_denied} and exit codes 10–20 —
-   full table in [`docs/for-agents.md`](docs/for-agents.md).
+   full table in [`docs/agents/for-agents.md`](docs/agents/for-agents.md).
 2. **Python SDK** — `from av_sdk import Repo`: add/commit/push/log/diff/runs/context with
    typed `SDKError`; drives the same single-writer path as the CLI.
 3. **Event stream + webhooks** — resumable ordered feed:
@@ -416,9 +493,9 @@ Full details, examples, and the guardrails you should arm: [AGENTS.md](AGENTS.md
 
 The full narrative walkthrough (init → train under a run → env snapshot → commit → promote
 past a policy gate → publish a handoff → the next agent picks it up) lives at
-[`docs/tutorial.md`](docs/tutorial.md); the minimal agent recipe + error/exit-code registry
-at [`docs/for-agents.md`](docs/for-agents.md); every published JSON Schema contract at
-[`docs/contracts.md`](docs/contracts.md). See [`docs/README.md`](docs/README.md) for the
+[`docs/getting-started/first-repo.md`](docs/getting-started/first-repo.md); the minimal agent recipe + error/exit-code registry
+at [`docs/agents/for-agents.md`](docs/agents/for-agents.md); every published JSON Schema contract at
+[`docs/agents/contracts.md`](docs/agents/contracts.md). See [`docs/README.md`](docs/README.md) for the
 full index — every command on those pages is tested against the live CLI
 (`tests/test_docs_commands.py`), so they can't silently drift from what `av` actually does.
 
@@ -628,6 +705,33 @@ Commits can be checked out by their full hash or any unique prefix of it — inc
 
 Every refusal exits non-zero (15) in both text and JSON mode.
 
+#### `av tag`, `av show`, `av revert`, `av reset`, `av reflog`
+
+Name a commit, inspect it, undo it, move a branch, and find the way back. Every command that takes a revision accepts a branch, a tag, `HEAD~N`, `REV^` or a short hash; an ambiguous prefix exits 15 and lists the candidates.
+
+```bash
+av tag v1 HEAD~1 -m "first release"      # annotated (signed when a key exists); moving a tag needs --force
+av tag --list 'v*'                       # also: av tag show v1, av tag --delete v1
+av show v1 --stat                        # header, metrics, signature status, what changed
+av revert HEAD                           # a NEW commit that inverts one commit (--no-commit, --mainline N)
+av reset --hard --yes HEAD~2             # --soft | --mixed (default) | --hard; the old tip stays in the reflog
+av reflog -n 10                          # every move of HEAD, newest first
+av policy set 'tag:release/*' --protect-tag   # forbid moving matching tags (exit 16)
+```
+
+Tags push with `av push`, arrive with `av pull`/`av fetch`/`av clone`, and queue in `.av/pending_tags` while the registry is unreachable.
+
+#### `av remote`, `av ls-files`, `av ls-tree`, `av completion`, `av help`
+
+```bash
+av remote add backup http://backup:8000   # also: list, show, rename, set-url, remove (origin is the repo's own registry)
+av push --remote backup                   # push, pull, fetch and clone all take --remote NAME
+av ls-files --modified                    # --staged | --deleted | --others | --ignored
+av ls-tree HEAD models -r                 # the files a commit records, optionally under a path
+av completion bash                        # also zsh, fish, powershell
+av help tag                               # --help of any (sub)command, with suggestions
+```
+
 #### `av rm`
 
 Stop tracking paths; the next commit records the deletion. A file already gone from disk is accepted, so a pruned path can leave the tree.
@@ -775,7 +879,7 @@ Registry-level backup and attestation.
 
 ```bash
 av registry export ./backup            # commits+refs+runs+objects archive, hashes re-verified
-av attest  <commit-hash>               # HMAC attestation tag via metadata commit (legacy, integrity-v0)
+av registry attest <commit-hash>               # HMAC attestation tag via metadata commit (legacy, integrity-v0)
 av verify  <commit-hash>               # verify the ed25519 commit signature (or a legacy attestation
                                        # tag); tampering after signing exits non-zero. Unsigned commits
                                        # are valid — tamper evidence, not a trust network
@@ -829,6 +933,7 @@ av audit prune --before-days 90 --dry-run          # report what WOULD be delete
 av audit verify                                    # verify the hash chain is intact; reports the first broken row, if any
 av audit verify --since-id <id>                    # only re-verify what's new since a previous check
 av audit verify --export audit.jsonl               # verify OFFLINE from a local export — no server trust required for the chain itself
+av audit verify --export audit.jsonl --expect-last-hash <hash>   # also fail (exit 15) if the export ends anywhere but at the head you recorded
 ```
 
 Every row is hash-chained (`chain_hash`, migration `0016`) so tampering or deleting a row breaks verification from that point forward — see `development/architecture.md`'s Audit Log Hash-Chain Contract. Optional ed25519 signing (`AV_AUDIT_SIGNING_KEY_PATH`, server-side) adds non-repudiation for an export handed to a party with no database access.
@@ -905,7 +1010,7 @@ Aether-Handoff/
 
 #### `av gc`
 
-Trigger a mark-and-sweep garbage collection on the remote server to purge orphaned storage shards and rebuild the Redis Bloom Filter.
+Trigger a mark-and-sweep garbage collection on the remote server to purge orphaned storage shards and rebuild the Redis Bloom Filter. It marks from every commit the registry holds, so a commit you stepped away from with `av reset` (the old tip in `av reflog`) keeps its objects; the local `.av/` store is never pruned by `av gc`.
 
 ```bash
 av gc
@@ -922,7 +1027,7 @@ av doctor --fix --dry-run    # preview what --fix would do, without changing any
 av doctor --speed            # also print a read-only timing snapshot of this repo's hot paths
 av doctor --resources        # also report memory: this process/daemon RSS, free RAM, effective staging workers, low-memory recommendations
 av doctor --compose docker-compose.yml            # preview migrating a legacy two-container compose file to the consolidated engine image
-av doctor --compose docker-compose.yml --write    # apply that rewrite in place — see docs/migrate-engine-image.md
+av doctor --compose docker-compose.yml --write    # apply that rewrite in place — see docs/getting-started/migrate-engine-image.md
 ```
 
 `--fix` re-links orphaned/stale `.av-pointer` files back to their objects (downloading from the remote if needed), clears `*.tmp.*` leftovers, and clears pending-push entries whose commit no longer exists locally while retrying the rest. Anything it can't safely recover is left as `[WARN]` rather than fabricated or silently dropped. `--speed` times `Index.load()`, `load_config()`, a working-tree scan, and local object-store stats — a quick way to spot where a specific user's repo is actually slow, as opposed to `av test --speed`'s synthetic, cross-machine-comparable numbers. `--resources` (V1.6.3) adds a `Resources` section (JSON: a `resources` object) with this process' and the daemon's RSS/peak, total/free RAM, the staging worker count and per-worker budget the automatic RAM cap resolved to, and a `recommended_profile` of `lowmem` or `default` with concrete knobs to set — see [Low-memory mode](#low-memory-mode).
@@ -939,13 +1044,19 @@ av test --webui          # also run the webui/ Vitest suite (npm test) after the
 av test --speed          # also run a synthetic speed benchmark of av's hot paths
 av test --speed --webui  # ...and the webui/ Vitest bench suite (npm run bench) too
 av test --lowmem         # one pytest subprocess per test file with a free-RAM floor (--min-free-mb, default 350)
+av test --formal         # only the formal-verification tests (also --meta, --properties)
+av test --impacted       # only tests that mention a module changed since HEAD (also --new: new/modified test files)
+av test --where merge    # which test files cover a module; runs nothing
+av test --repeat 5 tests/test_x.py   # run a selection N times, stop at the first failure (flake finder)
+av test --slowest --junitxml out.xml # slowest 25 tests / a JUnit report
+av test --light-hypothesis           # property tests with 25 examples instead of the profile default
 ```
 
 `--lowmem` (V1.6.3) runs the same suite through `python/av_cli/lowmem_tests.py` — one fresh interpreter per test file (the known-heavy files in 40–60-test chunks), waiting for `--min-free-mb` of free RAM before each, resumable from a state file after a kill — and still refreshes the badge below from the merged counts. It is the way to get a full green run on a machine where one `pytest tests/` process gets OOM-killed; `scripts/run_tests_lowmem.py` is the same runner as a standalone script with `--files`, `--chunk-size`, `--reset` and pytest passthrough after `--`. Not combinable with `--webui`/`--speed` (run those separately).
 
 `--speed` runs the same hot paths as `av doctor --speed` against disposable, fixed-size synthetic fixtures (so results are repeatable across machines and runs), plus `pytest --durations=20` to surface the slowest tests. Each probe prints next to a soft advisory budget — exceeding it only flags the row `SLOW`, it never fails the command. Combined with `--webui`, it also runs a small Vitest `bench()` suite covering the dashboard's graph-building and metrics-extraction logic.
 
-A plain `av test` (no `-k`) also keeps this README's own `tests-N/M passing` badge above in sync with the real result — it parses pytest's own "N passed, M failed" summary line and rewrites the badge (and turns it red if anything failed) so the count is never manually edited or allowed to go stale. A `-k`-scoped run never touches it, since a subset's count would be misleading.
+A plain `av test` (no `-k`, no selection flag) also keeps this README's prose test counts and `tests/README.md`'s opening line in sync with the real result and refreshes `scripts/docs_facts.py`'s computed facts. The badge itself is a CI-fed Shields endpoint and is never rewritten here; selection flags (`--formal`, `--impacted`, `--repeat`, ...) never touch any of it.
 
 The Playwright E2E suite (Weight Diff + dashboard, against a real `docker compose` stack) is separate, since it needs the live backend running:
 
@@ -955,6 +1066,10 @@ python webui/e2e/seed_data.py                       # pushes 2 real commits via 
 cd webui && npm run build && npm run start &        # or `npm run dev` for a quicker iteration loop
 npx playwright test                                 # runs against http://localhost:3000
 ```
+
+#### `av prove`
+
+Builds the Lean 4 specs in `formal/` (see [`formal/README.md`](formal/README.md)). `--regen-cases` rewrites `tests/formal_cases/` from the models, `--check-sorry` scans for `sorry` without Lean, `--module M` builds one spec, `--list` lists them. Needs elan; point `AV_ELAN_HOME` at an isolated install so it never shadows another Lean on the machine.
 
 #### `av benchmark`
 
@@ -1001,7 +1116,7 @@ daemon can ever silently serve a mismatched version.
 #### RSI control plane
 
 Versioning the improver (agent code/prompts/tools/policy), not just the model it
-produces — see [`docs/rsi-operator-guide.md`](docs/rsi-operator-guide.md) for the full
+produces — see [`docs/agents/rsi-operator-guide.md`](docs/agents/rsi-operator-guide.md) for the full
 continuous walkthrough and every flag; brief pointers below.
 
 ```bash
@@ -1086,7 +1201,7 @@ the same device-code flow during repo setup.
 #### `av admin backup`
 
 Operator-facing disaster recovery — not repo-scoped, run against infrastructure
-directly. See [`docs/dr.md`](docs/dr.md) for the full picture, including the real
+directly. See [`docs/operations/dr.md`](docs/operations/dr.md) for the full picture, including the real
 destroy-and-restore drill and why this command never auto-detects "the local docker
 stack" the way `av auth` does.
 
@@ -1102,7 +1217,7 @@ av admin backup restore BACKUP_DIR --database-url URL --data-dir PATH --force
 
 General tools are top-level; domain tools sit under a head command with `--flags` for the extras
 (`pip install aether-vault[sci|aero|physics|math|quant]`). Full examples in
-[`docs/research-toolkit.md`](docs/research-toolkit.md).
+[`docs/guide/research-toolkit.md`](docs/guide/research-toolkit.md).
 
 ```bash
 av inspect weights.safetensors [--stats] [--units] [--match GLOB] [--max-arrays N]   # also REF:path
@@ -1146,7 +1261,7 @@ av hardware profile [--set workstation|default|lowmem]
 av test --workers auto                    # pytest-xdist; not with --lowmem
 ```
 
-See [`docs/new-machine.md`](docs/new-machine.md). Secrets (`.env`, `*.key`, `.av/keys/`) are skipped
+See [`docs/getting-started/new-machine.md`](docs/getting-started/new-machine.md). Secrets (`.env`, `*.key`, `.av/keys/`) are skipped
 unless `--include-secrets`.
 
 ---
@@ -1171,7 +1286,7 @@ This then automatically runs (no manual version bump anywhere in the repo,
 
 1. The test suite (`pytest`), a failure blocks the release entirely.
 2. PyPI publishing via Trusted Publishing (OIDC), no PyPI token is stored as a GitHub secret.
-3. Docker image build and push to `ghcr.io/leon1706-lol/aether-vault-engine`, tagged with the version number and `:latest`.
+3. Docker image build and push to `ghcr.io/leon1706-lol/aether-vault-engine`, tagged with the version number and `:latest`, and mirrored to `12leon/aether-vault-engine` on Docker Hub when the `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN` secrets are set.
 
 
 **One-time manual setup, before the first tag is ever pushed** (can't be

@@ -96,3 +96,30 @@ def user_suspend(user_id: str) -> None:
         emit_json(None, "user suspend", data={"id": user_id, "suspended": True})
         return
     click.secho(f"User '{user_id}' suspended — all sessions/tokens revoked.", fg="green")
+
+
+@user.command(name="show")
+@click.argument("user_id")
+def user_show(user_id: str) -> None:
+    """Show one user of your tenant."""
+    from .admin_http import call
+
+    result = call(ensure_repo(), "user show", "GET", f"/api/users/{user_id}", missing=f"No such user '{user_id}'.")
+    if current_output_mode() == "json":
+        emit_json(None, "user show", data=result)
+        return
+    for key, value in result.items():
+        click.echo(f"  {key}: {value}")
+
+
+@user.command(name="delete")
+@click.argument("user_id")
+def user_delete(user_id: str) -> None:
+    """Delete a user: revokes their sessions/tokens and frees the username (audit history stays)."""
+    from .admin_http import call
+
+    result = call(ensure_repo(), "user delete", "DELETE", f"/api/users/{user_id}", missing=f"No such user '{user_id}'.")
+    if current_output_mode() == "json":
+        emit_json(None, "user delete", data=result)
+        return
+    click.secho(f"User '{user_id}' deleted.", fg="green")

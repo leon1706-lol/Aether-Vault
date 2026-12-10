@@ -1,0 +1,84 @@
+name: Pages
+
+# The documentation site, the HTML coverage reports and the test/coverage badges, published to GitHub Pages after the Tests
+# workflow passes on master (https://leon1706-lol.github.io/Aether-Vault/). Reads the tests workflow's artifacts; never deploys
+# from a pull request or a branch other than master.
+on:
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # a push to this repository's master only: a fork's pull request from a branch named master also reports head_branch master
+    if: >-
+      github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'master'
+      && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      # master's head, never the triggering run's commit; its coverage is used only when the tests ran on that same commit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Download the tests workflow's coverage reports
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.head_sha == github.sha
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "*coverage*"
+          path: coverage-artifacts
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build the site, the coverage pages and the badges
+        run: |
+          python -m pip install -r requirements/docs.txt -e .
+          python scripts/build_docs.py
+          mkdocs build --strict
+          if [ -f coverage-artifacts/coverage-xml/coverage.json ]; then
+            mkdir -p site/coverage
+            cp -r coverage-artifacts/coverage-xml/htmlcov/. site/coverage/
+            python scripts/coverage_badge.py coverage-artifacts/coverage-xml/coverage.json --badge site/badges/coverage.json
+          fi
+          if [ -f coverage-artifacts/coverage-xml/junit.xml ]; then
+            python scripts/test_badge.py coverage-artifacts/coverage-xml/junit.xml --badge site/badges/tests.json
+          fi
+          if [ -d coverage-artifacts/webui-coverage/lcov-report ]; then
+            mkdir -p site/coverage-webui && cp -r coverage-artifacts/webui-coverage/lcov-report/. site/coverage-webui/
+          fi
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site/
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

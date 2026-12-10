@@ -1,0 +1,29 @@
+"""Shared HTTP helper for the remote-administration commands (tenant/user/role)."""
+from __future__ import annotations
+
+from .core import fail, resolve_remote
+
+
+def call(repo_root, command: str, method: str, path: str, *, json_body=None, params=None, missing: str = "Not found."):
+    """One admin request: returns the JSON body, or exits through `fail` with the documented code."""
+    from .client import VaultClient
+
+    client = VaultClient(*resolve_remote(repo_root))
+    try:
+        resp = client.session.request(method, f"{client.server_url}{path}", json=json_body, params=params)
+    except Exception:
+        fail(None, "unreachable_queued", "Registry unreachable — nothing changed.", command=command)
+    if resp.status_code == 403:
+        detail = ""
+        try:
+            detail = str(resp.json().get("detail", ""))
+        except ValueError:
+            pass
+        if "tenant_denied" in detail:
+            fail(None, "tenant_denied", "The tenant is suspended or not yours.", command=command)
+        fail(None, "scope_denied", f"Your token lacks the required scope ({detail or 'forbidden'}).", command=command)
+    if resp.status_code == 404:
+        fail(None, "validation", missing, command=command)
+    if resp.status_code >= 400:
+        fail(None, "validation", f"{command} failed: HTTP {resp.status_code} {resp.text[:200]}", command=command)
+    return resp.json()

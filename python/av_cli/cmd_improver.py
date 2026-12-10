@@ -535,15 +535,15 @@ def _evaluate_improver_policy(repo_root, client, cfg, pol, candidate) -> tuple[b
         resp = client.session.get(f"{client.server_url}/api/reviews",
                                   params={"target_type": "improver", "target_id": candidate})
         reviews = resp.json().get("reviews", []) if resp.status_code == 200 else []
-        if not any(r["decision"] == "approve" for r in reviews):
-            return False, "require_review: no approving review on file for this improver version", "require_review"
         crit_resp = client.session.get(f"{client.server_url}/api/critiques",
                                        params={"target_type": "improver", "target_id": candidate,
                                                "status": "open"})
         open_critiques = crit_resp.json().get("critiques", []) if crit_resp.status_code == 200 else []
-        if open_critiques:
-            return False, (f"require_review: {len(open_critiques)} open critique(s) must be "
-                          "resolved or waived first"), "require_review"
+        from .review_gate import review_decision
+
+        ok, why = review_decision([r["decision"] for r in reviews], len(open_critiques))
+        if not ok:
+            return False, why, "require_review"
 
     return True, "improver policy satisfied", None
 

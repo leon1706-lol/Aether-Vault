@@ -47,7 +47,9 @@ class TestLoadContractSchema:
                      "improver-1.0", "change-set-1.0", "policy-pack-1.0",
                      "eval-suite-1.0", "tool-manifest-1.0", "action-log-1.0",
                      # v1.3.2 enterprise readiness additions
-                     "backup-manifest-1.0"):
+                     "backup-manifest-1.0",
+                     # V1.9.0: tag / show / reflog payloads
+                     "tag-1.0", "show-1.0", "reflog-1.0"):
             schema = load_contract_schema(name)
             assert schema["$id"].startswith("https://aether-vault.dev/schemas/")
 
@@ -105,3 +107,19 @@ class TestAvhSchema:
         # chunks sub-shape — this is the behavior the schema now requires (was optional).
         if doc.get("semantic_summary") is not None:
             assert set(("reused", "new", "status")) <= set(doc["semantic_summary"]["chunks"])
+
+
+class TestV190Schemas:
+    def _commit(self, repo, name):
+        (repo / name).write_text(name)
+        CliRunner().invoke(cli, ["add", name])
+        CliRunner().invoke(cli, ["commit", "-m", name])
+
+    def test_tag_show_reflog_payloads_match_schemas(self, repo, unreachable_client):
+        self._commit(repo, "a.txt")
+        self._commit(repo, "b.txt")
+        _validate(_invoke_json("tag", "v1", "HEAD~1", "-m", "r")["data"], "tag-1.0")
+        _validate(_invoke_json("show", "v1")["data"], "show-1.0")
+        _validate(_invoke_json("reflog")["data"], "reflog-1.0")
+        listing = _invoke_json("tag", "list")["data"]["tags"]
+        assert listing[0]["name"] == "v1"

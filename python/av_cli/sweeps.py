@@ -62,8 +62,9 @@ def validate_spec(spec) -> dict:
             if not domain:
                 raise SweepError(f"params.{name}: empty list")
         elif isinstance(domain, dict):
-            if not {"low", "high"} <= set(domain) or not domain["low"] <= domain["high"]:
-                raise SweepError(f"params.{name}: a range needs low <= high")
+            bounds = [domain.get("low"), domain.get("high")]
+            if not all(isinstance(b, (int, float)) and not isinstance(b, bool) for b in bounds) or not bounds[0] <= bounds[1]:
+                raise SweepError(f"params.{name}: a range needs numeric low <= high")
             if domain.get("log") and domain["low"] <= 0:
                 raise SweepError(f"params.{name}: a log range needs low > 0")
         else:

@@ -1,0 +1,7541 @@
+{
+ "target": "daemon_protocol",
+ "spec_files": [
+  "AetherVaultFormal/IgnoreRules.lean",
+  "AetherVaultFormal/DaemonProtocol.lean"
+ ],
+ "cases": [
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"argv\":[\"status\"],\"n\":null}",
+    "buf": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{",
+    "buf": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "malformed",
+    "frame": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{",
+    "buf": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "malformed",
+    "frame": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"argv\":[\"status\"],\"n\":null}",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125,
+     7,
+     7,
+     7
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": []
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{",
+    "buf": []
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"b\":[1,2],\"c\":\"x\"}",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44,
+     7,
+     7,
+     7
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "malformed",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{}",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{}",
+    "buf": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125,
+     7,
+     7,
+     7
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"b\":[1,2],\"c\":\"x\"}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     0,
+     0,
+     7,
+     123
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{}",
+    "buf": [
+     0,
+     0,
+     0,
+     2,
+     123
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"argv\":[\"status\"],\"n\":null}",
+    "buf": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"argv\":[\"status\"],\"n\":null}",
+    "buf": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"b\":[1,2],\"c\":\"x\"}",
+    "buf": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{}",
+    "buf": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125,
+     7,
+     7,
+     7
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{}",
+    "buf": [
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "malformed",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "malformed",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     0,
+     0,
+     3,
+     91
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"b\":[1,2],\"c\":\"x\"}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "malformed",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44,
+     7,
+     7,
+     7
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "malformed",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"b\":[1,2],\"c\":\"x\"}",
+    "buf": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{}",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"b\":[1,2],\"c\":\"x\"}",
+    "buf": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125,
+     7,
+     7,
+     7
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{",
+    "buf": [
+     0,
+     0,
+     0,
+     1,
+     123,
+     7,
+     7,
+     7
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "malformed",
+    "frame": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{",
+    "buf": [
+     0,
+     0,
+     0,
+     1,
+     123,
+     7,
+     7,
+     7
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "malformed",
+    "frame": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{}",
+    "buf": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     0,
+     0,
+     3,
+     91
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"argv\":[\"status\"],\"n\":null}",
+    "buf": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"argv\":[\"status\"],\"n\":null}",
+    "buf": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125,
+     7,
+     7,
+     7
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{}",
+    "buf": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"b\":[1,2],\"c\":\"x\"}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{",
+    "buf": [
+     0,
+     0,
+     0,
+     1,
+     123,
+     7,
+     7,
+     7
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "malformed",
+    "frame": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"b\":[1,2],\"c\":\"x\"}",
+    "buf": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{",
+    "buf": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "malformed",
+    "frame": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"argv\":[\"status\"],\"n\":null}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"argv\":[\"status\"],\"n\":null}",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125,
+     7,
+     7,
+     7
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "malformed",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "malformed",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{",
+    "buf": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "malformed",
+    "frame": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{}",
+    "buf": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125,
+     7,
+     7,
+     7
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"b\":[1,2],\"c\":\"x\"}",
+    "buf": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"b\":[1,2],\"c\":\"x\"}",
+    "buf": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"argv\":[\"status\"],\"n\":null}",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"argv\":[\"status\"],\"n\":null}",
+    "buf": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"b\":[1,2],\"c\":\"x\"}",
+    "buf": [
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"argv\":[\"status\"],\"n\":null}",
+    "buf": [
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{}",
+    "buf": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125,
+     7,
+     7,
+     7
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "malformed",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"b\":[1,2],\"c\":\"x\"}",
+    "buf": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125,
+     7,
+     7,
+     7
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{}",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"b\":[1,2],\"c\":\"x\"}",
+    "buf": [
+     0,
+     0,
+     0,
+     19,
+     123
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{}",
+    "buf": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"argv\":[\"status\"],\"n\":null}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44,
+     7,
+     7,
+     7
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "malformed",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"b\":[1,2],\"c\":\"x\"}",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"argv\":[\"status\"],\"n\":null}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"argv\":[\"status\"],\"n\":null}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"b\":[1,2],\"c\":\"x\"}",
+    "buf": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"argv\":[\"status\"],\"n\":null}",
+    "buf": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{",
+    "buf": [
+     0,
+     0,
+     0,
+     1,
+     123,
+     7,
+     7,
+     7
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "malformed",
+    "frame": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{}",
+    "buf": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     0,
+     0,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"b\":[1,2],\"c\":\"x\"}",
+    "buf": [
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44,
+     7,
+     7,
+     7
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "malformed",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"b\":[1,2],\"c\":\"x\"}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"b\":[1,2],\"c\":\"x\"}",
+    "buf": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"argv\":[\"status\"],\"n\":null}",
+    "buf": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{",
+    "buf": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "malformed",
+    "frame": [
+     0,
+     0,
+     0,
+     1,
+     123
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"b\":[1,2],\"c\":\"x\"}",
+    "buf": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"a\":1}",
+    "buf": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125,
+     7,
+     7,
+     7
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     7,
+     123,
+     34,
+     97,
+     34,
+     58,
+     49,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"b\":[1,2],\"c\":\"x\"}",
+    "buf": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125,
+     7,
+     7,
+     7
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     19,
+     123,
+     34,
+     98,
+     34,
+     58,
+     91,
+     49,
+     44,
+     50,
+     93,
+     44,
+     34,
+     99,
+     34,
+     58,
+     34,
+     120,
+     34,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "malformed",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"argv\":[\"status\"],\"n\":null}",
+    "buf": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{}",
+    "buf": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125,
+     7,
+     7,
+     7
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "[1,",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": false,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     3,
+     91,
+     49,
+     44
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{}",
+    "buf": [
+     0,
+     0,
+     0
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "closed",
+    "frame": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{\"argv\":[\"status\"],\"n\":null}",
+    "buf": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "ok",
+    "frame": [
+     0,
+     0,
+     0,
+     28,
+     123,
+     34,
+     97,
+     114,
+     103,
+     118,
+     34,
+     58,
+     91,
+     34,
+     115,
+     116,
+     97,
+     116,
+     117,
+     115,
+     34,
+     93,
+     44,
+     34,
+     110,
+     34,
+     58,
+     110,
+     117,
+     108,
+     108,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "frame",
+   "input": {
+    "payload": "{}",
+    "buf": [
+     0,
+     144,
+     0,
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "valid_json": true,
+    "outcome": "oversize",
+    "frame": [
+     0,
+     0,
+     0,
+     2,
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--silent",
+     "--version"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "json",
+     "--verbose",
+     "json",
+     "json",
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": "json"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "commit",
+     "-v",
+     "commit",
+     "--version"
+    ]
+   },
+   "expected": {
+    "sub": "commit"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "-v",
+     "commit",
+     "--silent"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--version",
+     "--output=text",
+     "add",
+     "--silent"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add",
+     "commit",
+     "--verbose"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output=",
+     "commit",
+     "x"
+    ]
+   },
+   "expected": {
+    "sub": "commit"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add",
+     "--verbose",
+     "--verbose",
+     "x",
+     "x"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "x",
+     "--output=text",
+     "--silent",
+     "commit",
+     "commit"
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output=text",
+     "status",
+     "json"
+    ]
+   },
+   "expected": {
+    "sub": "status"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output",
+     "--verbose",
+     "--version",
+     "x",
+     "--version"
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "x",
+     "add",
+     "--output=",
+     "--output",
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "json",
+     "--version",
+     "add"
+    ]
+   },
+   "expected": {
+    "sub": "json"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add",
+     "--silent"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "-v",
+     "--output=",
+     "--output=text",
+     "add"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output=text",
+     "--output=text",
+     "-v"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "x",
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output",
+     "-v",
+     "--verbose"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "commit",
+     "--silent",
+     "json",
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": "commit"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output",
+     "--output",
+     "json"
+    ]
+   },
+   "expected": {
+    "sub": "json"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "-v",
+     "--silent"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "-v",
+     "commit",
+     "--output=text"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "x",
+     "--output",
+     "--output=",
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add",
+     "commit"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "commit"
+    ]
+   },
+   "expected": {
+    "sub": "commit"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "x",
+     "--version",
+     "--output=",
+     "--version"
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "x",
+     "--silent",
+     "--version",
+     "commit",
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add",
+     "json",
+     "x",
+     "--verbose"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "status"
+    ]
+   },
+   "expected": {
+    "sub": "status"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "status",
+     "--silent",
+     "status",
+     "add"
+    ]
+   },
+   "expected": {
+    "sub": "status"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "json"
+    ]
+   },
+   "expected": {
+    "sub": "json"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--version"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "-v",
+     "--silent",
+     "add"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output",
+     "json"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "x",
+     "--output",
+     "--output",
+     "--output"
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output",
+     "status"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output=text",
+     "x",
+     "--silent"
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output=",
+     "--output"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--silent",
+     "status",
+     "json",
+     "commit"
+    ]
+   },
+   "expected": {
+    "sub": "status"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--silent",
+     "--output=text"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "x",
+     "--silent",
+     "--output",
+     "commit"
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "status"
+    ]
+   },
+   "expected": {
+    "sub": "status"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output=text"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "-v",
+     "x",
+     "-v",
+     "status",
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "json"
+    ]
+   },
+   "expected": {
+    "sub": "json"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "-v",
+     "--output",
+     "status"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output",
+     "--verbose"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "commit",
+     "status",
+     "status",
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": "commit"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "-v",
+     "--output=text"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--verbose"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output=text",
+     "json",
+     "commit"
+    ]
+   },
+   "expected": {
+    "sub": "json"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--verbose",
+     "commit",
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": "commit"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output",
+     "--output=text"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add",
+     "--output",
+     "--verbose",
+     "json"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--version",
+     "--verbose",
+     "--output",
+     "--output"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--verbose",
+     "--version",
+     "--output=text"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "-v",
+     "--output=text",
+     "--version",
+     "x",
+     "--version"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "status"
+    ]
+   },
+   "expected": {
+    "sub": "status"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add",
+     "add"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output=text"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--silent",
+     "--output=",
+     "--verbose"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "-v",
+     "commit",
+     "--verbose",
+     "--output=",
+     "--output=text"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add",
+     "status",
+     "--version"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "commit"
+    ]
+   },
+   "expected": {
+    "sub": "commit"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output=",
+     "--silent"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--silent",
+     "-v",
+     "--verbose",
+     "-v",
+     "--version"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "x",
+     "--silent"
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "commit",
+     "--silent",
+     "--output",
+     "json",
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": "commit"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output=text",
+     "--output=text",
+     "--output",
+     "--verbose"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--version"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output",
+     "status"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "commit",
+     "--verbose",
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": "commit"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output",
+     "--output",
+     "--verbose",
+     "json"
+    ]
+   },
+   "expected": {
+    "sub": "json"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--version",
+     "--output",
+     "--silent",
+     "--silent"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--version",
+     "x",
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--version",
+     "-v",
+     "commit",
+     "--silent",
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add",
+     "status"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add",
+     "--version"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output=",
+     "--verbose"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "json",
+     "x",
+     "json",
+     "--version",
+     "--verbose"
+    ]
+   },
+   "expected": {
+    "sub": "json"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--silent",
+     "--output=",
+     "add"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "x",
+     "--verbose",
+     "x"
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add",
+     "x",
+     "status",
+     "json"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "json",
+     "--silent",
+     "--verbose"
+    ]
+   },
+   "expected": {
+    "sub": "json"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "status",
+     "-v"
+    ]
+   },
+   "expected": {
+    "sub": "status"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add",
+     "json"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output=",
+     "--output=text",
+     "--silent"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output=text",
+     "--output=text"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--verbose",
+     "-v",
+     "--output",
+     "status",
+     "-v"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output",
+     "--version",
+     "commit",
+     "commit",
+     "--output"
+    ]
+   },
+   "expected": {
+    "sub": "commit"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output=",
+     "commit",
+     "--silent"
+    ]
+   },
+   "expected": {
+    "sub": "commit"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--version",
+     "--output=text",
+     "-v",
+     "add",
+     "-v"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "commit",
+     "--silent",
+     "-v",
+     "status"
+    ]
+   },
+   "expected": {
+    "sub": "commit"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "-v"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output=",
+     "--silent",
+     "-v"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "status",
+     "--output",
+     "commit",
+     "commit"
+    ]
+   },
+   "expected": {
+    "sub": "status"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--verbose"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "x",
+     "add"
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "x"
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--verbose",
+     "--silent",
+     "-v",
+     "--silent"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--verbose"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add",
+     "status",
+     "--output",
+     "x",
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output=",
+     "add",
+     "x"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "status"
+    ]
+   },
+   "expected": {
+    "sub": "status"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "json",
+     "--silent",
+     "x",
+     "status",
+     "--output=text"
+    ]
+   },
+   "expected": {
+    "sub": "json"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--silent",
+     "x",
+     "json",
+     "--output=",
+     "--output=text"
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--verbose",
+     "add",
+     "status"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add",
+     "commit",
+     "status",
+     "--version"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "status",
+     "--output=text",
+     "json"
+    ]
+   },
+   "expected": {
+    "sub": "status"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--verbose",
+     "--output=",
+     "--output=text",
+     "--silent"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "status",
+     "--silent"
+    ]
+   },
+   "expected": {
+    "sub": "status"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output=text",
+     "--version"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--version",
+     "--version",
+     "--verbose",
+     "status",
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": "status"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "json",
+     "add",
+     "--output",
+     "commit",
+     "--verbose"
+    ]
+   },
+   "expected": {
+    "sub": "json"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "json"
+    ]
+   },
+   "expected": {
+    "sub": "json"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "x",
+     "--output=",
+     "--version",
+     "json",
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "status",
+     "--version",
+     "--silent",
+     "--output=text"
+    ]
+   },
+   "expected": {
+    "sub": "status"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--version"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output=text",
+     "x"
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "status",
+     "commit",
+     "--output"
+    ]
+   },
+   "expected": {
+    "sub": "status"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--verbose",
+     "--output",
+     "--version",
+     "--verbose",
+     "-v"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--version",
+     "--output=",
+     "--output=text",
+     "json"
+    ]
+   },
+   "expected": {
+    "sub": "json"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "-v",
+     "--verbose",
+     "json"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output="
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "json",
+     "--output",
+     "--output",
+     "--verbose"
+    ]
+   },
+   "expected": {
+    "sub": "json"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output",
+     "--verbose",
+     "--verbose",
+     "--verbose"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output=",
+     "--verbose",
+     "add",
+     "x",
+     "-v"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "-v"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output",
+     "--output=text",
+     "--output",
+     "--output=text",
+     "--output=text"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output",
+     "json",
+     "status",
+     "--output"
+    ]
+   },
+   "expected": {
+    "sub": "status"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--silent"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--version",
+     "add"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--version"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "x",
+     "json",
+     "commit"
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output",
+     "--verbose"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "x",
+     "--output",
+     "x"
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "-v",
+     "add",
+     "--output=",
+     "--version",
+     "--output"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--verbose"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "-v",
+     "--output=",
+     "-v",
+     "--verbose",
+     "commit"
+    ]
+   },
+   "expected": {
+    "sub": "-v"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add",
+     "commit",
+     "status",
+     "--version",
+     "commit"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "x",
+     "commit",
+     "json"
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add",
+     "add",
+     "--version",
+     "status"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--version"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "x",
+     "x"
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--silent"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add",
+     "--output=text",
+     "x",
+     "status",
+     "--output=text"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "x",
+     "status",
+     "-v",
+     "--output=",
+     "commit"
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--silent",
+     "--output=",
+     "--version",
+     "--silent"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output=text",
+     "--version",
+     "--output=text"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--output"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add",
+     "add",
+     "-v"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add",
+     "json",
+     "add"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "x",
+     "commit",
+     "x",
+     "add",
+     "x"
+    ]
+   },
+   "expected": {
+    "sub": "x"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": []
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--version",
+     "--output",
+     "--version"
+    ]
+   },
+   "expected": {
+    "sub": null
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "add",
+     "commit"
+    ]
+   },
+   "expected": {
+    "sub": "add"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--version",
+     "--verbose",
+     "--silent",
+     "--output=",
+     "status"
+    ]
+   },
+   "expected": {
+    "sub": "status"
+   }
+  },
+  {
+   "kind": "subcommand",
+   "input": {
+    "argv": [
+     "--version",
+     "status"
+    ]
+   },
+   "expected": {
+    "sub": "status"
+   }
+  },
+  {
+   "kind": "flags",
+   "input": {
+    "value": "1"
+   },
+   "expected": {
+    "truthy": true,
+    "falsy": false
+   }
+  },
+  {
+   "kind": "flags",
+   "input": {
+    "value": "true"
+   },
+   "expected": {
+    "truthy": true,
+    "falsy": false
+   }
+  },
+  {
+   "kind": "flags",
+   "input": {
+    "value": "TRUE"
+   },
+   "expected": {
+    "truthy": true,
+    "falsy": false
+   }
+  },
+  {
+   "kind": "flags",
+   "input": {
+    "value": " yes "
+   },
+   "expected": {
+    "truthy": true,
+    "falsy": false
+   }
+  },
+  {
+   "kind": "flags",
+   "input": {
+    "value": "0"
+   },
+   "expected": {
+    "truthy": false,
+    "falsy": true
+   }
+  },
+  {
+   "kind": "flags",
+   "input": {
+    "value": "False"
+   },
+   "expected": {
+    "truthy": false,
+    "falsy": true
+   }
+  },
+  {
+   "kind": "flags",
+   "input": {
+    "value": "no"
+   },
+   "expected": {
+    "truthy": false,
+    "falsy": true
+   }
+  },
+  {
+   "kind": "flags",
+   "input": {
+    "value": ""
+   },
+   "expected": {
+    "truthy": false,
+    "falsy": false
+   }
+  },
+  {
+   "kind": "flags",
+   "input": {
+    "value": "maybe"
+   },
+   "expected": {
+    "truthy": false,
+    "falsy": false
+   }
+  },
+  {
+   "kind": "flags",
+   "input": {
+    "value": "2"
+   },
+   "expected": {
+    "truthy": false,
+    "falsy": false
+   }
+  },
+  {
+   "kind": "flags",
+   "input": {
+    "value": "Yes"
+   },
+   "expected": {
+    "truthy": true,
+    "falsy": false
+   }
+  },
+  {
+   "kind": "flags",
+   "input": {
+    "value": " 0"
+   },
+   "expected": {
+    "truthy": false,
+    "falsy": true
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": []
+   },
+   "expected": {
+    "kept": []
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "HOME",
+     "PATH",
+     "AV_X",
+     "LANG"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "HOME",
+     "AV_X"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": []
+   },
+   "expected": {
+    "kept": []
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "NO_COLOR"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "NO_COLOR"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "FORCE_COLOR",
+     "COLUMNS",
+     "AV_X"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "FORCE_COLOR",
+     "COLUMNS",
+     "AV_X"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "AV_X",
+     "NO_COLOR",
+     "LANG",
+     "AVX",
+     "HOME"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "AV_X",
+     "NO_COLOR",
+     "HOME"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "AVX",
+     "av_x",
+     "LANG"
+    ]
+   },
+   "expected": {
+    "kept": []
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": []
+   },
+   "expected": {
+    "kept": []
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "AV_",
+     "av_x",
+     "LANG",
+     "COLUMNS",
+     "AVX"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "AV_",
+     "COLUMNS"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "LANG",
+     "COLUMNS",
+     "FORCE_COLOR",
+     "AVX",
+     "HOME"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "COLUMNS",
+     "FORCE_COLOR",
+     "HOME"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "AVX",
+     "AV_X"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "AV_X"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "PATH",
+     "HOME",
+     "AV_"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "HOME",
+     "AV_"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "NO_COLOR",
+     "AV_X"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "NO_COLOR",
+     "AV_X"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "HOME"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "HOME"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "av_x",
+     "FORCE_COLOR"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "FORCE_COLOR"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": []
+   },
+   "expected": {
+    "kept": []
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "PATH"
+    ]
+   },
+   "expected": {
+    "kept": []
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "HOME",
+     "USERPROFILE"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "HOME",
+     "USERPROFILE"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "LANG",
+     "NO_COLOR",
+     "USERPROFILE",
+     "AV_X",
+     "PATH"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "NO_COLOR",
+     "USERPROFILE",
+     "AV_X"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "COLUMNS"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "COLUMNS"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "av_x",
+     "AV_X",
+     "AVX"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "AV_X"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": []
+   },
+   "expected": {
+    "kept": []
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": []
+   },
+   "expected": {
+    "kept": []
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "PATH",
+     "NO_COLOR",
+     "AVX"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "NO_COLOR"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "AV_",
+     "LANG",
+     "HOME",
+     "NO_COLOR"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "AV_",
+     "HOME",
+     "NO_COLOR"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "AVX",
+     "LANG",
+     "COLUMNS"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "COLUMNS"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "av_x",
+     "PATH"
+    ]
+   },
+   "expected": {
+    "kept": []
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "AV_X"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "AV_X"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "AV_X",
+     "FORCE_COLOR",
+     "HOME",
+     "USERPROFILE"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "AV_X",
+     "FORCE_COLOR",
+     "HOME",
+     "USERPROFILE"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "LANG",
+     "COLUMNS"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "COLUMNS"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "USERPROFILE"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "USERPROFILE"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "LANG",
+     "NO_COLOR",
+     "AV_",
+     "FORCE_COLOR"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "NO_COLOR",
+     "AV_",
+     "FORCE_COLOR"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "USERPROFILE"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "USERPROFILE"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": []
+   },
+   "expected": {
+    "kept": []
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "AVX",
+     "LANG"
+    ]
+   },
+   "expected": {
+    "kept": []
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "AV_X"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "AV_X"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": []
+   },
+   "expected": {
+    "kept": []
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "AVX"
+    ]
+   },
+   "expected": {
+    "kept": []
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "PATH",
+     "COLUMNS",
+     "AV_X"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "COLUMNS",
+     "AV_X"
+    ]
+   }
+  },
+  {
+   "kind": "allowlist",
+   "input": {
+    "keys": [
+     "COLUMNS",
+     "PATH"
+    ]
+   },
+   "expected": {
+    "kept": [
+     "COLUMNS"
+    ]
+   }
+  }
+ ],
+ "spec_sha256": "09c651b6d2c313c65e5ed9e61e5ecb398cb2f4ad24e89d54982973b7712ef5f8"
+}

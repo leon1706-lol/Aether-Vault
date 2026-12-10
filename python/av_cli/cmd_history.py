@@ -9,7 +9,7 @@ import datetime  # V1.6.0 (WS2.1): core.py no longer re-exports these via `impor
 import uuid       # this module's own stash-id generation needs them explicitly.
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import _collect_dirty_paths, _finalize_commit, _materialize_tree
+from .core import _collect_dirty_paths, _materialize_tree
 from .core import MissingObjectError, RepoLock, tree_missing_objects
 
 
@@ -45,7 +45,7 @@ def commit(
     repo_lock = RepoLock(repo_root).acquire()
     click.get_current_context().call_on_close(repo_lock.release)
     idx = Index(repo_root)
-    cfg = load_config(repo_root)
+    load_config(repo_root)
 
     staged = idx.get_staged_entries()
     if not staged and not idx.removed:
@@ -153,8 +153,21 @@ def branch(name: str | None) -> None:
             else:
                 commit_hash = head_content
 
-        with open(heads_dir / name, "w") as f:
-            f.write(commit_hash)
+        from . import refs as _refs
+
+        try:
+            _refs.validate_ref_name(name)
+        except ValueError as exc:
+            fail(None, "validation", str(exc), command="branch")
+        if "/" in name:
+            fail(None, "validation", f"invalid branch name '{name}': branches are flat (no '/'); tags may use '/'", command="branch")
+        if (heads_dir / name).exists():
+            fail(None, "validation", f"branch '{name}' already exists", command="branch")
+        if commit_hash:
+            _refs.write_ref(repo_root, f"refs/heads/{name}", commit_hash, f"branch: created from {commit_hash[:7]}")
+        else:
+            (heads_dir / name).parent.mkdir(parents=True, exist_ok=True)
+            (heads_dir / name).write_text("")
         if json_mode:
             emit_json(None, "branch", data={"created": name, "at": commit_hash or None})
             return
@@ -181,6 +194,14 @@ def checkout(target: str, force: bool) -> None:
     if (heads_dir / target).exists():
         commit_hash = (heads_dir / target).read_text().strip()
         ref_name = target
+    else:
+        from .refs import RevisionError
+
+        try:
+            commit_hash = resolve_rev(repo_root, target)  # tag, HEAD~N, branch^, short hash
+        except RevisionError as exc:
+            if exc.reason == "ambiguous_revision":
+                raise
 
     commit_file = None
     try:
@@ -233,12 +254,10 @@ def checkout(target: str, force: bool) -> None:
 
     _materialize_tree(repo_root, client, commit_data.get("tree", {}), idx, verify=True)
 
-    head_path = repo_root / ".av" / "HEAD"
-    with open(head_path, "w") as f:
-        if ref_name:
-            f.write(f"ref: refs/heads/{ref_name}\n")
-        else:
-            f.write(f"{commit_hash}\n")
+    from . import refs as _refs
+
+    _refs.set_head(repo_root, f"ref: refs/heads/{ref_name}" if ref_name else commit_hash,
+                   f"checkout: moving to {target}")
 
     if json_mode:
         emit_json(None, "checkout", data={"target": target, "commit_hash": commit_hash,
@@ -264,6 +283,13 @@ def restore(source: str, paths: tuple) -> None:
     cfg = load_config(repo_root)
     client = VaultClient(cfg.get("remote_url", "http://localhost:8000"), cfg.get("remote_api_token"))
 
+    from .refs import RevisionError
+
+    try:
+        source = resolve_rev(repo_root, source)
+    except RevisionError as exc:
+        if exc.reason == "ambiguous_revision":
+            raise
     try:
         commit_file = find_commit_file(repo_root, source)
     except AmbiguousCommitHash as exc:
@@ -701,41 +727,33 @@ def list_meta() -> None:
 
 
 @click.command()
-def push() -> None:
-    """Retry pushing locally committed but not-yet-synced commits to the remote server."""
-    from .client import VaultClient
+@click.option("--remote", "remote_name", default=None, metavar="NAME",
+              help="Registry to push to: a name from `av remote list` (default: origin).")
+@click.option("--tags", "all_tags", is_flag=True, default=False,
+              help="Also (re)queue every local tag for this push, not only the pending ones.")
+def push(remote_name: str | None, all_tags: bool) -> None:
+    """Retry pushing locally committed but not-yet-synced commits (and tags) to the registry."""
+    from . import sync
 
     repo_root = ensure_repo()
-    cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", "http://localhost:8000"), cfg.get("remote_api_token"))
-
-    pending_before = load_pending_push(repo_root)
-    if not pending_before:
-        if current_output_mode() == "json":
-            emit_json(None, "push", data={"drained": 0, "still_queued": 0, "reachable": None})
-            return
+    data = sync.push_queued(repo_root, remote=remote_name, all_tags=all_tags, flush=flush_pending_push)
+    remote = data["remote"]
+    if current_output_mode() == "json":
+        emit_json(None, "push", data=data)
+        return
+    if data["reachable"] is None:
         click.secho("Nothing pending — all commits are synced.", fg="green")
         return
-
-    if not client.server_available():
-        if current_output_mode() == "json":
-            emit_json(None, "push", data={"drained": 0,
-                                          "still_queued": len(pending_before),
-                                          "reachable": False})
-            return
+    if data["reachable"] is False:
         click.secho("Error: Remote server is not reachable.", fg="red")
         return
-
-    still_pending = flush_pending_push(repo_root, client)
-    pushed = len(pending_before) - len(still_pending)
-    if current_output_mode() == "json":
-        emit_json(None, "push", data={
-            "drained": pushed,
-            "still_queued": len(still_pending),
-            "reachable": True,
-        })
-        return
-    if pushed:
-        click.secho(f"[OK] Pushed {pushed} commit(s) to the remote server", fg="green")
-    if still_pending:
-        click.secho(f"  {len(still_pending)} commit(s) still pending", fg="yellow")
+    if data["drained"]:
+        click.secho(f"[OK] Pushed {data['drained']} commit(s) to {remote}", fg="green")
+    if data["tags_pushed"]:
+        click.secho(f"[OK] Pushed {data['tags_pushed']} tag(s) to {remote}", fg="green")
+    for name in data["tag_conflicts"]:
+        click.secho(f"  tag '{name}' already exists on the registry at another commit", fg="yellow")
+    if data["still_queued"]:
+        click.secho(f"  {data['still_queued']} commit(s) still pending", fg="yellow")
+    if data["tags_queued"]:
+        click.secho(f"  {data['tags_queued']} tag(s) still pending (their commit is not on the registry yet)", fg="yellow")

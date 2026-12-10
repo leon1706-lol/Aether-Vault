@@ -8,7 +8,6 @@ job to the registry (`POST /api/sandbox/jobs`) is best-effort telemetry — same
 execution, matching AGENTS.md non-negotiable #3 even though sandbox jobs are a new
 surface: `local` jobs in particular have real value fully offline.
 """
-import json
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import current_output_mode, emit_json, resolve_remote
@@ -177,7 +176,6 @@ def replay_actions(target: str, execute: bool) -> None:
     first for a full environment-plus-decisions reproduction; this command deliberately
     does not auto-chain that heavier step itself."""
     from . import casobj
-    from .actionlog import read_actions
     from .sandbox.base import JobSpec, get_driver
 
     repo_root = ensure_repo()

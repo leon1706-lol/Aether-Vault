@@ -314,7 +314,7 @@ def test_merge_conflict_aborts_without_touching_anything(forked_repo):
     # nothing was touched: ref, working file, and no stray merge commit
     assert _ref(repo) == main_before
     assert (repo / "shared.txt").read_text() == "main's version"
-    commits_now = len(list((repo / ".av" / "commits").glob("*.json")))
+    len(list((repo / ".av" / "commits").glob("*.json")))
     assert not any(
         json.loads(p.read_text()).get("parents") == [main_before, feature_tip]
         for p in (repo / ".av" / "commits").glob("*.json")
@@ -369,7 +369,7 @@ def test_merge_conflict_resolved_with_theirs_flag(forked_repo):
     assert invoke("checkout", "feature").exit_code == 0
     _commit_file(repo, "shared.txt", "feature's version")
     assert invoke("commit", "-m", "feature edits shared").exit_code == 0
-    feature_tip = _ref(repo, "feature")
+    _ref(repo, "feature")
 
     assert invoke("checkout", "main").exit_code == 0
     _commit_file(repo, "shared.txt", "main's version")

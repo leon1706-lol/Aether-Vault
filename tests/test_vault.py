@@ -1,9 +1,8 @@
-import os
 import json
 import pytest
 from pathlib import Path
 
-from python.av_cli.pointer import create_pointer, parse_pointer, is_pointer_file, get_pointer_path
+from python.av_cli.pointer import create_pointer, parse_pointer, is_pointer_file
 from python.av_cli.index import Index
 from python.av_cli.handoff import classify_lineage, diff_model_weights, generate_handoff, load_commit
 from python.av_cli.fsutil import find_commit_file

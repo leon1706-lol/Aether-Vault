@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aether-vault.dev/schemas/show-1.0.json",
+  "title": "av show --output json data (V1.9.0)",
+  "description": "`av show REV` / `Repo.show(rev)` payload.",
+  "type": "object",
+  "required": [
+    "hash",
+    "message",
+    "parents",
+    "tags",
+    "metrics",
+    "signature",
+    "files",
+    "summary"
+  ],
+  "properties": {
+    "hash": {
+      "type": "string"
+    },
+    "message": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "author": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "timestamp": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parents": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "metrics": {
+      "type": "object"
+    },
+    "run_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "env_snapshot_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "signature": {
+      "enum": [
+        "unsigned",
+        "verified",
+        "invalid",
+        "unverifiable"
+      ]
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "summary": {
+      "type": "string"
+    },
+    "tag": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  }
+}

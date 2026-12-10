@@ -133,3 +133,31 @@ def test_sha256_streamed_matches_hashlib(tmp_path):
     payload = os.urandom(3 * 1024 * 1024 + 17)
     p.write_bytes(payload)
     assert cmd_registry._sha256_streamed(p) == hashlib.sha256(payload).hexdigest()
+
+
+def test_export_and_restore_carry_tags(repo, monkeypatch, tmp_path):
+    blob = b"x" * 64
+    h = hashlib.sha256(blob).hexdigest()
+    commit = {"hash": "c" * 64, "timestamp": "2026-01-01T00:00:00", "message": "m",
+              "tree": {"m.bin": {"hash": h, "size": 64, "type": "artifact", "layers": [], "chunks": []}}}
+    meta = {"message": "release", "tagger": "t"}
+    routes = {
+        "/api/commits": {"commits": [commit], "next_offset": None},
+        "/api/refs/proj/tags/v1": {"ref": "proj/tags/v1", "commit_hash": "c" * 64, "kind": "tag", "meta": meta},
+        "/api/refs?kind=tag": {"proj/tags/v1": "c" * 64},
+        "/api/refs": {"proj/main": "c" * 64},
+        "/api/runs": {"runs": []},
+    }
+    client = _FakeClient(routes, {h: blob})
+    puts = []
+    client.session.put = lambda url, **kw: (puts.append((url, kw["json"])), _Resp(200, None))[1]
+    monkeypatch.setattr(cmd_registry, "_client", lambda repo_root: client)
+    out = tmp_path / "out"
+    result = CliRunner().invoke(cli, ["--output", "json", "registry", "export", str(out)])
+    assert json.loads(result.output)["data"]["tags"] == 1
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["tags"]["proj/tags/v1"] == {"commit_hash": "c" * 64, "meta": meta}
+    result = CliRunner().invoke(cli, ["--output", "json", "registry", "restore", str(out)])
+    assert json.loads(result.output)["data"]["tags"] == 1
+    tag_put = [body for url, body in puts if url.endswith("/proj/tags/v1")][0]
+    assert tag_put["kind"] == "tag" and tag_put["meta"] == meta

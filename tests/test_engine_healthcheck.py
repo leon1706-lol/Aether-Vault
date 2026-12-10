@@ -1,18 +1,18 @@
 """`docker/engine-healthcheck.sh` (V1.6.3): the role-aware, fork-free container probe.
 Driven for real with bash against a local HTTP stub when bash is available (Git Bash on
 the Windows dev box, /bin/bash in CI); the syntax check runs everywhere bash exists."""
-import shutil
 import subprocess
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import pytest
+from _bash import real_bash
 
 SCRIPT = Path(__file__).resolve().parents[1] / "docker" / "engine-healthcheck.sh"
-BASH = shutil.which("bash")
+BASH = real_bash()
 
-pytestmark = pytest.mark.skipif(BASH is None, reason="bash not available")
+pytestmark = pytest.mark.skipif(BASH is None, reason="no working bash (Git Bash or /bin/bash); the System32 WSL stub is rejected")
 
 
 def test_script_is_valid_bash():
