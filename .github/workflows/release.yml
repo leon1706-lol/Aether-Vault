@@ -362,7 +362,7 @@ jobs:
       # scanning the amd64 build is the accepted proxy for "this image is clean" across
       # both architectures.
       - name: Build engine image (local only, for scanning)
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           target: engine
@@ -389,7 +389,7 @@ jobs:
       # auto-detect their role via engine-entrypoint.sh's legacy detection.
       - name: Build and push engine image
         id: push-engine
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           # Explicit: the Dockerfile's unnamed-default stage is no longer "engine" once
@@ -425,7 +425,7 @@ jobs:
       # Slim, single-role images alongside the "all" engine image above, for operators
       # who don't want both runtimes in one container. Stay single-arch for now.
       - name: Build and push slim server image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           target: server
@@ -445,7 +445,7 @@ jobs:
           provenance: mode=max
 
       - name: Build and push slim webui image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           target: webui
