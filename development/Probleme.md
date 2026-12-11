@@ -2617,3 +2617,14 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 **Fix:** The inner quotes are single quotes.
 
 **Verification:** `ruff check .` (target `py310`) is clean and runs as the `python-lint` CI job.
+
+
+### 225. A malformed safetensors header crashed `av inspect` with an AttributeError
+
+**Severity:** 3/10 (found by the CI fuzzer) · **Status:** 🟢 `fixed`
+
+**Problem:** `_open_safetensors` assumed the JSON header was an object of well-formed entries, so `5`, `[1]` or an entry with a non-string `dtype` raised `AttributeError`/`TypeError` instead of a `SciError`.
+
+**Fix:** The header and each entry are validated and any malformed shape raises `SciError`.
+
+**Verification:** `tests/test_sci.py::test_malformed_safetensors_header_is_a_sci_error` and the `safetensors_header` fuzz target.

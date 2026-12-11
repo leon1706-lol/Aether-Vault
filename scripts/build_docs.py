@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import os
 import sys
 import textwrap
 from pathlib import Path
@@ -80,6 +81,9 @@ def schemas_page() -> str:
 
 
 def http_page() -> str:
+    import tempfile
+
+    os.environ.setdefault("AV_DATA_DIR", tempfile.mkdtemp(prefix="av-docs-"))  # importing the server creates its data dir
     from av_server.server import app
 
     spec = app.openapi()
@@ -138,12 +142,12 @@ def main(argv: list[str] | None = None) -> int:
     problems: list[str] = []
     config = MKDOCS.read_text(encoding="utf-8")
     start, end = config.index(NAV_START), config.index(NAV_END) + len(NAV_END)
-    if config[start:end] != nav_block():
+    if config[start:end].replace("\r\n", "\n") != nav_block():
         problems.append("mkdocs.yml: the reference nav is stale")
         if not args.check:
             MKDOCS.write_bytes((config[:start] + nav_block() + config[end:]).encode("utf-8"))
     for path, text in expected_files().items():
-        current = path.read_bytes().decode("utf-8") if path.exists() else None
+        current = path.read_bytes().decode("utf-8").replace("\r\n", "\n") if path.exists() else None
         if current != text:
             problems.append(f"{path.relative_to(ROOT).as_posix()} is missing or stale")
             if not args.check:

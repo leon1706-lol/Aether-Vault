@@ -173,7 +173,7 @@ def rev_parse(data: bytes) -> None:
         base, ops = revparse.parse_rev(_text(data))
     except ValueError:
         return
-    revparse.walk(base, ops, lambda c: [c + "p"])
+    revparse.walk(base, ops, lambda c: [c + "p"] if len(c) < 256 else [])  # finite history, like a real repo
 
 
 def safetensors_header(data: bytes) -> None:

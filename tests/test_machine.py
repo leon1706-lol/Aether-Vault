@@ -453,8 +453,13 @@ def test_long_path_passes_max_path_on_windows(tmp_path):
 
 
 def test_long_path_is_identity_off_windows(monkeypatch):
-    monkeypatch.setattr("os.name", "posix")
-    assert str(long_path("a/b/c")) == "a/b/c"
+    import types
+
+    from av_cli import fsutil
+
+    # Patching the real os.name breaks pathlib on Python 3.10; swap only fsutil's reference.
+    monkeypatch.setattr(fsutil, "os", types.SimpleNamespace(name="posix"))
+    assert long_path("a/b/c") == Path("a/b/c")
 
 
 def test_claude_keys_found_when_the_key_folder_itself_is_past_max_path(tmp_path):

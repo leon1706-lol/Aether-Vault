@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 _LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 _FENCE = re.compile(r"^(```|~~~).*?^\1", re.M | re.S)
 _SKIP = ("http://", "https://", "mailto:", "#!", "tel:")
+_VAULT = "Aether-vault-Obsidian-Vault"  # git-ignored, local-only
 
 
 def _tracked_markdown() -> list[Path]:
@@ -47,6 +48,8 @@ def test_relative_links_and_anchors_resolve():
                 continue
             file_part, _, anchor = target.partition("#")
             dest = path if not file_part else (path.parent / file_part.split("?")[0]).resolve()
+            if _VAULT in dest.parts:
+                continue
             if file_part and not dest.exists():
                 problems.append(f"{path.relative_to(ROOT)}: {target} (no such file)")
             elif anchor and dest.suffix == ".md" and anchor not in _anchors(dest):

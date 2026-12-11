@@ -172,13 +172,19 @@ def _open_safetensors(path: str) -> Container:
             header = json.loads(handle.read(header_len))
         except ValueError:
             raise SciError(f"{path}: not a safetensors file (header is not JSON)") from None
+    if not isinstance(header, dict):
+        raise SciError(f"{path}: not a safetensors file (header is not an object)")
     base = 8 + header_len
     meta = header.pop("__metadata__", {}) or {}
-    box = Container("safetensors", path, attrs=_plain(meta))
+    box = Container("safetensors", path, attrs=_plain(meta) if isinstance(meta, dict) else {})
     for name, spec in header.items():
-        dtype = _SAFETENSORS_DTYPES.get(spec["dtype"], spec["dtype"].lower())
-        shape = tuple(spec["shape"])
-        begin, end = spec["data_offsets"]
+        try:
+            dtype = _SAFETENSORS_DTYPES.get(spec["dtype"], spec["dtype"].lower())
+            shape = tuple(int(n) for n in spec["shape"])
+            begin, end = spec["data_offsets"]
+            begin, end = int(begin), int(end)
+        except (TypeError, KeyError, ValueError, AttributeError):
+            raise SciError(f"{path}: malformed safetensors entry {name!r}") from None
         readable = dtype in ("float64", "float32", "float16", "bfloat16", "int64", "int32", "int16", "int8",
                              "uint64", "uint32", "uint16", "uint8", "bool")
         box.arrays[name] = ArrayRef(name, shape, dtype, _safetensors_reader(path, base + begin, shape, dtype) if readable else None)

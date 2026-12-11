@@ -74,7 +74,6 @@ The full walkthrough is in [`docs/getting-started/first-repo.md`](docs/getting-s
 ## Known Limitations
 
 - **Perf #4 (no-op status/add)** — ~1x slower than Git LFS at interpreter startup. Open finding, tracked in `development/BENCHMARKS.md`.
-- **Benchmarks and the full test suite on a small machine need the low-memory runners** — `av benchmark --lowmem` and `python scripts/run_tests_lowmem.py` (V1.6.3) run one benchmark / one test file per fresh subprocess with a free-RAM floor, which is what makes both runnable on this project's own 3.9 GB dev box again; a single combined `av benchmark` or `pytest tests/` process still gets OOM-killed there. `.github/workflows/benchmarks.yml` remains the source of published captures — see [`benchmarks/README.md`](benchmarks/README.md). See [Low-memory mode](#low-memory-mode) for every knob.
 - **Not yet exercised against real infrastructure** — a real Kubernetes HA drill and a live run against an external identity provider (SSO/SCIM) are on `todo.md`'s future-testing list; everything else is covered by the drills and suites below.
 
 ## Table of Contents

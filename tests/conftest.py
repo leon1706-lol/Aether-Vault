@@ -2,6 +2,7 @@ import threading
 import sys
 import os
 import tempfile
+from pathlib import Path
 
 # Must run before ANY test module is imported: server.py builds CASStorage(DATA_DIR) at
 # import time, defaulting to '/data' when AV_DATA_DIR is unset, which dies at collection
@@ -57,9 +58,15 @@ _LEAKY_ENV = (
 
 
 @pytest.fixture(scope="session")
-def isolated_home(tmp_path_factory):
-    """A per-session fake home, so tests never read the owner's real `~/.aether-vault`."""
-    return tmp_path_factory.mktemp("home")
+def isolated_home():
+    """A per-session fake home, so tests never read the owner's real `~/.aether-vault`.
+    Kept short: the daemon's unix socket lives under it and macOS caps socket paths at 104 bytes."""
+    import shutil
+    import tempfile
+
+    home = Path(tempfile.mkdtemp(prefix="avh-", dir="/tmp" if os.name != "nt" and os.path.isdir("/tmp") else None))
+    yield home
+    shutil.rmtree(home, ignore_errors=True)
 
 
 @pytest.fixture(autouse=True)

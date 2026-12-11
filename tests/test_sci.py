@@ -426,3 +426,16 @@ def test_cli_units(repo):
     _, env = run_json("units", "check", "--file", "m.json", "--expect", "q=Pa")
     assert env["data"]["rows"][0]["converted"] == pytest.approx(34473.8, rel=1e-3)
     assert run("units", "check", "--expect", "bad").exit_code == 15
+
+
+@pytest.mark.parametrize("header", [b"5", b"[1]", b'{"a":3}', b'{"a":{"dtype":1,"shape":[1],"data_offsets":[0,4]}}',
+                                    b'{"a":{"dtype":"F32","shape":"x","data_offsets":[0]}}'])
+def test_malformed_safetensors_header_is_a_sci_error(tmp_path, header):
+    import struct
+
+    from av_cli.sci import formats
+
+    path = tmp_path / "m.safetensors"
+    path.write_bytes(struct.pack("<Q", len(header)) + header)
+    with pytest.raises(formats.SciError):
+        formats._open_safetensors(str(path))
