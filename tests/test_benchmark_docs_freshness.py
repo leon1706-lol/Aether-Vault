@@ -1,17 +1,9 @@
-"""v1.3.0: none of README.md's "Benchmark Comparison" summary table, benchmarks/README.md's
-numbered list, or development/BENCHMARKS.md's captured tables are mechanically regenerated
-from one shared source — each is hand-authored prose over the real numbers `av benchmark`
-measures (the per-row narrative, e.g. "unique capability" / "gap widens every commit", isn't
-something a template can derive; see benchmarks/README.md's own note). Rather than force a
-brittle full auto-generation of hand-written prose, this test is the guard the project's own
-established pattern favors instead (same idea as test_docs_commands.py for docs, or
-test_ci_policy.py for CI hygiene): it fails loudly, in the same `pytest tests/ -q` every
-change already has to pass, the moment either surface goes stale in a way this project has
-actually hit for real — a row count drifting out of sync with the real number of benchmarks
-(`benchmarks/bench_*.py`, the ground truth `av benchmark` itself iterates), or an unfilled
-placeholder like "capture pending" surviving past the run that should have replaced it (see
-development/Probleme.md's benchmark-freshness entries — the cold-clone row sat as "capture
-pending" in README.md for a full cycle before this test existed).
+"""Guards that the benchmark displays stay in step with the real benchmarks. README.md's
+"Benchmark Comparison" table (and the one in docs/testing/benchmarks.md) sits between
+`AV:BENCH_TABLE` markers and is rewritten from every full `av benchmark --markdown` capture
+(`render_comparison_table`), so this test only checks the markers exist and that a benchmark
+added or removed on one side is noticed: the row count must equal `benchmarks/bench_*.py`, and
+development/BENCHMARKS.md must have one section per benchmark.
 """
 import re
 from pathlib import Path
@@ -27,7 +19,7 @@ def _real_benchmark_count() -> int:
 def _readme_benchmark_table_rows() -> list[str]:
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     match = re.search(
-        r"## Benchmark Comparison\n.*?\n\|---\|---\|---\|---\|\n(.*?)\n\n", readme, re.DOTALL
+        r"<!-- AV:BENCH_TABLE_START -->\n.*?\n\|---\|---\|---\|---\|\n(.*?)\n<!-- AV:BENCH_TABLE_END -->", readme, re.DOTALL
     )
     assert match, "README.md's 'Benchmark Comparison' table not found, or its shape changed"
     return [line for line in match.group(1).splitlines() if line.strip()]

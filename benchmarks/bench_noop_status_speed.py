@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from av_cli import speedcheck  # noqa: E402
 
 from benchmarks.tool_runner import (  # noqa: E402
+    av_executable,
     BenchmarkResult,
     Row,
     ToolStatus,
@@ -33,7 +34,7 @@ FILE_COUNT = speedcheck.CLI_CODE_FILE_COUNT + speedcheck.CLI_LARGE_FILE_COUNT
 
 
 def _bench_av() -> dict[str, float] | None:
-    av_path = shutil.which("av")
+    av_path = av_executable()
     if av_path is None:
         return None
     with tempfile.TemporaryDirectory(prefix="bench-noop-av-", ignore_cleanup_errors=True) as tmp:

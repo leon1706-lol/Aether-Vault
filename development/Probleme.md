@@ -2628,3 +2628,14 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 **Fix:** The header and each entry are validated and any malformed shape raises `SciError`.
 
 **Verification:** `tests/test_sci.py::test_malformed_safetensors_header_is_a_sci_error` and the `safetensors_header` fuzz target.
+
+
+### 226. The live-server test session could hang forever at teardown on Windows
+
+**Severity:** 4/10 (test infrastructure only) · **Status:** 🟢 `fixed`
+
+**Problem:** With Postgres reached through Docker Desktop's localhost proxy, tearing down the session TestClient in `tests/test_server.py` sometimes blocked in the Windows Proactor event loop's `close()` with idle asyncpg connections, freezing `av test` after every test had passed.
+
+**Fix:** The test client now runs on the selector event loop on Windows (`backend_options={"loop_factory": asyncio.SelectorEventLoop}`).
+
+**Verification:** Two full serial phases and a full `av test --workers auto` run (3,155 passed) finished in about 4 minutes each, where three of the five earlier runs hung.

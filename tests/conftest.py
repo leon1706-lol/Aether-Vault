@@ -9,6 +9,13 @@ from pathlib import Path
 # with PermissionError on jobs (e.g. nightly.yml) that don't export it themselves.
 os.environ.setdefault("AV_DATA_DIR", tempfile.mkdtemp(prefix="av-test-data-"))
 
+# database.py/redis_cache.py read these at import. Any earlier test module that imports the server
+# would otherwise freeze the compose-internal `db`/`redis` hosts before test_server.py sets the
+# real test URLs, which only bites when a live stack is up. Same values test_server.py assigns.
+os.environ["DATABASE_URL"] = os.environ.get(
+    "AV_TEST_DATABASE_URL", "postgresql+asyncpg://av_user:av_password@localhost:5432/aether_vault_test")
+os.environ["REDIS_URL"] = os.environ.get("AV_TEST_REDIS_URL", "redis://localhost:6379/1")
+
 # V1.5.0: the test suite drives commands via CliRunner().invoke(cli, ...) directly, which
 # never goes through av_cli.launcher's daemon-or-fallback decision -- so this isn't strictly
 # load-bearing today, but it's a cheap, explicit guarantee that a real `av daemon` a

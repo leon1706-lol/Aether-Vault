@@ -122,10 +122,8 @@ def _sync_readme_benchmark_table(results: list) -> None:
     (speedcheck.probe_ms) addresses, now that this benchmark has more than one row (WS0.4
     added an explicit `status` row alongside it). Handles both directions: if av's own
     speed work has flipped the ratio, the README sentence flips from "slower" to "faster"
-    instead of silently keeping stale wording. Rows 3/6/8/9 of the Benchmark Comparison
-    table are still hand-maintained prose (percentages, capability call-outs) -- rewritten
-    by hand alongside the doc pass each release, not auto-derived, since a regex can't
-    safely judge what those sentences should say."""
+    instead of silently keeping stale wording. The whole Benchmark Comparison table is
+    rewritten separately by `_sync_benchmark_displays` from the same capture."""
     noop = next((r for r in results if r.name == "noop_status_speed"), None)
     if noop is None or not noop.rows:
         return
@@ -161,6 +159,27 @@ def _sync_readme_benchmark_table(results: list) -> None:
     if n and updated != text:
         atomic_write_text(readme_path, updated)
         click.secho(f"Updated README.md perf ratio: {phrase} (no-op status/add)", fg="cyan")
+
+
+_BENCH_BLOCK = re.compile(r"(<!-- AV:BENCH_TABLE_START -->\n).*?(\n<!-- AV:BENCH_TABLE_END -->)", re.S)
+
+
+def _sync_benchmark_displays(results: list) -> None:
+    """Rewrites every marked benchmark table (README.md, docs/testing/benchmarks.md) from one
+    full capture, so the published comparison is derived from measured numbers, not typed."""
+    from benchmarks.tool_runner import render_comparison_table
+
+    table = render_comparison_table(results)
+    root = _root._find_source_root()
+    for rel in ("README.md", "docs/testing/benchmarks.md"):
+        path = root / rel
+        if not path.is_file():
+            continue
+        text = path.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        updated, n = _BENCH_BLOCK.subn(lambda m: m.group(1) + table + m.group(2), text)
+        if n and updated != text:
+            path.write_bytes(updated.encode("utf-8"))
+            click.secho(f"Updated {rel} benchmark table", fg="cyan")
 
 
 @click.command(name="test")
@@ -664,8 +683,9 @@ def benchmark(
             click.echo(f"\nWrote {markdown_out}")
         # README's ratio only tracks a FULL default capture -- a `--only` subset is a
         # scratch/diagnostic run and must not rewrite the published number.
-        if not only:
+        if not only and not no_daemon:
             _sync_readme_benchmark_table(results)
+            _sync_benchmark_displays(results)
 
     if save_json_out:
         Path(save_json_out).write_text(json.dumps(results_to_json(results), indent=2), encoding="utf-8")

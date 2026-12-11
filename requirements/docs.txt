@@ -3,3 +3,4 @@ mkdocs-material==9.8.2
 mkdocstrings[python]==1.0.8
 mkdocstrings-python==2.0.11
 pymdown-extensions==13.1.2
+httpx==0.29.0  # the HTTP API page imports the server, whose OIDC routes need it

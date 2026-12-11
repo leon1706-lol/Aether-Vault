@@ -81,8 +81,12 @@ def schemas_page() -> str:
 
 
 def http_page() -> str:
+    import importlib.util
     import tempfile
 
+    if importlib.util.find_spec("httpx") is None:
+        raise SystemExit("build_docs: httpx is missing -- the OIDC/device-flow routes only register with it, "
+                         "so the HTTP API page would differ between environments (pip install -r requirements/docs.txt)")
     os.environ.setdefault("AV_DATA_DIR", tempfile.mkdtemp(prefix="av-docs-"))  # importing the server creates its data dir
     from av_server.server import app
 

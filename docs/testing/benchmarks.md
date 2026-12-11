@@ -3,6 +3,20 @@
 `av benchmark` runs nine reproducible benchmarks against Git LFS, DVC and MLflow; every number is measured from a real subprocess or HTTP
 call, and a tool that cannot run a benchmark is shown as `not installed`, never guessed.
 
+<!-- AV:BENCH_TABLE_START -->
+| # | Benchmark | vs. best competitor | Notes |
+|---|---|---|---|
+| 1 | Hashing Throughput at Scale | ~6.2–32x faster than Git LFS | 4 GOOD; measured against DVC, Git LFS |
+| 2 | Safetensors Layer-Dedup Storage Savings | **63% smaller** than Git LFS | 1 GOOD; measured against DVC, Git LFS, MLflow |
+| 3 | Commit + Push Latency, End-to-End | faster on 2 of 4 operations; slowest: commit ~3.8x slower than MLflow | 2 GOOD · 1 OK · 1 BAD; measured against DVC, Git LFS, MLflow |
+| 4 | No-Op status/add Speed at Scale | ~4.3–4.7x slower than Git LFS | 2 BAD; measured against DVC, Git LFS |
+| 5 | Cold Clone / First Pull Time | ~2.6x faster than DVC | 1 GOOD; measured against DVC, Git LFS |
+| 6 | Partial-Checkpoint Fetch (Layer-Level Pull) | ~14x slower than MLflow; fetch single layer: unique capability (327 ms) | 1 BAD; measured against DVC, Git LFS, MLflow |
+| 7 | Storage Footprint Over N Versions | **63% smaller** than Git LFS | 5 GOOD · 1 OK; measured against DVC, Git LFS, MLflow |
+| 8 | Concurrent Multi-User Push Throughput | Aether-only (31 ms / 8 concurrent pushes) | no competitor primitive |
+| 9 | Garbage Collection Throughput | Aether-only (330 ms / gc after 20 objects) | no competitor primitive |
+<!-- AV:BENCH_TABLE_END -->
+
 | Benchmark | Measures |
 |---|---|
 | hashing throughput | SHA-256 over large files, native vs Python |

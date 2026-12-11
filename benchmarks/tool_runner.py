@@ -131,6 +131,20 @@ def repeat_median(fn: Callable[[], T], repeat: int = 1) -> T:
     return statistics.median(real)
 
 
+def av_executable() -> str | None:
+    """The `av` that belongs to the interpreter running the benchmarks (its own Scripts/bin
+    folder), falling back to PATH. A stale `av` earlier on PATH -- an old user-level install
+    with no `av_cli` behind it -- must never be the one that gets timed."""
+    import sys
+
+    folder = Path(sys.executable).parent
+    for name in ("av.exe", "av"):
+        candidate = folder / name
+        if candidate.is_file():
+            return str(candidate)
+    return shutil.which("av")
+
+
 @dataclass
 class Row:
     """One operation's results across tools, for a single benchmark."""
@@ -633,3 +647,81 @@ def print_regression_report(findings: list[dict], echo=print) -> bool:
             f"{f['baseline']:,.1f} -> {f['current']:,.1f} ({f['ratio']:.2f}x slower)"
         )
     return True
+
+
+_TOOL_LABELS = {"av": "Aether-Vault", "git-lfs": "Git LFS", "dvc": "DVC", "mlflow": "MLflow"}
+
+
+def _best_competitor(row: Row, tool_order: list[str]) -> tuple[str, float] | None:
+    real = [(t, row.values[t]) for t in tool_order if t != "av" and (row.values.get(t) or 0) > 0]  # 0 = the tool has no such step
+    return min(real, key=lambda pair: pair[1]) if real else None
+
+
+def _fmt_ratio(value: float) -> str:
+    return f"{value:.0f}" if value >= 10 else f"{value:.1f}".rstrip("0").rstrip(".")
+
+
+def _headline_core(result: "BenchmarkResult") -> str:
+    """The comparison part of the "vs. best competitor" cell."""
+    rows = [r for r in result.rows if (r.claim_scope or result.claim_scope) != "internal"]
+    av_rows = [r for r in (rows or result.rows) if r.values.get("av") is not None]
+    if not av_rows:
+        return "no real number captured"
+    if not rows:
+        first = av_rows[0]
+        return f"Aether-only ({first.values['av']:,.0f} {first.unit} / {first.operation})"
+    pairs = []
+    for row in rows:
+        best = _best_competitor(row, result.tool_order)
+        if best is not None and row.values.get("av") is not None:
+            pairs.append((row, best[0], best[1]))
+    if not pairs:
+        first = next((r for r in rows if r.values.get("av") is not None), None)
+        return f"unique capability ({first.values['av']:,.0f} {first.unit})" if first else "no real number captured"
+    if all(row.unit == "bytes" for row, _, _ in pairs):
+        row, tool, best = pairs[-1]
+        saving = (1 - row.values["av"] / best) * 100
+        return f"**{saving:.0f}% smaller** than {_TOOL_LABELS.get(tool, tool)}" if saving >= 0 else f"{-saving:.0f}% larger than {_TOOL_LABELS.get(tool, tool)}"
+    ratios = [(best / row.values["av"] if row.values["av"] else float("inf"), tool, row) for row, tool, best in pairs]
+    faster = [x for x in ratios if x[0] >= 1]
+    slower = [x for x in ratios if x[0] < 1]
+    tools = sorted({_TOOL_LABELS.get(t, t) for _, t, _ in ratios})
+    who = tools[0] if len(tools) == 1 else "the best competitor"
+    if not slower:
+        lo, hi = min(x[0] for x in faster), max(x[0] for x in faster)
+        span = f"~{_fmt_ratio(lo)}x" if round(lo, 1) == round(hi, 1) else f"~{_fmt_ratio(lo)}–{_fmt_ratio(hi)}x"
+        return f"{span} faster than {who}"
+    if not faster:
+        lo, hi = min(1 / x[0] for x in slower), max(1 / x[0] for x in slower)
+        span = f"~{_fmt_ratio(lo)}x" if round(lo, 1) == round(hi, 1) else f"~{_fmt_ratio(lo)}–{_fmt_ratio(hi)}x"
+        return f"{span} slower than {who}"
+    worst = min(slower, key=lambda x: x[0])
+    return (f"faster on {len(faster)} of {len(ratios)} operations; slowest: {worst[2].operation} "
+            f"~{_fmt_ratio(1 / worst[0])}x slower than {_TOOL_LABELS.get(worst[1], worst[1])}")
+
+
+def _headline(result: "BenchmarkResult") -> str:
+    """The "vs. best competitor" cell: derived from the captured numbers, never hand-typed.
+    A unique-capability row (no competitor primitive) is appended so a loss on the ordinary
+    rows never hides it."""
+    text = _headline_core(result)
+    unique = [r for r in result.rows if (r.claim_scope or result.claim_scope) == "unique" and r.values.get("av") is not None]
+    if unique and not text.startswith("unique capability"):
+        text += f"; {unique[0].operation}: unique capability ({unique[0].values['av']:,.0f} {unique[0].unit})"
+    return text
+
+
+def render_comparison_table(results: list["BenchmarkResult"]) -> str:
+    """The README / docs "Benchmark Comparison" table, derived entirely from one capture:
+    ratios, percentages, verdict counts and which competitors produced a real number."""
+    lines = ["| # | Benchmark | vs. best competitor | Notes |", "|---|---|---|---|"]
+    for i, result in enumerate(results, 1):
+        verdicts = [_verdict_for_row(r, result.tool_order) for r in result.rows
+                    if (r.claim_scope or result.claim_scope) not in ("internal", "unique")]
+        counts = " · ".join(f"{verdicts.count(v)} {v.upper()}" for v in ("good", "ok", "bad") if verdicts.count(v))
+        measured = sorted({_TOOL_LABELS.get(t, t) for r in result.rows for t in result.tool_order
+                           if t != "av" and r.values.get(t) is not None})
+        parts = [counts] if counts else []
+        parts.append(f"measured against {', '.join(measured)}" if measured else "no competitor primitive")
+        lines.append(f"| {i} | {result.title} | {_headline(result)} | {'; '.join(parts)} |")
+    return "\n".join(lines)

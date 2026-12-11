@@ -48,7 +48,7 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 <!-- AV:STATUS_START -->
 | | |
 |---|---|
-| Test files | <!--fact:tests.files-->161<!--/fact--> (counts and coverage: the badges above, fed by CI) |
+| Test files | <!--fact:tests.files-->162<!--/fact--> (counts and coverage: the badges above, fed by CI) |
 | Formal specs / theorems | <!--fact:formal.specs-->35<!--/fact--> / <!--fact:formal.theorems-->319<!--/fact--> (Lean 4, [`formal/`](formal/README.md)) |
 | Fuzz targets | <!--fact:fuzz.targets-->17<!--/fact--> (Python) plus C++ libFuzzer harnesses |
 | Benchmarks | <!--fact:benchmarks.count-->9<!--/fact--> against Git LFS, DVC and MLflow ([`BENCHMARKS.md`](development/BENCHMARKS.md)) |
@@ -73,7 +73,7 @@ The full walkthrough is in [`docs/getting-started/first-repo.md`](docs/getting-s
 
 ## Known Limitations
 
-- **Perf #4 (no-op status/add)** — ~1x slower than Git LFS at interpreter startup. Open finding, tracked in `development/BENCHMARKS.md`.
+- **Perf #4 (no-op status/add)** — ~5x slower than Git LFS at interpreter startup. Open finding, tracked in `development/BENCHMARKS.md`.
 - **Not yet exercised against real infrastructure** — a real Kubernetes HA drill and a live run against an external identity provider (SSO/SCIM) are on `todo.md`'s future-testing list; everything else is covered by the drills and suites below.
 
 ## Table of Contents
@@ -261,7 +261,7 @@ and how it's wired in, this table is the index.
 | `python/av_server/` | FastAPI CAS registry (PostgreSQL + RedisBloom) | [README](python/av_server/README.md) |
 | `python/av_plugins/` | Lightning / Transformers / MLflow / vanilla PyTorch auto-commit callbacks | [README](python/av_plugins/README.md) |
 | `src/` | C++17 performance core (`aether_core`): hashing, safetensors split, CDC chunker | [README](src/README.md) |
-| `tests/` | 2,955-test suite across 161 files (CLI, core, server, plugins, RSI control plane) | [README](tests/README.md) |
+| `tests/` | 2,869-test suite across 162 files (CLI, core, server, plugins, RSI control plane) | [README](tests/README.md) |
 | `webui/` | Next.js dashboard incl. Weight Diff, Playwright E2E | [README](webui/README.md) |
 | `benchmarks/` | Nine cross-tool benchmarks vs Git LFS / DVC / MLflow | [README](benchmarks/README.md) |
 | `scripts/` | Checkout-local developer utilities | [README](scripts/README.md) |
@@ -357,17 +357,19 @@ av import-pytorch path/to/epoch12.pt --tag backfill
 
 `av benchmark` runs 9 reproducible benchmarks against **Git LFS**, **DVC**, and **MLflow**. Every number is measured from a real subprocess or HTTP call — tools that cannot run a benchmark are shown as `not installed`/N/A, never guessed.
 
+<!-- AV:BENCH_TABLE_START -->
 | # | Benchmark | vs. best competitor | Notes |
 |---|---|---|---|
-| 1 | Hashing Throughput at Scale | ~2–3x faster than Git LFS, up to 17x faster than DVC | fastest at every size tested (10–200 MB) |
-| 2 | Safetensors Layer-Dedup | **63% smaller** | 47 MB vs. 126 MB after 6 fine-tune commits |
-| 3 | Commit + Push Latency | push ~14% faster · commit ~4.4x slower vs. DVC (was ~10.5x pre-V1.5.0) | av uploads during commit; DVC defers to a separate push — V1.5.0 closed most of the gap (import-graph + threading fixes), not fully eliminated it |
-| 4 | No-Op `status`/`add` | ~1x slower than Git LFS | open finding — interpreter/import startup cost |
-| 5 | Cold Clone / First Pull | ~3.6x faster than Git LFS, ~2.2x faster than DVC | fresh checkout of a project someone else already pushed |
-| 6 | Partial-Checkpoint Fetch | unique capability (38 ms) | only tool that can fetch a single layer instead of the whole file |
-| 7 | Storage Footprint Curve | **63% smaller**, gap widens every commit | same dedup advantage as #2, sustained over time |
-| 8 | Concurrent Push Throughput | Aether-only (7.6s / 8 pushes) | no competitor has a comparable concurrent-server primitive |
-| 9 | Garbage Collection Throughput | Aether-only (13.7s / 20 objects) | no competitor has a comparable server-side GC primitive |
+| 1 | Hashing Throughput at Scale | ~6.2–32x faster than Git LFS | 4 GOOD; measured against DVC, Git LFS |
+| 2 | Safetensors Layer-Dedup Storage Savings | **63% smaller** than Git LFS | 1 GOOD; measured against DVC, Git LFS, MLflow |
+| 3 | Commit + Push Latency, End-to-End | faster on 2 of 4 operations; slowest: commit ~3.8x slower than MLflow | 2 GOOD · 1 OK · 1 BAD; measured against DVC, Git LFS, MLflow |
+| 4 | No-Op status/add Speed at Scale | ~4.3–4.7x slower than Git LFS | 2 BAD; measured against DVC, Git LFS |
+| 5 | Cold Clone / First Pull Time | ~2.6x faster than DVC | 1 GOOD; measured against DVC, Git LFS |
+| 6 | Partial-Checkpoint Fetch (Layer-Level Pull) | ~14x slower than MLflow; fetch single layer: unique capability (327 ms) | 1 BAD; measured against DVC, Git LFS, MLflow |
+| 7 | Storage Footprint Over N Versions | **63% smaller** than Git LFS | 5 GOOD · 1 OK; measured against DVC, Git LFS, MLflow |
+| 8 | Concurrent Multi-User Push Throughput | Aether-only (31 ms / 8 concurrent pushes) | no competitor primitive |
+| 9 | Garbage Collection Throughput | Aether-only (330 ms / gc after 20 objects) | no competitor primitive |
+<!-- AV:BENCH_TABLE_END -->
 
 For full methodology, every raw number, and the rating legend, see [`development/BENCHMARKS.md`](development/BENCHMARKS.md) (product default: native launcher + auto-spawned daemon) and its cold-path counterpart, `development/BENCHMARKS-cold.md` (`--no-daemon`). Both are captured by `.github/workflows/benchmarks.yml` on a weekly schedule (also runnable on demand) rather than committed from a maintainer's own machine — see [`benchmarks/README.md`](benchmarks/README.md#where-a-real-capture-actually-runs-v161) for where to download a fresh capture.
 
@@ -387,7 +389,7 @@ The pure decision logic is modeled in Lean 4 (+ Mathlib) under [`formal/`](forma
 
 ## Test Suite
 
-The full suite (`av test` or `pytest tests/ -q`) runs 2,955 tests across 161 files covering the CLI, C++ bindings, live registry server, plugins, webui logic, and the RSI control plane. A plain `av test` (no `-k`, no selection flag) keeps this row's counts and `tests/README.md`'s opening line in sync with the real result and refreshes the computed facts; the test and coverage badges are fed by CI and never rewritten locally.
+The full suite (`av test` or `pytest tests/ -q`) runs 2,869 tests across 162 files covering the CLI, C++ bindings, live registry server, plugins, webui logic, and the RSI control plane. A plain `av test` (no `-k`, no selection flag) keeps this row's counts and `tests/README.md`'s opening line in sync with the real result and refreshes the computed facts; the test and coverage badges are fed by CI and never rewritten locally.
 
 | Test type | What it checks | Run | In CI |
 |---|---|---|---|

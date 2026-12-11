@@ -26,6 +26,7 @@ from av_cli.index import Index  # noqa: E402
 
 from benchmarks import fixtures  # noqa: E402
 from benchmarks.tool_runner import (  # noqa: E402
+    av_executable,
     BenchmarkResult,
     Row,
     ToolStatus,
@@ -45,7 +46,7 @@ def _make_checkpoint(path: Path) -> None:
 def _bench_av() -> dict[str, float | None]:
     from av_cli import speedcheck
 
-    av_path = shutil.which("av")
+    av_path = av_executable()
     if av_path is None:
         return {"layer": None, "whole": None}
 

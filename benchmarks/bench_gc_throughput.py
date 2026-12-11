@@ -15,7 +15,6 @@ e.g. hashing_throughput's is.
 """
 
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -27,6 +26,7 @@ from av_cli import speedcheck  # noqa: E402
 from av_cli.client import VaultClient  # noqa: E402
 
 from benchmarks.tool_runner import (  # noqa: E402
+    av_executable,
     BenchmarkResult,
     Row,
     ToolStatus,
@@ -40,7 +40,7 @@ GC_OBJECT_SIZE_BYTES = 4096
 
 
 def _bench_av() -> float | None:
-    av_path = shutil.which("av")
+    av_path = av_executable()
     if av_path is None:
         return None
 

@@ -7,7 +7,7 @@ calls to each tool — never fabricated. A tool that genuinely can't run a given
 (not installed, or the benchmark's primitive doesn't map onto it) is shown as such, not
 guessed at.
 
-**Captured:** 2026-11-06, on Windows. Aether-Vault @ `aa8ff1f`, git-lfs 3.8.0, dvc 3.67.1, mlflow unknown version, Python 3.14.8.
+**Captured:** 2026-12-11, on Windows. Aether-Vault @ `9f8dd25`, git-lfs 3.8.1, dvc 3.67.1, mlflow 3.18.1, Python 3.14.10.
 **av daemon:** warm (default). **Timing:** each number is the median of 3 runs.
 **Memory:** an `av peak RSS` column, where present, is the peak resident set of the timed
 `av` process tree (Windows: the kernel's exact PeakWorkingSet; POSIX: sampled every 20 ms),
@@ -23,10 +23,10 @@ to track regressions across captures rather than eyeballing two snapshots of thi
 
 | | |
 |---|---|
-| CPU | Intel64 Family 6 Model 42 Stepping 7, GenuineIntel (4 logical cores) |
-| RAM | 4 GB |
-| OS | Windows 10 (AMD64) |
-| Python | 3.14.8 |
+| CPU | AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD (32 logical cores) |
+| RAM | 31 GB |
+| OS | Windows 11 (AMD64) |
+| Python | 3.14.10 |
 
 ## Legend
 
@@ -46,7 +46,7 @@ to track regressions across captures rather than eyeballing two snapshots of thi
 | 1 | Hashing Throughput at Scale | speed | PASS |
 | 2 | Safetensors Layer-Dedup Storage Savings | speed | PASS |
 | 3 | Commit + Push Latency, End-to-End | speed | FAIL |
-| 4 | No-Op status/add Speed at Scale | speed | PASS |
+| 4 | No-Op status/add Speed at Scale | speed | FAIL |
 | 5 | Cold Clone / First Pull Time | speed | PASS |
 | 6 | Partial-Checkpoint Fetch (Layer-Level Pull) | mixed | FAIL |
 | 7 | Storage Footprint Over N Versions | speed | PASS |
@@ -108,10 +108,10 @@ SHA-256 (or each tool's equivalent content hash) over a single file at increasin
 
 | Operation | av | git-lfs | dvc | mlflow | Verdict |
 |---|---:|---:|---:|---:|---|
-| hash 10MB file | 236.5 ms | 4,088.7 ms | 7,891.0 ms | N/A (no exposed file-hashing primitive) | GOOD |
-| hash 50MB file | 805.0 ms | 4,067.8 ms | 7,923.9 ms | N/A (no exposed file-hashing primitive) | GOOD |
-| hash 100MB file | 2,105.9 ms | 5,035.8 ms | 9,642.5 ms | N/A (no exposed file-hashing primitive) | GOOD |
-| hash 200MB file | 3,454.9 ms | 7,962.7 ms | 12,559.4 ms | N/A (no exposed file-hashing primitive) | GOOD |
+| hash 10MB file | 8.1 ms | 261.3 ms | 903.4 ms | N/A (no exposed file-hashing primitive) | GOOD |
+| hash 50MB file | 41.5 ms | 422.3 ms | 1,239.1 ms | N/A (no exposed file-hashing primitive) | GOOD |
+| hash 100MB file | 92.7 ms | 637.6 ms | 1,626.1 ms | N/A (no exposed file-hashing primitive) | GOOD |
+| hash 200MB file | 168.4 ms | 1,049.3 ms | 2,434.5 ms | N/A (no exposed file-hashing primitive) | GOOD |
 
 ## Safetensors Layer-Dedup Storage Savings
 
@@ -127,10 +127,10 @@ init/add/commit/push on the same 60-file mixed fixture, across all four tools.
 
 | Operation | av | git-lfs | dvc | mlflow | Verdict | av peak RSS |
 |---|---:|---:|---:|---:|---|---:|
-| init | 2,518.7 ms | 8,041.8 ms | 5,826.3 ms | 5,497.0 ms | GOOD | — |
-| add (60 files) | 1,575.1 ms | 3,563.7 ms | 10,949.8 ms | 0.0 ms | OK | — |
-| commit | 697.0 ms | 3,035.2 ms | 755.2 ms | 360.1 ms | BAD | — |
-| push | 4,126.5 ms | 7,958.0 ms | 5,755.7 ms | N/A (no separate push step — log_artifacts() writes directly to the store) | OK | 4 MB |
+| init | 364.3 ms | 777.2 ms | 691.2 ms | 2,271.9 ms | GOOD | — |
+| add (60 files) | 635.5 ms | 298.7 ms | 1,128.2 ms | 0.0 ms | OK | — |
+| commit | 197.8 ms | 335.8 ms | 57.3 ms | 51.8 ms | BAD | — |
+| push | 243.5 ms | 896.5 ms | 662.5 ms | N/A (no separate push step — log_artifacts() writes directly to the store) | GOOD | 31 MB |
 
 ## No-Op status/add Speed at Scale
 
@@ -138,16 +138,16 @@ Re-running the staging step, and a plain `status`, a second time with nothing ch
 
 | Operation | av | git-lfs | dvc | mlflow | Verdict | av peak RSS |
 |---|---:|---:|---:|---:|---|---:|
-| re-add unchanged (60 files) | 189.3 ms | 150.8 ms | 9,467.6 ms | N/A (no incremental staging/status primitive) | OK | 4 MB |
-| status (clean tree, 60 files) | 147.1 ms | 179.5 ms | 6,243.6 ms | N/A (no incremental staging/status primitive) | OK | 4 MB |
+| re-add unchanged (60 files) | 86.6 ms | 18.3 ms | 1,136.3 ms | N/A (no incremental staging/status primitive) | BAD | 29 MB |
+| status (clean tree, 60 files) | 81.9 ms | 18.9 ms | 617.6 ms | N/A (no incremental staging/status primitive) | BAD | 30 MB |
 
 ## Cold Clone / First Pull Time
 
 Fresh, empty-directory checkout of a project someone else already pushed.
 
-| Operation | av | git-lfs | dvc | mlflow | Verdict |
-|---|---:|---:|---:|---:|---|
-| clone + pull (fresh checkout) | available (registry unreachable at http://localhost:8000 — start the docker compose stack) | 13,092.3 ms | 9,171.8 ms | N/A (no project-level clone/pull concept) | OK |
+| Operation | av | git-lfs | dvc | mlflow | Verdict | av peak RSS |
+|---|---:|---:|---:|---:|---|---:|
+| clone + pull (fresh checkout) | 373.2 ms | 994.9 ms | 973.1 ms | N/A (no project-level clone/pull concept) | GOOD | 54 MB |
 
 ## Partial-Checkpoint Fetch (Layer-Level Pull)
 
@@ -155,8 +155,8 @@ Fetching one 5MB layer of a 20MB checkpoint vs the whole thing, from a real remo
 
 | Operation | av | git-lfs | dvc | mlflow | Verdict |
 |---|---:|---:|---:|---:|---|
-| fetch single layer | not installed | N/A (no sub-file granularity — always fetches the whole file) | N/A (no sub-file granularity — always fetches the whole file) | N/A (no sub-file granularity — always fetches the whole file) | OK |
-| fetch whole checkpoint | not installed | 3,146.1 ms | 8,969.5 ms | available | OK |
+| fetch single layer | 327.4 ms | N/A (no sub-file granularity — always fetches the whole file) | N/A (no sub-file granularity — always fetches the whole file) | N/A (no sub-file granularity — always fetches the whole file) | OK |
+| fetch whole checkpoint | 397.9 ms | 328.9 ms | 739.1 ms | 28.3 ms | BAD |
 
 ## Storage Footprint Over N Versions
 
@@ -177,33 +177,12 @@ Cumulative on-disk storage after each of 6 fine-tune commits (same scenario as t
 
 | Operation | av | git-lfs | dvc | mlflow | Verdict |
 |---|---:|---:|---:|---:|---|
-| 8 concurrent pushes | not installed (no av_server reachable to push against) | N/A (no comparable concurrent-server primitive (see BENCHMARKS.md methodology)) | N/A (no comparable concurrent-server primitive (see BENCHMARKS.md methodology)) | N/A (no comparable concurrent-server primitive (see BENCHMARKS.md methodology)) | OK |
+| 8 concurrent pushes | 30.7 ms | N/A (no comparable concurrent-server primitive (see BENCHMARKS.md methodology)) | N/A (no comparable concurrent-server primitive (see BENCHMARKS.md methodology)) | N/A (no comparable concurrent-server primitive (see BENCHMARKS.md methodology)) | OK |
 
 ## Garbage Collection Throughput
 
 Time to run `av gc` on the remote CAS server after committing and pushing 20 small objects from a real fixture. Aether-only — see methodology note for why the other three are N/A. **(internal-only — excluded from the every-domain claim.)**
 
-| Operation | av | git-lfs | dvc | mlflow | Verdict |
-|---|---:|---:|---:|---:|---|
-| gc after 20 objects | not installed (no av_server reachable, or av not on PATH) | N/A (no comparable server-side garbage-collection primitive (see BENCHMARKS.md methodology)) | N/A (no comparable server-side garbage-collection primitive (see BENCHMARKS.md methodology)) | N/A (no comparable server-side garbage-collection primitive (see BENCHMARKS.md methodology)) | OK |
-
-
-<!-- PERF-HISTORY:START (generated by scripts/append_perf_history.py — do not hand-edit between these markers) -->
-
-## Perf history trend
-
-| Date | Version | Index.save() | Index.load() | load_config() | iter_working_files() | Storage stats | semdiff.diff_trees() | commit_staged() | compute_status() | log() |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2026-09-02 | 1.2.5.dev6+g8ef634b58.d20260902 | 13.2 ms | 59.5 ms | 84.8 ms | 111.1 ms | 1436.3 ms | 43.8 ms | 224.4 ms | 1933.3 ms | 12392.8 ms |
-| 2026-09-02 | 1.2.5.dev6+g8ef634b58.d20260902 | 17.5 ms | 58.5 ms | 100.1 ms | 97.8 ms | 1380.1 ms | 36.8 ms | 173.8 ms | 1790.0 ms | 9504.0 ms |
-| 2026-09-07 | 1.3.6 | 9.0 ms | 17.1 ms | 16.7 ms | 45.6 ms | 535.3 ms | 8.1 ms | 97.7 ms | 695.7 ms | 2789.5 ms |
-| 2026-09-07 | 1.3.7 | 9.6 ms | 15.7 ms | 12.4 ms | 17.6 ms | 301.0 ms | 9.2 ms | 80.6 ms | 440.2 ms | 2069.8 ms |
-| 2026-09-07 | 1.4.0 | 14.8 ms | 29.5 ms | 16.2 ms | 72.0 ms | 970.2 ms | 18.9 ms | 135.0 ms | 1264.6 ms | 5314.9 ms |
-| 2026-09-11 | 1.4.1.dev0+ga73ebdeb2.d20260911 | 14.2 ms | 29.7 ms | 16.4 ms | 661.1 ms | 619.8 ms | 20.4 ms | 105.3 ms | 1311.2 ms | 4126.7 ms |
-| 2026-11-05 | 1.7.0 | 12.6 ms | 20.4 ms | 13.0 ms | 14.3 ms | 245.3 ms | 5.0 ms | 89.9 ms | 283.0 ms | 1802.1 ms |
-| 2026-11-06 | 1.7.1 | 16.3 ms | 22.1 ms | 13.4 ms | 32.1 ms | 459.2 ms | 13.6 ms | 134.4 ms | 604.2 ms | 3101.8 ms |
-| 2026-12-07 | 1.8.0 | 13.8 ms | 19.9 ms | 11.5 ms | 31.7 ms | 312.4 ms | 19.5 ms | 111.2 ms | 446.4 ms | 2677.3 ms |
-
-9 capture(s) total, showing the most recent 9. Machine varies across captures (see each entry's `os`/`python` in `development/perf-history.json`) — read this as a rough trend, not an apples-to-apples benchmark; `av test --speed` / the perf gate (`tests/test_perf_gate.py`) are the authoritative regression check for a single machine.
-
-<!-- PERF-HISTORY:END -->
+| Operation | av | git-lfs | dvc | mlflow | Verdict | av peak RSS |
+|---|---:|---:|---:|---:|---|---:|
+| gc after 20 objects | 329.6 ms | N/A (no comparable server-side garbage-collection primitive (see BENCHMARKS.md methodology)) | N/A (no comparable server-side garbage-collection primitive (see BENCHMARKS.md methodology)) | N/A (no comparable server-side garbage-collection primitive (see BENCHMARKS.md methodology)) | OK | 50 MB |

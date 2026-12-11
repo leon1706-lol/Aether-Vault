@@ -16,6 +16,7 @@ import importlib.util
 import json
 import uuid
 import os
+import sys
 import socket
 import tempfile
 import time
@@ -189,7 +190,10 @@ def client():
             f"(AV_TEST_DATABASE_URL={AV_TEST_DATABASE_URL}, AV_TEST_REDIS_URL={AV_TEST_REDIS_URL}). "
             "Run `docker compose up -d db redis` first."
         )
-    tc = TestClient(app)  # triggers the FastAPI lifespan: init_db() + cache.init_filter()
+    # The Windows Proactor loop can hang in close() at session teardown with idle asyncpg
+    # connections (seen against a Docker Desktop-proxied Postgres); the selector loop does not.
+    options = {"loop_factory": asyncio.SelectorEventLoop} if sys.platform == "win32" else {}
+    tc = TestClient(app, backend_options=options)  # triggers the FastAPI lifespan: init_db() + cache.init_filter()
     _watchdog_around("TestClient startup (lifespan)", 30.0, tc.__enter__)
     try:
         yield tc

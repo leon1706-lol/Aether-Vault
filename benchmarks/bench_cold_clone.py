@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from av_cli import speedcheck  # noqa: E402
 
 from benchmarks.tool_runner import (  # noqa: E402
+    av_executable,
     BenchmarkResult,
     Row,
     ToolStatus,
@@ -45,7 +46,7 @@ def _av_server_reachable() -> bool:
 def _bench_av() -> tuple[float | None, str | None]:
     """Pushes the standard CLI fixture to the registry (untimed), then times `av clone`.
     Returns (ms, note); the project name is unique per run to avoid collisions."""
-    av_path = shutil.which("av")
+    av_path = av_executable()
     if av_path is None:
         return None, "not installed"
     if not _av_server_reachable():

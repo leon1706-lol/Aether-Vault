@@ -46,7 +46,7 @@ jobs:
   # to just those tests (-k), not the whole suite.
   golden-fixtures-macos:
     runs-on: macos-latest
-    timeout-minutes: 15
+    timeout-minutes: 30  # macOS runner queueing counts toward this; the work itself takes ~2 min
 
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -73,7 +73,7 @@ jobs:
   # actually runs, matching the Linux/Windows install-smoke jobs' own bar.
   macos-install-smoke:
     runs-on: macos-latest
-    timeout-minutes: 15
+    timeout-minutes: 30  # macOS runner queueing counts toward this; the work itself takes ~2 min
 
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5

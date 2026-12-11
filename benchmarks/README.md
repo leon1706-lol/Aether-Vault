@@ -88,3 +88,14 @@ result from the run itself:
 Review the download, then copy whichever files you want to keep into
 `development/BENCHMARKS.md`/`BENCHMARKS-cold.md` and commit by hand — same posture as
 `scripts/append_perf_history.py`'s own CI capture, which also never commits for you.
+
+## What a capture updates by itself
+
+A full, default (warm-daemon) `av benchmark --markdown development/BENCHMARKS.md` run rewrites,
+from that one capture: `development/BENCHMARKS.md`, the "Benchmark Comparison" table in
+`README.md` and `docs/testing/benchmarks.md` (the `AV:BENCH_TABLE` blocks, via
+`render_comparison_table`), and the no-op ratio in the README's known-limitations bullet.
+`--only` runs, `--no-daemon` runs and `--lowmem` children never rewrite the published tables.
+The competitor numbers are measured in the same run: Git LFS from `PATH`, DVC from `PATH`
+(`dvc`), MLflow imported as a library, so `pip install -e .[benchmarks]` plus `git-lfs` is
+everything a capture needs.
