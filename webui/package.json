@@ -32,7 +32,7 @@
     "@vitest/coverage-v8": "^2.1.9",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
-    "jsdom": "^25.0.0",
+    "jsdom": "^31.0.1",
     "typescript": "^5",
     "vitest": "^2.0.0"
   }
