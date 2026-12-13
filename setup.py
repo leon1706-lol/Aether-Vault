@@ -156,7 +156,7 @@ class BuildExtWithLauncher(_pybind11_build_ext):
             else (["-static-libstdc++", "-static-libgcc"] if sys.platform.startswith("linux") else [])
         )
         if _COVERAGE:
-            compile_args = ["-O0", "-g", "--coverage", "-std=c++17"]
+            compile_args = ["-O0", "-g", "--coverage", "-DAV_GCOV=1", "-std=c++17"]
             link_args = [*link_args, "--coverage"]
 
         objects = compiler.compile(

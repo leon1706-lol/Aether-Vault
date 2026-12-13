@@ -32,6 +32,13 @@ defers to — part of the contract, not optional.
    tests alone have missed real bugs here before. Full sequence (debug → tests → docs →
    vault regen → sanity check) is in `Aether-vault-Obsidian-Vault/Essential-Tasks.md`; run
    it before declaring done.
+6. **Coverage is 100% after every phase, on everything.** Before a phase is done, line coverage is
+   100% for `python/`, `scripts/`, `webui/src` and the C++ in `src/` (vendored `json.hpp` excluded), and
+   branch coverage may not drop. Measure the combined run (`av test --cov`, the CI `coverage` and
+   `cpp-coverage` jobs, `cd webui && npx vitest run --coverage`) and write tests for every missing line.
+   Exclude a line only when no test can reach it (a race, a platform branch the combined run
+   cannot cover), with the reason on the same line (`# pragma: no cover - why`,
+   `// GCOVR_EXCL_START why`). Raise `fail_under` in `pyproject.toml` to the new value; never lower it.
 
 ## Where things live
 
@@ -225,5 +232,7 @@ debug → tests → docs → vault regen → sanity check) — canonical detail,
 here. Two things it doesn't say explicitly:
 
 - Update `av --help` and the README's CLI area table for any added or changed command (the full reference is generated: `python scripts/build_docs.py`).
-- Ask, don't act: tell the user if the Docker image needs rebuilding or a commit should
-  be saved — don't do either unprompted.
+- Coverage: confirm rule 6 (100% lines, branches not dropped) from a fresh combined measurement and ratchet `fail_under`.
+- Docker: rebuild the image yourself when a change needs it (server code, Dockerfile, dependencies) and
+  say so afterwards; never rebuild just to measure something else.
+- Ask, don't act: tell the user when a commit should be saved — never commit or push unprompted.

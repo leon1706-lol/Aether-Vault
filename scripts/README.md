@@ -29,6 +29,7 @@ you run by hand, occasionally, while working on the codebase.
 - `apply_repo_settings.py` - dry-run-by-default GitHub settings: the two `master` rulesets, private vulnerability reporting, Dependabot security updates; `--apply` executes (needs admin).
 - `backfill_attestations.py` - dry-run-by-default: attaches `aether-vault-<tag>.intoto.jsonl` provenance bundles to existing releases so Scorecard's Signed-Releases check sees them.
 - `test_badge.py` / `coverage_badge.py` - write the Shields endpoint JSON for the tests and coverage badges from CI's reports.
+- `coverage_lines_gate.py` - fails the CI `coverage` job when the combined report has any uncovered line (AGENTS.md rule 6).
 - `clean_checkout_test.ps1` - runs the suite from a copy holding only committable files, in a fresh venv.
 - `release_gate.py` - the checks behind `release.yml`'s `gate` job (perf-history has this
   tag, CHANGELOG/VERSIONING are in sync with it, BENCHMARKS.md is current and — on a

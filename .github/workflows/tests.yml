@@ -1411,6 +1411,7 @@ jobs:
           python -m coverage combine covdata
           python -m coverage report --skip-empty | tail -8 | tee coverage-summary.txt
           python -m coverage json -o coverage.json
+          python scripts/coverage_lines_gate.py coverage.json
           python -m coverage html -d htmlcov
           python -m coverage xml -o coverage.xml
           {
@@ -1431,7 +1432,7 @@ jobs:
           retention-days: 30
 
   # Builds aether_core and the native launcher with gcov instrumentation and runs the native-code tests. The core, hashing
-  # and thread-pool sources must stay at 100% lines; the launcher (mostly OS-error paths) has its own ratcheted floor.
+  # and thread-pool sources must stay at 100% lines; the launcher is gated at 100% too (its unreachable OS-fault lines carry GCOVR_EXCL markers with a reason).
   cpp-coverage:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -1453,14 +1454,14 @@ jobs:
         run: |
           PYTHONPATH="$PWD:$PWD/python" python -m pytest tests/test_core.py tests/test_dataset_cdc.py tests/test_properties_cdc.py \
             tests/test_properties_core.py tests/test_threads_determinism.py tests/test_native_core_errors.py \
-            tests/test_launcher.py tests/test_launcher_native.py tests/test_launcher_check.py tests/test_daemon.py \
+            tests/test_launcher.py tests/test_launcher_native.py tests/test_launcher_native_posix_gap_paths.py tests/test_launcher_check.py tests/test_daemon.py \
             -q -p no:randomly --no-cov
 
       - name: Report and gate
         run: |
           gcovr -r . --object-directory cppbuild --filter 'src/' --exclude 'src/json.hpp' --exclude 'src/launcher/' \
             --txt --fail-under-line 100 | tee cpp-coverage.txt
-          gcovr -r . --object-directory cppbuild --filter 'src/launcher/' --txt --fail-under-line 65 | tee -a cpp-coverage.txt
+          gcovr -r . --object-directory cppbuild --filter 'src/launcher/' --txt --fail-under-line 100 | tee -a cpp-coverage.txt
           { echo "### C++ coverage"; echo '```'; cat cpp-coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   ci-summary:

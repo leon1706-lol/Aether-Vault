@@ -298,7 +298,7 @@ def _heal_audit_chain_hash(sync_conn, tables: set[str]) -> None:
         prev_hash = chain_hash
     # SET NOT NULL syntax is Postgres-specific; SQLite (test harness only, never a real
     # deployment) skips the constraint tightening -- values are still all populated.
-    if sync_conn.dialect.name == "postgresql":
+    if sync_conn.dialect.name == "postgresql":  # pragma: no cover - Postgres-only; tests run SQLite
         sync_conn.exec_driver_sql("ALTER TABLE audit_log ALTER COLUMN chain_hash SET NOT NULL")
 
 

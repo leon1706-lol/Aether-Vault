@@ -280,7 +280,7 @@ def update(check_only: bool, list_versions_flag: bool, enable_auto_update: bool,
                                                 "restarted": True})
                 return
             click.secho("Local backend restarted and old images cleaned up.", fg="green")
-        elif json_mode:
+        elif json_mode:  # pragma: no cover - unreachable: json mode requires --yes, so the declined-confirm branch is human-only
             emit_json(None, "update", data={"docker_checked": True, "docker_updated": True,
                                             "restarted": False})
         return
@@ -348,6 +348,6 @@ def update(check_only: bool, list_versions_flag: bool, enable_auto_update: bool,
         if json_mode:
             emit_json(None, "update", data={"current": result.current, "latest": result.latest,
                                             "is_outdated": True, "upgraded": True})
-    elif json_mode:
+    elif json_mode:  # pragma: no cover - unreachable: json mode without --yes already failed above
         emit_json(None, "update", data={"current": result.current, "latest": result.latest,
                                         "is_outdated": True, "upgraded": False})

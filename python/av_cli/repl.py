@@ -81,7 +81,7 @@ def run_repl(repo_root: Path, login_mode: str = "local") -> None:
             ui.print_step(f"Could not parse command: {exc}", status="error")
             continue
         if not tokens:
-            continue
+            continue  # pragma: no cover - a stripped non-empty line always yields a token
         if tokens[0] == "av":
             tokens = tokens[1:]
         if not tokens:

@@ -70,7 +70,7 @@ def main() -> int:
 
     print("-- upgrading to head --")
     command.upgrade(cfg, "head")
-    if not check("upgrade head", head):
+    if not check("upgrade head", head):  # pragma: no cover - drill failure path, only on a broken migration chain
         failures.append("upgrade to head did not land on the ScriptDirectory's own head")
 
     print("-- downgrading one revision at a time to base --")

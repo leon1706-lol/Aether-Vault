@@ -255,7 +255,7 @@ def test_cmd(test_filter: str | None, cov: bool, run_webui: bool, speed: bool, l
         if workers is not None:
             raise click.UsageError("--lowmem and --workers are mutually exclusive: --lowmem is one process per file.")
         _run_lowmem_suite(tests_dir, test_filter, min_free_mb, json_mode, run_webui, speed)
-        return
+        return  # pragma: no cover - _run_lowmem_suite always ends in sys.exit
 
     n_workers = resolve_test_workers(workers)
     if n_workers > 1 and importlib.util.find_spec("xdist") is None:

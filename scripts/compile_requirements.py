@@ -46,7 +46,7 @@ def source_digest(profile: str) -> str:
     import hashlib
 
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8").replace("\r\n", "\n")
-    blob = repr(PROFILES[profile]) + pyproject.split("\n[tool.", 1)[0]  # build-system + project tables only
+    blob = repr(PROFILES[profile]).replace(ROOT.as_posix(), "<root>") + pyproject.split("\n[tool.", 1)[0]  # build-system + project tables only
     for name in ("docs.txt", "fuzz.txt"):
         blob += (ROOT / "requirements" / name).read_text(encoding="utf-8").replace("\r\n", "\n")
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]

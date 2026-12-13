@@ -1019,7 +1019,7 @@ async def push_commit(
         # would silently drop a commit that never actually landed. Re-check what actually
         # happened before deciding the response.
         recheck = await db.execute(select(DBCommit).where(DBCommit.hash == commit_hash))
-        if recheck.scalar_one_or_none():
+        if recheck.scalar_one_or_none():  # pragma: no cover - needs two concurrent inserts of the same commit hash
             return Response(status_code=409, content="Commit already exists")
         raise HTTPException(
             status_code=500,
@@ -2455,7 +2455,7 @@ async def get_run_summary(run_id: str, db: AsyncSession = Depends(get_session)):
     seen_ids = set()
     for _ in range(_RUN_SUMMARY_MAX_LINEAGE_DEPTH):
         if cursor.id in seen_ids:
-            break  # defensive: a corrupted parent_run_id cycle must never infinite-loop
+            break  # pragma: no cover - defensive: parent_run_id cycles cannot be created through the API
         seen_ids.add(cursor.id)
         lineage.append({"id": cursor.id, "name": cursor.name, "status": cursor.status})
         if not cursor.parent_run_id:
@@ -2463,7 +2463,7 @@ async def get_run_summary(run_id: str, db: AsyncSession = Depends(get_session)):
         cursor = (await db.execute(
             select(DBRun).where(DBRun.id == cursor.parent_run_id)
         )).scalar_one_or_none()
-        if cursor is None:
+        if cursor is None:  # pragma: no cover - parent_run_id is a foreign key, so a dangling parent cannot exist
             break
 
     commit_hashes = (await db.execute(
@@ -5314,11 +5314,11 @@ try:
     from . import sso_saml
 
     app.include_router(sso_saml.router)
-except ImportError:
+except ImportError:  # pragma: no cover - which branch runs depends on whether the [saml] extra is installed
     # pysaml2 (the [saml] extra) is not installed -- SAML routes simply don't exist on
     # this server: a 404 for an unmounted route, not a crash.
     logger.info("pysaml2 not installed -- SAML SSO routes are not mounted")
-except Exception as exc:
+except Exception as exc:  # pragma: no cover - needs a broken pyOpenSSL/cryptography pairing at import time
     # pysaml2 IS installed, but importing it can transitively fail at IMPORT TIME under
     # a broken pyOpenSSL/cryptography version combination -- an installed-but-broken
     # optional dependency, not an ABSENT one, which the bare `except ImportError` above

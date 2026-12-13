@@ -1464,7 +1464,7 @@ def _atomic_publish_object(obj_path: Path, write_fn) -> None:
         if tmp.exists():
             try:
                 tmp.unlink()
-            except OSError:
+            except OSError:  # pragma: no cover - temp file vanished or locked between exists() and unlink()
                 pass
 
 
@@ -1553,7 +1553,7 @@ def _compute_stage_result(
                                     remaining = _size
                                     while remaining > 0:
                                         chunk = src_f.read(min(8 * 1024 * 1024, remaining))
-                                        if not chunk:
+                                        if not chunk:  # pragma: no cover - source shrank mid-copy (race)
                                             break
                                         dst_f.write(chunk)
                                         remaining -= len(chunk)
@@ -1610,7 +1610,7 @@ def _compute_stage_result(
                                     remaining = _size
                                     while remaining > 0:
                                         block = src_f.read(min(8 * 1024 * 1024, remaining))
-                                        if not block:
+                                        if not block:  # pragma: no cover - source shrank mid-copy (race)
                                             break
                                         dst_f.write(block)
                                         remaining -= len(block)

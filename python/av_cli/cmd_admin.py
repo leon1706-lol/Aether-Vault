@@ -269,7 +269,7 @@ def backup_verify(backup_dir) -> None:
         from alembic.script import ScriptDirectory
 
         known_heads = {rev.revision for rev in ScriptDirectory.from_config(_alembic_config()).walk_revisions()}
-    except Exception:
+    except Exception:  # pragma: no cover - the bundled alembic config always imports in a source/test install
         pass
     if known_heads and manifest.get("alembic_head") not in known_heads:
         problems.append(

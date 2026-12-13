@@ -155,7 +155,10 @@ def test_version_and_long_path_fallbacks(monkeypatch):
     monkeypatch.setattr(builtins, "__import__", deny)
     assert fsutil.get_version() == "dev"
     monkeypatch.setattr(builtins, "__import__", real)
-    monkeypatch.setattr(fsutil.os, "name", "posix")
+
+
+@pytest.mark.skipif(os.name == "nt", reason="pathlib cannot build a PosixPath on Windows")
+def test_long_path_is_unchanged_off_windows():
     assert str(fsutil.long_path("rel/path")) == str(fsutil.Path("rel/path"))
 
 

@@ -18,7 +18,7 @@ from alembic import context
 
 config = context.config
 
-if config.config_file_name is not None:
+if config.config_file_name is not None:  # pragma: no cover - set only when run through the alembic CLI
     fileConfig(config.config_file_name)
 
 import os  # noqa: E402

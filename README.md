@@ -50,7 +50,7 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 |---|---|---|
 | Commands / exit codes | <!--fact:cli.commands-->263<!--/fact--> / <!--fact:exit_codes.count-->13<!--/fact--> | [CLI reference](docs/reference/cli.md) |
 | Published JSON schemas | <!--fact:schemas.count-->16<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
-| Test files | <!--fact:tests.files-->218<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
+| Test files | <!--fact:tests.files-->272<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
 | Formal specs / theorems | <!--fact:formal.specs-->35<!--/fact--> / <!--fact:formal.theorems-->319<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
 | Fuzz targets | <!--fact:fuzz.targets-->17<!--/fact--> Python, plus C++ libFuzzer | [`fuzz/`](fuzz/) |
 | Benchmarks | <!--fact:benchmarks.count-->9<!--/fact--> vs Git LFS, DVC, MLflow | [`BENCHMARKS.md`](development/BENCHMARKS.md) |
@@ -62,7 +62,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
 
 - **No-op `status`/`add` (Perf #4)** — ~1x faster than Git LFS with the warm daemon (a near-tie, 17 vs 20 ms). The first call per repo and `--no-daemon` runs pay the full Python start-up.
 - **Python-API `fetch`** — 40 ms vs MLflow's 30 ms: MLflow copies a local file, Aether-Vault goes over HTTP to the registry. Every CLI row wins or ties.
-- **Test coverage** — 93.6% combined Python lines (CI gate: 93%); the web UI and the C++ core are at 100%. Not yet 100% overall.
+- **Test coverage** — Every Python line is covered when the Windows and Linux runs are combined (the `coverage` CI job fails on any missing line; a Windows-only run reads 99.1%), and the web UI, the C++ core and the native launcher are at 100% lines; the few unreachable OS-fault lines carry a reason in `# pragma: no cover` / `GCOVR_EXCL` markers.
 - **Not run against real infrastructure** — a Kubernetes HA drill and a live external identity provider (SSO/SCIM) are on `todo.md`'s future-testing list.
 - **License** — PolyForm Noncommercial, so the OpenSSF Best Practices "FLOSS license" criterion is deliberately unmet.
 
@@ -259,7 +259,7 @@ graph TD
 | `python/av_server/` | FastAPI CAS registry (PostgreSQL + RedisBloom) | [README](python/av_server/README.md) |
 | `python/av_plugins/` | Lightning / Transformers / MLflow / PyTorch auto-commit callbacks | [README](python/av_plugins/README.md) |
 | `src/` | C++17 core (`aether_core`): hashing, safetensors split, CDC chunker | [README](src/README.md) |
-| `tests/` | 3,651-test suite across 218 files | [README](tests/README.md) |
+| `tests/` | 4,164-test suite across 272 files | [README](tests/README.md) |
 | `webui/` | Next.js dashboard incl. Weight Diff, Playwright E2E | [README](webui/README.md) |
 | `benchmarks/` | Nine cross-tool benchmarks vs Git LFS / DVC / MLflow | [README](benchmarks/README.md) |
 | `scripts/`, `docker/` | Developer utilities; engine image assets | [scripts](scripts/README.md), [docker](docker/README.md) |
@@ -322,15 +322,15 @@ with AetherVaultCheckpointer("checkpoints/", tag="experiment-1", dataset_paths="
 <!-- AV:BENCH_TABLE_START -->
 | # | Benchmark | vs. best competitor | Notes |
 |---|---|---|---|
-| 1 | Hashing Throughput at Scale | ~6–33x faster than Git LFS | 4 GOOD; measured against DVC, Git LFS |
+| 1 | Hashing Throughput at Scale | ~6.3–33x faster than Git LFS | 4 GOOD; measured against DVC, Git LFS |
 | 2 | Safetensors Layer-Dedup Storage Savings | **63% smaller** than Git LFS | 1 GOOD; measured against DVC, Git LFS, MLflow |
-| 3 | Commit + Push Latency, End-to-End | ~1.7–6.2x faster than the best competitor | 4 GOOD; measured against DVC, Git LFS, MLflow |
-| 4 | No-Op status/add Speed at Scale | ~1.1–1.2x faster than Git LFS | 2 OK; measured against DVC, Git LFS |
+| 3 | Commit + Push Latency, End-to-End | ~1.8–6.6x faster than the best competitor | 4 GOOD; measured against DVC, Git LFS, MLflow |
+| 4 | No-Op status/add Speed at Scale | ~1–1.2x faster than Git LFS | 2 OK; measured against DVC, Git LFS |
 | 5 | Cold Clone / First Pull Time | ~2.4x faster than DVC | 1 GOOD; measured against DVC, Git LFS |
-| 6 | Partial-Checkpoint Fetch (Layer-Level Pull) | faster on 1 of 2 operations; slowest: fetch whole checkpoint (Python API) ~1.3x slower than MLflow; fetch single layer: unique capability (24 ms) | 1 GOOD · 1 OK; measured against DVC, Git LFS, MLflow |
+| 6 | Partial-Checkpoint Fetch (Layer-Level Pull) | faster on 1 of 2 operations; slowest: fetch whole checkpoint (Python API) ~1.2x slower than MLflow; fetch single layer: unique capability (31 ms) | 1 GOOD · 1 OK; measured against DVC, Git LFS, MLflow |
 | 7 | Storage Footprint Over N Versions | **63% smaller** than Git LFS | 5 GOOD · 1 OK; measured against DVC, Git LFS, MLflow |
-| 8 | Concurrent Multi-User Push Throughput | Aether-only (38 ms / 8 concurrent pushes) | no competitor primitive |
-| 9 | Garbage Collection Throughput | Aether-only (223 ms / gc after 20 objects) | no competitor primitive |
+| 8 | Concurrent Multi-User Push Throughput | Aether-only (35 ms / 8 concurrent pushes) | no competitor primitive |
+| 9 | Garbage Collection Throughput | Aether-only (308 ms / gc after 20 objects) | no competitor primitive |
 <!-- AV:BENCH_TABLE_END -->
 
 - Method, raw numbers and the rating legend: [`development/BENCHMARKS.md`](development/BENCHMARKS.md) (native launcher + warm daemon) and `development/BENCHMARKS-cold.md` (`--no-daemon`).
@@ -349,7 +349,7 @@ with AetherVaultCheckpointer("checkpoints/", tag="experiment-1", dataset_paths="
 
 ## Test Suite
 
-The full suite (`av test` or `pytest tests/ -q`) runs 3,651 tests across 218 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
+The full suite (`av test` or `pytest tests/ -q`) runs 4,164 tests across 272 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
 
 | Test type | What it checks | Run | In CI |
 |---|---|---|---|

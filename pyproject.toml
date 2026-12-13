@@ -223,6 +223,7 @@ patch = ["subprocess"]
 omit = [
     "python/av_server/migrations/versions/*",
     "python/av_cli/_version.py",
+    "*_version.py",
     "*/__pycache__/*",
 ]
 
@@ -232,6 +233,8 @@ python = ["python/", "*/python/", "*\\python\\"]
 scripts = ["scripts/", "*/scripts/", "*\\scripts\\"]
 
 [tool.coverage.report]
+# Data from other checkouts can still name generated files that do not exist here; keep them out of the reports.
+omit = ["*_version.py", "*/migrations/versions/*", "*/__pycache__/*"]
 exclude_lines = [
     "pragma: no cover",
     "if TYPE_CHECKING:",
@@ -245,7 +248,7 @@ exclude_lines = [
 # replaced with before that entry is written. Deliberately conservative (low) so this
 # config lands and is exercised by CI without blocking on a number not yet measured;
 # raising it to the real floor is tracked, not skipped.
-fail_under = 93
+fail_under = 99
 
 [tool.setuptools]
 include-package-data = true

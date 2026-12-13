@@ -127,7 +127,7 @@ def read_text_with_retry(path: Path, attempts: int = 40, wait_seconds: float = 0
             if attempt == attempts - 1:
                 raise
             time.sleep(wait_seconds)
-    raise AssertionError("unreachable")
+    raise AssertionError("unreachable")  # pragma: no cover - loop always returns or raises
 
 
 class _LockState:
