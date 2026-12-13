@@ -80,7 +80,7 @@ jobs:
       # HIGH/CRITICAL finding blocks the publish, not just a different tag nobody pulls.
       # cache-from/to: type=gha lets the second (push) build reuse this one's layers.
       - name: Build engine image (local only, for scanning)
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           target: engine
@@ -105,7 +105,7 @@ jobs:
 
       - name: Build and push engine image
         id: push-engine
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           # v1.3.0 (Probleme.md): explicit — see release.yml's identical comment.
@@ -127,7 +127,7 @@ jobs:
 
       # v1.3.0 (todo.md item 19): slim, single-role images alongside :edge.
       - name: Build and push slim server image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           target: server
@@ -145,7 +145,7 @@ jobs:
           provenance: mode=max
 
       - name: Build and push slim webui image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           target: webui
