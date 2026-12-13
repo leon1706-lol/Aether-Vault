@@ -101,7 +101,7 @@ def test_handoff_publish_paths(repo, monkeypatch):
     assert "Failed to link the .avh to run" in av("handoff", "--update", "--publish").output
 
 
-def test_webui_and_import_lightning(repo, monkeypatch):
+def test_webui_command(repo, monkeypatch):
     result = types.SimpleNamespace(success=True, already_running=False, backend_url="http://localhost:3000")
     monkeypatch.setattr(docker_runtime, "ensure_local_backend_running", lambda root, open_browser, rebuild: result)
     out = av("webui", "--rebuild").output
@@ -111,6 +111,9 @@ def test_webui_and_import_lightning(repo, monkeypatch):
     result.success = False
     assert av("webui").output.strip() == ""
 
+
+def test_import_lightning_command(repo, monkeypatch):
+    pytest.importorskip("lightning")
     import av_plugins.lightning as lightning_plugin
 
     imported = []

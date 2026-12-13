@@ -16,6 +16,12 @@ are for — see `AGENTS.md`).
 
 -----
 
+# Extra:
+
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18102/badge)](https://www.bestpractices.dev/projects/18102)
+
+-----
+
 ## Next phase: what is still slower than a competitor (2026-12-13 recapture, warm daemon)
 
 Source: `development/BENCHMARKS.md`. Every CLI row now wins or ties (status 17.2 ms vs Git LFS 20.4, re-add 18.0 vs

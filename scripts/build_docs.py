@@ -58,6 +58,58 @@ def cli_page() -> str:
         parts.append(f"\n{'#' * level} `{' '.join(path)}`\n\n```text\n{command.get_help(ctx).rstrip()}\n```\n")
     return "".join(parts)
 
+README = ROOT / "README.md"
+README_BLOCKS = (("<!-- AV:CLI_TOC_START -->\n", "<!-- AV:CLI_TOC_END -->"), ("<!-- AV:CLI_START -->\n", "<!-- AV:CLI_END -->"))
+
+
+def _top_commands():
+    for path, command, ctx in _commands():
+        if len(path) == 2:
+            yield path, command, ctx
+
+
+ENTERPRISE_COMMANDS = frozenset({"add-user", "admin", "audit", "auth", "blackboard", "critique", "idp", "list-users", "login", "logout",
+                                "remove-user", "review", "role", "scim", "tenant", "token", "user", "webhooks", "whoami"})
+README_GROUPS = (("General", False), ("Enterprise and collaboration", True))
+
+
+def _grouped_commands():
+    for title, enterprise in README_GROUPS:
+        yield title, [(p, c, x) for p, c, x in _top_commands() if (p[1] in ENTERPRISE_COMMANDS) == enterprise]
+
+
+def readme_cli_toc() -> str:
+    out = []
+    for title, items in _grouped_commands():
+        out.append(f"  - [{title}](#{title.lower().replace(' ', '-')})\n")
+        out += [f"    - [`{' '.join(path)}`](#{'-'.join(path)})\n" for path, _, _ in items]
+    return "".join(out)
+
+
+def readme_cli_block() -> str:
+    import click
+
+    parts = []
+    for title, items in _grouped_commands():
+        parts.append(f"### {title}\n\n")
+        for path, command, ctx in items:
+            name = " ".join(path)
+            usage = " ".join(command.collect_usage_pieces(ctx))
+            doc = " ".join((command.help or command.short_help or "").split("\n\n")[0].split())
+            parts.append(f"#### `{name}`\n\n```text\n{name} {usage}\n```\n\n{doc}\n")
+            if isinstance(command, click.Group):
+                subs = [(n, command.get_command(ctx, n)) for n in command.list_commands(ctx)]
+                parts.append("\n" + "".join(f"- **`{n}`:** {sub.get_short_help_str(120)}\n" for n, sub in subs))
+            parts.append("\n")
+    return "".join(parts).rstrip("\n") + "\n"
+
+
+def readme_expected(text: str) -> str:
+    for (start, end), body in zip(README_BLOCKS, (readme_cli_toc(), readme_cli_block())):
+        i, j = text.index(start) + len(start), text.index(end)
+        text = text[:i] + body + text[j:]
+    return text
+
 
 def exit_codes_page() -> str:
     from av_cli import core
@@ -90,9 +142,15 @@ def http_page() -> str:
     os.environ.setdefault("AV_DATA_DIR", tempfile.mkdtemp(prefix="av-docs-"))  # importing the server creates its data dir
     from av_server.server import app
 
+    # The SAML routes mount only when the optional pysaml2 is importable, so they are listed from this
+    # fixed set to keep the page identical with or without it.
+    saml = {f"/api/auth/saml/{{provider_id}}/{leaf}": methods for leaf, methods in
+            (("acs", {"post": "Saml Acs"}), ("metadata", {"get": "Saml Metadata"}), ("sls", {"get": "Saml Sls", "post": "Saml Sls"}))}
     spec = app.openapi()
+    paths = {p: m for p, m in spec["paths"].items() if "/saml/" not in p}
+    paths.update({p: {k: {"summary": s} for k, s in m.items()} for p, m in saml.items()})
     groups: dict[str, list[tuple[str, str, str]]] = {}
-    for path, methods in sorted(spec["paths"].items()):
+    for path, methods in sorted(paths.items()):
         segments = [s for s in path.split("/") if s]
         group = segments[1] if len(segments) > 1 and segments[0] == "api" else (segments[0] if segments else "root")
         for method, op in sorted(methods.items()):
@@ -157,6 +215,12 @@ def main(argv: list[str] | None = None) -> int:
             if not args.check:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(text.encode("utf-8"))
+    readme = README.read_bytes().decode("utf-8").replace("\r\n", "\n")
+    fresh = readme_expected(readme)
+    if fresh != readme:
+        problems.append("README.md: the CLI command list is stale")
+        if not args.check:
+            README.write_bytes(fresh.replace("\n", "\r\n" if b"\r\n" in README.read_bytes() else "\n").encode("utf-8"))
     stray = sorted(set(REFERENCE.glob("*.md")) - set(expected_files()))
     problems += [f"{p.relative_to(ROOT).as_posix()} documents nothing generated" for p in stray]
     if args.check:

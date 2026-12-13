@@ -226,6 +226,11 @@ omit = [
     "*/__pycache__/*",
 ]
 
+[tool.coverage.paths]
+# Subprocess data records absolute paths (runner checkout dirs); `coverage combine` folds them onto the repo-relative names.
+python = ["python/", "*/python/", "*\\python\\"]
+scripts = ["scripts/", "*/scripts/", "*\\scripts\\"]
+
 [tool.coverage.report]
 exclude_lines = [
     "pragma: no cover",

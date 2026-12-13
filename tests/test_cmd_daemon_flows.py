@@ -146,7 +146,7 @@ def test_stop_when_the_process_is_already_gone(fake, monkeypatch):
     assert json.loads(av("--output", "json", "daemon", "stop").output)["data"]["stopped"] is False
 
 
-def test_restart_stops_then_starts(fake):
+def test_restart_stops_then_starts(fake, monkeypatch):
     state, repo = fake
     state["status"] = dict(STATUS)
 
@@ -154,6 +154,7 @@ def test_restart_stops_then_starts(fake):
         state["killed"].append("stop")
         state["status"] = None
 
-    cmd_daemon.subprocess.run = after_stop
+    monkeypatch.setattr(cmd_daemon.subprocess, "run", after_stop)
+    monkeypatch.setattr(cmd_daemon.os, "kill", after_stop, raising=False)
     out = av("daemon", "restart")
     assert out.exit_code == 0 and "Daemon started" in out.output

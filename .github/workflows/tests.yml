@@ -19,9 +19,9 @@ concurrency:
 jobs:
   test:
     runs-on: windows-latest
-    # ~20min typical; 25min left too little margin and got a slow-runner run cancelled
-    # near the finish line (95% done, no hang). 40min gives real headroom.
-    timeout-minutes: 40
+    # ~35min with branch + subprocess coverage on; 40min cancelled a run at 73%, so 55min
+    # keeps real headroom.
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:

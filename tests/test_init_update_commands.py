@@ -5,7 +5,7 @@ import types
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_repo, docker_runtime, update_check, ui
+from python.av_cli import cmd_repo, docker_runtime, update_check
 from python.av_cli.core import load_config
 from python.av_cli.main import cli
 
@@ -98,11 +98,16 @@ class Prompts:
 
 @pytest.fixture
 def prompts(monkeypatch):
+    import sys
+
     p = Prompts()
-    monkeypatch.setattr(ui, "is_interactive", lambda: p.interactive)
-    monkeypatch.setattr(ui, "select_protection_mode", lambda: p.mode)
-    monkeypatch.setattr(ui, "select_token_source", lambda: p.source)
-    monkeypatch.setattr(ui, "prompt_for_existing_token", lambda: p.token)
+    # `_handle_init_protection_choice` resolves `ui` from the package in sys.modules at call time; patch that very object, as an
+    # earlier test that reloads modules would otherwise leave this file's `ui` import stale.
+    live_ui = sys.modules[cmd_repo.__package__].ui
+    monkeypatch.setattr(live_ui, "is_interactive", lambda: p.interactive)
+    monkeypatch.setattr(live_ui, "select_protection_mode", lambda: p.mode)
+    monkeypatch.setattr(live_ui, "select_token_source", lambda: p.source)
+    monkeypatch.setattr(live_ui, "prompt_for_existing_token", lambda: p.token)
     monkeypatch.setattr(cmd_repo, "_generate_and_apply_token", lambda root: "generated-token")
     return p
 

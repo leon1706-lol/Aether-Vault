@@ -22,7 +22,7 @@
   <a href="https://github.com/leon1706-lol/Aether-Vault/actions/workflows/fuzz.yml"><img src="https://github.com/leon1706-lol/Aether-Vault/actions/workflows/fuzz.yml/badge.svg?branch=master" alt="Fuzz"></a>
   <a href="https://leon1706-lol.github.io/Aether-Vault/coverage/"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fleon1706-lol.github.io%2FAether-Vault%2Fbadges%2Fcoverage.json&style=flat-square&labelColor=1A1A1A" alt="Coverage"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/leon1706-lol/Aether-Vault"><img src="https://api.scorecard.dev/projects/github.com/leon1706-lol/Aether-Vault/badge?style=flat-square&labelColor=1A1A1A" alt="OpenSSF Scorecard"></a>
-  <!-- AV:BESTPRACTICES <ID> -->
+  <a href="https://www.bestpractices.dev/projects/18102"><img src="https://img.shields.io/cii/level/18102?style=flat-square&labelColor=1A1A1A" alt="OpenSSF Best Practices"></a>
   <a href="https://leon1706-lol.github.io/Aether-Vault/"><img src="https://img.shields.io/badge/docs-mkdocs-526CFE?style=flat-square&labelColor=1A1A1A&logo=materialformkdocs&logoColor=white" alt="Docs"></a>
   <img src="https://img.shields.io/pypi/pyversions/aether-vault?style=flat-square&labelColor=1A1A1A" alt="Python versions">
   <a href="formal/"><img src="https://img.shields.io/badge/proofs-Lean%204-4B5563?style=flat-square&labelColor=1A1A1A" alt="Lean 4 proofs"></a>
@@ -46,17 +46,147 @@
 Aether-Vault is not git for big files. It is version control purpose-built for machine-learning work: **code + weights + datasets** in one atomic commit that checks out identically on any machine. Throughput comes from a **C++17 core** that hashes multi-gigabyte files in parallel and splits safetensors into per-layer shards. Storage is **deduplicated by construction** — identical layers across fine-tune epochs and identical chunks across saves store once, locally and on the registry alike. The **FastAPI registry** serves any number of independent projects from a single Dockerized engine, backed by **PostgreSQL** Merkle trees and **RedisBloom** O(1) existence checks. Agents are first-class operators: stable **JSON envelopes**, a single-writer **Python SDK**, resumable **event streams**, and **.avh v2 context memory** so the next agent inherits intent without API calls. Start at [AGENTS.md](AGENTS.md). The pure decision logic (merge, policy and review gates, authorization, ignore rules, chunking, the audit chain and more) is specified in **Lean 4** and checked against the real Python and C++ on every test run; the documentation site is at <https://leon1706-lol.github.io/Aether-Vault/>.
 
 <!-- AV:STATUS_START -->
-| | |
-|---|---|
-| Test files | <!--fact:tests.files-->218<!--/fact--> (counts and coverage: the badges above, fed by CI) |
-| Formal specs / theorems | <!--fact:formal.specs-->35<!--/fact--> / <!--fact:formal.theorems-->319<!--/fact--> (Lean 4, [`formal/`](formal/README.md)) |
-| Fuzz targets | <!--fact:fuzz.targets-->17<!--/fact--> (Python) plus C++ libFuzzer harnesses |
-| Benchmarks | <!--fact:benchmarks.count-->9<!--/fact--> against Git LFS, DVC and MLflow ([`BENCHMARKS.md`](development/BENCHMARKS.md)) |
-| CLI commands / exit codes | <!--fact:cli.commands-->263<!--/fact--> / <!--fact:exit_codes.count-->13<!--/fact--> |
-| Published JSON schemas | <!--fact:schemas.count-->16<!--/fact--> |
+| At a glance | Count | Where to look |
+|---|---|---|
+| Commands / exit codes | <!--fact:cli.commands-->263<!--/fact--> / <!--fact:exit_codes.count-->13<!--/fact--> | [CLI reference](docs/reference/cli.md) |
+| Published JSON schemas | <!--fact:schemas.count-->16<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
+| Test files | <!--fact:tests.files-->218<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
+| Formal specs / theorems | <!--fact:formal.specs-->35<!--/fact--> / <!--fact:formal.theorems-->319<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
+| Fuzz targets | <!--fact:fuzz.targets-->17<!--/fact--> Python, plus C++ libFuzzer | [`fuzz/`](fuzz/) |
+| Benchmarks | <!--fact:benchmarks.count-->9<!--/fact--> vs Git LFS, DVC, MLflow | [`BENCHMARKS.md`](development/BENCHMARKS.md) |
 <!-- AV:STATUS_END -->
 
-Computed from the repository by `scripts/docs_facts.py` (a test fails if a value goes stale).
+The numbers above are computed from the repository by `scripts/docs_facts.py`; a test fails if one goes stale.
+
+## Known Limitations
+
+- **No-op `status`/`add` (Perf #4)** — ~1x faster than Git LFS with the warm daemon (a near-tie, 17 vs 20 ms). The first call per repo and `--no-daemon` runs pay the full Python start-up.
+- **Python-API `fetch`** — 40 ms vs MLflow's 30 ms: MLflow copies a local file, Aether-Vault goes over HTTP to the registry. Every CLI row wins or ties.
+- **Test coverage** — 93.6% combined Python lines (CI gate: 93%); the web UI and the C++ core are at 100%. Not yet 100% overall.
+- **Not run against real infrastructure** — a Kubernetes HA drill and a live external identity provider (SSO/SCIM) are on `todo.md`'s future-testing list.
+- **License** — PolyForm Noncommercial, so the OpenSSF Best Practices "FLOSS license" criterion is deliberately unmet.
+
+## Table of Contents
+
+- [Known Limitations](#known-limitations)
+- [Install](#install)
+- [Quickstart](#quickstart)
+- [Architecture](#architecture)
+- [Modules and documentation](#modules-and-documentation)
+- [Framework Plugins](#framework-plugins)
+- [Benchmark Comparison](#benchmark-comparison)
+- [Formal Verification](#formal-verification)
+- [Test Suite](#test-suite)
+- [Low-memory mode](#low-memory-mode)
+- [For Agents](#for-agents)
+- [CLI Reference](#cli-reference)
+<!-- AV:CLI_TOC_START -->
+  - [General](#general)
+    - [`av add`](#av-add)
+    - [`av aero`](#av-aero)
+    - [`av benchmark`](#av-benchmark)
+    - [`av branch`](#av-branch)
+    - [`av budget`](#av-budget)
+    - [`av canary`](#av-canary)
+    - [`av card`](#av-card)
+    - [`av checkout`](#av-checkout)
+    - [`av clone`](#av-clone)
+    - [`av commit`](#av-commit)
+    - [`av compare`](#av-compare)
+    - [`av completion`](#av-completion)
+    - [`av config`](#av-config)
+    - [`av context`](#av-context)
+    - [`av daemon`](#av-daemon)
+    - [`av diff`](#av-diff)
+    - [`av doctor`](#av-doctor)
+    - [`av env`](#av-env)
+    - [`av eval`](#av-eval)
+    - [`av fetch`](#av-fetch)
+    - [`av file`](#av-file)
+    - [`av freeze`](#av-freeze)
+    - [`av gc`](#av-gc)
+    - [`av graph`](#av-graph)
+    - [`av handoff`](#av-handoff)
+    - [`av hardware`](#av-hardware)
+    - [`av help`](#av-help)
+    - [`av import-lightning`](#av-import-lightning)
+    - [`av import-mlflow`](#av-import-mlflow)
+    - [`av import-pytorch`](#av-import-pytorch)
+    - [`av import-transformers`](#av-import-transformers)
+    - [`av improver`](#av-improver)
+    - [`av incident`](#av-incident)
+    - [`av init`](#av-init)
+    - [`av inspect`](#av-inspect)
+    - [`av lessons`](#av-lessons)
+    - [`av lineage`](#av-lineage)
+    - [`av list-meta`](#av-list-meta)
+    - [`av log`](#av-log)
+    - [`av ls-files`](#av-ls-files)
+    - [`av ls-tree`](#av-ls-tree)
+    - [`av math`](#av-math)
+    - [`av merge`](#av-merge)
+    - [`av migrate`](#av-migrate)
+    - [`av physics`](#av-physics)
+    - [`av plan`](#av-plan)
+    - [`av policy`](#av-policy)
+    - [`av promote`](#av-promote)
+    - [`av prove`](#av-prove)
+    - [`av pull`](#av-pull)
+    - [`av push`](#av-push)
+    - [`av quant`](#av-quant)
+    - [`av reflog`](#av-reflog)
+    - [`av registry`](#av-registry)
+    - [`av remote`](#av-remote)
+    - [`av replay`](#av-replay)
+    - [`av replay-actions`](#av-replay-actions)
+    - [`av repro`](#av-repro)
+    - [`av reset`](#av-reset)
+    - [`av restore`](#av-restore)
+    - [`av revert`](#av-revert)
+    - [`av rm`](#av-rm)
+    - [`av run`](#av-run)
+    - [`av sandbox`](#av-sandbox)
+    - [`av scheduler`](#av-scheduler)
+    - [`av search`](#av-search)
+    - [`av show`](#av-show)
+    - [`av stash`](#av-stash)
+    - [`av status`](#av-status)
+    - [`av strategy`](#av-strategy)
+    - [`av support-bundle`](#av-support-bundle)
+    - [`av sweep`](#av-sweep)
+    - [`av tag`](#av-tag)
+    - [`av task`](#av-task)
+    - [`av test`](#av-test)
+    - [`av tools`](#av-tools)
+    - [`av units`](#av-units)
+    - [`av unstage`](#av-unstage)
+    - [`av update`](#av-update)
+    - [`av verify`](#av-verify)
+    - [`av watch`](#av-watch)
+    - [`av webui`](#av-webui)
+  - [Enterprise and collaboration](#enterprise-and-collaboration)
+    - [`av add-user`](#av-add-user)
+    - [`av admin`](#av-admin)
+    - [`av audit`](#av-audit)
+    - [`av auth`](#av-auth)
+    - [`av blackboard`](#av-blackboard)
+    - [`av critique`](#av-critique)
+    - [`av idp`](#av-idp)
+    - [`av list-users`](#av-list-users)
+    - [`av login`](#av-login)
+    - [`av logout`](#av-logout)
+    - [`av remove-user`](#av-remove-user)
+    - [`av review`](#av-review)
+    - [`av role`](#av-role)
+    - [`av scim`](#av-scim)
+    - [`av tenant`](#av-tenant)
+    - [`av token`](#av-token)
+    - [`av user`](#av-user)
+    - [`av webhooks`](#av-webhooks)
+    - [`av whoami`](#av-whoami)
+<!-- AV:CLI_TOC_END -->
+- [Release Process](#release-process)
+- [Roadmap](#roadmap)
 
 ## Install
 
@@ -92,31 +222,6 @@ av push                                           # drain to the registry (queue
 - `av init` without flags lets you pick Local or Enterprise and opens an interactive shell.
 - Every command also works as a one-off outside the shell.
 - Full walkthrough: [`docs/getting-started/first-repo.md`](docs/getting-started/first-repo.md). Everything else is on the [documentation site](https://leon1706-lol.github.io/Aether-Vault/).
-
-## Known Limitations
-
-- **Perf #4 (no-op status/add)** — ~1x faster than Git LFS at interpreter startup. Open finding, tracked in `development/BENCHMARKS.md`.
-- **Not yet run against real infrastructure** — a real Kubernetes HA drill and a live external identity provider (SSO/SCIM) are on `todo.md`'s future-testing list.
-- **License** — PolyForm Noncommercial, so the OpenSSF Best Practices "FLOSS license" criterion is deliberately unmet.
-
-## Table of Contents
-
-- [Install](#install)
-- [Quickstart](#quickstart)
-- [Known Limitations](#known-limitations)
-- [Architecture](#architecture)
-- [Modules and documentation](#modules-and-documentation)
-- [Framework Plugins](#framework-plugins)
-- [Benchmark Comparison](#benchmark-comparison)
-- [Formal Verification](#formal-verification)
-- [Test Suite](#test-suite)
-- [Low-memory mode](#low-memory-mode)
-- [For Agents](#for-agents)
-- [CLI Reference](#cli-reference)
-- [Release Process](#release-process)
-- [Roadmap](#roadmap)
-
----
 
 ## Architecture
 
@@ -324,6 +429,1062 @@ Generated from the live CLI: [`docs/reference/cli.md`](docs/reference/cli.md). A
 - **Daemon**: auto-spawned per repo by default; serves hot commands from a warm process with identical output. `AV_NO_DAEMON=1` disables it.
 - **`av test`**: `--formal`, `--meta`, `--properties`, `--impacted`, `--new`, `--where MODULE`, `--repeat N`, `--lowmem`, `--webui`, `--cov`.
 - **`av benchmark`**: `--only NAME`, `--vs TOOL`, `--markdown PATH`, `--save-json PATH`, `--baseline PATH`, `--no-daemon`, `--lowmem`.
+
+<!-- AV:CLI_START -->
+### General
+
+#### `av add`
+
+```text
+av add [OPTIONS] [PATHS]...
+```
+
+Add files (or directories) to the staging index.
+
+#### `av aero`
+
+```text
+av aero [OPTIONS] COMMAND [ARGS]...
+```
+
+Aerospace: ISA atmosphere, non-dimensional numbers, simulation-case indexing.
+
+- **`isa`:** ISA 1976 atmosphere at ALTITUDE (-5 km to 86 km).
+- **`nondim`:** Reynolds, Mach and dynamic pressure of a flow (plus Knudsen with --mean-free-path).
+- **`sim`:** Index a simulation case: solver, mesh, boundary conditions and residuals, written to .av-sim.json.
+
+#### `av benchmark`
+
+```text
+av benchmark [OPTIONS]
+```
+
+(Development only) Run cross-tool benchmark comparisons against DVC, Git LFS, and MLflow.
+
+#### `av branch`
+
+```text
+av branch [OPTIONS] [NAME]
+```
+
+List existing branches, or create a new one.
+
+#### `av budget`
+
+```text
+av budget [OPTIONS] COMMAND [ARGS]...
+```
+
+Compute/storage/step quotas, scoped to a run or a whole lineage.
+
+- **`attach`:** 
+- **`consume`:** Record spend against BUDGET_ID.
+- **`set`:** Create a budget account for SCOPE_REF (a run id, or a lineage root run id).
+- **`show`:** 
+
+#### `av canary`
+
+```text
+av canary [OPTIONS] COMMAND [ARGS]...
+```
+
+Capability canaries: fixed checks that must not regress before an improver promotes.
+
+- **`list`:** List locally registered canary suites.
+- **`register`:** Register NAME as a canary suite loaded from FILE (JSON: {"checks": [...]}).
+- **`run`:** Evaluate NAME's checks against HEAD's metrics and report the result to the registry.
+- **`status`:** Show the most recent canary result for an improver version.
+
+#### `av card`
+
+```text
+av card [OPTIONS] COMMAND [ARGS]...
+```
+
+Model and data cards generated from the vault's own records.
+
+- **`data`:** Data card for REF (default HEAD): files, shapes, dtypes, row counts.
+- **`model`:** Model card for REF (default HEAD): metrics, parameter counts, environment, code.
+
+#### `av checkout`
+
+```text
+av checkout [OPTIONS] TARGET
+```
+
+Checkout a branch or a specific commit hash.
+
+#### `av clone`
+
+```text
+av clone [OPTIONS] PROJECT [DIRECTORY]
+```
+
+Clone an existing project from a registry into a new directory. Downloads the project's full commit history and materializes the default branch's tip; the cloned repo inherits the source project's identity, so pushes from either copy land in the same project.
+
+#### `av commit`
+
+```text
+av commit [OPTIONS]
+```
+
+Record staged changes to the repository with optional tags and metrics.
+
+#### `av compare`
+
+```text
+av compare [OPTIONS] COMMAND [ARGS]...
+```
+
+Compare runs or commits: one column each, metric deltas against the first.
+
+- **`commits`:** Compare the metrics recorded on commits (HEAD, HEAD~2, a branch or a hash prefix).
+- **`runs`:** Compare RUN_IDS (sweep trials, local runs, or registry runs).
+
+#### `av completion`
+
+```text
+av completion [OPTIONS] {bash|zsh|fish|powershell}
+```
+
+Print the tab-completion script for SHELL (e.g. `eval "$(av completion bash)"`).
+
+#### `av config`
+
+```text
+av config [OPTIONS] [VALUE]
+```
+
+Set the LFS threshold in MB, the remote registry URL, and/or the project name.
+
+#### `av context`
+
+```text
+av context [OPTIONS] COMMAND [ARGS]...
+```
+
+Agent context memory: notes, validation, diffing, and export of the .avh.
+
+- **`diff`:** Diff the current .avh v2 document against a previous one (sections + notes + metrics).
+- **`export`:** Export the current .avh v2 document (freshly built).
+- **`note`:** Append an immutable note to the repo's agent memory.
+- **`search`:** Search context-memory notes by substring.
+- **`show`:** Print all remembered notes, oldest first.
+- **`validate`:** Structurally validate handoff.avh against the v2 shape.
+
+#### `av daemon`
+
+```text
+av daemon [OPTIONS] COMMAND [ARGS]...
+```
+
+Manage the optional `av` background daemon (opt-in; off by default).
+
+- **`restart`:** Stop then start the daemon for the current repo.
+- **`start`:** Start the daemon for the current repo, if one isn't already running.
+- **`status`:** Show whether a daemon is running for the current repo.
+- **`stop`:** Stop the daemon running for the current repo, if any.
+
+#### `av diff`
+
+```text
+av diff [OPTIONS] [TARGET]
+```
+
+Semantic diff between two refs/commits (defaults: HEAD vs its parent).
+
+#### `av doctor`
+
+```text
+av doctor [OPTIONS]
+```
+
+Diagnose common repo and environment problems. Read-only by default; pass --fix to repair what's safely recoverable, or --fix --dry-run to preview. `--compose PATH` is a completely different mode (a compose-file migration tool, not a repo diagnostic).
+
+#### `av env`
+
+```text
+av env [OPTIONS] COMMAND [ARGS]...
+```
+
+Environment snapshots and replay recipes for runs/commits.
+
+- **`replay`:** Print (or execute) the reproduction recipe for TARGET (a run id, commit hash, or snapshot id) — or the latest local...
+- **`snapshot`:** Capture the current environment into the repo (.av/env_snapshot.json + CAS).
+
+#### `av eval`
+
+```text
+av eval [OPTIONS] COMMAND [ARGS]...
+```
+
+Task/eval registry: frozen suites, the held-out vault, blind scoring, adapters.
+
+- **`adapter`:** External eval adapters: subprocess contract, JSON stdin -> JSON stdout.
+- **`freeze`:** Freeze SUITE_ID — no route may mutate it again (todo.md B.7).
+- **`list`:** 
+- **`register`:** Register NAME as an eval suite loaded from FILE.
+- **`results`:** 
+- **`reveal`:** 
+- **`score`:** Record a score against SUITE_ID — requires the `scorer` scope server-side.
+- **`show`:** 
+
+#### `av fetch`
+
+```text
+av fetch [OPTIONS] [PATHS]...
+```
+
+Download the objects one or more tracked paths need at HEAD into `.av/objects`, without touching the working tree. Warms the local object store before an offline session, or fetches just one named layer of a large layer-split checkpoint -- `checkout`/`stash pop`/`merge` already do this transparently as needed, so `fetch` is for pre-staging bytes ahead of time, not a prerequisite for them.
+
+#### `av file`
+
+```text
+av file [OPTIONS]
+```
+
+Generate scaffold files (.avignore, .avattributes) in the repo root.
+
+#### `av freeze`
+
+```text
+av freeze [OPTIONS] [COMMAND] [ARGS]...
+```
+
+Global per-project kill-switch: freeze to stop all writes except rollback.
+
+- **`off`:** Unfreeze the project.
+- **`on`:** Freeze the project: only reads and rollback remain permitted.
+- **`status`:** Show whether this project is frozen.
+
+#### `av gc`
+
+```text
+av gc [OPTIONS]
+```
+
+Trigger garbage collection on the remote CAS server.
+
+#### `av graph`
+
+```text
+av graph [OPTIONS]
+```
+
+Generate or update a markdown vault of code dependencies for Obsidian.
+
+#### `av handoff`
+
+```text
+av handoff [OPTIONS] [COMMAND] [ARGS]...
+```
+
+Generate (or update) a .avh agent handoff snapshot and a Markdown log entry in Aether-Handoff/.
+
+- **`init`:** Create the Aether-Handoff/ folder structure without generating a snapshot.
+- **`log`:** List all handoff snapshots in chronological order.
+- **`show`:** Print a previously generated handoff Markdown note.
+
+#### `av hardware`
+
+```text
+av hardware [OPTIONS] COMMAND [ARGS]...
+```
+
+What this machine can do, and the performance profile that suits it.
+
+- **`profile`:** Show the active performance profile and its values, or switch it with --set.
+- **`show`:** CPU, RAM, GPU, torch, Docker and SHA-256 backend, with hints for any gap.
+- **`verify`:** The arrival proof: SHA backends agree, CUDA works, a GPU matmul matches the CPU's.
+
+#### `av help`
+
+```text
+av help [OPTIONS] [COMMAND]...
+```
+
+Show help for COMMAND (and subcommand), or the command list.
+
+#### `av import-lightning`
+
+```text
+av import-lightning [OPTIONS] CHECKPOINT_PATH
+```
+
+Backfill a pre-existing PyTorch Lightning checkpoint not captured live by the callback.
+
+#### `av import-mlflow`
+
+```text
+av import-mlflow [OPTIONS] RUN_ID
+```
+
+Import an existing MLflow run's artifacts and metrics as a new Aether-Vault commit.
+
+#### `av import-pytorch`
+
+```text
+av import-pytorch [OPTIONS] CHECKPOINT_PATH
+```
+
+Backfill a pre-existing vanilla PyTorch checkpoint not captured live by AetherVaultCheckpointer.
+
+#### `av import-transformers`
+
+```text
+av import-transformers [OPTIONS] CHECKPOINT_DIR
+```
+
+Backfill a pre-existing HuggingFace Transformers checkpoint directory.
+
+#### `av improver`
+
+```text
+av improver [OPTIONS] COMMAND [ARGS]...
+```
+
+Versioned improver artifacts (agent code/prompts/tools/policy) + self-edit lifecycle.
+
+- **`apply`:** Apply an APPROVED change set: mints the next improver version (parented on the change set's improver_id) and marks...
+- **`current`:** Show the locally active improver version id, if any.
+- **`init`:** Register the FIRST improver version (no parent, no files) — a baseline root to build lineage from.
+- **`lineage`:** Walk one improver version's parent chain.
+- **`list`:** List improver versions known to the registry.
+- **`policy`:** Improver-gate rules for `av improver promote` (sibling of `av policy`, which gates the MODEL — see module docstring...
+- **`promote`:** Dual-gate promotion for the IMPROVER (not the model — see plain `av promote`): evaluates `.av/improver_policy.json`'s...
+- **`propose`:** Submit a structured self-edit proposal: diff + rationale + predicted risk.
+- **`register`:** Register a new improver version from the given code/prompt/tool-schema files.
+- **`review`:** Approve or reject a proposed change set (required before `av improver apply`).
+- **`rollback`:** One-command rollback to the last known-good improver version.
+- **`show`:** Show one improver version's manifest content.
+- **`use`:** Set the locally active improver version pointer (does not validate against the registry — use `av improver show ID`...
+
+#### `av incident`
+
+```text
+av incident [OPTIONS] {rollback}
+```
+
+`av incident rollback` — freeze, then roll back the active improver in one command.
+
+#### `av init`
+
+```text
+av init [OPTIONS]
+```
+
+Initialize a new Aether-Vault repository in the current directory.
+
+#### `av inspect`
+
+```text
+av inspect [OPTIONS] TARGET
+```
+
+List the arrays in TARGET (a file, or REF:path for a committed one) with shapes, dtypes, units and statistics.
+
+#### `av lessons`
+
+```text
+av lessons [OPTIONS] COMMAND [ARGS]...
+```
+
+The distilled, versioned "what we believe now" document.
+
+- **`show`:** Show the CURRENT (latest) lessons document.
+- **`update`:** Publish FILE as the new current lessons version.
+
+#### `av lineage`
+
+```text
+av lineage [OPTIONS] COMMAND [ARGS]...
+```
+
+Causal run graphs: explicit "this change caused that metric delta" links.
+
+- **`link`:** 
+- **`show`:** 
+
+#### `av list-meta`
+
+```text
+av list-meta [OPTIONS]
+```
+
+Display all registered tag labels and metric keys for this repository.
+
+#### `av log`
+
+```text
+av log [OPTIONS]
+```
+
+Show local commit history, newest first.
+
+#### `av ls-files`
+
+```text
+av ls-files [OPTIONS]
+```
+
+List tracked files, or only those in one state (same classification as `av status`).
+
+#### `av ls-tree`
+
+```text
+av ls-tree [OPTIONS] [REV] [PATH]
+```
+
+List the files recorded in a commit's tree (branch, tag, HEAD~N or hash), optionally under PATH.
+
+#### `av math`
+
+```text
+av math [OPTIONS] COMMAND [ARGS]...
+```
+
+Mathematics research: Lean 4 projects and symbolic equivalence.
+
+- **`lean`:** Inventory a Lean 4 project: theorems, defs, axioms, sorry/admit counts, build status.
+- **`sympy`:** Are EXPR_A and EXPR_B the same expression? True/false/unknown, with the method that decided it.
+
+#### `av merge`
+
+```text
+av merge [OPTIONS] TARGET
+```
+
+Merge another branch or commit into the current branch. Tree-level three-way merge against the nearest common ancestor: per file, whichever side changed wins; if BOTH sides changed the same file differently, the merge aborts cleanly and lists the conflicts for --ours/--theirs to resolve.
+
+#### `av migrate`
+
+```text
+av migrate [OPTIONS] COMMAND [ARGS]...
+```
+
+Carry this project to a new machine: export, import, verify.
+
+- **`export`:** Copy everything git does not carry (ignored state, user config, Claude memory) plus a git bundle, with a sha256...
+- **`import`:** Verify every file's sha256, then place repo files, user config and Claude memory (remapped to this path).
+- **`verify`:** Re-hash every placed file (repo, user config, Claude memory) against the manifest.
+
+#### `av physics`
+
+```text
+av physics [OPTIONS] COMMAND [ARGS]...
+```
+
+Physics-ML tooling: surrogate validation, conservation/PINN checks, uncertainty scoring.
+
+- **`check`:** Check physical invariants (conservation, bounds, PDE residual) of a result file; exit 15 on a failure.
+- **`uq`:** Interval coverage, mean width, ensemble CRPS and calibration points for an uncertainty estimate.
+- **`validate`:** Compare a surrogate's output to reference data, field by field.
+
+#### `av plan`
+
+```text
+av plan [OPTIONS] COMMAND [ARGS]...
+```
+
+Experiment plans: hypotheses, ablations, budget, stop rules.
+
+- **`attach`:** 
+- **`create`:** Register FILE as a new plan object.
+- **`show`:** 
+- **`validate`:** Structural check only — no network.
+
+#### `av policy`
+
+```text
+av policy [OPTIONS] COMMAND [ARGS]...
+```
+
+Branch protection policies evaluated client-side before merges/promotions.
+
+- **`list`:** 
+- **`pack`:** Signed, hash-chained, append-only publication log for promotion-rule changes.
+- **`remove`:** 
+- **`set`:** Require METRIC OP baseline/threshold and/or a valid signature before writes land on BRANCH.
+
+#### `av promote`
+
+```text
+av promote [OPTIONS] [CANDIDATE]
+```
+
+Evaluate INTO_BRANCH's armed policy against CANDIDATE's latest metrics, then land it.
+
+#### `av prove`
+
+```text
+av prove [OPTIONS]
+```
+
+Build the Lean 4 proofs in formal/ and (with --regen-cases) their differential test cases.
+
+#### `av pull`
+
+```text
+av pull [OPTIONS]
+```
+
+Fetch the current branch from the registry and fast-forward onto it.
+
+#### `av push`
+
+```text
+av push [OPTIONS]
+```
+
+Retry pushing locally committed but not-yet-synced commits (and tags) to the registry.
+
+#### `av quant`
+
+```text
+av quant [OPTIONS] COMMAND [ARGS]...
+```
+
+Quantitative research: metrics, look-ahead audits, CV splits, overfitting control, backtests.
+
+- **`backtest`:** Record a finished backtest as a run: metrics from its equity curve, files committed, data snapshot noted.
+- **`cv`:** Purged/embargoed k-fold or walk-forward split manifest: index ranges, time bounds and a hash.
+- **`dsr`:** Deflated Sharpe ratio of the best of N trials, and optionally the probability of backtest overfitting.
+- **`leakage`:** Audit features against labels for look-ahead; exit 15 if a feature was observed after its decision time.
+- **`metrics`:** Sharpe, Sortino, drawdown, Calmar, hit rate, turnover, information ratio and IC from a returns file.
+
+#### `av reflog`
+
+```text
+av reflog [OPTIONS] [REF]
+```
+
+Show where HEAD (or a branch) has pointed, newest first: the way back after a reset.
+
+#### `av registry`
+
+```text
+av registry [OPTIONS] COMMAND [ARGS]...
+```
+
+Registry-level operations: backup export/restore and commit attestation keys.
+
+- **`attest`:** Attach an HMAC attestation tag to COMMIT_HASH (key required).
+- **`export`:** Export commits+refs+runs+objects from the configured registry into OUT_DIR.
+- **`export-signature`:** Export COMMIT_HASH's signature as a standalone record for external audit, verified elsewhere with `av registry verify...
+- **`keygen`:** Generate an ed25519 signing keypair under .av/keys/.
+- **`keys`:** Signing-key management — list, fingerprint, rotate.
+- **`restore`:** Re-ingest an `av registry export` archive into the configured registry.
+- **`verify`:** Verify COMMIT_HASH: an ed25519 commit signature when present, else a legacy HMAC attestation tag, else UNSIGNED (exit...
+
+#### `av remote`
+
+```text
+av remote [OPTIONS] [COMMAND] [ARGS]...
+```
+
+Manage named registries (origin is the repo's own).
+
+- **`add`:** Add a remote NAME at URL.
+- **`list`:** List remotes (origin first).
+- **`remove`:** Remove remote NAME (origin cannot be removed).
+- **`rename`:** Rename remote OLD to NEW.
+- **`set-url`:** Point remote NAME at URL (origin updates the repo's own remote_url).
+- **`show`:** Show remote NAME and whether its registry answers.
+
+#### `av replay`
+
+```text
+av replay [OPTIONS] [TARGET]
+```
+
+Print (or execute) the reproduction recipe for TARGET (a run id, commit hash, or snapshot id) — or the latest local snapshot when omitted. Also reachable as the top-level `av replay <target>` alias; TARGET resolution loads the snapshot from the local CAS or the registry, so any clone can reproduce it without the authoring machine.
+
+#### `av replay-actions`
+
+```text
+av replay-actions [OPTIONS] TARGET
+```
+
+Replay agent DECISIONS (todo.md G.31), not just training code — TARGET is an action-log id or a run id. Combine with `av env replay <snapshot-id> --execute` first for a full environment-plus-decisions reproduction; this command deliberately does not auto-chain that heavier step itself.
+
+#### `av repro`
+
+```text
+av repro [OPTIONS] COMMAND [ARGS]...
+```
+
+Reproducibility: capture numerics settings, then check a run reproduces.
+
+- **`capture`:** Record RNG state, numerics switches and env vars (full RNG capture: `from av_sdk import repro`).
+- **`check`:** Re-run a run's command and compare metrics and output files against the original within tolerance.
+
+#### `av reset`
+
+```text
+av reset [OPTIONS] REV
+```
+
+Move the current branch to REV. The old tip stays in `av reflog`, so a reset can be undone.
+
+#### `av restore`
+
+```text
+av restore [OPTIONS] PATHS...
+```
+
+Restore only PATHS (files or directories) from a commit.
+
+#### `av revert`
+
+```text
+av revert [OPTIONS] REV
+```
+
+Undo one commit by recording a NEW commit that inverts its changes (history is kept).
+
+#### `av rm`
+
+```text
+av rm [OPTIONS] PATHS...
+```
+
+Stop tracking PATHS and delete them; the next commit records the deletion.
+
+#### `av run`
+
+```text
+av run [OPTIONS] COMMAND [ARGS]...
+```
+
+Experiment runs: group commits, track lineage and metrics summaries.
+
+- **`auto-stop-check`:** Plateau/divergence/NaN detection over RUN_ID's committed METRIC history (todo.md D.19) — a one-shot check an external...
+- **`branch-policy`:** Advisory branch/merge/abandon recommendations based on a run's metrics.
+- **`finish`:** Complete (or fail) the active run and clear local state.
+- **`integrity-check`:** Compute metric-gaming detection signals (todo.md B.10) for RUN_ID against SUITE_ID's most recent (revealed) score,...
+- **`list`:** List runs known to the registry.
+- **`show`:** Show one run incl. linked commits.
+- **`start`:** Start a run; every subsequent commit is filed under it (also via AV_RUN_ID).
+- **`stop`:** External stop (todo.md D.19/D.20) — distinct from `run finish --fail`: this is something OUTSIDE the run deciding to...
+
+#### `av sandbox`
+
+```text
+av sandbox [OPTIONS] COMMAND [ARGS]...
+```
+
+Pluggable sandbox executor: local/docker/kubernetes/slurm, one protocol.
+
+- **`cancel`:** 
+- **`logs`:** 
+- **`queue`:** List sandbox jobs recorded on the registry — across drivers/machines (todo.md G.32's "queue" surface); a `local` job...
+- **`run`:** Run COMMAND inside DRIVER's sandbox.
+- **`status`:** 
+
+#### `av scheduler`
+
+```text
+av scheduler [OPTIONS] COMMAND [ARGS]...
+```
+
+External scheduler hooks: what's running, right now.
+
+- **`queue`:** List runs currently in flight (status == running) for a scheduler to act on.
+
+#### `av search`
+
+```text
+av search [OPTIONS] COMMAND [ARGS]...
+```
+
+Structured cross-run/lineage queries.
+
+- **`runs`:** e.g.
+
+#### `av show`
+
+```text
+av show [OPTIONS] [REV]
+```
+
+Show a commit (branch, tag, HEAD~N or hash): header, metrics, signature, and what it changed. An annotated tag shows its tag object first.
+
+#### `av stash`
+
+```text
+av stash [OPTIONS] [COMMAND] [ARGS]...
+```
+
+Temporarily shelve uncommitted changes (staged + modified tracked files).
+
+- **`apply`:** Apply the most recent (or a given) stash, keeping it for reuse.
+- **`drop`:** Delete a stash without applying it.
+- **`list`:** List stashes, newest first.
+- **`pop`:** Apply the most recent (or a given) stash, then delete it.
+- **`push`:** Shelve uncommitted changes (same as bare `av stash`).
+
+#### `av status`
+
+```text
+av status [OPTIONS]
+```
+
+Show the working tree status.
+
+#### `av strategy`
+
+```text
+av strategy [OPTIONS] COMMAND [ARGS]...
+```
+
+Searchable cross-lineage record: technique, hyperparameters, data mix, outcome.
+
+- **`add`:** 
+- **`search`:** 
+- **`show`:** No dedicated GET-by-id endpoint — searches with no filter and picks the match, since the table is small enough that a...
+
+#### `av support-bundle`
+
+```text
+av support-bundle [OPTIONS] [OUTPUT_DIR]
+```
+
+Collect a redacted diagnostics bundle (versions, health/ready, repo config, migration state, container status) for a support engineer. Never includes a raw token/password/secret value — see this module's own docstring.
+
+#### `av sweep`
+
+```text
+av sweep [OPTIONS] COMMAND [ARGS]...
+```
+
+Hyper-parameter sweeps: grid or seeded random search over child runs.
+
+- **`best`:** The best completed trial by a metric.
+- **`create`:** Expand a spec into trials and save the sweep.
+- **`list`:** List this repo's sweeps.
+- **`run`:** Run the pending trials as child runs; resumable after an interruption.
+- **`show`:** One sweep with every trial's parameters and metrics.
+
+#### `av tag`
+
+```text
+av tag [OPTIONS] COMMAND [ARGS]...
+```
+
+Create, list, show and delete tags.
+
+- **`create`:** Tag REV (default HEAD) as NAME.
+- **`delete`:** Delete tag NAME here and, when the registry is reachable, there.
+- **`list`:** List tags, optionally only those matching PATTERN (a glob).
+- **`show`:** Show tag NAME: annotation, signature status and the commit it names.
+
+#### `av task`
+
+```text
+av task [OPTIONS] COMMAND [ARGS]...
+```
+
+Propose and track curriculum tasks / difficulty ramps / held-out probes.
+
+- **`accept`:** 
+- **`list`:** 
+- **`propose`:** 
+- **`reject`:** 
+
+#### `av test`
+
+```text
+av test [OPTIONS] [PATHS]...
+```
+
+(Development only) Run Aether-Vault's own pytest suite from source, and optionally the webui/ Vitest suite too.
+
+#### `av tools`
+
+```text
+av tools [OPTIONS] COMMAND [ARGS]...
+```
+
+Per-improver-version tool permission manifests.
+
+- **`manifest`:** writable paths, network policy, GPU access — enforced by `av sandbox run --improver`.
+
+#### `av units`
+
+```text
+av units [OPTIONS] COMMAND [ARGS]...
+```
+
+Unit conversion and dimensional checks for metrics.
+
+- **`check`:** Check that each expected metric exists, has a unit, and that unit has the expected dimension.
+- **`convert`:** Convert VALUE from unit SRC to unit DST (e.g.
+
+#### `av unstage`
+
+```text
+av unstage [OPTIONS] [PATHS]...
+```
+
+Unstage files staged by `av add`, without touching the working tree.
+
+#### `av update`
+
+```text
+av update [OPTIONS]
+```
+
+Check for, and optionally install, the latest aether-vault release.
+
+#### `av verify`
+
+```text
+av verify [OPTIONS] COMMIT_HASH
+```
+
+Verify COMMIT_HASH: an ed25519 commit signature when present, else a legacy HMAC attestation tag, else UNSIGNED (exit 0 -- unsigned commits are valid). Tamper evidence, not PKI/identity binding — proves the payload wasn't modified, not who signed it. See SECURITY.md.
+
+#### `av watch`
+
+```text
+av watch [OPTIONS]
+```
+
+Watch for new/changed checkpoints and commit them automatically.
+
+#### `av webui`
+
+```text
+av webui [OPTIONS]
+```
+
+Start the Aether-Vault Web UI dashboard and open it in the browser.
+
+### Enterprise and collaboration
+
+#### `av add-user`
+
+```text
+av add-user [OPTIONS] NAME [TOKEN]
+```
+
+Grant NAME its own access token (generating one if TOKEN is omitted). Per-user tokens work alongside the owner's shared secret; the token prints once.
+
+#### `av admin`
+
+```text
+av admin [OPTIONS] COMMAND [ARGS]...
+```
+
+Operator-facing registry administration — not repo-scoped, run against infrastructure directly (see docs/operations/dr.md).
+
+- **`backup`:** Create, verify, and restore full-registry backups (Postgres + CAS objects).
+
+#### `av audit`
+
+```text
+av audit [OPTIONS] COMMAND [ARGS]...
+```
+
+Registry audit trail: who did what, when, with what outcome.
+
+- **`export`:** Export the FILTERED audit trail (no pagination) as jsonl or csv, for compliance.
+- **`list`:** List recent audit entries from the configured registry.
+- **`prune`:** Prune old audit entries on the registry.
+- **`verify`:** Verify the audit log's hash chain is intact (v1.3.3, WP-32) — reports the first broken row, if any, and whether...
+
+#### `av auth`
+
+```text
+av auth [OPTIONS] COMMAND [ARGS]...
+```
+
+Manage the optional access-token gate ("Protected" mode). Unset/empty (the default) means "Anonymous" — no credentials needed; setting a token switches every route (reads included) to require it. The owner uses a shared secret (`set-token`); teammates get their own revocable tokens via `add-user`.
+
+- **`add-user`:** Grant NAME its own access token (generating one if TOKEN is omitted).
+- **`clear`:** Remove the access token everywhere — back to "Anonymous" mode.
+- **`doctor`:** Diagnose Protected-mode onboarding: token configured, server reachable, token actually authenticates, AV_AUTH_USERS...
+- **`list-users`:** List per-user access tokens (masked, never printed in full).
+- **`remove-user`:** Revoke NAME's personal access token.
+- **`rotate`:** Mint a fresh token, invalidating the old one immediately.
+- **`set-token`:** Set (or rotate) the access token, generating one if TOKEN is omitted.
+- **`status`:** Report whether an access token is currently configured, without printing it.
+
+#### `av blackboard`
+
+```text
+av blackboard [OPTIONS] COMMAND [ARGS]...
+```
+
+Durable shared claims with authors and evidence links.
+
+- **`list`:** 
+- **`post`:** 
+- **`resolve`:** 
+
+#### `av critique`
+
+```text
+av critique [OPTIONS] COMMAND [ARGS]...
+```
+
+Structured objections attached to a change set or an improver version.
+
+- **`add`:** 
+- **`list`:** 
+- **`resolve`:** 
+- **`waive`:** Waiving (unlike resolving) means the objection STANDS but is deliberately overridden — requires the `review` scope,...
+
+#### `av idp`
+
+```text
+av idp [OPTIONS] COMMAND [ARGS]...
+```
+
+Manage SSO identity providers (OIDC/SAML) on the configured registry.
+
+- **`add`:** Register a new SSO provider.
+- **`list`:** List SSO providers configured for your tenant (secrets always masked).
+- **`remove`:** Delete an SSO provider.
+- **`show`:** Show one SSO provider's config (secrets masked).
+- **`test`:** Check that a provider's IdP metadata/config is reachable (not a full login).
+
+#### `av list-users`
+
+```text
+av list-users [OPTIONS]
+```
+
+List per-user access tokens (masked, never printed in full).
+
+#### `av login`
+
+```text
+av login [OPTIONS]
+```
+
+Log in via SSO and store a session for this machine (`av logout` clears it).
+
+#### `av logout`
+
+```text
+av logout [OPTIONS]
+```
+
+Clear the locally stored SSO session (does not revoke it server-side -- use `av token revoke` for a static token, or ask an admin to revoke your session row).
+
+#### `av remove-user`
+
+```text
+av remove-user [OPTIONS] NAME
+```
+
+Revoke NAME's personal access token.
+
+#### `av review`
+
+```text
+av review [OPTIONS] COMMAND [ARGS]...
+```
+
+The reviewer gate: approve/reject a change set or an improver version.
+
+- **`approve`:** 
+- **`list`:** 
+- **`reject`:** 
+
+#### `av role`
+
+```text
+av role [OPTIONS] COMMAND [ARGS]...
+```
+
+List roles and manage grants (remote-administrable).
+
+- **`bindings`:** List active role bindings on your tenant.
+- **`create`:** Create a custom role from existing scopes (never more than your own token holds).
+- **`grant`:** Grant ROLE_ID (see `av role list`) to SUBJECT_ID.
+- **`list`:** List every role visible to your tenant — the six built-ins plus any custom ones.
+- **`revoke`:** Revoke a role binding by id (see `av role bindings`).
+- **`show`:** Show one role (name or id) with its scopes.
+
+#### `av scim`
+
+```text
+av scim [OPTIONS] COMMAND [ARGS]...
+```
+
+Manage SCIM 2.0 provisioning access on the configured registry.
+
+- **`status`:** Confirm the SCIM endpoint is mounted and reachable (needs `pysaml2`-free — SCIM has no optional dependency — but...
+- **`token`:** Create/revoke tokens carrying the `scim` scope, for your IdP's provisioning connector.
+
+#### `av tenant`
+
+```text
+av tenant [OPTIONS] COMMAND [ARGS]...
+```
+
+Manage the tenant boundary on the configured registry (remote-administrable).
+
+- **`create`:** Provision a new tenant (requires an admin-scoped credential).
+- **`list`:** List every tenant on the registry (admin scope).
+- **`resume`:** Lift a tenant suspension.
+- **`show`:** Show your own tenant, or TENANT_REF (slug or id; needs the admin scope).
+- **`suspend`:** Suspend a tenant: every one of its credentials answers tenant_denied (22) until resumed.
+- **`update`:** Rename a tenant and/or replace its settings.
+
+#### `av token`
+
+```text
+av token [OPTIONS] COMMAND [ARGS]...
+```
+
+Manage DB-backed API tokens on the configured registry (remote-administrable).
+
+- **`create`:** Mint a new API token, scoped to your own tenant.
+- **`list`:** List tokens for your own tenant (masked — the hash is never returned).
+- **`revoke`:** Revoke a token by id (see `av token list`).
+
+#### `av user`
+
+```text
+av user [OPTIONS] COMMAND [ARGS]...
+```
+
+Manage users on the configured registry's tenant (remote-administrable).
+
+- **`create`:** Provision a local user (source='local').
+- **`delete`:** Delete a user: revokes their sessions/tokens and frees the username (audit history stays).
+- **`list`:** List users on your tenant.
+- **`show`:** Show one user of your tenant.
+- **`suspend`:** Suspend a user and immediately revoke every live session/token they hold.
+
+#### `av webhooks`
+
+```text
+av webhooks [OPTIONS] COMMAND [ARGS]...
+```
+
+Manage signed event-webhook subscriptions on the registry.
+
+- **`add`:** Subscribe URL to registry events, signed with SECRET.
+- **`deliveries`:** v1.2.5: inspect the delivery ledger — attempts, outcomes, dead-letters.
+- **`enable`:** v1.2.5: re-enable a webhook (e.g. after it auto-disabled) and clear its failure streak.
+- **`list`:** List webhooks (secrets masked — never printed in full).
+- **`remove`:** Delete a webhook subscription by id.
+- **`replay`:** v1.2.5: re-queue one failed/dead delivery for immediate retry.
+- **`show`:** v1.2.5: config + health summary + last 5 delivery outcomes for one webhook.
+- **`test`:** Deliver a signed ping event to this webhook now.
+
+#### `av whoami`
+
+```text
+av whoami [OPTIONS]
+```
+
+Show the identity the currently configured registry resolves you as.
+<!-- AV:CLI_END -->
 
 ---
 

@@ -2727,3 +2727,23 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 **Fix:** The scan uses `\b(sorry|admit)\b`, and the dead duplicate in `domains/maths.py` is removed.
 
 **Verification:** `tests/test_benchmark_prove_commands.py::test_prove_list_and_sorry_scan` plants a `sorry` and expects exit 1.
+
+### 235. Fuzz CI could not install `atheris` on Linux
+
+**Severity:** 4/10 (every `atheris` fuzz job failed at install) · **Status:** 🟢 `fixed`
+
+**Problem:** The hash-locked `requirements/ci/fuzz.txt` resolved `atheris==3.1.0` on Windows, but that release has no Linux/Python 3.11 distribution, so all 16 fuzz jobs failed with "No matching distribution".
+
+**Fix:** `requirements/fuzz.txt` caps `atheris<3.1` and the lock is recompiled (3.0.0, with Linux hashes).
+
+**Verification:** `compile_requirements.py --check` and the CI-guard tests pass; the Fuzz workflow is re-run on the next push.
+
+### 236. V1.9.1 CI: Windows suite cancelled, docs page and lock digests stale on Linux
+
+**Severity:** 4/10 (red CI, no product impact) · **Status:** 🟢 `fixed`
+
+**Problem:** `test_remote_commands_matrix.py` made 640 real connects to `localhost:8000`, ~2 s each on Windows, so both Windows legs hit the 40-minute limit. The HTTP API page differed with and without `pysaml2` (its routes mount only when importable), `pyproject.toml` edits left the lock digests stale, and several new tests assumed Windows or optional `torch`/`lightning`.
+
+**Fix:** The matrix test patches `requests.Session.request`, the SAML routes are listed from a fixed set, locks were recompiled, platform- and package-bound tests skip or split, coverage `[paths]` maps runner checkout dirs for `combine`, and the Windows job gets a 55-minute limit.
+
+**Verification:** A socket counter shows 0 service-port connects for the matrix test (was 640), the generated HTTP page is byte-identical in a clean Linux container, and the full local suite passes.

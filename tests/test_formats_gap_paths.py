@@ -158,7 +158,7 @@ def test_mesh_cell_data_and_fits_without_data(tmp_path):
 
 
 def test_torch_checkpoint_shapes_and_failures(tmp_path):
-    import torch
+    torch = pytest.importorskip("torch")
 
     path = tmp_path / "w.pt"
     torch.save({"w": torch.arange(4.0), "bf": torch.ones(2, dtype=torch.bfloat16), "scalar": torch.tensor(2.0),

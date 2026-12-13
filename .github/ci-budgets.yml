@@ -6,7 +6,7 @@
 
 workflows:
   tests.yml:
-    test: 32                      # observed 27-30min (both matrix legs, suite has grown) + margin
+    test: 42                      # ~35min with branch + subprocess coverage (both matrix legs) + margin
     test-linux: 12                # estimated
     coverage: 3                   # estimated
     cpp-coverage: 8               # estimated

@@ -74,6 +74,11 @@ def env(tmp_path, monkeypatch):
     (tmp_path / "agent.py").write_text("print('x')")
     r = Repo(str(tmp_path))
     client = FakeClient()
+    import av_cli.client as bare_client
+    import python.av_cli.client as pkg_client
+
+    for module in (bare_client, pkg_client):
+        monkeypatch.setattr(module.VaultClient, "server_available", lambda self: False)
     monkeypatch.setattr(Repo, "_cfg", lambda self: {"project_id": "proj"})
     monkeypatch.setattr(Repo, "_online_client", lambda self: client)
     monkeypatch.setattr(Repo, "_client", lambda self: client)

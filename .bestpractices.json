@@ -75,7 +75,7 @@
   "test_invocation_status": "Met",
   "test_invocation_justification": "Standard invocation: `pytest tests/ -q` (or `av test`); `cd webui && npm test` for the web UI.",
   "test_most_status": "Met",
-  "test_most_justification": "Line coverage is measured in CI and gated at 100%: https://leon1706-lol.github.io/Aether-Vault/coverage/",
+  "test_most_justification": "Line and branch coverage is measured in CI (combined across platforms, gated at 93%; web UI and C++ core at 100%): https://leon1706-lol.github.io/Aether-Vault/coverage/",
   "test_continuous_integration_status": "Met",
   "test_continuous_integration_justification": "GitHub Actions runs the suite on every push and pull request: https://github.com/leon1706-lol/Aether-Vault/blob/master/.github/workflows/tests.yml",
   "test_policy_status": "Met",

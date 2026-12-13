@@ -9,6 +9,7 @@ import json
 
 import click
 import pytest
+import requests
 from click.testing import CliRunner
 
 from python.av_cli.main import cli
@@ -178,6 +179,14 @@ def _id(entry):
 def test_commands_finish_through_documented_exit_codes(repo, monkeypatch, reply_name):
     spec = REPLIES[reply_name]
     reply = None if spec is None else Reply(*spec)
+
+    def transport(self, *args, **kwargs):
+        # Commands that build their own client must never reach a real socket: a refused localhost connect costs ~2 s on Windows.
+        if reply is None:
+            raise requests.ConnectionError("down")
+        return reply
+
+    monkeypatch.setattr(requests.Session, "request", transport)
     failures = []
     shaped_reply = reply is not None and reply.status_code < 300
     for module_name, path, cmd in commands_under_test():

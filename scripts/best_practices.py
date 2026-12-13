@@ -67,7 +67,7 @@ ANSWERS: dict[str, tuple[str, str]] = {
     "build_floss_tools": (MET, "Built with FLOSS tools: Python, GCC/Clang, CMake, setuptools, npm (MSVC is used only as one of several supported Windows compilers)."),
     "test": (MET, f"pytest suite plus Vitest, Playwright, Hypothesis, fuzzing and Lean-checked differential tests: {BLOB}/tests/README.md"),
     "test_invocation": (MET, "Standard invocation: `pytest tests/ -q` (or `av test`); `cd webui && npm test` for the web UI."),
-    "test_most": (MET, f"Line coverage is measured in CI and gated at 100%: {SITE}/coverage/"),
+    "test_most": (MET, f"Line and branch coverage is measured in CI (combined across platforms, gated at 93%; web UI and C++ core at 100%): {SITE}/coverage/"),
     "test_continuous_integration": (MET, f"GitHub Actions runs the suite on every push and pull request: {BLOB}/.github/workflows/tests.yml"),
     "test_policy": (MET, f"{BLOB}/CONTRIBUTING.md#contribution-requirements: new functionality must come with tests."),
     "tests_are_added": (MET, f"Every phase in {BLOB}/development/CHANGELOG.md lands with its tests; CI blocks merges that fail the suite."),

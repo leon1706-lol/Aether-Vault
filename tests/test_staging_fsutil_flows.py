@@ -155,11 +155,15 @@ def test_version_and_long_path_fallbacks(monkeypatch):
     monkeypatch.setattr(builtins, "__import__", deny)
     assert fsutil.get_version() == "dev"
     monkeypatch.setattr(builtins, "__import__", real)
+    monkeypatch.setattr(fsutil.os, "name", "posix")
+    assert str(fsutil.long_path("rel/path")) == str(fsutil.Path("rel/path"))
+
+
+@pytest.mark.skipif(os.name != "nt", reason="extended-length prefixes are a Windows path form")
+def test_long_path_unc_and_prefixed_forms():
     unc = fsutil.long_path("\\\\server\\share\\x")
     prefixed = fsutil.long_path(fsutil._EXT + "C:\\already")
     assert str(unc).startswith(fsutil._EXT + "UNC") and str(prefixed) == fsutil._EXT + "C:\\already"
-    monkeypatch.setattr(fsutil.os, "name", "posix")
-    assert str(fsutil.long_path("rel/path")) == str(fsutil.Path("rel/path"))
 
 
 def test_repo_lock_timeout_and_reentrancy(tmp_path, monkeypatch):
