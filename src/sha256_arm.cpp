@@ -69,6 +69,8 @@ void sha256_blocks_arm(uint32_t*, const uint8_t*) {
 #else  // !AV_SHA256_ARM_TARGET -- non-ARM64 build: safe stubs, never selected.
 
 bool sha256_arm_supported() { return false; }
+// GCOVR_EXCL_START ARM-only stub; unreachable on x86 builds
 void sha256_blocks_arm(uint32_t*, const uint8_t*) {}
+// GCOVR_EXCL_STOP
 
 #endif

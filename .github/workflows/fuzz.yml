@@ -45,7 +45,9 @@ jobs:
           cache-dependency-path: requirements/fuzz.txt
 
       - name: Install Atheris and the targets' dependencies
-        run: python -m pip install -r requirements/fuzz.txt -e .
+        run: |
+          python -m pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt -r requirements/ci/fuzz.txt
+          python -m pip install --no-deps --no-build-isolation -e .
 
       - name: Fuzz ${{ matrix.target }} for two minutes
         run: python fuzz/run_fuzz.py "${{ matrix.target }}" -max_total_time=120 -timeout=10 -rss_limit_mb=2048

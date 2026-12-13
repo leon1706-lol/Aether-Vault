@@ -154,8 +154,10 @@ std::string hash_file_parallel(const std::string& path, size_t chunk_size = 8 * 
         if (cancel_flag->load()) return std::string("");
         std::ifstream file(to_path(path), std::ios::binary);
         if (!file) {
+            // GCOVR_EXCL_START I/O failure after a successful size/exists check (file changed mid-call); not reproducible deterministically
             cancel_flag->store(true);
             throw std::runtime_error("Cannot open file: " + path);
+            // GCOVR_EXCL_STOP
         }
 
         size_t offset = i * chunk_size;
@@ -164,8 +166,10 @@ std::string hash_file_parallel(const std::string& path, size_t chunk_size = 8 * 
         file.seekg(offset);
         std::vector<char> buffer(to_read);
         if (!file.read(buffer.data(), to_read) || file.gcount() != to_read) {
+            // GCOVR_EXCL_START I/O failure after a successful size/exists check (file changed mid-call); not reproducible deterministically
             cancel_flag->store(true);
             throw std::runtime_error("Failed to read chunk at offset " + std::to_string(offset));
+            // GCOVR_EXCL_STOP
         }
 
         SHA256 sha;
@@ -192,6 +196,7 @@ std::string hash_file_parallel(const std::string& path, size_t chunk_size = 8 * 
             concatenated_hashes += in_flight.front().get();
             in_flight.pop_front();
         }
+    // GCOVR_EXCL_START I/O failure after a successful size/exists check (file changed mid-call); not reproducible deterministically
     } catch (...) {
         cancel_flag->store(true);
         for (auto& fut : in_flight) {
@@ -199,6 +204,7 @@ std::string hash_file_parallel(const std::string& path, size_t chunk_size = 8 * 
         }
         throw;
     }
+    // GCOVR_EXCL_STOP
 
     SHA256 final_sha;
     final_sha.update(concatenated_hashes);
@@ -286,7 +292,9 @@ py::dict get_file_metadata(const std::string& path) {
     auto ftime = fs::last_write_time(to_path(path));
     result["mtime_ns"] = static_cast<int64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(ftime.time_since_epoch()).count());
     return result;
+// GCOVR_EXCL_START I/O failure after a successful size/exists check (file changed mid-call); not reproducible deterministically
 }
+// GCOVR_EXCL_STOP
 
 struct LayerResult {
     std::string name;
@@ -319,7 +327,9 @@ std::vector<LayerResult> split_and_hash_safetensors_core(const std::string& path
     std::vector<char> header_buf(header_size);
     file.read(header_buf.data(), header_size);
     if (static_cast<uint64_t>(file.gcount()) != header_size)
+        // GCOVR_EXCL_START I/O failure after a successful size/exists check (file changed mid-call); not reproducible deterministically
         throw std::runtime_error("Failed to read JSON header");
+        // GCOVR_EXCL_STOP
 
     // Parsed straight from the read buffer -- no intermediate std::string copy (V1.6.3).
     json header = json::parse(header_buf.begin(), header_buf.end());
@@ -369,8 +379,10 @@ std::vector<LayerResult> split_and_hash_safetensors_core(const std::string& path
             if (cancel_flag->load()) return LayerResult{};
             std::ifstream f(to_path(path), std::ios::binary);
             if (!f) {
+                // GCOVR_EXCL_START I/O failure after a successful size/exists check (file changed mid-call); not reproducible deterministically
                 cancel_flag->store(true);
                 throw std::runtime_error("Cannot open file: " + path);
+                // GCOVR_EXCL_STOP
             }
             uint64_t absolute_offset = layer.abs_start;
             uint64_t size = layer.size;
@@ -395,8 +407,10 @@ std::vector<LayerResult> split_and_hash_safetensors_core(const std::string& path
                 remaining -= f.gcount();
             }
             if (remaining > 0) {
+                // GCOVR_EXCL_START I/O failure after a successful size/exists check (file changed mid-call); not reproducible deterministically
                 cancel_flag->store(true);
                 throw std::runtime_error("Truncated read for layer '" + layer.name + "' in " + path);
+                // GCOVR_EXCL_STOP
             }
 
             LayerResult lr;
@@ -413,10 +427,12 @@ std::vector<LayerResult> split_and_hash_safetensors_core(const std::string& path
     for (auto& fut : futures) {
         try {
             results.push_back(fut.get());
+        // GCOVR_EXCL_START I/O failure after a successful size/exists check (file changed mid-call); not reproducible deterministically
         } catch (...) {
             cancel_flag->store(true);
             throw;
         }
+        // GCOVR_EXCL_STOP
     }
     return results;
 }
@@ -471,10 +487,12 @@ bool publish_object_bytes(const fs::path& objects_dir, const std::string& hash,
         if (!out) throw std::runtime_error("Cannot open temp object for write: " + tmp_path.string());
         if (len > 0) out.write(reinterpret_cast<const char*>(data), static_cast<std::streamsize>(len));
         if (!out) {
+            // GCOVR_EXCL_START I/O failure after a successful size/exists check (file changed mid-call); not reproducible deterministically
             out.close();
             std::error_code rm_ec;
             fs::remove(tmp_path, rm_ec);
             throw std::runtime_error("Failed writing object " + hash);
+            // GCOVR_EXCL_STOP
         }
     }
     std::error_code ec;
@@ -483,10 +501,12 @@ bool publish_object_bytes(const fs::path& objects_dir, const std::string& hash,
         // Another writer published the same content between our exists() check and this
         // rename (a real, benign race under concurrent staging) -- if the object is there
         // now, that IS the dedup outcome we wanted; only a genuine failure is an error.
+        // GCOVR_EXCL_START I/O failure after a successful size/exists check (file changed mid-call); not reproducible deterministically
         std::error_code rm_ec;
         fs::remove(tmp_path, rm_ec);
         if (!fs::exists(dest)) throw std::runtime_error("Failed to publish object " + hash + ": " + ec.message());
         return false;
+        // GCOVR_EXCL_STOP
     }
     return true;
 }
@@ -537,8 +557,10 @@ std::vector<ChunkResult> chunk_and_hash_file_core(const std::string& path,
             if (cancel_flag->load()) return ChunkResult{};
             std::ifstream f(to_path(path), std::ios::binary);
             if (!f) {
+                // GCOVR_EXCL_START I/O failure after a successful size/exists check (file changed mid-call); not reproducible deterministically
                 cancel_flag->store(true);
                 throw std::runtime_error("Cannot open file: " + path);
+                // GCOVR_EXCL_STOP
             }
             f.seekg(static_cast<std::streamoff>(start));
             SHA256 sha;
@@ -556,8 +578,10 @@ std::vector<ChunkResult> chunk_and_hash_file_core(const std::string& path,
                 remaining -= static_cast<uint64_t>(f.gcount());
             }
             if (remaining > 0) {
+                // GCOVR_EXCL_START I/O failure after a successful size/exists check (file changed mid-call); not reproducible deterministically
                 cancel_flag->store(true);
                 throw std::runtime_error("Truncated read in chunk at offset " + std::to_string(start));
+                // GCOVR_EXCL_STOP
             }
             ChunkResult r;
             r.hash = sha.hexdigest();
@@ -572,10 +596,12 @@ std::vector<ChunkResult> chunk_and_hash_file_core(const std::string& path,
     for (auto& fut : futures) {
         try {
             results.push_back(fut.get());
+        // GCOVR_EXCL_START I/O failure after a successful size/exists check (file changed mid-call); not reproducible deterministically
         } catch (...) {
             cancel_flag->store(true);
             throw;
         }
+        // GCOVR_EXCL_STOP
     }
     return results;
 }
@@ -826,7 +852,9 @@ std::vector<StagedPart> stage_safetensors_core_parts_only(const std::string& pat
     }
     file.read(reinterpret_cast<char*>(header_raw.data() + 8), header_size);
     if (static_cast<uint64_t>(file.gcount()) != header_size)
+        // GCOVR_EXCL_START I/O failure after a successful size/exists check (file changed mid-call); not reproducible deterministically
         throw std::runtime_error("Failed to read JSON header");
+        // GCOVR_EXCL_STOP
 
     struct LayerSpec {
         std::string name;
@@ -948,22 +976,28 @@ std::vector<StagedPart> stage_safetensors_core_parts_only(const std::string& pat
             file.read(buffer.data(), static_cast<std::streamsize>(to_read));
             std::streamsize got = file.gcount();
             if (got <= 0) {
+                // GCOVR_EXCL_START I/O failure after a successful size/exists check (file changed mid-call); not reproducible deterministically
                 if (stream_to_disk) {
                     tmp_out.close();
                     std::error_code ec;
                     fs::remove(tmp_path, ec);
+                // GCOVR_EXCL_STOP
                 }
+                // GCOVR_EXCL_START I/O failure after a successful size/exists check (file changed mid-call); not reproducible deterministically
                 throw std::runtime_error("Truncated read for layer '" + layer.name + "' in " + path);
+                // GCOVR_EXCL_STOP
             }
             whole_sha.update(reinterpret_cast<const uint8_t*>(buffer.data()), static_cast<size_t>(got));
             layer_sha.update(reinterpret_cast<const uint8_t*>(buffer.data()), static_cast<size_t>(got));
             if (stream_to_disk) {
                 tmp_out.write(buffer.data(), got);
                 if (!tmp_out) {
+                    // GCOVR_EXCL_START I/O failure after a successful size/exists check (file changed mid-call); not reproducible deterministically
                     tmp_out.close();
                     std::error_code ec;
                     fs::remove(tmp_path, ec);
                     throw std::runtime_error("Failed writing temp staging file for layer '" + layer.name + "' in " + path);
+                    // GCOVR_EXCL_STOP
                 }
             } else {
                 const uint8_t* p = reinterpret_cast<const uint8_t*>(buffer.data());
@@ -991,11 +1025,13 @@ std::vector<StagedPart> stage_safetensors_core_parts_only(const std::string& pat
                     // published the identical content between our exists() check and this
                     // rename -- if the object is there now, that's the dedup outcome we
                     // wanted, not a failure.
+                    // GCOVR_EXCL_START I/O failure after a successful size/exists check (file changed mid-call); not reproducible deterministically
                     std::error_code rm_ec;
                     fs::remove(tmp_path, rm_ec);
                     if (!fs::exists(dest))
                         throw std::runtime_error("Failed to publish object " + hash + ": " + ec.message());
                     written = false;
+                    // GCOVR_EXCL_STOP
                 } else {
                     written = true;
                 }

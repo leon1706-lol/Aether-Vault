@@ -44,7 +44,8 @@ except ImportError:  # the `dev` extra is optional for plain test runs
 # Files whose tests cannot run beside others: a real daemon process, timing/memory gates, a
 # live registry stack. `av test --workers N` runs `-m "not serial"` in parallel, then these alone.
 _SERIAL_FILES = {
-    "test_daemon.py", "test_perf_gate.py", "test_memory_gate.py", "test_speedcheck.py", "test_server.py",
+    "test_server_scim.py", "test_server_rsi_api.py", "test_server_saml.py", "test_server_oidc.py", "test_server_hardening.py", "test_server_gaps.py",
+    "test_server_route_matrix.py", "test_daemon.py", "test_perf_gate.py", "test_memory_gate.py", "test_speedcheck.py", "test_server.py",
     "test_engine_healthcheck.py", "test_launcher_native.py", "test_benchmark_mapping.py",
     "test_benchmark_lowmem.py", "test_lowmem_tests.py",
     "test_wheel_packaging.py",  # concurrent wheel builds fight over build/

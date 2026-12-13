@@ -304,3 +304,21 @@ describe("RunsPanel detail", () => {
     expect(mocked.fetchRunMetrics).not.toHaveBeenCalled();
   });
 });
+
+describe("RunsPanel live badge", () => {
+  it("backs off quietly when the events endpoint fails, and refresh clears the badge", async () => {
+    mocked.fetchRuns.mockResolvedValue([baseRun()]);
+    let calls = 0;
+    mocked.fetchLatestEventId.mockImplementation(async () => {
+      calls += 1;
+      if (calls === 2) throw new Error("events down");
+      return calls === 1 ? 1 : 50;
+    });
+    render(<RunsPanel projectId="p" runsPollMs={5000} eventsPollMs={30} />);
+    await waitFor(() => expect(calls).toBeGreaterThanOrEqual(2), { timeout: 4000 });
+    await waitFor(() => expect(screen.getByTitle(/New activity/i)).toBeInTheDocument(), { timeout: 8000 });
+    mocked.fetchLatestEventId.mockResolvedValue(50);
+    fireEvent.click(screen.getByRole("button", { name: /refresh/i }));
+    await waitFor(() => expect(screen.queryByTitle(/New activity/i)).not.toBeInTheDocument());
+  });
+});

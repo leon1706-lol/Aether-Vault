@@ -1,7 +1,7 @@
 # ============================================================================
 # Aether-Vault Engine — ONE image, ONE container running ALL subservices.
 #
-# Both runtimes ship in the final layer: Python 3.12 runs the FastAPI registry, Node 20
+# Both runtimes ship in the final layer: Python 3.12 runs the FastAPI registry, Node 24
 # serves the Next.js standalone dashboard; docker/engine-entrypoint.sh supervises both.
 # AV_ENGINE_ROLE has no default at the image level -- both compose files set it
 # explicitly (=all); an unset container falls through to the entrypoint's own
@@ -25,7 +25,7 @@ ARG VCS_REF=unknown
 ARG BUILD_DATE=unknown
 
 # ── Stage 1: py-builder — C++17 core + wheel (unchanged logic) ──────────────
-FROM python:3.12-slim-bookworm AS py-builder
+FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS py-builder
 ARG AV_VERSION
 # setuptools-scm reads this in preference to deriving a version from VCS state, which
 # always fails with no .git/ in the build context.
@@ -42,8 +42,11 @@ RUN apt-get install -y --no-install-recommends libxml2-dev libxmlsec1-dev pkg-co
     && pip install pybind11 \
     && pip wheel ".[sso,saml,sign]" -w /wheels
 
+# ── Stage 1b: node-runtime — source of the `node` binary shipped in the engine stage ──
+FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS node-runtime
+
 # ── Stage 2: web-builder — Next.js standalone output ────────────────────────
-FROM node:20-bookworm-slim AS web-builder
+FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS web-builder
 WORKDIR /build/webui
 COPY webui/package.json webui/package-lock.json ./
 RUN npm ci
@@ -56,7 +59,7 @@ RUN npm run build
 # Must be named: Docker builds the last stage in the file when no --target is given,
 # and the `server`/`webui` targets are appended below this one -- naming it survives
 # that ordering regardless of whether callers also pin `target: engine` explicitly.
-FROM python:3.12-slim-bookworm AS engine
+FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS engine
 # ARGs declared before the first FROM (top of file) do NOT automatically carry into any
 # stage -- each stage that wants one must re-declare it (Docker's own scoping rule).
 ARG AV_VERSION
@@ -77,17 +80,12 @@ LABEL org.opencontainers.image.title="aether-vault-engine" \
 # isn't rebuilt often enough to always carry these) — every apt-get RUN in this file that
 # produces a shipped image does this, not just at initial install time.
 RUN apt-get update && apt-get upgrade -y \
-    && apt-get install -y --no-install-recommends curl ca-certificates gnupg procps libxml2 libxmlsec1-openssl \
-    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
-    && apt-get install -y --no-install-recommends nodejs \
-    && apt-get purge -y gnupg \
-    && apt-get autoremove -y \
-    && rm -rf /var/lib/apt/lists/* \
-    # npm ships bundled with the nodejs package but is never invoked at runtime here,
-    # and its own vendored dependencies carried real HIGH/CRITICAL CVEs unrelated to
-    # this project's own code. Best-effort (`|| true`): worst case a no-op, never a build break.
-    && rm -rf /usr/lib/node_modules/npm /usr/lib/node_modules/corepack \
-              /usr/bin/npm /usr/bin/npx /usr/bin/corepack 2>/dev/null || true
+    && apt-get install -y --no-install-recommends curl ca-certificates procps libxml2 libxmlsec1-openssl \
+    && rm -rf /var/lib/apt/lists/*
+
+# The Node runtime comes from the digest-pinned node image, not a piped install script: only the
+# `node` binary is copied, so npm (and its vendored dependencies) never reaches the image.
+COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
 
 COPY --from=py-builder /wheels /wheels
 # Installs the entire dependency closure from local wheels with no network access,
@@ -132,7 +130,7 @@ ENTRYPOINT ["/engine-entrypoint.sh"]
 # ============================================================================
 
 # ── Target: server — Python/FastAPI registry only, no Node ──────────────────
-FROM python:3.12-slim-bookworm AS server
+FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS server
 ARG AV_VERSION
 ARG VCS_REF
 ARG BUILD_DATE
@@ -165,7 +163,7 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=5 \
 ENTRYPOINT ["/engine-entrypoint.sh"]
 
 # ── Target: webui — Next.js standalone dashboard only, no Python ────────────
-FROM node:20-bookworm-slim AS webui
+FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS webui
 ARG AV_VERSION
 ARG VCS_REF
 ARG BUILD_DATE

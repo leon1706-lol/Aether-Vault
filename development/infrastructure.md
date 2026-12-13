@@ -345,6 +345,9 @@ HYPOTHESIS_PROFILE  dev  (tests/conftest.py)
 AV_SANITIZE    (unset)  (setup.py / CMakeLists.txt)
                e.g. `address,undefined` or `thread`: build aether_core with those sanitizers (Linux/macOS, never MSVC).
                Used by the `cpp-sanitizers` CI job; a normal build never sets it.
+AV_COVERAGE   (unset)  (setup.py)
+               `1` builds aether_core and the native launcher with gcov instrumentation (Linux/macOS, never MSVC).
+               Used by the `cpp-coverage` CI job; a normal build never sets it.
 AV_ELAN_HOME   (unset)  (`av prove`)
                Directory of an isolated elan install whose `bin/lake` `av prove` uses, so the Lean toolchain never needs to
                be on PATH. Falls back to `lake` on PATH.
@@ -513,12 +516,14 @@ parses every workflow's real job ids AND this table's "Job(s)" column and fails 
 they ever disagree in either direction — a job added here with no doc row, or a doc row
 naming a job that no longer exists, both fail CI. Keep this table's job-id backticks exact.
 
-**`tests.yml`** — runs on every push/PR unless noted:
+**`tests.yml`** — runs on every push to `master` and every pull request unless noted:
 
 | Surface | Job(s) |
 |---|---|
 | Full stack-free suite, py3.10 + 3.14 (Windows build) | `test` matrix |
-| Same, Linux (OS-parity twin of `test`), + coverage gate + slowest-25 report | `test-linux` matrix |
+| Same, Linux (OS-parity twin of `test`), + slowest-25 report | `test-linux` matrix |
+| Combined coverage of every pytest job (`coverage combine`), the `fail_under` gate, the coverage site and badge input | `coverage` |
+| gcov-instrumented native core and launcher; core sources gated at 100% lines | `cpp-coverage` |
 | Registered-flaky tests only (`tests/FLAKES.md`), non-gating | `flaky-quarantine` |
 | Contract matrix + exit codes + CI policy, as their own named check | `contract-matrix` |
 | Per-revision migration upgrade/downgrade/re-upgrade drill (live Postgres) | `migrations-drill` |
@@ -756,6 +761,14 @@ cores / 32 threads and 32 GB: native pool up to 32, stage buffer 128 MB, `av tes
 `docker/workstation.env.example` is a compose `.env` preset for the same machine (Postgres
 buffers, Redis limit, uvicorn workers, DB pool). With Docker Desktop on WSL2, `memory=16GB` in
 `.wslconfig` leaves room for it. Optional pip extras: `sci`, `aero`, `physics`, `math`, `quant`.
+
+## Pinned CI installs and repository settings (v1.9.1)
+
+- **Hashed lock files:** every workflow installs from `requirements/ci/*.txt` with `pip install --require-hashes`, then `pip install --no-deps --no-build-isolation -e .`. `python scripts/compile_requirements.py` regenerates them with `uv` (`--check` fails when `pyproject.toml` drifted); a profile's header records the digest of its sources.
+- **Images and installers:** `Dockerfile` and `webui/Dockerfile` pin base images by digest (Dependabot's `docker` ecosystem bumps them), and the engine copies the Node binary from a pinned Node image instead of piping a setup script to a shell. `.devcontainer/post-create.sh` verifies the elan installer's SHA-256.
+- **Repository settings:** `python scripts/apply_repo_settings.py` (dry run by default, `--apply` to write) creates the `master-safety` and `master-checks` rulesets from `.github/required-checks.txt`, turns on private vulnerability reporting and security updates, and leaves direct pushes to `master` working through an admin bypass.
+- **Release attestations:** the release job attaches `aether-vault-<tag>.intoto.jsonl` and verifies every wheel and sdist; `python scripts/backfill_attestations.py` (dry run by default) does the same for earlier releases.
+- **Best Practices:** `python scripts/best_practices.py --write` regenerates `.bestpractices.json` and `docs/operations/best-practices.md`; `python scripts/set_best_practices_badge.py <id>` adds the badge once the project is registered.
 
 ## Releases
 

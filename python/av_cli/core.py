@@ -681,6 +681,15 @@ def save_config(repo_root: Path, config: dict) -> None:
         _config_cache.pop(str(config_path), None)
 
 
+def _is_network_error(exc: BaseException) -> bool:
+    """A connection failure that escaped a command: never a traceback, always the documented
+    `unreachable_queued` envelope. `requests` is only consulted when something already imported it."""
+    if isinstance(exc, (ConnectionError, TimeoutError)):
+        return True
+    requests_mod = sys.modules.get("requests")
+    return requests_mod is not None and isinstance(exc, requests_mod.exceptions.RequestException)
+
+
 class _AuthRetryGroup(click.Group):
     """`cli`'s class — catches AuthenticationError from *any* subcommand in one place
     rather than wrapping each server-talking command individually. Re-runs the command
@@ -737,6 +746,8 @@ class _AuthRetryGroup(click.Group):
             extra = {"candidates": exc.candidates} if getattr(exc, "candidates", None) else {}
             fail(ctx, "validation", exc.message, data={"reason": exc.reason, **extra})
         except Exception as exc:
+            if _is_network_error(exc):
+                fail(ctx, "unreachable_queued", f"Registry unreachable: {exc}")
             client_mod = sys.modules.get(f"{__name__.rsplit('.', 1)[0]}.client")
             auth_error_cls = getattr(client_mod, "AuthenticationError", None) if client_mod else None
             if auth_error_cls is None or not isinstance(exc, auth_error_cls):
@@ -1078,6 +1089,24 @@ def hash_file_safe(path: str) -> str:
     return sha256.hexdigest()
 
 
+#: Files up to this size are read once into memory, hashed, and written only when the object
+#: is missing: no scratch copy, no wasted write for duplicate content (the bulk of a many-small-
+#: files `add`, where every copy is also scanned by real-time antivirus).
+_INLINE_PUBLISH_MAX_BYTES = 4 * 1024 * 1024
+
+
+def _publish_inline(repo_root: Path, fpath: Path) -> str | None:
+    """Single-read publish for a file within `_INLINE_PUBLISH_MAX_BYTES`; None when it is larger."""
+    with open(fpath, "rb") as src:
+        data = src.read(_INLINE_PUBLISH_MAX_BYTES + 1)
+    if len(data) > _INLINE_PUBLISH_MAX_BYTES:
+        return None
+    file_hash = hashlib.sha256(data).hexdigest()
+    obj_path = repo_root / ".av" / "objects" / file_hash[:2] / file_hash[2:]
+    _atomic_publish_object(obj_path, lambda tmp: tmp.write_bytes(data))
+    return file_hash
+
+
 def hash_and_publish_whole_file(repo_root: Path, fpath: Path) -> str:
     """Hashes `fpath` and, if its content isn't already in the CAS, publishes it there --
     in one read where possible, instead of hash_file_safe() reading the whole file once to
@@ -1085,17 +1114,15 @@ def hash_and_publish_whole_file(repo_root: Path, fpath: Path) -> str:
     dominant I/O cost for a repo of many small files, which is exactly the shape of the
     commit/add benchmark's own fixture). Returns the whole-file SHA-256.
 
-    Trade-off, stated plainly: since the destination name isn't known until the file is
-    hashed, this always writes to a temp file first and only keeps it if the object didn't
-    already exist -- a genuinely new/changed file (the common case once the mtime/size
-    no-op check above has already returned False) pays exactly one read + one write; a file
-    whose content turns out to duplicate an already-stored object pays one wasted temp
-    write it immediately discards. Bounded, and never slower than the old always-two-reads
-    path for the common case.
+    Files up to `_INLINE_PUBLISH_MAX_BYTES` take `_publish_inline`. A larger file's destination
+    name isn't known until it is hashed, so it is written to a temp file first and kept only if
+    the object didn't already exist: one read + one write, plus one discarded temp write when
+    the content duplicates a stored object.
     """
-    import uuid  # V1.6.0 (WS2.1): only a genuinely new/changed file reaches this function
-                  # at all (the mtime/size no-op check already returned before this call) --
-                  # never worth core.py's own module scope, which every status/add pays for.
+    inline_hash = _publish_inline(repo_root, fpath)
+    if inline_hash is not None:
+        return inline_hash
+    import uuid  # only the streaming path needs it; core.py's module scope stays light
     aether_core = _get_aether_core()
     if aether_core is not None and hasattr(aether_core, "hash_and_copy"):
         if not _native_threads_configured:
@@ -1467,6 +1494,8 @@ def _compute_stage_result(
         and meta["size"] == existing_entry["size"]
         and meta["mtime_ns"] == existing_entry["mtime_ns"]
     ):
+        return None
+    if is_pointer_file(fpath):
         return None
 
     if file_type == "artifact" and meta["size"] > threshold_bytes:

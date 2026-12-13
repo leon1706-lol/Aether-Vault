@@ -24,6 +24,10 @@ you run by hand, occasionally, while working on the codebase.
 - `formal_inventory.py` / `check_axioms.py` - the formal inventory (`--draft` proposes entries) and the Lean axiom allow-list check.
 - `mutation_check.py` - one AST change at a time over the safety modules; survivors are compared with `development/mutation-baseline.json`.
 - `typecheck.py` - `mypy --strict` over the SDK and the pure decision modules.
+- `best_practices.py` - the OpenSSF Best Practices answers; `--write` regenerates `.bestpractices.json` and `docs/operations/best-practices.md`, `--check` fails on drift; `set_best_practices_badge.py <id>` puts the badge into the README once the site assigned an id.
+- `compile_requirements.py` - compiles the hash-locked CI requirement files in `requirements/ci/` with `uv pip compile` (`--check` fails when one is missing or stale after a `pyproject.toml` change).
+- `apply_repo_settings.py` - dry-run-by-default GitHub settings: the two `master` rulesets, private vulnerability reporting, Dependabot security updates; `--apply` executes (needs admin).
+- `backfill_attestations.py` - dry-run-by-default: attaches `aether-vault-<tag>.intoto.jsonl` provenance bundles to existing releases so Scorecard's Signed-Releases check sees them.
 - `test_badge.py` / `coverage_badge.py` - write the Shields endpoint JSON for the tests and coverage badges from CI's reports.
 - `clean_checkout_test.ps1` - runs the suite from a copy holding only committable files, in a fresh venv.
 - `release_gate.py` - the checks behind `release.yml`'s `gate` job (perf-history has this

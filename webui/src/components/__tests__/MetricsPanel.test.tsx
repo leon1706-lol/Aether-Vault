@@ -81,3 +81,14 @@ describe("MetricsPanel", () => {
     expect(screen.queryByText("⚠ stale error")).not.toBeInTheDocument();
   });
 });
+
+describe("MetricsPanel toggling twice", () => {
+  it("re-shows a metric chip after hiding it", async () => {
+    const user = userEvent.setup();
+    render(<MetricsPanel commits={[makeCommit({ metrics: { sharpe: 2.5 } })]} refs={{}} loading={false} />);
+    const chip = screen.getByRole("button", { name: "sharpe" });
+    await user.click(chip);
+    await user.click(chip);
+    expect(chip).not.toHaveStyle({ opacity: "0.4" });
+  });
+});

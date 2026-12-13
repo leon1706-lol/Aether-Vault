@@ -2,6 +2,7 @@ name: Tests
 
 on:
   push:
+    branches: [master]  # branches are covered by their pull request run; a bare push trigger ran every Dependabot branch twice
   pull_request:
 
 # Least-privilege default -- every job here only reads the repo, builds, and uploads
@@ -38,15 +39,25 @@ jobs:
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         # [watch] so tests/test_v120.py's real-watchdog `av watch` test exercises the
         # actual event-driven path, not just its polling fallback.
-        run: pip install -e .[dev,watch,sci,math,quant]
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Run test suite
         # Output tee'd to a log so the freshness check below can re-parse this same
         # run's summary line. `exit $LASTEXITCODE` is required: once piped through
         # Tee-Object, pytest is no longer the last command PowerShell's wrapper inspects.
         run: |
-          pytest --cov=python --cov-report=term-missing tests/ 2>&1 | Tee-Object -FilePath pytest_output.log
+          pytest --cov=python --cov-fail-under=0 --cov-report=term-missing tests/ 2>&1 | Tee-Object -FilePath pytest_output.log
           exit $LASTEXITCODE
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: always()
+        with:
+          name: covdata-windows-py${{ matrix.python-version }}
+          path: .coverage.*
+          include-hidden-files: true
+          retention-days: 7
 
       # This job runs bare `pytest`, never `av test`, so nothing else re-checks the
       # test-count badge/prose against reality. One matrix leg only, since both legs
@@ -87,7 +98,9 @@ jobs:
           python-version: "3.14"
 
       - name: Install Aether-Vault
-        run: pip install -e .[dev]
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Memory gate (opt-in, warn-only)
         env:
@@ -127,7 +140,9 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install Aether-Vault (builds the C++ core via pybind11)
-        run: pip install -e .[dev,watch,sci,math,quant]
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Run test suite (coverage-gated, slowest 25 reported)
         env:
@@ -136,36 +151,22 @@ jobs:
         # `-m "not flaky"` excludes tests/FLAKES.md-registered flakes from this gating
         # job; `fail_under` is read from pyproject.toml's [tool.coverage.report].
         run: |
-          pytest -m "not flaky" --cov=python --cov-report=term-missing --cov-report=xml --cov-report=json --cov-report=html --junitxml=junit.xml --durations=25 tests/ -q
-
-      - name: Coverage summary
-        if: always()
-        run: |
-          {
-            echo "### Coverage (test-linux, py${{ matrix.python-version }})"
-            echo '```'
-            python -m coverage report | tail -5
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          pytest -m "not flaky" --cov=python --cov-fail-under=0 --cov-report=term-missing --junitxml=junit.xml --durations=25 tests/ -q
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         if: always()
         with:
-          name: coverage-linux-py${{ matrix.python-version }}
-          path: |
-            coverage.xml
-            htmlcov/
-          retention-days: 30
+          name: covdata-linux-py${{ matrix.python-version }}
+          path: .coverage.*
+          include-hidden-files: true
+          retention-days: 7
 
-      # The Pages workflow reads this artifact (coverage.json, htmlcov/, junit.xml) for the badges and the coverage site.
+      # The Pages workflow reads junit.xml here; the coverage job below publishes coverage.json and htmlcov/.
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         if: always() && matrix.python-version == '3.14'
         with:
-          name: coverage-xml
-          path: |
-            coverage.json
-            htmlcov/
-            junit.xml
+          name: junit-xml
+          path: junit.xml
           retention-days: 30
 
   # Flake quarantine policy — runs only the registered flakes (tests/FLAKES.md),
@@ -183,7 +184,9 @@ jobs:
           python-version: "3.14"
 
       - name: Install Aether-Vault
-        run: pip install -e .[dev,watch,sci,math,quant]
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Run only registered-flaky tests (non-gating)
         # pytest exits 5 ("no tests collected") when the -m filter matches nothing,
@@ -211,7 +214,9 @@ jobs:
           python-version: "3.12"
 
       - name: Install Aether-Vault
-        run: pip install -e .[dev]
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Contract matrix + exit codes + CI policy
         env:
@@ -246,7 +251,9 @@ jobs:
           python-version: "3.12"
 
       - name: Install Aether-Vault
-        run: pip install -e .[dev]
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Per-revision upgrade -> downgrade -> re-upgrade drill
         env:
@@ -288,7 +295,9 @@ jobs:
         # own documented fallback for a missing/broken toolchain) and only surfaces later,
         # confusingly, as the shim itself failing to run rather than as the real compiler
         # diagnostic. Same flag release.yml sets for the same reason.
-        run: pip install -e .[dev]
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
+          pip install --no-deps --no-build-isolation -e .
         env:
           AV_REQUIRE_LAUNCHER: "1"
 
@@ -364,7 +373,15 @@ jobs:
         run: pip install -e .[dev,lightning,transformers,mlflow,pytorch,sign]
 
       - name: Run framework-plugin tests (+ signed-commit gate)
-        run: pytest tests/test_plugins.py tests/test_signing.py -v
+        run: pytest tests/test_plugins.py tests/test_signing.py -v --cov=python --cov-fail-under=0
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: always()
+        with:
+          name: covdata-plugins
+          path: .coverage.*
+          include-hidden-files: true
+          retention-days: 7
 
   webui-tests:
     runs-on: ubuntu-latest
@@ -375,7 +392,7 @@ jobs:
 
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Install webui dependencies
         working-directory: webui
@@ -446,7 +463,9 @@ jobs:
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         # [sign] so TestSsoCrypto's real Fernet-encryption path is exercised somewhere
         # against live Postgres+Redis -- test_server.py importorskip()s it when absent.
-        run: pip install -e .[dev,sign]
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Start aether-vault-server (for the real-wire test)
         env:
@@ -468,7 +487,15 @@ jobs:
           }
 
       - name: Run av_server tests (TestClient + real-wire) against live Postgres + Redis
-        run: pytest tests/test_server.py -v
+        run: pytest tests/test_server.py -v --cov=python --cov-fail-under=0
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: always()
+        with:
+          name: covdata-server
+          path: .coverage.*
+          include-hidden-files: true
+          retention-days: 7
 
   # The live layer has only ever been exercised on Linux — Windows path/encoding quirks in
   # the server stayed invisible until a real user hit them. Service containers don't exist
@@ -513,11 +540,21 @@ jobs:
           python-version: "3.10"
 
       - name: Install Aether-Vault (builds the C++ core via pybind11)
-        run: pip install -e .[dev,sign]
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Run av_server tests against live native Postgres + Memurai
         shell: pwsh
-        run: pytest tests/test_server.py -v
+        run: pytest tests/test_server.py -v --cov=python --cov-fail-under=0
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: always()
+        with:
+          name: covdata-server-windows
+          path: .coverage.*
+          include-hidden-files: true
+          retention-days: 7
 
   # Full product flows driven by the REAL av CLI against a REAL server process — the layers
   # unit/TestClient tests cannot reach. See scripts/e2e_scenario.sh for the phase map.
@@ -562,7 +599,9 @@ jobs:
 
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         # [sign] so e2e Phase J (signed roundtrip) runs; cryptography is a small wheel.
-        run: pip install -e .[dev,sign]
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Run end-to-end scenario suite (real CLI ↔ real server)
         shell: bash
@@ -621,7 +660,9 @@ jobs:
           python-version: "3.10"
 
       - name: Install Aether-Vault (builds the C++ core via pybind11)
-        run: pip install -e .[dev]
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Run end-to-end scenario suite with chaos drills (Phases A-N)
         shell: bash
@@ -793,7 +834,7 @@ jobs:
             echo "::error::AV_ENGINE_ROLE=server started the webui too"; exit 1; fi
           if docker top engine-legacy | grep -q "[n]ext-server"; then
             echo "::error::legacy auto-detect started the webui too"; exit 1; fi
-          # Legacy container's own registry must be healthy on its unmapped :8000:
+          # The legacy container must serve a healthy registry on its unmapped :8000:
           docker exec engine-legacy python -c \
             "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health').read()" || {
             echo "::error::legacy auto-detect did not start the registry"; exit 1; }
@@ -894,7 +935,9 @@ jobs:
           python-version: "3.12"
 
       - name: Install Aether-Vault (for the av CLI used by release_smoke.sh)
-        run: pip install -e .
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Build the engine image locally (no push)
         run: docker build --target engine -t aether-vault-engine:preview .
@@ -934,7 +977,7 @@ jobs:
 
       - name: Build sdist and wheel
         run: |
-          pip install build twine
+          pip install --require-hashes -r requirements/ci/tools-build.txt
           python -m build
           twine check dist/*
 
@@ -1070,7 +1113,9 @@ jobs:
           python-version: "3.10"
 
       - name: Install Aether-Vault (for the av CLI used by webui/e2e/seed_data.py)
-        run: pip install -e .
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Start aether-vault-server
         env:
@@ -1102,7 +1147,7 @@ jobs:
 
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Install webui dependencies
         working-directory: webui
@@ -1264,7 +1309,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: pip install ruff
+      - run: pip install --require-hashes -r requirements/ci/tools-lint.txt
 
       - name: ruff check (config in pyproject.toml)
         run: ruff check .
@@ -1279,7 +1324,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: pip install mypy types-PyYAML types-requests
+      - run: pip install --require-hashes -r requirements/ci/tools-types.txt
 
       - name: mypy --strict on the SDK and the pure decision modules
         run: python scripts/typecheck.py
@@ -1294,7 +1339,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: pip install -r requirements/docs.txt -e .
+      - run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt -r requirements/ci/docs.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Generated reference pages and nav are fresh
         run: python scripts/build_docs.py --check
@@ -1312,7 +1359,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: pip install -e .[dev] -r requirements/docs.txt
+      - run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt -r requirements/ci/docs.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Repo guards (links, facts, module-has-test, verification matrix, CI map, badges)
         run: python -m pytest tests/test_docs_links.py tests/test_docs_facts.py tests/test_module_has_test.py tests/test_verification_matrix.py tests/test_build_docs.py tests/test_badge_scripts.py tests/test_readme_badges.py tests/test_ci_map.py tests/test_ci_policy.py -q -p no:randomly
@@ -1328,10 +1377,91 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: pip install -e .[dev,sci]
+      - run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sci.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Differential, drift, no-sorry and inventory tests
         run: python -m pytest tests/test_formal_*.py -q -p no:randomly
+
+  # Merges every job's coverage data into one report: the gate (`fail_under` in pyproject.toml) applies here, not per job,
+  # because each job runs only part of the suite. Publishes the coverage site and badge input that pages.yml reads.
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [test, test-linux, plugin-tests, server-tests, server-tests-windows]
+    if: always() && !cancelled()
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+
+      - run: pip install --require-hashes -r requirements/ci/dev.txt
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: covdata-*
+          path: covdata
+          merge-multiple: true
+
+      - name: Combine and gate
+        run: |
+          python -m coverage combine covdata
+          python -m coverage report --skip-empty | tail -8 | tee coverage-summary.txt
+          python -m coverage json -o coverage.json
+          python -m coverage html -d htmlcov
+          python -m coverage xml -o coverage.xml
+          {
+            echo "### Combined coverage"
+            echo '```'
+            cat coverage-summary.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: always()
+        with:
+          name: coverage-xml
+          path: |
+            coverage.json
+            coverage.xml
+            htmlcov/
+          retention-days: 30
+
+  # Builds aether_core and the native launcher with gcov instrumentation and runs the native-code tests. The core, hashing
+  # and thread-pool sources must stay at 100% lines; the launcher (mostly OS-error paths) has its own ratcheted floor.
+  cpp-coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+
+      - name: Build with coverage instrumentation
+        env:
+          AV_COVERAGE: "1"
+        run: |
+          python -m pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt -r requirements/ci/tools-cpp.txt
+          python setup.py -q build_ext --inplace --build-temp cppbuild
+
+      - name: Run the native-code tests
+        run: |
+          PYTHONPATH="$PWD:$PWD/python" python -m pytest tests/test_core.py tests/test_dataset_cdc.py tests/test_properties_cdc.py \
+            tests/test_properties_core.py tests/test_threads_determinism.py tests/test_native_core_errors.py \
+            tests/test_launcher.py tests/test_launcher_native.py tests/test_launcher_check.py tests/test_daemon.py \
+            -q -p no:randomly --no-cov
+
+      - name: Report and gate
+        run: |
+          gcovr -r . --object-directory cppbuild --filter 'src/' --exclude 'src/json.hpp' --exclude 'src/launcher/' \
+            --txt --fail-under-line 100 | tee cpp-coverage.txt
+          gcovr -r . --object-directory cppbuild --filter 'src/launcher/' --txt --fail-under-line 65 | tee -a cpp-coverage.txt
+          { echo "### C++ coverage"; echo '```'; cat cpp-coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   ci-summary:
     runs-on: ubuntu-latest
@@ -1367,6 +1497,8 @@ jobs:
       - meta-guards
       - formal-differential
       - cpp-sanitizers
+      - cpp-coverage
+      - coverage
     permissions:
       contents: read
       actions: read          # to read this run's own job list
@@ -1378,7 +1510,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: pip install pyyaml
+      - run: pip install --require-hashes -r requirements/ci/tools-yaml.txt
 
       - name: Render the CI summary
         env:
@@ -1422,8 +1554,8 @@ jobs:
         env:
           AV_SANITIZE: ${{ matrix.sanitizer }}
         run: |
-          python -m pip install --upgrade pip pybind11 pytest hypothesis
-          python -m pip install -e .[dev]
+          python -m pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
+          python -m pip install --no-deps --no-build-isolation -e .
 
       - name: Run the native-core tests under the sanitizer
         env:

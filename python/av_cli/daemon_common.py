@@ -21,7 +21,7 @@ from pathlib import Path
 # whole command GROUPS here (their subcommands share one entry point, `argv[0]`), verified
 # prompt-free across every subcommand, not just the group's own top-level help.
 ALLOWED_COMMANDS = frozenset({
-    "add", "status", "commit", "push", "fetch", "unstage", "log", "diff", "context", "run",
+    "add", "status", "commit", "push", "fetch", "unstage", "log", "diff", "context", "run", "gc",
 })
 
 # Env vars forwarded across the daemon protocol -- never the whole environment. Lives here
@@ -177,6 +177,35 @@ def launcher_discovery_file(exe: str, repo_root: str) -> Path:
     material = f"{exe}|{repo_root}"
     key = hashlib.sha256(material.encode("utf-8")).hexdigest()[:16]
     return user_runtime_dir() / f"launcher-{key}.json"
+
+
+def write_launcher_discovery(repo_root, protocol: int, cli_version: str, endpoint: str, pid: int | None) -> bool:
+    """Leaves the native launcher's discovery file when this process descends from the launcher's fallback exec
+    (`AV_LAUNCHER_EXE`/`AV_LAUNCHER_REPO` set); never speculative. Best-effort: False on any failure or when not applicable."""
+    import json
+
+    exe = os.environ.get("AV_LAUNCHER_EXE")
+    repo_s = os.environ.get("AV_LAUNCHER_REPO")
+    if not exe or not repo_s:
+        return False
+    try:
+        disc_path = launcher_discovery_file(exe, repo_s)
+        content = {
+            "protocol": protocol, "cli_version": cli_version, "endpoint": endpoint,
+            "key_path": str(state_file(repo_root, protocol, cli_version).with_suffix(".key")), "pid": pid,
+        }
+        try:
+            if json.loads(disc_path.read_text(encoding="utf-8")) == content:
+                return True
+        except (OSError, ValueError):
+            pass
+        disc_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path = disc_path.with_suffix(".json.tmp")
+        tmp_path.write_text(json.dumps(content), encoding="utf-8")
+        os.replace(tmp_path, disc_path)
+        return True
+    except OSError:
+        return False
 
 
 def config_daemon_enabled(repo_root: str | os.PathLike) -> bool | None:

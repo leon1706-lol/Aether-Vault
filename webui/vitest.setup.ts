@@ -29,3 +29,29 @@ if (!("ResizeObserver" in globalThis)) {
   // there's anything to suppress, and that broke the production Docker build).
   (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = ResizeObserverStub;
 }
+
+// Node >= 22 ships its own `localStorage` global that is undefined without --localstorage-file and
+// can shadow jsdom's Storage; give tests a plain in-memory one whenever the real one is unusable.
+function hasWorkingStorage(): boolean {
+  try {
+    return typeof window.localStorage?.setItem === "function";
+  } catch {
+    return false;
+  }
+}
+
+if (typeof window !== "undefined" && !hasWorkingStorage()) {
+  const data = new Map<string, string>();
+  const memoryStorage = {
+    get length() {
+      return data.size;
+    },
+    clear: () => data.clear(),
+    getItem: (key: string) => (data.has(key) ? (data.get(key) as string) : null),
+    key: (index: number) => Array.from(data.keys())[index] ?? null,
+    removeItem: (key: string) => void data.delete(key),
+    setItem: (key: string, value: string) => void data.set(key, String(value)),
+  };
+  Object.defineProperty(window, "localStorage", { value: memoryStorage, configurable: true });
+  Object.defineProperty(globalThis, "localStorage", { value: memoryStorage, configurable: true });
+}

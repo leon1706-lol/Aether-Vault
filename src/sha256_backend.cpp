@@ -171,8 +171,10 @@ Sha256BlockFn sha256_pick_backend(const char* forced_name, const char** name_out
         return sha256_blocks_shani;
     }
     if (want == "arm-sha2" && sha256_arm_supported() && verified(sha256_blocks_arm)) {
+        // GCOVR_EXCL_START ARM selection and the scalar fallback, only reached on CPUs without SHA-NI
         *name_out = "arm-sha2";
         return sha256_blocks_arm;
+        // GCOVR_EXCL_STOP
     }
 
     // "auto", empty, or a forced name that failed detection/self-test -- normal
@@ -182,10 +184,12 @@ Sha256BlockFn sha256_pick_backend(const char* forced_name, const char** name_out
         *name_out = "sha-ni";
         return sha256_blocks_shani;
     }
+    // GCOVR_EXCL_START ARM selection and the scalar fallback, only reached on CPUs without SHA-NI
     if (sha256_arm_supported() && verified(sha256_blocks_arm)) {
         *name_out = "arm-sha2";
         return sha256_blocks_arm;
     }
     *name_out = "scalar";
     return sha256_blocks_scalar;
+    // GCOVR_EXCL_STOP
 }

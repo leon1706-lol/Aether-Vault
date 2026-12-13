@@ -97,7 +97,7 @@ const std::vector<std::string> kGlobalValueOpts = {"--output"};
 // "version_skew"), so a stale launcher binary talking to a newer daemon fails closed, not
 // open, even if this list itself ever drifts.
 const std::vector<std::string> kAllowedCommands = {
-    "add", "status", "commit", "push", "fetch", "unstage", "log", "diff", "context", "run",
+    "add", "status", "commit", "push", "fetch", "unstage", "log", "diff", "context", "run", "gc",
 };
 
 // ============================================================================

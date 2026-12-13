@@ -91,9 +91,13 @@ wait_ready "$API/api/ready" || die "HA stack never became ready"
 pass "stack is up and ready"
 
 log "phase 0b: confirm the Postgres replica actually caught up (real streaming replication, not just a container that started)"
+replica_in_recovery() {
+  $COMPOSE exec -T db-replica psql -U av_user -d aether_vault -tAc "SELECT pg_is_in_recovery()" 2>/dev/null || true
+}
 tries=30
-until [[ "$($COMPOSE exec -T db-replica psql -U av_user -d aether_vault -tAc "SELECT pg_is_in_recovery()" 2>/dev/null)" == "t" ]]; do
-  (( tries-- > 0 )) || die "db-replica never entered recovery mode (streaming replication did not start)"
+until [ "$(replica_in_recovery)" = "t" ]; do
+  [ "$tries" -gt 0 ] || die "db-replica never entered recovery mode (streaming replication did not start)"
+  tries=$((tries - 1))
   sleep 2
 done
 pass "db-replica is a live streaming standby (pg_is_in_recovery() = true)"

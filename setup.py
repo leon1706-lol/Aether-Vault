@@ -32,6 +32,10 @@ _IS_MSVC = sys.platform == "win32"  # this project only ever builds Windows whee
 # AV_SANITIZE=address,undefined (or thread) builds the extension with those sanitizers (Linux/macOS, never MSVC).
 _SANITIZE = os.environ.get("AV_SANITIZE", "").strip()
 _SAN_ARGS = [f"-fsanitize={_SANITIZE}", "-fno-omit-frame-pointer", "-g", "-O1"] if _SANITIZE and not _IS_MSVC else []
+# AV_COVERAGE=1 builds with gcov instrumentation for the C++ coverage report (Linux, GCC); unoptimized so lines map 1:1.
+_COVERAGE = os.environ.get("AV_COVERAGE", "") == "1" and not _IS_MSVC
+if _COVERAGE:
+    _SAN_ARGS = ["--coverage", "-O0", "-g"]
 
 ext_modules = [
     Pybind11Extension(
@@ -53,7 +57,8 @@ ext_modules = [
         # that file) and needs no special flag yet either; a real ARM64 crypto kernel will
         # need one when it lands, since AArch64 GCC/Clang lack a portable per-function
         # target-attribute equivalent to x86's -- tracked alongside that follow-up work.
-        extra_compile_args=["/O2"] if _IS_MSVC else (_SAN_ARGS or ["-O3"]),
+        # -Wall -Wextra / /W3: warnings on, never -Werror (a new compiler must not break a user's install).
+        extra_compile_args=["/O2", "/W3"] if _IS_MSVC else ((_SAN_ARGS or ["-O3"]) + ["-Wall", "-Wextra"]),
         extra_link_args=_SAN_ARGS,
     ),
 ]
@@ -150,6 +155,9 @@ class BuildExtWithLauncher(_pybind11_build_ext):
             [] if _IS_MSVC
             else (["-static-libstdc++", "-static-libgcc"] if sys.platform.startswith("linux") else [])
         )
+        if _COVERAGE:
+            compile_args = ["-O0", "-g", "--coverage", "-std=c++17"]
+            link_args = [*link_args, "--coverage"]
 
         objects = compiler.compile(
             sources,

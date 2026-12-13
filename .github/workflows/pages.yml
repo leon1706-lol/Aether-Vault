@@ -43,14 +43,15 @@ jobs:
         if: github.event_name == 'workflow_run' && github.event.workflow_run.head_sha == github.sha
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: "*coverage*"
+          pattern: "*"
           path: coverage-artifacts
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build the site, the coverage pages and the badges
         run: |
-          python -m pip install -r requirements/docs.txt -e .
+          python -m pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt -r requirements/ci/docs.txt
+          python -m pip install --no-deps --no-build-isolation -e .
           python scripts/build_docs.py
           mkdocs build --strict
           if [ -f coverage-artifacts/coverage-xml/coverage.json ]; then
@@ -58,8 +59,8 @@ jobs:
             cp -r coverage-artifacts/coverage-xml/htmlcov/. site/coverage/
             python scripts/coverage_badge.py coverage-artifacts/coverage-xml/coverage.json --badge site/badges/coverage.json
           fi
-          if [ -f coverage-artifacts/coverage-xml/junit.xml ]; then
-            python scripts/test_badge.py coverage-artifacts/coverage-xml/junit.xml --badge site/badges/tests.json
+          if [ -f coverage-artifacts/junit-xml/junit.xml ]; then
+            python scripts/test_badge.py coverage-artifacts/junit-xml/junit.xml --badge site/badges/tests.json
           fi
           if [ -d coverage-artifacts/webui-coverage/lcov-report ]; then
             mkdir -p site/coverage-webui && cp -r coverage-artifacts/webui-coverage/lcov-report/. site/coverage-webui/

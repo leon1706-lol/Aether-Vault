@@ -955,7 +955,8 @@ def test_fetch_all_prefetches_every_object_in_head_tree(repo, monkeypatch):
     assert result.exit_code == 0, result.output
     data = json.loads(result.output)["data"]
     assert {f["hash"] for f in data["fetched"]} == {ha, hb}
-    assert len(fake.batch_check_calls) == 1  # one round trip for both objects
+    assert fake.batch_check_calls == []  # a small fetch GETs directly: no probe, no batch-check
+    assert sorted(fake.download_calls) == sorted([ha, hb])
 
 
 def test_iter_project_commits_yields_rows_before_the_last_page_is_fetched():
@@ -1027,3 +1028,56 @@ def test_clone_of_an_empty_project_leaves_no_half_initialized_target(fake_regist
     assert not (tmp_path / "empty-target").exists()
     # And the guard that would block a retry is therefore not triggered.
     monkeypatch.undo()
+
+
+def _selected(n):
+    return {f"f{i}.bin": {"hash": f"{i:02x}" + "a" * 62, "size": 3} for i in range(n)}
+
+
+def test_download_selected_small_set_skips_probe_and_batch_check(tmp_path):
+    from python.av_cli import sync as sync_module
+
+    selected = _selected(3)
+    fake = _CountingFakeClient({e["hash"]: b"abc" for e in selected.values()})
+    result = sync_module.download_selected_objects(tmp_path, fake, selected)
+    assert len(result["fetched"]) == 3 and fake.batch_check_calls == []
+
+
+def test_download_selected_large_set_batch_checks_once_up_front(tmp_path):
+    from python.av_cli import sync as sync_module
+
+    selected = _selected(sync_module._DIRECT_FETCH_MAX + 1)
+    fake = _CountingFakeClient({e["hash"]: b"abc" for e in selected.values()})
+    sync_module.download_selected_objects(tmp_path, fake, selected)
+    assert len(fake.batch_check_calls) == 1 and len(fake.download_calls) == len(selected)
+    broken = _CountingFakeClient({e["hash"]: b"abc" for e in list(selected.values())[1:]})
+    with pytest.raises(sync_module.ValidationError, match="neither local nor on the server"):
+        sync_module.download_selected_objects(tmp_path / "other", broken, selected)
+    assert broken.download_calls == []
+
+
+def test_download_selected_failure_is_diagnosed_after_the_fact(tmp_path):
+    from python.av_cli import sync as sync_module
+
+    selected = _selected(2)
+    objects = {e["hash"]: b"abc" for e in selected.values()}
+    gone = _CountingFakeClient({})
+    with pytest.raises(sync_module.ValidationError, match="neither local nor on the server"):
+        sync_module.download_selected_objects(tmp_path / "a", gone, selected)
+
+    class Down(_CountingFakeClient):
+        def server_available(self):
+            return False
+
+        def download_object(self, sha256_hash, dest_path):
+            return False
+
+    with pytest.raises(sync_module.NetworkError, match="unreachable"):
+        sync_module.download_selected_objects(tmp_path / "b", Down(objects), selected)
+
+    class Flaky(_CountingFakeClient):
+        def download_object(self, sha256_hash, dest_path):
+            return False
+
+    with pytest.raises(sync_module.ValidationError, match="Failed to download object"):
+        sync_module.download_selected_objects(tmp_path / "c", Flaky(objects), selected)

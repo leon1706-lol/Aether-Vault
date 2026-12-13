@@ -34,9 +34,9 @@ classifiers = [
 dynamic = ["version"]
 requires-python = ">=3.10"
 dependencies = [
-    "fastapi>=0.104.0",
+    "fastapi>=0.109.1",
     "uvicorn[standard]>=0.24.0",
-    "requests>=2.31.0",
+    "requests>=2.33.0",
     "click>=8.1.0",
     "pybind11>=3.0.0",
     "sqlalchemy[asyncio]>=2.0.0",
@@ -212,7 +212,14 @@ disallow_incomplete_defs = false
 warn_return_any = false
 
 [tool.coverage.run]
-source = ["python"]
+source = ["python", "scripts"]
+# Branch coverage is measured and ratcheted; line coverage is the gate (see `fail_under`).
+branch = true
+# One data file per process, combined by `coverage combine`: subprocess patching covers the daemon and CLI children, and
+# relative paths let data from Linux, macOS and Windows runners merge into one report.
+parallel = true
+relative_files = true
+patch = ["subprocess"]
 omit = [
     "python/av_server/migrations/versions/*",
     "python/av_cli/_version.py",
@@ -233,7 +240,7 @@ exclude_lines = [
 # replaced with before that entry is written. Deliberately conservative (low) so this
 # config lands and is exercised by CI without blocking on a number not yet measured;
 # raising it to the real floor is tracked, not skipped.
-fail_under = 40
+fail_under = 93
 
 [tool.setuptools]
 include-package-data = true

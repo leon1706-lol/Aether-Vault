@@ -85,6 +85,8 @@ def _set_freeze(repo_root, frozen: bool, reason: str | None) -> dict:
             detail = resp.json().get("detail", {})
         except Exception:
             pass
+        if not isinstance(detail, dict):
+            detail = {}
         # This route can also 403 with {"error": "tenant_denied"} -- the caller
         # authenticated fine but doesn't own cfg['project_id'], distinct remediation from
         # a missing scope, so it gets its own error code/exit status (22).

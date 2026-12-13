@@ -101,3 +101,20 @@ describe("usePolling", () => {
     expect(fn).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("usePolling pause after a run", () => {
+  it("pauses instead of rescheduling when the tab was hidden during the run", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    setHidden(false);
+    const fn = vi.fn(async () => {
+      setHidden(true);
+      return true;
+    });
+    const { result } = renderHook(() => usePolling(fn, 1_000));
+    await waitFor(() => expect(result.current.paused).toBe(true));
+    await act(async () => { vi.advanceTimersByTime(5_000); });
+    expect(fn).toHaveBeenCalledTimes(1);
+    setHidden(false);
+    vi.useRealTimers();
+  });
+});

@@ -15,9 +15,8 @@ _COMMANDS = {"cmd_shell": ("completion", "help"), "cmd_machine": ("migrate", "ha
 
 # Frozen: modules still without a direct test. It may only shrink.
 _UNTESTED = {
-    "av_cli.cards", "av_cli.enterprise", "av_cli.recording", "av_cli.session_store", "av_sdk.repro",
-    "av_server.scim", "av_server.sso_oidc", "av_server.sso_saml",
-}
+    "av_cli.cards", "av_cli.recording", "av_sdk.repro",
+    "av_server.scim",}
 
 
 def _tests_text() -> str:

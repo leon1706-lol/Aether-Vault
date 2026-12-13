@@ -202,6 +202,8 @@ def show(run_id: str) -> None:
         body = resp.json()
     except Exception:
         fail(None, "validation", "Registry unreachable or run unknown.")
+    if resp.status_code != 200 or not isinstance(body, dict) or "id" not in body:
+        fail(None, "validation", f"Run {run_id} not found on the registry (HTTP {resp.status_code}).")
     if current_output_mode() == "json":
         emit_json(None, "run show", data=body)
         return

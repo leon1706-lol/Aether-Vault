@@ -40,7 +40,7 @@ def test_workflow_badges_track_the_default_branch():
 
 
 def test_best_practices_badge_is_a_comment_until_an_id_exists():
-    match = re.search(r"<!-- AV:BESTPRACTICES (\S+) -->|bestpractices\.dev/projects/(\d+)/badge", README)
+    match = re.search(r"<!-- AV:BESTPRACTICES (\S+) -->|img\.shields\.io/cii/level/(\d+)", README)
     assert match, "the OpenSSF Best Practices placeholder is missing"
     assert match.group(1) == "<ID>" or match.group(2), "must be the <ID> placeholder comment or a numeric project id"
 

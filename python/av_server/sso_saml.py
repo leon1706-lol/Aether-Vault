@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from .models import DBAuditLog, DBSsoProvider
 from .redis_cache import cache
-from .sso_common import SsoProvisioningError, issue_session, upsert_user_from_claims
+from .sso_common import SsoProvisioningError, same_origin_target, issue_session, upsert_user_from_claims
 from .sso_crypto import decrypt_config
 
 router = APIRouter()
@@ -186,7 +186,7 @@ async def saml_acs(provider_id: str, request: Request):
 
     webui_url = os.environ.get("AV_WEBUI_URL", "http://localhost:3000")
     relay_state = form.get("RelayState")
-    target = relay_state if relay_state else f"{webui_url}/"
+    target = relay_state if same_origin_target(relay_state, webui_url) else f"{webui_url}/"
     separator = "&" if "?" in target else "?"
     return RedirectResponse(f"{target}{separator}av_token={session_token}", status_code=303)
 

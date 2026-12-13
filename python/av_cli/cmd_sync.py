@@ -627,8 +627,13 @@ def fetch(paths: tuple, layer_names: tuple, remote_name: str | None, fetch_all: 
         )
         client = VaultClient(*resolve_remote(repo_root, remote=remote_name))
         pool_size = python_pool_size(resolve_threads(repo_root))
-        result = sync.download_selected_objects(repo_root, client, selected, pool_size)
-        tags_received = _receive_tags(repo_root, client, load_config(repo_root))
+        # The tag listing is an independent round trip: overlap it with the object downloads.
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(max_workers=1) as tag_pool:
+            tags_future = tag_pool.submit(_receive_tags, repo_root, client, load_config(repo_root))
+            result = sync.download_selected_objects(repo_root, client, selected, pool_size)
+            tags_received = tags_future.result()
     except NetworkError as exc:
         fail(ctx, "unreachable_queued", f"{exc} Safe to retry once it's back.", command="fetch")
     except ValidationError as exc:

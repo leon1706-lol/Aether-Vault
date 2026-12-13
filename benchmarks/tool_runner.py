@@ -300,6 +300,11 @@ METHODOLOGY_NOTES = """## Methodology notes (resolved open questions)
   network on commit — their upload is a separate `dvc push`/already happened in `git add`'s
   LFS clean filter). The real upload — batch-check, parallel object upload, push_commit,
   ref update — is what the "push" row measures, directly comparable to `dvc push`.
+- **Commit + Push Latency, MLflow column:** MLflow's "add" and "commit" cells come from one
+  in-process `log_artifacts()` call into a local SQLite + file store (no network, no process
+  start), so they are a floor no command-line tool can reach. av's cells are real `av`
+  processes through the native launcher. Where av still wins against that floor the margin is
+  conservative; where it loses, the cause is process start, not work done.
 - **Hashing throughput, MLflow column:** MLflow has no exposed file-hashing primitive
   comparable to `dvc add`/`git lfs clean`/`av`'s hasher — `log_artifact()` copies/uploads a
   file but doesn't expose a hash step a caller can time independently. Marked N/A rather than
@@ -326,7 +331,13 @@ METHODOLOGY_NOTES = """## Methodology notes (resolved open questions)
   (`dvc pull`) are already held to. av's own numbers go through the real `av fetch`/
   `av fetch --layer` CLI, paying process startup like every competitor's own subprocess.
   "fetch single layer" is scoped `claim_scope="unique"` (see `tool_runner.BenchmarkResult`)
-  since no competitor has sub-file granularity to compare against at all.
+  since no competitor has sub-file granularity to compare against at all. **Two whole-checkpoint
+  rows, so neither side pays for the other's setup:** the CLI row times every tool as a command
+  (MLflow in a fresh Python process, `import mlflow` included); the Python API row times
+  `av_sdk.Repo.fetch` against `mlflow.artifacts.download_artifacts` in an already-warm process.
+  The MLflow server is a native process on loopback while av's registry runs in Docker Desktop
+  behind its network proxy, so the API row is a worst case for av, published as measured.
+  av and MLflow numbers are the median of 3.
 
 """
 

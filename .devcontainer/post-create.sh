@@ -2,6 +2,10 @@
 # Dev container setup: editable install with dev+sci extras, docs requirements, Lean via elan (isolated under $HOME), git hooks.
 set -euo pipefail
 pip install -e ".[dev,sci]" -r requirements/docs.txt
-curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+ELAN_VERSION=v4.5.0
+ELAN_SHA256=797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
+curl -sSfL "https://github.com/leanprover/elan/releases/download/${ELAN_VERSION}/elan-x86_64-unknown-linux-gnu.tar.gz" -o /tmp/elan.tar.gz
+echo "${ELAN_SHA256}  /tmp/elan.tar.gz" | sha256sum -c -
+tar -xzf /tmp/elan.tar.gz -C /tmp && /tmp/elan-init -y --default-toolchain none && rm -f /tmp/elan.tar.gz /tmp/elan-init
 git config core.hooksPath .githooks
 echo "Ready. Try: av test --meta   |   av prove (first build downloads Mathlib's cache)"

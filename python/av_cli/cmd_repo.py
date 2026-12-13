@@ -39,7 +39,6 @@ def _handle_init_protection_choice(
     dict describing the outcome in JSON mode (folded into `init`'s envelope), None in
     text mode."""
     from . import ui
-    from .client import AuthenticationError, VaultClient
 
     if join_token:
         choice, token_source = "protected", "existing"
@@ -75,6 +74,8 @@ def _handle_init_protection_choice(
             return {"protection": "anonymous", "reason": "no_token_entered"}
         click.secho("No token entered — leaving this registry Anonymous.", fg="yellow")
         return None
+
+    from .client import AuthenticationError, VaultClient  # pulls in `requests`: only this path needs it
 
     cfg = load_config(repo_root)
     client = VaultClient(cfg.get("remote_url", "http://localhost:8000"), existing_token)

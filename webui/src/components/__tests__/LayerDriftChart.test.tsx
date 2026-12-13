@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { LayerDriftChart } from "../LayerDriftChart";
+import { formatDriftTooltip, formatYTick, LayerDriftChart } from "../LayerDriftChart";
 import type { LayerDiff } from "@/lib/diffWeights";
 
 // recharts' <ResponsiveContainer> resolves to a 0x0 box under jsdom, so these tests stick
@@ -35,5 +35,16 @@ describe("LayerDriftChart", () => {
     await waitFor(() => {
       expect(screen.queryByText(/Rendering \d+ of 4001 layers…/)).not.toBeInTheDocument();
     }, { timeout: 5000 });
+  });
+});
+
+describe("LayerDriftChart formatters", () => {
+  it("labels the y axis and builds tooltip text, tolerating missing data", () => {
+    expect(formatYTick(0)).not.toBe("");
+    expect(formatYTick(1)).not.toBe("");
+    expect(formatYTick(0.5)).toBe("0.5");
+    expect(formatDriftTooltip(1, "x", { payload: { name: "l1", status: "changed" } })).toEqual(["changed", "l1"]);
+    expect(formatDriftTooltip(1, "x", undefined)).toEqual(["", ""]);
+    expect(formatDriftTooltip(1, "x", {})).toEqual(["", ""]);
   });
 });

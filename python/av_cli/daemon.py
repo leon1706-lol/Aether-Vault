@@ -1,6 +1,6 @@
 """V1.5.0: the `av daemon` server -- a warm interpreter that executes allowlisted commands
-(`add`/`status`/`commit`) on behalf of a thin client (`launcher.py`), skipping the ~450-600ms
-`import av_cli.main` cost on every invocation. Off by default; see `daemon_common.enabled_mode`.
+(`daemon_common.ALLOWED_COMMANDS`) on behalf of a thin client (`launcher.py`), skipping the
+~450-600ms `import av_cli.main` cost on every invocation. Auto-spawned by default; see `daemon_common.enabled_mode`.
 
 Design invariants (see the V1.5.0 plan's trap table for the reasoning behind each):
   - No write-back cache, ever. Every command runs against the real filesystem exactly as
@@ -82,6 +82,9 @@ class DaemonServer:
             self._trim_after_secs = DEFAULT_TRIM_AFTER_SECONDS
         self._trimmed_at: float | None = None
         self.trim_count = 0
+        self._state_refreshed_at = 0.0
+        self._drift_checked_at = 0.0
+        self._drifted = False
 
     # -- self-check / staleness -------------------------------------------------
 
@@ -111,12 +114,21 @@ class DaemonServer:
             pass
         return files
 
-    def _version_drifted(self) -> bool:
+    def _version_drifted(self, min_interval: float = 2.0) -> bool:
+        """Stat-compares ~100 files, so it runs at most once per `min_interval` and a drift
+        verdict sticks (the daemon is stale for good once its code changed)."""
+        if self._drifted:
+            return True
+        now = time.monotonic()
+        if self._self_check_snapshot is not None and now - self._drift_checked_at < min_interval:
+            return False
+        self._drift_checked_at = now
         current = self._current_self_check()
         if self._self_check_snapshot is None:
             self._self_check_snapshot = current
             return False
-        return current != self._self_check_snapshot
+        self._drifted = current != self._self_check_snapshot
+        return self._drifted
 
     # -- request handling ---------------------------------------------------
 
@@ -149,7 +161,6 @@ class DaemonServer:
                 return build_error_response(f"internal: {exc}")
         finally:
             self._exec_lock.release()
-            self.refresh_state_file()  # requests_served/uptime_s/rss_mb for `daemon status`
 
     def _execute(self, request: dict) -> dict:
         from .main import cli  # heavy import -- fine here, the daemon pays it once at startup
@@ -245,6 +256,17 @@ class DaemonServer:
         tmp = path.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(state), encoding="utf-8")
         os.replace(tmp, path)
+        # The launcher's first fallback spawned this daemon: publish the discovery file now so its next call goes direct.
+        daemon_common.write_launcher_discovery(self.repo_root, PROTOCOL_VERSION, self.cli_version, endpoint, os.getpid())
+
+    def refresh_state_file_throttled(self, min_interval: float = 5.0) -> None:
+        """Called after the response is sent: the state write (RSS probes, JSON, rename) must
+        not sit on the request's critical path, and `daemon status` needs no fresher data."""
+        now = time.monotonic()
+        if now - self._state_refreshed_at < min_interval:
+            return
+        self._state_refreshed_at = now
+        self.refresh_state_file()
 
     def refresh_state_file(self) -> None:
         """Re-writes the state file with current `_live_status_fields()` -- called after
@@ -307,10 +329,37 @@ class DaemonServer:
         return True
 
     def cleanup_state_files(self) -> None:
+        """Removes this daemon's state files, but never another live daemon's: a second daemon
+        that lost the endpoint race must not delete the winner's files."""
         path = daemon_common.state_file(self.repo_root, PROTOCOL_VERSION, self.cli_version)
+        with contextlib.suppress(OSError, ValueError):
+            if json.loads(path.read_text(encoding="utf-8")).get("pid") != os.getpid():
+                return
         for p in (path, path.with_suffix(".key")):
             with contextlib.suppress(OSError):
                 p.unlink()
+
+    def warm_up(self) -> None:
+        """Imports everything an allowlisted command needs before the daemon advertises
+        itself, so the first served request costs the same as the hundredth. Best-effort: a
+        failed import only means that request pays for it."""
+        with contextlib.suppress(Exception):
+            import click
+
+            from . import client, core, sync  # noqa: F401 -- `requests` and the sync path
+            from .main import cli
+
+            ctx = click.Context(cli)
+            for name in sorted(daemon_common.ALLOWED_COMMANDS):
+                cli.get_command(ctx, name)
+            with contextlib.suppress(ImportError):
+                import aether_core  # noqa: F401
+
+    def release_spawn_lock(self) -> None:
+        """The spawn lock (see daemon_client.maybe_auto_spawn) stays until this daemon is
+        listening, so concurrent clients don't each start one."""
+        with contextlib.suppress(OSError):
+            daemon_common.lock_file(self.repo_root, PROTOCOL_VERSION, self.cli_version).unlink()
 
 
 def _malloc_trim() -> None:
@@ -400,11 +449,21 @@ def _serve_connection(server: DaemonServer, recv, send, close) -> None:
     except OSError:
         pass
     close()
+    server.refresh_state_file_throttled()
 
 
 def run_posix(server: DaemonServer) -> None:
     sock_path = daemon_common.posix_socket_path(server.repo_root, PROTOCOL_VERSION, server.cli_version)
     sock_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    probe = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        probe.settimeout(0.5)
+        probe.connect(str(sock_path))
+        return  # another daemon is already serving this endpoint; leave its files alone
+    except OSError:
+        pass
+    finally:
+        probe.close()
     with contextlib.suppress(FileNotFoundError):
         sock_path.unlink()
 
@@ -414,7 +473,9 @@ def run_posix(server: DaemonServer) -> None:
         os.chmod(sock_path, 0o600)
         listener.listen(4)
         listener.settimeout(1.0)
+        server.warm_up()
         server.write_state_file(str(sock_path))
+        server.release_spawn_lock()
         try:
             while not server.should_stop():
                 try:
@@ -434,46 +495,51 @@ def run_posix(server: DaemonServer) -> None:
             sock_path.unlink()
 
 
+def _create_pipe(_winapi, pipe_name: str, first: bool):
+    flags = _winapi.PIPE_ACCESS_DUPLEX
+    if first:
+        flags |= getattr(_winapi, "FILE_FLAG_FIRST_PIPE_INSTANCE", 0)
+    # Byte mode is the absence of the MESSAGE flags (both constants are 0 in Win32); CPython's
+    # _winapi only names the message-mode ones.
+    return _winapi.CreateNamedPipe(
+        pipe_name, flags, 0 | _winapi.PIPE_WAIT,
+        _winapi.PIPE_UNLIMITED_INSTANCES, 65536, 65536, 0, _winapi.NULL,
+    )
+
+
 def run_windows(server: DaemonServer) -> None:
     import _winapi  # stdlib on Windows; import cost only paid server-side
 
     pipe_name = daemon_common.windows_pipe_name(server.repo_root, PROTOCOL_VERSION, server.cli_version)
-    server.write_state_file(pipe_name)
     try:
-        first = True
+        handle = _create_pipe(_winapi, pipe_name, first=True)
+    except OSError:
+        return  # FIRST_PIPE_INSTANCE refused: another daemon already serves this endpoint
+    server.warm_up()
+    server.write_state_file(pipe_name)
+    server.release_spawn_lock()
+    try:
         while not server.should_stop():
-            flags = _winapi.PIPE_ACCESS_DUPLEX
-            if first:
-                flags |= getattr(_winapi, "FILE_FLAG_FIRST_PIPE_INSTANCE", 0)
-            # Win32's PIPE_TYPE_BYTE/PIPE_READMODE_BYTE are both 0 (byte mode is the
-            # absence of the MESSAGE flags) -- CPython's _winapi module only exposes the
-            # MESSAGE-mode constants by name, so byte mode is spelled as plain 0 here.
-            handle = _winapi.CreateNamedPipe(
-                pipe_name, flags,
-                0 | _winapi.PIPE_WAIT,
-                _winapi.PIPE_UNLIMITED_INSTANCES, 65536, 65536, 0, _winapi.NULL,
-            )
-            first = False
             try:
-                try:
-                    _winapi.ConnectNamedPipe(handle, _winapi.NULL)
-                except OSError:
-                    pass  # a client may have connected between CreateNamedPipe and here -- fine
+                _winapi.ConnectNamedPipe(handle, _winapi.NULL)
+            except OSError:
+                pass  # a client may have connected between CreateNamedPipe and here -- fine
+            # The next instance exists before this client is served, so a client arriving
+            # during the request never finds the pipe missing.
+            current, handle = handle, _create_pipe(_winapi, pipe_name, first=False)
 
-                def _recv(n, _h=handle):
-                    data, _ = _winapi.ReadFile(_h, n)
-                    return data
+            def _recv(n, _h=current):
+                data, _ = _winapi.ReadFile(_h, n)
+                return data
 
-                def _send(b, _h=handle):
-                    _winapi.WriteFile(_h, b)
+            def _send(b, _h=current):
+                _winapi.WriteFile(_h, b)
 
+            try:
                 _serve_connection(server, _recv, _send, lambda: None)
             finally:
-                # CPython's _winapi doesn't bind DisconnectNamedPipe -- CloseHandle alone
-                # is sufficient here since every loop iteration creates a brand new pipe
-                # instance rather than reusing this handle for a second client.
                 with contextlib.suppress(OSError):
-                    _winapi.CloseHandle(handle)
+                    _winapi.CloseHandle(current)
     finally:
         server.cleanup_state_files()
 

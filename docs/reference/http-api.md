@@ -2,7 +2,7 @@
 
 # HTTP API
 
-The registry's 160 operations, from the OpenAPI document (`av_server.server.app.openapi()`), grouped by the first path segment after `/api`.
+The registry's 164 operations, from the OpenAPI document (`av_server.server.app.openapi()`), grouped by the first path segment after `/api`.
 
 ## action-logs
 
@@ -34,6 +34,10 @@ The registry's 160 operations, from the OpenAPI document (`av_server.server.app.
 | GET | `/api/auth/device/verify` | Device Verify |
 | GET | `/api/auth/oidc/{provider_id}/callback` | Oidc Callback |
 | GET | `/api/auth/oidc/{provider_id}/login` | Oidc Login |
+| POST | `/api/auth/saml/{provider_id}/acs` | Saml Acs |
+| GET | `/api/auth/saml/{provider_id}/metadata` | Saml Metadata |
+| GET | `/api/auth/saml/{provider_id}/sls` | Saml Sls |
+| POST | `/api/auth/saml/{provider_id}/sls` | Saml Sls |
 | GET | `/api/auth/whoami` | Auth Whoami |
 
 ## blackboard

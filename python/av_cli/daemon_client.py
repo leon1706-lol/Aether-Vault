@@ -14,6 +14,7 @@ import contextlib
 import os
 import socket
 import sys
+import time
 
 from . import daemon_common
 from .daemon_protocol import (
@@ -26,6 +27,8 @@ from .daemon_protocol import (
 
 CONNECT_TIMEOUT_SECONDS = 0.2
 REQUEST_TIMEOUT_SECONDS = 30.0
+
+SPAWN_LOCK_STALE_SECONDS = 15.0
 
 
 class DaemonUnavailable(Exception):
@@ -159,33 +162,9 @@ def _maybe_write_launcher_discovery(repo_root, cli_version: str, state: dict) ->
     invocation with no native launcher in the picture at all writes nothing here -- there
     would be no exe on the other end to ever read it. Best-effort and silent: any failure
     just means the exe falls back again next time, exactly as if this never ran."""
-    exe = os.environ.get("AV_LAUNCHER_EXE")
-    repo_s = os.environ.get("AV_LAUNCHER_REPO")
-    if not exe or not repo_s:
-        return
     try:
-        import json
-
-        disc_path = daemon_common.launcher_discovery_file(exe, repo_s)
-        key_path = daemon_common.state_file(repo_root, PROTOCOL_VERSION, cli_version).with_suffix(".key")
-        content = {
-            "protocol": PROTOCOL_VERSION,
-            "cli_version": cli_version,
-            "endpoint": state["endpoint"],
-            "key_path": str(key_path),
-            "pid": state.get("pid"),
-        }
-        try:
-            existing = json.loads(disc_path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            existing = None
-        if existing == content:
-            return
-        disc_path.parent.mkdir(parents=True, exist_ok=True)
-        tmp_path = disc_path.with_suffix(".json.tmp")
-        tmp_path.write_text(json.dumps(content), encoding="utf-8")
-        os.replace(tmp_path, disc_path)
-    except (OSError, KeyError):
+        daemon_common.write_launcher_discovery(repo_root, PROTOCOL_VERSION, cli_version, state["endpoint"], state.get("pid"))
+    except KeyError:
         pass
 
 
@@ -207,6 +186,7 @@ def read_status(repo_root, cli_version: str) -> dict | None:
         conn.close()
     except (DaemonUnavailable, KeyError, OSError):
         return None
+    _maybe_write_launcher_discovery(repo_root, cli_version, state)
     return state
 
 
@@ -279,10 +259,19 @@ def maybe_auto_spawn(repo_root, cli_version: str, idle_timeout: float | None = N
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     try:
         fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        os.write(fd, str(os.getpid()).encode())
-        os.close(fd)
     except FileExistsError:
-        return False  # another invocation is already spawning one -- don't pile on
+        # A daemon is still starting: the lock stays until it listens (it removes the file),
+        # so launches in that window don't each spawn one. A lock that outlives a normal
+        # start-up belongs to a crashed spawn.
+        try:
+            if time.time() - lock_path.stat().st_mtime < SPAWN_LOCK_STALE_SECONDS:
+                return False
+            lock_path.unlink()
+            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except OSError:
+            return False
+    os.write(fd, str(os.getpid()).encode())
+    os.close(fd)
 
     try:
         args = [sys.executable, "-m", "av_cli.daemon", str(repo_root), cli_version]
@@ -290,6 +279,7 @@ def maybe_auto_spawn(repo_root, cli_version: str, idle_timeout: float | None = N
             args.append(str(idle_timeout))
         spawn_detached(args)
         return True
-    finally:
+    except BaseException:
         with contextlib.suppress(OSError):
             lock_path.unlink()
+        raise

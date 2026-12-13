@@ -125,8 +125,8 @@ def _bench_mlflow() -> dict[str, float | None] | None:
         with mlflow.start_run(experiment_id=experiment_id):
             mlflow.log_artifacts(str(fixture_dir), artifact_path="fixture")
         commit_ms = (time.perf_counter() - start) * 1000
-        # log_artifacts() writes directly to the store; no separate push step.
-        return {"init": init_ms, "add": 0.0, "commit": commit_ms, "push": None}
+        # log_artifacts() uploads inside the run: MLflow has neither an add nor a push step.
+        return {"init": init_ms, "add": None, "commit": commit_ms, "push": None}
     finally:
         shutil.rmtree(root, ignore_errors=True)
 
@@ -142,7 +142,8 @@ def run(tool_order: list[str] | None = None, repeat: int = 1) -> BenchmarkResult
     tools = detect_tools()
 
     rows = []
-    notes_by_tool = {"mlflow": "no separate push step — log_artifacts() writes directly to the store"}
+    notes_by_tool = {("mlflow", "add"): "no separate add step — log_artifacts() copies files inside the run",
+                     ("mlflow", "push"): "no separate push step — log_artifacts() writes directly to the store"}
     for op, label in [("init", "init"), ("add", f"add ({FILE_COUNT} files)"), ("commit", "commit"), ("push", "push")]:
         values: dict[str, float | None] = {}
         statuses: dict[str, ToolStatus] = {}
@@ -155,8 +156,8 @@ def run(tool_order: list[str] | None = None, repeat: int = 1) -> BenchmarkResult
             elif r.get(op) is None:
                 values[tool] = None
                 statuses[tool] = ToolStatus.NOT_APPLICABLE
-                if tool in notes_by_tool:
-                    notes[tool] = notes_by_tool[tool]
+                if (tool, op) in notes_by_tool:
+                    notes[tool] = notes_by_tool[(tool, op)]
             else:
                 values[tool] = r[op]
                 statuses[tool] = ToolStatus.AVAILABLE

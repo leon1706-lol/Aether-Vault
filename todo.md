@@ -14,37 +14,21 @@ are for — see `AGENTS.md`).
  Optional later: `contributions/extension-listings/command.aether-vault.json` publisher sidecar
    (needs numeric GitHub id; see `docs/guard/extensions/publisher-metadata.md`).
 
-## When the new PC arrives (docs/getting-started/new-machine.md)
-
-- `av migrate import` then `av migrate verify`, open Claude Code at the new path and check memory loads.
-- `av test --workers auto` full run, then `av benchmark`.
-- Workstation compose stack from `docker/workstation.env.example`.
-
 -----
 
-## Next phase: where Aether-Vault lost the 2026-12-11 benchmark capture
+## Next phase: what is still slower than a competitor (2026-12-13 recapture, warm daemon)
 
-Source: `development/BENCHMARKS.md` (warm daemon, median of 3, RTX 5080 workstation; `av benchmark`
-rewrites that file and the README/docs tables). Worst first; every number is av vs the best real competitor.
+Source: `development/BENCHMARKS.md`. Every CLI row now wins or ties (status 17.2 ms vs Git LFS 20.4, re-add 18.0 vs
+19.6, commit 31 vs MLflow 54, whole fetch 41 vs Git LFS 350). Still open:
 
-1. **No-op `status` / re-add, ~4.5x slower than Git LFS** (82-87 ms vs 18-19 ms, 60 files). Still the open
-   Perf #4: a warm `status` should be a stat-only walk answered by the daemon, so find where the 80 ms goes
-   (launcher round trip, index load, per-file hashing fallbacks) before touching anything else.
-2. **`fetch whole checkpoint`, ~14x slower than MLflow** (398 ms vs 28 ms; Git LFS 329 ms). MLflow only copies
-   a local file, so part of this is unfair, but Git LFS shows the floor is ~330 ms: profile the fetch path
-   (request setup, chunk verification, `_materialize_tree` writes) and cut the per-object round trips.
-3. **`commit`, ~3.8x slower than MLflow and DVC** (198 ms vs 52-57 ms). av uploads during commit while they only
-   write locally; make the upload a background queue so commit returns at local-persist time and `push` drains
-   it, without breaking the single commit path or the offline-queue guarantee.
-4. **`add` (60 files), ~2.1x slower than Git LFS** (636 ms vs 299 ms). Check the stage worker pool and the
-   per-file CDC cost on the small files in the mixed fixture; hash small files inline instead of pooling them.
-5. **`fetch single layer` (327 ms) is barely faster than the whole file (398 ms)** even though it moves a
-   quarter of the bytes: the fixed per-request cost dominates, so batch the layer manifest and object requests.
-6. Smaller: `init` is 364 ms (fine against Git LFS, 777 ms, but it is pure startup cost) and `gc` takes 330 ms
-   for 20 objects; neither loses a comparison today.
+1. **`fetch whole checkpoint (Python API)`: 40 ms vs MLflow 30 ms (OK, ~1.3x).** MLflow copies a local file; av goes
+   over HTTP to the Docker registry. Remaining cost is the per-call `VaultClient`/session setup: keep a warm client in
+   the daemon, keyed by (url, token), dropped on config change.
+2. **Run-to-run noise:** clone (360-400 ms) and push (175-245 ms) still move >20% between captures; find the source
+   (Docker proxy, antivirus) and capture twice before claiming a number.
 
-Where it wins, keep the margin: hashing 6-32x faster than Git LFS, 63% less storage after 6 fine-tune commits,
-cold clone 2.6x faster than DVC, push 3.7x faster than Git LFS.
+Where it wins, keep the margin: hashing 8x faster than Git LFS, 20x faster than DVC; 63% less storage after 6
+fine-tune commits; clone 2x faster than Git LFS/DVC; push 5x faster than Git LFS.
 
 -----
 

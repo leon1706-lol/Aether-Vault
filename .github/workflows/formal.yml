@@ -75,7 +75,9 @@ jobs:
           python-version: "3.12"
 
       - name: Install Aether-Vault (for `av prove`)
-        run: pip install -e .[dev]
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Install Lean (elan)
         run: |

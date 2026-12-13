@@ -255,6 +255,13 @@ def doctor(fix: bool, dry_run: bool, speed: bool, compose_path: str | None, writ
              f"({sys.executable}) and shadows it: remove it or fix PATH order")
     else:
         ok("`av` on PATH belongs to this Python")
+    from . import __version__
+    from .launcher_check import stale_native_launcher
+
+    baked = stale_native_launcher(__version__)
+    if baked:
+        warn(f"the native `av` launcher was built for {baked}, this CLI is {__version__}: it cannot reach the "
+             "daemon and falls back to Python on every call. Run `pip install -e .` (or reinstall) to rebuild it")
 
     if client.server_available():
         ok(f"Remote server {cfg.get('remote_url')} reachable")

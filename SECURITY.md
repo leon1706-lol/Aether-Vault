@@ -12,14 +12,21 @@ annual review log).
 **Please do not report security issues in public GitHub Issues.**
 
 Use GitHub's private vulnerability reporting:
-[Open a private security advisory](https://github.com/leon1706/aether-vault/security/advisories/new)
+[Open a private security advisory](https://github.com/leon1706-lol/Aether-Vault/security/advisories/new)
 on this repository. This keeps the details confidential until a fix is ready.
 
 Include what you can of: affected component (CLI / `av_server` / webui / packaging),
 affected version (`av --version` or the tag), reproduction steps or PoC, and your assessment
-of impact. You will get an acknowledgment within **72 hours**, a status update at least
-every 7 days while a fix is in progress, and public credit in the fix's release notes
-(unless you prefer to stay anonymous).
+of impact. You will get an acknowledgment within **72 hours** (always under 14 days), a status
+update at least every 7 days while a fix is in progress, and public credit in the fix's release
+notes (unless you prefer to stay anonymous).
+
+**Fix timeline.** A confirmed vulnerability of medium or higher severity is fixed (or mitigated
+with a published workaround) within **60 days** of the report; critical ones are prioritized
+ahead of everything else. Every release that fixes a publicly known vulnerability says so, with
+its CVE or advisory id, in the GitHub release notes and `development/CHANGELOG.md`; a release
+without such a line fixed none. Dependency advisories are tracked by Dependabot and
+`osv-scanner`, and unfixable ones are listed with a reason in `osv-scanner.toml`.
 
 ## Supported versions
 
@@ -118,6 +125,15 @@ or `cosign`, against GitHub's/Sigstore's own transparency log, not this repo's s
 ```bash
 gh attestation verify aether_vault-<version>-<tag>.whl --repo leon1706-lol/Aether-Vault
 ```
+
+Each release also carries the provenance bundle as `aether-vault-<tag>.intoto.jsonl`, so a wheel can be checked offline:
+
+```bash
+gh attestation verify aether_vault-<version>-<tag>.whl --repo leon1706-lol/Aether-Vault \
+  --bundle aether-vault-<tag>.intoto.jsonl
+```
+
+Releases cut before the bundle was attached get it from `scripts/backfill_attestations.py`.
 
 **Verify the published engine image**, by digest (from `docker buildx imagetools inspect`
 or the GitHub Release notes):

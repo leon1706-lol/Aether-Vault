@@ -1,0 +1,222 @@
+# ruff: noqa: F811
+"""OIDC login, callback and the device-code flow against the live test server, with the IdP faked."""
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_server import client, db, scoped_users, server_module  # noqa: E402,F401
+
+pytest.importorskip("cryptography")
+from python.av_server import sso_oidc  # noqa: E402
+
+ADMIN = {"Authorization": "Bearer trainer-token-12345"}
+METADATA = {"authorization_endpoint": "https://idp.example/auth", "token_endpoint": "https://idp.example/token",
+            "jwks_uri": "https://idp.example/jwks"}
+
+
+@pytest.fixture
+def provider(db, scoped_users, monkeypatch):
+    monkeypatch.setenv("AV_SECRET_KEY", "test-secret-key-for-oidc")
+    monkeypatch.setenv("AV_PUBLIC_URL", "http://av.test")
+    monkeypatch.setenv("AV_WEBUI_URL", "http://web.test")
+    made = db.post("/api/sso-providers", headers=ADMIN, json={
+        "kind": "oidc", "name": "idp", "config": {"issuer": "https://idp.example", "client_id": "cid", "client_secret": "sec",
+                                                  "jit_provisioning": True}})
+    assert made.status_code == 200, made.text
+
+    async def metadata(issuer):
+        return METADATA
+
+    monkeypatch.setattr(sso_oidc, "_oidc_metadata", metadata)
+    return made.json()["id"]
+
+
+def test_login_redirects_to_the_idp_with_pkce(db, provider):
+    resp = db.get(f"/api/auth/oidc/{provider}/login", params={"device_user_code": "ABCD"}, follow_redirects=False)
+    assert resp.status_code in (302, 307)
+    location = resp.headers["location"]
+    assert location.startswith("https://idp.example/auth?") and "code_challenge_method=S256" in location and "client_id=cid" in location
+    assert f"av_oidc_state_{provider}=" in resp.headers["set-cookie"]
+    assert db.get("/api/auth/oidc/missing/login", follow_redirects=False).status_code == 404
+
+
+def _login_state(db, provider):
+    db.cookies.clear()
+    resp = db.get(f"/api/auth/oidc/{provider}/login", follow_redirects=False)
+    assert resp.status_code in (302, 307)
+    return db.cookies.get(f"av_oidc_state_{provider}").strip('"')
+
+
+class FakeHttp:
+    def __init__(self, status=200, body=None):
+        self.status, self.body = status, body if body is not None else {"id_token": "jwt"}
+
+    def __call__(self, *a, **k):
+        return self
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *a):
+        return False
+
+    async def post(self, url, data=None):
+        class R:
+            status_code = self.status
+            text = "denied"
+
+            def json(s):
+                return self.body
+
+        return R()
+
+
+def claims(nonce_ok=True, sub="oidc-sub-1"):
+    async def verify(id_token, config, metadata, expected_nonce):
+        return {"sub": sub, "email": "oidc@example.com", "name": "O", "groups": ["g"]}
+
+    return verify
+
+
+def test_callback_rejects_state_problems(db, provider):
+    assert db.get(f"/api/auth/oidc/{provider}/callback", params={"code": "c", "state": "s"}).status_code == 400
+    db.cookies.set(f"av_oidc_state_{provider}", "tampered.sig")
+    assert "Invalid or expired" in db.get(f"/api/auth/oidc/{provider}/callback", params={"code": "c", "state": "tampered.sig"}).text
+    expired = sso_oidc._sign_state({"exp": time.time() - 5})
+    db.cookies.set(f"av_oidc_state_{provider}", expired)
+    assert "expired" in db.get(f"/api/auth/oidc/{provider}/callback", params={"code": "c", "state": expired}).text
+    db.cookies.clear()
+
+
+def test_callback_exchange_failures(db, provider, monkeypatch):
+    state = _login_state(db, provider)
+    monkeypatch.setattr(sso_oidc.httpx, "AsyncClient", FakeHttp(status=400))
+    assert "token exchange failed" in db.get(f"/api/auth/oidc/{provider}/callback", params={"code": "c", "state": state}).text
+    monkeypatch.setattr(sso_oidc.httpx, "AsyncClient", FakeHttp(body={}))
+    assert "no id_token" in db.get(f"/api/auth/oidc/{provider}/callback", params={"code": "c", "state": state}).text
+    db.cookies.clear()
+
+
+def test_callback_logs_in_and_redirects_to_the_webui(db, provider, monkeypatch):
+    state = _login_state(db, provider)
+    monkeypatch.setattr(sso_oidc.httpx, "AsyncClient", FakeHttp())
+    monkeypatch.setattr(sso_oidc, "_verify_id_token", claims())
+    resp = db.get(f"/api/auth/oidc/{provider}/callback", params={"code": "c", "state": state}, follow_redirects=False)
+    assert resp.status_code in (302, 307) and resp.headers["location"].startswith("http://web.test/?av_token=")
+    db.cookies.clear()
+
+
+def test_callback_refuses_when_provisioning_fails(db, provider, monkeypatch):
+    async def refuse(*a, **k):
+        raise sso_oidc.SsoProvisioningError("jit_disabled", "no account")
+
+    state = _login_state(db, provider)
+    monkeypatch.setattr(sso_oidc.httpx, "AsyncClient", FakeHttp())
+    monkeypatch.setattr(sso_oidc, "_verify_id_token", claims())
+    monkeypatch.setattr(sso_oidc, "upsert_user_from_claims", refuse)
+    resp = db.get(f"/api/auth/oidc/{provider}/callback", params={"code": "c", "state": state})
+    assert resp.status_code == 403 and "no account" in resp.text, resp.text
+    db.cookies.clear()
+
+
+def test_device_flow_end_to_end(db, provider, monkeypatch):
+    assert db.post("/api/auth/device/code", json={}).status_code == 422
+    assert db.post("/api/auth/device/code", json={"provider_id": "nope"}).status_code == 404
+    started = db.post("/api/auth/device/code", json={"provider_id": provider}).json()
+    assert started["verification_uri"].startswith("http://av.test/api/auth/device/verify?user_code=")
+    assert db.post("/api/auth/device/token", json={}).status_code == 422
+    pending = db.post("/api/auth/device/token", json={"device_code": started["device_code"]})
+    assert pending.status_code == 400 and "authorization_pending" in pending.text
+    assert db.get("/api/auth/device/verify", params={"user_code": "NOPE-0000"}, follow_redirects=False).status_code == 404
+    verify = db.get("/api/auth/device/verify", params={"user_code": started["user_code"]}, follow_redirects=False)
+    assert verify.status_code in (302, 307) and f"/api/auth/oidc/{provider}/login?device_user_code=" in verify.headers["location"]
+
+    db.cookies.clear()
+    db.get(verify.headers["location"], follow_redirects=False)
+    state = db.cookies.get(f"av_oidc_state_{provider}").strip('"')
+    monkeypatch.setattr(sso_oidc.httpx, "AsyncClient", FakeHttp())
+    monkeypatch.setattr(sso_oidc, "_verify_id_token", claims(sub="oidc-dev"))
+    done = db.get(f"/api/auth/oidc/{provider}/callback", params={"code": "c", "state": state}, follow_redirects=False)
+    assert done.headers["location"] == "http://web.test/device-approved"
+    token = db.post("/api/auth/device/token", json={"device_code": started["device_code"]}).json()
+    assert token["token_type"] == "bearer" and token["access_token"]
+    db.cookies.clear()
+    gone = db.post("/api/auth/device/token", json={"device_code": "unknown-code"})
+    assert gone.status_code == 400 and "expired_token" in gone.text
+
+
+def test_secret_key_is_required_to_sign_state(monkeypatch):
+    from fastapi import HTTPException
+
+    monkeypatch.delenv("AV_SECRET_KEY", raising=False)
+    with pytest.raises(HTTPException) as err:
+        sso_oidc._sign_state({"a": 1})
+    assert err.value.status_code == 500
+
+
+def test_metadata_and_jwks_are_cached(monkeypatch):
+    import asyncio
+
+    calls = []
+
+    class Http:
+        def __init__(self, *a, **k):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *a):
+            return False
+
+        async def get(self, url):
+            calls.append(url)
+
+            class R:
+                def raise_for_status(s):
+                    pass
+
+                def json(s):
+                    return {"url": url}
+
+            return R()
+
+    monkeypatch.setattr(sso_oidc.httpx, "AsyncClient", Http)
+    sso_oidc._metadata_cache.clear()
+    sso_oidc._jwks_cache.clear()
+    real = sso_oidc.__dict__["_oidc_metadata"]
+    assert asyncio.run(real("https://i.example/")) == {"url": "https://i.example/.well-known/openid-configuration"}
+    assert asyncio.run(real("https://i.example/"))["url"].endswith("openid-configuration") and len(calls) == 1
+    assert asyncio.run(sso_oidc._jwks("https://i.example/jwks")) == {"url": "https://i.example/jwks"}
+    asyncio.run(sso_oidc._jwks("https://i.example/jwks"))
+    assert len(calls) == 2
+
+
+def test_verify_id_token_checks_the_nonce(monkeypatch):
+    import asyncio
+    import types
+
+    import jwt as pyjwt
+
+    class Key:
+        key = "k"
+
+    class Client:
+        def __init__(self, uri):
+            pass
+
+        def get_signing_key_from_jwt(self, token):
+            return Key()
+
+    monkeypatch.setattr("jwt.PyJWKClient", Client)
+    monkeypatch.setattr(pyjwt, "decode", lambda *a, **k: {"sub": "s", "nonce": "n1"})
+    cfg = {"client_id": "c", "issuer": "https://i"}
+    assert asyncio.run(sso_oidc._verify_id_token("t", cfg, {"jwks_uri": "u"}, "n1"))["sub"] == "s"
+    from fastapi import HTTPException
+
+    with pytest.raises(HTTPException, match="nonce"):
+        asyncio.run(sso_oidc._verify_id_token("t", cfg, {"jwks_uri": "u"}, "other"))
+    assert types

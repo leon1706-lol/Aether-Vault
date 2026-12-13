@@ -33,8 +33,9 @@ jobs:
           python-version: "3.12"
       - name: pip-audit (known-CVE scan of resolved dependencies)
         run: |
-          pip install pip-audit
-          pip install -e .[dev,sign,watch,docker] >/dev/null
+          pip install --require-hashes -r requirements/ci/tools-security.txt
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-audit.txt
+          pip install --no-deps --no-build-isolation -e . >/dev/null
           # --strict would also fail on pip-audit's own inability to find a fix version
           # for a transitive pin outside our control; the summary line below is the
           # actionable signal instead.
@@ -65,12 +66,12 @@ jobs:
           python-version: "3.12"
       - name: reuse lint (every file has a license and copyright)
         run: |
-          pip install reuse
+          pip install --require-hashes -r requirements/ci/tools-security.txt
           reuse lint
 
       - name: bandit (Python security linter)
         run: |
-          pip install bandit
+          pip install --require-hashes -r requirements/ci/tools-security.txt
           # -ll: only MEDIUM/HIGH confidence at MEDIUM+ severity -- bandit's LOW/LOW
           # default tier is dominated by noise that would make this gate untrustworthy.
           bandit -r python/ -ll -f json -o bandit-report.json || true
@@ -155,7 +156,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: '20'
+          node-version: '24'
       - name: npm audit (production dependencies only)
         working-directory: webui
         run: |

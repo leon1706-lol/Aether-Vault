@@ -6,6 +6,7 @@ consistently instead of each hand-rolling their own click.secho color/emoji pref
 
 from __future__ import annotations
 
+import importlib.util
 import sys
 
 import click
@@ -16,9 +17,9 @@ from .fsutil import get_version as _get_version  # re-exported for existing call
 # ModuleNotFoundError partway through this file's imports -- lists every missing package
 # at once rather than crashing on the first and rediscovering the rest one retry at a time.
 _missing_deps: list[str] = []
-try:
-    import questionary
-except ImportError:
+# questionary pulls in prompt_toolkit (~125 ms); only the interactive prompts below need it,
+# so presence is checked here and the import itself is deferred to `_questionary()`.
+if importlib.util.find_spec("questionary") is None:
     _missing_deps.append("questionary")
 try:
     from rich.console import Console
@@ -121,9 +122,16 @@ def print_step(msg: str, status: str = "info") -> None:
     click.secho(f"{tag} {msg}", fg=color)
 
 
+def _questionary():
+    import questionary
+
+    return questionary
+
+
 def select_protection_mode() -> str:
     """Prompt the user to choose Anonymous or Protected (the shared-secret access token).
     Returns "anonymous" or "protected"."""
+    questionary = _questionary()
     anon_choice = questionary.Choice("Anonymous — no access token, anyone reachable can use it", value="anonymous")
     choice = questionary.select(
         "Run this registry anonymously, or protect it with an access token?",
@@ -143,6 +151,7 @@ def select_token_source() -> str:
     """Once "Protected" is chosen, asks whether this is a fresh registry (generate a token) or
     joining one a teammate already protected (enter their existing token). Returns "generate"
     or "existing"."""
+    questionary = _questionary()
     generate_choice = questionary.Choice(
         "Generate a new token — I'm setting up this registry for the first time", value="generate"
     )
@@ -164,6 +173,7 @@ def prompt_for_existing_token() -> str | None:
     """Prompts for a token value when joining an already-protected registry. Returns None on
     empty input/Ctrl+C — callers must treat that as "no token entered", never silently store
     an empty string (which is indistinguishable from "no token configured" downstream)."""
+    questionary = _questionary()
     token = questionary.password("Access token:").ask()
     return token or None
 

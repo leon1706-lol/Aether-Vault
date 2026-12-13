@@ -181,7 +181,9 @@ jobs:
           python-version: "3.12"
 
       - name: Install Aether-Vault (for the av CLI used by release_smoke.sh)
-        run: pip install -e .
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:

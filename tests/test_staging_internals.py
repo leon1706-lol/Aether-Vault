@@ -232,19 +232,20 @@ def test_compute_stage_result_returns_none_when_unchanged(tmp_path):
 def test_noop_add_never_calls_is_pointer_file_for_unchanged_files(repo, monkeypatch):
     from click.testing import CliRunner
     from python.av_cli.main import cli
-    import python.av_cli.cmd_staging as cmd_staging_module
 
     (repo / "f.py").write_text("x = 1")
     assert CliRunner().invoke(cli, ["add", "f.py"]).exit_code == 0
 
     calls = []
-    real_is_pointer_file = cmd_staging_module.is_pointer_file
+    from python.av_cli import core as core_module
+
+    real_is_pointer_file = core_module.is_pointer_file
 
     def _spy(fpath):
         calls.append(fpath)
         return real_is_pointer_file(fpath)
 
-    monkeypatch.setattr(cmd_staging_module, "is_pointer_file", _spy)
+    monkeypatch.setattr(core_module, "is_pointer_file", _spy)
     result = CliRunner().invoke(cli, ["add", "f.py"])
     assert result.exit_code == 0
     assert calls == [], "is_pointer_file() must not be called for a stat-unchanged file"
@@ -275,17 +276,18 @@ def test_add_still_calls_is_pointer_file_for_a_new_file(repo, monkeypatch):
     still go through the real pointer check."""
     from click.testing import CliRunner
     from python.av_cli.main import cli
-    import python.av_cli.cmd_staging as cmd_staging_module
 
     (repo / "new.py").write_text("y = 2")
     calls = []
-    real_is_pointer_file = cmd_staging_module.is_pointer_file
+    from python.av_cli import core as core_module
+
+    real_is_pointer_file = core_module.is_pointer_file
 
     def _spy(fpath):
         calls.append(fpath)
         return real_is_pointer_file(fpath)
 
-    monkeypatch.setattr(cmd_staging_module, "is_pointer_file", _spy)
+    monkeypatch.setattr(core_module, "is_pointer_file", _spy)
     result = CliRunner().invoke(cli, ["add", "new.py"])
     assert result.exit_code == 0
     assert len(calls) == 1
@@ -411,6 +413,7 @@ def test_hash_and_publish_whole_file_tolerates_concurrent_publish_race(tmp_path,
 
     monkeypatch.setattr(core_module.os, "replace", racy_replace)
     monkeypatch.setattr(core_module, "_get_aether_core", lambda: None)  # force the pure-Python fallback
+    monkeypatch.setattr(core_module, "_INLINE_PUBLISH_MAX_BYTES", 0)  # force the streaming path
 
     h1 = hash_and_publish_whole_file(repo, fpath)
     h2 = hash_and_publish_whole_file(repo, other)  # must not raise despite the simulated race

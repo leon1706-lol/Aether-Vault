@@ -1,4 +1,6 @@
+import os
 import re
+import stat
 from pathlib import Path
 
 _HASH_RE = re.compile(r'^[a-f0-9]{64}$')
@@ -45,9 +47,10 @@ def is_pointer_file(file_path: Path) -> bool:
     # readline() could read an unbounded amount of a large binary artifact that happened to
     # contain no early newline, and would also decode-fail on arbitrary bytes. This is called
     # for every file during `av add`, so it must be cheap and safe on multi-GB inputs.
-    if not file_path.exists() or not file_path.is_file():
-        return False
     try:
+        st = os.stat(file_path)
+        if not stat.S_ISREG(st.st_mode) or st.st_size < len(_POINTER_MAGIC):
+            return False
         with open(file_path, 'rb') as f:
             return f.read(len(_POINTER_MAGIC)) == _POINTER_MAGIC
     except Exception:

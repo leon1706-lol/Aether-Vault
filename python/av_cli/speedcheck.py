@@ -395,7 +395,7 @@ def populate_cli_fixture(root: Path) -> None:
 
 def await_daemon(av_path: str, repo_root: Path, timeout_s: float = 15.0) -> bool:
     """Polls `av daemon status --output json` (untimed) until it reports a running daemon
-    for `repo_root`, or `timeout_s` elapses. Called after a benchmark's untimed setup commit
+    for `repo_root`, then primes the launcher with one `av status`, or `timeout_s` elapses. Called after a benchmark's untimed setup commit
     so the *timed* add/status/commit that follows hits an already-warm daemon -- the product
     default (WS1b) -- rather than paying a cold auto-spawn mid-measurement. A no-op (returns
     False immediately) when `AV_NO_DAEMON` is set in the environment these subprocesses will
@@ -412,6 +412,9 @@ def await_daemon(av_path: str, repo_root: Path, timeout_s: float = 15.0) -> bool
             )
             data = json.loads(result.stdout)
             if data.get("data", {}).get("running"):
+                # One untimed eligible command: the native launcher's discovery file is only
+                # written by a first fallback round trip, which `daemon status` never makes.
+                subprocess.run([av_path, "status"], cwd=repo_root, capture_output=True, timeout=15)
                 return True
         except Exception:
             pass

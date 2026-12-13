@@ -5,6 +5,7 @@ group→role mapping exist ONCE, not once per protocol.
 from __future__ import annotations
 
 import os
+from urllib.parse import urlsplit
 import re
 import secrets
 from datetime import timedelta
@@ -191,3 +192,15 @@ async def issue_session(
         ip=ip, user_agent=user_agent,
     ))
     return raw
+
+
+def same_origin_target(relay_state: str | None, webui_url: str) -> bool:
+    """A RelayState is honoured only when it stays on the web UI's origin (or is a plain path);
+    anything else would carry the session token to a third-party host."""
+    if not relay_state or relay_state.startswith(("//", "/\\")) or "\\" in relay_state:
+        return False
+    parts = urlsplit(relay_state)
+    if not parts.scheme and not parts.netloc:
+        return relay_state.startswith("/")
+    base = urlsplit(webui_url)
+    return (parts.scheme, parts.netloc) == (base.scheme, base.netloc)

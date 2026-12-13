@@ -322,39 +322,29 @@ export async function fetchDashboardData(projectId?: string | null): Promise<Das
     failures.push(`${label}: ${err instanceof Error ? err.message : String(err)}`);
   };
 
-  try {
-    const [health, refs, stats, commits] = await Promise.all([
-      fetchHealth().catch((err) => {
-        describe("health")(err);
-        return null;
-      }),
-      fetchRefs(projectId).catch((err) => {
-        describe("refs")(err);
-        return {};
-      }),
-      fetchStats().catch((err) => {
-        describe("stats")(err);
-        return null;
-      }),
-      fetchCommits(40, projectId).catch((err) => {
-        describe("commits")(err);
-        return [];
-      }),
-    ]);
+  const [health, refs, stats, commits] = await Promise.all([
+    fetchHealth().catch((err) => {
+      describe("health")(err);
+      return null;
+    }),
+    fetchRefs(projectId).catch((err) => {
+      describe("refs")(err);
+      return {};
+    }),
+    fetchStats().catch((err) => {
+      describe("stats")(err);
+      return null;
+    }),
+    fetchCommits(40, projectId).catch((err) => {
+      describe("commits")(err);
+      return [];
+    }),
+  ]);
 
-    return {
-      health, refs, commits, stats,
-      error: failures.length ? failures.join("; ") : null,
-    };
-  } catch (err) {
-    return {
-      health: null,
-      refs: {},
-      commits: [],
-      stats: null,
-      error: err instanceof Error ? err.message : "Unknown error",
-    };
-  }
+  return {
+    health, refs, commits, stats,
+    error: failures.length ? failures.join("; ") : null,
+  };
 }
 
 // ---------------------------------------------------------------------------

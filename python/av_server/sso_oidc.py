@@ -12,7 +12,7 @@ import json
 import os
 import secrets
 import time
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 import httpx
 from fastapi import APIRouter, HTTPException, Query, Request
@@ -303,7 +303,7 @@ async def device_verify(user_code: str = Query(...)):
     pending = await device_flow.lookup_by_user_code(user_code)
     if pending is None:
         raise HTTPException(status_code=404, detail="Unknown or expired user_code")
-    return RedirectResponse(f"/api/auth/oidc/{pending['provider_id']}/login?device_user_code={user_code}")
+    return RedirectResponse(f"/api/auth/oidc/{pending['provider_id']}/login?device_user_code={quote(user_code)}")
 
 
 @router.post("/api/auth/device/token")

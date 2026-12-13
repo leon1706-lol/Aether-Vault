@@ -182,8 +182,15 @@ def _watchdog_around(label: str, seconds: float, fn) -> None:
         watcher.join(timeout=5)
 
 
+_SHARED_CLIENT = None  # test modules that import this fixture must share one app lifespan
+
+
 @pytest.fixture(scope="session")
 def client():
+    global _SHARED_CLIENT
+    if _SHARED_CLIENT is not None:
+        yield _SHARED_CLIENT
+        return
     if not (_tcp_reachable(AV_TEST_DATABASE_URL) and _tcp_reachable(AV_TEST_REDIS_URL)):
         pytest.skip(
             "Postgres/Redis test services not reachable "
@@ -195,9 +202,11 @@ def client():
     options = {"loop_factory": asyncio.SelectorEventLoop} if sys.platform == "win32" else {}
     tc = TestClient(app, backend_options=options)  # triggers the FastAPI lifespan: init_db() + cache.init_filter()
     _watchdog_around("TestClient startup (lifespan)", 30.0, tc.__enter__)
+    _SHARED_CLIENT = tc
     try:
         yield tc
     finally:
+        _SHARED_CLIENT = None
         # This exact step (lifespan shutdown -> engine.dispose()) hung for 20+ minutes on
         # CI's Windows runner twice in this phase (Probleme.md #184); a watchdog here
         # turns any recurrence into an immediate, actionable stack trace.

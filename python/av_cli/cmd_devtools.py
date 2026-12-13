@@ -742,7 +742,7 @@ def prove_cmd(regen_cases: bool, check_sorry: bool, module: str | None, list_spe
     if check_sorry:
         hits = [f"{p.relative_to(root).as_posix()}:{n}" for p in sorted(specs_dir.glob("*.lean"))
                 for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
-                if re.search(r"(sorry|admit)", line)]
+                if re.search(r"\b(sorry|admit)\b", line)]
         for hit in hits:
             click.echo(f"unfinished proof: {hit}")
         click.echo(f"{len(hits)} sorry/admit in formal/AetherVaultFormal/")

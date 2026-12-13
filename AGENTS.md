@@ -53,7 +53,7 @@ defers to — part of the contract, not optional.
 - Commands: click, module-per-feature, lazy imports inside function bodies.
 - Agent-facing output: `emit_json/fail` from core; never print human text in json mode.
 - DB changes: append an Alembic revision (`0003…`), update `test_migrations.py` heads.
-- Docs move with code: README CLI reference, architecture.md contracts,
+- Docs move with code: the generated CLI reference (`docs/reference/`) plus the README area table, architecture.md contracts,
   infrastructure.md env vars, CHANGELOG.md phase entry, Probleme.md only for real bugs.
 - **Probleme.md entries: condensed, not narrated.** Every entry is title + severity/status
   line + **Problem**/**Fix**/**Verification**, each section **~1-3 sentences** — the
@@ -224,6 +224,6 @@ Run the full sequence in `Aether-vault-Obsidian-Vault/Essential-Tasks.md` (scrat
 debug → tests → docs → vault regen → sanity check) — canonical detail, don't duplicate
 here. Two things it doesn't say explicitly:
 
-- Update `av --help` / README CLI reference for any added or changed command.
+- Update `av --help` and the README's CLI area table for any added or changed command (the full reference is generated: `python scripts/build_docs.py`).
 - Ask, don't act: tell the user if the Docker image needs rebuilding or a commit should
   be saved — don't do either unprompted.

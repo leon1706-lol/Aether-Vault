@@ -2639,3 +2639,91 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 **Fix:** The test client now runs on the selector event loop on Windows (`backend_options={"loop_factory": asyncio.SelectorEventLoop}`).
 
 **Verification:** Two full serial phases and a full `av test --workers auto` run (3,155 passed) finished in about 4 minutes each, where three of the five earlier runs hung.
+
+
+### 227. Auto-spawned daemons never stayed up, so every command fell back to Python
+
+**Severity:** 6/10 (every command ran 5-10x slower than designed; no wrong output) · **Status:** 🟢 `fixed`
+
+**Problem:** Concurrent first commands each spawned a daemon (the spawn lock was released at once), the Windows daemon wrote its state file before owning the pipe, and a loser's exit cleanup deleted the winner's state files, so the native launcher always reported `no_discovery_file` and ran the Python CLI.
+
+**Fix:** The spawn lock is held until the daemon is ready, a daemon claims the pipe or socket first and exits quietly if it lost, cleanup only removes files carrying its own pid, and `read_status` writes the launcher discovery file.
+
+**Verification:** `tests/test_daemon.py` (lock, loser, throttled refresh, second-instance cases) and a real-CLI run in a scratch repo: `status` 82 → ~8 ms, `commit` 198 → ~35 ms.
+
+
+### 228. The benchmark timed the Python fallback, not the native launcher
+
+**Severity:** 4/10 (published numbers, not product behavior) · **Status:** 🟢 `fixed`
+
+**Problem:** `await_daemon` only ran `av daemon status`, which the launcher never serves, so the first timed commands in each fresh repo still took the no-discovery-file fallback and re-add/status looked ~4x slower than Git LFS.
+
+**Fix:** After the daemon reports running, the warm-up makes one untimed `av status` so the discovery file exists before anything is timed.
+
+**Verification:** `tests/test_speedcheck.py` passes and a full warm capture shows re-add/status at 20-25 ms (Git LFS 19-20 ms).
+
+
+### 229. Thirty known vulnerabilities in dependencies
+
+**Severity:** 6/10 (OSV advisories in dev tooling and two runtime pins; none reachable from a default install) · **Status:** 🟢 `fixed`
+
+**Problem:** `fastapi` and `requests` allowed vulnerable versions, and the web UI lockfile held vulnerable `vitest`, `vite`, `esbuild`, `ws`, `zod`, `cross-spawn`, `brace-expansion` and `minimatch` releases, which kept the OpenSSF Scorecard Vulnerabilities check at 0.
+
+**Fix:** The floors are now `fastapi>=0.109.1` and `requests>=2.33.0`, and the web UI moved to Vitest 4 / Vite 8 with `npm audit fix` for the transitive packages.
+
+**Verification:** `npm audit` reports 0 vulnerabilities, and the web UI lint, typecheck and 190 Vitest tests pass.
+
+
+### 230. A SAML RelayState could send the session token to another site
+
+**Severity:** 7/10 (token disclosure after a successful login, needs a crafted SAML link) · **Status:** 🟢 `fixed`
+
+**Problem:** `acs` redirected to any `RelayState` and appended `av_token=<session>`, so an attacker-chosen host received the logged-in user's token; related findings were an unescaped `user_code` in the device-verify redirect, raw exception text in `idp test` output, and object paths built from unvalidated hashes.
+
+**Fix:** The redirect target must be on the web UI's origin or a plain path (`sso_common.same_origin_target`), the user code is URL-quoted, `idp test` returns a generic message and logs the detail, and `CASStorage._object_path` accepts only a 64-character lowercase hex hash and a safe tenant id.
+
+**Verification:** `tests/test_server_hardening.py` covers off-origin, protocol-relative and backslash targets and rejected hashes and tenant ids.
+
+
+### 231. SSO login routes were unreachable on a server that required a token
+
+**Severity:** 7/10 (SSO and `av login` could not work on any protected registry) · **Status:** 🟢 `fixed`
+
+**Problem:** The token middleware exempted only health, ready and the docs, so the OIDC login and callback, device-code and SAML metadata and ACS routes returned 401 to the browser or CLI that is trying to obtain a credential in the first place.
+
+**Fix:** These login-flow routes are now exempt by exact pattern (`_AUTH_EXEMPT_LOGIN`); SAML single logout stays protected because it revokes sessions by NameID without checking the IdP's signature.
+
+**Verification:** `tests/test_server_saml.py` and `tests/test_server_oidc.py` run the full login, replay-rejection and device-code flows with the server in protected mode.
+
+
+### 232. Connection failures and error bodies leaked tracebacks from remote commands
+
+**Severity:** 4/10 (wrong exit code and a stack trace in agent output) · **Status:** 🟢 `fixed`
+
+**Problem:** Commands such as `av webhooks list`, `av eval list` and `av blackboard post` let a connection error escape, `av freeze on` crashed on a 403 whose `detail` was a string, and `av run show` indexed a 404 body.
+
+**Fix:** The root group maps any network error to the documented `unreachable_queued` envelope (exit 13), `freeze` ignores a non-object `detail`, and `run show` checks the status first.
+
+**Verification:** `tests/test_remote_commands_matrix.py` runs every remote command against ten scripted replies, including a dead connection.
+
+
+### 233. `av show <annotated-tag>` printed `None` for tagger, date and message; `av webhooks delete` failed on a webhook with deliveries
+
+**Severity:** 3/10 (wrong display; a 500 on delete) · **Status:** 🟢 `fixed`
+
+**Problem:** `show_data` read the tag annotation from the wrong level of `read_tag`'s result, so the tagger, time and message were always null. `DELETE /api/webhooks/{id}` hit the delivery-ledger foreign key and returned 500 once the webhook had any delivery.
+
+**Fix:** `show_data` reads the annotation from `tag["tag"]`; the delete route removes the webhook's deliveries first.
+
+**Verification:** `tests/test_history_commands_flow.py::test_show_variants` and `tests/test_server_gaps.py::test_webhook_lifecycle_and_delivery_filters`.
+
+
+### 234. `av prove --check-sorry` could never find an unfinished proof
+
+**Severity:** 3/10 (a verification gate that always passed) · **Status:** 🟢 `fixed`
+
+**Problem:** The sorry/admit scan's regex held literal backspace characters instead of `\b` word boundaries, so it matched nothing and exited 0 on any spec. The math domain carried the same dead pattern as a duplicate of its working guard.
+
+**Fix:** The scan uses `\b(sorry|admit)\b`, and the dead duplicate in `domains/maths.py` is removed.
+
+**Verification:** `tests/test_benchmark_prove_commands.py::test_prove_list_and_sorry_scan` plants a `sorry` and expects exit 1.

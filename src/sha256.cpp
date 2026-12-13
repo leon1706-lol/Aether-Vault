@@ -145,7 +145,9 @@ std::string SHA256::toString(const uint8_t * digest) {
         out[2 * i + 1] = kHex[digest[i] & 0x0f];
     }
     return out;
+// GCOVR_EXCL_START function-exit line gcov attributes to unwinding
 }
+// GCOVR_EXCL_STOP
 
 std::string SHA256::hexdigest() {
     return toString(digest());

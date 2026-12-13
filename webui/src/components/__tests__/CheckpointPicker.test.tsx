@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { createEvent, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -122,5 +122,73 @@ describe("CheckpointPicker", () => {
       />
     );
     expect(screen.getByText("Commit not found: deadbeef")).toBeInTheDocument();
+  });
+  it("clicking a row when both slots are full replaces slot A", async () => {
+    const user = userEvent.setup();
+    const onSlotChange = vi.fn();
+    const a = row({ rel_path: "a.safetensors" });
+    const b = row({ rel_path: "b.safetensors", weightHash: "c".repeat(64) });
+    const c = row({ rel_path: "c.safetensors", weightHash: "d".repeat(64) });
+    render(<CheckpointPicker rows={[a, b, c]} loading={false} slotA={a} slotB={b} onSlotChange={onSlotChange} />);
+    await user.click(screen.getByText("c.safetensors"));
+    expect(onSlotChange).toHaveBeenCalledWith("A", c);
+  });
+
+  it("clears slot B from its own clear button", async () => {
+    const user = userEvent.setup();
+    const onSlotChange = vi.fn();
+    const a = row({ rel_path: "a.safetensors" });
+    const b = row({ rel_path: "b.safetensors", weightHash: "c".repeat(64) });
+    render(<CheckpointPicker rows={[a, b]} loading={false} slotA={a} slotB={b} onSlotChange={onSlotChange} />);
+    const clears = screen.getAllByRole("button", { name: /clear/i });
+    await user.click(clears[clears.length - 1]);
+    expect(onSlotChange).toHaveBeenCalledWith("B", null);
+  });
+
+  it("does not resolve an empty hash", () => {
+    const onResolveHash = vi.fn();
+    const { container } = render(
+      <CheckpointPicker rows={[]} loading={false} slotA={null} slotB={null} onSlotChange={vi.fn()} onResolveHash={onResolveHash} />
+    );
+    fireEvent.submit(container.querySelector("form") as HTMLFormElement);
+    expect(onResolveHash).not.toHaveBeenCalled();
+  });
+
+  describe("drag and drop", () => {
+    const MIME = "application/x-aether-checkpoint";
+
+    function slots(container: HTMLElement) {
+      return container.querySelectorAll(".diff-slot");
+    }
+
+    it("drops a serialized checkpoint into the chosen slot", () => {
+      const onSlotChange = vi.fn();
+      const dropped = row({ rel_path: "dragged.safetensors" });
+      const { container } = render(<CheckpointPicker rows={[]} loading={false} slotA={null} slotB={null} onSlotChange={onSlotChange} />);
+      fireEvent.dragOver(slots(container)[1]);
+      fireEvent.drop(slots(container)[1], { dataTransfer: { getData: () => JSON.stringify(dropped) } });
+      expect(onSlotChange).toHaveBeenCalledWith("B", dropped);
+    });
+
+    it("ignores empty and malformed drops", () => {
+      const onSlotChange = vi.fn();
+      const { container } = render(<CheckpointPicker rows={[]} loading={false} slotA={null} slotB={null} onSlotChange={onSlotChange} />);
+      fireEvent.drop(slots(container)[0], { dataTransfer: { getData: () => "" } });
+      fireEvent.drop(slots(container)[0], { dataTransfer: { getData: () => "{not json" } });
+      expect(onSlotChange).not.toHaveBeenCalled();
+    });
+
+    it("starts a drag by serializing the row", () => {
+      const r = row({ rel_path: "drag-me.safetensors" });
+      const store: Record<string, string> = {};
+      const dataTransfer = { setData: (k: string, v: string) => { store[k] = v; }, effectAllowed: "" };
+      render(<CheckpointPicker rows={[r]} loading={false} slotA={null} slotB={null} onSlotChange={vi.fn()} />);
+      const rowEl = screen.getByText("drag-me.safetensors").closest(".checkpoint-row") as HTMLElement;
+      const event = createEvent.dragStart(rowEl);
+      Object.defineProperty(event, "dataTransfer", { value: dataTransfer });
+      fireEvent(rowEl, event);
+      expect(JSON.parse(store[MIME])).toEqual(r);
+      expect(dataTransfer.effectAllowed).toBe("copy");
+    });
   });
 });

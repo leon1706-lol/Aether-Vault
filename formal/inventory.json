@@ -51,9 +51,11 @@
    "_glob_segments_match": "spec:IgnoreRules",
    "_init_repo_structure": "excluded:io",
    "_is_gitignored": "spec:IgnoreRules",
+   "_is_network_error": "excluded:tested",
    "_matches_avignore": "spec:IgnoreRules",
    "_materialize_tree": "excluded:io",
    "_parse_gitignore_lines": "spec:IgnoreRules",
+   "_publish_inline": "excluded:io",
    "_ref_contains": "excluded:io",
    "_replace_or_accept_concurrent_publish": "excluded:io",
    "_stage_buffer_cap_bytes": "excluded:io",
@@ -116,6 +118,7 @@
    "upload_commit_objects": "excluded:io"
   },
   "av_cli.daemon": {
+   "_create_pipe": "excluded:tested",
    "_malloc_trim": "excluded:io",
    "_process_peak_rss_mb": "excluded:tested",
    "_process_rss_mb": "excluded:tested",
@@ -139,6 +142,7 @@
    "spawn_detached": "excluded:io"
   },
   "av_cli.daemon_common": {
+   "write_launcher_discovery": "excluded:io",
    "_av_cli_source_marker": "excluded:io",
    "_falsy": "spec:DaemonProtocol",
    "_truthy": "spec:DaemonProtocol",
@@ -333,7 +337,8 @@
   "av_cli.launcher_check": {
    "_norm": "excluded:io",
    "foreign_launchers": "excluded:io",
-   "own_script_dirs": "excluded:io"
+   "own_script_dirs": "excluded:io",
+   "stale_native_launcher": "excluded:io"
   },
   "av_cli.lowmem_tests": {
    "_collect_node_ids": "excluded:io",
@@ -669,6 +674,8 @@
    "validate_spec": "excluded:tested"
   },
   "av_cli.sync": {
+   "_require_on_server": "excluded:io",
+   "_require_reachable": "excluded:io",
    "collect_tree_hashes": "spec:SyncRows",
    "download_selected_objects": "excluded:io",
    "ensure_objects_local": "excluded:io",
@@ -725,6 +732,7 @@
    "tag_meta": "excluded:io"
   },
   "av_cli.ui": {
+   "_questionary": "excluded:tested",
    "_render_logo_art": "excluded:presentation",
    "is_interactive": "excluded:io",
    "print_banner": "excluded:io",
@@ -1114,6 +1122,7 @@
    "_derive_username": "spec:MaskConfig",
    "_resolve_role_by_name": "excluded:io",
    "issue_session": "excluded:io",
+   "same_origin_target": "excluded:tested",
    "sync_groups_and_role_bindings": "excluded:io",
    "upsert_user_from_claims": "excluded:io"
   },

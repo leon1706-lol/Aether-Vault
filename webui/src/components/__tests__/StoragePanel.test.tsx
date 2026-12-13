@@ -72,3 +72,38 @@ describe("StoragePanel", () => {
     expect(screen.getByText(/latest commit's tracked files/)).toBeInTheDocument();
   });
 });
+
+describe("StoragePanel snapshot detail", () => {
+  it("counts layer hashes, labels extensionless files and survives a failed detail fetch", async () => {
+    const layered = makeCommit({
+      hash: "d".repeat(64),
+      tree: {
+        "model.safetensors": { hash: "m".repeat(64), size: 30, type: "artifact", layers: [
+          { name: "l1", hash: "1".repeat(64), size: 10 }, { name: "l2", hash: "2".repeat(64), size: 20 },
+        ] },
+        LICENSE: { hash: "z".repeat(64), size: 5, type: "blob", layers: [] },
+      },
+    });
+    fetchCommit.mockResolvedValueOnce(layered);
+    render(<StoragePanel stats={{ total_objects: 3, total_size_bytes: 35 }} commits={[layered]} loading={false} />);
+    expect(await screen.findByText(/model\.safetensors :: l2/)).toBeInTheDocument();
+    expect(screen.getByText(".(none)")).toBeInTheDocument();
+  });
+
+  it("reports why the snapshot could not be read", async () => {
+    const c = makeCommit({ hash: "e".repeat(64) });
+    fetchCommit.mockRejectedValueOnce(new Error("nope"));
+    const { unmount } = render(<StoragePanel stats={{ total_objects: 1, total_size_bytes: 1 }} commits={[c]} loading={false} />);
+    expect(await screen.findByText(/nope/)).toBeInTheDocument();
+    unmount();
+    fetchCommit.mockRejectedValueOnce("odd");
+    render(<StoragePanel stats={{ total_objects: 1, total_size_bytes: 1 }} commits={[makeCommit({ hash: "f".repeat(64) })]} loading={false} />);
+    expect(await screen.findByText(/Failed to load snapshot detail/)).toBeInTheDocument();
+  });
+
+  it("does not fetch anything with no commits", () => {
+    fetchCommit.mockClear();
+    render(<StoragePanel stats={{ total_objects: 0, total_size_bytes: 0 }} commits={[]} loading={false} />);
+    expect(fetchCommit).not.toHaveBeenCalled();
+  });
+});

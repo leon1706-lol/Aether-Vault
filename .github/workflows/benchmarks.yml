@@ -78,7 +78,9 @@ jobs:
         # [sign] so a signed-commit path isn't silently different from what a real user's
         # install would exercise; [benchmarks] is DVC+MLflow, the two competitor tools
         # that aren't already covered by the git-lfs step above.
-        run: pip install -e .[dev,benchmarks,sign]
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-bench.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Start aether-vault-server (bare-metal, for the live-registry benchmark rows)
         env:

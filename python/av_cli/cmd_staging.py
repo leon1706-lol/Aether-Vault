@@ -90,15 +90,10 @@ def add(paths: tuple, threads: int | None) -> None:
 
     attr_rules = attributes.load_attributes(repo_root)
 
-    # V1.6.0 (Probleme.md): two-phase split. Phase A below is a pure os.stat() comparison
-    # against the index for every candidate path -- the same short-circuit
-    # _compute_stage_result() would reach anyway, just moved earlier so a stat-unchanged
-    # file never pays for is_pointer_file()'s own exists()+is_file()+open()+read() (a real,
-    # per-file cost on every no-op `av add` before this change). Safe to skip the pointer
-    # check for a stat-unchanged file: content can't have been replaced by a pointer stub
-    # in the interim without also touching mtime, the same trust model compare_meta_safe
-    # already relies on everywhere else in this codebase (compute_status, this function's
-    # own downstream short-circuit). (rel_path, fpath, file_type, existing_entry,
+    # Phase A below is a pure os.stat() comparison against the index: a stat-unchanged file
+    # never opens anything (a stub can't replace content without touching mtime, the trust
+    # model compare_meta_safe uses everywhere). The pointer-stub check for the files that
+    # remain runs on the staging workers, inside _compute_stage_result. (rel_path, fpath, file_type, existing_entry,
     # attr_flags) for every path that's new or genuinely changed, in the exact
     # deterministic order files_to_process already has (user's arg order, sorted within
     # each expanded directory -- see iter_working_files), so applying results in this same
@@ -110,8 +105,6 @@ def add(paths: tuple, threads: int | None) -> None:
         if existing_entry and compare_meta_safe(
             str(fpath), existing_entry["size"], existing_entry["mtime_ns"]
         ):
-            continue
-        if is_pointer_file(fpath):
             continue
         work.append((
             rel_path, fpath, idx.classify_file(rel_path), existing_entry,

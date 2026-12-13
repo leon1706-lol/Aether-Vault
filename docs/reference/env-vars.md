@@ -287,6 +287,9 @@ HYPOTHESIS_PROFILE  dev  (tests/conftest.py)
 AV_SANITIZE    (unset)  (setup.py / CMakeLists.txt)
                e.g. `address,undefined` or `thread`: build aether_core with those sanitizers (Linux/macOS, never MSVC).
                Used by the `cpp-sanitizers` CI job; a normal build never sets it.
+AV_COVERAGE   (unset)  (setup.py)
+               `1` builds aether_core and the native launcher with gcov instrumentation (Linux/macOS, never MSVC).
+               Used by the `cpp-coverage` CI job; a normal build never sets it.
 AV_ELAN_HOME   (unset)  (`av prove`)
                Directory of an isolated elan install whose `bin/lake` `av prove` uses, so the Lean toolchain never needs to
                be on PATH. Falls back to `lake` on PATH.

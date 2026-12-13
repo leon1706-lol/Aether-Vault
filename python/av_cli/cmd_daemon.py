@@ -79,8 +79,7 @@ def daemon_start(idle_timeout: float | None, foreground: bool) -> None:
     args = [sys.executable, "-m", "av_cli.daemon", str(repo_root), cli_version]
     if idle_timeout is not None:
         args.append(str(idle_timeout))
-    daemon_client.spawn_detached(args)
-    lock_path.unlink(missing_ok=True)
+    daemon_client.spawn_detached(args)  # the daemon removes the lock once it is listening
 
     # Give it a moment to bind and write its state file before reporting -- best-effort,
     # not a hard guarantee; a caller relying on the daemon being ready this instant should

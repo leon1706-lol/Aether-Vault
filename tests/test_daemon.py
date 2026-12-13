@@ -133,9 +133,9 @@ def test_enabled_mode_config_false_is_use_only(repo, monkeypatch):
     assert daemon_common.enabled_mode(repo) == "use_only"
 
 
-def test_allowed_commands_matches_v160_set():
+def test_allowed_commands_is_the_pinned_set():
     assert daemon_common.ALLOWED_COMMANDS == {
-        "add", "status", "commit", "push", "fetch", "unstage", "log", "diff", "context", "run",
+        "add", "status", "commit", "push", "fetch", "unstage", "log", "diff", "context", "run", "gc",
     }
 
 
@@ -186,7 +186,7 @@ def test_allowlisted_command_modules_never_prompt():
         "add": "cmd_staging.py", "status": "cmd_staging.py", "unstage": "cmd_staging.py",
         "commit": "cmd_history.py", "push": "cmd_history.py", "log": "cmd_history.py",
         "fetch": "cmd_sync.py", "diff": "cmd_diff.py", "context": "cmd_context.py",
-        "run": "cmd_run.py",
+        "run": "cmd_run.py", "gc": "cmd_maintenance.py",
     }
     assert set(command_modules) == daemon_common.ALLOWED_COMMANDS, (
         "this test's own module map is out of sync with ALLOWED_COMMANDS -- update both"
@@ -532,8 +532,12 @@ def test_server_self_check_detects_extension_drift(repo, tmp_path):
     old_bytes = watched.read_bytes()
     try:
         watched.write_bytes(old_bytes + b"\n# touched\n")
+        resp_throttled = server.handle_request(_base_request(token=server.token, argv=["status"], cwd=str(repo)))
+        assert "error" not in resp_throttled  # the drift check runs at most every 2 s
+        server._drift_checked_at = 0.0
         resp2 = server.handle_request(_base_request(token=server.token, argv=["status"], cwd=str(repo)))
         assert resp2["error"] == "version_skew"
+        assert server.handle_request(_base_request(token=server.token, argv=["status"], cwd=str(repo)))["error"] == "version_skew"  # sticky
     finally:
         watched.write_bytes(old_bytes)
 
@@ -770,13 +774,40 @@ def test_maybe_auto_spawn_does_not_double_spawn_on_lock_race(repo, monkeypatch):
         lock_path.unlink(missing_ok=True)
 
 
-def test_maybe_auto_spawn_cleans_up_its_own_lock_file(repo, monkeypatch):
+def test_maybe_auto_spawn_keeps_its_lock_until_the_daemon_is_ready(repo, monkeypatch):
     monkeypatch.setattr(daemon_client, "read_status", lambda *a, **k: None)
     monkeypatch.setattr(daemon_client, "spawn_detached", lambda args: None)
 
-    daemon_client.maybe_auto_spawn(repo, "v1")
+    assert daemon_client.maybe_auto_spawn(repo, "v1") is True
     lock_path = daemon_common.lock_file(repo, PROTOCOL_VERSION, "v1")
-    assert not lock_path.exists()
+    assert lock_path.exists()
+    assert daemon_client.maybe_auto_spawn(repo, "v1") is False  # still starting: no second spawn
+
+
+def test_maybe_auto_spawn_replaces_a_stale_lock(repo, monkeypatch):
+    monkeypatch.setattr(daemon_client, "read_status", lambda *a, **k: None)
+    spawned = []
+    monkeypatch.setattr(daemon_client, "spawn_detached", lambda args: spawned.append(args))
+    lock_path = daemon_common.lock_file(repo, PROTOCOL_VERSION, "v1")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path.write_text("1")
+    old = time.time() - daemon_client.SPAWN_LOCK_STALE_SECONDS - 5
+    os.utime(lock_path, (old, old))
+
+    assert daemon_client.maybe_auto_spawn(repo, "v1") is True
+    assert len(spawned) == 1
+
+
+def test_maybe_auto_spawn_drops_its_lock_when_the_spawn_fails(repo, monkeypatch):
+    monkeypatch.setattr(daemon_client, "read_status", lambda *a, **k: None)
+
+    def boom(args):
+        raise OSError("no")
+
+    monkeypatch.setattr(daemon_client, "spawn_detached", boom)
+    with pytest.raises(OSError):
+        daemon_client.maybe_auto_spawn(repo, "v1")
+    assert not daemon_common.lock_file(repo, PROTOCOL_VERSION, "v1").exists()
 
 
 def test_spawn_detached_uses_start_new_session_on_posix(repo, monkeypatch):
@@ -1072,3 +1103,64 @@ def test_refresh_state_file_does_not_rewrite_unchanged_token(repo):
     key.write_text("stale-token", encoding="utf-8")
     server.refresh_state_file()
     assert key.read_text(encoding="utf-8") == server.token
+
+
+def test_a_daemon_that_loses_the_endpoint_race_leaves_the_winner_files(repo):
+    """A second daemon for the same endpoint must exit quietly and never delete the live
+    daemon's state files (it used to, leaving a running daemon invisible to every client)."""
+    winner = daemon_module.DaemonServer(repo, "race-version")
+    winner.write_state_file("endpoint")
+    path = daemon_common.state_file(repo, PROTOCOL_VERSION, "race-version")
+    state = json.loads(path.read_text(encoding="utf-8"))
+    state["pid"] = os.getpid() + 1  # the winner is another process
+    path.write_text(json.dumps(state), encoding="utf-8")
+    loser = daemon_module.DaemonServer(repo, "race-version")
+    loser.cleanup_state_files()
+    assert path.exists() and path.with_suffix(".key").exists()
+    state["pid"] = os.getpid()
+    path.write_text(json.dumps(state), encoding="utf-8")
+    winner.cleanup_state_files()
+    assert not path.exists()
+
+
+def test_state_refresh_is_throttled_and_follows_the_response(repo):
+    server = daemon_module.DaemonServer(repo, "test-version")
+    server.write_state_file("endpoint")
+    path = daemon_common.state_file(repo, PROTOCOL_VERSION, "test-version")
+    try:
+        server.refresh_state_file_throttled()
+        first = path.read_text(encoding="utf-8")
+        server.requests_served = 7
+        server.refresh_state_file_throttled()
+        assert path.read_text(encoding="utf-8") == first
+        server._state_refreshed_at = 0.0
+        server.refresh_state_file_throttled()
+        assert '"requests_served": 7' in path.read_text(encoding="utf-8")
+    finally:
+        server.cleanup_state_files()
+
+
+def test_release_spawn_lock_removes_only_the_lock(repo):
+    server = daemon_module.DaemonServer(repo, "test-version")
+    lock_path = daemon_common.lock_file(repo, PROTOCOL_VERSION, "test-version")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path.write_text("1")
+    server.release_spawn_lock()
+    assert not lock_path.exists()
+    server.release_spawn_lock()  # already gone: no error
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="named pipes are Windows-only")
+def test_second_windows_daemon_exits_without_touching_the_first(repo):
+    import _winapi
+
+    server = daemon_module.DaemonServer(repo, "pipe-version")
+    pipe_name = daemon_common.windows_pipe_name(server.repo_root, PROTOCOL_VERSION, "pipe-version")
+    first = daemon_module._create_pipe(_winapi, pipe_name, first=True)
+    try:
+        server.write_state_file(pipe_name)
+        daemon_module.run_windows(daemon_module.DaemonServer(repo, "pipe-version"))  # returns at once
+        assert daemon_common.state_file(repo, PROTOCOL_VERSION, "pipe-version").exists()
+    finally:
+        _winapi.CloseHandle(first)
+        server.cleanup_state_files()

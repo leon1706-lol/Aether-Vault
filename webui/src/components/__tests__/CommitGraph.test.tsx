@@ -117,3 +117,39 @@ describe("CommitGraph — error state", () => {
     expect(screen.queryByText("⚠ stale error")).not.toBeInTheDocument();
   });
 });
+
+describe("CommitGraph rendering", () => {
+  it("shows loading, error and empty states", () => {
+    const { rerender } = render(<CommitGraph commits={[]} loading={true} />);
+    expect(screen.getByText("Building graph…")).toBeInTheDocument();
+    rerender(<CommitGraph commits={[]} loading={false} error="boom" />);
+    expect(screen.getByText("⚠ boom")).toBeInTheDocument();
+    rerender(<CommitGraph commits={[]} loading={false} />);
+    expect(screen.getByText("No commits to graph")).toBeInTheDocument();
+  });
+
+  it("draws straight and curved edges and relative times for every age bucket", () => {
+    const now = Date.now();
+    const iso = (msAgo: number) => new Date(now - msAgo).toISOString();
+    const main = H("main");
+    const side = H("side");
+    const merge = H("merge");
+    const old = H("old");
+    const days = H("days");
+    const hours = H("hours");
+    const mins = H("mins");
+    const commits = [
+      commit({ hash: merge, parents: [main, side], parent_hash: main, timestamp: iso(5_000), message: "merge" }),
+      commit({ hash: main, parents: [mins], timestamp: iso(10 * 60_000), message: "main" }),
+      commit({ hash: side, parents: [], timestamp: iso(3 * 3_600_000), message: "side" }),
+      commit({ hash: mins, parents: [hours], timestamp: iso(4 * 3_600_000), message: "mins" }),
+      commit({ hash: hours, parents: [days], timestamp: iso(3 * 86_400_000), message: "hours" }),
+      commit({ hash: days, parents: [old], timestamp: iso(40 * 86_400_000), message: "days" }),
+      commit({ hash: old, parents: [], timestamp: null, message: "old" }),
+    ];
+    const { container } = render(<CommitGraph commits={commits} loading={false} />);
+    const paths = Array.from(container.querySelectorAll("path")).map((p) => p.getAttribute("d") ?? "");
+    expect(paths.some((d) => d.includes(" L "))).toBe(true);
+    expect(paths.some((d) => d.includes(" C "))).toBe(true);
+  });
+});

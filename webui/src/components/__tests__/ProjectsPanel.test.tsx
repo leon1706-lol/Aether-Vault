@@ -91,3 +91,22 @@ describe("ProjectsPanel", () => {
     await waitFor(() => expect(screen.getByText(/last push never/)).toBeInTheDocument());
   });
 });
+
+describe("ProjectsPanel last-push buckets", () => {
+  it("formats minutes, hours, days and older pushes", async () => {
+    const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+    mocked.fetchProjects.mockResolvedValue([
+      project({ project_id: "p1", project_name: "now", last_push: ago(1000) }),
+      project({ project_id: "p2", project_name: "mins", last_push: ago(12 * 60_000), commit_count: 1 }),
+      project({ project_id: "p3", project_name: "hours", last_push: ago(5 * 3_600_000) }),
+      project({ project_id: "p4", project_name: "days", last_push: ago(6 * 86_400_000) }),
+      project({ project_id: "p5", project_name: "old", last_push: ago(90 * 86_400_000) }),
+    ]);
+    render(<ProjectsPanel selectedProjectId={null} onOpen={vi.fn()} />);
+    for (const text of [/last push just now/, /1 commit · last push 12m ago/, /last push 5h ago/, /last push 6d ago/]) {
+      expect(await screen.findByText(text)).toBeInTheDocument();
+    }
+    const oldDate = new Date(Date.now() - 90 * 86_400_000).toLocaleDateString();
+    expect(screen.getByText((content) => content.endsWith(`last push ${oldDate}`))).toBeInTheDocument();
+  });
+});

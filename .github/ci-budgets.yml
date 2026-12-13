@@ -8,6 +8,8 @@ workflows:
   tests.yml:
     test: 32                      # observed 27-30min (both matrix legs, suite has grown) + margin
     test-linux: 12                # estimated
+    coverage: 3                   # estimated
+    cpp-coverage: 8               # estimated
     flaky-quarantine: 6           # estimated (empty registry today — should be seconds)
     contract-matrix: 5            # estimated
     migrations-drill: 6           # estimated

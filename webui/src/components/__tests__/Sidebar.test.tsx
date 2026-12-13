@@ -1,0 +1,34 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+
+import { Sidebar } from "../Sidebar";
+
+vi.mock("next/image", () => ({
+  // eslint-disable-next-line @next/next/no-img-element
+  default: ({ alt }: { alt: string }) => <img alt={alt} />,
+}));
+
+describe("Sidebar", () => {
+  it("lists every tab, marks the active one and reports selections", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    render(<Sidebar active="commits" onSelect={onSelect} />);
+    for (const id of ["dashboard", "commits", "branches", "metrics", "storage", "weight-diff", "projects", "runs", "improver", "regression"]) {
+      expect(document.getElementById(`nav-${id}`)).not.toBeNull();
+    }
+    expect(document.getElementById("nav-commits")).toHaveClass("active");
+    expect(document.getElementById("nav-runs")).not.toHaveClass("active");
+    await user.click(screen.getByRole("button", { name: /Runs/ }));
+    expect(onSelect).toHaveBeenCalledWith("runs");
+  });
+
+  it("opens the API docs in a new tab", async () => {
+    const user = userEvent.setup();
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    render(<Sidebar active="dashboard" onSelect={vi.fn()} />);
+    await user.click(document.getElementById("nav-docs") as HTMLElement);
+    expect(open).toHaveBeenCalledWith("http://localhost:8000/docs", "_blank");
+    open.mockRestore();
+  });
+});

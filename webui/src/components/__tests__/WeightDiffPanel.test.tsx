@@ -213,3 +213,64 @@ describe("WeightDiffPanel", () => {
     expect(within(totalLayersCard).getByText("2")).toBeInTheDocument();
   });
 });
+
+describe("WeightDiffPanel lookups and errors", () => {
+  it("reports checkpoint load failures", async () => {
+    fetchCommitsWithLayers.mockRejectedValueOnce(new Error("registry down"));
+    const { unmount } = render(<WeightDiffPanel />);
+    expect(await screen.findByText(/Failed to load checkpoints: registry down/)).toBeInTheDocument();
+    unmount();
+    fetchCommitsWithLayers.mockRejectedValueOnce("odd");
+    render(<WeightDiffPanel />);
+    expect(await screen.findByText(/Failed to load checkpoints: Failed to load checkpoints/)).toBeInTheDocument();
+  });
+
+  async function lookup(hash: string) {
+    const user = userEvent.setup();
+    await user.type(screen.getByPlaceholderText(/commit hash/), hash);
+    await user.click(screen.getByRole("button", { name: /Load into Slot A/ }));
+  }
+
+  it("explains unknown hashes, commits without models and fills a slot from a fetched commit", async () => {
+    fetchCommitsWithLayers.mockResolvedValueOnce([commitV1]);
+    render(<WeightDiffPanel />);
+    await screen.findByText("v1");
+
+    fetchCommit.mockRejectedValueOnce(new Error("404"));
+    await lookup("deadbeef");
+    expect(await screen.findByText("deadbeef: 404")).toBeInTheDocument();
+
+    fetchCommit.mockRejectedValueOnce("gone");
+    await lookup("cafebabe");
+    expect(await screen.findByText("Commit not found: cafebabe")).toBeInTheDocument();
+
+    fetchCommit.mockResolvedValueOnce(makeCommit({ hash: "e".repeat(64), tree: {} }));
+    await lookup("eeee");
+    expect(await screen.findByText(/has no model checkpoints/)).toBeInTheDocument();
+
+    fetchCommit.mockResolvedValueOnce({ ...commitV2, hash: "f".repeat(64) });
+    await lookup("ffff");
+    await waitFor(() => expect(screen.queryByText(/has no model checkpoints/)).not.toBeInTheDocument());
+    expect(screen.getAllByText("model.safetensors").length).toBeGreaterThan(0);
+  });
+
+  it("lets the user switch between files when the checkpoints hold several", async () => {
+    const user = userEvent.setup();
+    const two = (hash: string, ts: string) =>
+      makeCommit({
+        hash, timestamp: ts,
+        tree: {
+          "a.safetensors": { hash: `a-${hash[0]}`, size: 1, type: "artifact", layers: [{ name: "l", hash: `la-${hash[0]}`, size: 1 }] },
+          "b.safetensors": { hash: `b-${hash[0]}`, size: 1, type: "artifact", layers: [{ name: "l", hash: `lb-${hash[0]}`, size: 1 }] },
+        },
+      });
+    fetchCommitsWithLayers.mockResolvedValueOnce([two("1".repeat(64), "2026-06-26T00:00:00Z"), two("2".repeat(64), "2026-06-27T00:00:00Z")]);
+    render(<WeightDiffPanel />);
+    await screen.findAllByText("a.safetensors");
+    await user.click(screen.getAllByText("a.safetensors")[0]);
+    await user.click(screen.getAllByText("a.safetensors")[1]);
+    const select = await screen.findByLabelText("File");
+    await user.selectOptions(select, "b.safetensors");
+    expect(window.location.search).toContain("path=b.safetensors");
+  });
+});

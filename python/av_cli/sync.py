@@ -248,6 +248,24 @@ def resolve_fetch_targets(
     return selected
 
 
+_DIRECT_FETCH_MAX = 64
+
+
+def _require_reachable(client) -> None:
+    if not client.server_available():
+        # NetworkError (exit 13) is "safe, retry later": nothing is wrong with the request, the registry is just down.
+        raise NetworkError(f"Registry unreachable at {client.server_url} — nothing to fetch from.")
+
+
+def _require_on_server(client, hashes: list[str]) -> None:
+    unrecoverable = sorted(set(hashes) - client.batch_check_objects(hashes))
+    if unrecoverable:
+        raise ValidationError(
+            f"{len(unrecoverable)} object(s) neither local nor on the server "
+            f"(e.g. {unrecoverable[0][:12]}…) — repo state may be corrupt; try `av doctor`."
+        )
+
+
 def download_selected_objects(repo_root: Path, client, selected: dict, pool_size: int = 8) -> dict:
     """Downloads whatever `resolve_fetch_targets()` selected into `.av/objects`, without
     touching the working tree. One batch-check round trip for every part across every
@@ -278,23 +296,11 @@ def download_selected_objects(repo_root: Path, client, selected: dict, pool_size
     fetched: list[dict] = []
     total_bytes = 0
     if to_download:
-        if not client.server_available():
-            # NetworkError, not ValidationError: this maps to unreachable_queued (exit 13,
-            # "safe, retry later") in both the CLI (fail()) and the SDK (error_from_code()),
-            # distinct from a genuine validation failure (exit 15/20) -- nothing is actually
-            # wrong with the request, the registry is just not reachable right now.
-            raise NetworkError(
-                f"Registry unreachable at {client.server_url} — nothing to fetch from."
-            )
-
         missing_hashes = list(dict.fromkeys(h for _, h, _ in to_download))
-        found = client.batch_check_objects(missing_hashes)
-        unrecoverable = sorted(set(missing_hashes) - found)
-        if unrecoverable:
-            raise ValidationError(
-                f"{len(unrecoverable)} object(s) neither local nor on the server "
-                f"(e.g. {unrecoverable[0][:12]}…) — repo state may be corrupt; try `av doctor`."
-            )
+        if len(missing_hashes) > _DIRECT_FETCH_MAX:
+            # A large fetch pays one batch-check up front so a corrupt repo fails before any bytes move.
+            _require_reachable(client)
+            _require_on_server(client, missing_hashes)
 
         with ThreadPoolExecutor(max_workers=min(pool_size, len(to_download))) as pool:
             futures = {
@@ -302,13 +308,19 @@ def download_selected_objects(repo_root: Path, client, selected: dict, pool_size
                            repo_root / ".av" / "objects" / h[:2] / h[2:]): (rel, h, size)
                 for rel, h, size in to_download
             }
-            for future in futures:
-                rel, h, size = futures[future]
+            failed: list[tuple[str, str]] = []
+            for future, (rel, h, size) in futures.items():
                 if future.result():
                     fetched.append({"path": rel, "hash": h, "bytes": size})
                     total_bytes += size
                 else:
-                    raise ValidationError(f"Failed to download object {h[:12]}… for {rel}.")
+                    failed.append((rel, h))
+        if failed:
+            # Small fetches skip the probe and batch-check; a failed GET is diagnosed here instead.
+            _require_reachable(client)
+            _require_on_server(client, list(dict.fromkeys(h for _, h in failed)))
+            rel, h = failed[0]
+            raise ValidationError(f"Failed to download object {h[:12]}… for {rel}.")
 
     return {"fetched": fetched, "already_local": already_local, "bytes": total_bytes}
 

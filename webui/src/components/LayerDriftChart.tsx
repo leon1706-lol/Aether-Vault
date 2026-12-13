@@ -37,6 +37,15 @@ const STATUS_LABEL: Record<LayerStatus, string> = {
 // below the chart is what actually distinguishes all 4 statuses (matches the bar colors).
 const Y_AXIS_LABEL: Record<number, string> = { 0: "unchanged", 1: "changed" };
 
+export function formatYTick(v: number): string {
+  return Y_AXIS_LABEL[v] ?? String(v);
+}
+
+export function formatDriftTooltip(_value: unknown, _name: unknown, item: unknown): [string, string] {
+  const payload = (item as { payload?: { name: string; status: string } } | undefined)?.payload;
+  return [payload?.status ?? "", payload?.name ?? ""];
+}
+
 export function LayerDriftChart({ layers }: Props) {
   // v1.3.0 (todo.md item 25): same progressive reveal as WeightHeatmap — see
   // hooks/useIncrementalReveal.ts.
@@ -76,7 +85,7 @@ export function LayerDriftChart({ layers }: Props) {
             <YAxis
               domain={[0, 1]}
               ticks={[0, 1]}
-              tickFormatter={(v: number) => Y_AXIS_LABEL[v] ?? String(v)}
+              tickFormatter={formatYTick}
               tick={{ fill: "#718096", fontSize: 11 }}
               axisLine={false}
               tickLine={false}
@@ -91,10 +100,7 @@ export function LayerDriftChart({ layers }: Props) {
               }}
               labelStyle={{ color: "#718096" }}
               itemStyle={{ color: "#e2e8f0" }}
-              formatter={(_value, _name, item) => {
-                const payload = (item as { payload?: { name: string; status: string } })?.payload;
-                return [payload?.status ?? "", payload?.name ?? ""];
-              }}
+              formatter={formatDriftTooltip}
             />
             <Bar dataKey="value" isAnimationActive={false}>
               {data.map((d) => (

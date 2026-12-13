@@ -1,0 +1,9 @@
+# osv-scanner configuration. An advisory with no fixed version yet is ignored here, one entry per id,
+# with a reason and an expiry date, so a forgotten exception cannot hide a vulnerability forever:
+#
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# ignoreUntil = 2027-03-01
+# reason = "no patched release exists; the vulnerable code path is not reachable (...)"
+#
+# Currently empty: every known advisory in requirements, the CI locks and webui/package-lock.json is fixed.

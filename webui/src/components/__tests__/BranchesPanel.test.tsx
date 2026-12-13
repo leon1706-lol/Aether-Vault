@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+import * as api from "@/lib/api";
 
 import { BranchesPanel } from "../BranchesPanel";
 import type { Commit } from "@/lib/api";
@@ -77,5 +79,43 @@ describe("BranchesPanel", () => {
     );
     expect(screen.getByText("main")).toBeInTheDocument();
     expect(screen.queryByText("⚠ stale error")).not.toBeInTheDocument();
+  });
+  describe("creating a branch from a tip", () => {
+    function setup(projectId?: string) {
+      const tip = makeCommit();
+      render(<BranchesPanel refs={{ "p/main": tip.hash }} commits={[tip]} loading={false} projectId={projectId} />);
+      return tip;
+    }
+
+    it("creates the ref under the project namespace and closes the form", async () => {
+      const spy = vi.spyOn(api, "createRef").mockResolvedValue(undefined);
+      const user = userEvent.setup();
+      const tip = setup("p");
+      await user.click(screen.getByRole("button", { name: "Branch from here" }));
+      expect(screen.getByText(/New branch from/)).toBeInTheDocument();
+      await user.type(screen.getByPlaceholderText("branch-name"), " feature ");
+      await user.click(screen.getByRole("button", { name: "Create" }));
+      expect(spy).toHaveBeenCalledWith("p/feature", tip.hash);
+      await vi.waitFor(() => expect(screen.queryByText(/New branch from/)).not.toBeInTheDocument());
+      spy.mockRestore();
+    });
+
+    it("ignores an empty name, reports failures, and can be cancelled", async () => {
+      const spy = vi.spyOn(api, "createRef").mockRejectedValueOnce(new Error("exists")).mockRejectedValueOnce("odd");
+      const user = userEvent.setup();
+      setup();
+      await user.click(screen.getByRole("button", { name: "Branch from here" }));
+      await user.click(screen.getByRole("button", { name: "Create" }));
+      expect(spy).not.toHaveBeenCalled();
+      await user.type(screen.getByPlaceholderText("branch-name"), "x");
+      await user.click(screen.getByRole("button", { name: "Create" }));
+      expect(await screen.findByText("exists")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Create" }));
+      expect(await screen.findByText("Failed to create branch")).toBeInTheDocument();
+      expect(spy).toHaveBeenLastCalledWith("x", expect.any(String));
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+      expect(screen.queryByPlaceholderText("branch-name")).not.toBeInTheDocument();
+      spy.mockRestore();
+    });
   });
 });

@@ -59,8 +59,8 @@ def show_data(repo_root, rev: str) -> dict:
         "tags": commit.get("tags") or [], "metrics": commit.get("metrics") or {},
         "run_id": commit.get("run_id"), "env_snapshot_id": commit.get("env_snapshot_id"),
         "signature": _signature_status(commit), "files": files, "summary": human_summary(sd),
-        "tag": ({"name": rev, "annotated": bool(tag.get("annotated")), "tagger": tag.get("tagger"),
-                 "time": tag.get("time"), "message": tag.get("message")} if tag else None),
+        "tag": ({"name": rev, "annotated": bool(tag.get("annotated")), "tagger": (tag.get("tag") or {}).get("tagger"),
+                 "time": (tag.get("tag") or {}).get("time"), "message": (tag.get("tag") or {}).get("message")} if tag else None),
     }
 
 

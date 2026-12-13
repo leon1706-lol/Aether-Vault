@@ -35,6 +35,12 @@ from benchmarks.tool_runner import (  # noqa: E402
 
 LAYER_COUNT = 4
 LAYER_SIZE_MB = 5
+REPEATS = 3  # timed samples per av/MLflow number; the median is reported
+
+
+def _median(samples: list[float]) -> float | None:
+    ok = sorted(s for s in samples if s is not None)
+    return ok[len(ok) // 2] if ok else None
 
 
 def _make_checkpoint(path: Path) -> None:
@@ -48,7 +54,7 @@ def _bench_av() -> dict[str, float | None]:
 
     av_path = av_executable()
     if av_path is None:
-        return {"layer": None, "whole": None}
+        return {"layer": None, "whole": None, "api": None}
 
     with tempfile.TemporaryDirectory(prefix="bench-fetch-av-", ignore_cleanup_errors=True) as tmp:
         root = Path(tmp)
@@ -64,7 +70,7 @@ def _bench_av() -> dict[str, float | None]:
         entry = idx.get_entry("model.safetensors")
         layers = entry.get("layers", [])
         if push_result.returncode != 0 or not layers:
-            return {"layer": None, "whole": None}
+            return {"layer": None, "whole": None, "api": None}
 
         # `layers` is sorted by absolute file offset, and split_and_hash_safetensors always
         # inserts a "__header__" pseudo-layer (the length-prefix + JSON header, a few
@@ -75,27 +81,38 @@ def _bench_av() -> dict[str, float | None]:
 
         speedcheck.await_daemon(av_path, root)  # untimed setup already triggered auto-spawn
 
-        # Wipe local objects to simulate a fresh machine that only has the remote copy.
-        shutil.rmtree(root / ".av" / "objects", ignore_errors=True)
-        (root / ".av" / "objects").mkdir()
+        def _wipe_objects() -> None:
+            # A fresh machine that only has the remote copy.
+            shutil.rmtree(root / ".av" / "objects", ignore_errors=True)
+            (root / ".av" / "objects").mkdir()
 
-        start = time.perf_counter()
-        r1 = subprocess.run([av_path, "fetch", "--layer", data_layer["name"], "model.safetensors"], cwd=root)
-        layer_ms = (time.perf_counter() - start) * 1000
-        if r1.returncode != 0:
-            layer_ms = None
+        def _timed_cli(args: list[str]) -> float | None:
+            _wipe_objects()
+            start = time.perf_counter()
+            result = subprocess.run([av_path, *args], cwd=root, capture_output=True)
+            elapsed = (time.perf_counter() - start) * 1000
+            return elapsed if result.returncode == 0 else None
 
-        # Reset again, then time fetching the whole checkpoint (every layer) via `av fetch`
-        # with no --layer restriction -- the real CLI surface for the "whole checkpoint" row.
-        shutil.rmtree(root / ".av" / "objects", ignore_errors=True)
-        (root / ".av" / "objects").mkdir()
-        start = time.perf_counter()
-        r2 = subprocess.run([av_path, "fetch", "model.safetensors"], cwd=root)
-        whole_ms = (time.perf_counter() - start) * 1000
-        if r2.returncode != 0:
-            whole_ms = None
+        def _timed_api() -> float | None:
+            # The Python SDK in this process, imports already paid: the like-for-like of
+            # MLflow's in-process `download_artifacts`.
+            from av_sdk import Repo
 
-        return {"layer": layer_ms, "whole": whole_ms}
+            _wipe_objects()
+            start = time.perf_counter()
+            try:
+                with Repo(str(root)) as repo:
+                    repo.fetch(["model.safetensors"])
+            except Exception:
+                return None
+            return (time.perf_counter() - start) * 1000
+
+        _timed_api()  # warm the imports and the connection path, untimed
+        layer_ms = _median([_timed_cli(["fetch", "--layer", data_layer["name"], "model.safetensors"])
+                            for _ in range(REPEATS)])
+        whole_ms = _median([_timed_cli(["fetch", "model.safetensors"]) for _ in range(REPEATS)])
+        api_ms = _median([_timed_api() for _ in range(REPEATS)])
+        return {"layer": layer_ms, "whole": whole_ms, "api": api_ms}
 
 
 def _bench_git_lfs() -> float | None:
@@ -182,7 +199,10 @@ def _wait_for_health(url: str, timeout_s: float = 120.0) -> bool:
     return False
 
 
-def _bench_mlflow() -> float | None:
+def _bench_mlflow() -> dict[str, float | None] | None:
+    """{"cli": download in a fresh Python process (interpreter + `import mlflow` included, the
+    cost a command-line user pays like `git lfs pull`/`dvc pull`/`av fetch`), "api": the same
+    download in this already-warm process}."""
     mlflow_bin = shutil.which("mlflow")
     if mlflow_bin is None:
         return None
@@ -220,12 +240,31 @@ def _bench_mlflow() -> float | None:
             mlflow.log_artifact(str(fixture_dir / "model.safetensors"))  # HTTP upload
             run_id = run_obj.info.run_id
 
-        download_dest = root / "downloaded"
-        start = time.perf_counter()
-        mlflow.artifacts.download_artifacts(  # HTTP download -- the fair comparison
-            run_id=run_id, artifact_path="model.safetensors", dst_path=str(download_dest),
+        def _api() -> float:
+            dest = root / f"dl-api-{time.monotonic_ns()}"
+            dest.mkdir()
+            start = time.perf_counter()
+            mlflow.artifacts.download_artifacts(  # HTTP download
+                run_id=run_id, artifact_path="model.safetensors", dst_path=str(dest),
+            )
+            return (time.perf_counter() - start) * 1000
+
+        script = (
+            "import sys, mlflow; mlflow.set_tracking_uri(sys.argv[1]); "
+            "mlflow.artifacts.download_artifacts(run_id=sys.argv[2], "
+            "artifact_path='model.safetensors', dst_path=sys.argv[3])"
         )
-        return (time.perf_counter() - start) * 1000
+
+        def _cli() -> float | None:
+            dest = root / f"dl-cli-{time.monotonic_ns()}"
+            dest.mkdir()
+            start = time.perf_counter()
+            done = subprocess.run([sys.executable, "-c", script, tracking_url, run_id, str(dest)],
+                                  capture_output=True)
+            return (time.perf_counter() - start) * 1000 if done.returncode == 0 else None
+
+        _api()  # untimed: first call pays lazy imports
+        return {"cli": _median([_cli() for _ in range(REPEATS)]), "api": _median([_api() for _ in range(REPEATS)])}
     finally:
         if server_proc is not None:
             server_proc.terminate()
@@ -243,7 +282,8 @@ def run(tool_order: list[str] | None = None) -> BenchmarkResult:
     av_result = _bench_av()
     git_lfs_whole = _bench_git_lfs()
     dvc_whole = _bench_dvc()
-    mlflow_whole = _bench_mlflow()
+    mlflow_result = _bench_mlflow() or {"cli": None, "api": None}
+    mlflow_whole, mlflow_api = mlflow_result["cli"], mlflow_result["api"]
 
     no_granularity_note = "no sub-file granularity — always fetches the whole file"
 
@@ -263,6 +303,18 @@ def run(tool_order: list[str] | None = None) -> BenchmarkResult:
         "mlflow": ToolStatus.AVAILABLE if mlflow_whole is not None else tools["mlflow"].status,
     }
 
+    api_values: dict[str, float | None] = {"av": av_result["api"], "git-lfs": None, "dvc": None, "mlflow": mlflow_api}
+    api_statuses: dict[str, ToolStatus] = {
+        "av": ToolStatus.AVAILABLE if av_result["api"] is not None else ToolStatus.NOT_INSTALLED,
+        "git-lfs": ToolStatus.NOT_APPLICABLE,
+        "dvc": ToolStatus.NOT_APPLICABLE,
+        "mlflow": ToolStatus.AVAILABLE if mlflow_api is not None else tools["mlflow"].status,
+    }
+    api_notes = {
+        "git-lfs": "no in-process Python API: its fetch is a command-line pull",
+        "dvc": "no in-process Python API: its fetch is a command-line pull",
+    }
+
     rows = [
         # claim_scope="unique": no competitor has sub-file granularity at all, so this row
         # is judged on "does av have a real number", not a competitor comparison (see
@@ -270,7 +322,13 @@ def run(tool_order: list[str] | None = None) -> BenchmarkResult:
         # inherits the result's default "speed" scope -- it's an ordinary head-to-head.
         Row(operation="fetch single layer", values=layer_values, statuses=layer_statuses,
             unit="ms", notes=layer_notes, claim_scope="unique"),
-        Row(operation="fetch whole checkpoint", values=whole_values, statuses=whole_statuses, unit="ms"),
+        Row(operation="fetch whole checkpoint", values=whole_values, statuses=whole_statuses, unit="ms",
+            notes={"mlflow": "timed in a fresh Python process, `import mlflow` included"}),
+        # Python API vs Python API, no process start on either side. av's registry runs in a
+        # Docker container behind Docker Desktop's network proxy; the MLflow server is a native
+        # process on loopback, so this row favours MLflow by construction.
+        Row(operation="fetch whole checkpoint (Python API)", values=api_values, statuses=api_statuses,
+            unit="ms", notes=api_notes),
     ]
 
     return BenchmarkResult(

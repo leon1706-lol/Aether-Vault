@@ -1,4 +1,4 @@
-# Weekly update PRs, one ecosystem each; minor and patch bumps arrive grouped, majors one PR each. Docker base images get
+# Weekly update PRs, one ecosystem per weekday and at most two open at a time so a bump never floods the runners;  minor and patch bumps arrive grouped, majors one PR each. Docker base images get
 # digest refreshes only, so a Python or Node version jump always needs a deliberate edit. tests/test_ci_policy.py pins
 # this set of ecosystems.
 version: 2
@@ -7,7 +7,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 5
+      day: "monday"
+    open-pull-requests-limit: 2
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
@@ -15,7 +16,8 @@ updates:
     directory: "/webui"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 5
+      day: "tuesday"
+    open-pull-requests-limit: 2
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
@@ -23,7 +25,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 5
+      day: "wednesday"
+    open-pull-requests-limit: 2
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
@@ -31,7 +34,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 5
+      day: "thursday"
+    open-pull-requests-limit: 2
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]

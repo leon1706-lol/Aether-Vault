@@ -179,9 +179,6 @@ def parse_expression(text: str, assume: str | None, declared: list[str]):
         raise SciError("expression is longer than 2000 characters")
     if not _ALLOWED_CHARS.match(text) or "__" in text:
         raise SciError(f"expression has characters outside letters, digits and + - * / ^ ( ) . , : {text[:60]!r}")
-    if re.search(r"(?:factorial|gamma|binomial)", text) and re.search(r"\d{4,}|\d\s*(?:\*\*|\^)|(?:\*\*|\^)\s*\d", text):
-        # These evaluate eagerly even in an unevaluated parse, so large numeric arguments are refused up front.
-        raise SciError("factorial/gamma/binomial with large or computed numeric arguments are refused")
     if re.search(r"\b(?:factorial|gamma|binomial)\b", text) and re.search(r"\d{4,}|\d\s*(?:\*\*|\^)|(?:\*\*|\^)\s*\d", text):
         # These evaluate eagerly even in an unevaluated parse, so large numeric arguments are refused up front.
         raise SciError("factorial/gamma/binomial with large or computed numeric arguments are refused")

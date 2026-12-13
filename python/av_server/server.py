@@ -150,6 +150,11 @@ AV_API_TOKEN = os.environ.get("AV_API_TOKEN", "").strip()
 # credentials (or the orchestration restarting/checking the server can never succeed),
 # and the Swagger/ReDoc docs have no way to attach our custom Bearer header anyway.
 _AUTH_EXEMPT_PATHS = {"/api/health", "/api/ready", "/docs", "/openapi.json", "/redoc"}
+# Login-flow routes a caller reaches BEFORE holding any credential; each authenticates the
+# request itself (state cookie, signed assertion, device code). SAML SLS stays protected: it
+# revokes sessions by NameID and does not verify the IdP's signature.
+_AUTH_EXEMPT_LOGIN = re.compile(
+    r"^/api/auth/(?:oidc/[^/]+/(?:login|callback)|device/(?:code|verify|token)|saml/[^/]+/(?:metadata|acs))$")
 
 
 @functools.lru_cache(maxsize=1)
@@ -258,7 +263,7 @@ async def _deny_401(request: Request) -> JSONResponse:
 
 
 async def require_token(request: Request, call_next):
-    if request.url.path in _AUTH_EXEMPT_PATHS:
+    if request.url.path in _AUTH_EXEMPT_PATHS or _AUTH_EXEMPT_LOGIN.match(request.url.path):
         return await call_next(request)
 
     scheme, _, supplied = request.headers.get("authorization", "").partition(" ")
@@ -812,6 +817,12 @@ async def upload_object(
         raise HTTPException(status_code=500, detail=str(exc))
 
 
+class _LargeChunkFileResponse(FileResponse):
+    """FileResponse with 1 MB reads: the default 64 KB costs a thread hop per chunk, which dominated a multi-MB download."""
+
+    chunk_size = 1024 * 1024
+
+
 @app.get("/api/objects/{hash}")
 def download_object(hash: str, request: Request) -> Response:
     if not re.match(r"^[a-f0-9]{64}$", hash):
@@ -828,7 +839,7 @@ def download_object(hash: str, request: Request) -> Response:
     # this one can never go stale. Starlette's FileResponse sets Content-Length, honors
     # `Range` requests (206 Partial Content, via os.stat + sendfile where available), and
     # handles `If-None-Match`/conditional requests against the ETag automatically.
-    return FileResponse(
+    return _LargeChunkFileResponse(
         obj_path, media_type="application/octet-stream",
         headers={"Cache-Control": "public, max-age=31536000, immutable", "ETag": f'"{hash}"'},
     )
@@ -4545,6 +4556,7 @@ async def delete_webhook(webhook_id: str, request: Request,
     row = (await db.execute(select(DBWebhook).where(DBWebhook.id == webhook_id))).scalar_one_or_none()
     if not row:
         raise HTTPException(status_code=404, detail="Webhook not found")
+    await db.execute(delete(DBWebhookDelivery).where(DBWebhookDelivery.webhook_id == webhook_id))
     await db.execute(delete(DBWebhook).where(DBWebhook.id == webhook_id))
     _audit(db, _identity(request), "webhook.delete", row.project_id, {"webhook_id": webhook_id}, status_code=200)
     await db.commit()
@@ -5283,7 +5295,8 @@ async def test_sso_provider(provider_id: str, request: Request, db: AsyncSession
                     "authorization_endpoint": metadata.get("authorization_endpoint"),
                     "token_endpoint": metadata.get("token_endpoint")}
         except Exception as exc:
-            return {"ok": False, "error": str(exc)}
+            logger.warning("idp test for %s failed: %s", provider_id, exc)
+            return {"ok": False, "error": "could not fetch the issuer metadata (see server log)"}
     else:
         return {"ok": bool(config.get("idp_metadata_url") or config.get("idp_metadata_xml")),
                 "note": "SAML providers are verified via a real ACS round trip "

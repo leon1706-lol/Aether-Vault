@@ -34,7 +34,9 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install Aether-Vault (builds the C++ core via pybind11)
-        run: pip install -e .[dev]
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Run full suite
         env:
@@ -61,7 +63,9 @@ jobs:
         # compile fails without this env var. 10.15 is the minimum that compiles.
         env:
           MACOSX_DEPLOYMENT_TARGET: "10.15"
-        run: pip install -e .[dev]
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Cross-OS golden-hash fixtures (env snapshot + CDC chunking)
         env:
@@ -88,7 +92,7 @@ jobs:
         env:
           MACOSX_DEPLOYMENT_TARGET: "10.15"
         run: |
-          python -m pip install build
+          python -m pip install --require-hashes -r requirements/ci/tools-build.txt
           python -m build --wheel
 
       - name: Install the built wheel into a clean venv
@@ -160,7 +164,8 @@ jobs:
       - name: Install Aether-Vault + postgresql-client (pg_dump/pg_restore)
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client
-          pip install -e .[dev]
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: "DR drill (Phase U: backup -> destroy -> restore)"
         shell: bash
@@ -205,7 +210,9 @@ jobs:
           python-version: "3.12"
 
       - name: Install Aether-Vault (current code)
-        run: pip install -e .[dev]
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Old-binary-vs-new-schema compatibility drill
         env:
@@ -225,7 +232,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: pip install pyyaml
+      - run: pip install --require-hashes -r requirements/ci/tools-yaml.txt
 
       - name: Deprecation registry dry-run
         run: python scripts/check_deprecations.py --dry-run

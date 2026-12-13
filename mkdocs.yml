@@ -112,6 +112,7 @@ nav:
       - Service levels: operations/sla.md
       - Objectives: operations/slo.md
       - Support: operations/support.md
+      - OpenSSF Best Practices: operations/best-practices.md
       - Security model: operations/security-model.md
   - Testing and verification:
       - Testing: testing/testing.md

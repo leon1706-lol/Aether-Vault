@@ -54,3 +54,19 @@ describe("CommitList", () => {
     expect(screen.getByText("just now")).toBeInTheDocument();
   });
 });
+
+describe("CommitList relative times", () => {
+  it("formats minutes, hours, days and older dates", () => {
+    const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+    const commits = [
+      makeCommit({ hash: "1".repeat(64), message: "m1", timestamp: ago(5_000) }),
+      makeCommit({ hash: "2".repeat(64), message: "m2", timestamp: ago(10 * 60_000) }),
+      makeCommit({ hash: "3".repeat(64), message: "m3", timestamp: ago(5 * 3_600_000) }),
+      makeCommit({ hash: "4".repeat(64), message: "m4", timestamp: ago(4 * 86_400_000) }),
+      makeCommit({ hash: "5".repeat(64), message: "m5", timestamp: ago(60 * 86_400_000) }),
+    ];
+    render(<CommitList commits={commits} loading={false} />);
+    for (const text of ["just now", "10m ago", "5h ago", "4d ago"]) expect(screen.getByText(text)).toBeInTheDocument();
+    expect(screen.getByText(new Date(commits[4].timestamp as string).toLocaleDateString())).toBeInTheDocument();
+  });
+});

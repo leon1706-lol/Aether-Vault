@@ -3,8 +3,12 @@ import os
 import json
 import shutil
 import hashlib
+import re
 from pathlib import Path
 from typing import AsyncIterator
+
+_HEX64 = re.compile(r"[0-9a-f]{64}")
+_TENANT_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
 class CASStorage:
     def __init__(self, base_path: Path = Path('/data')):
@@ -22,8 +26,12 @@ class CASStorage:
         this method has always used. A real tenant_id (`AV_CAS_ISOLATION=isolated`)
         nests the object under its own tenant directory instead, so two tenants'
         identical bytes are physically stored twice rather than deduplicated."""
+        if not _HEX64.fullmatch(sha256_hash):
+            raise ValueError("object hash must be 64 lowercase hex characters")
         if tenant_id is None:
             return self.objects_dir / sha256_hash[:2] / sha256_hash[2:]
+        if not _TENANT_ID.fullmatch(tenant_id):
+            raise ValueError("tenant id holds characters not allowed in a path")
         return self.objects_dir / tenant_id / sha256_hash[:2] / sha256_hash[2:]
 
     def _safe_ref_path(self, ref_name: str) -> Path:
