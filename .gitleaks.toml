@@ -15,6 +15,11 @@ useDefault = true
 
 [allowlist]
 description = "Known dev-only literals, not real secrets"
+# The desktop updater's PUBLIC key (the private half is git-ignored and lives in a CI secret); it must be committed.
+paths = [
+  '''desktop/updater\.pub''',
+  '''desktop/src-tauri/tauri\.conf\.json''',
+]
 regexTarget = "match"
 regexes = [
   # Postgres password for the LOCAL `db`/`db-primary`/`db-replica` containers only —

@@ -400,8 +400,8 @@ jobs:
           copy "*.deb" Aether-Vault_amd64.deb
           copy "*.rpm" Aether-Vault.x86_64.rpm
           ls stable
-          (cd stable && sha256sum * > "SHA256SUMS-desktop-${{ matrix.label }}.txt" 2>/dev/null || shasum -a 256 * > "SHA256SUMS-desktop-${{ matrix.label }}.txt")
-          gh release upload "$GITHUB_REF_NAME" stable/* --clobber
+          (cd stable && sha256sum ./* > "SHA256SUMS-desktop-${{ matrix.label }}.txt" 2>/dev/null || shasum -a 256 ./* > "SHA256SUMS-desktop-${{ matrix.label }}.txt")
+          gh release upload "$GITHUB_REF_NAME" ./stable/* --clobber
 
   # The wiki is generated from the repo (scripts/build_wiki.py), never edited by hand. Needs the WIKI_TOKEN secret (a PAT
   # with repo scope, since GITHUB_TOKEN cannot push to the wiki repository); without it the job reports and skips.

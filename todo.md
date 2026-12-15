@@ -39,3 +39,27 @@ Close what is still open after v1.10.0 and finish the desktop app's connection a
   flow, like `av login`), list and revoke API tokens, and show the backend status next to the existing Backend menu.
 - **Why the first launch skipped Connect.** The installed app opened the dashboard directly; find out why `needsConnect()` did not fire.
 - Tests: vitest for every new component, and a manual run in the installed app.
+
+## 3. GitHub code scanning (Security tab, open on 2026-12-15)
+
+Re-query after the push (`gh api "repos/leon1706-lol/Aether-Vault/code-scanning/alerts?state=open"`), fix what is still real in code, and
+dismiss the rest with a written reason. Open alerts then:
+
+- **CodeQL `py/path-injection`** (#3 #4 #8-#16 #24 in `python/av_server/storage.py`, #25 in `server.py`): v1.10.0 added path validation; confirm the
+  alerts close on the next scan, otherwise route every disk access through one validated helper that CodeQL recognises.
+- **CodeQL `py/url-redirection`** (#20 `sso_saml.py`, #94 `sso_oidc.py`) and **`py/cookie-injection`** (#95 `sso_oidc.py`): same check.
+- **CodeQL `py/weak-sensitive-data-hashing`** (#97 `client.py:68`): a token or key is hashed with a fast hash; use a keyed or slow hash, or
+  show it is only a cache key and dismiss it.
+- **CodeQL `py/clear-text-storage-sensitive-data`** (#93 `cmd_admin.py:249`): the secret is written to disk in plain text; write it 0600 or
+  encrypt it, or dismiss as a deliberate local credential file.
+- **CodeQL `actions/cache-poisoning`** (#92 `pages.yml:63`): remove the cache from the workflow that runs after another workflow.
+- **CodeQL `js/xss-through-dom`** (#91 `website/assets/site.js:53`): build the DOM with `textContent` instead of `innerHTML`.
+- **Gitleaks** (#89 `tauri.conf.json`, #90 `desktop/updater.pub`): the updater public key; allowlisted in `.gitleaks.toml`, dismiss as a false positive.
+- **Scorecard `BranchProtection`** (#88): needs a second reviewer to score fully, which a solo project cannot have; dismiss with that reason.
+
+## 4. First steps of the phase
+
+Look at the open pull requests (Dependabot's #33-#43 are superseded by v1.10.0: close them after the push) and at the CI of the
+V1.10.0 push; fix every failed job locally (`AGENTS.md`, "Start of every phase"). Known at the time of writing: the Windows and the
+`server-tests-windows` jobs were still running; `gitleaks`, `lint-workflows`, `Fuzz`, `plugin-tests`, `live-idp`, the nightly compat and
+mutation jobs and the Linux suite were fixed in the working tree as V1.10.0.1.

@@ -27,7 +27,7 @@ jobs:
 
       - name: Install Aether-Vault
         run: |
-          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sci.txt
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
           pip install --no-deps --no-build-isolation -e .
 
       - name: Run the mutation check

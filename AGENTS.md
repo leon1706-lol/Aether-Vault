@@ -16,6 +16,12 @@ defers to — part of the contract, not optional.
 - **`Aether-vault-Obsidian-Vault/`** — generated dependency/function graph for
   orientation; can be stale, cross-check against source.
 
+## Start of every phase
+
+Before any new work, in this order: (1) list open pull requests (`gh pr list`), Dependabot's first, and merge or fold in each one
+that passes; (2) check the last pushed commit's CI (`gh run list --branch master`) and, if any job failed, reproduce and fix it locally
+before starting the phase; say in the report whether the whole CI passed or what failed.
+
 ## Non-negotiables
 
 1. **Single commit writer.** Every commit (CLI, SDK, watch, plugins) funnels through

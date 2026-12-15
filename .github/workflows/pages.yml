@@ -1,10 +1,12 @@
 name: Pages
 
 # The product site (website/ via scripts/build_site.py), the documentation under /docs, the HTML coverage reports and the
-# test/coverage badges, published to GitHub Pages after the Tests workflow passes on master and again when a release is
-# published, so the version and the changelog follow the release (https://aether-vault.app/). Reads the tests workflow's artifacts; never deploys
-# from a pull request or a branch other than master.
+# test/coverage badges, published to GitHub Pages on every push to master and again when a release is published, so the
+# docs never wait for the test suite (https://aether-vault.app/). When the Tests workflow finishes, the site is rebuilt with
+# its coverage reports and badges, whatever its result. Never deploys from a pull request or a branch other than master.
 on:
+  push:
+    branches: [master]
   workflow_run:
     workflows: [Tests]
     types: [completed]
@@ -24,8 +26,8 @@ jobs:
   build:
     # a push to this repository's master only: a fork's pull request from a branch named master also reports head_branch master
     if: >-
-      github.event_name == 'workflow_dispatch' || github.event_name == 'release' || (github.event.workflow_run.conclusion == 'success'
-      && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'master'
+      github.event_name == 'workflow_dispatch' || github.event_name == 'release' || github.event_name == 'push'
+      || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'master'
       && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -53,6 +55,7 @@ jobs:
 
       - name: Download the tests workflow's coverage reports
         if: github.event_name == 'workflow_run' && github.event.workflow_run.head_sha == github.sha
+        continue-on-error: true  # a failed or cancelled Tests run may have uploaded nothing
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: "*"

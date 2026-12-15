@@ -217,7 +217,7 @@ def test_status_and_noop_add_do_not_load_rich_or_questionary(tmp_path):
 
 def test_list_commands_matches_full_expected_surface_without_importing_anything():
     expected = sorted([
-        "add", "add-user", "admin", "aero", "audit", "auth", "benchmark", "blackboard", "branch",
+        "add", "add-user", "admin", "aero", "audit", "auth", "backend", "benchmark", "blackboard", "branch",
         "budget", "canary", "card", "checkout", "clone", "commit", "compare", "completion", "config", "context", "critique",
         "daemon", "diff", "docs", "doctor", "env", "eval", "fetch", "file", "freeze", "gc", "graph", "handoff", "hardware", "help", "idp",
         "import-lightning", "import-mlflow", "import-pytorch", "import-transformers",

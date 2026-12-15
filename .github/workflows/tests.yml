@@ -387,7 +387,7 @@ jobs:
         # The lock resolves CPU-only torch (the default PyPI wheel is the ~2.5GB CUDA build; every test here runs
         # on CPU). [sign] so the signed-commit gate (tests/test_signing.py) runs here rather than skipping.
         run: |
-          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-plugins.txt
+          pip install --require-hashes --extra-index-url https://download.pytorch.org/whl/cpu -r requirements/ci/build.txt -r requirements/ci/dev-plugins.txt
           pip install --no-deps --no-build-isolation -e .
 
       - name: Run framework-plugin tests (+ signed-commit gate)
