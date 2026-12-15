@@ -176,9 +176,8 @@ Never enabled by default; costs nothing when unset. `--av-launcher-info` (hidden
 subcommand) prints `{"version","protocol","allowlist","exe"}` as JSON — used only by
 `tests/test_launcher_native.py` to introspect a build without guessing its version/paths.
 
-## The one checked-in binary
+## No binaries in git
 
-`precompiled/av_shim_win32.exe` (built from `av_launcher_shim.cpp`) is the only binary in git. It is the last-resort `av`
-on Windows when the real launcher's own build fails, because a failed toolchain cannot compile its own fallback, so it cannot
-be built on demand. Its SHA-256 is recorded in `precompiled/av_shim_win32.exe.sha256` and `tests/test_precompiled_shim.py`
-fails when the file and the recorded hash disagree; rebuild both together with `cl /O2 /Fe:av_shim_win32.exe av_launcher_shim.cpp`.
+The repository holds no compiled artifacts. When the launcher cannot be built (a source install with no working compiler),
+`setup.py` injects a `#!python` text shim as `av`, which POSIX runs through its shebang; on Windows use `av-py`, which is
+always installed. Wheels are built in CI with a toolchain and carry the real launcher.

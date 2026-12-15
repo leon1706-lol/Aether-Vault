@@ -143,6 +143,12 @@ av critique waive <critique-id> --resolution "accepted risk, ships behind a flag
 av improver promote <improver-id>
 ```
 
+The registry makes the final decision, not your machine. A promotion runs the local gates first and, when the
+branch has a published policy pack, the registry re-checks them (canary pass, signature, reviewer) and records the
+outcome as an event. `--force` therefore no longer bypasses a branch that requires canaries; it needs an
+`admin`-scoped token and is audited. A denial from the registry exits `16` (policy) or `19` (review) with the
+failed rule named, and `GET /api/improver-promotions` lists the current promotion and its history.
+
 ## 9. Record what was learned
 
 ```bash
@@ -154,6 +160,8 @@ av lessons update lessons.json
 
 `av search runs --metric val_loss --direction down` finds every run whose metric moved
 that direction relative to its parent — deterministic, structured, no LLM involved.
+`av lessons search "plateau"` and `av strategy search "plateau"` do a plain-text search over lessons and over
+strategy technique, outcome, hyperparameters and data mix.
 
 ## 10. Budgets and auto-stop — the loop stops itself
 
@@ -163,7 +171,8 @@ av budget consume <budget-id> --compute-seconds 900 --steps 2500
 ```
 
 Exceeding any dimension exits **17** (`budget_exhausted`) — the spend is recorded either
-way, never lost. `av run auto-stop-check <run-id> --metric val_loss --patience 5 --stop`
+way, never lost. Add `--auto-stop` to `budget consume` and the registry also stops the budget's run (and the runs
+descended from it) with `stop_reason: budget_exhausted`; the envelope lists them under `stopped_runs`. `av run auto-stop-check <run-id> --metric val_loss --patience 5 --stop`
 detects plateau/divergence/NaN against a run's own metric history and can stop the run
 directly with `--stop`; `av run branch-policy set --abandon-if "val_loss > 2.0"` +
 `av run branch-policy check <run-id>` gives the same recommendation for a scheduler to
@@ -182,6 +191,18 @@ recovery path. One command does both at once:
 ```bash
 av incident rollback --reason "regression caught by the nightly canary"
 ```
+
+For a full incident, `--all` also republishes the previous policy pack and `--model-to REV` moves the model
+branch back to a known-good revision, so the freeze, the improver, the policy and the model all return to the last
+good state in one call:
+
+```bash
+av incident rollback --reason "bad promotion" --all --model-to HEAD~3
+```
+
+Every mutating command an agent runs is also appended to `.av/actions.jsonl` automatically (set `AV_ACTION_LOG=0`
+to turn that off). `av run finish` publishes the log as a content-addressed object (`action_log_object` in the
+envelope) and `av replay-actions` replays it, so the audit trail needs no agent-side code.
 
 ## 12. The held-out eval vault
 

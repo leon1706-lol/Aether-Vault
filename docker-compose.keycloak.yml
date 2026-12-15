@@ -1,0 +1,23 @@
+# A real OIDC identity provider for tests/live_idp (marker `live_idp`): Keycloak with the `av` realm imported from
+# deploy/keycloak/realm.json. Dev-mode, plain HTTP, demo credentials. Not part of any production topology.
+#   docker compose -f docker-compose.keycloak.yml up -d --wait
+#   AV_LIVE_IDP_URL=http://localhost:8080/realms/av pytest tests/live_idp -m live_idp
+name: aether-vault-keycloak   # its own project, so it never touches the dev stack's containers or network
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0.7@sha256:4388e2379b7e870a447adbe7b80bd61f5fbf04e925832b19669fda4957f05a81
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ./deploy/keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080 && echo -e 'GET /realms/av/.well-known/openid-configuration HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 40

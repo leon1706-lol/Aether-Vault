@@ -135,7 +135,7 @@ export function Sidebar({ active, onSelect }: Props) {
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
-        <Image src="/logo.png" alt="Aether-Vault" width={140} height={91} priority />
+        <Image src="/logo.png" alt="Aether-Vault" width={96} height={96} priority />
         <p>ML Registry Dashboard</p>
       </div>
 

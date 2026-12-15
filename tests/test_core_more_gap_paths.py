@@ -14,6 +14,7 @@ from python.av_cli.main import cli
 
 
 def test_native_core_loader_caches_a_failed_import(monkeypatch):
+    monkeypatch.setattr(core, "_aether_core", core._aether_core)  # restored on teardown; the loader assigns it directly
     monkeypatch.setattr(core, "_aether_core_load_attempted", False)
     monkeypatch.setitem(sys.modules, "aether_core", None)
     assert core._get_aether_core() is None and core._aether_core_load_attempted is True

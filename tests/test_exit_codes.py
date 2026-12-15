@@ -557,3 +557,24 @@ def test_promote_dry_run_allow_exits_0_and_lands_nothing(repo):
 
     assert (repo / ".av" / "refs" / "heads" / "main").read_text().strip() == head_before, \
         "dry-run must not land anything even on what would be an ALLOW"
+
+
+def test_entitlement_denied_is_reported_as_a_plan_limit_with_exit_20(repo, monkeypatch):
+    from python.av_cli import admin_http
+    from python.av_cli import client as client_module
+
+    class Resp:
+        status_code = 403
+
+        def json(self):
+            return {"detail": "entitlement_denied: this tenant's plan does not include 'sso'"}
+
+    class Client:
+        server_url = "http://reg"
+        session = type("S", (), {"request": lambda self, *a, **k: Resp()})()
+
+    monkeypatch.setattr(client_module, "VaultClient", lambda *a: Client())
+    monkeypatch.setattr(admin_http, "resolve_remote", lambda root: ("http://reg", None))
+    result = invoke_json("tenant", "entitlements", "show", "acme")
+    assert result.exit_code == 20, result.output
+    assert "plan does not allow" in json.loads(result.output)["error"]["message"]

@@ -76,14 +76,19 @@ Usage: av admin backup create [OPTIONS] OUTPUT_DIR
   Write a full backup (db.dump + objects archive + manifest.json) to OUTPUT_DIR.
 
 Options:
-  --database-url TEXT      Full postgres[+asyncpg]:// URL. Defaults to $DATABASE_URL.
-  --data-dir PATH          Local CAS objects directory (the AV_DATA_DIR the engine uses). Defaults
-                           to $AV_DATA_DIR. Mutually exclusive with --engine-container.
-  --db-container TEXT      Run pg_dump inside this named Postgres container instead of requiring
-                           pg_dump on PATH (it always ships with the postgres image).
-  --engine-container TEXT  Tar the CAS objects tree via `docker exec` against this named engine
-                           container's /data instead of a local --data-dir.
-  --help                   Show this message and exit.
+  --database-url TEXT       Full postgres[+asyncpg]:// URL. Defaults to $DATABASE_URL.
+  --data-dir PATH           Local CAS objects directory (the AV_DATA_DIR the engine uses). Defaults
+                            to $AV_DATA_DIR. Mutually exclusive with --engine-container.
+  --db-container TEXT       Run pg_dump inside this named Postgres container instead of requiring
+                            pg_dump on PATH (it always ships with the postgres image).
+  --engine-container TEXT   Tar the CAS objects tree via `docker exec` against this named engine
+                            container's /data instead of a local --data-dir.
+  --encrypt / --no-encrypt  Encrypt db.dump and the objects archive with the passphrase in
+                            $AV_BACKUP_PASSPHRASE (scrypt + AES-256-GCM). Default: on when that
+                            variable is set.
+  --sign-key FILE           ed25519 PEM key that signs manifest.json. Defaults to
+                            $AV_AUDIT_SIGNING_KEY_PATH; unsigned when absent.
+  --help                    Show this message and exit.
 ```
 
 #### `av admin backup restore`
@@ -102,6 +107,10 @@ Options:
   --engine-container TEXT  Restore the objects tree via docker exec into this named engine
                            container's /data.
   --force                  Restore even if the target database is not empty.
+  --allow-unsigned         Restore a backup whose manifest.sig is missing or invalid (default:
+                           refuse).
+  --trusted-key TEXT       Hex ed25519 public key the manifest must be signed by (default: any valid
+                           signature).
   --help                   Show this message and exit.
 ```
 
@@ -197,10 +206,24 @@ Options:
   --help  Show this message and exit.
 
 Commands:
+  anchor  Append the audit chain's current head to ANCHORS_PATH (an append-only file kept OFF...
   export  Export the FILTERED audit trail (no pagination) as jsonl or csv, for compliance.
   list    List recent audit entries from the configured registry.
   prune   Prune old audit entries on the registry.
   verify  Verify the audit log's hash chain is intact (v1.3.3, WP-32) — reports the first...
+```
+
+### `av audit anchor`
+
+```text
+Usage: av audit anchor [OPTIONS] ANCHORS_PATH
+
+  Append the audit chain's current head to ANCHORS_PATH (an append-only file kept OFF the database
+  host). Run it on a schedule; `av audit verify --anchors` later proves nothing before an anchor was
+  rewritten.
+
+Options:
+  --help  Show this message and exit.
 ```
 
 ### `av audit export`
@@ -284,6 +307,9 @@ Options:
   --expect-last-hash TEXT  With --export: the head hash you recorded elsewhere. An export whose last
                            row differs was truncated or extended, which a valid chain alone cannot
                            reveal.
+  --anchors FILE           Also check every anchor recorded by `av audit anchor` in this file: a row
+                           whose hash no longer matches was rewritten after it was anchored, and a
+                           vanished row was deleted.
   --help                   Show this message and exit.
 ```
 
@@ -412,6 +438,67 @@ Options:
   --help  Show this message and exit.
 ```
 
+## `av backend`
+
+```text
+Usage: av backend [OPTIONS] COMMAND [ARGS]...
+
+  Control the local registry backend (the Docker stack) and the desktop app's auto-start.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  autostart  Turn the desktop app's automatic backend start on or off (shared with its Backend...
+  start      Start the backend if it is not already running.
+  status     Show whether the backend answers, whether Docker is usable and whether auto-start...
+  stop       Stop the backend containers (data is kept).
+```
+
+### `av backend autostart`
+
+```text
+Usage: av backend autostart [OPTIONS] [on|off|status]
+
+  Turn the desktop app's automatic backend start on or off (shared with its Backend menu).
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av backend start`
+
+```text
+Usage: av backend start [OPTIONS]
+
+  Start the backend if it is not already running.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av backend status`
+
+```text
+Usage: av backend status [OPTIONS]
+
+  Show whether the backend answers, whether Docker is usable and whether auto-start is on.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av backend stop`
+
+```text
+Usage: av backend stop [OPTIONS]
+
+  Stop the backend containers (data is kept).
+
+Options:
+  --help  Show this message and exit.
+```
+
 ## `av benchmark`
 
 ```text
@@ -440,7 +527,7 @@ Options:
                          zero if any regression is found.
   --repeat INTEGER       Run each benchmark this many times (each a fully independent run) and
                          report the median -- lower per-benchmark noise than a single-shot timing.
-                         [default: 3]
+                         [default: 5]
   --no-daemon            Force AV_NO_DAEMON=1 for every av subprocess this run spawns, capturing the
                          cold (no background daemon) numbers instead of the product default. Not the
                          default methodology -- see METHODOLOGY_NOTES.
@@ -550,6 +637,8 @@ Options:
   --compute-seconds FLOAT
   --storage-bytes INTEGER
   --steps INTEGER
+  --auto-stop              If this spend exhausts the budget, also stop the run (or lineage) it
+                           covers.
   --help                   Show this message and exit.
 ```
 
@@ -1054,30 +1143,49 @@ Options:
   --help                    Show this message and exit.
 ```
 
+## `av docs`
+
+```text
+Usage: av docs [OPTIONS] COMMAND [ARGS]...
+
+  Docs maintenance (source checkout only).
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  sync  Refresh every stale number in the docs from the repo (facts, CLI reference, benchmark...
+```
+
+### `av docs sync`
+
+```text
+Usage: av docs sync [OPTIONS]
+
+  Refresh every stale number in the docs from the repo (facts, CLI reference, benchmark tables).
+
+Options:
+  --check  Write nothing; exit 15 (validation) when anything is stale.
+  --help   Show this message and exit.
+```
+
 ## `av doctor`
 
 ```text
 Usage: av doctor [OPTIONS]
 
   Diagnose common repo and environment problems. Read-only by default; pass --fix to repair what's
-  safely recoverable, or --fix --dry-run to preview. `--compose PATH` is a completely different mode
-  (a compose-file migration tool, not a repo diagnostic).
+  safely recoverable, or --fix --dry-run to preview.
 
 Options:
-  --fix           Repair fixable issues: re-link pointers, clear tmp leftovers, clear/retry pending-
-                  push entries.
-  --dry-run       With --fix, preview what would be repaired without changing anything.
-  --speed         Also print a read-only timing snapshot of this repo's hot paths (index load,
-                  config load, file scan, storage stats).
-  --compose FILE  v1.3.0: instead of diagnosing a repo, rewrite a pinned legacy two-container
-                  (aether-vault-server + aether-vault-webui) compose file at PATH into the
-                  consolidated one-container AV_ENGINE_ROLE=all form. Dry-run by default (prints the
-                  rewrite); pass --write to apply it. See docs/getting-started/migrate-engine-
-                  image.md.
-  --write         With --compose, apply the rewrite in place instead of only previewing it.
-  --resources     Also report memory: this process' and the daemon's RSS, free RAM, the effective
-                  staging worker count, and which low-memory knobs to set on this machine.
-  --help          Show this message and exit.
+  --fix        Repair fixable issues: re-link pointers, clear tmp leftovers, clear/retry pending-
+               push entries.
+  --dry-run    With --fix, preview what would be repaired without changing anything.
+  --speed      Also print a read-only timing snapshot of this repo's hot paths (index load, config
+               load, file scan, storage stats).
+  --resources  Also report memory: this process' and the daemon's RSS, free RAM, the effective
+               staging worker count, and which low-memory knobs to set on this machine.
+  --help       Show this message and exit.
 ```
 
 ## `av env`
@@ -1906,9 +2014,15 @@ Usage: av incident [OPTIONS] {rollback}
 
   `av incident rollback` — freeze, then roll back the active improver in one command.
 
+  With `--all` the same call also re-publishes the previous policy pack and, given `--model-to`,
+  moves the branch back to a known-good commit; the project stays frozen until `av freeze off`.
+
 Options:
-  --reason TEXT  [default: incident rollback]
-  --help         Show this message and exit.
+  --reason TEXT   [default: incident rollback]
+  --all           Also return the policy pack to the previous one, and the branch to --model-to.
+  --model-to REV  With --all: move the current branch (the model ref) back to REV (index reset,
+                  files untouched).
+  --help          Show this message and exit.
 ```
 
 ## `av init`
@@ -1958,8 +2072,22 @@ Options:
   --help  Show this message and exit.
 
 Commands:
+  search  Find the lessons versions whose document mentions QUERY (case-insensitive), newest...
   show    Show the CURRENT (latest) lessons document.
   update  Publish FILE as the new current lessons version.
+```
+
+### `av lessons search`
+
+```text
+Usage: av lessons search [OPTIONS] QUERY
+
+  Find the lessons versions whose document mentions QUERY (case-insensitive), newest first.
+
+Options:
+  --project TEXT
+  --limit INTEGER RANGE  [default: 20; 1<=x<=200]
+  --help                 Show this message and exit.
 ```
 
 ### `av lessons show`
@@ -2774,6 +2902,8 @@ Options:
   --resume / --no-resume  Skip network I/O for objects/commits/refs a previous run into the same
                           OUT_DIR already completed (tracked in OUT_DIR/.export-state.json). --no-
                           resume forces a full pass regardless of prior state.  [default: resume]
+  --sign-key FILE         ed25519 PEM key that signs manifest.json. Defaults to
+                          $AV_AUDIT_SIGNING_KEY_PATH; unsigned when absent.
   --help                  Show this message and exit.
 ```
 
@@ -2874,6 +3004,10 @@ Options:
                           ARCHIVE_DIR/.restore-state.json). --no-resume re-attempts everything —
                           safe either way since every write here is already idempotent (409/200 on
                           duplicate), just not free.  [default: resume]
+  --allow-unsigned        Restore an archive whose manifest.sig is missing or invalid (default:
+                          refuse).
+  --trusted-key TEXT      Hex ed25519 public key the manifest must be signed by (default: any valid
+                          signature).
   --help                  Show this message and exit.
 ```
 
@@ -3670,6 +3804,63 @@ Options:
   --help                 Show this message and exit.
 ```
 
+## `av secrets`
+
+```text
+Usage: av secrets [OPTIONS] COMMAND [ARGS]...
+
+  Encrypt the deployment .env at rest (seal / unseal / status).
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  seal    Encrypt ENV_FILE into OUT under $AV_SECRETS_KEY.
+  status  Report whether secrets sit in plaintext (exit 15 when they do).
+  unseal  Decrypt a sealed env file; fails closed on a wrong key or an altered file.
+```
+
+### `av secrets seal`
+
+```text
+Usage: av secrets seal [OPTIONS]
+
+  Encrypt ENV_FILE into OUT under $AV_SECRETS_KEY.
+
+Options:
+  --env-file FILE  [default: .env]
+  --out FILE       [default: .env.sealed]
+  --remove-plain   Delete the plaintext --env-file after sealing it.
+  --help           Show this message and exit.
+```
+
+### `av secrets status`
+
+```text
+Usage: av secrets status [OPTIONS]
+
+  Report whether secrets sit in plaintext (exit 15 when they do).
+
+Options:
+  --env-file FILE  [default: .env]
+  --sealed FILE    [default: .env.sealed]
+  --help           Show this message and exit.
+```
+
+### `av secrets unseal`
+
+```text
+Usage: av secrets unseal [OPTIONS]
+
+  Decrypt a sealed env file; fails closed on a wrong key or an altered file.
+
+Options:
+  --in FILE   [default: .env.sealed]
+  --out FILE  Write the plaintext here (0600). Without it, nothing is written.
+  --stdout    Print the plaintext to stdout for a start-up pipe (human output mode only).
+  --help      Show this message and exit.
+```
+
 ## `av show`
 
 ```text
@@ -3812,7 +4003,7 @@ Usage: av strategy search [OPTIONS]
 Options:
   --technique TEXT
   --outcome [worked|failed|inconclusive]
-  --q TEXT                        Substring match over technique names.
+  --q TEXT                        Substring match over technique, outcome and hyperparameters.
   --project TEXT
   --help                          Show this message and exit.
 ```
@@ -4063,12 +4254,13 @@ Options:
   --help  Show this message and exit.
 
 Commands:
-  create   Provision a new tenant (requires an admin-scoped credential).
-  list     List every tenant on the registry (admin scope).
-  resume   Lift a tenant suspension.
-  show     Show your own tenant, or TENANT_REF (slug or id; needs the admin scope).
-  suspend  Suspend a tenant: every one of its credentials answers tenant_denied (22) until...
-  update   Rename a tenant and/or replace its settings.
+  create        Provision a new tenant (requires an admin-scoped credential).
+  entitlements  A tenant's plan: which paid features it may use and how many active users it...
+  list          List every tenant on the registry (admin scope).
+  resume        Lift a tenant suspension.
+  show          Show your own tenant, or TENANT_REF (slug or id; needs the admin scope).
+  suspend       Suspend a tenant: every one of its credentials answers tenant_denied (22) until...
+  update        Rename a tenant and/or replace its settings.
 ```
 
 ### `av tenant create`
@@ -4077,6 +4269,47 @@ Commands:
 Usage: av tenant create [OPTIONS] SLUG NAME
 
   Provision a new tenant (requires an admin-scoped credential).
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av tenant entitlements`
+
+```text
+Usage: av tenant entitlements [OPTIONS] COMMAND [ARGS]...
+
+  A tenant's plan: which paid features it may use and how many active users it may have.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  set   Set TENANT_REF's plan, seat limit and enabled features.
+  show  Show TENANT_REF's entitlements (none = unrestricted).
+```
+
+#### `av tenant entitlements set`
+
+```text
+Usage: av tenant entitlements set [OPTIONS] TENANT_REF
+
+  Set TENANT_REF's plan, seat limit and enabled features.
+
+Options:
+  --plan TEXT            community | team | enterprise | custom (defaults come from the plan).
+  --seats INTEGER RANGE  Active users allowed; 0 = unlimited.  [x>=0]
+  --feature TEXT         Enabled feature (repeatable; sso, scim, audit_export, rsi, or *).
+  --clear                Remove the record: the tenant becomes unrestricted again.
+  --help                 Show this message and exit.
+```
+
+#### `av tenant entitlements show`
+
+```text
+Usage: av tenant entitlements show [OPTIONS] TENANT_REF
+
+  Show TENANT_REF's entitlements (none = unrestricted).
 
 Options:
   --help  Show this message and exit.
@@ -4209,12 +4442,15 @@ Usage: av token create [OPTIONS] NAME
   retrievable again (only its hash is stored server-side).
 
 Options:
-  --scope TEXT               Restrict this token to specific permissions (repeatable), e.g. --scope
-                             improver:write --scope review. Omit for a token that carries exactly
-                             its creator's role-derived permissions.
-  --expires-in-days INTEGER  Optional: this token stops authenticating after N days (default: never
-                             expires).
-  --help                     Show this message and exit.
+  --scope TEXT                    Restrict this token to specific permissions (repeatable), e.g.
+                                  --scope improver:write --scope review. Omit for a token that
+                                  carries exactly its creator's role-derived permissions.
+  --expires-in-days INTEGER RANGE
+                                  This token stops authenticating after N days (default: the
+                                  registry's AV_TOKEN_DEFAULT_TTL_DAYS, 90 unless changed).  [x>=1]
+  --no-expiry                     Mint a token that never expires (an explicit opt-out of the
+                                  default lifetime).
+  --help                          Show this message and exit.
 ```
 
 ### `av token list`
@@ -4511,6 +4747,7 @@ Commands:
   deliveries  v1.2.5: inspect the delivery ledger — attempts, outcomes, dead-letters.
   enable      v1.2.5: re-enable a webhook (e.g. after it auto-disabled) and clear its failure...
   list        List webhooks (secrets masked — never printed in full).
+  purge       Delete failed or dead deliveries from the ledger (pending and delivered rows are...
   remove      Delete a webhook subscription by id.
   replay      v1.2.5: re-queue one failed/dead delivery for immediate retry.
   show        v1.2.5: config + health summary + last 5 delivery outcomes for one webhook.
@@ -4571,6 +4808,20 @@ Options:
   --help  Show this message and exit.
 ```
 
+### `av webhooks purge`
+
+```text
+Usage: av webhooks purge [OPTIONS]
+
+  Delete failed or dead deliveries from the ledger (pending and delivered rows are never touched).
+
+Options:
+  --status [failed|dead]  Which ledger rows to delete.  [required]
+  --webhook-id TEXT       Only this webhook's rows.
+  -y, --yes               Do not ask first.
+  --help                  Show this message and exit.
+```
+
 ### `av webhooks remove`
 
 ```text
@@ -4623,7 +4874,7 @@ Usage: av webui [OPTIONS]
   Start the Aether-Vault Web UI dashboard and open it in the browser.
 
   1. Checks that Docker is running
-  2. Starts the aether-vault-webui container (+ deps) via docker-compose
+  2. Starts the aether-vault-engine container (+ deps) via docker-compose
   3. Waits for the UI to become ready
   4. Opens http://localhost:3000 in the default browser
 

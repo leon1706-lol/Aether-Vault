@@ -58,7 +58,7 @@ def strategy_add(technique: str, outcome: str, hyperparameters: str | None, data
 @strategy.command("search")
 @click.option("--technique", default=None)
 @click.option("--outcome", type=click.Choice(["worked", "failed", "inconclusive"]), default=None)
-@click.option("--q", "query", default=None, help="Substring match over technique names.")
+@click.option("--q", "query", default=None, help="Substring match over technique, outcome and hyperparameters.")
 @click.option("--project", "project_id", default=None)
 def strategy_search(technique: str | None, outcome: str | None, query: str | None,
                     project_id: str | None) -> None:

@@ -1,7 +1,6 @@
 // lib/api.ts — typed API client for Aether-Vault FastAPI server
 
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+import { apiBase } from "@/lib/config";
 
 // "Protected" mode support — see TokenGate.tsx. The token lives in localStorage, not a
 // build-time env var, since it's set at runtime long after the webui image is built.
@@ -103,7 +102,7 @@ async function fetchJSON<T>(path: string, options?: RequestInit): Promise<T> {
   const headers = new Headers(options?.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetch(`${apiBase()}${path}`, {
     next: { revalidate: 0 },
     ...options,
     headers,

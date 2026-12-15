@@ -202,3 +202,22 @@ def test_an_unrunnable_python_override_is_reported(native_repo, tmp_path):
     fake.chmod(0o644)
     result = run(native_repo, "--help", env=_clean_env({"AV_NO_DAEMON": "1", "AV_PYTHON": str(fake)}))
     assert result.returncode == 1 and "could not find a Python interpreter" in result.stderr
+
+
+def test_a_commit_carries_an_intent_id_and_a_fallback_inherits_it(native_repo, tmp_path):
+    key = key_file(tmp_path)
+    fake = FakeDaemon(lambda req: None)  # hangs up: the reply is lost after the request was sent
+    seen = tmp_path / "intent-seen"
+    python = tmp_path / "fake-python"
+    python.write_text(f'#!/bin/sh\nprintf "%s" "$AV_COMMIT_INTENT" > "{seen}"\n')
+    python.chmod(0o755)
+    try:
+        discovery(native_repo, endpoint=fake.path, key_path=key)
+        run(native_repo, "commit", "-m", "x", env=_clean_env({"AV_PYTHON": str(python)}))
+        intent = fake.requests[0]["intent_id"]
+        assert len(intent) == 32 and set(intent) <= set("0123456789abcdef")
+        assert seen.read_text() == intent
+        run(native_repo, "status", env=_clean_env({"AV_PYTHON": str(python)}))
+        assert "intent_id" not in fake.requests[1]
+    finally:
+        fake.close()

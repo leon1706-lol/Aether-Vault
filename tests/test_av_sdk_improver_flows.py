@@ -209,6 +209,21 @@ def test_promote_without_policy_dry_run_and_force(env, monkeypatch):
     assert code(exc) == "policy_denied"
 
 
+def test_the_registry_decision_outranks_the_local_gate(env, monkeypatch):
+    repo, client, root = env
+    import av_cli.cmd_improver as cmd_improver
+
+    denial = {"allowed": False, "policy_pack_id": "p1", "rule": "require_canaries", "reason": "no passing canary"}
+    monkeypatch.setattr(cmd_improver, "_server_promotion", lambda *a: denial)
+    preview = repo.improver_promote("imp-1", dry_run=True)
+    assert preview["decision"] == "deny" and preview["rule"] == "require_canaries"
+    with pytest.raises(SDKError) as exc:
+        repo.improver_promote("imp-1")
+    assert code(exc) == "policy_denied"
+    monkeypatch.setattr(cmd_improver, "_server_promotion", lambda *a: {**denial, "allowed": True, "rule": None, "reason": "ok"})
+    assert repo.improver_promote("imp-1")["allowed"] is True
+
+
 def test_freeze_blocks_self_edits(env):
     repo, client, root = env
     import av_cli.cmd_freeze as freeze_mod

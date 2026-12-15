@@ -598,6 +598,28 @@ def test_the_teardown_watchdog_leaves_with_pytests_own_result(capsys):
     assert done.wait(5.0) and left == [1, 0]
 
 
+def test_the_watchdog_names_the_non_daemon_threads_that_block_exit(capsys):
+    import io
+    import threading
+
+    from conftest import dump_exit_blockers
+
+    release = threading.Event()
+    worker = threading.Thread(target=release.wait, name="blocker-under-test")
+    worker.start()
+    try:
+        out = io.StringIO()
+        blockers = dump_exit_blockers(out)
+        assert any(name.startswith("blocker-under-test") for name in blockers)
+        text = out.getvalue()
+        assert "non-daemon threads still alive" in text and "--- thread blocker-under-test (daemon=False)" in text
+        dump_exit_blockers()  # default stream is stderr
+        assert "non-daemon threads still alive" in capsys.readouterr().err
+    finally:
+        release.set()
+        worker.join()
+
+
 def test_a_stopped_teardown_watchdog_never_fires():
     import time
 
@@ -607,3 +629,21 @@ def test_a_stopped_teardown_watchdog_never_fires():
     teardown_watchdog(lambda: False, seconds=0.2, exit_process=left.append).cancel()
     time.sleep(0.3)
     assert left == []
+
+
+def test_restoring_a_file_to_its_committed_content_leaves_status_clean(repo):
+    commit_file(repo, "m.bin", "model" * 100, "a")
+    (repo / "m.bin").unlink()
+    assert invoke("restore", "--source", "HEAD", "m.bin").exit_code == 0
+    assert json.loads(invoke("--output", "json", "status").output)["data"]["modified"] == []
+    (repo / "m.bin").write_text("edited")
+    assert invoke("restore", "--source", "HEAD", "m.bin").exit_code == 0
+    assert json.loads(invoke("--output", "json", "status").output)["data"]["modified"] == []
+
+
+def test_restoring_an_older_version_stays_modified_against_the_index(repo):
+    first = commit_file(repo, "m.txt", "one", "a")
+    commit_file(repo, "m.txt", "two", "b")
+    assert invoke("restore", "--source", first, "m.txt").exit_code == 0
+    assert (repo / "m.txt").read_text() == "one"
+    assert json.loads(invoke("--output", "json", "status").output)["data"]["modified"] == ["m.txt"]

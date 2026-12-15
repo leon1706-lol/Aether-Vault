@@ -211,6 +211,24 @@ def deliveries(webhook_id: str | None, status: str | None, event_kind: str | Non
 
 
 @webhooks.command()
+@click.option("--status", required=True, type=click.Choice(["failed", "dead"]), help="Which ledger rows to delete.")
+@click.option("--webhook-id", default=None, help="Only this webhook's rows.")
+@click.option("-y", "--yes", is_flag=True, help="Do not ask first.")
+def purge(status: str, webhook_id: str | None, yes: bool) -> None:
+    """Delete failed or dead deliveries from the ledger (pending and delivered rows are never touched)."""
+    repo_root = ensure_repo()
+    if not yes and current_output_mode() != "json":
+        click.confirm(f"Delete every {status} delivery" + (f" of webhook {webhook_id}" if webhook_id else "") + "?", abort=True)
+    params = {"status": status, **({"webhook_id": webhook_id} if webhook_id else {})}
+    resp = _request(_client(repo_root), "DELETE", "/api/admin/webhook-deliveries", params=params)
+    body = resp.json()
+    if current_output_mode() == "json":
+        emit_json(None, "webhooks purge", data=body)
+        return
+    click.secho(f"Deleted {body['deleted']} {status} delivery row(s).", fg="green")
+
+
+@webhooks.command()
 @click.argument("delivery_id", type=int)
 def replay(delivery_id: int) -> None:
     """v1.2.5: re-queue one failed/dead delivery for immediate retry."""

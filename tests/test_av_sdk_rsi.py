@@ -157,6 +157,7 @@ def _fake_client(monkeypatch, reg: _FakeRegistry):
                 bid = url.split("/api/budgets/")[1].split("/consume")[0]
                 row = reg.budgets[bid]
                 row["compute_seconds_used"] += body.get("compute_seconds", 0)
+                reg.last_consume = body
                 limit = row.get("compute_seconds_limit")
                 exhausted = limit is not None and row["compute_seconds_used"] > limit
                 return _FakeResponse(200, {**row, "exhausted": exhausted,
@@ -293,8 +294,10 @@ def test_budget_consume_raises_typed_error_on_exhaustion(repo, fake_reg):
     with Repo(repo) as r:
         budget = r.budget_set("run-1", compute_seconds_limit=10.0)
         r.budget_consume(budget["id"], compute_seconds=5.0)
+        assert "auto_stop" not in fake_reg.last_consume
         with pytest.raises(SDKError) as ei:
-            r.budget_consume(budget["id"], compute_seconds=10.0)
+            r.budget_consume(budget["id"], compute_seconds=10.0, auto_stop=True)
+        assert fake_reg.last_consume["auto_stop"] is True
         assert ei.value.code == "budget_exhausted"
         assert ei.value.exit_code == 17
         shown = r.budget_show(budget["id"])

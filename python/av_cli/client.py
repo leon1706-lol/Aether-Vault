@@ -1,5 +1,7 @@
+import contextlib
 import hashlib
 import os
+import threading
 import time
 import uuid
 import click
@@ -52,6 +54,35 @@ class ObjectIntegrityError(Exception):
     match the hash they were fetched by -- never propagated to a caller (download_object
     catches it and returns False, same contract as any other download failure), just gives
     the log line a precise reason instead of a bare False."""
+
+
+_SHARED_CLIENTS: "dict[tuple[str, str], VaultClient]" = {}
+_SHARED_LOCK = threading.Lock()
+_SHARED_MAX = 4
+
+
+def shared_client(server_url: str = 'http://localhost:8000', api_token: str | None = None) -> "VaultClient":
+    """A process-wide client for (url, token): repeated calls reuse one session, so a long-lived process (the daemon, an
+    SDK caller) skips connection setup. A different url or token is a different client, so a config change never reuses
+    stale credentials; the least recently used one beyond four is closed."""
+    key = (server_url.rstrip('/'), hashlib.sha256((api_token or "").encode("utf-8")).hexdigest())
+    with _SHARED_LOCK:
+        client = _SHARED_CLIENTS.pop(key, None) or VaultClient(server_url, api_token)
+        _SHARED_CLIENTS[key] = client
+        while len(_SHARED_CLIENTS) > _SHARED_MAX:
+            _SHARED_CLIENTS.pop(next(iter(_SHARED_CLIENTS))).close()
+        return client
+
+
+def drop_shared_clients() -> int:
+    """Closes and forgets every shared client (idle trim, config change); returns how many there were."""
+    with _SHARED_LOCK:
+        clients = list(_SHARED_CLIENTS.values())
+        _SHARED_CLIENTS.clear()
+    for client in clients:
+        with contextlib.suppress(Exception):  # a half-broken client must not block the trim
+            client.close()
+    return len(clients)
 
 
 class VaultClient:
@@ -141,6 +172,40 @@ class VaultClient:
         finally:
             if tmp_path and tmp_path.exists():
                 tmp_path.unlink()
+
+    def download_objects_batch(self, items: dict[str, Path]) -> set[str]:
+        """Fetches many small objects in one request; returns the hashes stored under their destination paths. Every
+        frame is verified against its own hash before it is published. Returns an empty set when the server predates the
+        endpoint or the request fails, so the caller falls back to per-object downloads."""
+        if not items:
+            return set()
+        done: set[str] = set()
+        try:
+            with self.session.post(f"{self.server_url}/api/sync/batch-download", json=list(items), stream=True,
+                                   timeout=self._timeout) as resp:
+                self._raise_for_auth(resp)
+                if resp.status_code != 200:
+                    return set()
+                stream = resp.raw
+                while header := stream.read(72, decode_content=True):
+                    if len(header) != 72:
+                        break
+                    digest_hex, size = header[:64].decode("ascii"), int.from_bytes(header[64:], "big")
+                    data = stream.read(size, decode_content=True)
+                    dest = items.get(digest_hex)
+                    if len(data) != size or dest is None or hashlib.sha256(data).hexdigest() != digest_hex:
+                        break
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    tmp = dest.with_name(dest.name + f".tmp.{uuid.uuid4().hex}")
+                    try:
+                        tmp.write_bytes(data)
+                        tmp.replace(dest)
+                    finally:
+                        tmp.unlink(missing_ok=True)
+                    done.add(digest_hex)
+        except (requests.exceptions.RequestException, ValueError, OSError):
+            pass
+        return done
 
     def object_exists(self, sha256_hash: str) -> bool:
         url = f"{self.server_url}/api/objects/{sha256_hash}"

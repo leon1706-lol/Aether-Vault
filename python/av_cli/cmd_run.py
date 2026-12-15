@@ -105,6 +105,18 @@ def start(name: str | None, parent_run_id: str | None, kind: str, improver_id: s
                 fg="green")
 
 
+def _publish_actions(repo_root, client, run_id: str | None) -> str | None:
+    """Publishes the agent action log under this run so `av replay-actions RUN_ID` works; best effort, offline = None."""
+    from .actionlog import publish_action_log
+
+    try:
+        if not client.server_available():
+            return None
+        return publish_action_log(repo_root, client, load_config(repo_root)["project_id"], run_id)
+    except Exception:
+        return None
+
+
 @run.command()
 @click.option("--fail", "as_failed", is_flag=True, default=False, help="Mark as failed.")
 @click.option("--metric", "metrics_raw", multiple=True, help="key=value final metric.")
@@ -145,9 +157,10 @@ def finish(metrics_raw: tuple, as_failed: bool) -> None:
     except Exception:
         handoff_written = False
 
+    actions_published = _publish_actions(repo_root, client, run_id)
     path.unlink(missing_ok=True)
     if current_output_mode() == "json":
-        emit_json(None, "run finish", data={"run_id": run_id, "status": status,
+        emit_json(None, "run finish", data={"run_id": run_id, "status": status, "action_log_object": actions_published,
                                             "metrics_summary": summary,
                                             "delivered_to_registry": delivered,
                                             "handoff_written": handoff_written})

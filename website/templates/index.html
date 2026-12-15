@@ -1,0 +1,101 @@
+<main>
+<section class="hero"><div class="wrap">
+  <a class="pill reveal" href="{{repo}}/releases/latest"><b>{{version}}</b> — out now</a>
+  <h1 class="reveal" style="margin-top:1.5rem"><span class="l1">Version control for</span>
+    <span class="l2"><span data-typewriter='["model checkpoints","datasets","training runs","autonomous agents"]'>model checkpoints</span><span class="cursor"></span></span></h1>
+  <p class="lead reveal">Content-addressed storage for ML artifacts. {{hashing}} faster hashing than Git LFS, {{storage}} less storage across fine-tunes, and pushes that wait for the network instead of failing.</p>
+  <div class="actions reveal">
+    <a class="btn primary" data-os-link data-base="{{download}}" href="{{download}}Aether-Vault_x64-setup.exe">Download for <span data-os>Windows</span> <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a class="btn" href="#" data-copy="pip install aether-vault"><code>pip install aether-vault</code></a>
+  </div>
+  <div class="os-row muted mono" style="font-size:12px"><span>Windows</span><span>macOS</span><span>Linux</span></div>
+  <div class="stats" data-stagger>
+    <div><strong>{{hashing}}</strong><span>faster hashing than Git LFS</span></div>
+    <div><strong>{{storage}}</strong><span>smaller than Git LFS over six fine-tunes</span></div>
+    <div><strong>{{clone}}</strong><span>faster cold clone than DVC</span></div>
+    <div><strong>NC</strong><span>PolyForm Noncommercial license</span></div>
+  </div>
+</div></section>
+
+<section><div class="wrap"><div class="shot-wrap">
+  <div class="shot-glow"></div>
+  <div class="shot"><div class="chrome"><i></i><i></i><i></i></div>
+    <div class="feature" style="padding:2rem;margin:0"><div class="art" style="grid-column:1/-1;border:0">
+<b>$ av run start sweep-7</b>
+<b>$ av add checkpoints/</b>            <span>staged 14 files · 11 chunks reused</span>
+<b>$ av commit -m "epoch 12" --metrics val_loss=0.31</b>
+<span>committed 9f2c41e · run:sweep-7 · dedup 63%</span>
+<b>$ av diff v2</b>
+<span>layers.14.attn changed · 3 of 220 tensors · +0.4 MB</span>
+<b>$ av promote cand-9 --into main</b>
+<span>policy val_loss &lt; baseline: ALLOW</span></div></div></div>
+</div></div></section>
+
+<section id="features"><div class="wrap">
+  <p class="eyebrow">Features</p><h2 class="reveal">Built for the loop, not the repository.</h2>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">01 · Storage</p><h3>Deduplicated down to the layer.</h3><p class="muted">Safetensors and GGUF are split into tensors and chunks, so a fine-tune stores only what moved.</p>
+    <ul><li>Content-addressed, verified on every read</li><li>Fetch one layer instead of the whole checkpoint</li><li>Cold clone and partial pull built in</li><li>Garbage collection that never touches live data</li></ul></div>
+    <div class="art"><b>model-v1.safetensors</b>  4.2 GB  new<br><b>model-v2.safetensors</b>  4.2 GB  <span>+0.4 GB stored</span><br><b>model-v3.safetensors</b>  4.2 GB  <span>+0.3 GB stored</span></div></div>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">02 · Agents</p><h3>Every command speaks JSON.</h3><p class="muted">Stable envelopes and exit codes, a Python SDK on the same commit path, and an idempotent daemon.</p>
+    <ul><li><code>--output json</code> on every command</li><li>Exit codes 10–22 are a versioned contract</li><li><code>from av_sdk import Repo</code></li><li>Run lineage with zero integration: <code>AV_RUN_ID</code></li></ul></div>
+    <div class="art">{"ok": true, "data": {"commit": "9f2c41e"},<br>&nbsp;"error": null, "meta": {"command": "commit"}}</div></div>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">03 · RSI</p><h3>Self-improvement with brakes on.</h3><p class="muted">Autonomous loops propose; the registry decides. Promotion is gated, reviewed, budgeted and reversible.</p>
+    <ul><li>Server-side promotion gate and policy packs</li><li>Canaries, freeze switch, incident rollback</li><li>Budgets that stop runs automatically</li><li>Every agent action recorded and replayable</li></ul></div>
+    <div class="art"><b>$ av freeze on</b><br><b>$ av incident rollback --all</b><br><span>improver, model ref and policy pack restored</span></div></div>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">04 · Reproducibility</p><h3>Replay any run, bit for bit.</h3><p class="muted">Environment snapshots, code provenance and a replay recipe travel with every commit.</p>
+    <ul><li>Git remote, sha and dirty state captured</li><li>CUDA, GPU and package versions recorded</li><li><code>av handoff</code> writes a replay file</li><li>Signed commits, verifiable anywhere</li></ul></div>
+    <div class="art"><b>$ av replay --execute --target venv .env-replay</b><br><span>environment rebuilt · recipe finished</span></div></div>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">05 · Web UI and desktop</p><h3>Your runs, one click away.</h3><p class="muted">A dashboard for runs, lineage, metrics and the improver, as a web app or a self-updating desktop app.</p>
+    <ul><li>Windows, macOS and Linux installers</li><li>Point it at any registry</li><li>Updates itself from GitHub Releases</li><li>Deep links to any run</li></ul></div>
+    <div class="art"><b>Registry URL</b> https://registry.example.com<br><b>Status</b> <span>connected</span></div></div>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">06 · Offline</p><h3>Pushes wait for the network, not you.</h3><p class="muted">A failed push is queued, never lost.</p>
+    <ul><li>Commits always succeed locally</li><li><code>av push</code> drains the queue</li><li>Exit 13 means safely queued</li><li>Resumable object transfer</li></ul></div>
+    <div class="art"><b>$ av commit -m "epoch 13"</b><br><span>registry unreachable · queued for av push</span></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <p class="eyebrow">Toolkit</p><h2 class="reveal">More built in. No plugins required.</h2>
+  <div class="grid" data-stagger>
+    <div class="card"><h4>Semantic diff</h4><p>See which layers changed, not which bytes.</p></div>
+    <div class="card"><h4>Signed commits</h4><p>ed25519 over the canonical payload.</p></div>
+    <div class="card"><h4>Webhooks</h4><p>HMAC-signed with a dead-letter ledger.</p></div>
+    <div class="card"><h4>Audit log</h4><p>Hash-chained, exportable, verifiable.</p></div>
+    <div class="card"><h4>Policy gates</h4><p>Promotions deny on a metric regression.</p></div>
+    <div class="card"><h4>Canaries</h4><p>Check a candidate before it ships.</p></div>
+    <div class="card"><h4>Budgets</h4><p>Stop a loop when it spends too much.</p></div>
+    <div class="card"><h4>Sandbox</h4><p>Run improver code with limits.</p></div>
+    <div class="card"><h4>Research heads</h4><p>Aero, physics, math and quant verbs.</p></div>
+    <div class="card"><h4>SSO and SCIM</h4><p>OIDC, SAML and provisioning.</p></div>
+    <div class="card"><h4>Daemon</h4><p>A warm process that makes commands instant.</p></div>
+    <div class="card"><h4>Formal proofs</h4><p>Core logic specified in Lean 4.</p></div>
+  </div>
+</div></section>
+
+<section id="benchmarks"><div class="wrap">
+  <p class="eyebrow">Benchmarks</p><h2 class="reveal">Measured, not claimed.</h2>
+  <p class="muted">Real subprocess and HTTP measurements against Git LFS, DVC and MLflow on one machine. Where a competitor wins, the table says so.</p>
+  {{bench}}
+  <p><a class="btn" href="docs/testing/benchmarks/">Full methodology <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+</div></section>
+
+<section id="download"><div class="wrap">
+  <p class="eyebrow">Download</p><h2 class="reveal">Pick a build. Run it.</h2>
+  <div class="dl" data-stagger>
+    <div class="col"><h4>Windows</h4><a class="btn primary" href="{{download}}Aether-Vault_x64-setup.exe">Installer (.exe)</a><a class="btn" href="{{download}}Aether-Vault_x64.msi">MSI</a></div>
+    <div class="col"><h4>macOS</h4><a class="btn primary" href="{{download}}Aether-Vault_universal.dmg">Universal (.dmg)</a></div>
+    <div class="col"><h4>Linux</h4><a class="btn primary" href="{{download}}Aether-Vault_amd64.AppImage">AppImage</a><a class="btn" href="{{download}}Aether-Vault_amd64.deb">.deb</a><a class="btn" href="{{download}}Aether-Vault.x86_64.rpm">.rpm</a></div>
+  </div>
+  <div class="codebar"><code>pip install aether-vault</code><code>docker pull ghcr.io/leon1706-lol/aether-vault-engine:latest</code></div>
+  <p class="muted">SHA-256 checksums are attached to every release. The installers are not code-signed: on Windows choose More info, then Run anyway; on macOS right-click the app and choose Open.</p>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <p class="eyebrow">FAQ</p><h2 class="reveal">Questions.</h2>
+  <details><summary>Is it free?</summary><p class="answer">Free for noncommercial use under PolyForm Noncommercial 1.0.0. Commercial use needs a license; see the licensing page in the docs.</p></details>
+  <details><summary>Does it work offline?</summary><p class="answer">Yes. Commits are local; pushes are queued in <code>.av/pending_push</code> and drained by <code>av push</code>.</p></details>
+  <details><summary>Which formats are understood?</summary><p class="answer">Safetensors, GGUF, NPZ, Parquet and generic files get chunk-level deduplication; safetensors and GGUF also get tensor-level semantic diffs.</p></details>
+  <details><summary>Does my data leave my machine?</summary><p class="answer">Only to the registry you configure, which you run yourself. There is no hosted service and no telemetry.</p></details>
+  <details><summary>Which systems does it run on?</summary><p class="answer">Windows, macOS and Linux, on Python 3.10 to 3.14, with a native C++ core and launcher.</p></details>
+  <details><summary>I found a bug.</summary><p class="answer">Open an issue on GitHub. Known and fixed problems are listed on the <a href="problems.html">problems page</a>.</p></details>
+</div></section>
+</main>

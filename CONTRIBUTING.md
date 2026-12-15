@@ -37,7 +37,7 @@ For webui work:
 cd webui
 npm ci
 npm test                       # Vitest unit/component suite
-docker compose up -d db redis aether-vault-server   # only needed for Playwright E2E
+docker compose up -d db redis aether-vault-engine   # only needed for Playwright E2E
 python e2e/seed_data.py && npm run dev
 npx playwright test
 ```

@@ -1,8 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Runs against the real Docker stack (db/redis/aether-vault-server) and a real webui dev
+// Runs against the real Docker stack (db/redis/aether-vault-engine) and a real webui dev
 // server pointed at it — neither is started by this config. Run
-// `docker compose up -d db redis aether-vault-server`, seed data with
+// `docker compose up -d db redis aether-vault-engine`, seed data with
 // `python webui/e2e/seed_data.py`, then `npm run dev` (or `npm run start` against a build)
 // before `npx playwright test`.
 export default defineConfig({

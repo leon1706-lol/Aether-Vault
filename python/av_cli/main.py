@@ -374,6 +374,12 @@ def _load_improver(group: click.Group) -> None:
     group.add_command(improver)
 
 
+def _load_backend(group: click.Group) -> None:
+    from .cmd_backend import backend
+
+    group.add_command(backend)
+
+
 def _load_freeze(group: click.Group) -> None:
     from .cmd_freeze import freeze, incident
 
@@ -486,6 +492,18 @@ def _load_workflow(group: click.Group) -> None:
         group.add_command(command)
 
 
+def _load_docs(group: click.Group) -> None:
+    from .cmd_docs import docs
+
+    group.add_command(docs)
+
+
+def _load_secrets(group: click.Group) -> None:
+    from .cmd_secrets import secrets
+
+    group.add_command(secrets)
+
+
 def _load_domains(group: click.Group) -> None:
     from .cmd_aero import aero
     from .cmd_physics import physics
@@ -584,6 +602,9 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("inspect", "units"), _load_sci),
     (("sweep", "compare", "card", "repro"), _load_workflow),
     (("aero", "physics", "math", "quant"), _load_domains),
+    (("docs",), _load_docs),
+    (("secrets",), _load_secrets),
+    (("backend",), _load_backend),
 ]
 
 for _names, _loader in _LOADERS_BY_NAMES:

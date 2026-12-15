@@ -139,7 +139,8 @@ def test_backup_restore_refuses_a_nonempty_database_without_force(tmp_path, monk
     _write_fake_backup(tmp_path)
     monkeypatch.setattr(cmd_admin, "_psql_scalar", lambda *a, **kw: "5")
     result = invoke("admin", "backup", "restore", str(tmp_path),
-                     "--database-url", "postgresql://u:p@h/db", "--data-dir", str(tmp_path / "data"))
+                     "--database-url", "postgresql://u:p@h/db", "--data-dir", str(tmp_path / "data"),
+                     "--allow-unsigned")
     assert result.exit_code != 0
     assert "force" in result.output.lower()
 
@@ -170,7 +171,8 @@ def test_backup_restore_proceeds_on_an_empty_database(tmp_path, monkeypatch):
     monkeypatch.setattr(db_module, "_apply_schema", lambda engine: _fake_heal())
 
     result = invoke("admin", "backup", "restore", str(tmp_path),
-                     "--database-url", "postgresql+asyncpg://u:p@h/db", "--data-dir", str(tmp_path / "data"))
+                     "--database-url", "postgresql+asyncpg://u:p@h/db", "--data-dir", str(tmp_path / "data"),
+                     "--allow-unsigned")
     assert result.exit_code == 0, result.output
     # pg_restore must actually have been invoked, not silently skipped.
     assert any("pg_restore" in c for c in calls)

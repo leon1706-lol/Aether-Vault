@@ -12,9 +12,11 @@ from __future__ import annotations
 
 import contextlib
 import os
+import re
 import socket
 import sys
 import time
+import uuid
 
 from . import daemon_common
 from .daemon_protocol import (
@@ -29,6 +31,12 @@ CONNECT_TIMEOUT_SECONDS = 0.2
 REQUEST_TIMEOUT_SECONDS = 30.0
 
 SPAWN_LOCK_STALE_SECONDS = 15.0
+
+#: A commit carries an intent id so a retry after a lost response is answered from the daemon's record instead of
+#: recording a second commit. `AV_COMMIT_INTENT` lets the native launcher hand its own id to the Python fallback.
+INTENT_RE = re.compile(r"[0-9a-f]{32}")
+INTENT_ATTEMPTS = 4
+INTENT_RETRY_DELAY_SECONDS = 0.4
 
 
 class DaemonUnavailable(Exception):
@@ -99,29 +107,83 @@ def _connect(endpoint: str):
     return _connect_posix(endpoint)
 
 
+def commit_intent(argv: list[str]) -> str | None:
+    """The idempotency key for a `commit` request (a fresh one, or the id the launcher exported); None for other commands."""
+    if daemon_common.first_subcommand(argv) != "commit":
+        return None
+    inherited = os.environ.get("AV_COMMIT_INTENT", "")
+    return inherited if INTENT_RE.fullmatch(inherited) else uuid.uuid4().hex
+
+
+def branch_tip(repo_root) -> str:
+    """The current branch tip (or detached HEAD) as text; "" when unreadable. Used only to tell whether a commit landed."""
+    from pathlib import Path
+
+    root = Path(repo_root)
+    try:
+        head = (root / ".av" / "HEAD").read_text(encoding="utf-8").strip()
+        if head.startswith("ref: "):
+            return (root / ".av" / head[5:]).read_text(encoding="utf-8").strip()
+        return head
+    except OSError:
+        return ""
+
+
+def _unconfirmed_commit_response() -> dict:
+    return {"protocol": PROTOCOL_VERSION, "stdout": "", "exit_code": 15,
+            "stderr": "av: the daemon did not confirm this commit, but the branch moved, so it was probably recorded. "
+                      "Check `av log` before committing again.\n"}
+
+
 def call_daemon(repo_root, cli_version: str, argv: list[str]) -> dict | None:
     """Returns the daemon's response dict, or None if the daemon path isn't usable right
     now (any reason at all) -- callers must treat None exactly like "fall back in-process",
-    never as an error to surface. Never raises."""
+    never as an error to surface. Never raises.
+
+    A `commit` retries with the same intent id when the answer is lost or the daemon is busy, so the daemon can replay
+    its recorded result. If it never answers yet the branch moved, the commit may have landed: the caller gets an
+    explicit exit-15 response instead of None, because falling back in-process would commit a second time."""
     if daemon_common.enabled_mode() == "never":
         return None
     if not argv or daemon_common.first_subcommand(argv) not in daemon_common.ALLOWED_COMMANDS:
         return None
+    intent = commit_intent(argv)
+    if intent is None:
+        outcome, response = _call_daemon_once(repo_root, cli_version, argv, None)
+        return response if outcome == "ok" else None
+    tip_before = branch_tip(repo_root)
+    sent = False
+    for attempt in range(INTENT_ATTEMPTS):
+        outcome, response = _call_daemon_once(repo_root, cli_version, argv, intent)
+        if outcome == "ok":
+            return response
+        if outcome in ("absent", "error"):
+            break
+        sent = sent or outcome == "lost"
+        if attempt < INTENT_ATTEMPTS - 1:
+            time.sleep(INTENT_RETRY_DELAY_SECONDS)
+    if sent and branch_tip(repo_root) != tip_before:
+        return _unconfirmed_commit_response()
+    return None
 
+
+def _call_daemon_once(repo_root, cli_version: str, argv: list[str], intent: str | None) -> tuple[str, dict | None]:
+    """One request: `(outcome, response)`. `ok` has the verified response; `busy` (the daemon is mid-command) and `lost`
+    (sent, no valid answer) are worth retrying; `error` (the daemon refused) and `absent` (nothing to talk to) are not."""
     state = _read_state(repo_root, cli_version)
     if state is None:
         _debug("no state file -- daemon not running for this repo/version")
-        return None
+        return "absent", None
     token = _read_token(repo_root, cli_version)
     if token is None:
-        return None
+        return "absent", None
 
     try:
         conn = _connect(state["endpoint"])
     except (DaemonUnavailable, KeyError, OSError) as exc:
         _debug(f"connect failed: {exc}")
         _cleanup_stale_state(repo_root, cli_version)
-        return None
+        return "absent", None
 
     try:
         import hmac
@@ -134,22 +196,24 @@ def call_daemon(repo_root, cli_version: str, argv: list[str]) -> dict | None:
             isatty_stdout=sys.stdout.isatty(), isatty_stderr=sys.stderr.isatty(),
             columns=None,
         )
+        if intent is not None:
+            request["intent_id"] = intent
         conn.sendall(encode_frame(request))
         response = decode_frame(conn.recv)
         if response.get("error"):
             _debug(f"daemon returned error: {response['error']}")
             if response["error"] == "version_skew":
                 _cleanup_stale_state(repo_root, cli_version)
-            return None
+            return ("busy" if response["error"] == "busy" else "error"), None
         expected_mac = hmac.new(token.encode("utf-8"), nonce.encode("utf-8"), "sha256").hexdigest()
         if not hmac.compare_digest(str(response.get("server_nonce_mac", "")), expected_mac):
             _debug("server nonce MAC mismatch -- refusing response (impersonation attempt?)")
-            return None
+            return "error", None
         _maybe_write_launcher_discovery(repo_root, cli_version, state)
-        return response
+        return "ok", response
     except (ProtocolError, OSError, KeyError) as exc:
         _debug(f"request failed: {exc}")
-        return None
+        return "lost", None
     finally:
         conn.close()
 

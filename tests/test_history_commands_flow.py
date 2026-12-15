@@ -156,6 +156,10 @@ def test_revert_on_empty_branch_and_conflict(repo):
     commit(repo, "a.txt", "three", "third")
     conflict = av("--output", "json", "revert", "HEAD~1")
     assert conflict.exit_code == 14 and json.loads(conflict.output)["error"]["code"] == "merge_conflict"
+    body = json.loads(conflict.output)["error"]["data"]
+    assert body["conflicts"] == ["a.txt"] and body["conflict_count"] == 1
+    assert {"commit", "head", "commit_run_id", "head_run_id", "remediation"} <= set(body)
+    assert av("revert", "HEAD~1").exit_code == 14  # text mode lists the paths and still exits 14
 
 
 def test_reset_modes_and_reflog_and_ls(repo):

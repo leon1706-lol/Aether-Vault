@@ -51,6 +51,25 @@ def test_commits_refs_and_stats_on_disk(store):
     assert stats["total_objects"] == 1 and stats["total_commits"] == 1 and stats["total_refs"] == 2
 
 
+@pytest.mark.parametrize("bad", ["../x", "..\\x", "/etc/passwd", "a/b", "", "a" * 129, "a b", "a\x00b"])
+def test_commit_ids_that_could_leave_the_commit_directory_are_rejected(store, bad):
+    with pytest.raises(ValueError, match="commit id"):
+        store.store_commit(bad, {"k": 1})
+    assert store.get_commit(bad) is None
+
+
+def test_contained_accepts_the_root_and_rejects_siblings_that_share_its_prefix(tmp_path):
+    from python.av_server.storage import _contained
+
+    root = tmp_path / "objects"
+    assert _contained(root, root) == root.resolve() or _contained(root, root).name == "objects"
+    assert _contained(root, root / "ab" / "cd").name == "cd"
+    with pytest.raises(ValueError, match="escapes"):
+        _contained(root, tmp_path / "objects-evil" / "x")
+    with pytest.raises(ValueError, match="escapes"):
+        _contained(root, root / ".." / "elsewhere")
+
+
 def test_posix_rss_dispatches_to_the_darwin_reader(monkeypatch):
     from python.av_cli import sysres
 

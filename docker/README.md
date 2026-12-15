@@ -10,10 +10,7 @@ container running all subservices.
   `AV_ENGINE_MAX_RESTARTS`/`AV_ENGINE_RESTART_WINDOW_SECS`, default 5 restarts/300s); only
   exceeding that budget (or `AV_ENGINE_RESTART_SUBSERVICE=0`) shuts the whole container
   down, at which point `restart: unless-stopped` brings the whole engine back. `server` /
-  `webui` run one subservice each (legacy alias support). When the role is UNSET it
-  auto-detects from container env - `DATABASE_URL` set -> server-only,
-  `NEXT_PUBLIC_API_URL` set without it -> webui-only - which is exactly what a pinned
-  two-container compose file produces against the aliased legacy image names.
+  `webui` run one subservice each (used by the HA overlay).
 
 The multi-stage Dockerfile lives at the repo root; compose files are
 `../docker-compose.yml` (dev, build-based) and
@@ -21,22 +18,12 @@ The multi-stage Dockerfile lives at the repo root; compose files are
 use what the image already ships - python-urllib for :8000, node fetch for :3000 - no
 extra packages installed for healthchecking.
 
-## Build targets
+## Build target
 
-The Dockerfile has THREE named build targets, not one - `docker build --target <name>`
-(or compose's `build.target`):
-
-- `engine` (default target, and what `docker-compose.yml` builds) - the consolidated,
-  ONE-image-does-everything image this whole document describes.
-- `server` / `webui` - slim, single-role images (no Node in `server`, no Python in
-  `webui`) for operators who genuinely want two containers. Publishing these under
-  the OLD `aether-vault-server`/`aether-vault-webui` alias names has stopped (see
-  `VERSIONING.md`'s "Removed" entry) - they now publish as `server-*`/`webui-*`
-  tags instead. Already-pulled legacy-named images keep working unmodified via the
-  role auto-detect above; only NEW pulls under the old alias names 404. Migrating a
-  pinned two-container compose file onto the consolidated `engine` image (or rewriting
-  it to the new slim tag names)? `av doctor --compose PATH --write` does it for you -
-  dry-run by default; see [`docs/getting-started/migrate-engine-image.md`](../docs/getting-started/migrate-engine-image.md).
+One image, one target: `engine` (what `docker-compose.yml` builds and what `release.yml`/`docker-edge.yml` publish as
+`aether-vault-engine:{latest,vX.Y.Z,edge}`). The Dockerfile used to carry slim `server`/`webui` targets; they and their tags were
+removed in v1.10.0 (`VERSIONING.md`, "Removed in v1.10.0: one Docker image"). `AV_ENGINE_ROLE=server|webui` still runs one half
+of the engine per container for the HA overlay.
 
 Never build without an explicit `--target`/`target:` on a Dockerfile with more than one
 runtime stage - Docker defaults to the LAST stage in the file, which silently changed

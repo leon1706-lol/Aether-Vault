@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "What the Aether-Vault window may do",
+  "windows": ["main"],
+  "permissions": ["core:default", "dialog:default", "updater:default", "process:allow-restart"]
+}

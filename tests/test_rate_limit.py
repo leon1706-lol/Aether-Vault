@@ -311,3 +311,11 @@ def test_build_redis_limiter_from_env_same_defaults_as_memory_backend():
     limiter = build_redis_limiter_from_env(fake, env={})
     assert limiter._limits["gc"] == Limit(10, 60)
     assert limiter._limits["default"] is None
+
+
+def test_auth_failures_are_limited_by_default_and_configurable():
+    from python.av_server.rate_limit import AUTH_DEFAULT
+
+    assert build_limiter_from_env(env={})._limits["auth"] == Limit(20, 60) and AUTH_DEFAULT == "20/minute"
+    assert build_limiter_from_env(env={"AV_AUTH_RATE_LIMIT": "5/minute"})._limits["auth"] == Limit(5, 60)
+    assert build_limiter_from_env(env={"AV_AUTH_RATE_LIMIT": ""})._limits["auth"] is None

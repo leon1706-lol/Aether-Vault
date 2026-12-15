@@ -51,10 +51,10 @@ class Repo:
         return load_config(self.path)
 
     def _client(self, remote: str | None = None):
-        from av_cli.client import VaultClient
+        from av_cli.client import shared_client
         from av_cli.core import resolve_remote
 
-        return VaultClient(*resolve_remote(self.path, self._cfg(), remote=remote))
+        return shared_client(*resolve_remote(self.path, self._cfg(), remote=remote))
 
     def _run_id(self) -> str | None:
         from av_cli.cmd_run import current_run_id
@@ -366,11 +366,15 @@ class Repo:
             delivered = resp.status_code == 200
         except Exception:
             pass
+        from av_cli.cmd_run import _publish_actions
+
+        actions = _publish_actions(self.path, self._client(), run_id) if delivered else None
         path.unlink(missing_ok=True)
         return {"run_id": run_id,
                 "status": "failed" if failed else "completed",
                 "metrics_summary": metrics or {},
-                "delivered_to_registry": delivered}
+                "delivered_to_registry": delivered,
+                "action_log_object": actions}
 
     # -- research workflow (V1.8.0) -------------------------------------------
 
@@ -703,7 +707,8 @@ class Repo:
     def improver_promote(self, candidate: str | None = None, *, into_branch: str = "main",
                          force: bool = False, dry_run: bool = False) -> dict:
         from av_cli.cmd_improver import (_evaluate_improver_policy, _promoted_path,
-                                         current_improver_id, load_improver_policies)
+                                         _server_promotion, current_improver_id,
+                                         load_improver_policies)
         from av_cli.core import atomic_write_text  # type: ignore[attr-defined]
 
         candidate = candidate or current_improver_id(self.path)
@@ -718,6 +723,11 @@ class Repo:
                 self.path, client, self._cfg(), pol, candidate)
         elif force and pol:
             reason, deciding_rule = f"improver policy BYPASSED via force on '{into_branch}'", "force"
+
+        if allowed:
+            server = _server_promotion(self.path, candidate, into_branch, force, dry_run)
+            if server and server.get("policy_pack_id"):
+                allowed, reason, deciding_rule = server["allowed"], server["reason"], server["rule"]
 
         if dry_run:
             return {"dry_run": True, "decision": "allow" if allowed else "deny",
@@ -869,13 +879,14 @@ class Repo:
         return resp.json()
 
     def budget_consume(self, budget_id: str, *, compute_seconds: float = 0,
-                       storage_bytes: int = 0, steps: int = 0) -> dict:
+                       storage_bytes: int = 0, steps: int = 0, auto_stop: bool = False) -> dict:
         """Spend is recorded server-side FIRST either way (never lost); raises
         `BudgetExhaustedError` (exit 17) if any dimension is now over its limit, with
-        `.message` naming the exceeded dimensions."""
+        `.message` naming the exceeded dimensions. `auto_stop` also stops the runs the budget covers."""
         client = self._online_client()
         resp = client.session.post(f"{client.server_url}/api/budgets/{budget_id}/consume", json={
             "compute_seconds": compute_seconds, "storage_bytes": storage_bytes, "steps": steps,
+            **({"auto_stop": True} if auto_stop else {}),
         })
         if resp.status_code != 200:
             self._fail("validation", f"Could not record spend: {resp.text[:200]}")
@@ -1113,3 +1124,43 @@ class Repo:
                 self._fail("validation", f"Registry rejected the manifest: {resp.text[:200]}")
             published_id = resp.json().get("id")
         return {"improver_id": improver_id, "manifest": manifest, "published_id": published_id}
+
+
+def _recorded(method, words: list[str]):
+    """Wraps an SDK method so it appends to the agent action log, like the CLI's same-named command."""
+    import functools
+
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        from av_cli import actionlog
+
+        code = 0
+        try:
+            return method(self, *args, **kwargs)
+        except SDKError as exc:
+            code = exc.exit_code
+            raise
+        except BaseException:
+            code = 1
+            raise
+        finally:
+            actionlog.record(self.path, words, "sdk", code)
+
+    return wrapper
+
+
+def _record_agent_methods(cls) -> None:
+    """Every mutating RSI/agent method (`improver_register`, `budget_set`, ...) records its call; the words come from
+    the method name, with SDK's singular `tool_` mapped to the CLI group `tools`."""
+    from av_cli.actionlog import is_mutating
+
+    for name, method in list(vars(cls).items()):
+        if name.startswith("_") or not callable(method):
+            continue
+        words = name.split("_")
+        words[0] = {"tool": "tools"}.get(words[0], words[0])
+        if is_mutating(words):
+            setattr(cls, name, _recorded(method, words))
+
+
+_record_agent_methods(Repo)

@@ -15,8 +15,7 @@ services:
   aether-vault-engine:
     build:
       context: .
-      # Explicit — the Dockerfile has server/webui targets appended after this one, so
-      # relying on "the last stage in the file" as the implicit default isn't safe.
+      # Explicit: the Dockerfile builds only this one runtime stage, named so the choice never depends on file order.
       target: engine
     container_name: aether-vault-engine
     ports:
@@ -26,8 +25,6 @@ services:
       - vault_data:/data
     environment:
       - AV_DATA_DIR=/data
-      # Explicit role: with DATABASE_URL also set here, the legacy auto-detect
-      # would otherwise pick "server"-only — pin "all" for the one-container mode.
       # `AV_ENGINE_ROLE=server` in .env gives an API-only container (no Next.js process).
       - AV_ENGINE_ROLE=${AV_ENGINE_ROLE:-all}
       - NEXT_PUBLIC_API_URL=http://localhost:8000

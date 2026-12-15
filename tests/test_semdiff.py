@@ -137,3 +137,17 @@ def test_empty_sides_and_human_summary():
         "x.parquet": _entry("4" * 64)}
     text = human_summary(diff_trees(old, new))
     assert "1/1 layers moved" in text and "datasets touched: 1" in text
+
+
+DEDUP_KEYS = {"reused", "new", "dedup_efficiency", "status", "reused_bytes", "new_bytes", "dedup_efficiency_bytes"}
+
+
+def test_the_dedup_block_is_always_present_with_a_stable_key_set():
+    chunk = lambda h, n: {"hash": h * 64, "size": n}  # noqa: E731
+    measured = diff_trees({"m.pt": _entry("o" * 64, chunks=[chunk("a", 10), chunk("b", 30)])},
+                          {"m.pt": _entry("n" * 64, chunks=[chunk("a", 10), chunk("c", 10)])})["chunks"]
+    assert set(measured) == DEDUP_KEYS and measured["status"] == "measured"
+    assert (measured["reused"], measured["new"], measured["reused_bytes"], measured["new_bytes"]) == (1, 1, 10, 10)
+    assert measured["dedup_efficiency_bytes"] == 0.5
+    for old, new in ((None, None), ({}, {"x.py": _entry()}), ({"x.py": _entry()}, {})):
+        assert set(diff_trees(old, new)["chunks"]) == DEDUP_KEYS

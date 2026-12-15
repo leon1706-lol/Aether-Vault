@@ -193,7 +193,7 @@ class BuildExtWithLauncher(_pybind11_build_ext):
 
     def _copy_to_interpreter_scripts_dir(self, artifact_path: Path, exe_name: str, is_binary: bool) -> None:
         # Copies whatever `av` should be for THIS build (the real compiled exe, or the
-        # fallback shim/precompiled-shim if that's what happened instead) to this
+        # fallback shim if that's what happened instead) to this
         # interpreter's own Scripts/bin dir -- as `av-native[.exe]` (a directly-testable,
         # stable-path artifact for tests/test_launcher_native.py, AV_TEST_LAUNCHER /
         # shutil.which("av-native")) AND, since `av` is no longer any kind of entry point
@@ -265,30 +265,14 @@ class BuildExtWithLauncher(_pybind11_build_ext):
         dest.write_text(text, encoding="utf-8", newline="\n")
 
     def _record_shim_artifact(self):
-        # Windows specifically: a bare `.py` text file named `av` (no `.exe`) is not
-        # directly invokable by name from cmd/PowerShell at all -- there's no shebang
-        # mechanism to fall back on the way POSIX has one. `av_launcher_shim.cpp` is a
-        # separate, minimal, PRECOMPILED (checked into git, never built here) fallback exe
-        # for exactly this scenario -- see that file's own header comment for why it can't
-        # just be compiled on demand (if the toolchain that would compile it is the thing
-        # that's broken, nothing gets compiled, full stop). Used only when the REAL
-        # launcher's own build just failed on Windows; anywhere else (a working Windows
-        # build, or any POSIX platform) never touches this at all.
-        precompiled = Path("src/launcher/precompiled/av_shim_win32.exe")
-        if _IS_MSVC and precompiled.exists():
-            self.distribution.av_launcher_artifact = ("av.exe", str(precompiled), True)
-            print(f"native av launcher: using precompiled fallback shim ({precompiled}) "
-                  f"as the real `av` command", file=sys.stderr)
-            self._copy_to_interpreter_scripts_dir(precompiled, "av.exe", is_binary=True)
-            return
+        # The real launcher could not be built (no working compiler): fall back to a `#!python` text shim. POSIX runs it
+        # through its shebang; on Windows it is not directly invokable, so `av-py` (a console-script entry point) is the
+        # way in. Wheels are built by CI with a toolchain, so they always carry the real launcher.
         shim_path = Path(self.build_temp) / "launcher" / "av_shim.py"
         shim_path.parent.mkdir(parents=True, exist_ok=True)
         shim_path.write_text(_PY_SHIM, encoding="utf-8", newline="\n")
         self.distribution.av_launcher_artifact = ("av", str(shim_path), False)
-        # POSIX only reaches here in practice (Windows always has the precompiled shim
-        # above, as long as it's present) -- `_copy_to_interpreter_scripts_dir` already
-        # chmods +x unconditionally on non-Windows, which is exactly what a shebang text
-        # script needs to be directly invokable, same as a real binary.
+        # `_copy_to_interpreter_scripts_dir` chmods +x on POSIX, which is all a shebang script needs.
         self._copy_to_interpreter_scripts_dir(shim_path, "av", is_binary=False)
 
 

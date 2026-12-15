@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from .models import DBAuditLog, DBSsoProvider
 from .redis_cache import cache
-from .sso_common import SsoProvisioningError, same_origin_target, issue_session, upsert_user_from_claims
+from .sso_common import SsoProvisioningError, safe_redirect_target, issue_session, upsert_user_from_claims
 from .sso_crypto import decrypt_config
 
 router = APIRouter()
@@ -164,13 +164,18 @@ async def saml_acs(provider_id: str, request: Request):
 
         email = _claim("email", "email")
         name = _claim("name", "displayName")
+        # SAML has no standard verified flag: an email counts only when the provider is configured to trust it
+        # (`trust_email`) or names an attribute that carries the verdict (`email_verified_attribute`).
+        verified_attr = config.get("email_verified_attribute")
+        email_verified = bool(config.get("trust_email")) or (
+            bool(verified_attr) and str((ava.get(verified_attr) or [""])[0]).lower() == "true")
         groups_attr = claim_map.get("groups", "groups")
         groups = ava.get(groups_attr) or []
 
         try:
             user = await upsert_user_from_claims(
                 db, provider, issuer=config.get("idp_metadata_url", provider_id),
-                subject=subject, email=email, name=name, groups=groups,
+                subject=subject, email=email, name=name, groups=groups, email_verified=email_verified,
             )
         except SsoProvisioningError as exc:
             await db.rollback()
@@ -186,7 +191,7 @@ async def saml_acs(provider_id: str, request: Request):
 
     webui_url = os.environ.get("AV_WEBUI_URL", "http://localhost:3000")
     relay_state = form.get("RelayState")
-    target = relay_state if same_origin_target(relay_state, webui_url) else f"{webui_url}/"
+    target = safe_redirect_target(relay_state, webui_url)
     separator = "&" if "?" in target else "?"
     return RedirectResponse(f"{target}{separator}av_token={session_token}", status_code=303)
 

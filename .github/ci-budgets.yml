@@ -12,17 +12,19 @@ workflows:
     cpp-coverage: 8               # estimated
     flaky-quarantine: 6           # estimated (empty registry today — should be seconds)
     contract-matrix: 5            # estimated
+    memory-gate: 6                # estimated
     migrations-drill: 6           # estimated
     launcher-native-posix: 8      # estimated
     lint-workflows: 5             # estimated
     plugin-tests: 8               # v1.4.0: +torch install cost (CPU-only wheel, cached)
     webui-tests: 4                # observed 1min + margin
     server-tests: 4               # observed 1min + margin
+    live-idp: 8                   # estimated (Keycloak boot ~1min + 4 tests)
+    opentofu: 4                   # estimated (setup + init + validate)
     server-tests-windows: 30      # observed 25min (choco ~11min + tests ~14min, 199 items) + margin
     e2e-suite: 5                  # observed 2min + margin
     chaos-drills: 5               # observed 2min + margin
     e2e-engine-smoke: 6           # observed 2min + margin
-    slim-image-smoke: 10          # estimated
     preview-env: 12               # estimated
     package-build: 3              # observed <1min + margin
     smoke-wheel-linux: 3          # observed <1min + margin
@@ -50,6 +52,9 @@ workflows:
   codeql.yml:
     analyze: 15                   # estimated, per matrix leg
 
+  k8s-ha-drill.yml:
+    drill: 25                     # estimated (image build + kind boot + 60s load)
+
   nightly.yml:
     compat: 15                    # estimated
     golden-fixtures-macos: 10     # estimated
@@ -65,6 +70,8 @@ workflows:
     verify-install: 6             # estimated
     publish-pypi: 5               # estimated
     github-release: 6             # estimated
+    publish-wiki: 3               # estimated
+    build-desktop: 45             # estimated (Rust + Tauri bundle per OS, the macOS universal build is the slow one)
     build-and-push-docker: 60     # estimated (multi-arch arm64 under QEMU is the wildcard)
     rollback-drill: 12            # estimated
 

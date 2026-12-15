@@ -1,0 +1,200 @@
+"""scripts/build_site.py: the aether-vault.app pages are generated from CHANGELOG, Probleme and the README benchmark table."""
+from __future__ import annotations
+
+import importlib.util
+import runpy
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = ROOT / "scripts" / "build_site.py"
+
+
+def _load():
+    spec = importlib.util.spec_from_file_location("build_site", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+site = _load()
+
+CHANGELOG = """# Changelog
+
+intro
+
+## v1.2.0 — 2026-01-02 · Phase 9
+Faster things.
+
+### Added
+- **Thing**: a `new` [link](https://x.test/a?b=1&c=2) <b>.
+  continued here.
+
+### Fixed
+- **Bug**: gone.
+
+## v1.1.0 — 2026-01-01 · Phase 8
+
+### Changed
+- **Other**: changed.
+## v0.x — Phases 1-7
+- stray bullet before any heading
+"""
+
+PROBLEMS = """# Problems
+
+---
+
+### 3. A `CI` break
+
+**Severity:** 4/10 (red CI, no product impact) · **Status:** 🟢 `fixed`
+
+**Problem:** broke
+on two lines.
+**Fix:** patched.
+**Verification:** green.
+
+---
+
+### 2. Open one
+
+**Severity:** 8/10 · **Status:** 🟡 `partial`
+
+**Problem:** still **bad**.
+
+---
+
+### 1. Ancient
+
+**Severity:** 1/10 · **Status:** 🔴 `closed`
+
+---
+
+### 0. No metadata
+
+body only
+"""
+
+README = """x
+<!-- AV:BENCH_TABLE_START -->
+| # | Benchmark | vs. best competitor | Notes |
+|---|---|---|---|
+| 1 | Hashing | ~6.3–33x faster than Git LFS | 4 GOOD |
+| 5 | Clone | ~2.4x faster than DVC | 1 GOOD |
+| 7 | Storage | **63% smaller** than Git LFS | note |
+| 8 | Other | Aether-only | none |
+<!-- AV:BENCH_TABLE_END -->
+"""
+
+
+def test_inline_escapes_then_formats():
+    out = site.inline("**b** `c<d>` [t](https://x/?a=1&b=2) <script>")
+    assert "<strong>b</strong>" in out and "<code>c&lt;d&gt;</code>" in out
+    assert 'href="https://x/?a=1&amp;b=2"' in out and "&lt;script&gt;" in out
+
+
+def test_parse_changelog_reads_releases_newest_first():
+    releases = site.parse_changelog(CHANGELOG)
+    assert [r["version"] for r in releases] == ["v1.2.0", "v1.1.0", "v0.x"]
+    first = releases[0]
+    assert first["summary"] == "Faster things." and first["date"] == "2026-01-02" and first["phase"] == "Phase 9"
+    assert first["sections"]["Added"][0].endswith("continued here.") and first["sections"]["Fixed"] == ["**Bug**: gone."]
+    assert releases[1]["summary"] == "" and releases[1]["sections"] == {"Changed": ["**Other**: changed."]}
+    assert releases[2]["date"] == "" and releases[2]["phase"] == "Phases 1-7"
+
+
+def test_parse_changelog_ignores_text_before_the_first_release():
+    assert site.parse_changelog("- bullet\n### Added\nplain\n") == []
+
+
+def test_parse_problems_extracts_fields():
+    problems = site.parse_problems(PROBLEMS)
+    assert [p["number"] for p in problems] == [3, 2, 1, 0]
+    assert problems[0]["problem"] == "broke on two lines." and problems[0]["fix"] == "patched."
+    assert problems[1]["fix"] == "" and problems[3]["severity"] == ""
+
+
+@pytest.mark.parametrize("severity,expected", [
+    ("4/10 (red CI, no product impact)", "ci"), ("CI only", "ci"), ("9/10", "high"), ("5/10", "medium"), ("2/10", "low"), ("", "low")])
+def test_severity_class(severity, expected):
+    assert site.severity_class(severity) == expected
+
+
+def test_status_class_defaults_to_fixed():
+    assert [site.status_class(s) for s in ("🟡 `partial`", "🔴 `closed`", "🟢 `fixed`", "")] == ["partial", "closed", "fixed", "fixed"]
+
+
+def test_benchmarks_and_headline_numbers():
+    rows = site.parse_benchmarks(README)
+    assert [r["number"] for r in rows] == ["1", "5", "7", "8"]
+    assert site.headline_numbers(rows) == {"hashing": "6.3×", "clone": "2.4×", "storage": "63%"}
+    assert site.parse_benchmarks("no table") == [] and site.headline_numbers([]) == {}
+
+
+def test_render_release_marks_latest_and_skips_empty_sections():
+    release = site.parse_changelog(CHANGELOG)[1]
+    out = site.render_release(release, latest=True)
+    assert "Latest" in out and "<h4>Changed</h4>" in out and "<h4>Added</h4>" not in out and 'class="summary"' not in out
+    assert "Latest" not in site.render_release(site.parse_changelog(CHANGELOG)[0], latest=False)
+
+
+def test_render_problem_carries_filter_attributes():
+    out = site.render_problem(site.parse_problems(PROBLEMS)[1])
+    assert 'data-severity="high"' in out and 'data-status="partial"' in out and "<dt>Fix</dt>" not in out and "#2" in out
+
+
+def test_project_version_is_the_newest_changelog_release(tmp_path):
+    (tmp_path / "development").mkdir()
+    (tmp_path / "development" / "CHANGELOG.md").write_bytes(CHANGELOG.encode())
+    assert site.project_version(tmp_path) == "v1.2.0"
+    (tmp_path / "development" / "CHANGELOG.md").write_bytes(b"# empty\n")
+    assert site.project_version(tmp_path) == "v0.0.0"
+
+
+def test_build_writes_every_page_and_asset(tmp_path):
+    written = site.build(tmp_path / "out", version="v1.2.3")
+    out = tmp_path / "out"
+    assert {"index.html", "changelog.html", "problems.html", "CNAME", "sitemap.xml", "robots.txt"} <= set(written)
+    index = (out / "index.html").read_text(encoding="utf-8")
+    assert "v1.2.3" in index and "{{" not in index and "Pick a build" in index
+    assert (out / "CNAME").read_bytes() == b"aether-vault.app\n" and (out / "assets" / "site.css").exists()
+    assert (out / "assets" / "fonts" / "inter-latin-wght-normal.woff2").exists()
+    changelog = (out / "changelog.html").read_text(encoding="utf-8")
+    assert changelog.count('class="tag"') == 0 and "Latest" in changelog and "{{" not in changelog
+    problems = (out / "problems.html").read_text(encoding="utf-8")
+    assert 'data-severity="' in problems and "{{" not in problems
+    assert b"\r\n" not in (out / "index.html").read_bytes()
+
+
+def test_build_is_repeatable_and_replaces_stale_assets(tmp_path):
+    site.build(tmp_path, version="v1")
+    (tmp_path / "assets" / "stale.txt").write_bytes(b"x")
+    site.build(tmp_path, version="v1")
+    assert not (tmp_path / "assets" / "stale.txt").exists()
+
+
+def test_build_on_a_synthetic_repo_without_numbers(tmp_path):
+    root = tmp_path / "repo"
+    (root / "development").mkdir(parents=True)
+    (root / "website").mkdir()
+    for name in ("templates", "assets"):
+        (root / "website" / name).mkdir()
+    for name in ("layout", "index", "changelog", "problems"):
+        (root / "website" / "templates" / f"{name}.html").write_bytes(
+            (ROOT / "website" / "templates" / f"{name}.html").read_bytes())
+    (root / "website" / "assets" / "site.css").write_bytes(b"")
+    (root / "development" / "CHANGELOG.md").write_bytes(CHANGELOG.encode())
+    (root / "development" / "Probleme.md").write_bytes(PROBLEMS.encode())
+    (root / "README.md").write_bytes(b"no table")
+    site.build(tmp_path / "out", root=root)
+    assert "—" in (tmp_path / "out" / "index.html").read_text(encoding="utf-8")
+
+
+def test_main_and_entry_point(tmp_path, capsys, monkeypatch):
+    assert site.main(["--out", str(tmp_path / "a"), "--version", "v2"]) == 0
+    assert "wrote" in capsys.readouterr().out
+    monkeypatch.setattr("sys.argv", ["build_site.py", "--out", str(tmp_path / "b"), "--version", "v2"])
+    with pytest.raises(SystemExit) as stop:
+        runpy.run_path(str(SCRIPT), run_name="__main__")
+    assert stop.value.code == 0 and (tmp_path / "b" / "index.html").exists()

@@ -2,7 +2,7 @@
 
 # HTTP API
 
-The registry's 164 operations, from the OpenAPI document (`av_server.server.app.openapi()`), grouped by the first path segment after `/api`.
+The registry's 172 operations, from the OpenAPI document (`av_server.server.app.openapi()`), grouped by the first path segment after `/api`.
 
 ## action-logs
 
@@ -18,10 +18,12 @@ The registry's 164 operations, from the OpenAPI document (`av_server.server.app.
 |---|---|---|
 | DELETE | `/api/admin/audit` | Prune Audit Log |
 | GET | `/api/admin/audit` | Get Audit Log |
+| GET | `/api/admin/audit/anchor` | Audit Anchor |
 | GET | `/api/admin/audit/export` | Export Audit Log |
 | GET | `/api/admin/audit/public-key` | Audit Signing Public Key |
 | GET | `/api/admin/audit/verify` | Verify Audit Chain |
 | POST | `/api/admin/gc` | Run Garbage Collection |
+| DELETE | `/api/admin/webhook-deliveries` | Purge Webhook Deliveries |
 | GET | `/api/admin/webhook-deliveries` | List Webhook Deliveries |
 | POST | `/api/admin/webhook-deliveries/{delivery_id}/replay` | Replay Webhook Delivery |
 
@@ -139,6 +141,12 @@ The registry's 164 operations, from the OpenAPI document (`av_server.server.app.
 |---|---|---|
 | GET | `/api/health` | Health Check |
 
+## improver-promotions
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/improver-promotions` | List Improver Promotions |
+
 ## improvers
 
 | Method | Path | Summary |
@@ -147,11 +155,13 @@ The registry's 164 operations, from the OpenAPI document (`av_server.server.app.
 | POST | `/api/improvers` | Create Improver Version |
 | GET | `/api/improvers/{improver_id}` | Get Improver Version |
 | GET | `/api/improvers/{improver_id}/lineage` | Get Improver Lineage |
+| POST | `/api/improvers/{improver_id}/promote` | Promote Improver |
 
 ## lessons
 
 | Method | Path | Summary |
 |---|---|---|
+| GET | `/api/lessons` | Search Lessons |
 | POST | `/api/lessons` | Create Lessons |
 | GET | `/api/lessons/latest` | Get Latest Lessons |
 | GET | `/api/lessons/{lessons_id}` | Get Lessons |
@@ -319,6 +329,7 @@ The registry's 164 operations, from the OpenAPI document (`av_server.server.app.
 
 | Method | Path | Summary |
 |---|---|---|
+| POST | `/api/sync/batch-download` | Download Objects Batch |
 | POST | `/api/sync/batch-objects` | Check Objects Batch |
 | GET | `/api/sync/refs` | Sync Refs |
 
@@ -339,6 +350,8 @@ The registry's 164 operations, from the OpenAPI document (`av_server.server.app.
 | GET | `/api/tenants/me` | Get My Tenant |
 | GET | `/api/tenants/{tenant_ref}` | Get Tenant |
 | PATCH | `/api/tenants/{tenant_ref}` | Update Tenant |
+| GET | `/api/tenants/{tenant_ref}/entitlements` | Get Entitlements |
+| PUT | `/api/tenants/{tenant_ref}/entitlements` | Set Entitlements |
 | POST | `/api/tenants/{tenant_ref}/resume` | Resume Tenant |
 | POST | `/api/tenants/{tenant_ref}/suspend` | Suspend Tenant |
 

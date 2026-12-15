@@ -12,9 +12,7 @@ docker run -p 8000:8000 -p 3000:3000 -v av-data:/data 12leon/aether-vault-engine
 | Tag | What |
 |---|---|
 | `latest`, `vX.Y.Z` | the engine (registry + dashboard); multi-arch amd64/arm64 |
-| `server-latest`, `server-vX.Y.Z` | the registry only |
-| `webui-latest`, `webui-vX.Y.Z` | the dashboard only |
-| `edge`, `server-edge`, `webui-edge` | the latest `master` build |
+| `edge` | the latest `master` build |
 
 `AV_ENGINE_ROLE=server|webui|all` picks the role of the engine image. The CLI is `pip install aether-vault`; start a registry and a repo
 with `av init`. Images are scanned before they are pushed and carry an SBOM and build provenance (verify with `gh attestation verify`).

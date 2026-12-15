@@ -249,6 +249,10 @@ def resolve_fetch_targets(
 
 
 _DIRECT_FETCH_MAX = 64
+#: Objects at most this big, when there are at least `_BATCH_MIN` of them, ride one batched request instead of one GET each.
+_BATCH_OBJECT_MAX_BYTES = 1024 * 1024
+_BATCH_MIN = 16
+_BATCH_REQUEST_OBJECTS = 256
 
 
 def _require_reachable(client) -> None:
@@ -264,6 +268,23 @@ def _require_on_server(client, hashes: list[str]) -> None:
             f"{len(unrecoverable)} object(s) neither local nor on the server "
             f"(e.g. {unrecoverable[0][:12]}…) — repo state may be corrupt; try `av doctor`."
         )
+
+
+def _fetch_small_in_batches(repo_root: Path, client, to_download: list[tuple[str, str, int]]) -> set[str]:
+    """Hashes fetched through the batch endpoint (many small objects, fewer round trips); empty when there are too few
+    to bother, the client lacks the method, or the server is older and rejects it."""
+    small = list(dict.fromkeys(h for _, h, size in to_download if 0 < size <= _BATCH_OBJECT_MAX_BYTES))
+    batch_download = getattr(client, "download_objects_batch", None)
+    if len(small) < _BATCH_MIN or batch_download is None:
+        return set()
+    got: set[str] = set()
+    for i in range(0, len(small), _BATCH_REQUEST_OBJECTS):
+        group = small[i:i + _BATCH_REQUEST_OBJECTS]
+        done = batch_download({h: repo_root / ".av" / "objects" / h[:2] / h[2:] for h in group})
+        if not done:
+            break
+        got |= done
+    return got
 
 
 def download_selected_objects(repo_root: Path, client, selected: dict, pool_size: int = 8) -> dict:
@@ -302,19 +323,26 @@ def download_selected_objects(repo_root: Path, client, selected: dict, pool_size
             _require_reachable(client)
             _require_on_server(client, missing_hashes)
 
-        with ThreadPoolExecutor(max_workers=min(pool_size, len(to_download))) as pool:
-            futures = {
-                pool.submit(client.download_object, h,
-                           repo_root / ".av" / "objects" / h[:2] / h[2:]): (rel, h, size)
-                for rel, h, size in to_download
-            }
-            failed: list[tuple[str, str]] = []
-            for future, (rel, h, size) in futures.items():
-                if future.result():
-                    fetched.append({"path": rel, "hash": h, "bytes": size})
-                    total_bytes += size
-                else:
-                    failed.append((rel, h))
+        got = _fetch_small_in_batches(repo_root, client, to_download)
+        failed: list[tuple[str, str]] = []
+        for rel, h, size in to_download:
+            if h in got:
+                fetched.append({"path": rel, "hash": h, "bytes": size})
+                total_bytes += size
+        remaining = [t for t in to_download if t[1] not in got]
+        if remaining:
+            with ThreadPoolExecutor(max_workers=min(pool_size, len(remaining))) as pool:
+                futures = {
+                    pool.submit(client.download_object, h,
+                               repo_root / ".av" / "objects" / h[:2] / h[2:]): (rel, h, size)
+                    for rel, h, size in remaining
+                }
+                for future, (rel, h, size) in futures.items():
+                    if future.result():
+                        fetched.append({"path": rel, "hash": h, "bytes": size})
+                        total_bytes += size
+                    else:
+                        failed.append((rel, h))
         if failed:
             # Small fetches skip the probe and batch-check; a failed GET is diagnosed here instead.
             _require_reachable(client)

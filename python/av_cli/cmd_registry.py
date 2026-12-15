@@ -111,7 +111,9 @@ def _collect_exportable_object_hashes(commits: list[dict]) -> set[str]:
               help="Skip network I/O for objects/commits/refs a previous run into the "
                    "same OUT_DIR already completed (tracked in OUT_DIR/.export-state.json). "
                    "--no-resume forces a full pass regardless of prior state.")
-def export(out_dir: str, project_id: str | None, resume: bool) -> None:
+@click.option("--sign-key", default=None, type=click.Path(dir_okay=False),
+              help="ed25519 PEM key that signs manifest.json. Defaults to $AV_AUDIT_SIGNING_KEY_PATH; unsigned when absent.")
+def export(out_dir: str, project_id: str | None, resume: bool, sign_key: str | None) -> None:
     """Export commits+refs+runs+objects from the configured registry into OUT_DIR."""
     repo_root = ensure_repo()
     client = _client(repo_root)
@@ -221,8 +223,14 @@ def export(out_dir: str, project_id: str | None, resume: bool) -> None:
 
     (out_path / "manifest.json").write_text(
         json.dumps(manifest, indent=1, sort_keys=True), encoding="utf-8")
+    from . import backup_security as bsec
 
-    summary = {"dir": str(out_path), "commits": len(manifest["commits"]),
+    (out_path / bsec.SIG_FILE).unlink(missing_ok=True)
+    signature = bsec.sign_manifest(manifest, sign_key)
+    if signature:
+        (out_path / bsec.SIG_FILE).write_text(json.dumps(signature, indent=1, sort_keys=True), encoding="utf-8")
+
+    summary = {"signed": bool(signature), "dir": str(out_path), "commits": len(manifest["commits"]),
                "refs": len(manifest["refs"]), "tags": len(manifest["tags"]), "runs": len(manifest["runs"]),
                "objects_ok": ok, "objects_failed": failed, "objects_resumed": skipped}
     if current_output_mode() == "json":
@@ -242,7 +250,11 @@ def export(out_dir: str, project_id: str | None, resume: bool) -> None:
                    "ARCHIVE_DIR/.restore-state.json). --no-resume re-attempts everything — safe "
                    "either way since every write here is already idempotent (409/200 on "
                    "duplicate), just not free.")
-def restore(archive_dir: str, resume: bool) -> None:
+@click.option("--allow-unsigned", is_flag=True,
+              help="Restore an archive whose manifest.sig is missing or invalid (default: refuse).")
+@click.option("--trusted-key", default=None,
+              help="Hex ed25519 public key the manifest must be signed by (default: any valid signature).")
+def restore(archive_dir: str, resume: bool, allow_unsigned: bool, trusted_key: str | None) -> None:
     """Re-ingest an `av registry export` archive into the configured registry. Ordering
     mirrors the push path (objects → commits → refs), and every object shard is hash-
     re-verified BEFORE upload, so a corrupted archive fails loudly instead of poisoning
@@ -259,6 +271,14 @@ def restore(archive_dir: str, resume: bool) -> None:
         fail(None, "validation", f"manifest.json not found in {src}")
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    from . import backup_security as bsec
+
+    sig_path = src / bsec.SIG_FILE
+    record = json.loads(sig_path.read_text(encoding="utf-8")) if sig_path.is_file() else None
+    problem = bsec.verify_manifest(manifest, record, trusted_key)
+    if problem and not allow_unsigned:
+        fail(None, "validation", f"Refusing to restore: {problem}. Pass --allow-unsigned only for an archive you trust.",
+             command="registry restore")
     failed = 0
     state = _load_state(src, "restore") if resume else {"completed_objects": [], "completed_commits": [], "completed_refs": []}
     done_objects = set(state["completed_objects"])

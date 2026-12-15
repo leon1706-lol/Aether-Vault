@@ -97,7 +97,9 @@ def budget_attach(budget_id: str, run_id: str) -> None:
 @click.option("--compute-seconds", type=float, default=0)
 @click.option("--storage-bytes", type=int, default=0)
 @click.option("--steps", type=int, default=0)
-def budget_consume(budget_id: str, compute_seconds: float, storage_bytes: int, steps: int) -> None:
+@click.option("--auto-stop", "auto_stop", is_flag=True, default=False,
+              help="If this spend exhausts the budget, also stop the run (or lineage) it covers.")
+def budget_consume(budget_id: str, compute_seconds: float, storage_bytes: int, steps: int, auto_stop: bool) -> None:
     """Record spend against BUDGET_ID. The spend is recorded server-side first either way
     (never lost); if now over any limit, this exits 17 (`budget_exhausted`) with the
     updated budget row in `error.data` so a caller sees what was spent without a second
@@ -106,6 +108,7 @@ def budget_consume(budget_id: str, compute_seconds: float, storage_bytes: int, s
     client = _require_online(repo_root)
     resp = client.session.post(f"{client.server_url}/api/budgets/{budget_id}/consume", json={
         "compute_seconds": compute_seconds, "storage_bytes": storage_bytes, "steps": steps,
+        **({"auto_stop": True} if auto_stop else {}),
     })
     if resp.status_code != 200:
         fail(None, "validation", f"Could not record spend: {resp.text[:200]}")
@@ -113,7 +116,8 @@ def budget_consume(budget_id: str, compute_seconds: float, storage_bytes: int, s
     if body["exhausted"]:
         fail(None, "budget_exhausted",
              f"Budget {budget_id} exhausted on: {', '.join(body['exceeded_dims'])} "
-             "(the spend above was still recorded).",
+             "(the spend above was still recorded)."
+             + (f" Stopped runs: {', '.join(body['stopped_runs'])}." if body.get("stopped_runs") else ""),
              data=body)
     if current_output_mode() == "json":
         emit_json(None, "budget consume", data=body)

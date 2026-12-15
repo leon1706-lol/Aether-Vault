@@ -1,4 +1,5 @@
-import { bench, describe } from "vitest";
+import { Bench } from "tinybench";
+import { expect, test } from "vitest";
 
 import { buildGraph } from "@/components/CommitGraph";
 import { extractMetricKeys } from "@/components/MetricsChart";
@@ -25,12 +26,15 @@ function makeSyntheticCommits(count: number): Commit[] {
 
 const commits = makeSyntheticCommits(SYNTHETIC_COMMIT_COUNT);
 
-describe("speed", () => {
-  bench(`buildGraph() (${SYNTHETIC_COMMIT_COUNT} commits)`, () => {
+test("speed", async () => {
+  const bench = new Bench({ time: 500 });
+  bench.add(`buildGraph() (${SYNTHETIC_COMMIT_COUNT} commits)`, () => {
     buildGraph(commits);
   });
-
-  bench(`extractMetricKeys() (${SYNTHETIC_COMMIT_COUNT} commits)`, () => {
+  bench.add(`extractMetricKeys() (${SYNTHETIC_COMMIT_COUNT} commits)`, () => {
     extractMetricKeys(commits);
   });
-});
+  await bench.run();
+  console.table(bench.table());
+  expect(bench.tasks.every((task) => task.result?.state === "completed")).toBe(true);
+}, 30_000);

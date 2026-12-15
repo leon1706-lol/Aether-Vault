@@ -569,7 +569,7 @@ BENCHMARK_NAMES = [
               help="Save this run's av-only numbers as a JSON snapshot, for a future --baseline comparison.")
 @click.option("--baseline", "baseline_path", type=click.Path(exists=True), default=None,
               help="Compare this run's av numbers against a prior --save-json snapshot and report any row that regressed past the 1.5x verdict threshold. Exits non-zero if any regression is found.")
-@click.option("--repeat", "repeat", type=int, default=3, show_default=True,
+@click.option("--repeat", "repeat", type=int, default=5, show_default=True,
               help="Run each benchmark this many times (each a fully independent run) and report the median -- lower per-benchmark noise than a single-shot timing.")
 @click.option("--no-daemon", "no_daemon", is_flag=True, default=False,
               help="Force AV_NO_DAEMON=1 for every av subprocess this run spawns, capturing the cold (no background daemon) numbers instead of the product default. Not the default methodology -- see METHODOLOGY_NOTES.")

@@ -32,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
 
@@ -51,7 +51,7 @@ jobs:
           pytest --cov=python --cov-fail-under=0 --cov-report=term-missing tests/ 2>&1 | Tee-Object -FilePath pytest_output.log
           exit $LASTEXITCODE
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: covdata-windows-py${{ matrix.python-version }}
@@ -75,7 +75,7 @@ jobs:
 
       - name: Upload speedcheck JSON artifact
         if: matrix.python-version == '3.14'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: speedcheck-windows-py${{ matrix.python-version }}
           path: speedcheck-${{ matrix.python-version }}.json
@@ -93,7 +93,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
 
@@ -114,7 +114,7 @@ jobs:
         run: Get-Content rss-scoreboard.md | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
 
       - name: Upload scoreboard artifact
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: rss-scoreboard-windows
           path: |
@@ -135,7 +135,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
 
@@ -153,7 +153,7 @@ jobs:
         run: |
           pytest -m "not flaky" --cov=python --cov-fail-under=0 --cov-report=term-missing --junitxml=junit.xml --durations=25 tests/ -q
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: covdata-linux-py${{ matrix.python-version }}
@@ -162,7 +162,7 @@ jobs:
           retention-days: 7
 
       # The Pages workflow reads junit.xml here; the coverage job below publishes coverage.json and htmlcov/.
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always() && matrix.python-version == '3.14'
         with:
           name: junit-xml
@@ -179,7 +179,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
 
@@ -209,7 +209,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -223,6 +223,28 @@ jobs:
           AV_DATA_DIR: ${{ runner.temp }}/av-data
         run: |
           pytest tests/test_contract_matrix.py tests/test_contracts.py tests/test_exit_codes.py tests/test_ci_policy.py tests/test_helm_chart.py -v
+
+  # Peak resident memory of the core commands against the budgets in development/memory-budgets.json.
+  memory-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Aether-Vault
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
+          pip install --no-deps --no-build-isolation -e .
+
+      - name: Measure and gate
+        run: |
+          python scripts/rss_scoreboard.py --out-json "$RUNNER_TEMP/rss.json" --label ci \
+            --scenarios status_cold,add_small_files,commit,log_all --files 500 --commits 50 --runs 1
+          python scripts/memory_gate.py --scoreboard "$RUNNER_TEMP/rss.json"
 
   # A real per-revision upgrade/downgrade drill against a fresh Postgres — stronger than
   # test_server.py's single head-to-base-and-back round trip.
@@ -246,7 +268,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -284,7 +306,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -357,25 +379,21 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.10"
-
-      # The default PyPI torch on Linux is the CUDA build (~2.5GB); every test in this
-      # job runs on CPU. Pre-installing from the CPU index leaves the extras install
-      # below already satisfied, so this makes the job faster, not slower.
-      - name: Pre-install CPU-only torch
-        run: pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python-version: "3.12"
 
       - name: Install Aether-Vault with the Lightning/Transformers/MLflow/PyTorch/sign extras
-        # [sign] so the signed-commit gate (tests/test_signing.py) runs here rather than
-        # skipping everywhere -- this is the only job with cryptography installed by default.
-        run: pip install -e .[dev,lightning,transformers,mlflow,pytorch,sign]
+        # The lock resolves CPU-only torch (the default PyPI wheel is the ~2.5GB CUDA build; every test here runs
+        # on CPU). [sign] so the signed-commit gate (tests/test_signing.py) runs here rather than skipping.
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-plugins.txt
+          pip install --no-deps --no-build-isolation -e .
 
       - name: Run framework-plugin tests (+ signed-commit gate)
         run: pytest tests/test_plugins.py tests/test_signing.py -v --cov=python --cov-fail-under=0
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: covdata-plugins
@@ -414,7 +432,7 @@ jobs:
         working-directory: webui
         run: npm test -- --coverage --coverage.reporter=lcov --coverage.reporter=text-summary
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: webui-coverage
@@ -456,7 +474,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.10"
 
@@ -489,10 +507,87 @@ jobs:
       - name: Run av_server tests (TestClient + real-wire) against live Postgres + Redis
         run: pytest tests/test_server.py -v --cov=python --cov-fail-under=0
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: covdata-server
+          path: .coverage.*
+          include-hidden-files: true
+          retention-days: 7
+
+  # The OpenTofu reference module must stay formatted and valid.
+  opentofu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: 1.8.5
+      - name: Format and validate
+        working-directory: deploy/opentofu
+        run: |
+          tofu fmt -check -diff
+          tofu init -backend=false -input=false
+          tofu validate
+
+  # OIDC login + device flow against a REAL identity provider (Keycloak), not the stubbed one the unit tests use.
+  live-idp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:15-alpine@sha256:fe0737ba566a2c5b2a28f34433c0a423261900ec17b9bf7ad115e1aae7e57f1b
+        env:
+          POSTGRES_USER: av_user
+          POSTGRES_PASSWORD: av_password
+          POSTGRES_DB: aether_vault_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis/redis-stack-server:latest@sha256:798ab84d9f266936b034ab11c4d04a2b8e4b441884c5aa7d17ac951eefdf742a
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      AV_TEST_DATABASE_URL: postgresql+asyncpg://av_user:av_password@localhost:5432/aether_vault_test
+      AV_TEST_REDIS_URL: redis://localhost:6379/0
+      AV_LIVE_IDP_URL: http://localhost:8080/realms/av
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.10"
+
+      - name: Install Aether-Vault
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
+          pip install --no-deps --no-build-isolation -e .
+
+      - name: Start Keycloak with the av realm
+        run: docker compose -f docker-compose.keycloak.yml up -d --wait
+
+      - name: Run the live-IdP tests
+        run: pytest tests/live_idp -m live_idp -v --cov=python --cov-fail-under=0
+
+      - name: Keycloak logs on failure
+        if: failure()
+        run: docker compose -f docker-compose.keycloak.yml logs --tail=200 || true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: covdata-live-idp
           path: .coverage.*
           include-hidden-files: true
           retention-days: 7
@@ -535,7 +630,7 @@ jobs:
           & "$env:PG_BIN\psql.exe" -U postgres -h localhost -d postgres -c "SELECT version()" || Start-Sleep 10
           & "$env:PG_BIN\psql.exe" -U postgres -h localhost -d postgres -c "CREATE DATABASE aether_vault_test;"
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.10"
 
@@ -548,7 +643,7 @@ jobs:
         shell: pwsh
         run: pytest tests/test_server.py -v --cov=python --cov-fail-under=0
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: covdata-server-windows
@@ -593,7 +688,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.10"
 
@@ -609,7 +704,7 @@ jobs:
 
       - name: Upload server log on failure
         if: failure()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: e2e-server-log
           path: /tmp/server-e2e.log
@@ -655,7 +750,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.10"
 
@@ -670,15 +765,14 @@ jobs:
 
       - name: Upload server log on failure
         if: failure()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: chaos-drills-server-log
           path: /tmp/server-e2e.log
           if-no-files-found: ignore
 
   # The engine image itself is a product surface: builds the consolidated image and
-  # proves all three dispatch modes from it -- role=all, role=server, role=webui --
-  # including the legacy auto-detect for pinned pre-1.2.2 composes.
+  # proves all three dispatch modes from it -- role=all, role=server, role=webui.
   e2e-engine-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -687,7 +781,6 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Build the engine image
-        # Explicit target — see release.yml's identical comment.
         run: docker build --target engine -t aether-vault-engine:smoke .
 
       - name: Role=all — one container, both subservices healthy
@@ -808,17 +901,11 @@ jobs:
           echo "::notice::all 20 in-flight uploads completed cleanly across a real SIGTERM drain"
           docker rm -f engine-drain >/dev/null 2>&1 || true
 
-      - name: Role=server + legacy auto-detect dispatch
+      - name: Role=server dispatch
         run: |
           docker stop engine-all >/dev/null
-          # Explicit role:
           docker run -d --name engine-srv --network avnet -p 8010:8000 \
             -e AV_ENGINE_ROLE=server \
-            -e DATABASE_URL=postgresql+asyncpg://av_user:av_password@pg:5432/aether_vault \
-            aether-vault-engine:smoke >/dev/null
-          # Legacy alias behavior: NO AV_ENGINE_ROLE, but DATABASE_URL set → server-only
-          # (this is exactly what pre-1.2.2 pinned compose files produce).
-          docker run -d --name engine-legacy --network avnet \
             -e DATABASE_URL=postgresql+asyncpg://av_user:av_password@pg:5432/aether_vault \
             aether-vault-engine:smoke >/dev/null
           ok=0
@@ -832,12 +919,6 @@ jobs:
           # "node server.js" (the launch invocation Next.js overwrites once booted).
           if docker top engine-srv | grep -q "[n]ext-server"; then
             echo "::error::AV_ENGINE_ROLE=server started the webui too"; exit 1; fi
-          if docker top engine-legacy | grep -q "[n]ext-server"; then
-            echo "::error::legacy auto-detect started the webui too"; exit 1; fi
-          # The legacy container must serve a healthy registry on its unmapped :8000:
-          docker exec engine-legacy python -c \
-            "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health').read()" || {
-            echo "::error::legacy auto-detect did not start the registry"; exit 1; }
 
       - name: Role=webui — standalone Next server only
         run: |
@@ -856,67 +937,8 @@ jobs:
       - name: Cleanup
         if: always()
         run: |
-          docker rm -f engine-all engine-drain engine-srv engine-legacy engine-webui pg >/dev/null 2>&1 || true
+          docker rm -f engine-all engine-drain engine-srv engine-webui pg >/dev/null 2>&1 || true
           docker network rm avnet >/dev/null 2>&1 || true
-
-  # e2e-engine-smoke above proves role dispatch from the "all" target with
-  # AV_ENGINE_ROLE overridden -- this builds and boots the actual slim
-  # `server`/`webui` Dockerfile targets released alongside every tag.
-  slim-image-smoke:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-
-      - name: Build slim server + webui images
-        run: |
-          docker build --target server -t aether-vault-engine:server-smoke .
-          docker build --target webui -t aether-vault-engine:webui-smoke .
-
-      - name: Role=server (slim image) — registry healthy, no Node runtime at all
-        run: |
-          docker network create avnet-slim >/dev/null
-          docker run -d --name pg-slim --network avnet-slim -e POSTGRES_USER=av_user \
-            -e POSTGRES_PASSWORD=av_password -e POSTGRES_DB=aether_vault \
-            postgres:15-alpine@sha256:fe0737ba566a2c5b2a28f34433c0a423261900ec17b9bf7ad115e1aae7e57f1b >/dev/null
-          for i in $(seq 1 30); do
-            docker exec pg-slim pg_isready -U av_user >/dev/null 2>&1 && break; sleep 1; done
-          docker run -d --name slim-server --network avnet-slim -p 8010:8000 \
-            -e DATABASE_URL=postgresql+asyncpg://av_user:av_password@pg-slim:5432/aether_vault \
-            -e REDIS_URL=redis://this-host-is-intentionally-absent:6379/0 \
-            aether-vault-engine:server-smoke >/dev/null
-          ok=0
-          for i in $(seq 1 45); do
-            curl -sf http://localhost:8010/api/health >/dev/null 2>&1 && { ok=1; break; }
-            sleep 2
-          done
-          [[ "$ok" == 1 ]] || { docker logs slim-server >&2 || true; exit 1; }
-          # No Node binary should exist in this image at all -- stronger than "port 3000
-          # doesn't respond", which a slow boot could produce transiently anyway.
-          docker exec slim-server sh -c 'command -v node' && {
-            echo "::error::slim server image has a node binary -- target: server should never install Node"; exit 1; } || true
-          echo "::notice::role=server (slim image): registry healthy, confirmed no Node runtime present"
-
-      - name: Role=webui (slim image) — dashboard healthy, no Python runtime at all
-        run: |
-          docker run -d --name slim-webui -p 3010:3000 \
-            -e NEXT_PUBLIC_API_URL=http://localhost:8010 \
-            aether-vault-engine:webui-smoke >/dev/null
-          ok=0
-          for i in $(seq 1 45); do
-            curl -sf http://localhost:3010/ >/dev/null 2>&1 && { ok=1; break; }
-            sleep 2
-          done
-          [[ "$ok" == 1 ]] || { docker logs slim-webui >&2 || true; exit 1; }
-          docker exec slim-webui sh -c 'command -v python3 || command -v python' && {
-            echo "::error::slim webui image has a python binary -- target: webui should never install Python"; exit 1; } || true
-          echo "::notice::role=webui (slim image): dashboard healthy, confirmed no Python runtime present"
-
-      - name: Cleanup
-        if: always()
-        run: |
-          docker rm -f slim-server slim-webui pg-slim >/dev/null 2>&1 || true
           docker network rm avnet-slim >/dev/null 2>&1 || true
 
   # A "preview environment" for a PR: boot the real release compose topology from a
@@ -930,7 +952,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -971,7 +993,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -982,7 +1004,7 @@ jobs:
           twine check dist/*
 
       - name: Upload dist artifacts
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: dist
           path: dist/
@@ -999,7 +1021,7 @@ jobs:
           name: dist
           path: dist
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -1048,7 +1070,7 @@ jobs:
           name: dist
           path: dist
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -1108,7 +1130,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.10"
 
@@ -1207,7 +1229,7 @@ jobs:
 
       - name: Upload Playwright report on failure
         if: failure()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: playwright-report
           path: webui/playwright-report/
@@ -1305,7 +1327,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -1320,7 +1342,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -1335,7 +1357,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -1355,7 +1377,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -1373,7 +1395,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -1394,7 +1416,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -1421,7 +1443,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: coverage-xml
@@ -1439,7 +1461,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -1473,17 +1495,19 @@ jobs:
       - test-linux
       - flaky-quarantine
       - contract-matrix
+      - memory-gate
       - migrations-drill
       - launcher-native-posix
       - lint-workflows
       - plugin-tests
       - webui-tests
       - server-tests
+      - live-idp
+      - opentofu
       - server-tests-windows
       - e2e-suite
       - chaos-drills
       - e2e-engine-smoke
-      - slim-image-smoke
       - preview-env
       - package-build
       - smoke-wheel-linux
@@ -1507,7 +1531,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -1547,7 +1571,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 

@@ -32,7 +32,9 @@ PROFILES: dict[str, tuple[tuple[str, ...] | None, tuple[str, ...]]] = {
     "dev-sci": (("dev", "sci"), ()),
     "dev-all": (("dev", "watch", "sci", "math", "quant"), ()),
     "dev-bench": (("dev", "benchmarks", "sign"), ()),
-    "dev-audit": (("dev", "sign", "watch", "docker"), ()),
+    "dev-plugins": (("dev", "lightning", "transformers", "mlflow", "pytorch", "sign"), ()),
+    "engine": (("sso", "saml", "sign"), ()),
+    "dev-audit": (("dev", "sign", "watch"), ()),
     "tools-lint": ((), ("ruff",)),
     "tools-types": ((), ("mypy", "types-PyYAML", "types-requests")),
     "tools-build": ((), ("build", "twine")),
@@ -47,13 +49,19 @@ def source_digest(profile: str) -> str:
 
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8").replace("\r\n", "\n")
     blob = repr(PROFILES[profile]).replace(ROOT.as_posix(), "<root>") + pyproject.split("\n[tool.", 1)[0]  # build-system + project tables only
-    for name in ("docs.txt", "fuzz.txt"):
+    for name in ("docs.txt", "fuzz.txt", "security-constraints.txt"):
         blob += (ROOT / "requirements" / name).read_text(encoding="utf-8").replace("\r\n", "\n")
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
 
 
 # Tool sets whose pinned versions need a newer interpreter than the product floor.
-PYTHON_FLOOR = {"docs": "3.12", "fuzz": "3.11"}
+PYTHON_FLOOR = {"docs": "3.12", "fuzz": "3.11", "dev-bench": "3.11", "tools-security": "3.11", "dev-plugins": "3.12", "engine": "3.12"}
+
+# Profiles resolved for one platform instead of universally: the CPU torch wheels exist only for it.
+PLATFORM_PROFILES = {
+    "dev-plugins": ["--python-platform", "x86_64-manylinux_2_28", "--extra-index-url", "https://download.pytorch.org/whl/cpu", "--index-strategy", "unsafe-best-match"],
+    "engine": ["--python-platform", "x86_64-manylinux_2_28"],
+}
 
 
 def _compile(profile: str, extras: tuple[str, ...], reqs: tuple[str, ...], dest: Path) -> None:
@@ -67,8 +75,8 @@ def _compile(profile: str, extras: tuple[str, ...], reqs: tuple[str, ...], dest:
             name = f"aether-vault[{','.join(extras)}]" if extras else "aether-vault"
             lines.append(f"{name} @ {ROOT.as_uri()}")
         src.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        cmd = [uv, "pip", "compile", str(src), "--universal", "--generate-hashes", "--python-version", PYTHON_FLOOR.get(profile, "3.10"),
-               "--no-header", "--quiet", "-o", str(dest)]
+        cmd = [uv, "pip", "compile", str(src), *(PLATFORM_PROFILES.get(profile) or ["--universal"]), "--generate-hashes", "--python-version", PYTHON_FLOOR.get(profile, "3.10"),
+               "--no-header", "--quiet", "-c", str(ROOT / "requirements" / "security-constraints.txt"), "-o", str(dest)]
         subprocess.run(cmd, check=True, cwd=ROOT)
     text = dest.read_text(encoding="utf-8").replace("\r\n", "\n")
     text = re.sub(r"^aether-vault @ .*\n(?:    # .*\n)*", "", text, flags=re.M)

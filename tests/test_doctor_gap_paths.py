@@ -1,10 +1,9 @@
 # ruff: noqa: F811
-"""doctor and gc: summary wording, native-core warning, layered-orphan preview and pointer/compose edge cases."""
+"""doctor and gc: summary wording, native-core warning, layered-orphan preview and pointer edge cases."""
 import json
 import sys
 from pathlib import Path
 
-import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_doctor_flows import Remote, av, make_artifact, messages, repo, report  # noqa: E402,F401,F811
@@ -77,16 +76,3 @@ def test_unreadable_pointer_file_counts_as_unparseable(repo, monkeypatch):
 
     monkeypatch.setattr(Path, "read_text", broken)
     assert "could not parse this pointer file" in av("doctor", "--fix").output
-
-
-def test_compose_migration_input_errors(repo, tmp_path, monkeypatch):
-    pytest.importorskip("yaml")
-    odd = tmp_path / "c.yml"
-    odd.write_text("services: [a]\n")
-    assert "no top-level 'services:'" in av("doctor", "--compose", str(odd)).output
-    broken = tmp_path / "b.yml"
-    broken.write_text("a: [1\n")
-    assert "not valid YAML" in av("doctor", "--compose", str(broken)).output
-    monkeypatch.setitem(sys.modules, "yaml", None)
-    assert "requires PyYAML" in av("doctor", "--compose", str(odd)).output
-    assert cmd_maintenance._compose_env_dict({"environment": ["A=1", "BARE"]}) == {"A": "1"}

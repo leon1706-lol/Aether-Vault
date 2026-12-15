@@ -6,13 +6,8 @@
 #   all    (default) uvicorn registry (:8000) AND Next.js webui (:3000) in this
 #          container. A dying subservice no longer always takes the whole
 #          container down — see "Supervision" below.
-#   server uvicorn only (legacy alias containers from pre-1.2.2 compose files).
-#   webui  node standalone server only (same legacy path).
-#
-# Legacy auto-detect: old two-service compose files never set AV_ENGINE_ROLE but shape
-# each container's environment differently (DATABASE_URL only in the server container,
-# NEXT_PUBLIC_API_URL only in the webui one) — detecting on those keeps aliased legacy
-# images behaving like the split images they replace, with a deprecation warning.
+#   server uvicorn only (the HA overlay scales the registry apart from the dashboard).
+#   webui  node standalone server only (same).
 #
 # Supervision: shutdown (TERM/INT) forwards the signal to both children and waits up to
 # AV_ENGINE_STOP_GRACE_SECS (default 25s) before SIGKILL (both compose files set
@@ -23,25 +18,9 @@
 # ============================================================================
 set -u
 
-ROLE="${AV_ENGINE_ROLE:-}"
-if [ -z "$ROLE" ]; then
-  if [ -n "${DATABASE_URL:-}" ]; then
-    ROLE="server"
-    echo "[engine] DEPRECATED: AV_ENGINE_ROLE not set, inferred 'server' from DATABASE_URL" \
-         "(legacy aether-vault-server alias). Set AV_ENGINE_ROLE=all and point at the" \
-         "consolidated aether-vault-engine image — see VERSIONING.md for the removal timeline." >&2
-  elif [ -n "${NEXT_PUBLIC_API_URL:-}" ]; then
-    ROLE="webui"
-    echo "[engine] DEPRECATED: AV_ENGINE_ROLE not set, inferred 'webui' from NEXT_PUBLIC_API_URL" \
-         "(legacy aether-vault-webui alias). Set AV_ENGINE_ROLE=all and point at the" \
-         "consolidated aether-vault-engine image — see VERSIONING.md for the removal timeline." >&2
-  else
-    ROLE="all"
-  fi
-fi
+ROLE="${AV_ENGINE_ROLE:-all}"
 
-# The resolved role, for /engine-healthcheck.sh (which must not re-run the inference
-# above every tick). Best-effort: a read-only rootfs just falls back to AV_ENGINE_ROLE.
+# The role, for /engine-healthcheck.sh. Best-effort: a read-only rootfs just falls back to AV_ENGINE_ROLE.
 printf '%s' "$ROLE" > /run/av-engine-role 2>/dev/null || true
 
 STOP_GRACE_SECS="${AV_ENGINE_STOP_GRACE_SECS:-25}"

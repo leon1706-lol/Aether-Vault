@@ -9,6 +9,8 @@ from click.testing import CliRunner
 from python.av_cli import cmd_registry
 from python.av_cli.main import cli
 
+pytestmark = pytest.mark.usefixtures("export_signing_key")
+
 
 def av(*args):
     return CliRunner().invoke(cli, list(args))
@@ -97,7 +99,7 @@ def test_restore_skips_corrupt_shards(repo, monkeypatch):
                                                        "commits": [], "refs": {}}))
     server = Server({}, post_status=409)
     monkeypatch.setattr(cmd_registry, "_client", lambda root: server)
-    result = av("registry", "restore", str(archive))
+    result = av("registry", "restore", str(archive), "--allow-unsigned")
     assert "CORRUPT archive shard" in result.output and "missing shard" in result.output
 
 

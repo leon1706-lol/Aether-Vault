@@ -6,9 +6,7 @@
 # instead — this file is never used there.
 #
 # v1.2.2 engine topology: ONE image (ghcr.io/leon1706-lol/aether-vault-engine), ONE
-# container running all subservices (registry :8000 + webui :3000). The legacy
-# aether-vault-server/-webui images remain published as aliases of this same image for
-# one transition cycle; they are scheduled for removal in the NEXT release.
+# container running all subservices (registry :8000 + webui :3000).
 #
 # Keep the image names/tags here in sync with `.github/workflows/release.yml` and
 # `.github/workflows/docker-edge.yml`, which publish exactly these images.

@@ -11,6 +11,8 @@ from click.testing import CliRunner
 from python.av_cli import cmd_registry
 from python.av_cli.main import cli
 
+pytestmark = pytest.mark.usefixtures("export_signing_key")
+
 
 class _Resp:
     def __init__(self, status_code=200, payload=None):

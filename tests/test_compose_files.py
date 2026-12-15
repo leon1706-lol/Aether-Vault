@@ -88,10 +88,10 @@ def test_engine_healthcheck_uses_the_script_not_a_python_node_fork(name):
         assert "python -c" not in str(hc) and "node -e" not in str(hc)
 
 
-def test_dockerfile_bakes_the_healthcheck_script_into_every_target():
+def test_dockerfile_bakes_the_healthcheck_script_into_the_image():
     text = (ROOT / "Dockerfile").read_text(encoding="utf-8")
-    assert text.count("COPY docker/engine-healthcheck.sh /engine-healthcheck.sh") == 3
-    assert text.count("CMD /engine-healthcheck.sh") == 3
+    assert text.count("COPY docker/engine-healthcheck.sh /engine-healthcheck.sh") == 1
+    assert text.count("CMD /engine-healthcheck.sh") == 1
     assert "urllib.request.urlopen" not in text and "node -e" not in text
 
 

@@ -22,6 +22,7 @@ import hmac
 import io
 import json
 import os
+import re
 import secrets
 import socket
 import sys
@@ -38,6 +39,11 @@ from .daemon_protocol import (
     decode_frame,
     encode_frame,
 )
+
+#: Recent commit intents are kept so a retry after a lost response replays the recorded result instead of committing again.
+INTENT_FILE = "daemon-intents.json"
+INTENT_KEEP = 64
+INTENT_TTL_SECONDS = 900.0
 
 IDLE_TIMEOUT_SECONDS = 900
 MAX_CONSECUTIVE_INTERNAL_ERRORS = 3
@@ -81,6 +87,7 @@ class DaemonServer:
         except ValueError:
             self._trim_after_secs = DEFAULT_TRIM_AFTER_SECONDS
         self._trimmed_at: float | None = None
+        self._intents: dict[str, dict] | None = None
         self.trim_count = 0
         self._state_refreshed_at = 0.0
         self._drift_checked_at = 0.0
@@ -151,7 +158,11 @@ class DaemonServer:
             self._last_activity = time.monotonic()
             self.requests_served += 1
             try:
-                result = self._execute(request)
+                intent = self._commit_intent(request, argv)
+                recorded = self._recorded_intent(intent) if intent else None
+                result = self._replay(request, recorded) if recorded else self._execute(request)
+                if intent and not recorded:
+                    self._record_intent(intent, result)
                 self._consecutive_errors = 0
                 return result
             except Exception as exc:  # pragma: no cover - defensive last resort
@@ -161,6 +172,50 @@ class DaemonServer:
                 return build_error_response(f"internal: {exc}")
         finally:
             self._exec_lock.release()
+
+    # -- commit idempotency ------------------------------------------------------
+
+    @staticmethod
+    def _commit_intent(request: dict, argv: list[str]) -> str | None:
+        intent = request.get("intent_id")
+        if isinstance(intent, str) and re.fullmatch(r"[0-9a-f]{32}", intent) and daemon_common.first_subcommand(argv) == "commit":
+            return intent
+        return None
+
+    def _load_intents(self) -> dict[str, dict]:
+        if self._intents is None:
+            try:
+                loaded = json.loads((self.repo_root / ".av" / INTENT_FILE).read_text(encoding="utf-8"))
+                self._intents = loaded if isinstance(loaded, dict) else {}
+            except (OSError, ValueError):
+                self._intents = {}
+        return self._intents
+
+    def _recorded_intent(self, intent: str) -> dict | None:
+        entry = self._load_intents().get(intent)
+        if isinstance(entry, dict) and time.time() - float(entry.get("at", 0)) < INTENT_TTL_SECONDS:
+            return entry
+        return None
+
+    def _record_intent(self, intent: str, result: dict) -> None:
+        """Remembers the outcome of an executed commit (kept in memory and in `.av/`, so a restarted daemon still knows)."""
+        if result.get("error"):
+            return
+        now = time.time()
+        intents = {k: v for k, v in self._load_intents().items() if now - float(v.get("at", 0)) < INTENT_TTL_SECONDS}
+        intents[intent] = {"at": now, "stdout": result.get("stdout", ""), "stderr": result.get("stderr", ""),
+                           "exit_code": result.get("exit_code", 1)}
+        self._intents = dict(sorted(intents.items(), key=lambda kv: kv[1]["at"])[-INTENT_KEEP:])
+        with contextlib.suppress(OSError):
+            from .fsutil import atomic_write_text
+
+            atomic_write_text(self.repo_root / ".av" / INTENT_FILE, json.dumps(self._intents))
+
+    def _replay(self, request: dict, recorded: dict) -> dict:
+        nonce = str(request.get("nonce", ""))
+        mac = hmac.new(self.token.encode("utf-8"), nonce.encode("utf-8"), "sha256").hexdigest()
+        return build_ok_response(server_nonce_mac=mac, stdout=recorded.get("stdout", ""), stderr=recorded.get("stderr", ""),
+                                 exit_code=int(recorded.get("exit_code", 1)))
 
     def _execute(self, request: dict) -> dict:
         from .main import cli  # heavy import -- fine here, the daemon pays it once at startup
@@ -319,6 +374,10 @@ class DaemonServer:
                 from . import core
 
                 core._config_cache.clear()
+            with contextlib.suppress(ImportError):
+                from .client import drop_shared_clients
+
+                drop_shared_clients()
             gc.collect()
             _malloc_trim()
             self._trimmed_at = time.monotonic()
@@ -331,6 +390,9 @@ class DaemonServer:
     def cleanup_state_files(self) -> None:
         """Removes this daemon's state files, but never another live daemon's: a second daemon
         that lost the endpoint race must not delete the winner's files."""
+        from . import fswatch
+
+        fswatch.reset()
         path = daemon_common.state_file(self.repo_root, PROTOCOL_VERSION, self.cli_version)
         with contextlib.suppress(OSError, ValueError):
             if json.loads(path.read_text(encoding="utf-8")).get("pid") != os.getpid():

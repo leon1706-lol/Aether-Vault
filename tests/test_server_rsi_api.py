@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_server import client, db, server_module  # noqa: E402,F401,F811
+from test_server import client, db, scoped_users, server_module  # noqa: E402,F401,F811
 
 P = "proj-rsi"
 
@@ -264,3 +264,175 @@ def test_action_logs(db):
     assert db.get("/api/action-logs/a1").json()["run_id"] == "r1"
     assert db.get("/api/action-logs/none").status_code == 404
     assert db.get("/api/action-logs", params={"project_id": P, "run_id": "r1"}).json()["action_logs"][0]["id"] == "a1"
+
+
+# ---- server-side improver promotion gate ---------------------------------------------
+
+def _publish_pack(db, improver_policies):
+    import json
+
+    obj = upload(db, json.dumps({"improver_policies": improver_policies}))
+    assert db.post("/api/policy-packs", json={"project_id": P, "object_id": obj}).status_code in (200, 201)
+
+
+def test_promotion_without_a_published_policy_is_allowed_and_recorded(db):
+    imp = _improver(db, "imp-open")
+    assert db.post("/api/improvers/nope/promote", json={}).status_code == 404
+    assert db.post(f"/api/improvers/{imp}/promote", json={"into_branch": "../x"}).status_code == 422
+    done = db.post(f"/api/improvers/{imp}/promote", json={"into_branch": "main"}).json()
+    assert done["allowed"] and done["policy_pack_id"] is None and done["event_id"]
+    current = db.get("/api/improver-promotions", params={"project_id": P}).json()
+    assert current["current"]["improver_id"] == imp and len(current["history"]) == 1
+    assert db.get("/api/improver-promotions", params={"project_id": P, "into_branch": "other"}).json()["current"] is None
+
+
+def test_the_published_pack_arms_the_dual_gate_server_side(db):
+    imp = _improver(db, "imp-gated")
+    _publish_pack(db, {"main": {"require_canaries": True, "require_review": True}})
+
+    def promote(**extra):
+        return db.post(f"/api/improvers/{imp}/promote", json={"into_branch": "main", **extra}).json()
+
+    denied = promote()
+    assert not denied["allowed"] and denied["rule"] == "require_canaries" and denied["policy_pack_id"]
+    suite = upload(db, "canary-suite")
+    db.post("/api/canary-results", json={"project_id": P, "improver_id": imp, "suite_object_id": suite, "passed": False})
+    assert promote()["rule"] == "require_canaries"
+    db.post("/api/canary-results", json={"project_id": P, "improver_id": imp, "suite_object_id": suite, "passed": True})
+    assert promote()["rule"] == "require_review"
+    db.post("/api/reviews", json={"decision": "approve", "target_id": imp, "target_type": "improver"})
+    critique = db.post("/api/critiques", json={"target_id": imp, "target_type": "improver", "objection": "flaky"}).json()
+    assert promote()["rule"] == "require_review" and "open critique" in promote()["reason"]
+    db.post(f"/api/critiques/{critique['id']}/resolve", json={"resolution": "fixed"})
+
+    before = len(db.get("/api/improver-promotions", params={"project_id": P}).json()["history"])
+    preview = promote(dry_run=True)
+    assert preview["allowed"] and preview["dry_run"] and preview["event_id"] is None
+    assert len(db.get("/api/improver-promotions", params={"project_id": P}).json()["history"]) == before
+    final = promote()
+    assert final["allowed"] and final["rule"] is None
+    assert db.get("/api/improver-promotions", params={"project_id": P}).json()["current"]["improver_id"] == imp
+
+
+def test_force_bypasses_the_pack_only_with_the_admin_scope_and_a_freeze_blocks_everything(db):
+    imp = _improver(db, "imp-force")
+    _publish_pack(db, {"main": {"require_canaries": True}})
+    forced = db.post(f"/api/improvers/{imp}/promote", json={"into_branch": "main", "force": True}).json()
+    assert forced["allowed"] and forced["rule"] == "force"
+    assert db.post(f"/api/freeze/{P}", json={"frozen": True, "reason": "incident"}).status_code == 200
+    blocked = db.post(f"/api/improvers/{imp}/promote", json={"into_branch": "main", "force": True}).json()
+    assert not blocked["allowed"] and blocked["rule"] == "frozen" and "incident" in blocked["reason"]
+
+
+# ---- eval vault: scoring needs the scorer scope --------------------------------------
+
+def test_a_trainer_token_without_the_scorer_scope_cannot_score_or_reveal(db, scoped_users):
+    reader = {"Authorization": "Bearer reader-token-12345"}
+    body_bytes = b"vault-suite"
+    obj = hashlib.sha256(body_bytes).hexdigest()
+    root = {"Authorization": "Bearer root-token-12345"}
+    assert db.post(f"/api/objects/{obj}", content=body_bytes, headers=root).status_code in (200, 201)
+    server_module._AUTH_USERS["scorer"] = {"token": "scorer-token-12345", "expires_at": None, "scopes": ["scorer", "eval:write"]}
+    scorer = {"Authorization": "Bearer scorer-token-12345"}
+    assert db.post("/api/eval/suites", json={"id": "vs", "project_id": P, "object_id": obj, "blind": True}, headers=scorer).status_code == 200
+    body = {"project_id": P, "suite_id": "vs", "score": 0.7}
+    denied = db.post("/api/eval/results", json=body, headers=reader)
+    assert denied.status_code == 403 and denied.json()["detail"] == {"error": "scope_denied", "required_scope": "scorer"}
+    recorded = db.post("/api/eval/results", json=body, headers=scorer)
+    assert recorded.status_code == 200
+    assert db.post(f"/api/eval/results/{recorded.json()['id']}/reveal", headers=reader).status_code == 403
+    seen = db.get("/api/eval/results", params={"project_id": P}, headers=reader).json()["eval_results"][0]
+    assert seen["score"] is None and seen["revealed"] is False
+
+
+# ---- budget auto-stop -----------------------------------------------------------------
+
+def test_an_exhausted_budget_stops_its_run_only_when_asked(db):
+    assert db.post("/api/runs", json={"id": "run-b", "project_id": P}).status_code in (200, 201)
+    db.post("/api/budgets", json={"id": "bs", "project_id": P, "scope": "run", "scope_ref": "run-b", "step_limit": 3})
+    plain = db.post("/api/budgets/bs/consume", json={"steps": 9}).json()
+    assert plain["exhausted"] and plain["stopped_runs"] == []
+    assert [r["id"] for r in db.get("/api/scheduler/queue", params={"project_id": P}).json()["queue"]] == ["run-b"]
+    under = db.post("/api/budgets/bs/consume", json={"steps": 0, "auto_stop": True}).json()
+    assert under["stopped_runs"] == ["run-b"]
+    assert db.get("/api/scheduler/queue", params={"project_id": P}).json()["queue"] == []
+    assert db.get("/api/runs/run-b").json()["stop_reason"] == "budget_exhausted: steps"
+    assert db.post("/api/budgets/bs/consume", json={"auto_stop": True}).json()["stopped_runs"] == []
+
+
+def test_a_lineage_budget_stops_the_run_and_its_descendants_but_not_siblings(db):
+    for run_id, parent in (("root", None), ("kid", "root"), ("grandkid", "kid"), ("other", None)):
+        assert db.post("/api/runs", json={"id": run_id, "project_id": P, "parent_run_id": parent}).status_code in (200, 201)
+    db.post("/api/budgets", json={"id": "bl", "project_id": P, "scope": "lineage", "scope_ref": "root", "step_limit": 1})
+    stopped = db.post("/api/budgets/bl/consume", json={"steps": 2, "auto_stop": True}).json()["stopped_runs"]
+    assert sorted(stopped) == ["grandkid", "kid", "root"]
+    assert [r["id"] for r in db.get("/api/scheduler/queue", params={"project_id": P}).json()["queue"]] == ["other"]
+
+
+# ---- strategy / lessons search --------------------------------------------------------
+
+def test_strategy_search_covers_outcome_hyperparameters_and_escapes_wildcards(db):
+    entries = [("lora", "worked", {"lr": "3e-4", "note": "100%_safe"}), ("full-ft", "failed", {"lr": "1e-2"})]
+    for technique, outcome, hp in entries:
+        assert db.post("/api/strategy", json={"project_id": P, "technique": technique, "outcome": outcome,
+                                              "hyperparameters": hp}).status_code in (200, 201)
+
+    def names(q):
+        return [e["technique"] for e in db.get("/api/strategy", params={"project_id": P, "q": q}).json()["entries"]]
+
+    assert names("LOR") == ["lora"] and names("failed") == ["full-ft"] and names("3e-4") == ["lora"]
+    assert names("100%_safe") == ["lora"] and names("%") == ["lora"] and names("zzz") == []
+
+
+def test_lessons_search_reads_the_documents(db):
+    import json
+
+    for text in ("always warm up the learning rate", "prefer smaller batches"):
+        obj = upload(db, json.dumps({"lessons": [text]}))
+        assert db.post("/api/lessons", json={"project_id": P, "object_id": obj}).status_code in (200, 201)
+    everything = db.get("/api/lessons", params={"project_id": P}).json()["lessons"]
+    assert len(everything) == 2
+    hit = db.get("/api/lessons", params={"project_id": P, "q": "WARM UP"}).json()["lessons"]
+    assert len(hit) == 1 and hit[0]["id"] == everything[1]["id"]
+    assert db.get("/api/lessons", params={"project_id": P, "q": "nothing"}).json()["lessons"] == []
+    assert len(db.get("/api/lessons", params={"project_id": P, "limit": 1}).json()["lessons"]) == 1
+
+
+def test_lessons_search_skips_versions_whose_object_cannot_be_read(db, monkeypatch):
+    import json
+
+    obj = upload(db, json.dumps({"lessons": ["keep"]}))
+    db.post("/api/lessons", json={"project_id": P, "object_id": obj})
+    monkeypatch.setattr(server_module.storage, "get_object_path", lambda *a, **k: None)
+    assert db.get("/api/lessons", params={"project_id": P, "q": "keep"}).json()["lessons"] == []
+    monkeypatch.setattr(server_module.storage, "get_object_path", lambda *a, **k: "no/such/file")
+    assert db.get("/api/lessons", params={"project_id": P, "q": "keep"}).json()["lessons"] == []
+
+
+def test_force_without_the_admin_scope_is_refused(db, monkeypatch):
+    imp = _improver(db, "imp-force-denied")
+    monkeypatch.setattr(server_module, "_AUTH_USERS", {
+        "promoter": {"token": "promoter-token-12345", "expires_at": None, "scopes": ["improver:write"]}})
+    headers = {"Authorization": "Bearer promoter-token-12345"}
+    denied = db.post(f"/api/improvers/{imp}/promote", json={"force": True}, headers=headers)
+    assert denied.status_code == 403 and denied.json()["detail"]["required_scope"] == "admin"
+    assert db.post(f"/api/improvers/{imp}/promote", json={}, headers=headers).status_code == 200
+
+
+def test_require_signature_denies_manifests_that_are_unsigned_unreadable_or_missing(db, monkeypatch):
+    imp = _improver(db, "imp-signature")
+    _publish_pack(db, {"main": {"require_signature": True}})
+    denied = db.post(f"/api/improvers/{imp}/promote", json={"into_branch": "main"}).json()
+    assert not denied["allowed"] and denied["rule"] == "require_signature"
+
+    for name, document in (("json-list", "[1, 2]"), ("json-object", '{"a": 1}')):
+        obj = upload(db, document)
+        assert db.post("/api/improvers", json={"id": f"imp-{name}", "project_id": P, "manifest_object_id": obj}).status_code in (200, 201)
+        assert not db.post(f"/api/improvers/imp-{name}/promote", json={"into_branch": "main"}).json()["allowed"]
+
+    real = server_module.storage.get_object_path
+    manifest = hashlib.sha256(b"manifest-imp-signature").hexdigest()
+    for answer in (None, "Z:/no/such/object"):
+        monkeypatch.setattr(server_module.storage, "get_object_path",
+                            lambda oid, tenant=None, _a=answer, **k: _a if oid == manifest else real(oid, tenant))
+        assert not db.post(f"/api/improvers/{imp}/promote", json={"into_branch": "main"}).json()["allowed"]

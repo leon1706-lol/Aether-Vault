@@ -178,7 +178,11 @@ def export_entries(action: str | None, action_prefix: str | None, project_id: st
 @click.option("--expect-last-hash", "expect_last_hash", default=None,
               help="With --export: the head hash you recorded elsewhere. An export whose last row differs "
                    "was truncated or extended, which a valid chain alone cannot reveal.")
-def verify_chain(since_id: int, export_path: str | None, public_key_hex: str | None, expect_last_hash: str | None) -> None:
+@click.option("--anchors", "anchors_path", default=None, type=click.Path(exists=True, dir_okay=False),
+              help="Also check every anchor recorded by `av audit anchor` in this file: a row whose hash no longer "
+                   "matches was rewritten after it was anchored, and a vanished row was deleted.")
+def verify_chain(since_id: int, export_path: str | None, public_key_hex: str | None, expect_last_hash: str | None,
+                 anchors_path: str | None) -> None:
     """Verify the audit log's hash chain is intact (v1.3.3, WP-32) — reports the first
     broken row, if any, and whether present signatures verify."""
     repo_root = ensure_repo()
@@ -199,9 +203,21 @@ def verify_chain(since_id: int, export_path: str | None, public_key_hex: str | N
         fail(None, "validation", f"Verify failed: HTTP {resp.status_code} {resp.text[:200]}")
 
     body = resp.json()
+    if anchors_path:
+        body["anchors"] = _check_anchors(client, anchors_path)
+        body["ok"] = body["ok"] and not body["anchors"]["mismatched"]
     if current_output_mode() == "json":
         emit_json(None, "audit verify", data=body)
+        if anchors_path and body["anchors"]["mismatched"]:
+            raise SystemExit(15)
         return
+    if anchors_path:
+        found = body["anchors"]
+        if found["mismatched"]:
+            click.secho(f"[FAIL] {len(found['mismatched'])} anchored row(s) were rewritten or deleted: "
+                        f"ids {', '.join(str(m['id']) for m in found['mismatched'])}.", fg="red")
+            raise SystemExit(15)
+        click.echo(f"  Anchors: {found['verified']} verified, {found['pruned']} pruned by retention.")
     if body["ok"]:
         click.secho(f"[OK] Chain intact — {body['checked']} row(s) verified "
                    f"(last_id={body['last_id']}).", fg="green")
@@ -215,6 +231,60 @@ def verify_chain(since_id: int, export_path: str | None, public_key_hex: str | N
                   f"{sig['absent']} unsigned.")
         if sig["failed"]:
             raise SystemExit(15)
+
+
+def _check_anchors(client, path: str) -> dict:
+    """Compares each recorded anchor with the registry's row. A row below the lowest remaining id was pruned by
+    retention (expected); one inside the retained range that is missing or differs was tampered with."""
+    verified = pruned = 0
+    mismatched = []
+    with open(path, encoding="utf-8") as f:
+        anchors = [json.loads(line) for line in f if line.strip()]
+    for anchor in anchors:
+        resp = client.session.get(f"{client.server_url}/api/admin/audit/anchor", params={"at_id": anchor["id"]})
+        if resp.status_code != 200:
+            fail(None, "validation", f"Anchor check failed: HTTP {resp.status_code} {resp.text[:200]}")
+        row = resp.json()
+        if row["id"] == anchor["id"] and row["chain_hash"] == anchor["chain_hash"]:
+            verified += 1
+        elif row["id"] is None and (row["min_id"] is None or anchor["id"] < row["min_id"]):
+            pruned += 1
+        else:
+            mismatched.append({"id": anchor["id"], "recorded": anchor["chain_hash"], "found": row["chain_hash"]})
+    return {"checked": len(anchors), "verified": verified, "pruned": pruned, "mismatched": mismatched}
+
+
+@audit.command("anchor")
+@click.argument("anchors_path", type=click.Path(dir_okay=False))
+def anchor_chain(anchors_path: str) -> None:
+    """Append the audit chain's current head to ANCHORS_PATH (an append-only file kept OFF the database host).
+    Run it on a schedule; `av audit verify --anchors` later proves nothing before an anchor was rewritten."""
+    repo_root = ensure_repo()
+    client = _client(repo_root)
+    try:
+        resp = client.session.get(f"{client.server_url}/api/admin/audit/anchor")
+    except Exception:
+        fail(None, "unreachable_queued", "Registry unreachable — no anchor recorded.")
+    if resp.status_code != 200:
+        fail(None, "validation", f"Anchor failed: HTTP {resp.status_code} {resp.text[:200]}")
+    head = resp.json()
+    if head["id"] is None:
+        fail(None, "validation", "The audit log is empty, so there is nothing to anchor.")
+    if os.path.exists(anchors_path) and os.path.getsize(anchors_path):
+        before = _check_anchors(client, anchors_path)
+        if before["mismatched"]:
+            fail(None, "validation", "Refusing to anchor: existing anchors no longer match the registry "
+                 "(run `av audit verify --anchors`).")
+    import datetime
+
+    entry = {"id": head["id"], "chain_hash": head["chain_hash"],
+             "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    with open(anchors_path, "a", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(entry, sort_keys=True) + "\n")
+    if current_output_mode() == "json":
+        emit_json(None, "audit anchor", data=entry)
+        return
+    click.secho(f"[OK] Anchored audit row {entry['id']} in {anchors_path}.", fg="green")
 
 
 def _verify_export_offline(client, export_path: str, public_key_hex: str | None, expect_last_hash: str | None = None) -> None:

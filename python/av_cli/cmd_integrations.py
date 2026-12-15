@@ -192,7 +192,7 @@ def webui_cmd(rebuild: bool) -> None:
 
     \b
     1. Checks that Docker is running
-    2. Starts the aether-vault-webui container (+ deps) via docker-compose
+    2. Starts the aether-vault-engine container (+ deps) via docker-compose
     3. Waits for the UI to become ready
     4. Opens http://localhost:3000 in the default browser
 

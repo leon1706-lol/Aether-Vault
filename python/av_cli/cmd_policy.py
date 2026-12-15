@@ -458,6 +458,25 @@ def pack_publish(file: str, sign: bool) -> None:
                + (", signed" if sign and "signature" in doc else ""), fg="green")
 
 
+def rollback_policy_pack(repo_root) -> dict:
+    """Re-publishes the previous pack's document as the newest chain entry (the chain is append-only, so a rollback is a
+    new entry, never a deletion). Guard-free: `av incident rollback` calls it right after freezing."""
+    client = _pack_require_online(repo_root)
+    cfg = load_config(repo_root)
+    resp = client.session.get(f"{client.server_url}/api/policy-packs",
+                              params={"project_id": cfg["project_id"], "limit": 2})
+    packs = resp.json().get("policy_packs", []) if resp.status_code == 200 else []
+    if len(packs) < 2:
+        return {"rolled_back": False, "reason": "no earlier policy pack to return to"}
+    latest, previous = packs[0], packs[1]
+    post = client.session.post(f"{client.server_url}/api/policy-packs", json={
+        "project_id": cfg["project_id"], "object_id": previous["object_id"], "prev_id": latest["id"]})
+    if post.status_code not in (200, 201):
+        fail(None, "validation", f"Registry rejected the policy pack rollback: {post.text[:200]}")
+    return {"rolled_back": True, "pack_id": post.json().get("id"), "restored_from": previous["id"],
+            "replaced": latest["id"]}
+
+
 @policy_pack.command("show")
 @click.argument("pack_id")
 def pack_show(pack_id: str) -> None:

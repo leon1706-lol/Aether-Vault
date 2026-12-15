@@ -1,9 +1,9 @@
 #!/usr/bin/env python
 """Seed two real commits (with a layer-split .safetensors checkpoint) into the live
-aether-vault-server stack, via the actual `av` CLI — for the Playwright E2E tests to exercise.
+aether-vault-engine stack, via the actual `av` CLI — for the Playwright E2E tests to exercise.
 
 Run with the repo's main Python install (the one `av` is registered against), against an
-already-running `docker compose up -d db redis aether-vault-server`:
+already-running `docker compose up -d db redis aether-vault-engine`:
 
     python webui/e2e/seed_data.py
 """

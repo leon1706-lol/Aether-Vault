@@ -1,0 +1,21 @@
+[package]
+name = "aether-vault-desktop"
+version = "0.0.0"
+description = "Desktop shell for the Aether-Vault web UI"
+edition = "2021"
+license = "LicenseRef-PolyForm-Noncommercial-1.0.0"
+publish = false
+
+[lib]
+name = "aether_vault_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-process = "2"
+tauri-plugin-updater = "2"
+serde_json = "1"

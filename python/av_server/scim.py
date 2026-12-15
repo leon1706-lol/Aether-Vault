@@ -69,6 +69,9 @@ async def _require_scim_scope(request: Request) -> None:
     raise HTTPException(status_code=403, detail="Token lacks the 'scim' scope")
 
 
+_BAD_FILTER = "Malformed filter: expected `attribute eq \"value\"`"
+
+
 def _scim_error(status_code: int, detail: str, scim_type: str | None = None) -> JSONResponse:
     body: dict[str, Any] = {"schemas": [SCHEMA_ERROR], "detail": detail, "status": str(status_code)}
     if scim_type:
@@ -226,8 +229,8 @@ async def scim_list_users(
     stmt = select(DBUser).where(DBUser.tenant_id == tenant_id)
     try:
         parsed = _parse_filter(filter)
-    except ValueError as exc:
-        return _scim_error(400, str(exc), "invalidFilter")
+    except ValueError:
+        return _scim_error(400, _BAD_FILTER, "invalidFilter")
     if parsed:
         attr, value = parsed
         if attr == "username":
@@ -274,6 +277,13 @@ async def scim_create_user(request: Request, body: dict = Body(...), db: AsyncSe
     )).scalar_one_or_none()
     if existing is not None:
         return _scim_error(409, f"User {username!r} already exists", "uniqueness")
+
+    from .entitlements import require_seat
+
+    try:
+        await require_seat(db, tenant_id)
+    except HTTPException as exc:
+        return _scim_error(403, str(exc.detail), "forbidden")
 
     user = DBUser(
         tenant_id=tenant_id, username=username, email=_first_email(body),
@@ -394,8 +404,8 @@ async def scim_list_groups(
     stmt = select(DBGroup).where(DBGroup.tenant_id == tenant_id)
     try:
         parsed = _parse_filter(filter)
-    except ValueError as exc:
-        return _scim_error(400, str(exc), "invalidFilter")
+    except ValueError:
+        return _scim_error(400, _BAD_FILTER, "invalidFilter")
     if parsed:
         attr, value = parsed
         if attr == "displayname":

@@ -19,6 +19,7 @@ import { StoragePanel } from "@/components/StoragePanel";
 import { ImproverPanel } from "@/components/ImproverPanel";
 import { RegressionPanel } from "@/components/RegressionPanel";
 import type { Project } from "@/lib/api";
+import { needsConnect } from "@/lib/config";
 
 const SELECTED_PROJECT_KEY = "aether-vault:selected-project";
 
@@ -51,6 +52,10 @@ export default function DashboardPage() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   useEffect(() => {
+    if (needsConnect()) {
+      window.location.replace("/connect");
+      return;
+    }
     const raw = window.localStorage.getItem(SELECTED_PROJECT_KEY);
     if (raw) {
       try {

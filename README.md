@@ -48,9 +48,9 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 <!-- AV:STATUS_START -->
 | At a glance | Count | Where to look |
 |---|---|---|
-| Commands / exit codes | <!--fact:cli.commands-->263<!--/fact--> / <!--fact:exit_codes.count-->13<!--/fact--> | [CLI reference](docs/reference/cli.md) |
+| Commands / exit codes | <!--fact:cli.commands-->276<!--/fact--> / <!--fact:exit_codes.count-->13<!--/fact--> | [CLI reference](docs/reference/cli.md) |
 | Published JSON schemas | <!--fact:schemas.count-->16<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
-| Test files | <!--fact:tests.files-->272<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
+| Test files | <!--fact:tests.files-->295<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
 | Formal specs / theorems | <!--fact:formal.specs-->35<!--/fact--> / <!--fact:formal.theorems-->319<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
 | Fuzz targets | <!--fact:fuzz.targets-->17<!--/fact--> Python, plus C++ libFuzzer | [`fuzz/`](fuzz/) |
 | Benchmarks | <!--fact:benchmarks.count-->9<!--/fact--> vs Git LFS, DVC, MLflow | [`BENCHMARKS.md`](development/BENCHMARKS.md) |
@@ -62,8 +62,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
 
 - **No-op `status`/`add` (Perf #4)** — ~1x faster than Git LFS with the warm daemon (a near-tie, 17 vs 20 ms). The first call per repo and `--no-daemon` runs pay the full Python start-up.
 - **Python-API `fetch`** — 40 ms vs MLflow's 30 ms: MLflow copies a local file, Aether-Vault goes over HTTP to the registry. Every CLI row wins or ties.
-- **Test coverage** — Every Python line is covered when the Windows and Linux runs are combined (the `coverage` CI job fails on any missing line; a Windows-only run reads 99.1%), and the web UI, the C++ core and the native launcher are at 100% lines; the few unreachable OS-fault lines carry a reason in `# pragma: no cover` / `GCOVR_EXCL` markers.
-- **Not run against real infrastructure** — a Kubernetes HA drill and a live external identity provider (SSO/SCIM) are on `todo.md`'s future-testing list.
+- **Real-infrastructure drills are new** — the kind-cluster HA drill and the Keycloak identity-provider job (SSO/SCIM) are in CI but have not completed a run yet; this line goes once both are green.
 - **License** — PolyForm Noncommercial, so the OpenSSF Best Practices "FLOSS license" criterion is deliberately unmet.
 
 ## Table of Contents
@@ -84,6 +83,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
   - [General](#general)
     - [`av add`](#av-add)
     - [`av aero`](#av-aero)
+    - [`av backend`](#av-backend)
     - [`av benchmark`](#av-benchmark)
     - [`av branch`](#av-branch)
     - [`av budget`](#av-budget)
@@ -98,6 +98,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
     - [`av context`](#av-context)
     - [`av daemon`](#av-daemon)
     - [`av diff`](#av-diff)
+    - [`av docs`](#av-docs)
     - [`av doctor`](#av-doctor)
     - [`av env`](#av-env)
     - [`av eval`](#av-eval)
@@ -148,6 +149,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
     - [`av sandbox`](#av-sandbox)
     - [`av scheduler`](#av-scheduler)
     - [`av search`](#av-search)
+    - [`av secrets`](#av-secrets)
     - [`av show`](#av-show)
     - [`av stash`](#av-stash)
     - [`av status`](#av-status)
@@ -259,8 +261,9 @@ graph TD
 | `python/av_server/` | FastAPI CAS registry (PostgreSQL + RedisBloom) | [README](python/av_server/README.md) |
 | `python/av_plugins/` | Lightning / Transformers / MLflow / PyTorch auto-commit callbacks | [README](python/av_plugins/README.md) |
 | `src/` | C++17 core (`aether_core`): hashing, safetensors split, CDC chunker | [README](src/README.md) |
-| `tests/` | 4,164-test suite across 272 files | [README](tests/README.md) |
+| `tests/` | 4,600-test suite across 295 files | [README](tests/README.md) |
 | `webui/` | Next.js dashboard incl. Weight Diff, Playwright E2E | [README](webui/README.md) |
+| `desktop/` | Tauri desktop app around the web UI, self-updating from GitHub Releases | [README](desktop/README.md) |
 | `benchmarks/` | Nine cross-tool benchmarks vs Git LFS / DVC / MLflow | [README](benchmarks/README.md) |
 | `scripts/`, `docker/` | Developer utilities; engine image assets | [scripts](scripts/README.md), [docker](docker/README.md) |
 | `docs/` | Guides, contracts, runbooks, SLA/SLO, generated reference | [README](docs/README.md) |
@@ -349,7 +352,7 @@ with AetherVaultCheckpointer("checkpoints/", tag="experiment-1", dataset_paths="
 
 ## Test Suite
 
-The full suite (`av test` or `pytest tests/ -q`) runs 4,164 tests across 272 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
+The full suite (`av test` or `pytest tests/ -q`) runs 4,600 tests across 295 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
 
 | Test type | What it checks | Run | In CI |
 |---|---|---|---|
@@ -423,7 +426,7 @@ Generated from the live CLI: [`docs/reference/cli.md`](docs/reference/cli.md). A
 | RSI control plane | `improver` `canary` `freeze` `incident` `eval` `task` `plan` `budget` `scheduler` `review` `critique` `lineage` `search` `strategy` `lessons` `blackboard` `sandbox` `replay-actions` `tools` | [RSI guide](docs/agents/rsi-operator-guide.md) |
 | Enterprise | `tenant` `user` `role` `token` `login` `logout` `whoami` `idp` `scim` `admin backup` | [operator guide](docs/operations/enterprise-operator-guide.md) |
 | Plugins | `import-lightning` `import-transformers` `import-mlflow` `import-pytorch` | [plugins](docs/guide/plugins.md) |
-| Tooling | `daemon` `doctor` `update` `webui` `completion` `help` | [daemon](docs/guide/daemon.md) |
+| Tooling | `daemon` `doctor` `update` `webui` `backend` `completion` `help` | [daemon](docs/guide/daemon.md) |
 | Development only | `test` `prove` `benchmark` | [testing](docs/testing/testing.md) |
 
 - **Daemon**: auto-spawned per repo by default; serves hot commands from a warm process with identical output. `AV_NO_DAEMON=1` disables it.
@@ -452,6 +455,19 @@ Aerospace: ISA atmosphere, non-dimensional numbers, simulation-case indexing.
 - **`isa`:** ISA 1976 atmosphere at ALTITUDE (-5 km to 86 km).
 - **`nondim`:** Reynolds, Mach and dynamic pressure of a flow (plus Knudsen with --mean-free-path).
 - **`sim`:** Index a simulation case: solver, mesh, boundary conditions and residuals, written to .av-sim.json.
+
+#### `av backend`
+
+```text
+av backend [OPTIONS] COMMAND [ARGS]...
+```
+
+Control the local registry backend (the Docker stack) and the desktop app's auto-start.
+
+- **`autostart`:** Turn the desktop app's automatic backend start on or off (shared with its Backend menu).
+- **`start`:** Start the backend if it is not already running.
+- **`status`:** Show whether the backend answers, whether Docker is usable and whether auto-start is on.
+- **`stop`:** Stop the backend containers (data is kept).
 
 #### `av benchmark`
 
@@ -593,13 +609,23 @@ av diff [OPTIONS] [TARGET]
 
 Semantic diff between two refs/commits (defaults: HEAD vs its parent).
 
+#### `av docs`
+
+```text
+av docs [OPTIONS] COMMAND [ARGS]...
+```
+
+Docs maintenance (source checkout only).
+
+- **`sync`:** Refresh every stale number in the docs from the repo (facts, CLI reference, benchmark tables).
+
 #### `av doctor`
 
 ```text
 av doctor [OPTIONS]
 ```
 
-Diagnose common repo and environment problems. Read-only by default; pass --fix to repair what's safely recoverable, or --fix --dry-run to preview. `--compose PATH` is a completely different mode (a compose-file migration tool, not a repo diagnostic).
+Diagnose common repo and environment problems. Read-only by default; pass --fix to repair what's safely recoverable, or --fix --dry-run to preview.
 
 #### `av env`
 
@@ -791,6 +817,7 @@ av lessons [OPTIONS] COMMAND [ARGS]...
 
 The distilled, versioned "what we believe now" document.
 
+- **`search`:** Find the lessons versions whose document mentions QUERY (case-insensitive), newest first.
 - **`show`:** Show the CURRENT (latest) lessons document.
 - **`update`:** Publish FILE as the new current lessons version.
 
@@ -1101,6 +1128,18 @@ Structured cross-run/lineage queries.
 
 - **`runs`:** e.g.
 
+#### `av secrets`
+
+```text
+av secrets [OPTIONS] COMMAND [ARGS]...
+```
+
+Encrypt the deployment .env at rest (seal / unseal / status).
+
+- **`seal`:** Encrypt ENV_FILE into OUT under $AV_SECRETS_KEY.
+- **`status`:** Report whether secrets sit in plaintext (exit 15 when they do).
+- **`unseal`:** Decrypt a sealed env file; fails closed on a wrong key or an altered file.
+
 #### `av show`
 
 ```text
@@ -1288,6 +1327,7 @@ av audit [OPTIONS] COMMAND [ARGS]...
 
 Registry audit trail: who did what, when, with what outcome.
 
+- **`anchor`:** Append the audit chain's current head to ANCHORS_PATH (an append-only file kept OFF the database host).
 - **`export`:** Export the FILTERED audit trail (no pagination) as jsonl or csv, for compliance.
 - **`list`:** List recent audit entries from the configured registry.
 - **`prune`:** Prune old audit entries on the registry.
@@ -1428,6 +1468,7 @@ av tenant [OPTIONS] COMMAND [ARGS]...
 Manage the tenant boundary on the configured registry (remote-administrable).
 
 - **`create`:** Provision a new tenant (requires an admin-scoped credential).
+- **`entitlements`:** A tenant's plan: which paid features it may use and how many active users it may have.
 - **`list`:** List every tenant on the registry (admin scope).
 - **`resume`:** Lift a tenant suspension.
 - **`show`:** Show your own tenant, or TENANT_REF (slug or id; needs the admin scope).
@@ -1472,6 +1513,7 @@ Manage signed event-webhook subscriptions on the registry.
 - **`deliveries`:** v1.2.5: inspect the delivery ledger — attempts, outcomes, dead-letters.
 - **`enable`:** v1.2.5: re-enable a webhook (e.g. after it auto-disabled) and clear its failure streak.
 - **`list`:** List webhooks (secrets masked — never printed in full).
+- **`purge`:** Delete failed or dead deliveries from the ledger (pending and delivered rows are never touched).
 - **`remove`:** Delete a webhook subscription by id.
 - **`replay`:** v1.2.5: re-queue one failed/dead delivery for immediate retry.
 - **`show`:** v1.2.5: config + health summary + last 5 delivery outcomes for one webhook.

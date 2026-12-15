@@ -185,3 +185,66 @@ def test_budget_unknown_id_fails_cleanly(repo, monkeypatch):
     _fake_client(monkeypatch)  # everything 404s
     result = invoke("budget", "show", "no-such-budget")
     assert result.exit_code == 15, result.output
+
+
+def test_budget_consume_auto_stop_flag_is_sent_and_stopped_runs_reported(repo, monkeypatch):
+    from python.av_cli import cmd_budget
+
+    sent = []
+
+    class Session:
+        def post(self, url, json=None, timeout=None):
+            sent.append(json)
+
+            class Resp:
+                status_code = 200
+                text = "{}"
+
+                @staticmethod
+                def json():
+                    return {"exhausted": True, "exceeded_dims": ["steps"], "stopped_runs": ["run-1"]}
+
+            return Resp()
+
+    class Client:
+        server_url = "http://registry"
+        session = Session()
+
+    monkeypatch.setattr(cmd_budget, "_require_online", lambda repo_root: Client())
+    plain = invoke("budget", "consume", "b1", "--steps", "9")
+    assert plain.exit_code == 17 and "Stopped runs" in plain.output and "auto_stop" not in sent[0]
+    stopped = invoke_json("budget", "consume", "b1", "--steps", "9", "--auto-stop")
+    assert stopped.exit_code == 17 and sent[1]["auto_stop"] is True
+    assert json.loads(stopped.output)["error"]["data"]["stopped_runs"] == ["run-1"]
+
+
+def test_token_create_flags_for_lifetime(repo, monkeypatch):
+    from python.av_cli import cmd_token
+
+    sent = []
+
+    class Session:
+        def post(self, url, json=None, timeout=None):
+            sent.append(json)
+
+            class Resp:
+                status_code = 200
+                text = "{}"
+
+                @staticmethod
+                def json():
+                    return {"token": "t" * 8, "expires_at": None}
+
+            return Resp()
+
+    class Client:
+        server_url = "http://registry"
+        session = Session()
+
+    monkeypatch.setattr(cmd_token, "_client", lambda root: Client())
+    assert invoke("token", "create", "a").exit_code == 0 and sent[0] == {"name": "a"}
+    assert invoke("token", "create", "b", "--no-expiry").exit_code == 0 and sent[1]["no_expiry"] is True
+    assert invoke("token", "create", "c", "--expires-in-days", "5").exit_code == 0 and sent[2]["expires_in_days"] == 5
+    both = invoke("token", "create", "d", "--no-expiry", "--expires-in-days", "5")
+    assert both.exit_code == 15 and len(sent) == 3
+    assert invoke("token", "create", "e", "--expires-in-days", "0").exit_code == 2

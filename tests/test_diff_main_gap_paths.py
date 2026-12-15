@@ -129,6 +129,7 @@ def test_content_diff_skips_unreadable_arrays_and_reports_reader_errors(tmp_path
 
 
 def test_aether_core_loader_caches_a_missing_extension(monkeypatch):
+    monkeypatch.setattr(main, "_aether_core", main._aether_core)  # restored on teardown; the loader assigns it directly
     monkeypatch.setattr(main, "_aether_core_load_attempted", False)
     monkeypatch.setitem(sys.modules, "aether_core", None)
     assert main._get_aether_core() is None

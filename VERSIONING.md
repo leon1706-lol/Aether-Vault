@@ -43,37 +43,19 @@ or client stop working, it's MAJOR.*
 
 Known standing deprecation candidates (tracked, not yet scheduled): none currently.
 
-### Removed in v1.3.0: legacy GHCR alias tags
+### Removed in v1.10.0: one Docker image
 
-`ghcr.io/leon1706-lol/aether-vault-server` and `.../aether-vault-webui` — since v1.2.2 they
-were ALIASES of the consolidated `aether-vault-engine` image (same digest, role
-auto-detected per container). Announced in the v1.2.2 release notes + CHANGELOG Phase 56;
-the original entry named "the next release" as the removal point, but v1.2.3/v1.2.4/v1.2.5
-all kept publishing them (owner decision, reaffirmed each cycle). v1.3.0 — the next MINOR
-boundary after that reaffirmed floor, and the earliest this policy ever permitted — is
-where the removal actually lands: `release.yml`/`docker-edge.yml` stopped publishing both
-alias tags as of this release.
+Aether-Vault publishes exactly one image, `ghcr.io/leon1706-lol/aether-vault-engine` (`latest`, `vX.Y.Z`, `edge`). The `server-*` and
+`webui-*` tags, the Dockerfile's `server`/`webui` targets, the entrypoint's role inference from `DATABASE_URL`/`NEXT_PUBLIC_API_URL`
+and `av doctor --compose` are gone, along with the `[docker]` extra that only that flag used; the earlier `aether-vault-server` /
+`aether-vault-webui` repository names stopped in v1.3.0.
 
-- **What broke:** pulls/references to `aether-vault-server` or `aether-vault-webui` (any
-  tag, including a fresh `:latest`/`:edge`/a future tagged release) now 404. Any image tag
-  already pulled before v1.3.0 keeps running unaffected — this only stops NEW pulls under
-  the old names.
-- **The migration, if you haven't already made it:** in your compose file / pull command,
-  replace `ghcr.io/leon1706-lol/aether-vault-server` or `.../aether-vault-webui` with
-  `ghcr.io/leon1706-lol/aether-vault-engine`, and set `AV_ENGINE_ROLE` explicitly (`all`
-  for the one-container topology both `docker-compose.yml` and
-  `python/av_cli/docker/docker-compose.release.yml` use; `server` or `webui` only if you
-  deliberately still run the two-container split — v1.3.0 also publishes real slim
-  single-role images for this, `aether-vault-engine:server-*` / `:webui-*`, built from the
-  Dockerfile's new `server`/`webui` targets) instead of relying on auto-detection from
-  `DATABASE_URL`/`NEXT_PUBLIC_API_URL`.
-- **Automated migration tool:** `av doctor --compose PATH` rewrites a pinned two-container
-  compose file into the one-container `AV_ENGINE_ROLE=all` form — dry-run by default,
-  `--write` to apply. See `docs/getting-started/migrate-engine-image.md` for the full walkthrough.
-- The entrypoint's legacy auto-detect (`DATABASE_URL`/`NEXT_PUBLIC_API_URL`-based role
-  inference, with its `[engine] DEPRECATED: ...` log warning) is UNCHANGED and still
-  works for any already-pulled legacy-shaped container — only the alias TAGS themselves
-  stopped being published going forward.
+- **What broke:** pulls of `server-*`/`webui-*` tags, `av doctor --compose` (exit 2, unknown option), and containers that relied on
+  an unset `AV_ENGINE_ROLE` to pick `server`/`webui` from their environment.
+- **Migration:** use the engine image and set `AV_ENGINE_ROLE=server|webui` explicitly where you scale the halves apart (the HA
+  overlay already does); `all` is the default.
+- **Why in a MINOR:** the project had no external users of these surfaces when they were removed (owner decision, recorded in
+  CHANGELOG v1.10.0).
 
 ## v1.2.0 additive surfaces
 
@@ -335,7 +317,7 @@ user-facing contract changed, only the pipeline that guards them and, incidental
 real product-code fix (below) that closes a genuine schema-compatibility gap.
 
 - **New CI surfaces**: `codeql.yml` (SAST); `gitleaks`, `test-linux`, `contract-matrix`,
-  `migrations-drill`, `lint-workflows`, `slim-image-smoke`, `preview-env`, `ci-summary`
+  `migrations-drill`, `lint-workflows`, `preview-env`, `ci-summary`
   (`tests.yml`); `macos-install-smoke`, `dr-drill`, `compat-drill`, `deprecation-dry-run`
   (`nightly.yml`); `verify-install`, `rollback-drill` (`release.yml`); `staging-smoke`
   (`docker-edge.yml`). Full list: `development/infrastructure.md`'s CI Job Map.
@@ -602,11 +584,10 @@ The first tag since v1.4.1, so it also carries everything from the v1.5.0-v1.6.3
 ## How a release happens
 
 1. Merge work to `master`; CI (all `tests.yml` jobs — see `development/infrastructure.md`'s CI Job Map for the current list) must be green.
-2. Curate the release notes: collect the `CHANGELOG.md` phase entries since the previous
-   tag into a short highlights list, ending that entry with the literal marker
-   `Essential-Tasks: signed off` once `Aether-vault-Obsidian-Vault/Essential-Tasks.md` has
-   actually been run end to end for this release — the `gate` job below checks for exactly
-   that marker.
+2. Curate the release notes: the newest `CHANGELOG.md` entry reads `## vX.Y.Z — YYYY-MM-DD · Phase N`
+   with a one-line summary and `### Added/Changed/Fixed` sections, written once
+   `Aether-vault-Obsidian-Vault/Essential-Tasks.md` has actually been run end to end for this
+   release — the `gate` job below checks that shape.
 3. Re-capture perf numbers, IN THIS ORDER (the first step fully
    overwrites `BENCHMARKS.md`, so the second must come after it, not before):
    ```bash
@@ -622,8 +603,7 @@ The first tag since v1.4.1, so it also carries everything from the v1.5.0-v1.6.3
    that blocks the release if any of the following isn't true: the stack-free suite
    re-run passes; the tagged commit's `tests.yml` run is green (checked via `gh api`
    check-runs); `development/perf-history.json` has a row for this tag's version (step 3
-   above); `development/CHANGELOG.md` has an entry for this tag ending with the
-   `Essential-Tasks: signed off` marker (step 2 above). The gate is **read-only toward
+   above); `development/CHANGELOG.md`'s newest entry is well-formed and names this tag (step 2 above). The gate is **read-only toward
    PRs** — it blocks a publish, it never merges, approves, or opens anything (see
    `tests/test_ci_policy.py`'s standing no-bots/no-auto-merge guard, which this job must
    never violate).
@@ -651,6 +631,10 @@ Additive only. New commands: `av migrate`, `av hardware`, `av inspect`, `av unit
 ## v1.9.0 (MINOR, see development/CHANGELOG.md Phase 79)
 
 Additive only. New commands: `av tag`, `av show`, `av revert`, `av reset`, `av reflog`, `av remote`, `av ls-files`, `av ls-tree`, `av completion`, `av help`, `av prove` (dev-only, like `test`), `av tenant list|show|update|suspend|resume`, `av user show|delete`, `av role show|create`; new flags `--remote NAME` on `push`/`pull`/`fetch`/`clone`, `av audit verify --expect-last-hash`, and on the dev-only `av test`: `--formal --meta --properties --impacted --new --where --repeat --slowest --light-hypothesis --junitxml`. New schemas `tag-1.0`, `show-1.0`, `reflog-1.0`; extra `push`/`fetch` fields and `audit verify` `last_hash`/`head_mismatch` keys; `.av/pending_tags`, `.av/logs/`; revision syntax (`HEAD~N`, `REV^`, tags, short hashes) on every rev-taking command. New HTTP routes: `GET/PATCH /api/tenants/{ref}`, `POST /api/tenants/{ref}/suspend|resume`, `GET/DELETE /api/users/{id}`, `GET /api/roles/{ref}`, `POST /api/roles`; migration `0018` (`refs.kind/meta`, `tenants.suspended_at`, `users.deleted_at`). Env: `HYPOTHESIS_PROFILE`, `AV_SANITIZE`, `AV_ELAN_HOME`. Deprecated until v2.0.0: the top-level `add-user`, `list-users`, `remove-user` (use `av auth ...`). Exit codes are unchanged; the CI workflows, the docs site and the Docker Hub mirror (`12leon/aether-vault-engine`) are not part of the compatibility surface.
+
+## v1.10.0 (MINOR, see development/CHANGELOG.md Phase 81)
+
+Additive except for the Docker clean-up, which the project owner decided with no external users. New commands: `av docs sync|--check`, `av secrets seal|unseal|status`, `av audit anchor`, `av tenant entitlements show|set`, `av webhooks purge`, `av lessons search`; new flags `av audit verify --anchors`, `av admin backup create --encrypt/--sign-key`, `av admin backup restore --allow-unsigned/--trusted-key`, `av registry export --sign-key`, `av registry restore --allow-unsigned/--trusted-key`, `av token create --no-expiry`, `av budget consume --auto-stop`, `av incident rollback --all/--model-to`, `av benchmark --repeat` now defaults to 5. New JSON fields: `stopped_runs`, `action_log_object`, `signed`, `signature`, `encrypted`, entitlement fields on tenants; new error `entitlement_denied` (HTTP 403, CLI exit 20). New routes: `POST /api/improvers/{id}/promote`, `GET /api/improver-promotions`, `GET /api/lessons`, `GET /api/admin/audit/anchor`, `GET|PUT /api/tenants/{ref}/entitlements`, `DELETE /api/admin/webhook-deliveries`. New environment variables: `AV_AUTH_RATE_LIMIT`, `AV_TOKEN_DEFAULT_TTL_DAYS`, `AV_ACTION_LOG`, `AV_MAX_TREE_ENTRIES`, `AV_MAX_METRICS`, `AV_MAX_TAGS`, `AV_MAX_MESSAGE_CHARS`, `AV_SECRET_KEY`, `AV_SSO_LINK_BY_EMAIL`, `AV_BACKUP_PASSPHRASE`, `AV_AUDIT_SIGNING_KEY_PATH`, `AV_SECRETS_KEY`, `AV_FSMONITOR`; `AV_WEBHOOK_DISABLE_AFTER` now defaults to 20. Alembic head `0019`. Behaviour changes inside existing contracts: new user tokens expire after 90 days unless `--no-expiry`, `registry restore` and `admin backup restore` refuse unsigned archives unless `--allow-unsigned`, SSO no longer links a verified-less email to an existing account. Removed: the `server-*` and `webui-*` image tags, the unset-role auto-detect in the engine entrypoint, `av doctor --compose` and the migration page; `AV_ENGINE_ROLE` stays.
 
 ## Release pipeline
 

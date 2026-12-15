@@ -12,6 +12,7 @@ import json
 import os
 import secrets
 import time
+import re
 from urllib.parse import quote, urlencode
 
 import httpx
@@ -32,6 +33,13 @@ router = APIRouter()
 # `nonce` it didn't actually receive from `/login`.
 STATE_TTL_SECS = 600
 STATE_COOKIE_PREFIX = "av_oidc_state_"
+_PROVIDER_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
+_USER_CODE = re.compile(r"[A-Za-z0-9-]{1,32}")
+
+
+def _state_binding(state: str) -> str:
+    """What the browser cookie holds: a digest of the signed state, so no request-derived text is ever echoed into a cookie."""
+    return hashlib.sha256(state.encode("utf-8")).hexdigest()
 
 DEVICE_CODE_TTL_SECS = int(os.environ.get("AV_DEVICE_CODE_TTL_SECS", "600"))
 DEVICE_POLL_INTERVAL_SECS = 5
@@ -127,6 +135,8 @@ async def oidc_login(provider_id: str, request: Request,
                      device_user_code: str | None = Query(None)):
     from .database import async_session_factory
 
+    if device_user_code is not None and not _USER_CODE.fullmatch(device_user_code):
+        raise HTTPException(status_code=400, detail="Malformed device user code")
     async with async_session_factory() as db:
         provider = await _get_provider(db, provider_id)
         config = decrypt_config(provider.config)
@@ -157,7 +167,7 @@ async def oidc_login(provider_id: str, request: Request,
     auth_url = f"{metadata['authorization_endpoint']}?{urlencode(params)}"
     response = RedirectResponse(auth_url)
     response.set_cookie(
-        f"{STATE_COOKIE_PREFIX}{provider_id}", state, max_age=STATE_TTL_SECS,
+        f"{STATE_COOKIE_PREFIX}{provider_id}", _state_binding(state), max_age=STATE_TTL_SECS,
         httponly=True, samesite="lax",
     )
     return response
@@ -176,7 +186,7 @@ async def oidc_callback(provider_id: str, request: Request,
     from .database import async_session_factory
 
     cookie_state = request.cookies.get(f"{STATE_COOKIE_PREFIX}{provider_id}")
-    if not cookie_state or cookie_state != state:
+    if not cookie_state or not secrets.compare_digest(cookie_state, _state_binding(state)):
         raise HTTPException(status_code=400, detail="OIDC state mismatch — possible CSRF, or an expired/reused login link")
     payload = _verify_state(state)
 
@@ -213,6 +223,7 @@ async def oidc_callback(provider_id: str, request: Request,
             user = await upsert_user_from_claims(
                 db, provider, issuer=config["issuer"], subject=subject,
                 email=email, name=name, groups=groups,
+                email_verified=claims.get(claim_map.get("email_verified", "email_verified")) is True,
             )
         except SsoProvisioningError as exc:
             await db.rollback()
@@ -303,7 +314,10 @@ async def device_verify(user_code: str = Query(...)):
     pending = await device_flow.lookup_by_user_code(user_code)
     if pending is None:
         raise HTTPException(status_code=404, detail="Unknown or expired user_code")
-    return RedirectResponse(f"/api/auth/oidc/{pending['provider_id']}/login?device_user_code={quote(user_code)}")
+    provider_id = str(pending["provider_id"])
+    if not _PROVIDER_ID.fullmatch(provider_id) or not _USER_CODE.fullmatch(user_code):
+        raise HTTPException(status_code=404, detail="Unknown or expired user_code")
+    return RedirectResponse(f"/api/auth/oidc/{provider_id}/login?device_user_code={quote(user_code)}")
 
 
 @router.post("/api/auth/device/token")

@@ -66,6 +66,18 @@ def test_missing_objects_without_a_server_leave_the_tree_untouched(repo):
         core._materialize_tree(repo, FakeClient(online=False), tree, Index(repo))
 
 
+def test_a_server_that_cannot_supply_an_object_leaves_the_tree_untouched(repo, monkeypatch):
+    from python.av_cli import sync
+    from python.av_cli.index import Index
+
+    (repo / "keep.txt").write_text("old")
+    monkeypatch.setattr(sync, "ensure_objects_local", lambda *a: None)  # online, yet the object never arrives
+    tree = {"keep.txt": {"hash": "a" * 64, "size": 3, "type": "file"}}
+    with pytest.raises(core.MissingObjectError, match="could not supply them.*working tree was not touched"):
+        core._materialize_tree(repo, FakeClient(), tree, Index(repo))
+    assert (repo / "keep.txt").read_text() == "old"
+
+
 def test_a_validation_failure_while_fetching_surfaces_as_a_cli_error(repo, monkeypatch):
     from python.av_cli import sync
     from python.av_cli.index import Index

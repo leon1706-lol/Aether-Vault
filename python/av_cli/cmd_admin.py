@@ -111,8 +111,23 @@ def backup() -> None:
 @click.option("--engine-container", default=None,
               help="Tar the CAS objects tree via `docker exec` against this named engine "
                    "container's /data instead of a local --data-dir.")
-def backup_create(output_dir, database_url, data_dir, db_container, engine_container) -> None:
+@click.option("--encrypt/--no-encrypt", "encrypt", default=None,
+              help="Encrypt db.dump and the objects archive with the passphrase in $AV_BACKUP_PASSPHRASE "
+                   "(scrypt + AES-256-GCM). Default: on when that variable is set.")
+@click.option("--sign-key", default=None, type=click.Path(dir_okay=False),
+              help="ed25519 PEM key that signs manifest.json. Defaults to $AV_AUDIT_SIGNING_KEY_PATH; unsigned when absent.")
+def backup_create(output_dir, database_url, data_dir, db_container, engine_container, encrypt, sign_key) -> None:
     """Write a full backup (db.dump + objects archive + manifest.json) to OUTPUT_DIR."""
+    from . import backup_security as bsec
+
+    if encrypt is None:
+        encrypt = bool(os.environ.get(bsec.ENV_PASSPHRASE))
+    secret = None
+    if encrypt:
+        try:
+            secret = bsec.passphrase()
+        except bsec.BackupSecurityError as exc:
+            fail(None, "validation", str(exc), command="admin backup create")
     database_url = database_url or os.environ.get("DATABASE_URL")
     if not database_url:
         fail(None, "validation",
@@ -202,8 +217,17 @@ def backup_create(output_dir, database_url, data_dir, db_container, engine_conta
     except subprocess.CalledProcessError:
         row_counts = {}
 
+    if secret:
+        for plain in (db_dump_path, objects_archive_path):
+            sealed = plain.with_name(plain.name + ".enc")
+            bsec.encrypt_file(plain, sealed, secret)
+            plain.unlink()
+        db_dump_path = db_dump_path.with_name("db.dump.enc")
+        objects_archive_path = objects_archive_path.with_name("objects.tar.gz.enc")
+
     manifest = {
         "schema": "backup-manifest-1.0",
+        "encryption": {"alg": "scrypt-aes256gcm-chunked", "env": bsec.ENV_PASSPHRASE} if secret else None,
         "created_at": _now_iso(),
         "av_version": _av_version(),
         "alembic_head": alembic_head,
@@ -223,13 +247,19 @@ def backup_create(output_dir, database_url, data_dir, db_container, engine_conta
     }
     manifest_path = out / "manifest.json"
     manifest_path.write_text(_json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8")
+    sig_path = out / bsec.SIG_FILE
+    sig_path.unlink(missing_ok=True)
+    signature = bsec.sign_manifest(manifest, sign_key)
+    if signature:
+        sig_path.write_text(_json.dumps(signature, indent=2, sort_keys=True), encoding="utf-8")
 
     if json_mode:
-        emit_json(None, "admin backup create", data=manifest)
+        emit_json(None, "admin backup create", data=dict(manifest, signed=bool(signature)))
         return
     click.secho(f"[OK] Backup written to {out}", fg="green")
-    click.echo(f"  db.dump       {manifest['database']['bytes']:>12} bytes  sha256={manifest['database']['sha256'][:12]}...")
-    click.echo(f"  objects.tar.gz{manifest['objects']['bytes']:>12} bytes  sha256={manifest['objects']['sha256'][:12]}...")
+    click.echo(f"  {db_dump_path.name:<16}{manifest['database']['bytes']:>12} bytes  sha256={manifest['database']['sha256'][:12]}...")
+    click.echo(f"  {objects_archive_path.name:<16}{manifest['objects']['bytes']:>12} bytes  sha256={manifest['objects']['sha256'][:12]}...")
+    click.echo(f"  encrypted     {'yes' if secret else 'no'}    signed  {'yes' if signature else 'no (no signing key)'}")
     click.echo(f"  alembic head  {alembic_head}")
     click.echo(f"  tenants       {len(tenant_ids)}")
 
@@ -262,6 +292,15 @@ def backup_verify(backup_dir) -> None:
         if actual_bytes != meta.get("bytes"):
             problems.append(f"{part}: size mismatch (manifest={meta.get('bytes')}, actual={actual_bytes})")
 
+    from . import backup_security as bsec
+
+    sig_path = out / bsec.SIG_FILE
+    record = _json.loads(sig_path.read_text(encoding="utf-8")) if sig_path.is_file() else None
+    sig_problem = bsec.verify_manifest(manifest, record)
+    signature = "valid" if sig_problem is None else ("unsigned" if record is None else "invalid")
+    if signature == "invalid":
+        problems.append(f"signature: {sig_problem}")
+
     # Does THIS build's own migration chain even know about the backup's alembic head?
     known_heads = set()
     try:
@@ -277,7 +316,8 @@ def backup_verify(backup_dir) -> None:
             f"migration chain -- restoring with this build may run unexpected migrations"
         )
 
-    result = {"backup_dir": str(out), "ok": not problems, "problems": problems, "manifest": manifest}
+    result = {"backup_dir": str(out), "ok": not problems, "problems": problems, "manifest": manifest,
+              "signature": signature, "encrypted": bool(manifest.get("encryption"))}
     if json_mode:
         emit_json(None, "admin backup verify", data=result)
         return
@@ -297,7 +337,12 @@ def backup_verify(backup_dir) -> None:
 @click.option("--db-container", default=None, help="Run pg_restore inside this named Postgres container.")
 @click.option("--engine-container", default=None, help="Restore the objects tree via docker exec into this named engine container's /data.")
 @click.option("--force", is_flag=True, help="Restore even if the target database is not empty.")
-def backup_restore(backup_dir, database_url, data_dir, db_container, engine_container, force) -> None:
+@click.option("--allow-unsigned", is_flag=True,
+              help="Restore a backup whose manifest.sig is missing or invalid (default: refuse).")
+@click.option("--trusted-key", default=None,
+              help="Hex ed25519 public key the manifest must be signed by (default: any valid signature).")
+def backup_restore(backup_dir, database_url, data_dir, db_container, engine_container, force,
+                   allow_unsigned, trusted_key) -> None:
     """Restore a backup written by `backup create` into a target database/data dir.
     Refuses to run against a non-empty database without --force -- this command has no
     way to know if "non-empty" means an old test DB or the wrong production one."""
@@ -320,6 +365,50 @@ def backup_restore(backup_dir, database_url, data_dir, db_container, engine_cont
     manifest = _json.loads(manifest_path.read_text(encoding="utf-8"))
     json_mode = current_output_mode() == "json"
 
+    from . import backup_security as bsec
+
+    sig_path = out / bsec.SIG_FILE
+    record = _json.loads(sig_path.read_text(encoding="utf-8")) if sig_path.is_file() else None
+    problem = bsec.verify_manifest(manifest, record, trusted_key)
+    if problem and not allow_unsigned:
+        fail(None, "validation", f"Refusing to restore: {problem}. Pass --allow-unsigned only for a backup you trust.",
+             command="admin backup restore")
+    for part in ("database", "objects"):
+        meta = manifest[part]
+        member = out / meta["file"]
+        if member.is_file() and _sha256_file(member) != meta["sha256"]:
+            fail(None, "validation", f"Refusing to restore: {meta['file']} does not match the manifest checksum.",
+                 command="admin backup restore")
+
+    scratch = None
+    if manifest.get("encryption"):
+        import tempfile
+
+        try:
+            secret = bsec.passphrase()
+            scratch = Path(tempfile.mkdtemp(prefix="av-restore-"))
+            for part in ("database", "objects"):
+                name = manifest[part]["file"]
+                bsec.decrypt_file(out / name, scratch / name.removesuffix(".enc"), secret)
+        except bsec.BackupSecurityError as exc:
+            if scratch:
+                shutil.rmtree(scratch, ignore_errors=True)
+            fail(None, "validation", str(exc), command="admin backup restore")
+        manifest = dict(manifest, database=dict(manifest["database"], file=manifest["database"]["file"].removesuffix(".enc")),
+                        objects=dict(manifest["objects"], file=manifest["objects"]["file"].removesuffix(".enc")))
+        out_files = scratch
+    else:
+        out_files = out
+
+    try:
+        _restore_body(out, out_files, manifest, database_url, data_dir, db_container, engine_container, force, json_mode)
+    finally:
+        if scratch:
+            shutil.rmtree(scratch, ignore_errors=True)
+
+
+def _restore_body(out, files_dir, manifest, database_url, data_dir, db_container, engine_container, force,
+                  json_mode) -> None:
     if not force:
         try:
             table_count = int(_psql_scalar(
@@ -335,8 +424,8 @@ def backup_restore(backup_dir, database_url, data_dir, db_container, engine_cont
                  f"pass --force to restore anyway (this OVERWRITES it).",
                  command="admin backup restore")
 
-    db_dump_path = out / manifest["database"]["file"]
-    objects_archive_path = out / manifest["objects"]["file"]
+    db_dump_path = files_dir / manifest["database"]["file"]
+    objects_archive_path = files_dir / manifest["objects"]["file"]
 
     # --- Part 1: pg_restore the dump.
     if db_container:

@@ -10,6 +10,8 @@ from click.testing import CliRunner
 from python.av_cli import casobj, cmd_daemon, cmd_registry, daemon_client
 from python.av_cli.main import cli
 
+pytestmark = pytest.mark.usefixtures("export_signing_key")
+
 
 def av(*args):
     return CliRunner().invoke(cli, list(args))
@@ -107,10 +109,10 @@ def test_registry_restore_counts_rejected_object_uploads_as_failed(repo, monkeyp
         server_url="http://reg", server_available=lambda: True,
         session=types.SimpleNamespace(post=lambda url, data=None, json=None, timeout=None: (data and data.read(), Resp(500))[1]))
     monkeypatch.setattr(cmd_registry, "_client", lambda root: client)
-    result = av("--output", "json", "registry", "restore", str(archive))
+    result = av("--output", "json", "registry", "restore", str(archive), "--allow-unsigned")
     data = json.loads(result.output)["data"]
     assert data["failed"] == 1 and data["objects_uploaded"] == 0
-    text = av("registry", "restore", str(archive))
+    text = av("registry", "restore", str(archive), "--allow-unsigned")
     assert text.exit_code == 15 and "Restore INCOMPLETE" in text.output
 
 

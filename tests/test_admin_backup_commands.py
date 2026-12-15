@@ -49,7 +49,19 @@ def fake(tmp_path, monkeypatch):
     f = Fake(tmp_path)
     monkeypatch.setattr(cmd_admin.subprocess, "run", f.run)
     monkeypatch.setattr(cmd_admin.shutil, "which", lambda name: f"/bin/{name}")
+    monkeypatch.setenv("AV_AUDIT_SIGNING_KEY_PATH", str(_signing_key(tmp_path)))
+    monkeypatch.delenv("AV_BACKUP_PASSPHRASE", raising=False)
     return f
+
+
+def _signing_key(tmp_path):
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    path = tmp_path / "backup-sign.pem"
+    path.write_bytes(Ed25519PrivateKey.generate().private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+    return path
 
 
 def run(*args, **kw):
@@ -228,7 +240,11 @@ def test_restore_without_data_filter_rejects_traversal(tmp_path, monkeypatch, fa
         payload = tmp_path / "p"
         payload.write_bytes(b"x")
         tf.add(payload, arcname="../escape")
-    bad = run("admin", "backup", "restore", str(out), "--database-url", URL, "--data-dir", str(tmp_path / "t2"), "--force")
+    manifest = json.loads((out / "manifest.json").read_text())
+    manifest["objects"]["sha256"] = cmd_admin._sha256_file(evil)
+    (out / "manifest.json").write_text(json.dumps(manifest))
+    bad = run("admin", "backup", "restore", str(out), "--database-url", URL, "--data-dir", str(tmp_path / "t2"), "--force",
+              "--allow-unsigned")
     assert bad.exception is not None and "path traversal" in str(bad.exception)
 
 

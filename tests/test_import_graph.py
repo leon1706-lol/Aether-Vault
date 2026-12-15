@@ -219,12 +219,12 @@ def test_list_commands_matches_full_expected_surface_without_importing_anything(
     expected = sorted([
         "add", "add-user", "admin", "aero", "audit", "auth", "benchmark", "blackboard", "branch",
         "budget", "canary", "card", "checkout", "clone", "commit", "compare", "completion", "config", "context", "critique",
-        "daemon", "diff", "doctor", "env", "eval", "fetch", "file", "freeze", "gc", "graph", "handoff", "hardware", "help", "idp",
+        "daemon", "diff", "docs", "doctor", "env", "eval", "fetch", "file", "freeze", "gc", "graph", "handoff", "hardware", "help", "idp",
         "import-lightning", "import-mlflow", "import-pytorch", "import-transformers",
         "improver", "incident", "init", "inspect", "lessons", "lineage", "list-meta", "list-users",
         "log", "login", "logout", "ls-files", "ls-tree", "math", "merge", "migrate", "physics", "plan", "policy", "promote", "prove", "pull", "push", "quant",
         "reflog", "registry", "remote", "remove-user", "replay", "replay-actions", "repro", "reset", "restore", "revert", "review", "rm", "role", "run",
-        "sandbox", "scheduler", "scim", "search", "show", "stash", "status", "strategy",
+        "sandbox", "scheduler", "scim", "search", "secrets", "show", "stash", "status", "strategy",
         "support-bundle", "sweep", "tag", "task", "tenant", "test", "token", "tools", "units", "unstage", "update",
         "user", "verify", "watch", "webhooks", "webui", "whoami",
     ])

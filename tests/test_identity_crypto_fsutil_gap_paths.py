@@ -81,6 +81,7 @@ def test_device_flow_handles_expired_codes(monkeypatch):
 
 
 def test_secret_encryption_refuses_when_it_cannot_protect_the_value(monkeypatch):
+    pytest.importorskip("cryptography")  # the key-missing branch needs the real Fernet
     monkeypatch.setattr(sso_crypto, "_fernet", lambda: None)
     assert sso_crypto.encrypt_config({"issuer": "x"}) == {"issuer": "x"}
     secret = sso_crypto.SECRET_CONFIG_KEYS[0]
@@ -158,6 +159,7 @@ def test_read_with_retry_gives_up_after_the_last_attempt(tmp_path, monkeypatch):
 
 
 def test_object_signing_edge_cases(tmp_path, monkeypatch):
+    pytest.importorskip("cryptography")  # the malformed-key branches run only with the real backend
     monkeypatch.setattr(signing, "private_key_path", lambda root: tmp_path / "key")
     (tmp_path / "key").write_bytes(b"x")
 

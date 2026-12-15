@@ -1,0 +1,32 @@
+// The registry URL is a runtime choice (the desktop app lets the user set it), so it is resolved on every call:
+// an injected config object, then the saved choice, then the build-time default.
+export const API_URL_STORAGE_KEY = "av.apiUrl";
+const DEFAULT_API_URL = "http://localhost:8000";
+
+declare global {
+  interface Window {
+    __AV_CONFIG__?: { apiUrl?: string };
+  }
+}
+
+export function apiBase(): string {
+  if (typeof window !== "undefined") {
+    const injected = window.__AV_CONFIG__?.apiUrl;
+    if (injected) return injected.replace(/\/+$/, "");
+    const saved = window.localStorage.getItem(API_URL_STORAGE_KEY);
+    if (saved) return saved.replace(/\/+$/, "");
+  }
+  return process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_URL;
+}
+
+export function setApiBase(url: string): void {
+  window.localStorage.setItem(API_URL_STORAGE_KEY, url.trim().replace(/\/+$/, ""));
+}
+
+export function isDesktop(): boolean {
+  return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+}
+
+export function needsConnect(): boolean {
+  return isDesktop() && !window.localStorage.getItem(API_URL_STORAGE_KEY);
+}

@@ -6,7 +6,7 @@ os.environ.setdefault("AV_DATA_DIR", tempfile.mkdtemp(prefix="av-hardening-"))
 
 import pytest  # noqa: E402
 
-from python.av_server.sso_common import same_origin_target as _same_origin_target  # noqa: E402
+from python.av_server.sso_common import safe_redirect_target, same_origin_target as _same_origin_target  # noqa: E402
 from python.av_server.storage import CASStorage  # noqa: E402
 
 WEB = "http://localhost:3000"
@@ -25,6 +25,18 @@ def test_relay_state_on_origin_is_kept(state):
     assert _same_origin_target(state, WEB) is True
 
 
+@pytest.mark.parametrize("state, expected", [
+    ("/dashboard?x=1", f"{WEB}/dashboard?x=1"),
+    ("http://localhost:3000/runs", f"{WEB}/runs"),
+    ("http://localhost:3000", f"{WEB}/"),
+    ("https://evil.example/x", f"{WEB}/"),
+    ("//evil.example", f"{WEB}/"),
+    (None, f"{WEB}/"),
+])
+def test_safe_redirect_target_is_always_built_on_the_web_ui_origin(state, expected):
+    assert safe_redirect_target(state, WEB + "/") == expected
+
+
 def test_object_paths_reject_anything_but_a_sha256(tmp_path):
     cas = CASStorage(tmp_path)
     good = "ab" + "c" * 62
@@ -36,3 +48,23 @@ def test_object_paths_reject_anything_but_a_sha256(tmp_path):
     for bad_tenant in ("..", "a/b", "", "x" * 65, "a\\b"):
         with pytest.raises(ValueError):
             cas._object_path(good, bad_tenant)
+
+
+# ---- T6: payload caps are configurable inside hard bounds ------------------------------
+
+def test_payload_caps_read_the_environment_within_hard_bounds(monkeypatch):
+    from python.av_server.server import _env_cap
+
+    monkeypatch.delenv("AV_MAX_METRICS", raising=False)
+    assert _env_cap("AV_MAX_METRICS", 1_000, 10_000) == 1_000
+    monkeypatch.setenv("AV_MAX_METRICS", "2500")
+    assert _env_cap("AV_MAX_METRICS", 1_000, 10_000) == 2_500
+    monkeypatch.setenv("AV_MAX_METRICS", "999999")
+    assert _env_cap("AV_MAX_METRICS", 1_000, 10_000) == 10_000
+    monkeypatch.setenv("AV_MAX_METRICS", "0")
+    assert _env_cap("AV_MAX_METRICS", 1_000, 10_000) == 1
+    monkeypatch.setenv("AV_MAX_METRICS", "  ")
+    assert _env_cap("AV_MAX_METRICS", 1_000, 10_000) == 1_000
+    monkeypatch.setenv("AV_MAX_METRICS", "lots")
+    with pytest.raises(ValueError):
+        _env_cap("AV_MAX_METRICS", 1_000, 10_000)

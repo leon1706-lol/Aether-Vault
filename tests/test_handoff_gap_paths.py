@@ -155,3 +155,13 @@ def test_generate_rejects_invalid_document(repo, monkeypatch):
 def test_note_with_no_models_and_no_diff(repo):
     avh, note = handoff.generate_handoff(repo, diff_weights=True)
     assert "No model files tracked" in note.read_text(encoding="utf-8")
+
+
+def test_the_avh_semantic_summary_always_carries_the_dedup_block(repo, monkeypatch):
+    from python.av_cli import handoff
+
+    commit = {"hash": "c" * 64, "tree": {"m.pt": {"hash": "n" * 64, "size": 5, "type": "artifact", "layers": [],
+                                                  "chunks": [{"hash": "a" * 64, "size": 5}]}}, "parents": []}
+    summary = handoff.build_semantic_summary(repo, commit)
+    assert summary["chunks"]["status"] == "measured" and summary["chunks"]["new_bytes"] == 5
+    assert {"reused", "new", "reused_bytes", "new_bytes", "dedup_efficiency_bytes"} <= set(summary["chunks"])

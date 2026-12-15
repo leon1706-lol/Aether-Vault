@@ -63,7 +63,8 @@ def test_group_sync_drops_stale_memberships_and_skips_unknown_roles():
     ("none-needed", False, False, "jit_disabled"),
     ("existing", True, True, "user_suspended"),
 ])
-def test_claim_processing_failures(identity_user, jit, suspended, code):
+def test_claim_processing_failures(identity_user, jit, suspended, code, monkeypatch):
+    monkeypatch.setenv("AV_SSO_LINK_BY_EMAIL", "1")  # the suspended case links an existing account by its verified email
     provider = types.SimpleNamespace(id="p", tenant_id="t", config={"jit_provisioning": jit})
     if code == "identity_orphaned":
         session = Session(Result(types.SimpleNamespace(user_id="gone")), Result(None))
@@ -73,7 +74,7 @@ def test_claim_processing_failures(identity_user, jit, suspended, code):
         user = DBUser(id="u", tenant_id="t", username="x", status="suspended")
         session = Session(Result(None), Result(user))
     with pytest.raises(sso_common.SsoProvisioningError) as raised:
-        run(sso_common.upsert_user_from_claims(session, provider, "iss", "sub", "a@b.c", "A", None))
+        run(sso_common.upsert_user_from_claims(session, provider, "iss", "sub", "a@b.c", "A", None, email_verified=True))
     assert raised.value.code == code
 
 
@@ -88,3 +89,57 @@ def test_arrays_helpers_cover_scalars_and_non_numeric_inputs():
         arrays.compare(formats.ArrayRef("opaque", (2,), "object", None), np.array([1.0, 2.0]))
     stats = arrays.describe(arrays._wrap(np.array([np.nan, np.inf]), "v"), stats=True)
     assert stats["nan"] == 1 and stats["inf"] == 1
+
+
+# ---- T21: an unverified email never creates or links an account ---------------------------
+
+def _jit(session, email, verified):
+    provider = types.SimpleNamespace(id="p", tenant_id="t", config={"jit_provisioning": True})
+    return run(sso_common.upsert_user_from_claims(session, provider, "iss", "sub", email, "A", None, email_verified=verified))
+
+
+def test_an_unverified_email_is_not_stored_and_never_looked_up():
+    session = Session(Result(None))  # only the identity lookup: no email query may follow
+    user = _jit(session, "victim@corp.test", False)
+    assert user.email is None and user.username
+    assert len(session.executed) == 1
+    assert [type(r).__name__ for r in session.added] == ["DBUser", "DBUserIdentity"]
+
+
+def test_a_verified_email_matching_an_existing_account_is_refused_without_the_opt_in(monkeypatch):
+    monkeypatch.delenv("AV_SSO_LINK_BY_EMAIL", raising=False)
+    existing = DBUser(id="u1", tenant_id="t", username="alice", email="alice@corp.test")
+    with pytest.raises(sso_common.SsoProvisioningError) as raised:
+        _jit(Session(Result(None), Result(existing)), "alice@corp.test", True)
+    assert raised.value.code == "email_conflict"
+
+
+def test_a_verified_email_links_only_with_the_explicit_opt_in(monkeypatch):
+    monkeypatch.setenv("AV_SSO_LINK_BY_EMAIL", "1")
+    existing = DBUser(id="u1", tenant_id="t", username="alice", email="alice@corp.test")
+    session = Session(Result(None), Result(existing))
+    assert _jit(session, "alice@corp.test", True) is existing
+    assert [type(r).__name__ for r in session.added] == ["DBUserIdentity"]
+
+
+def test_a_verified_new_email_creates_the_account_with_that_email():
+    user = _jit(Session(Result(None), Result(None)), "new@corp.test", True)
+    assert user.email == "new@corp.test"
+
+
+# ---- T8 helpers: value encryption ---------------------------------------------------------
+
+def test_value_encryption_round_trips_passes_plaintext_through_and_needs_the_key(monkeypatch):
+    from python.av_server import sso_crypto
+
+    monkeypatch.setenv("AV_SECRET_KEY", "k1")
+    sealed = sso_crypto.encrypt_value("hunter2")
+    assert sealed.startswith(sso_crypto.VALUE_PREFIX) and sso_crypto.encrypt_value(sealed) == sealed
+    assert sso_crypto.decrypt_value(sealed) == "hunter2" and sso_crypto.decrypt_value("legacy") == "legacy"
+    assert sso_crypto.decrypt_value(sso_crypto.encrypt_value("x", raw_key="other"), raw_key="other") == "x"
+    monkeypatch.delenv("AV_SECRET_KEY")
+    assert sso_crypto.encrypt_value("plain") == "plain"
+    with pytest.raises(sso_crypto.SecretsUnavailable):
+        sso_crypto.decrypt_value(sealed)
+    monkeypatch.setattr(sso_crypto, "_fernet", lambda: None)
+    assert sso_crypto.encrypt_value("plain", raw_key="k") == "plain"

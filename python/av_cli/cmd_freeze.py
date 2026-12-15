@@ -129,15 +129,27 @@ def freeze_off() -> None:
 @click.command("incident")
 @click.argument("action", type=click.Choice(["rollback"]))
 @click.option("--reason", default="incident rollback", show_default=True)
-def incident(action: str, reason: str) -> None:
-    """`av incident rollback` — freeze, then roll back the active improver in one command."""
+@click.option("--all", "everything", is_flag=True, default=False,
+              help="Also return the policy pack to the previous one, and the branch to --model-to.")
+@click.option("--model-to", default=None, metavar="REV",
+              help="With --all: move the current branch (the model ref) back to REV (index reset, files untouched).")
+def incident(action: str, reason: str, everything: bool, model_to: str | None) -> None:
+    """`av incident rollback` — freeze, then roll back the active improver in one command.
+
+    With `--all` the same call also re-publishes the previous policy pack and, given `--model-to`, moves the branch back
+    to a known-good commit; the project stays frozen until `av freeze off`."""
     repo_root = ensure_repo()
+    if model_to and not everything:
+        fail(None, "validation", "--model-to needs --all.")
     _set_freeze(repo_root, True, reason)
     from .cmd_improver import improver_rollback
 
     ctx = click.get_current_context()
     if current_output_mode() != "json":
         ctx.invoke(improver_rollback, target_id=None)
+        if everything:
+            for line in _rollback_rest(repo_root, model_to):
+                click.echo(line)
         return
 
     # improver_rollback() emits its own top-level JSON envelope -- invoking it unguarded
@@ -151,4 +163,26 @@ def incident(action: str, reason: str) -> None:
         ctx.invoke(improver_rollback, target_id=None)
     line = buf.getvalue().strip().splitlines()[-1] if buf.getvalue().strip() else "{}"
     rollback_data = json.loads(line).get("data")
-    emit_json(None, "incident rollback", data={"frozen": True, "rollback": rollback_data})
+    data = {"frozen": True, "rollback": rollback_data}
+    if everything:
+        data.update(_rollback_rest(repo_root, model_to, as_data=True))
+    emit_json(None, "incident rollback", data=data)
+
+
+def _rollback_rest(repo_root, model_to: str | None, as_data: bool = False):
+    """The `--all` steps after the improver rollback: policy pack, then (if asked) the model ref."""
+    from .cmd_policy import rollback_policy_pack
+
+    pack = rollback_policy_pack(repo_root)
+    model = None
+    if model_to:
+        from .cmd_rev import move_branch_to
+
+        branch, old, new = move_branch_to(repo_root, model_to, "mixed", False)
+        model = {"branch": branch, "from": old, "to": new}
+    if as_data:
+        return {"policy_pack": pack, "model": model}
+    lines = [f"Policy pack: {pack['restored_from'][:8]} restored" if pack["rolled_back"] else f"Policy pack: {pack['reason']}"]
+    if model:
+        lines.append(f"Model ref: {model['branch']} {(model['from'] or '')[:7] or '(empty)'} -> {model['to'][:7]}")
+    return lines

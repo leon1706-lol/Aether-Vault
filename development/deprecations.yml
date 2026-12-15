@@ -18,6 +18,15 @@
 #   notes          - context: why, what the migration path is/was, where documented.
 
 deprecations:
+  - surface: "Slim server-*/webui-* image tags, Dockerfile server/webui targets, entrypoint role inference, av doctor --compose"
+    announced_in: "v1.3.0"
+    remove_in: "v1.10.0"
+    status: "removed"
+    probe: null
+    notes: >
+      One published image since v1.10.0 (owner decision: no external users). See VERSIONING.md,
+      "Removed in v1.10.0: one Docker image".
+
   - surface: "GHCR image repository-name aliases: aether-vault-server / aether-vault-webui"
     announced_in: "v1.2.2"
     remove_in: "v1.3.0"
@@ -27,11 +36,9 @@ deprecations:
       Seeded as the one historical, closed example this registry existed to generalize
       from — see VERSIONING.md's "Removed in v1.3.0: legacy GHCR alias tags" section for
       the full story (including the v1.2.3/v1.2.4/v1.2.5 reaffirmed-floor detour before
-      the actual removal). Migration path: `av doctor --compose PATH --write`, or manual
-      (docs/getting-started/migrate-engine-image.md). The entrypoint's own legacy auto-detect
-      (DATABASE_URL/NEXT_PUBLIC_API_URL-based role inference) is UNCHANGED and still
-      works for any already-pulled legacy-shaped container -- only the alias TAGS
-      themselves stopped being published.
+      the actual removal). Migration path: pull `aether-vault-engine` and set AV_ENGINE_ROLE.
+      The entrypoint's role inference, the `server-*`/`webui-*` tags and `av doctor --compose`
+      followed in v1.10.0 (VERSIONING.md, "Removed in v1.10.0: one Docker image").
 
   - surface: "Top-level av add-user / av list-users / av remove-user (use av auth add-user / list-users / remove-user)"
     announced_in: "v1.9.0"

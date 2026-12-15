@@ -25,11 +25,18 @@ def test_gate_step_reads_both_secrets_and_login_is_conditional():
 
 def test_ghcr_tags_are_untouched():
     release = WORKFLOWS[0].read_text(encoding="utf-8")
-    for tag in ("latest", "${{ github.ref_name }}", "server-latest", "webui-latest"):
+    for tag in ("latest", "${{ github.ref_name }}"):
         assert f"ghcr.io/leon1706-lol/aether-vault-engine:{tag}" in release
     edge = WORKFLOWS[1].read_text(encoding="utf-8")
-    for tag in ("edge", "server-edge", "webui-edge"):
-        assert f"ghcr.io/leon1706-lol/aether-vault-engine:{tag}" in edge
+    assert "ghcr.io/leon1706-lol/aether-vault-engine:edge" in edge
+
+
+def test_only_the_one_engine_image_is_published():
+    for wf in WORKFLOWS:
+        text = wf.read_text(encoding="utf-8")
+        assert not re.search(r"aether-vault-engine:(server|webui)-", text), f"{wf.name}: a slim image tag is still published"
+        assert not re.search(r"target:\s*(server|webui)\b", text), f"{wf.name}: a slim Dockerfile target is still built"
+    assert not re.search(r"^FROM .* AS (server|webui)$", (ROOT / "Dockerfile").read_text(encoding="utf-8"), re.M)
 
 
 def test_hub_description_exists_and_names_the_image():

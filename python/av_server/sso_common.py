@@ -125,11 +125,17 @@ async def sync_groups_and_role_bindings(
 async def upsert_user_from_claims(
     db, provider: DBSsoProvider, issuer: str, subject: str,
     email: str | None, name: str | None, groups: list[str] | None,
+    email_verified: bool = False,
 ) -> DBUser:
     """The ONE place an IdP's asserted identity becomes a local `DBUser` — shared by
     OIDC's ID-token claims and SAML's assertion attributes alike. JIT provisioning is
     opt-in PER PROVIDER -- off means an unknown (provider_id, subject) pair is rejected
-    outright rather than silently creating a user."""
+    outright rather than silently creating a user.
+
+    An email the IdP did not verify is never trusted: it is not stored on a new account, and a new identity is never
+    linked to an existing local account by email unless the email is verified AND `AV_SSO_LINK_BY_EMAIL=1`. A verified
+    email that matches an existing account without that opt-in is refused (`email_conflict`) instead of creating a
+    second account with the same address."""
     identity_row = (await db.execute(
         select(DBUserIdentity).where(
             DBUserIdentity.provider_id == provider.id, DBUserIdentity.subject == subject,
@@ -154,14 +160,21 @@ async def upsert_user_from_claims(
                 "provision your account first.",
             )
         user = None
-        if email:
+        trusted_email = email if email and email_verified else None
+        if trusted_email:
             user = (await db.execute(
-                select(DBUser).where(DBUser.tenant_id == provider.tenant_id, DBUser.email == email)
+                select(DBUser).where(DBUser.tenant_id == provider.tenant_id, DBUser.email == trusted_email)
             )).scalar_one_or_none()
+            if user is not None and os.environ.get("AV_SSO_LINK_BY_EMAIL") != "1":
+                raise SsoProvisioningError(
+                    "email_conflict",
+                    "A local account already uses this email. Ask an admin to link your identity "
+                    "(or set AV_SSO_LINK_BY_EMAIL=1 for providers whose emails you trust).",
+                )
         if user is None:
             user = DBUser(
-                tenant_id=provider.tenant_id, username=_derive_username(email, subject),
-                email=email, display_name=name, source="sso",
+                tenant_id=provider.tenant_id, username=_derive_username(trusted_email, subject),
+                email=trusted_email, display_name=name, source="sso",
             )
             db.add(user)
             await db.flush()
@@ -192,6 +205,16 @@ async def issue_session(
         ip=ip, user_agent=user_agent,
     ))
     return raw
+
+
+def safe_redirect_target(relay_state: str | None, webui_url: str) -> str:
+    """The web UI URL to send the browser to: `webui_url` plus the RelayState's path and query when that stays on the web UI's origin, else `webui_url/`. Built from the configured base, never from the raw RelayState."""
+    base = webui_url.rstrip("/")
+    if not same_origin_target(relay_state, webui_url):
+        return f"{base}/"
+    parts = urlsplit(relay_state or "")
+    path = parts.path if parts.path.startswith("/") else f"/{parts.path}"
+    return f"{base}{path}" + (f"?{parts.query}" if parts.query else "")
 
 
 def same_origin_target(relay_state: str | None, webui_url: str) -> bool:

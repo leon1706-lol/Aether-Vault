@@ -5,36 +5,38 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:static": "node -e \"process.env.AV_STATIC_EXPORT='1';require('child_process').execSync('npx next build',{stdio:'inherit'})\"",
     "start": "next start",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "bench": "vitest bench --run",
+    "bench": "vitest run --config vitest.bench.config.ts",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "date-fns": "3.6.0",
-    "lucide-react": "^0.400.0",
-    "next": "16.4.5",
+    "lucide-react": "^1.89.0",
+    "next": "16.5.1",
     "react": "^19",
     "react-dom": "^19",
-    "recharts": "^3.10.1"
+    "recharts": "^3.11.3"
   },
   "devDependencies": {
-    "@playwright/test": "^1.61.1",
-    "@testing-library/jest-dom": "^6.4.0",
+    "@playwright/test": "^1.65.2",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.0.0",
-    "@testing-library/user-event": "^14.5.0",
-    "@types/node": "^20",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^24",
+    "tinybench": "^6.2.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.1",
-    "@vitest/coverage-v8": "^4.1.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9",
-    "eslint-config-next": "16.4.5",
-    "jsdom": "^25.0.0",
+    "eslint-config-next": "16.5.1",
+    "jsdom": "^31.1.0",
     "typescript": "^5",
     "vite": "^8.4.2",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   }
 }

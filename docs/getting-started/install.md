@@ -30,7 +30,7 @@ docker pull 12leon/aether-vault-engine:latest          # the same image on Docke
 ```
 
 `av init` detects Docker and walks you through the Local mode stack (registry, database, cache, dashboard). See
-[Migrate to the engine image](migrate-engine-image.md) for older compose files and [Low-memory mode](low-memory.md) for small machines.
+[Low-memory mode](low-memory.md) for small machines.
 
 ## From source
 

@@ -43,7 +43,7 @@ _STATUS_STYLE = {
     "warn": ("yellow", "[WARN]"),
 }
 
-# Shell banner derived from development/logo.png's beveled mark: a graphite wireframe "A"
+# Shell banner kept from the legacy mark (development/brand/legacy/logo-legacy.png), deliberately unchanged by the logo refresh: a graphite wireframe "A"
 # pierced by a copper dash-bolt, above the signature rule with the ▲ glyph, the spaced
 # wordmark, and the tagline — all inside a rounded, dim-copper frame. Colors are TrueColor
 # RGB via rich markup so they degrade gracefully on legacy consoles.

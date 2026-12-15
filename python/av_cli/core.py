@@ -589,6 +589,32 @@ def iter_working_files(root: Path, repo_root: Path | None = None):
             yield dpath / f
 
 
+def visible_working_file(repo_root: Path):
+    """A predicate `rel_posix -> bool` giving the verdict `iter_working_files` would reach for that one file, applying
+    the same ignore rules to every directory on the way down and then the file name."""
+    avignore_patterns = load_avignore_patterns(repo_root)
+    gitignore_rules = load_gitignore_rules(repo_root)
+    default_ignores = _default_ignores_enabled()
+
+    def visible(rel: str, is_dir: bool = False) -> bool:
+        parts = rel.split("/")
+        for i, part in enumerate(parts if is_dir else parts[:-1]):
+            if part in _IGNORED_DIRS or (default_ignores and part in _DEFAULT_IGNORED_DIR_NAMES):
+                return False
+            if _matches_avignore(part, avignore_patterns):
+                return False
+            if gitignore_rules and _is_gitignored("/".join(parts[:i + 1]), part, True, gitignore_rules):
+                return False
+        if is_dir:
+            return True
+        name = parts[-1]
+        if name.endswith(".pyc") or name.endswith(".av-pointer") or _matches_avignore(name, avignore_patterns):
+            return False
+        return not (gitignore_rules and _is_gitignored(rel, name, False, gitignore_rules))
+
+    return visible
+
+
 def find_repo_root() -> Path | None:
     cwd = Path.cwd().resolve()
     for parent in [cwd] + list(cwd.parents):
@@ -724,6 +750,42 @@ class _AuthRetryGroup(click.Group):
         return self.commands.get(name)
 
     def invoke(self, ctx: click.Context):
+        code, tokens = 0, list(ctx.args)  # click empties ctx.args while dispatching
+        try:
+            return self._invoke_guarded(ctx)
+        except SystemExit as exc:
+            code = exc.code if isinstance(exc.code, int) else 1
+            raise
+        except (click.exceptions.Exit, click.ClickException) as exc:
+            code = exc.exit_code
+            raise
+        except BaseException:
+            code = 1
+            raise
+        finally:
+            if ctx.parent is None:
+                self._record_agent_action(ctx, code, tokens)
+
+    def _record_agent_action(self, ctx: click.Context, code: int, tokens: list[str]) -> None:
+        """Appends the invoked command to `.av/actions.jsonl` when it is an agent decision (`actionlog.is_mutating`)."""
+        first = ctx.invoked_subcommand
+        if not first or first.startswith("-"):
+            return
+        from . import actionlog
+
+        words, rest, cmd = [first], tokens, self.get_command(ctx, first)
+        while isinstance(cmd, click.Group):
+            token = next((a for a in rest if not a.startswith("-")), None)
+            nxt = cmd.get_command(ctx, token) if token else None
+            if nxt is None:
+                break
+            words.append(token)
+            rest.remove(token)
+            cmd = nxt
+        if actionlog.is_mutating(words) and "--help" not in rest:
+            actionlog.record(find_repo_root(), words, "cli", code, rest)
+
+    def _invoke_guarded(self, ctx: click.Context):
         # V1.5.0 perf fix: both imports below used to sit at the top of this method,
         # unconditionally, on EVERY single command dispatch (this override wraps the whole
         # group, so it ran even for `av --version`/`--help`) — `ui`'s module-level
@@ -1727,8 +1789,26 @@ def _init_repo_structure(repo_root: Path) -> None:
 def compute_status(repo_root: Path, idx: Index) -> tuple[list[str], list[str], list[str], list[str]]:
     """Returns (staged, modified, deleted, untracked) rel_paths — the same dirty-state
     classification `status()` displays, factored out so `av stash` can compute exactly the same
-    dirty set instead of re-deriving its own (slightly different) notion of "dirty"."""
+    dirty set instead of re-deriving its own (slightly different) notion of "dirty".
+
+    Inside the daemon with `AV_FSMONITOR=1` a verified change monitor may narrow the scan
+    (`fswatch.narrowed_status`); anything it cannot vouch for runs the full scan below."""
+    from . import fswatch
+
+    if fswatch.enabled():
+        narrowed = fswatch.narrowed_status(
+            repo_root, idx, lambda collect: _status_full(repo_root, idx, collect),
+            visible_working_file(repo_root), lambda d: iter_working_files(d, repo_root=repo_root), compare_meta_safe)
+        if narrowed is not None:
+            return narrowed
+    return _status_full(repo_root, idx, False)
+
+
+def _status_full(repo_root: Path, idx: Index, collect: bool):
+    """The complete scan. With `collect`, also returns the disk listing and per-file stat verdicts the monitor
+    keeps as its baseline."""
     staged, modified, deleted, untracked = [], [], [], []
+    stat_ok: dict = {}
 
     disk_files: set[str] = set()
     for fpath in iter_working_files(repo_root, repo_root=repo_root):
@@ -1741,14 +1821,20 @@ def compute_status(repo_root: Path, idx: Index) -> tuple[list[str], list[str], l
             deleted.append(rel_path)
         elif entry.get("staged"):
             staged.append(rel_path)
-        elif not compare_meta_safe(str(repo_root / rel_path), entry["size"], entry["mtime_ns"]):
-            modified.append(rel_path)
+        else:
+            key = (entry["size"], entry["mtime_ns"])
+            verdict = compare_meta_safe(str(repo_root / rel_path), *key)
+            if collect:
+                stat_ok[rel_path] = (key, verdict)
+            if not verdict:
+                modified.append(rel_path)
 
     for rel_path in disk_files:
         if rel_path not in idx.entries:
             untracked.append(rel_path)
 
-    return staged, modified, deleted, untracked
+    result = staged, modified, deleted, untracked
+    return (result, disk_files, stat_ok) if collect else result
 
 
 def _finalize_commit(
@@ -1990,6 +2076,9 @@ def _finalize_commit(
     if outcome_sink is not None:
         outcome_sink(result)
 
+    from . import actionlog
+
+    actionlog.record(repo_root, ["commit"], "commit", 0, [commit_hash])
     return commit_hash
 
 
@@ -2346,16 +2435,24 @@ def _materialize_tree(repo_root: Path, client: "VaultClient", tree: dict, idx: I
     deletes working files the tree no longer contains, then re-stats every entry and
     clears its staged flag so `av status` reads clean immediately after."""
     import shutil  # V1.6.0 (WS2.1): checkout/clone/pull-only -- never status/add.
-    server_up = None
     if "code" not in tree and "artifacts" not in tree:
+        # Fail closed: every object must be local and sound before the first working-tree write, so a restore either
+        # completes or leaves the tree exactly as it was.
         server_up = client.server_available()
-        if not server_up:
-            missing = tree_missing_objects(repo_root, tree, verify=verify)
-            if missing:
-                raise MissingObjectError(
-                    f"{len(missing)} file(s) can't be restored, their objects are missing or corrupt and the "
-                    f"server is unreachable: {', '.join(sorted(missing)[:5])}. The working tree was not touched."
-                )
+        if server_up:
+            from . import sync as _sync
+
+            try:
+                _sync.ensure_objects_local(repo_root, client, tree)
+            except ValidationError as exc:
+                raise click.ClickException(str(exc))
+        missing = tree_missing_objects(repo_root, tree, verify=verify)
+        if missing:
+            why = "the server is unreachable" if not server_up else "the server could not supply them"
+            raise MissingObjectError(
+                f"{len(missing)} file(s) can't be restored, their objects are missing or corrupt and {why}: "
+                f"{', '.join(sorted(missing)[:5])}. The working tree was not touched."
+            )
     old_entries = dict(idx.entries)
     idx.entries.clear()
     idx.removed = []
@@ -2381,21 +2478,7 @@ def _materialize_tree(repo_root: Path, client: "VaultClient", tree: dict, idx: I
                         obj_path.parent.mkdir(parents=True, exist_ok=True)
                         shutil.copy2(dest, obj_path)
     else:
-        # V1.6.0: batch-check + parallel-download every object this tree references in one
-        # round trip before the per-file loop below reassembles anything, instead of each
-        # layer/chunk (or whole file) triggering its own serial download the first time
-        # materialize_file() hits a miss. `ensure_objects_local` already no-ops with zero
-        # round trips when everything is local (the common re-checkout/merge case), so this
-        # is never worse than before, only better on a real cold fetch (clone/pull already
-        # called this themselves earlier in their own flow -- here it's a no-op for them).
-        if server_up:
-            from . import sync as _sync
-
-            try:
-                _sync.ensure_objects_local(repo_root, client, tree)
-            except ValidationError as exc:
-                raise click.ClickException(str(exc))
-
+        # The preflight above made every object local (one batched round trip), so nothing below downloads.
         for rel_path, info in tree.items():
             h = info["hash"]
             size = info.get("size", 0)

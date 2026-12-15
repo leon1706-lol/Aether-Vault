@@ -42,26 +42,27 @@ def check_perf_history_has_tag(repo_root: Path, version: str) -> tuple[bool, str
     )
 
 
-def check_changelog_has_signed_off_entry(repo_root: Path) -> tuple[bool, str]:
-    """The most recent `## Phase N` entry in `development/CHANGELOG.md` must end with the
-    literal `Essential-Tasks: signed off` marker. New entries are appended at the bottom
-    of the file, so "most recent" means `headers[-1]`, not `headers[0]`."""
+_RELEASE_HEADING = re.compile(r"^## v\d+\.\d+\.\d+ — \d{4}-\d{2}-\d{2} · Phase \d+$")
+
+
+def check_changelog_latest_entry(repo_root: Path) -> tuple[bool, str]:
+    """The newest entry of `development/CHANGELOG.md` (the first `## ` heading, newest first) must read
+    `## vX.Y.Z — YYYY-MM-DD · Phase N` and carry a summary plus at least one `### ` section."""
     path = repo_root / "development" / "CHANGELOG.md"
     if not path.exists():
         return False, f"{path} does not exist"
     text = path.read_text(encoding="utf-8")
     headers = list(re.finditer(r"^## .+$", text, re.MULTILINE))
     if not headers:
-        return False, f"{path} has no '## Phase N' entries at all"
-    latest = headers[-1]
-    latest_entry = text[latest.end():]
-    if "Essential-Tasks: signed off" in latest_entry:
-        return True, f"latest CHANGELOG entry ({latest.group().strip()}) is signed off"
-    return False, (
-        f"the latest CHANGELOG entry ({latest.group().strip()}) has no "
-        "'Essential-Tasks: signed off' marker — run the Essential-Tasks checklist end to "
-        "end and add the marker before tagging"
-    )
+        return False, f"{path} has no release entries at all"
+    latest = headers[0]
+    heading = latest.group().strip()
+    if not _RELEASE_HEADING.match(heading):
+        return False, f"the latest CHANGELOG entry ({heading!r}) must read '## vX.Y.Z — YYYY-MM-DD · Phase N'"
+    body = text[latest.end(): headers[1].start() if len(headers) > 1 else len(text)]
+    if "### " not in body:
+        return False, f"the latest CHANGELOG entry ({heading}) has no '### Added/Changed/Fixed' section"
+    return True, f"latest CHANGELOG entry ({heading}) is well-formed"
 
 
 def check_benchmarks_captured_sha_is_an_ancestor(repo_root: Path, tag: str) -> tuple[bool, str]:
@@ -162,13 +163,13 @@ def check_changelog_versioning_sync(repo_root: Path, tag: str) -> tuple[bool, st
     text = changelog_path.read_text(encoding="utf-8")
     headers = list(re.finditer(r"^## .+$", text, re.MULTILINE))
     if not headers:
-        return False, f"{changelog_path} has no '## Phase N' entries at all"
-    latest_header = headers[-1].group().strip()
+        return False, f"{changelog_path} has no release entries at all"
+    latest_header = headers[0].group().strip()
     bare = tag.lstrip("v")
     if bare not in latest_header and tag not in latest_header:
         return False, (
             f"the latest CHANGELOG entry ({latest_header!r}) does not mention this "
-            f"release's version ({bare!r}) — update its Phase header before tagging"
+            f"release's version ({bare!r}) — update its heading before tagging"
         )
 
     if _is_minor_or_above(repo_root, tag):
@@ -401,7 +402,7 @@ def main() -> int:
     checks.append(("perf-history.json has this release", check_perf_history_has_tag(args.repo_root, args.tag)))
     checks.append(("BENCHMARKS.md captured sha is current", check_benchmarks_captured_sha_is_an_ancestor(args.repo_root, args.tag)))
     checks.append(("BENCHMARKS.md is fresh (MINOR-or-above releases)", check_benchmarks_fresh_on_minor(args.repo_root, args.tag)))
-    checks.append(("CHANGELOG.md is signed off", check_changelog_has_signed_off_entry(args.repo_root)))
+    checks.append(("CHANGELOG.md latest entry", check_changelog_latest_entry(args.repo_root)))
     checks.append(("CHANGELOG.md / VERSIONING.md are in sync with this tag", check_changelog_versioning_sync(args.repo_root, args.tag)))
 
     failed = False

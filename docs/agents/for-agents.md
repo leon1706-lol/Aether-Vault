@@ -54,6 +54,49 @@ Both snippets do the same thing: stage a file, start a run, commit under it, lea
 note for the next agent, finish the run, and publish a `.avh` handoff document so
 whoever (or whatever) picks this up next inherits intent without re-deriving it.
 
+## A full loop: status, add, commit, gate, promote, handoff
+
+A complete, runnable loop. It trains three steps, commits each with its metric, **promotes only improvements** by tagging
+them, and ends by writing the handoff document for whoever continues. Run it in an initialised repository (`av init --mode local`);
+it needs no registry. With one configured, replace the metric comparison by a server-side policy and `av promote` (exit 16 on a
+denial; see the guardrails below) and call `r.publish_handoff()` instead of `r.handoff_dict()`.
+
+```python
+from pathlib import Path
+
+from av_sdk import Repo, SDKError
+
+LOSSES = [0.50, 0.40, 0.45]  # stand-in for the metric your training step returns
+
+
+def train(step: int) -> float:
+    Path("model.bin").write_bytes(f"weights {step}".encode() * 2000)  # stand-in for a real checkpoint
+    return LOSSES[step]
+
+
+with Repo(".") as r:
+    r.run_start("agent-loop")  # every commit below auto-tags run:<id>
+    best = None
+    for step in range(3):
+        loss = train(step)
+        if r.status()["staged"]:  # leftovers from a failed step would ride this commit
+            raise SystemExit("unexpected staged files")
+        r.add("model.bin")
+        try:
+            r.commit(f"step {step}", metrics={"val_loss": loss}, no_upload=True)
+        except SDKError as e:
+            if e.code == "nothing_to_commit":
+                continue
+            raise  # e.code / e.exit_code follow the registry below
+        if best is None or loss < best:  # the gate: only a better model is promoted
+            best = loss
+            r.tag(f"best-{step}", message=f"val_loss {loss}")
+    r.context_note(f"best val_loss {best}; step 2 regressed, keep the step 1 settings")
+    r.run_finish(metrics={"best_val_loss": best})
+    handoff = r.handoff_dict()  # lineage, semantic summary, replay recipe, notes
+    print("best", best, "| tags:", [t["name"] for t in r.tags("best-*")], "| handoff v" + handoff["avh_version"])
+```
+
 ## Error / exit-code registry
 
 Every failure — CLI exit code, JSON envelope `error.code`, and a matching
@@ -170,6 +213,24 @@ its result under `data`; `--record`/`--commit` add `data.committed` (the commit 
   `--flags` on the verb; there is no third level.
 - SDK: `Repo.sweep_create/sweep_run/card/repro_check/quant_metrics/quant_backtest` and
   `av_sdk.repro.capture/restore`.
+
+## What v1.10.0 added for loops
+
+- **A record of what the agent did.** Every mutating command and SDK call appends to `.av/actions.jsonl` (`AV_ACTION_LOG=0`
+  disables it) and `av run finish` publishes the log; the `action_log_object` field of the finish envelope names it.
+  `av replay-actions` re-runs a log.
+- **Brakes that act on their own.** `av budget consume --auto-stop` stops queued tasks and running runs when the budget is
+  spent (the envelope lists `stopped_runs`); `av incident rollback --all` freezes, rolls back the improver, the model ref and
+  the policy pack in one call.
+- **The registry decides promotions.** `av improver promote` defers to `POST /api/improvers/{id}/promote`; the decisions are
+  at `GET /api/improver-promotions`. A denial is exit 19 (`review_required`) or 16 (`policy_denied`).
+- **Search what was learned.** `av lessons search` and `av strategy search` look across runs.
+- **Plan limits.** A tenant whose plan lacks a feature gets HTTP 403 `entitlement_denied`, which the CLI reports as exit 20
+  (`scope_denied`) with the plan named; `av tenant entitlements show acme` prints the plan.
+- **Signed and encrypted archives.** `registry export` signs its manifest (`signed` in the summary) and `restore` refuses an
+  unsigned archive unless `--allow-unsigned`; `admin backup create --encrypt` reports `encrypted`, `verify` reports `signature`.
+- **Tamper evidence for the audit log.** `av audit anchor FILE` saves the chain head; `av audit verify --anchors FILE`
+  detects a rewrite before it.
 
 ## Where to go next
 

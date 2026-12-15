@@ -102,6 +102,21 @@ def _cache_put(token_hash: str, principal: Principal | None) -> None:
     _principal_cache[token_hash] = (now + AUTH_CACHE_TTL_SECS, principal)
 
 
+#: Redis pub/sub channel a replica publishes on after a revocation so every OTHER replica drops its cached principals
+#: at once, instead of serving a revoked token until its entry expires (`AV_AUTH_CACHE_TTL_SECS`).
+REVOKE_CHANNEL = "av:token-revoked"
+
+
+def evict_cached(keys: "list[str] | None") -> int:
+    """Drops the named cache entries (token hashes, `session:<hash>`), or every entry when `keys` is None.
+    Returns how many were removed."""
+    if keys is None:
+        removed = len(_principal_cache)
+        _principal_cache.clear()
+        return removed
+    return sum(1 for k in keys if _principal_cache.pop(k, None) is not None)
+
+
 def invalidate_cached_token(raw_token: str) -> None:
     """Callable ONLY where the raw token is actually in hand -- `av login logout`'s own
     session token, or a token creation flow revoking itself. NOT called by admin-initiated

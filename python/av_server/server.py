@@ -19,7 +19,7 @@ from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request, Respo
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel
-from sqlalchemy import and_, delete, func, or_, select, tuple_
+from sqlalchemy import String, and_, cast, delete, func, or_, select, tuple_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -35,6 +35,7 @@ from .database import (
 from . import audit_signing
 from . import authz as authz_module
 from .refnames import validate_ref_name as _validate_ref_name
+from . import entitlements
 from . import identity as identity_module
 from . import metrics
 from . import rate_limit
@@ -82,6 +83,7 @@ from .models import (
 )
 from .redis_cache import cache
 from .storage import CASStorage
+from .sso_crypto import VALUE_PREFIX, decrypt_value, encrypt_value
 
 logger = logging.getLogger("av_server")
 
@@ -96,7 +98,11 @@ WEBHOOK_RETRY_INTERVAL_SECS = int(os.environ.get("AV_WEBHOOK_RETRY_INTERVAL_SECS
 # Exponential backoff cap and per-webhook auto-disable threshold.
 WEBHOOK_RETRY_MAX_SECS = int(os.environ.get("AV_WEBHOOK_RETRY_MAX_SECS", "3600"))
 # 0 = off (default): a webhook never auto-disables regardless of consecutive failures.
-WEBHOOK_DISABLE_AFTER = int(os.environ.get("AV_WEBHOOK_DISABLE_AFTER", "0"))
+WEBHOOK_DISABLE_AFTER = int(os.environ.get("AV_WEBHOOK_DISABLE_AFTER", "20"))
+
+# A new DB token expires after this many days unless the caller passes `expires_in_days` or `no_expiry: true`.
+# 0 restores the pre-v1.10.0 behavior (never expires).
+TOKEN_DEFAULT_TTL_DAYS = int(os.environ.get("AV_TOKEN_DEFAULT_TTL_DAYS", "90"))
 # Terminal-status (delivered/dead) delivery rows are swept with the event retention window.
 AUDIT_RETENTION_DAYS = int(os.environ.get("AV_AUDIT_RETENTION_DAYS", "90"))
 
@@ -126,12 +132,41 @@ async def lifespan(app: FastAPI):
     except Exception:
         logger.exception("audit signing keypair setup failed -- continuing without it")
     worker = asyncio.create_task(_webhook_retry_worker(WEBHOOK_RETRY_INTERVAL_SECS))
+    listener = asyncio.create_task(_revocation_listener())
     try:
         yield
     finally:
-        worker.cancel()
-        with contextlib.suppress(asyncio.CancelledError):
-            await worker
+        for task in (worker, listener):
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
+
+
+async def _revoked(keys: list[str] | None) -> None:
+    """Evicts revoked principals here and tells every other replica to do the same. Redis down = local eviction only;
+    the TTL still bounds the other replicas' staleness."""
+    identity_module.evict_cached(keys)
+    try:
+        await cache._client.publish(identity_module.REVOKE_CHANNEL, json.dumps({"keys": keys}))
+    except Exception:
+        logger.warning("could not broadcast a token revocation; other replicas fall back to the cache TTL")
+
+
+async def _revocation_listener(retry_secs: float = 5.0) -> None:
+    """Applies revocations published by other replicas. Reconnects forever; never raises."""
+    while True:
+        try:
+            pubsub = cache._client.pubsub()
+            await pubsub.subscribe(identity_module.REVOKE_CHANNEL)
+            async for message in pubsub.listen():
+                if message.get("type") == "message":
+                    with contextlib.suppress(ValueError, TypeError):
+                        identity_module.evict_cached(json.loads(message["data"]).get("keys"))
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            logger.warning("token-revocation listener lost Redis; retrying in %ss", retry_secs)
+        await asyncio.sleep(retry_secs)
 
 
 # app = FastAPI(...) itself is constructed further down, not here -- `_enforce_project_tenant`
@@ -256,9 +291,18 @@ def _scopes_for_identity(username: str | None) -> list[str]:
 
 
 async def _deny_401(request: Request) -> JSONResponse:
+    """A failed credential. Past `AV_AUTH_RATE_LIMIT` failures per client per window the answer becomes 429 +
+    Retry-After; a VALID token is never throttled (it never reaches here), so a shared NAT cannot lock out real users."""
     client_host = request.client.host if request.client else "unknown"
     if await _note_auth_failure(f"401:{client_host}"):
         asyncio.create_task(_emit_auth_spike_anomaly(client_host, "unauthenticated"))
+    retry_after = (
+        await _REDIS_RATE_LIMITER.check(client_host, "auth") if _REDIS_RATE_LIMITER is not None
+        else _RATE_LIMITER.check(client_host, "auth")
+    )
+    if retry_after is not None:
+        return JSONResponse(status_code=429, content={"detail": "Too many failed authentication attempts"},
+                            headers={"Retry-After": str(retry_after)})
     return JSONResponse(status_code=401, content={"detail": "Invalid or missing API token"})
 
 
@@ -455,13 +499,15 @@ app = FastAPI(title="Aether-Vault Server", version="1.4.0", lifespan=lifespan,
 # and TokenGate's entry prompt never fires.
 app.add_middleware(BaseHTTPMiddleware, dispatch=require_token)
 
+# The desktop app's webview serves the UI from one of the Tauri origins (per platform), so they are allowed by default.
+_DEFAULT_CORS_ORIGINS = "http://localhost:3000,http://tauri.localhost,https://tauri.localhost,tauri://localhost"
 _CORS_ORIGINS = [
     origin.strip()
-    for origin in os.environ.get("AV_CORS_ORIGINS", "http://localhost:3000").split(",")
+    for origin in os.environ.get("AV_CORS_ORIGINS", _DEFAULT_CORS_ORIGINS).split(",")
     if origin.strip()
 ]
 if not _CORS_ORIGINS:
-    _CORS_ORIGINS = ["http://localhost:3000"]
+    _CORS_ORIGINS = _DEFAULT_CORS_ORIGINS.split(",")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_CORS_ORIGINS,
@@ -550,10 +596,17 @@ def _cas_tenant_id(request: Request) -> str | None:
     return _principal(request).tenant_id or DEFAULT_TENANT_ID
 
 # --- Request size guards for push_commit (reject hostile/oversized payloads early) ---
-MAX_TREE_ENTRIES = 100_000
-MAX_METRICS = 1_000
-MAX_TAGS = 200
-MAX_MESSAGE_LEN = 20_000
+def _env_cap(name: str, default: int, hard_max: int) -> int:
+    """An operator-tunable cap: `name` from the environment, never above `hard_max` (a typo must not disable the guard)
+    and never below 1. A non-integer value fails startup loudly."""
+    raw = os.environ.get(name, "").strip()
+    return default if not raw else max(1, min(int(raw), hard_max))
+
+
+MAX_TREE_ENTRIES = _env_cap("AV_MAX_TREE_ENTRIES", 100_000, 1_000_000)
+MAX_METRICS = _env_cap("AV_MAX_METRICS", 1_000, 10_000)
+MAX_TAGS = _env_cap("AV_MAX_TAGS", 200, 1_000)
+MAX_MESSAGE_LEN = _env_cap("AV_MAX_MESSAGE_CHARS", 20_000, 200_000)
 MAX_TAG_LEN = 200
 
 # Object upload cap in bytes (V1.6.3); 0 = unlimited (the default -- model shards are
@@ -1557,6 +1610,33 @@ async def sync_refs(limit: int = Query(1000, ge=1, le=5000), offset: int = Query
         "next_offset": offset + limit if len(refs) == limit else None
     }
 
+BATCH_DOWNLOAD_MAX_OBJECTS = 512
+
+
+@app.post("/api/sync/batch-download")
+def download_objects_batch(hashes: List[str], request: Request) -> StreamingResponse:
+    """Many objects in one response: for each requested hash that exists, a frame of the 64-hex hash, an 8-byte
+    big-endian length and the bytes. Hashes the server lacks are simply absent; the client asks again, one by one."""
+    if len(hashes) > BATCH_DOWNLOAD_MAX_OBJECTS:
+        raise HTTPException(status_code=400, detail=f"at most {BATCH_DOWNLOAD_MAX_OBJECTS} objects per request")
+    if not all(re.fullmatch(r"[a-f0-9]{64}", h) for h in hashes):
+        raise HTTPException(status_code=400, detail="Invalid hash format")
+    tenant = _cas_tenant_id(request)
+    paths = [(h, storage.get_object_path(h, tenant)) for h in dict.fromkeys(hashes)]
+
+    def frames():
+        for h, path in paths:
+            if not path:
+                continue
+            with open(path, "rb") as f:
+                size = os.fstat(f.fileno()).st_size
+                yield h.encode("ascii") + size.to_bytes(8, "big")
+                while chunk := f.read(1024 * 1024):
+                    yield chunk
+
+    return StreamingResponse(frames(), media_type="application/x-av-object-stream")
+
+
 @app.post("/api/sync/batch-objects")
 async def check_objects_batch(hashes: List[str], request: Request, db: AsyncSession = Depends(get_session)):
     """Check existence of multiple objects at once for faster synchronization."""
@@ -1993,7 +2073,7 @@ async def _deliver_one(hook, delivery: DBWebhookDelivery, event: dict,
         "Content-Type": "application/json",
         "X-AV-Event-Id": str(event["id"]),
         "X-AV-Event-Kind": event["kind"],
-        "X-AV-Signature": _sign(hook.secret, body),
+        "X-AV-Signature": _sign(decrypt_value(hook.secret), body),
     }
     loop = asyncio.get_running_loop()
 
@@ -2160,6 +2240,8 @@ AUDIT_EXEMPT_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/objects/{hash}"),
     # Existence-check only -- never creates, deletes, or mutates anything.
     ("POST", "/api/sync/batch-objects"),
+    # Read-only multi-object download; the single-object GET is likewise unaudited.
+    ("POST", "/api/sync/batch-download"),
     # Both device-code endpoints mutate only an ephemeral Redis record; the
     # security-relevant event is the login itself, audited as `auth.oidc_login`.
     ("POST", "/api/auth/device/code"),
@@ -2839,6 +2921,110 @@ async def get_improver_version(improver_id: str, db: AsyncSession = Depends(get_
     if not row:
         raise HTTPException(status_code=404, detail="Improver version not found")
     return _improver_to_dict(row)
+
+
+IMPROVER_PROMOTION_EVENT = "improver_promotion"
+_BRANCH_NAME = re.compile(r"(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._/-]{0,99}")
+
+
+def _read_cas_json(object_id: str | None, tenant_id: str | None) -> Optional[dict]:
+    path = storage.get_object_path(object_id, tenant_id) if object_id else None
+    if not path:
+        return None
+    try:
+        doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return doc if isinstance(doc, dict) else None
+
+
+async def _evaluate_improver_promotion(db: AsyncSession, row: DBImproverVersion, policy: dict,
+                                       tenant_id: str | None) -> tuple[bool, str, Optional[str]]:
+    """The server-side dual gate: each rule the project's published policy pack arms for the branch, in order.
+    `(allowed, reason, deciding_rule)` on the first denial."""
+    if policy.get("require_canaries"):
+        latest = (await db.execute(
+            select(DBCanaryResult).where(DBCanaryResult.improver_id == row.id).order_by(DBCanaryResult.id.desc()).limit(1)
+        )).scalar_one_or_none()
+        if latest is None or not latest.passed:
+            return False, "require_canaries: no passing canary result found", "require_canaries"
+    if policy.get("require_signature"):
+        from av_cli import casobj
+
+        ok, why = casobj.verify_object(_read_cas_json(row.manifest_object_id, tenant_id) or {})
+        if not ok:
+            return False, f"require_signature: {why}", "require_signature"
+    if policy.get("require_review"):
+        from av_cli.review_gate import review_decision
+
+        decisions = list((await db.execute(
+            select(DBReview.decision).where(DBReview.target_type == "improver", DBReview.target_id == row.id)
+        )).scalars().all())
+        open_critiques = (await db.execute(
+            select(func.count()).select_from(DBCritique).where(
+                DBCritique.target_type == "improver", DBCritique.target_id == row.id, DBCritique.status == "open")
+        )).scalar_one()
+        ok, why = review_decision(decisions, open_critiques)
+        if not ok:
+            return False, why or "require_review", "require_review"
+    return True, "improver policy satisfied", None
+
+
+@app.post("/api/improvers/{improver_id}/promote", dependencies=[Depends(require_scope("improver:write"))])
+async def promote_improver(improver_id: str, request: Request, body: Dict[str, Any] = Body(default={}),
+                           db: AsyncSession = Depends(get_session)):
+    """The registry's own promotion decision. The policy is the `improver_policies[branch]` entry of the project's latest
+    published policy pack, so a client cannot bypass it by editing a local file; `force` needs the `admin` scope and is
+    audited. Always answers 200 with `allowed`; the decision is recorded as an `improver_promotion` event
+    (`dry_run` evaluates without recording)."""
+    row = await _fetch_improver(db, improver_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Improver version not found")
+    branch = body.get("into_branch", "main")
+    if not isinstance(branch, str) or not _BRANCH_NAME.fullmatch(branch):
+        raise HTTPException(status_code=422, detail="into_branch must be a plain branch name")
+    force, dry_run = bool(body.get("force")), bool(body.get("dry_run"))
+    scopes = getattr(request.state, "scopes", None) or ["*"]
+    if force and not authz_module.has_scope(scopes, "admin"):
+        raise HTTPException(status_code=403, detail={"error": "scope_denied", "required_scope": "admin"})
+    tenant_id = _cas_tenant_id(request)
+    frozen = (await db.execute(
+        select(DBProjectFreeze).where(DBProjectFreeze.project_id == row.project_id))).scalar_one_or_none()
+    pack = (await db.execute(
+        select(DBPolicyPack).where(DBPolicyPack.project_id == row.project_id)
+        .order_by(DBPolicyPack.created_at.desc()).limit(1))).scalar_one_or_none()
+    policy = ((_read_cas_json(pack.object_id, tenant_id) or {}).get("improver_policies") or {}).get(branch) if pack else None
+
+    if frozen and frozen.frozen:
+        allowed, reason, rule = False, f"project is frozen: {frozen.reason or 'no reason given'}", "frozen"
+    elif force and policy:
+        allowed, reason, rule = True, f"improver policy BYPASSED via force on '{branch}'", "force"
+    elif not policy:
+        allowed, reason, rule = True, "no improver policy in the published policy pack", None
+    else:
+        allowed, reason, rule = await _evaluate_improver_promotion(db, row, policy, tenant_id)
+    decision = {"improver_id": row.id, "into_branch": branch, "allowed": allowed, "rule": rule, "reason": reason,
+                "policy_pack_id": pack.id if pack else None, "decided_by": _identity(request)}
+    if dry_run:
+        return {**decision, "event_id": None, "dry_run": True}
+    event_id = await _emit_event(db, row.project_id, IMPROVER_PROMOTION_EVENT, decision)
+    _audit(db, _identity(request), "improver.promote", row.project_id, decision, status_code=200 if allowed else 403)
+    await db.commit()
+    return {**decision, "event_id": event_id}
+
+
+@app.get("/api/improver-promotions")
+async def list_improver_promotions(project_id: str, into_branch: str = "main", limit: int = Query(20, ge=1, le=200),
+                                   db: AsyncSession = Depends(get_session)):
+    """The newest allowed promotion for a branch (`current`, what a deployment should run) plus recent decisions."""
+    events = (await db.execute(
+        select(DBEvent).where(DBEvent.project_id == project_id, DBEvent.kind == IMPROVER_PROMOTION_EVENT)
+        .order_by(DBEvent.id.desc()).limit(500))).scalars().all()
+    mine = [e for e in events if (e.payload or {}).get("into_branch") == into_branch]
+    current = next((e for e in mine if (e.payload or {}).get("allowed")), None)
+    shape = lambda e: {"event_id": e.id, "at": e.ts.isoformat() if e.ts else None, **(e.payload or {})}  # noqa: E731
+    return {"project_id": project_id, "into_branch": into_branch,
+            "current": shape(current) if current else None, "history": [shape(e) for e in mine[:limit]]}
 
 
 _IMPROVER_LINEAGE_MAX_DEPTH = 500
@@ -3577,12 +3763,35 @@ def _budget_exceeded_dims(row: DBBudget) -> List[str]:
                          row.storage_bytes_limit, row.steps_used, row.step_limit)
 
 
+async def _auto_stop_runs(db: AsyncSession, row: DBBudget, dims: List[str]) -> List[str]:
+    """Stops the running runs a budget covers: the one run (`scope == "run"`) or the run and all its descendants
+    (`"lineage"`). Returns the ids stopped; same status/event as `POST /api/runs/{id}/stop`."""
+    wanted, frontier = {row.scope_ref}, [row.scope_ref]
+    if row.scope == "lineage":
+        while frontier and len(wanted) < 5000:
+            kids = (await db.execute(
+                select(DBRun.id).where(DBRun.parent_run_id.in_(frontier), DBRun.project_id == row.project_id)
+            )).scalars().all()
+            frontier = [k for k in kids if k not in wanted]
+            wanted.update(frontier)
+    running = (await db.execute(
+        select(DBRun).where(DBRun.id.in_(wanted), DBRun.project_id == row.project_id, DBRun.status == "running")
+    )).scalars().all()
+    reason = f"budget_exhausted: {', '.join(dims)}"
+    for run in running:
+        run.status, run.stop_reason = "stopped", reason
+        run.completed_at = run.updated_at = utcnow_naive()
+        await _emit_event(db, run.project_id, "run", {"action": "stopped", "run_id": run.id, "reason": reason})
+    return [run.id for run in running]
+
+
 @app.post("/api/budgets/{budget_id}/consume")
 async def consume_budget(budget_id: str, request: Request, body: Dict[str, Any] = Body(...),
                          db: AsyncSession = Depends(get_session)):
     """Increments usage counters (never decrements) and reports whether any limit is now
     exceeded, so the caller can react in the SAME round trip that recorded the spend,
-    rather than a separate read-after-write that could race another consumer."""
+    rather than a separate read-after-write that could race another consumer. With `auto_stop: true` an exhausted
+    budget also stops the runs it covers, so a scheduler needs no second call."""
     row = (await db.execute(
         select(DBBudget).where(DBBudget.id == budget_id).with_for_update()
     )).scalar_one_or_none()
@@ -3593,10 +3802,11 @@ async def consume_budget(budget_id: str, request: Request, body: Dict[str, Any] 
     row.steps_used += int(body.get("steps", 0) or 0)
     row.updated_at = utcnow_naive()
     exceeded = _budget_exceeded_dims(row)
+    stopped = await _auto_stop_runs(db, row, exceeded) if exceeded and body.get("auto_stop") else []
     _audit(db, _identity(request), "budget.consume", row.project_id,
-          {"budget_id": budget_id, "exceeded": exceeded}, status_code=200)
+          {"budget_id": budget_id, "exceeded": exceeded, "stopped_runs": stopped}, status_code=200)
     await db.commit()
-    return {**_budget_to_dict(row), "exhausted": bool(exceeded), "exceeded_dims": exceeded}
+    return {**_budget_to_dict(row), "exhausted": bool(exceeded), "exceeded_dims": exceeded, "stopped_runs": stopped}
 
 
 # --- Scheduler hooks (todo.md D.20) --------------------------------------------
@@ -3711,12 +3921,16 @@ def _strategy_to_dict(r: DBStrategyEntry) -> dict:
             "created_at": r.created_at.isoformat() if r.created_at else None}
 
 
+def _like_escape(text: str) -> str:
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 @app.get("/api/strategy")
 async def search_strategy(project_id: Optional[str] = None, technique: Optional[str] = None,
                           outcome: Optional[str] = None, q: Optional[str] = None,
                           limit: int = Query(50, ge=1, le=500), db: AsyncSession = Depends(get_session)):
-    """`q` does a simple case-insensitive substring match over `technique`, without
-    pulling in a full-text engine for what is, in practice, a small table."""
+    """`q` is a case-insensitive substring match over `technique`, `outcome` and the hyperparameter / data-mix JSON,
+    without a full-text engine for what is, in practice, a small table."""
     stmt = select(DBStrategyEntry).order_by(DBStrategyEntry.created_at.desc())
     if project_id:
         stmt = stmt.where(DBStrategyEntry.project_id == project_id)
@@ -3725,7 +3939,11 @@ async def search_strategy(project_id: Optional[str] = None, technique: Optional[
     if outcome:
         stmt = stmt.where(DBStrategyEntry.outcome == outcome)
     if q:
-        stmt = stmt.where(DBStrategyEntry.technique.ilike(f"%{q}%"))
+        like = f"%{_like_escape(q)}%"
+        stmt = stmt.where(or_(
+            DBStrategyEntry.technique.ilike(like, escape="\\"), DBStrategyEntry.outcome.ilike(like, escape="\\"),
+            cast(DBStrategyEntry.hyperparameters, String).ilike(like, escape="\\"),
+            cast(DBStrategyEntry.data_mix, String).ilike(like, escape="\\")))
     rows = (await db.execute(stmt.limit(limit))).scalars().all()
     return {"entries": [_strategy_to_dict(r) for r in rows]}
 
@@ -3756,6 +3974,32 @@ def _lessons_to_dict(r: DBLessons) -> dict:
     return {"id": r.id, "project_id": r.project_id, "object_id": r.object_id,
             "created_by": r.created_by,
             "created_at": r.created_at.isoformat() if r.created_at else None}
+
+
+@app.get("/api/lessons")
+async def search_lessons(project_id: str, q: Optional[str] = None, limit: int = Query(20, ge=1, le=200),
+                         request: Request = None, db: AsyncSession = Depends(get_session)):
+    """Lessons versions, newest first. `q` keeps those whose document text contains it (case-insensitive); the
+    documents are CAS objects, so only the newest 200 versions are read."""
+    rows = (await db.execute(
+        select(DBLessons).where(DBLessons.project_id == project_id)
+        .order_by(DBLessons.created_at.desc()).limit(200))).scalars().all()
+    tenant_id = _cas_tenant_id(request)
+    needle = (q or "").lower()
+    found = []
+    for row in rows:
+        if needle:
+            path = storage.get_object_path(row.object_id, tenant_id)
+            try:
+                text = Path(path).read_text(encoding="utf-8", errors="replace") if path else ""
+            except OSError:
+                text = ""
+            if needle not in text.lower():
+                continue
+        found.append(_lessons_to_dict(row))
+        if len(found) >= limit:
+            break
+    return {"lessons": found}
 
 
 @app.get("/api/lessons/latest")
@@ -4353,6 +4597,7 @@ async def export_audit_log(
     import io
     import json as _json
 
+    await entitlements.require_feature(db, _effective_tenant_id(request), "audit_export")
     stmt = _apply_audit_filters(
         select(DBAuditLog), project_id=project_id, action=action, action_prefix=action_prefix,
         username=username, status_code=status_code, outcome=outcome, since=since, until=until,
@@ -4483,6 +4728,19 @@ async def verify_audit_chain(
     }
 
 
+@app.get("/api/admin/audit/anchor", dependencies=[Depends(require_scope("admin"))])
+async def audit_anchor(at_id: int = Query(0, ge=0), db: AsyncSession = Depends(get_session)):
+    """The chain hash of audit row `at_id`, or of the newest row when omitted. An operator stores these outside the
+    database (`av audit anchor`); any later rewrite of an anchored row changes its hash and no longer matches."""
+    if at_id:
+        row = (await db.execute(select(DBAuditLog.id, DBAuditLog.chain_hash).where(DBAuditLog.id == at_id))).first()
+    else:
+        row = (await db.execute(
+            select(DBAuditLog.id, DBAuditLog.chain_hash).order_by(DBAuditLog.id.desc()).limit(1))).first()
+    lowest = (await db.execute(select(func.min(DBAuditLog.id)))).scalar()
+    return {"id": row[0] if row else None, "chain_hash": row[1] if row else None, "min_id": lowest}
+
+
 @app.get("/api/admin/audit/public-key", dependencies=[Depends(require_scope("admin"))])
 async def audit_signing_public_key():
     """The server's audit-signing public key, hex-encoded -- what an external verifier
@@ -4507,7 +4765,7 @@ async def create_webhook(request: Request, wh: WebhookCreate,
                          db: AsyncSession = Depends(get_session)):
     if not wh.url.startswith(("http://", "https://")):
         raise HTTPException(status_code=422, detail="url must be http(s)")
-    row = DBWebhook(url=wh.url, secret=wh.secret, project_id=wh.project_id, kinds=wh.kinds)
+    row = DBWebhook(url=wh.url, secret=encrypt_value(wh.secret), project_id=wh.project_id, kinds=wh.kinds)
     db.add(row)
     _audit(db, _identity(request), "webhook.create", wh.project_id, {"webhook_id": row.id, "url": wh.url}, status_code=201)
     await db.commit()
@@ -4523,7 +4781,7 @@ async def list_webhooks(limit: int = Query(500, ge=1, le=2000), offset: int = Qu
     return {"webhooks": [
         {"id": w.id, "url": w.url, "project_id": w.project_id,
          "kinds": w.kinds, "active": w.active,
-         "secret": (w.secret[:3] + "…") if w.secret else None,
+         "secret": ("***" if w.secret.startswith(VALUE_PREFIX) else w.secret[:3] + "…") if w.secret else None,
          # v1.2.5 per-webhook health — "is this currently healthy?" without joining
          # webhook_deliveries.
          "last_success_at": w.last_success_at.isoformat() if w.last_success_at else None,
@@ -4662,6 +4920,20 @@ async def replay_webhook_delivery(delivery_id: int, request: Request,
     return {"status": "queued", "delivery": _delivery_row_dict(row)}
 
 
+@app.delete("/api/admin/webhook-deliveries", dependencies=[Depends(require_scope("admin"))])
+async def purge_webhook_deliveries(request: Request, status: str = Query(..., pattern="^(failed|dead)$"),
+                                   webhook_id: str | None = None, db: AsyncSession = Depends(get_session)):
+    """Deletes failed or dead ledger rows (never pending or delivered ones), optionally for one webhook."""
+    stmt = delete(DBWebhookDelivery).where(DBWebhookDelivery.status == status)
+    if webhook_id:
+        stmt = stmt.where(DBWebhookDelivery.webhook_id == webhook_id)
+    result = await db.execute(stmt)
+    _audit(db, _identity(request), "webhook.delivery_purge", None,
+           {"status": status, "webhook_id": webhook_id, "deleted": result.rowcount}, status_code=200)
+    await db.commit()
+    return {"deleted": result.rowcount, "status": status}
+
+
 # ---------------------------------------------------------------------------
 # v1.3.2 — Enterprise identity: DB-backed API tokens (`av token`). The remote-
 # administrable alternative to `AV_AUTH_USERS`, resolved by
@@ -4705,12 +4977,19 @@ async def create_api_token(request: Request, body: Dict[str, Any] = Body(...),
     scopes = body.get("scopes")
     if scopes is not None and not (isinstance(scopes, list) and all(isinstance(s, str) for s in scopes)):
         raise HTTPException(status_code=422, detail="scopes must be a list of strings")
+    if scopes and "scim" in scopes:
+        await entitlements.require_feature(db, tenant_id, "scim")
     expires_at = None
     if body.get("expires_in_days") is not None:
         try:
-            expires_at = utcnow_naive() + timedelta(days=int(body["expires_in_days"]))
+            days = int(body["expires_in_days"])
         except (TypeError, ValueError):
             raise HTTPException(status_code=422, detail="expires_in_days must be an integer")
+        if days < 1:
+            raise HTTPException(status_code=422, detail="expires_in_days must be at least 1 (use no_expiry for a token that never expires)")
+        expires_at = utcnow_naive() + timedelta(days=days)
+    elif not body.get("no_expiry") and TOKEN_DEFAULT_TTL_DAYS > 0:
+        expires_at = utcnow_naive() + timedelta(days=TOKEN_DEFAULT_TTL_DAYS)
 
     raw_token = secrets_module.token_urlsafe(32)
     row = DBApiToken(
@@ -4762,6 +5041,7 @@ async def revoke_api_token(token_id: str, request: Request,
         _audit(db, _identity(request), "token.revoke", None,
                {"token_id": token_id}, status_code=200)
         await db.commit()
+        await _revoked([row.token_hash])
     return {"status": "revoked", "id": token_id}
 
 
@@ -4882,6 +5162,28 @@ async def _set_tenant_status(db: AsyncSession, request: Request, tenant_ref: str
     return _tenant_row_dict(row)
 
 
+@app.get("/api/tenants/{tenant_ref}/entitlements", dependencies=[Depends(require_scope("admin"))])
+async def get_entitlements(tenant_ref: str, db: AsyncSession = Depends(get_session)):
+    row = await _tenant_by_ref(db, tenant_ref)
+    return {"tenant_id": row.id, "slug": row.slug, "entitlements": entitlements.of(row.settings),
+            "known_features": list(entitlements.FEATURES), "plans": sorted(entitlements.PLANS)}
+
+
+@app.put("/api/tenants/{tenant_ref}/entitlements", dependencies=[Depends(require_scope("admin"))])
+async def set_entitlements(tenant_ref: str, request: Request, body: Dict[str, Any] = Body(...),
+                           db: AsyncSession = Depends(get_session)):
+    """Sets a tenant's plan, seat limit and enabled features; `{"plan": null}` removes the record (unrestricted)."""
+    row = await _tenant_by_ref(db, tenant_ref)
+    try:
+        row.settings = entitlements.with_entitlements(row.settings, None if body.get("plan", "") is None else body)
+    except entitlements.EntitlementError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    _audit(db, _identity(request), "tenant.entitlements", None,
+           {"tenant_id": row.id, "entitlements": entitlements.of(row.settings)}, status_code=200)
+    await db.commit()
+    return {"tenant_id": row.id, "slug": row.slug, "entitlements": entitlements.of(row.settings)}
+
+
 @app.post("/api/tenants/{tenant_ref}/suspend", dependencies=[Depends(require_scope("admin"))])
 async def suspend_tenant(tenant_ref: str, request: Request, db: AsyncSession = Depends(get_session)):
     """Every credential of the tenant then answers 403 `tenant_denied` until `resume`."""
@@ -4916,6 +5218,7 @@ async def create_user(request: Request, body: Dict[str, Any] = Body(...),
     )).scalar_one_or_none()
     if existing:
         return {"status": "exists", "id": existing.id}
+    await entitlements.require_seat(db, tenant_id)
     row = DBUser(
         id=_new_uuid(), tenant_id=tenant_id, username=username,
         email=body.get("email"), display_name=body.get("display_name"),
@@ -4967,6 +5270,7 @@ async def suspend_user(user_id: str, request: Request, db: AsyncSession = Depend
     )
     _audit(db, _identity(request), "user.suspend", None, {"user_id": user_id}, status_code=200)
     await db.commit()
+    await _revoked(None)
     return {"status": "suspended", "id": user_id}
 
 
@@ -5042,6 +5346,7 @@ async def delete_user(user_id: str, request: Request, db: AsyncSession = Depends
         DBRoleBinding.tenant_id == tenant_id, DBRoleBinding.subject_type == "user", DBRoleBinding.subject_id == row.id))
     _audit(db, _identity(request), "user.delete", None, {"user_id": row.id, "username": original}, status_code=200)
     await db.commit()
+    await _revoked(None)
     return {"status": "deleted", "id": row.id}
 
 
@@ -5206,6 +5511,7 @@ async def create_sso_provider(request: Request, body: Dict[str, Any] = Body(...)
                               db: AsyncSession = Depends(get_session)):
     from .sso_crypto import SecretsUnavailable, encrypt_config
 
+    await entitlements.require_feature(db, _effective_tenant_id(request), "sso")
     kind = body.get("kind")
     if kind not in ("oidc", "saml"):
         raise HTTPException(status_code=422, detail="kind must be 'oidc' or 'saml'")

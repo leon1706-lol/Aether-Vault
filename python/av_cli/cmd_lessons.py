@@ -81,3 +81,25 @@ def lessons_show(project_id: str | None) -> None:
         emit_json(None, "lessons show", data={**row, "document": doc})
         return
     click.echo(json.dumps(doc, indent=2))
+
+
+@lessons.command("search")
+@click.argument("query")
+@click.option("--project", "project_id", default=None)
+@click.option("--limit", type=click.IntRange(1, 200), default=20, show_default=True)
+def lessons_search(query: str, project_id: str | None, limit: int) -> None:
+    """Find the lessons versions whose document mentions QUERY (case-insensitive), newest first."""
+    repo_root = ensure_repo()
+    cfg = load_config(repo_root)
+    client = _require_online(repo_root)
+    resp = client.session.get(f"{client.server_url}/api/lessons",
+                              params={"project_id": project_id or cfg.get("project_id"), "q": query, "limit": limit})
+    rows = resp.json().get("lessons", []) if resp.status_code == 200 else []
+    if current_output_mode() == "json":
+        emit_json(None, "lessons search", data={"lessons": rows})
+        return
+    if not rows:
+        click.secho("No lessons version mentions that.", fg="yellow")
+        return
+    for row in rows:
+        click.echo(f"  {row['id'][:8]}  {row.get('created_at') or '-'}  {row['object_id'][:12]}")

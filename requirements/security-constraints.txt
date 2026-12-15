@@ -1,0 +1,3 @@
+# Patched floors for known advisories; applied as uv constraints to every CI lock (adds no packages).
+pillow>=13.0.0; python_version >= "3.11"
+filelock>=4.3.0; python_version >= "3.11"

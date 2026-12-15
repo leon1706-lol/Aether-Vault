@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Aether-Vault",
+  "version": "0.0.0",
+  "identifier": "app.aether-vault.desktop",
+  "build": {
+    "frontendDist": "../../webui/out",
+    "beforeBuildCommand": "npm run build:web"
+  },
+  "app": {
+    "windows": [
+      { "title": "Aether-Vault", "width": 1280, "height": 820, "minWidth": 960, "minHeight": 600 }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' http: https:; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi", "appimage", "deb", "rpm", "dmg"],
+    "createUpdaterArtifacts": true,
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZFQTk1RjAwNzE1NDNEQjcKUldTM1BWUnhBRitwYmtoamorYW0wUjAxNFF6ZDJYeTR6VmxNSHNEY3Jlc1RFK1IzTjFwbHdneUQK",
+      "endpoints": ["https://github.com/leon1706-lol/Aether-Vault/releases/latest/download/latest.json"]
+    }
+  }
+}

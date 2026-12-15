@@ -62,14 +62,6 @@ sign = ["cryptography>=42.0.0"]
 # falling back to its original pure-stdlib polling loop otherwise (never a hard
 # dependency — see cmd_watch.py).
 watch = ["watchdog>=4.0.0"]
-# v1.3.0: `av doctor --compose PATH` (docs/getting-started/migrate-engine-image.md) parses/rewrites a
-# docker-compose YAML file — the ONLY place PyYAML is used; every other `av` command
-# stays dependency-free without it, failing cleanly with an install hint when it's
-# absent (no structural fallback — a compose rewrite is exactly the kind of thing that
-# shouldn't be attempted with a hand-rolled partial parser). Also listed in `dev` below
-# so the main test job actually exercises the real PyYAML path, not just the ImportError
-# one.
-docker = ["PyYAML>=6.0"]
 # v1.3.0 contract freeze: real jsonschema.validate() against python/av_cli/schemas/*
 # (envelope/event/run/webhook-payload/semdiff/.avh) instead of the hand-rolled structural
 # checks — runtime code still falls back to those when jsonschema isn't importable, so the
@@ -168,6 +160,7 @@ pythonpath = ["."]
 markers = [
     "flaky: known-flaky test tracked in tests/FLAKES.md with an expiry date (not a blanket retry-forever escape hatch)",
     "serial: must not share the box with other tests (daemon, timing gates, live stack); `av test --workers` runs these alone after the parallel pass",
+    "live_idp: needs a real OIDC provider (docker-compose.keycloak.yml); skipped unless AV_LIVE_IDP_URL is set",
 ]
 
 # v1.3.4 (todo.md item 13, W2b): coverage gate with a real, measured minimum — see

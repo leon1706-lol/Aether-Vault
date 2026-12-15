@@ -76,6 +76,8 @@ def test_metrics_survive_a_broken_queue_query_and_pool(monkeypatch):
     monkeypatch.setattr(database, "app_engine", types.SimpleNamespace(pool=None))
     response = run(server_module.get_metrics(FakeDb(fail=True)))
     assert response.status_code == 200
+    monkeypatch.setattr(database, "app_engine", types.SimpleNamespace(pool=types.SimpleNamespace(checkedout=lambda: 1)))
+    assert run(server_module.get_metrics(FakeDb(fail=True))).status_code == 200
 
 
 def test_orphaned_and_deactivated_webhook_deliveries_are_dead_lettered(monkeypatch):
@@ -153,7 +155,7 @@ def test_import_time_configuration_guards(tmp_path):
     root = Path(__file__).resolve().parents[1]
     env = {**__import__("os").environ, "AV_CORS_ORIGINS": " , ", "PYTHONPATH": str(root / "python")}
     out = subprocess.run([sys.executable, "-c", probe], env=env, capture_output=True, text=True, cwd=tmp_path)
-    assert "['http://localhost:3000']" in out.stdout, out.stderr[-400:]
+    assert "'http://localhost:3000'" in out.stdout and "'http://tauri.localhost'" in out.stdout, out.stderr[-400:]
     env = {**__import__("os").environ, "AV_CAS_ISOLATION": "bogus", "PYTHONPATH": str(root / "python")}
     out = subprocess.run([sys.executable, "-c", probe], env=env, capture_output=True, text=True, cwd=tmp_path)
     assert "AV_CAS_ISOLATION must be" in out.stderr and base

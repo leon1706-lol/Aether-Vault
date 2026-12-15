@@ -26,10 +26,12 @@ def token() -> None:
               help="Restrict this token to specific permissions (repeatable), e.g. "
                    "--scope improver:write --scope review. Omit for a token that "
                    "carries exactly its creator's role-derived permissions.")
-@click.option("--expires-in-days", "expires_in_days", type=int, default=None,
-              help="Optional: this token stops authenticating after N days "
-                   "(default: never expires).")
-def token_create(name: str, scopes: tuple[str, ...], expires_in_days: int | None) -> None:
+@click.option("--expires-in-days", "expires_in_days", type=click.IntRange(min=1), default=None,
+              help="This token stops authenticating after N days "
+                   "(default: the registry's AV_TOKEN_DEFAULT_TTL_DAYS, 90 unless changed).")
+@click.option("--no-expiry", "no_expiry", is_flag=True, default=False,
+              help="Mint a token that never expires (an explicit opt-out of the default lifetime).")
+def token_create(name: str, scopes: tuple[str, ...], expires_in_days: int | None, no_expiry: bool) -> None:
     """Mint a new API token, scoped to your own tenant. Prints the token exactly once —
     it is never retrievable again (only its hash is stored server-side)."""
     repo_root = ensure_repo()
@@ -38,8 +40,12 @@ def token_create(name: str, scopes: tuple[str, ...], expires_in_days: int | None
     body: dict = {"name": name}
     if scopes:
         body["scopes"] = sorted(set(scopes))
+    if expires_in_days is not None and no_expiry:
+        fail(None, "validation", "--expires-in-days and --no-expiry are mutually exclusive.", command="token create")
     if expires_in_days is not None:
         body["expires_in_days"] = expires_in_days
+    if no_expiry:
+        body["no_expiry"] = True
 
     try:
         resp = client.session.post(f"{client.server_url}/api/tokens", json=body)

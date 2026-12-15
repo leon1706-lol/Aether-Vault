@@ -323,12 +323,29 @@ def restore(source: str, paths: tuple) -> None:
             )
     for rel_path, info in selected.items():
         materialize_file(repo_root, client, rel_path, info["hash"], info.get("layers", []), info.get("chunks", []), verify=True)
+    _refresh_restored_entries(repo_root, selected)
 
     if current_output_mode() == "json":
         emit_json(None, "restore", data={"source": commit_file.stem, "restored": sorted(selected),
                                          "count": len(selected)})
         return
     click.secho(f"Restored {len(selected)} file(s) from {commit_file.stem[:7]}", fg="green")
+
+
+def _refresh_restored_entries(repo_root: Path, restored: dict[str, dict]) -> None:
+    """Re-stat restored files whose index entry already names the restored hash, so `av status` reads clean afterwards
+    (status compares size/mtime only). Entries pointing at another hash stay modified."""
+    idx = Index(repo_root)
+    touched = False
+    for rel, info in restored.items():
+        entry = idx.entries.get(rel)
+        if entry is None or entry.get("staged") or entry.get("hash") != info["hash"]:
+            continue
+        st = (repo_root / rel).stat()
+        entry["size"], entry["mtime_ns"] = st.st_size, st.st_mtime_ns
+        touched = True
+    if touched:
+        idx.save()
 
 
 # ---------------------------------------------------------------------------

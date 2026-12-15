@@ -16,7 +16,7 @@ AV_API_TOKEN   (empty/unset = Anonymous mode)
 AV_AUTH_USERS  (empty/unset = no per-user tokens)
                JSON map {"username": "token", ...}; a Bearer match here authenticates too.
                Invalid JSON fails server STARTUP loudly (never silently Anonymous).
-AV_CORS_ORIGINS http://localhost:3000   (default; comma-separated; "*" reopens all)
+AV_CORS_ORIGINS http://localhost:3000,http://tauri.localhost,https://tauri.localhost,tauri://localhost   (default, desktop app included; comma-separated; "*" reopens all)
                Anything not listed gets no Access-Control-Allow-Origin on responses.
 AV_RATE_LIMIT_GC  10/minute   (default)
                 Hard cap on the destructive GC endpoint, Anonymous mode included.
@@ -43,14 +43,39 @@ AV_WEBHOOK_RETRY_INTERVAL_SECS  30   (default)
 AV_WEBHOOK_RETRY_MAX_SECS  3600   (default)
                 Ceiling on the exponential backoff above — a delivery never waits longer
                 than this between attempts no matter how high the attempt count climbs.
-AV_WEBHOOK_DISABLE_AFTER  0 = off   (default)
+AV_WEBHOOK_DISABLE_AFTER  20   (default; 0 = off)
                 Consecutive delivery failures before a webhook auto-disables (active=false
                 + disabled_reason set, a webhook_disabled event + audit row emitted).
                 `av webhooks enable <id>` re-enables and clears the counter.
 AV_ENGINE_ROLE  all   (container-side default)
-                Engine dispatch: all | server | webui. Legacy alias containers WITHOUT
-                this var auto-detect: DATABASE_URL set → server; NEXT_PUBLIC_API_URL
-                without it → webui (this path logs a deprecation warning).
+                Engine dispatch: all | server | webui. Unset means all.
+AV_AUTH_RATE_LIMIT  20/minute   (default; "off" or empty disables)
+                Failed authentications per client per window; over the limit the answer
+                is 429 with Retry-After (Redis when available, in memory otherwise).
+AV_TOKEN_DEFAULT_TTL_DAYS  90   (default; 0 = never)
+                Expiry given to new user tokens; `av token create --no-expiry` opts out.
+AV_MAX_TREE_ENTRIES  100000   (default; ceiling 1,000,000)
+AV_MAX_METRICS  1000   (default; ceiling 10,000)
+AV_MAX_TAGS  200   (default; ceiling 1,000)
+AV_MAX_MESSAGE_CHARS  20000   (default; ceiling 200,000)
+                Per-commit payload caps; a request over the cap is rejected.
+AV_SECRET_KEY  (empty/unset = SSO provider secrets are refused; webhook secrets stay plain)
+                Key material for encrypting SSO provider secrets and webhook signing
+                secrets at rest (webhook values carry the av-enc1: prefix).
+AV_SSO_LINK_BY_EMAIL  (empty/unset = never)
+                1 → a verified email may link an SSO login to an existing local account.
+AV_BACKUP_PASSPHRASE  (empty/unset = backups are not encrypted unless asked for)
+                Passphrase for `av admin backup create --encrypt` and restore (scrypt +
+                AES-256-GCM).
+AV_SECRETS_KEY  (empty/unset)
+                Key for `av secrets seal|unseal` of a project's .env.
+AV_ACTION_LOG  1   (default; 0 = off)
+                Record every mutating command in .av/actions.jsonl.
+AV_FSMONITOR  (empty/unset = off)
+                1 → the daemon watches the working tree and narrows `status` to changed
+                directories (verified against a directory-mtime snapshot).
+AV_STATIC_EXPORT  (build time, web UI only)
+                1 → `next build` writes a static export (the desktop app) instead of a server.
 AV_ENGINE_STOP_GRACE_SECS  25   (default)
                 Seconds engine-entrypoint.sh waits after TERM/INT before SIGKILLing a
                 still-running subservice. Both compose files set stop_grace_period: 30s
@@ -147,6 +172,9 @@ AV_DAEMON  (unset = per-repo default; CLI-side)
 AV_DAEMON_DEBUG  (unset = silent; CLI-side, daemon_client.py)
                Non-empty, non-"0" → prints `[av daemon] ...` diagnostics to stderr for every
                daemon-path decision (state file missing, connect failed, MAC mismatch, ...).
+AV_COMMIT_INTENT  (unset; client-side, daemon_client.py, V1.10.0)
+               32 lowercase hex chars naming one commit attempt. The native launcher sets it so a Python
+               fallback after a lost daemon reply reuses the same idempotency key; users never need to.
 AV_DAEMON_TRIM_SECS  30  (default seconds; daemon-side, daemon.py, V1.6.1)
                Idle threshold (separate from the 900s idle-timeout shutdown) after which the
                daemon's own watchdog releases what it can back to the OS

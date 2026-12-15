@@ -911,6 +911,13 @@ int run(const std::vector<std::string> &argv) {
     request["token"] = token;
     request["nonce"] = nonce;
     request["argv"] = argv;
+    if (*sub == "commit") {
+        // A retry after a lost reply must not commit twice: the daemon replays what it recorded for this id, and a
+        // Python fallback reuses it through the environment.
+        std::string intent = random_hex(16);
+        request["intent_id"] = intent;
+        set_env("AV_COMMIT_INTENT", intent);
+    }
     request["cwd"] = cwd.u8string();
     request["env"] = collect_allowlisted_env();
 #ifdef _WIN32

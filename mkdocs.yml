@@ -1,6 +1,6 @@
 site_name: Aether-Vault
 site_description: High-performance artifact version control for ML models and datasets, built for autonomous training loops
-site_url: https://leon1706-lol.github.io/Aether-Vault/
+site_url: https://aether-vault.app/docs/
 repo_url: https://github.com/leon1706-lol/Aether-Vault
 repo_name: leon1706-lol/Aether-Vault
 edit_uri: edit/master/docs/
@@ -79,20 +79,27 @@ nav:
   - Home: index.md
   - Getting started:
       - Install: getting-started/install.md
+      - 15-minute path: getting-started/15-minute-path.md
       - Your first repo: getting-started/first-repo.md
       - A new machine: getting-started/new-machine.md
-      - Migrate to the engine image: getting-started/migrate-engine-image.md
       - Low-memory mode: getting-started/low-memory.md
       - Shell completion: getting-started/shell-completion.md
   - Guide:
       - Concepts: guide/concepts.md
+      - Architecture: guide/architecture.md
       - Branching and merging: guide/branching-and-merging.md
       - Remotes and sync: guide/remotes-and-sync.md
       - .avattributes: guide/avattributes.md
+      - Migrating from Git LFS or DVC: guide/migrate-from-git-lfs-dvc.md
       - Runs and lineage: guide/runs-and-lineage.md
       - Policies and promotion: guide/policies-and-promotion.md
       - Framework plugins: guide/plugins.md
       - Research toolkit: guide/research-toolkit.md
+      - Aerospace tutorial: guide/aero-tutorial.md
+      - Physics tutorial: guide/physics-tutorial.md
+      - Math tutorial: guide/math-tutorial.md
+      - Quant tutorial: guide/quant-tutorial.md
+      - Recorded metrics: guide/record-metrics.md
       - The daemon: guide/daemon.md
   - Agents:
       - For agents: agents/for-agents.md
@@ -108,8 +115,10 @@ nav:
           - Incident response: operations/runbooks/incident-response.md
           - Tenant provisioning: operations/runbooks/tenant-provisioning.md
           - Upgrade and rollback: operations/runbooks/upgrade-rollback.md
+      - Identity-provider drill: operations/idp-drill.md
       - Disaster recovery: operations/dr.md
       - Service levels: operations/sla.md
+      - SLA runbook: operations/sla-runbook.md
       - Objectives: operations/slo.md
       - Support: operations/support.md
       - OpenSSF Best Practices: operations/best-practices.md
@@ -130,6 +139,7 @@ nav:
       # AV:REFERENCE_NAV_END
   - About:
       - License: about/license.md
+      - Licensing boundary: legal/licensing.md
       - Security policy: about/security.md
       - Changelog: about/changelog.md
       - Versioning: about/versioning.md

@@ -218,3 +218,66 @@ def test_audit_verify_offline(registry, monkeypatch):
     assert av("audit", "verify", "--export", str(export)).exit_code == 15
     fake_verify.result = {"ok": True, "checked": 2, "signature_checks": {"verified": 1, "failed": 0, "absent": 0}}
     assert data(av("--output", "json", "audit", "verify", "--export", str(export)))["ok"] is True
+
+
+def _anchor_server(monkeypatch, rows, min_id=1):
+    """A registry whose audit rows are `rows` {id: chain_hash}; the head is the highest id."""
+    def request(self, method, url, **kw):
+        if url.endswith("/api/admin/audit/verify"):
+            return Resp(200, verify_body())
+        assert url.endswith("/api/admin/audit/anchor")
+        at = (kw.get("params") or {}).get("at_id", 0)
+        pick = at or (max(rows) if rows else None)
+        found = pick in rows
+        return Resp(200, {"id": pick if found else None, "chain_hash": rows.get(pick), "min_id": min_id if rows else None})
+
+    monkeypatch.setattr(requests.Session, "request", request)
+
+
+def test_audit_anchor_appends_the_head_and_verify_detects_a_rewritten_or_deleted_row(registry, monkeypatch):
+    routes, calls, root = registry
+    anchors = root / "anchors.jsonl"
+    rows = {1: "h1", 2: "h2"}
+    _anchor_server(monkeypatch, rows)
+    assert "Anchored audit row 2" in av("audit", "anchor", str(anchors)).output
+    rows[3] = "h3"
+    entry = data(av("--output", "json", "audit", "anchor", str(anchors)))
+    assert entry["id"] == 3 and len(anchors.read_text().splitlines()) == 2
+    routes[("GET", "/api/admin/audit/verify")] = Resp(200, verify_body())
+    ok = data(av("--output", "json", "audit", "verify", "--anchors", str(anchors)))
+    assert ok["ok"] is True and ok["anchors"] == {"checked": 2, "verified": 2, "pruned": 0, "mismatched": []}
+    assert "Anchors: 2 verified, 0 pruned" in av("audit", "verify", "--anchors", str(anchors)).output
+    rows[2] = "forged"
+    forged = av("audit", "verify", "--anchors", str(anchors))
+    assert forged.exit_code == 15 and "ids 2" in forged.output
+    forged_json = av("--output", "json", "audit", "verify", "--anchors", str(anchors))
+    assert forged_json.exit_code == 15 and json.loads(forged_json.output)["data"]["anchors"]["mismatched"][0]["id"] == 2
+    refused = av("audit", "anchor", str(anchors))
+    assert refused.exit_code == 15 and "no longer match" in refused.output
+    del rows[3]
+    assert av("audit", "verify", "--anchors", str(anchors)).exit_code == 15
+
+
+def test_audit_anchors_treat_rows_below_the_retention_floor_as_pruned(registry, monkeypatch):
+    routes, calls, root = registry
+    anchors = root / "a.jsonl"
+    anchors.write_text('{"id": 1, "chain_hash": "old"}\n\n{"id": 5, "chain_hash": "h5"}\n')
+    _anchor_server(monkeypatch, {5: "h5", 6: "h6"}, min_id=5)
+    routes[("GET", "/api/admin/audit/verify")] = Resp(200, verify_body())
+    result = data(av("--output", "json", "audit", "verify", "--anchors", str(anchors)))
+    assert result["anchors"]["pruned"] == 1 and result["anchors"]["verified"] == 1 and result["ok"] is True
+
+
+def test_audit_anchor_failure_paths(registry, monkeypatch):
+    routes, calls, root = registry
+    target = root / "x.jsonl"
+    routes[("GET", "/api/admin/audit/anchor")] = ConnectionError("down")
+    assert av("audit", "anchor", str(target)).exit_code == 13
+    routes[("GET", "/api/admin/audit/anchor")] = Resp(500, {})
+    assert av("audit", "anchor", str(target)).exit_code == 15
+    routes[("GET", "/api/admin/audit/anchor")] = Resp(200, {"id": None, "chain_hash": None, "min_id": None})
+    assert "empty" in av("audit", "anchor", str(target)).output
+    target.write_text('{"id": 1, "chain_hash": "h"}\n')
+    routes[("GET", "/api/admin/audit/verify")] = Resp(200, verify_body())
+    routes[("GET", "/api/admin/audit/anchor")] = Resp(500, {})
+    assert av("audit", "verify", "--anchors", str(target)).exit_code == 15

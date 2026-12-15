@@ -99,3 +99,18 @@ from that one capture: `development/BENCHMARKS.md`, the "Benchmark Comparison" t
 The competitor numbers are measured in the same run: Git LFS from `PATH`, DVC from `PATH`
 (`dvc`), MLflow imported as a library, so `pip install -e .[benchmarks]` plus `git-lfs` is
 everything a capture needs.
+
+## Regression gate
+
+`scripts/bench_gate.py BASELINE FIRST CONFIRM` compares two `--save-json` captures of the same commit against the previous
+capture and fails only for a row that is more than 15% slower in **both**: one slow run is noise, two are a regression.
+`benchmarks.yml` runs it after a second warm capture; the first scheduled run has no previous capture and only reports.
+Captures use `--repeat 5` (the median of five independent runs).
+
+## Measured and not built: batch hashing in C++
+
+A `hash_files(list[str])` binding would hash many small files in one native call instead of one call per file. Measured on
+6000 small files on the reference machine: hashing them one after another 963 ms, through the existing 8-thread pool 358 ms,
+and 6000 empty native calls cost 1.5 ms in total. The call overhead a batch binding could save is 0.4% of the hashing time,
+far below the 15% bar set for keeping it, so it was not added. The pool already parallelises the work; the time is in reading
+and hashing the bytes, not in crossing the Python/C++ boundary.

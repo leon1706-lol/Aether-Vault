@@ -61,54 +61,38 @@ def test_perf_history_check_fails_cleanly_on_malformed_json(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# check_changelog_has_signed_off_entry
+# check_changelog_latest_entry
 # ---------------------------------------------------------------------------
 
-def test_changelog_check_passes_when_the_latest_entry_is_signed_off(tmp_path):
-    # This project APPENDS new entries at the BOTTOM of the file (verified against the
-    # real development/CHANGELOG.md, whose Phase 1 is the first header and Phase 57 the
-    # last) — so the fixture below puts the newest phase LAST, matching real practice.
-    (tmp_path / "development").mkdir()
-    (tmp_path / "development" / "CHANGELOG.md").write_text(
-        "# Changelog\n\n"
-        "## Phase 57 — v1.2.5\n\nOlder entry, no marker needed here.\n\n"
-        "## Phase 58 — v1.3.0\n\nDid stuff.\n\nEssential-Tasks: signed off\n",
-        encoding="utf-8",
-    )
-    ok, detail = rg.check_changelog_has_signed_off_entry(tmp_path)
+def _changelog(tmp_path, text):
+    (tmp_path / "development").mkdir(exist_ok=True)
+    (tmp_path / "development" / "CHANGELOG.md").write_text(text, encoding="utf-8")
+
+
+def test_changelog_check_passes_for_a_well_formed_newest_entry(tmp_path):
+    _changelog(tmp_path, "# Changelog\n\n## v1.3.0 — 2026-01-02 · Phase 58\nSummary.\n\n### Added\n- **x**: y.\n\n"
+                         "## v1.2.5 — 2026-01-01 · Phase 57\nOlder.\n")
+    ok, detail = rg.check_changelog_latest_entry(tmp_path)
     assert ok, detail
 
 
-def test_changelog_check_fails_when_the_latest_entry_has_no_marker(tmp_path):
-    (tmp_path / "development").mkdir()
-    (tmp_path / "development" / "CHANGELOG.md").write_text(
-        "# Changelog\n\n## Phase 58 — v1.3.0\n\nForgot the marker.\n",
-        encoding="utf-8",
-    )
-    ok, detail = rg.check_changelog_has_signed_off_entry(tmp_path)
-    assert not ok
-    assert "Phase 58" in detail
+def test_changelog_check_fails_on_a_heading_in_the_old_format(tmp_path):
+    _changelog(tmp_path, "# Changelog\n\n## Phase 58 — v1.3.0\n\nOld style.\n")
+    ok, detail = rg.check_changelog_latest_entry(tmp_path)
+    assert not ok and "Phase 58" in detail
 
 
-def test_changelog_check_ignores_a_marker_in_an_older_entry(tmp_path):
-    # Only the LATEST (last-appended) entry counts — an old entry's marker doesn't
-    # grandfather in a new, un-signed-off release.
-    (tmp_path / "development").mkdir()
-    (tmp_path / "development" / "CHANGELOG.md").write_text(
-        "# Changelog\n\n## Phase 57 — v1.2.5\n\nEssential-Tasks: signed off\n\n"
-        "## Phase 58 — v1.3.0\n\nNo marker here.\n",
-        encoding="utf-8",
-    )
-    ok, detail = rg.check_changelog_has_signed_off_entry(tmp_path)
-    assert not ok
+def test_changelog_check_fails_when_the_newest_entry_has_no_sections(tmp_path):
+    _changelog(tmp_path, "# Changelog\n\n## v1.3.0 — 2026-01-02 · Phase 58\nSummary only.\n\n"
+                         "## v1.2.5 — 2026-01-01 · Phase 57\n\n### Added\n- x\n")
+    ok, detail = rg.check_changelog_latest_entry(tmp_path)
+    assert not ok and "no '### Added/Changed/Fixed' section" in detail
 
 
 def test_changelog_check_fails_cleanly_when_the_file_has_no_headers(tmp_path):
-    (tmp_path / "development").mkdir()
-    (tmp_path / "development" / "CHANGELOG.md").write_text("no headers at all", encoding="utf-8")
-    ok, detail = rg.check_changelog_has_signed_off_entry(tmp_path)
-    assert not ok
-    assert "no '## Phase N' entries" in detail
+    _changelog(tmp_path, "no headers at all")
+    ok, detail = rg.check_changelog_latest_entry(tmp_path)
+    assert not ok and "no release entries" in detail
 
 
 # ---------------------------------------------------------------------------

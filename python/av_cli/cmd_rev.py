@@ -132,8 +132,15 @@ def revert(rev: str, message: str | None, no_commit: bool, mainline: int | None)
     head_tree = (load_commit(repo_root, head) or {}).get("tree", {})
     merged, conflicts = three_way_tree_merge(commit.get("tree", {}), head_tree, parent_tree)
     if conflicts:
+        from .core import tip_run_id
+
+        remediation = [f"av diff {commit_hash[:7]} HEAD", "edit the listed paths by hand, then `av add` and `av commit`"]
+        if current_output_mode() != "json":
+            click.secho("Conflicting paths:\n" + "\n".join(f"  {p}" for p in conflicts), fg="yellow", err=True)
         fail(None, "merge_conflict", f"Cannot revert {commit_hash[:7]}: {len(conflicts)} path(s) changed since.",
-             data={"conflicts": conflicts})
+             data={"conflicts": conflicts, "conflict_count": len(conflicts), "commit": commit_hash, "head": head,
+                   "commit_run_id": tip_run_id(repo_root, commit_hash), "head_run_id": tip_run_id(repo_root, head),
+                   "remediation": remediation})
     if merged == head_tree:
         fail(None, "nothing_to_commit", f"Reverting {commit_hash[:7]} changes nothing.")
 
@@ -176,10 +183,19 @@ def revert(rev: str, message: str | None, no_commit: bool, mainline: int | None)
 @click.option("--yes", "yes", is_flag=True, help="Allow --hard over uncommitted changes.")
 def reset(rev: str, mode: str, yes: bool) -> None:
     """Move the current branch to REV. The old tip stays in `av reflog`, so a reset can be undone."""
-    from . import refs as _refs
-
     repo_root = ensure_repo()
     _refuse_frozen(repo_root)
+    branch, old, new_hash = move_branch_to(repo_root, rev, mode, yes)
+    if current_output_mode() == "json":
+        emit_json(None, "reset", data={"branch": branch, "from": old, "to": new_hash, "mode": mode})
+        return
+    click.secho(f"{branch}: {(old or '')[:7] or '(empty)'} -> {new_hash[:7]} ({mode})", fg="green")
+
+
+def move_branch_to(repo_root, rev: str, mode: str, yes: bool) -> tuple[str, str | None, str]:
+    """The guard-free core of `av reset`: returns (branch, old tip, new tip). Callers own the freeze check."""
+    from . import refs as _refs
+
     branch, old = _refs.head_state(repo_root)
     if not branch:
         fail(None, "validation", "HEAD is detached: check out a branch before resetting.")
@@ -193,10 +209,7 @@ def reset(rev: str, mode: str, yes: bool) -> None:
     elif mode == "mixed":
         _reset_index(repo_root, idx, tree)
     _refs.write_ref(repo_root, f"refs/heads/{branch}", new_hash, f"reset: moving to {rev}")
-    if current_output_mode() == "json":
-        emit_json(None, "reset", data={"branch": branch, "from": old, "to": new_hash, "mode": mode})
-        return
-    click.secho(f"{branch}: {(old or '')[:7] or '(empty)'} -> {new_hash[:7]} ({mode})", fg="green")
+    return branch, old, new_hash
 
 
 def _reset_index(repo_root, idx, tree: dict) -> None:

@@ -944,117 +944,6 @@ def test_doctor_dry_run_without_fix_is_a_noop(repo):
 
 
 # ---------------------------------------------------------------------------
-# av doctor --compose: legacy two-container compose -> consolidated one-container
-# AV_ENGINE_ROLE=all migration tool. Doesn't need a repo -- a bare tmp_path compose file is enough.
-# ---------------------------------------------------------------------------
-
-_LEGACY_COMPOSE = """\
-services:
-  db:
-    image: postgres:15-alpine
-  aether-vault-server:
-    image: ghcr.io/leon1706-lol/aether-vault-server:latest
-    ports:
-      - "8000:8000"
-    environment:
-      DATABASE_URL: postgresql+asyncpg://av_user:av_password@db:5432/aether_vault
-      REDIS_URL: redis://redis:6379/0
-    depends_on:
-      - db
-    volumes:
-      - av-data:/data
-    restart: unless-stopped
-  aether-vault-webui:
-    image: ghcr.io/leon1706-lol/aether-vault-webui:latest
-    ports:
-      - "3000:3000"
-    environment:
-      NEXT_PUBLIC_API_URL: http://localhost:8000
-volumes:
-  av-data:
-"""
-
-
-def _write_legacy_compose(tmp_path):
-    p = tmp_path / "docker-compose.yml"
-    p.write_text(_LEGACY_COMPOSE, encoding="utf-8")
-    return p
-
-
-def test_doctor_compose_dry_run_previews_without_touching_the_file(tmp_path):
-    import yaml
-
-    path = _write_legacy_compose(tmp_path)
-    before = path.read_bytes()
-
-    result = invoke("doctor", "--compose", str(path))
-    assert result.exit_code == 0, result.output
-    assert "[DRY RUN]" in result.output
-    assert "Pass --write to apply" in result.output
-    assert path.read_bytes() == before  # untouched
-
-    rendered = yaml.safe_load(result.output.split(":\n", 1)[1].rsplit("\n\nPass", 1)[0])
-    services = rendered["services"]
-    assert "aether-vault-server" not in services and "aether-vault-webui" not in services
-    engine = services["aether-vault-engine"]
-    assert engine["environment"]["AV_ENGINE_ROLE"] == "${AV_ENGINE_ROLE:-all}"  # V1.6.3: .env-overridable
-    assert engine["deploy"]["resources"]["limits"]["memory"] == "${AV_ENGINE_MEM_LIMIT:-768M}"
-    assert engine["environment"]["DATABASE_URL"].startswith("postgresql+asyncpg://")
-    assert engine["environment"]["NEXT_PUBLIC_API_URL"] == "http://localhost:8000"
-    assert sorted(engine["ports"]) == ["3000:3000", "8000:8000"]
-    assert engine["depends_on"] == ["db"]
-    assert engine["volumes"] == ["av-data:/data"]
-    assert engine["stop_grace_period"] == "30s"  # v1.2.5 default, carried forward
-    assert services["db"]["image"] == "postgres:15-alpine"  # untouched sibling service
-
-
-def test_doctor_compose_write_applies_the_rewrite_in_place(tmp_path):
-    import yaml
-
-    path = _write_legacy_compose(tmp_path)
-    result = invoke("doctor", "--compose", str(path), "--write")
-    assert result.exit_code == 0, result.output
-    assert "Rewriting" in result.output
-
-    rewritten = yaml.safe_load(path.read_text(encoding="utf-8"))
-    assert set(rewritten["services"]) == {"db", "aether-vault-engine"}
-
-
-def test_doctor_compose_json_mode_reports_the_rewrite(tmp_path):
-    path = _write_legacy_compose(tmp_path)
-    result = invoke("--output", "json", "doctor", "--compose", str(path))
-    assert result.exit_code == 0, result.output
-    env = json.loads(result.output)
-    assert env["ok"] is True
-    assert env["data"]["mode"] == "compose_migrate"
-    assert env["data"]["applied"] is False
-    assert set(env["data"]["removed_services"]) == {"aether-vault-server", "aether-vault-webui"}
-    assert env["data"]["added_service"] == "aether-vault-engine"
-    assert "AV_ENGINE_ROLE: ${AV_ENGINE_ROLE:-all}" in env["data"]["rendered"]
-    # JSON dry-run must not touch the file either.
-    assert "aether-vault-server" in path.read_text(encoding="utf-8")
-
-
-def test_doctor_compose_fails_cleanly_on_an_unrelated_compose_file(tmp_path):
-    path = tmp_path / "docker-compose.yml"
-    path.write_text("services:\n  redis:\n    image: redis:7\n", encoding="utf-8")
-    before = path.read_bytes()
-
-    result = invoke("doctor", "--compose", str(path))
-    assert result.exit_code == 15  # validation
-    assert "could not find both a legacy server AND webui service" in result.output
-    assert path.read_bytes() == before
-
-
-def test_doctor_compose_rejects_invalid_yaml(tmp_path):
-    path = tmp_path / "docker-compose.yml"
-    path.write_text("services: [this is not: valid: yaml", encoding="utf-8")
-    result = invoke("doctor", "--compose", str(path))
-    assert result.exit_code == 15
-    assert "not valid YAML" in result.output
-
-
-# ---------------------------------------------------------------------------
 # av test
 # ---------------------------------------------------------------------------
 # The pytest invocation runs via subprocess.Popen (not .run) so output can stream live
@@ -1709,7 +1598,7 @@ def test_benchmark_command_accepts_gc_throughput_via_only(repo, monkeypatch):
     assert imported == ["benchmarks.bench_gc_throughput"]
 
 
-def test_benchmark_command_defaults_repeat_to_three(repo, monkeypatch):
+def test_benchmark_command_defaults_repeat_to_five(repo, monkeypatch):
     import python.av_cli.main as main_module
 
     module = _FakeBenchModule("benchmarks.bench_hashing_throughput")
@@ -1717,7 +1606,7 @@ def test_benchmark_command_defaults_repeat_to_three(repo, monkeypatch):
 
     result = invoke("benchmark", "--only", "hashing_throughput")
     assert result.exit_code == 0, result.output
-    assert module.repeats == [3]
+    assert module.repeats == [5]
 
 
 def test_benchmark_command_repeat_flag_is_forwarded_to_every_benchmark_module(repo, monkeypatch):

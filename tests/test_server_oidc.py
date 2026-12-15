@@ -3,6 +3,7 @@
 import sys
 import time
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -43,11 +44,28 @@ def test_login_redirects_to_the_idp_with_pkce(db, provider):
     assert db.get("/api/auth/oidc/missing/login", follow_redirects=False).status_code == 404
 
 
+def test_device_verify_refuses_a_pending_record_with_a_malformed_provider_id(db, monkeypatch):
+    from python.av_server import device_flow
+
+    async def pending(user_code):
+        return {"provider_id": "bad/provider"}
+
+    monkeypatch.setattr(device_flow, "lookup_by_user_code", pending)
+    assert db.get("/api/auth/device/verify", params={"user_code": "ABCD-1234"}, follow_redirects=False).status_code == 404
+
+
+def test_login_refuses_a_malformed_device_user_code(db, provider):
+    resp = db.get(f"/api/auth/oidc/{provider}/login", params={"device_user_code": "a;b=c\r\nSet-Cookie: x"}, follow_redirects=False)
+    assert resp.status_code == 400 and "set-cookie" not in resp.headers
+
+
 def _login_state(db, provider):
     db.cookies.clear()
     resp = db.get(f"/api/auth/oidc/{provider}/login", follow_redirects=False)
     assert resp.status_code in (302, 307)
-    return db.cookies.get(f"av_oidc_state_{provider}").strip('"')
+    state = parse_qs(urlsplit(resp.headers["location"]).query)["state"][0]
+    assert db.cookies.get(f"av_oidc_state_{provider}").strip('"') == sso_oidc._state_binding(state)
+    return state
 
 
 class FakeHttp:
@@ -83,10 +101,10 @@ def claims(nonce_ok=True, sub="oidc-sub-1"):
 
 def test_callback_rejects_state_problems(db, provider):
     assert db.get(f"/api/auth/oidc/{provider}/callback", params={"code": "c", "state": "s"}).status_code == 400
-    db.cookies.set(f"av_oidc_state_{provider}", "tampered.sig")
+    db.cookies.set(f"av_oidc_state_{provider}", sso_oidc._state_binding("tampered.sig"))
     assert "Invalid or expired" in db.get(f"/api/auth/oidc/{provider}/callback", params={"code": "c", "state": "tampered.sig"}).text
     expired = sso_oidc._sign_state({"exp": time.time() - 5})
-    db.cookies.set(f"av_oidc_state_{provider}", expired)
+    db.cookies.set(f"av_oidc_state_{provider}", sso_oidc._state_binding(expired))
     assert "expired" in db.get(f"/api/auth/oidc/{provider}/callback", params={"code": "c", "state": expired}).text
     db.cookies.clear()
 
@@ -135,8 +153,8 @@ def test_device_flow_end_to_end(db, provider, monkeypatch):
     assert verify.status_code in (302, 307) and f"/api/auth/oidc/{provider}/login?device_user_code=" in verify.headers["location"]
 
     db.cookies.clear()
-    db.get(verify.headers["location"], follow_redirects=False)
-    state = db.cookies.get(f"av_oidc_state_{provider}").strip('"')
+    started_login = db.get(verify.headers["location"], follow_redirects=False)
+    state = parse_qs(urlsplit(started_login.headers["location"]).query)["state"][0]
     monkeypatch.setattr(sso_oidc.httpx, "AsyncClient", FakeHttp())
     monkeypatch.setattr(sso_oidc, "_verify_id_token", claims(sub="oidc-dev"))
     done = db.get(f"/api/auth/oidc/{provider}/callback", params={"code": "c", "state": state}, follow_redirects=False)

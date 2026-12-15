@@ -612,7 +612,7 @@ def fetch(paths: tuple, layer_names: tuple, remote_name: str | None, fetch_all: 
     `checkout`/`stash pop`/`merge` already do this transparently as needed, so `fetch` is
     for pre-staging bytes ahead of time, not a prerequisite for them.
     """
-    from .client import VaultClient
+    from .client import shared_client
     from . import sync
 
     ctx = click.get_current_context(silent=True)
@@ -625,7 +625,7 @@ def fetch(paths: tuple, layer_names: tuple, remote_name: str | None, fetch_all: 
         selected = sync.resolve_fetch_targets(
             tree, rel_paths, fetch_all=fetch_all, layer_names=list(layer_names),
         )
-        client = VaultClient(*resolve_remote(repo_root, remote=remote_name))
+        client = shared_client(*resolve_remote(repo_root, remote=remote_name))
         pool_size = python_pool_size(resolve_threads(repo_root))
         # The tag listing is an independent round trip: overlap it with the object downloads.
         from concurrent.futures import ThreadPoolExecutor

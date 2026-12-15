@@ -231,6 +231,7 @@ def db(client):
     yield client
     asyncio.run(_truncate_all())
     _clear_storage_dirs()
+    server_module._RATE_LIMITER.reset()  # failed-auth counts must not leak into the next test
     # V1.6.3: drop the per-test garbage (response bodies, ORM identity maps, the metrics
     # counters this test's requests grew) before the next test's baseline is measured.
     server_module.metrics.reset()
@@ -807,7 +808,7 @@ def test_cli_commit_pushes_to_a_live_server(tmp_path, monkeypatch):
     assert resp.json()["message"] == "live wire test"
 
 
-def test_registry_export_restore_round_trip(tmp_path, monkeypatch):
+def test_registry_export_restore_round_trip(tmp_path, monkeypatch, export_signing_key):
     """A real `av registry export` -> `av registry restore` round trip on a non-trivial
     fixture (a plain commit, a run-linked commit, a two-parent merge commit), against the
     live registry. Also proves --resume actually skips completed work on a second pass."""
@@ -1057,7 +1058,7 @@ def test_alembic_brings_schema_to_head(db):
             await conn.close()
 
     version, tables = asyncio.run(_probe())
-    assert version == "0018"  # current migration head — bump alongside new revisions
+    assert version == "0019"  # current migration head — bump alongside new revisions
     assert {"objects", "trees", "commits", "refs", "alembic_version"} <= tables
     assert {"extra_parents"} <= _pg_columns("commits")
     assert {"chunks"} <= _pg_columns("trees")
@@ -1195,7 +1196,7 @@ def test_legacy_database_is_healed_and_stamped(db):
         finally:
             await conn.close()
 
-    assert asyncio.run(_version()) == "0018"  # stamps to CURRENT head, not a hardcoded rev
+    assert asyncio.run(_version()) == "0019"  # stamps to CURRENT head, not a hardcoded rev
 
 
 def test_migration_chain_downgrades_and_reupgrades_cleanly(db):
@@ -1237,7 +1238,7 @@ def test_migration_chain_downgrades_and_reupgrades_cleanly(db):
         command.upgrade(cfg, "head")
 
         version = asyncio.run(_version_after())
-        assert version == "0018"
+        assert version == "0019"
         tables_at_head = asyncio.run(_tables())
         assert {"objects", "trees", "commits", "refs", "runs", "webhooks",
                 "audit_log", "webhook_deliveries", "events",
@@ -1809,6 +1810,29 @@ def test_webhook_delivery_rows_record_outcome_and_dead_letter(db, monkeypatch):
         f"/api/admin/webhook-deliveries?webhook_id={wid}&status=pending"
     ).json()["deliveries"]
     assert pendingish == []
+
+
+def test_webhook_purge_deletes_only_failed_or_dead_rows(db, monkeypatch):
+    class FakeResp:
+        status_code = 500
+
+    import requests as requests_mod
+    monkeypatch.setattr(requests_mod, "post", lambda *a, **k: FakeResp())
+    monkeypatch.setattr(server_module, "WEBHOOK_RETRY_INTERVAL_SECS", 0)
+    wid = db.post("/api/webhooks", json={"url": "http://purge.test/hook", "secret": "s3",
+                                         "project_id": "proj-purge", "kinds": ["commit"]}).json()["id"]
+    db.post("/api/commits", json=_make_commit("purge-me", project_id="proj-purge"))
+    for _ in range(10):
+        db.portal.start_task_soon(server_module.process_due_webhook_deliveries).result(timeout=30)
+        if db.get(f"/api/admin/webhook-deliveries?webhook_id={wid}&status=dead").json()["deliveries"]:
+            break
+    assert db.get(f"/api/admin/webhook-deliveries?webhook_id={wid}&status=dead").json()["deliveries"]
+    assert db.delete("/api/admin/webhook-deliveries?status=pending").status_code == 422
+    purged = db.delete(f"/api/admin/webhook-deliveries?status=dead&webhook_id={wid}")
+    assert purged.status_code == 200 and purged.json()["deleted"] >= 1
+    assert db.get(f"/api/admin/webhook-deliveries?webhook_id={wid}&status=dead").json()["deliveries"] == []
+    assert db.delete("/api/admin/webhook-deliveries?status=failed").json()["status"] == "failed"
+    assert any(e["action"] == "webhook.delivery_purge" for e in db.get("/api/admin/audit?limit=50").json()["entries"])
 
 
 def test_webhook_delivery_success_path_records_delivered(db, monkeypatch):

@@ -18,7 +18,6 @@ server-tests-windows
 e2e-suite
 chaos-drills
 e2e-engine-smoke
-slim-image-smoke
 contract-matrix
 migrations-drill
 lint-workflows

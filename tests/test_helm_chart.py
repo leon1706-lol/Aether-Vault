@@ -91,3 +91,15 @@ def test_deployment_template_wires_the_knobs_and_the_role_preset():
         assert f"- name: {name}" in text, name
     assert "index .Values.resourcesByRole .Values.engine.role" in text
     assert "{{- if .Values.engine.limitConcurrency }}" in text  # unset stays unset, not ""
+
+
+def _hook_weight(template: str) -> int:
+    text = (REPO_ROOT / "deploy" / "helm" / "aether-vault" / "templates" / template).read_text(encoding="utf-8")
+    assert '"helm.sh/hook": pre-install' in text, f"{template} must be a pre-install hook"
+    return int(re.search(r'"helm.sh/hook-weight": "(-?\d+)"', text).group(1))
+
+
+def test_the_chart_secret_exists_before_the_migration_hook_reads_it():
+    """A plain Secret is created after pre-install hooks, so the migration Job's `secretKeyRef` could not resolve on a
+    fresh install (found by scripts/k8s_ha_drill.sh on a real cluster)."""
+    assert _hook_weight("secret.yaml") < _hook_weight("migration-job.yaml")

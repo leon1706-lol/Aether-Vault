@@ -31,3 +31,11 @@ call, and a tool that cannot run a benchmark is shown as `not installed`, never 
 
 `.github/workflows/benchmarks.yml` captures the published numbers weekly rather than from a maintainer's machine. Methodology and every
 raw number: `development/BENCHMARKS.md`; the runner: `benchmarks/README.md`. On a small machine use `av benchmark --lowmem`.
+
+## Notes on method
+
+Captures use the median of five independent runs and a regression gate that needs two slow captures in a row
+(`scripts/bench_gate.py`, see `benchmarks/README.md`). A native batch-hash call was measured and rejected: the per-call
+overhead it would remove is 0.4% of hashing time on 6000 small files.
+
+**Daemon soak (2026-12-15, one hour, Windows).** `scripts/daemon_soak.py --hours 1` kept a daemon serving commands and sampled its memory every 30 s: it stayed between 50.6 and 51.6 MB (peak +1 MB, budget 40 MB) and the run passed. The raw series is `development/daemon-soak.json`.

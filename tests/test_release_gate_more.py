@@ -16,7 +16,7 @@ _spec.loader.exec_module(rg)
 def test_missing_files_fail_cleanly(tmp_path):
     ok, msg = rg.check_perf_history_has_tag(tmp_path, "v1.0.0")
     assert not ok
-    assert rg.check_changelog_has_signed_off_entry(tmp_path)[0] is False
+    assert rg.check_changelog_latest_entry(tmp_path)[0] is False
     assert rg.check_benchmarks_captured_sha_is_an_ancestor(tmp_path, "v1.0.0") == (False, f"{tmp_path / 'development' / 'BENCHMARKS.md'} does not exist")
 
 
@@ -43,7 +43,7 @@ def test_sync_check_fails_on_missing_or_header_less_changelog(tmp_path):
     (tmp_path / "development").mkdir()
     (tmp_path / "development" / "CHANGELOG.md").write_text("nothing", encoding="utf-8")
     ok, msg = rg.check_changelog_versioning_sync(tmp_path, "v1.2.0")
-    assert not ok and "no '## Phase N'" in msg
+    assert not ok and "no release entries" in msg
 
 
 def test_sync_check_requires_the_versioning_section_on_a_minor(tmp_path, monkeypatch):
@@ -158,7 +158,7 @@ def _patch_checks(monkeypatch, ok=True):
     for name in ("check_perf_history_has_tag", "check_benchmarks_captured_sha_is_an_ancestor", "check_benchmarks_fresh_on_minor",
                  "check_changelog_versioning_sync"):
         monkeypatch.setattr(rg, name, lambda *a, _r=result, **k: _r)
-    monkeypatch.setattr(rg, "check_changelog_has_signed_off_entry", lambda *a: result)
+    monkeypatch.setattr(rg, "check_changelog_latest_entry", lambda *a: result)
     monkeypatch.setattr(rg, "run_stack_free_suite", lambda *a: result)
     monkeypatch.setattr(rg, "check_required_checks_green", lambda *a, **k: result)
 

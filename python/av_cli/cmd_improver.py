@@ -548,6 +548,22 @@ def _evaluate_improver_policy(repo_root, client, cfg, pol, candidate) -> tuple[b
     return True, "improver policy satisfied", None
 
 
+def _server_promotion(repo_root, candidate: str, into_branch: str, force: bool, dry_run: bool) -> dict | None:
+    """The registry's own decision (its policy pack outranks local files), or None when it can't be reached: promotion
+    stays usable offline. A forced bypass the registry refuses to an unprivileged token is a scope denial."""
+    try:
+        client = _client(repo_root)
+        if not client.server_available():
+            return None
+        resp = client.session.post(f"{client.server_url}/api/improvers/{candidate}/promote",
+                                   json={"into_branch": into_branch, "force": force, "dry_run": dry_run}, timeout=30)
+    except Exception:
+        return None
+    if resp.status_code == 403:
+        fail(None, "scope_denied", "The registry refuses --force without the admin scope.")
+    return resp.json() if resp.status_code == 200 else None
+
+
 @improver.command("promote")
 @click.argument("candidate", required=False, default=None)
 @click.option("--into", "into_branch", default="main", show_default=True)
@@ -573,6 +589,12 @@ def improver_promote(candidate: str | None, into_branch: str, force: bool, dry_r
         allowed, reason, deciding_rule = _evaluate_improver_policy(repo_root, client, cfg, pol, candidate)
     elif force and pol:
         reason, deciding_rule = f"improver policy BYPASSED via --force on '{into_branch}'", "force"
+
+    if allowed:
+        # Only a locally allowed promotion is shown to the registry, so a denial never leaves an allowed record behind.
+        server = _server_promotion(repo_root, candidate, into_branch, force, dry_run)
+        if server and server.get("policy_pack_id"):
+            allowed, reason, deciding_rule = server["allowed"], server["reason"], server["rule"]
 
     if dry_run:
         decision = "allow" if allowed else "deny"

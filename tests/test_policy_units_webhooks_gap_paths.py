@@ -146,6 +146,10 @@ def test_webhook_commands_report_registry_state(repo, monkeypatch):
     assert shown["data"]["webhook"]["id"] == row["id"]
     assert "next: av webhooks deliveries --cursor c2" in av("webhooks", "deliveries").output
     assert json.loads(av("--output", "json", "webhooks", "replay", "1").output)["data"] == {"ok": True}
+    client.session.responses[("DELETE", "/admin/webhook-deliveries")] = Resp(200, {"deleted": 3, "status": "dead"})
+    assert "Deleted 3 dead" in av("webhooks", "purge", "--status", "dead", "--webhook-id", "w" * 8, "-y").output
+    assert json.loads(av("--output", "json", "webhooks", "purge", "--status", "dead").output)["data"]["deleted"] == 3
+    assert av("webhooks", "purge", "--status", "failed").exit_code == 1  # declined at the prompt
     client.session.responses[("GET", "/webhooks")] = Resp(500)
     assert av("webhooks", "show", "x").exit_code == 15
     client.session.responses[("POST", "/admin/webhook-deliveries/1/replay")] = requests.ConnectionError("down")

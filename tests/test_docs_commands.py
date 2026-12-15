@@ -129,7 +129,7 @@ def _find_click_option(cmd: click.Command, token: str) -> click.Option | None:
     that first). Matches against every declared alias (click.Option.opts includes both
     the long and short forms)."""
     for param in cmd.params:
-        if isinstance(param, click.Option) and token in param.opts:
+        if isinstance(param, click.Option) and (token in param.opts or token in param.secondary_opts):
             return param
     return None
 

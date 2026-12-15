@@ -2,9 +2,12 @@
  "modules": {
   "av_cli.actionlog": {
    "_log_path": "excluded:io",
+   "is_mutating": "excluded:tested",
    "log_action": "excluded:io",
    "publish_action_log": "excluded:io",
-   "read_actions": "excluded:io"
+   "read_actions": "excluded:io",
+   "record": "excluded:io",
+   "redact_args": "excluded:tested"
   },
   "av_cli.admin_http": {
    "call": "excluded:io"
@@ -16,6 +19,28 @@
   "av_cli.audit_chain_verify": {
    "_verify_signature": "excluded:crypto-primitive",
    "verify_export": "spec:AuditChain"
+  },
+  "av_cli.backend": {
+   "_docker": "excluded:io",
+   "_wait_healthy": "excluded:io",
+   "autostart_enabled": "excluded:io",
+   "docker_ready": "excluded:tested",
+   "healthy": "excluded:io",
+   "set_autostart": "excluded:io",
+   "start": "excluded:tested",
+   "status": "excluded:tested",
+   "stop": "excluded:tested"
+  },
+  "av_cli.backup_security": {
+   "_canonical": "excluded:tested",
+   "_key": "excluded:tested",
+   "_need_crypto": "excluded:tested",
+   "_nonce": "excluded:tested",
+   "decrypt_file": "excluded:io",
+   "encrypt_file": "excluded:io",
+   "passphrase": "excluded:io",
+   "sign_manifest": "excluded:io",
+   "verify_manifest": "excluded:tested"
   },
   "av_cli.cards": {
    "_human": "excluded:presentation",
@@ -32,7 +57,9 @@
    "write_object": "excluded:io"
   },
   "av_cli.client": {
-   "_default_timeout": "excluded:io"
+   "_default_timeout": "excluded:io",
+   "drop_shared_clients": "excluded:io",
+   "shared_client": "excluded:io"
   },
   "av_cli.core": {
    "_atomic_publish_object": "excluded:io",
@@ -59,6 +86,7 @@
    "_ref_contains": "excluded:io",
    "_replace_or_accept_concurrent_publish": "excluded:io",
    "_stage_buffer_cap_bytes": "excluded:io",
+   "_status_full": "excluded:io",
    "_strip_ignore_trailing_spaces": "spec:IgnoreRules",
    "apply_stage_result": "excluded:io",
    "canonical_env_bytes": "excluded:tested",
@@ -115,7 +143,8 @@
    "tip_run_id": "excluded:io",
    "tree_missing_objects": "excluded:io",
    "update_registry": "excluded:io",
-   "upload_commit_objects": "excluded:io"
+   "upload_commit_objects": "excluded:io",
+   "visible_working_file": "excluded:io"
   },
   "av_cli.daemon": {
    "_create_pipe": "excluded:tested",
@@ -129,6 +158,7 @@
    "run_windows": "excluded:tested"
   },
   "av_cli.daemon_client": {
+   "_call_daemon_once": "excluded:io",
    "_cleanup_stale_state": "excluded:tested",
    "_connect": "excluded:io",
    "_connect_posix": "excluded:io",
@@ -136,13 +166,15 @@
    "_maybe_write_launcher_discovery": "excluded:io",
    "_read_state": "excluded:tested",
    "_read_token": "excluded:tested",
+   "_unconfirmed_commit_response": "excluded:tested",
+   "branch_tip": "excluded:io",
    "call_daemon": "excluded:io",
+   "commit_intent": "excluded:io",
    "maybe_auto_spawn": "excluded:io",
    "read_status": "excluded:tested",
    "spawn_detached": "excluded:io"
   },
   "av_cli.daemon_common": {
-   "write_launcher_discovery": "excluded:io",
    "_av_cli_source_marker": "excluded:io",
    "_falsy": "spec:DaemonProtocol",
    "_truthy": "spec:DaemonProtocol",
@@ -157,7 +189,8 @@
    "posix_socket_path": "excluded:io",
    "state_file": "excluded:io",
    "user_runtime_dir": "excluded:io",
-   "windows_pipe_name": "excluded:io"
+   "windows_pipe_name": "excluded:io",
+   "write_launcher_discovery": "excluded:io"
   },
   "av_cli.daemon_protocol": {
    "_read_exact": "excluded:tested",
@@ -185,6 +218,13 @@
    "start_services": "excluded:io",
    "wait_for_http_ready": "excluded:io",
    "write_env_token": "excluded:io"
+  },
+  "av_cli.docs_sync": {
+   "_bench_mirror_problems": "excluded:io",
+   "_read": "excluded:io",
+   "_script": "excluded:io",
+   "find_root": "excluded:io",
+   "sync": "excluded:io"
   },
   "av_cli.domains.aero": {
    "_cgns": "excluded:io",
@@ -282,6 +322,18 @@
    "get_version": "excluded:tested",
    "long_path": "excluded:io",
    "read_text_with_retry": "excluded:io"
+  },
+  "av_cli.fswatch": {
+   "_changed_dirs": "excluded:io",
+   "_dir_mtimes": "excluded:io",
+   "_drop_tree": "excluded:tested",
+   "_relist": "excluded:io",
+   "_status_from": "excluded:tested",
+   "_under": "excluded:tested",
+   "enabled": "excluded:io",
+   "monitor_for": "excluded:io",
+   "narrowed_status": "excluded:io",
+   "reset": "excluded:tested"
   },
   "av_cli.graph": {
    "add_parents": "excluded:tested",
@@ -396,6 +448,7 @@
    "_load_admin": "excluded:io",
    "_load_audit": "excluded:io",
    "_load_auth": "excluded:io",
+   "_load_backend": "excluded:io",
    "_load_blackboard": "excluded:io",
    "_load_budget": "excluded:io",
    "_load_canary": "excluded:io",
@@ -403,6 +456,7 @@
    "_load_daemon": "excluded:io",
    "_load_devtools": "excluded:io",
    "_load_diff": "excluded:io",
+   "_load_docs": "excluded:io",
    "_load_domains": "excluded:io",
    "_load_env": "excluded:io",
    "_load_eval": "excluded:io",
@@ -429,6 +483,7 @@
    "_load_scheduler": "excluded:io",
    "_load_sci": "excluded:io",
    "_load_scim": "excluded:io",
+   "_load_secrets": "excluded:io",
    "_load_shell": "excluded:io",
    "_load_staging": "excluded:io",
    "_load_strategy": "excluded:io",
@@ -674,6 +729,7 @@
    "validate_spec": "excluded:tested"
   },
   "av_cli.sync": {
+   "_fetch_small_in_batches": "excluded:io",
    "_require_on_server": "excluded:io",
    "_require_reachable": "excluded:io",
    "collect_tree_hashes": "spec:SyncRows",
@@ -775,6 +831,10 @@
   "av_sdk.exceptions": {
    "error_from_code": "spec:ExitCodes"
   },
+  "av_sdk.repo": {
+   "_record_agent_methods": "excluded:tested",
+   "_recorded": "excluded:tested"
+  },
   "av_server.audit_chain": {
    "compute_chain_hash": "excluded:third-party"
   },
@@ -827,6 +887,16 @@
    "lookup_by_user_code": "excluded:io",
    "poll": "excluded:io"
   },
+  "av_server.entitlements": {
+   "allows": "excluded:tested",
+   "normalize": "excluded:tested",
+   "of": "excluded:tested",
+   "require_feature": "excluded:io",
+   "require_seat": "excluded:io",
+   "seat_limit": "excluded:tested",
+   "settings_of": "excluded:io",
+   "with_entitlements": "excluded:tested"
+  },
   "av_server.gc_mark": {
    "_mark_from_root": "spec:GcMark",
    "mark_alive": "spec:GcMark"
@@ -838,6 +908,7 @@
    "_utcnow_naive": "excluded:io",
    "anonymous_principal": "excluded:tested",
    "env_principal": "excluded:tested",
+   "evict_cached": "excluded:tested",
    "hash_token": "excluded:third-party",
    "invalidate_cached_token": "excluded:tested",
    "resolve_db_token": "excluded:io",
@@ -902,6 +973,7 @@
    "_apply_audit_filters": "excluded:tested",
    "_audit": "excluded:io",
    "_audit_row_dict": "excluded:presentation",
+   "_auto_stop_runs": "excluded:io",
    "_blackboard_to_dict": "excluded:presentation",
    "_budget_exceeded_dims": "spec:Budget",
    "_budget_to_dict": "excluded:presentation",
@@ -924,8 +996,10 @@
    "_encode_run_commit_cursor": "excluded:io",
    "_enforce_project_tenant": "excluded:io",
    "_enforce_tenant_active": "excluded:io",
+   "_env_cap": "excluded:io",
    "_eval_result_to_dict": "excluded:presentation",
    "_eval_suite_to_dict": "excluded:presentation",
+   "_evaluate_improver_promotion": "excluded:io",
    "_event_body": "excluded:tested",
    "_fetch_eval_suite": "excluded:io",
    "_fetch_improver": "excluded:io",
@@ -938,6 +1012,7 @@
    "_installed_version": "excluded:tested",
    "_is_expired": "excluded:io",
    "_lessons_to_dict": "excluded:presentation",
+   "_like_escape": "excluded:tested",
    "_limited_stream": "excluded:io",
    "_note_auth_failure": "excluded:io",
    "_object_exists": "excluded:io",
@@ -947,10 +1022,13 @@
    "_policy_pack_to_dict": "excluded:presentation",
    "_principal": "excluded:io",
    "_prune_auth_failure_window": "excluded:tested",
+   "_read_cas_json": "excluded:io",
    "_require_uploaded_object_id": "excluded:tested",
    "_resolve_identity": "excluded:io",
    "_resolve_tree_cached": "excluded:io",
    "_reviewable_target": "excluded:io",
+   "_revocation_listener": "excluded:io",
+   "_revoked": "excluded:io",
    "_run_to_dict": "excluded:presentation",
    "_sandbox_job_to_dict": "excluded:presentation",
    "_scopes_for_identity": "excluded:tested",
@@ -967,6 +1045,7 @@
    "_tool_manifest_to_dict": "excluded:presentation",
    "_user_row_dict": "excluded:presentation",
    "_webhook_retry_worker": "excluded:io",
+   "audit_anchor": "excluded:io",
    "audit_signing_public_key": "excluded:io",
    "auth_whoami": "excluded:io",
    "build_merkle_tree": "excluded:io",
@@ -1006,6 +1085,7 @@
    "delete_user": "excluded:io",
    "delete_webhook": "excluded:io",
    "download_object": "excluded:io",
+   "download_objects_batch": "excluded:io",
    "enable_webhook": "excluded:io",
    "export_audit_log": "excluded:io",
    "fail_run": "excluded:io",
@@ -1016,6 +1096,7 @@
    "get_change_set": "excluded:io",
    "get_commit": "excluded:io",
    "get_commit_diff": "excluded:io",
+   "get_entitlements": "excluded:io",
    "get_eval_suite": "excluded:io",
    "get_freeze_state": "excluded:io",
    "get_improver_lineage": "excluded:io",
@@ -1060,6 +1141,7 @@
    "list_eval_results": "excluded:io",
    "list_eval_suites": "excluded:io",
    "list_events": "excluded:io",
+   "list_improver_promotions": "excluded:io",
    "list_improver_versions": "excluded:io",
    "list_plans": "excluded:io",
    "list_policy_packs": "excluded:io",
@@ -1078,8 +1160,10 @@
    "list_webhooks": "excluded:io",
    "post_blackboard_entry": "excluded:io",
    "process_due_webhook_deliveries": "excluded:io",
+   "promote_improver": "excluded:io",
    "prune_audit_log": "excluded:io",
    "prune_events": "excluded:io",
+   "purge_webhook_deliveries": "excluded:io",
    "push_commit": "excluded:io",
    "readiness_check": "excluded:io",
    "replay_webhook_delivery": "excluded:io",
@@ -1096,8 +1180,10 @@
    "revoke_role_binding": "excluded:io",
    "run_garbage_collection": "excluded:io",
    "scheduler_queue": "excluded:io",
+   "search_lessons": "excluded:io",
    "search_runs": "excluded:io",
    "search_strategy": "excluded:io",
+   "set_entitlements": "excluded:io",
    "set_freeze_state": "excluded:io",
    "set_run_integrity_signals": "excluded:io",
    "set_run_policy_outcome": "excluded:io",
@@ -1122,6 +1208,7 @@
    "_derive_username": "spec:MaskConfig",
    "_resolve_role_by_name": "excluded:io",
    "issue_session": "excluded:io",
+   "safe_redirect_target": "excluded:tested",
    "same_origin_target": "excluded:tested",
    "sync_groups_and_role_bindings": "excluded:io",
    "upsert_user_from_claims": "excluded:io"
@@ -1130,7 +1217,10 @@
    "_derive_key": "excluded:io",
    "_fernet": "excluded:third-party",
    "decrypt_config": "excluded:third-party",
+   "decrypt_value": "excluded:third-party",
+   "derive_key": "excluded:third-party",
    "encrypt_config": "excluded:third-party",
+   "encrypt_value": "excluded:third-party",
    "mask_config": "spec:MaskConfig"
   },
   "av_server.sso_oidc": {
@@ -1141,6 +1231,7 @@
    "_redirect_uri": "excluded:io",
    "_secret_key": "excluded:io",
    "_sign_state": "excluded:third-party",
+   "_state_binding": "excluded:third-party",
    "_verify_id_token": "excluded:io",
    "_verify_state": "excluded:io",
    "device_code_start": "excluded:io",
@@ -1157,6 +1248,9 @@
    "saml_acs": "excluded:io",
    "saml_metadata": "excluded:io",
    "saml_sls": "excluded:io"
+  },
+  "av_server.storage": {
+   "_contained": "excluded:io"
   },
   "av_server.sysres": {
    "_proc_status_bytes": "excluded:io",

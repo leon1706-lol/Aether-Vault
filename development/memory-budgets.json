@@ -1,0 +1,26 @@
+{
+ "schema": "memory-budgets-1.0",
+ "from_label": "v1.6.3-after",
+ "factor": 2.0,
+ "slack_mb": 32.0,
+ "scenarios": {
+  "status_cold": 94.0,
+  "add_small_files": 103.8,
+  "add_safetensors": 159.0,
+  "add_many_safetensors": 353.4,
+  "commit": 122.0,
+  "log_all": 91.8,
+  "status_daemon_client": 75.8,
+  "status_daemon": 95.2,
+  "daemon_after_add": 94.8,
+  "daemon_idle_trimmed": 82.4,
+  "engine_idle": 447.8,
+  "server_idle": 261.0,
+  "webui_idle": 190.8,
+  "postgres_idle": 108.8,
+  "redis_idle": 70.8,
+  "pytest_test_server": 585.2,
+  "add_many_safetensors_workers2": 226.0,
+  "add_many_safetensors_workers2_buf8": 98.6
+ }
+}

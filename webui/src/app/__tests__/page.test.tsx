@@ -141,3 +141,20 @@ describe("DashboardPage", () => {
     expect(window.location.search).toContain("tab=weight-diff");
   });
 });
+
+describe("DashboardPage in the desktop app", () => {
+  it("sends the first launch to the connect screen instead of an empty dashboard", () => {
+    window.localStorage.clear();
+    (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__ = {};
+    const replace = vi.fn();
+    const real = window.location;
+    Object.defineProperty(window, "location", { configurable: true, value: { ...real, replace, search: "" } });
+    try {
+      render(<DashboardPage />);
+      expect(replace).toHaveBeenCalledWith("/connect");
+    } finally {
+      Object.defineProperty(window, "location", { configurable: true, value: real });
+      delete (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__;
+    }
+  });
+});

@@ -1,6 +1,7 @@
 "use client";
 
 import type { HealthResponse } from "@/lib/api";
+import { apiBase } from "@/lib/config";
 
 interface Props {
   health: HealthResponse | null;
@@ -13,8 +14,7 @@ interface Props {
 
 export function TopBar({ health, loading, onRefresh, projectName, onClearProject, title = "Dashboard" }: Props) {
   const isOnline = health?.status === "ok";
-  const apiUrl =
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+  const apiUrl = apiBase();
 
   return (
     <div className="top-bar">

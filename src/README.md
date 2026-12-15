@@ -45,7 +45,7 @@ pybind11 boundary lives in `python/`.
 - `launcher/` - the native `av` launcher (a separate executable, `av_launcher.cpp`, not part
   of the `aether_core` extension). One shared implementation for Windows and POSIX
   (Linux/macOS); see `launcher/README.md` for exactly what's build-and-run-verified locally
-  (Windows) versus CI-only-verified (POSIX), the precompiled Windows fallback shim, and the
+  (Windows) versus CI-only-verified (POSIX), the no-compiler fallback, and the
   real bugs its own test suite found.
 
 ## Invariants you must not break

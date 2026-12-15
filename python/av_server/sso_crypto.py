@@ -31,13 +31,41 @@ def _fernet():
         return None
 
 
-def _derive_key() -> bytes | None:
-    """AV_SECRET_KEY can be any string, not necessarily a raw Fernet key already --
+def derive_key(raw: str | None) -> bytes | None:
+    """`raw` can be any string, not necessarily a raw Fernet key already --
     SHA-256 + base64 derives a valid 32-byte Fernet key from it deterministically."""
-    raw = os.environ.get("AV_SECRET_KEY")
     if not raw:
         return None
     return base64.urlsafe_b64encode(hashlib.sha256(raw.encode()).digest())
+
+
+def _derive_key() -> bytes | None:
+    return derive_key(os.environ.get("AV_SECRET_KEY"))
+
+
+#: Marks a stored value (a webhook signing secret) as ciphertext. Distinct from the provider config's `enc:` so a
+#: user-chosen secret that happens to start with "enc:" is never mistaken for one.
+VALUE_PREFIX = "av-enc1:"
+
+
+def encrypt_value(plain: str, raw_key: str | None = None) -> str:
+    """Encrypts one stored secret under `raw_key` (default AV_SECRET_KEY). Best effort by design: with no key or no
+    `cryptography` the value is returned as-is, so a deployment without a key keeps working exactly as before."""
+    Fernet, key = _fernet(), derive_key(raw_key) if raw_key is not None else _derive_key()
+    if Fernet is None or key is None or plain.startswith(VALUE_PREFIX):
+        return plain
+    return VALUE_PREFIX + Fernet(key).encrypt(plain.encode()).decode()
+
+
+def decrypt_value(stored: str, raw_key: str | None = None) -> str:
+    """The inverse of `encrypt_value`; a plaintext (legacy or unkeyed) value passes through. Ciphertext without the
+    key raises SecretsUnavailable rather than signing with garbage."""
+    if not stored.startswith(VALUE_PREFIX):
+        return stored
+    Fernet, key = _fernet(), derive_key(raw_key) if raw_key is not None else _derive_key()
+    if Fernet is None or key is None:
+        raise SecretsUnavailable("this value is encrypted but AV_SECRET_KEY (or the cryptography package) is missing.")
+    return Fernet(key).decrypt(stored[len(VALUE_PREFIX):].encode()).decode()
 
 
 def encrypt_config(config: dict) -> dict:

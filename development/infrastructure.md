@@ -74,7 +74,7 @@ AV_API_TOKEN   (empty/unset = Anonymous mode)
 AV_AUTH_USERS  (empty/unset = no per-user tokens)
                JSON map {"username": "token", ...}; a Bearer match here authenticates too.
                Invalid JSON fails server STARTUP loudly (never silently Anonymous).
-AV_CORS_ORIGINS http://localhost:3000   (default; comma-separated; "*" reopens all)
+AV_CORS_ORIGINS http://localhost:3000,http://tauri.localhost,https://tauri.localhost,tauri://localhost   (default, desktop app included; comma-separated; "*" reopens all)
                Anything not listed gets no Access-Control-Allow-Origin on responses.
 AV_RATE_LIMIT_GC  10/minute   (default)
                 Hard cap on the destructive GC endpoint, Anonymous mode included.
@@ -101,14 +101,39 @@ AV_WEBHOOK_RETRY_INTERVAL_SECS  30   (default)
 AV_WEBHOOK_RETRY_MAX_SECS  3600   (default)
                 Ceiling on the exponential backoff above — a delivery never waits longer
                 than this between attempts no matter how high the attempt count climbs.
-AV_WEBHOOK_DISABLE_AFTER  0 = off   (default)
+AV_WEBHOOK_DISABLE_AFTER  20   (default; 0 = off)
                 Consecutive delivery failures before a webhook auto-disables (active=false
                 + disabled_reason set, a webhook_disabled event + audit row emitted).
                 `av webhooks enable <id>` re-enables and clears the counter.
 AV_ENGINE_ROLE  all   (container-side default)
-                Engine dispatch: all | server | webui. Legacy alias containers WITHOUT
-                this var auto-detect: DATABASE_URL set → server; NEXT_PUBLIC_API_URL
-                without it → webui (this path logs a deprecation warning).
+                Engine dispatch: all | server | webui. Unset means all.
+AV_AUTH_RATE_LIMIT  20/minute   (default; "off" or empty disables)
+                Failed authentications per client per window; over the limit the answer
+                is 429 with Retry-After (Redis when available, in memory otherwise).
+AV_TOKEN_DEFAULT_TTL_DAYS  90   (default; 0 = never)
+                Expiry given to new user tokens; `av token create --no-expiry` opts out.
+AV_MAX_TREE_ENTRIES  100000   (default; ceiling 1,000,000)
+AV_MAX_METRICS  1000   (default; ceiling 10,000)
+AV_MAX_TAGS  200   (default; ceiling 1,000)
+AV_MAX_MESSAGE_CHARS  20000   (default; ceiling 200,000)
+                Per-commit payload caps; a request over the cap is rejected.
+AV_SECRET_KEY  (empty/unset = SSO provider secrets are refused; webhook secrets stay plain)
+                Key material for encrypting SSO provider secrets and webhook signing
+                secrets at rest (webhook values carry the av-enc1: prefix).
+AV_SSO_LINK_BY_EMAIL  (empty/unset = never)
+                1 → a verified email may link an SSO login to an existing local account.
+AV_BACKUP_PASSPHRASE  (empty/unset = backups are not encrypted unless asked for)
+                Passphrase for `av admin backup create --encrypt` and restore (scrypt +
+                AES-256-GCM).
+AV_SECRETS_KEY  (empty/unset)
+                Key for `av secrets seal|unseal` of a project's .env.
+AV_ACTION_LOG  1   (default; 0 = off)
+                Record every mutating command in .av/actions.jsonl.
+AV_FSMONITOR  (empty/unset = off)
+                1 → the daemon watches the working tree and narrows `status` to changed
+                directories (verified against a directory-mtime snapshot).
+AV_STATIC_EXPORT  (build time, web UI only)
+                1 → `next build` writes a static export (the desktop app) instead of a server.
 AV_ENGINE_STOP_GRACE_SECS  25   (default)
                 Seconds engine-entrypoint.sh waits after TERM/INT before SIGKILLing a
                 still-running subservice. Both compose files set stop_grace_period: 30s
@@ -205,6 +230,9 @@ AV_DAEMON  (unset = per-repo default; CLI-side)
 AV_DAEMON_DEBUG  (unset = silent; CLI-side, daemon_client.py)
                Non-empty, non-"0" → prints `[av daemon] ...` diagnostics to stderr for every
                daemon-path decision (state file missing, connect failed, MAC mismatch, ...).
+AV_COMMIT_INTENT  (unset; client-side, daemon_client.py, V1.10.0)
+               32 lowercase hex chars naming one commit attempt. The native launcher sets it so a Python
+               fallback after a lost daemon reply reuses the same idempotency key; users never need to.
 AV_DAEMON_TRIM_SECS  30  (default seconds; daemon-side, daemon.py, V1.6.1)
                Idle threshold (separate from the 900s idle-timeout shutdown) after which the
                daemon's own watchdog releases what it can back to the OS
@@ -384,9 +412,9 @@ av auth remove-user bob           # revoke; last removal drops the line entirely
 A Bearer token matching EITHER source authenticates; the resolved identity (`owner` for the
 shared secret) stamps commits pushed with the default `anonymous` author — explicit
 `AV_AUTHOR` values are never overwritten. Both maps are read once at process start; the CLI
-restarts `aether-vault-server` after every change so a fresh process picks them up.
+restarts `aether-vault-engine` after every change so a fresh process picks them up.
 
-Setting a token writes `.env` next to the compose file and restarts `aether-vault-server` so the new process picks it up. Restart behavior is safe by construction: `/api/health` stays exempt, so the restarting CLI's own readiness wait never deadlocks behind the gate it just enabled.
+Setting a token writes `.env` next to the compose file and restarts `aether-vault-engine` so the new process picks it up. Restart behavior is safe by construction: `/api/health` stays exempt, so the restarting CLI's own readiness wait never deadlocks behind the gate it just enabled.
 
 Forgot the token? There is no reset flow — re-running `av auth set-token <new-token>` IS the recovery path (per-user tokens rotate via remove-user + add-user).
 
@@ -413,7 +441,7 @@ Web UI units and E2E are separate tiers — E2E needs the live stack plus a buil
 
 ```bash
 cd webui && npm test                    # Vitest units, no services needed
-docker compose up -d db redis aether-vault-server
+docker compose up -d db redis aether-vault-engine
 python webui/e2e/seed_data.py           # pushes 2 real commits via the actual av CLI
 cd webui && npm run build && npm run start
 npx playwright test dashboard.spec.ts weight-diff.spec.ts   # anonymous-mode specs
@@ -526,17 +554,19 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 | gcov-instrumented native core and launcher; core sources gated at 100% lines | `cpp-coverage` |
 | Registered-flaky tests only (`tests/FLAKES.md`), non-gating | `flaky-quarantine` |
 | Contract matrix + exit codes + CI policy, as their own named check | `contract-matrix` |
+| Peak RSS of status/add/commit/log against `development/memory-budgets.json` | `memory-gate` |
 | Per-revision migration upgrade/downgrade/re-upgrade drill (live Postgres) | `migrations-drill` |
 | Native `av` launcher POSIX (Linux/macOS) build + real subprocess-vs-daemon tests + wheel-injection check — the only place those code paths are ever compiled/run, this project's own dev box being Windows-only | `launcher-native-posix` matrix |
 | `actionlint` + `shellcheck` over every workflow/script | `lint-workflows` |
 | Plugins incl. real Lightning + vanilla-PyTorch training loops + signed-commit gate (`[sign]` extra) | `plugin-tests` |
 | WebUI lint/typecheck/Vitest | `webui-tests` |
 | Server live stack (Postgres+Redis): TestClient + real-wire | `server-tests` |
+| OIDC login + device flow against a real Keycloak (`docker-compose.keycloak.yml`, `tests/live_idp`) | `live-idp` |
+| OpenTofu reference module formatted and valid (`deploy/opentofu`) | `opentofu` |
 | Same, native Windows services | `server-tests-windows` |
 | Product flows via real CLI: merge collaboration, offline drain, legacy upgrade, per-user auth, GC | `e2e-suite` (`scripts/e2e_scenario.sh`) |
 | Chaos drills: real Redis outage, unwritable storage, genuinely full filesystem, server killed mid-push | `chaos-drills` (`scripts/e2e_scenario.sh`, `AV_E2E_CHAOS=1`) |
 | Engine image smoke: role dispatch + dual healthchecks from ONE container; `/api/ready` degrading independently of `/api/health`, killing one subservice restarts only it; a real SIGTERM drain under concurrent load (20 in-flight uploads) all complete cleanly | `e2e-engine-smoke` |
-| Slim `server`/`webui` Dockerfile targets, actually built and booted | `slim-image-smoke` |
 | PR preview environment: local image build + `scripts/release_smoke.sh`, results in the run summary | `preview-env` |
 | sdist+wheel build & twine check | `package-build` |
 | Wheel install smoke (Linux venv) | `smoke-wheel-linux` |
@@ -625,6 +655,8 @@ from the release gate):
 | Real install verification of the artifacts about to publish, 3 OS | `verify-install` matrix |
 | PyPI publish (OIDC trusted publishing) | `publish-pypi` |
 | GitHub Release + release-gate report + SBOM + provenance attestation attached | `github-release` |
+| Desktop installers (Windows, macOS universal, Linux) + `latest.json` attached to the release | `build-desktop` |
+| Wiki regenerated from the repo and pushed (skipped without `WIKI_TOKEN`) | `publish-wiki` |
 | Engine image: scan-before-push gate, multi-arch (linux/amd64+arm64), SBOM+provenance | `build-and-push-docker` |
 | Rollback drill: previous image ↔ this release, data-survival proof | `rollback-drill` |
 
@@ -632,7 +664,7 @@ from the release gate):
 
 | Surface | Job(s) |
 |---|---|
-| `:edge`/`:server-edge`/`:webui-edge` images: scan-before-push gate, SBOM+provenance | `build-and-push-edge` |
+| `:edge` image: scan-before-push gate, SBOM+provenance | `build-and-push-edge` |
 | Staging smoke: just-pushed `:edge` image, by digest, via `scripts/release_smoke.sh` | `staging-smoke` |
 
 **`benchmarks.yml`** — schedule (weekly) + `workflow_dispatch` only (same posture as
@@ -786,10 +818,8 @@ git tag vX.Y.Z && git push origin vX.Y.Z
 4. `release.yml` then builds wheels (cp310–cp314 × Windows/Linux/macOS via cibuildwheel) plus sdist.
 5. PyPI publishes via trusted publishing (OIDC, environment `pypi`) — no stored tokens.
 6. A GitHub Release appears with auto-generated notes and all artifacts attached.
-7. GHCR receives `:latest` + version-tagged **engine images** (`aether-vault-engine`), plus
-   slim single-role variants (`:server-*`, `:webui-*`) as TAGS on that same repository — not
-   separate images. The legacy `aether-vault-server`/`aether-vault-webui` repository-name
-   aliases have been removed — see `VERSIONING.md`'s "Removed in v1.3.0" entry.
+7. GHCR receives `:latest` + the version tag of the one **engine image** (`aether-vault-engine`); there are no slim
+   variants — see `VERSIONING.md`'s "Removed in v1.10.0: one Docker image".
 
 Users pick releases up themselves:
 

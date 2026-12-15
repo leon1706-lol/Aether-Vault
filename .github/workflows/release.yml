@@ -34,7 +34,7 @@ jobs:
         with:
           fetch-depth: 0 # full history — release_gate.py needs `git merge-base --is-ancestor`
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -50,7 +50,7 @@ jobs:
 
       # The gate outcome as an artifact attached to the GitHub Release, not just a claim
       # in this job's log; `if: always()` since it's most wanted when the gate failed.
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: release-gate-report
@@ -74,7 +74,7 @@ jobs:
         with:
           fetch-depth: 0 # full history so setuptools-scm can see tags
 
-      - uses: pypa/cibuildwheel@e090b81e30c4d855ea63bf4b6e59204c09a101ae # v4.2.1
+      - uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93 # v4.4.0
         env:
           CIBW_BUILD_VERBOSITY: 1
           # A released wheel must never silently ship the pure-Python `#!python` shim in
@@ -106,7 +106,7 @@ jobs:
           fi
           echo "all of cp310-cp314 present in ./wheelhouse/"
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: wheels-${{ matrix.os }}
           path: ./wheelhouse/*.whl
@@ -123,7 +123,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -132,7 +132,7 @@ jobs:
           python -m pip install --require-hashes -r requirements/ci/tools-build.txt
           python -m build --sdist
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: sdist
           path: dist/*.tar.gz
@@ -155,7 +155,7 @@ jobs:
           name: wheels-${{ matrix.os }}
           path: dist
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -240,7 +240,7 @@ jobs:
           name: sdist
           path: dist
 
-      - uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
 
   github-release:
     name: Create GitHub Release with changelog
@@ -280,7 +280,7 @@ jobs:
       # Release asset — SPDX is the format `gh attestation verify`/most downstream
       # tooling expects.
       - name: Generate SBOM for the release artifacts
-        uses: anchore/sbom-action@3ad7283483fc7af8ff2b4ea19663c2d5ca935e26 # v0.24.2
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: dist
           format: spdx-json
@@ -319,6 +319,129 @@ jobs:
             --generate-notes \
             dist/*
 
+  # The desktop app: a Tauri shell around the static web UI, built for each OS and attached to the release created
+  # above. Unsigned by the OS vendors (see desktop/README.md); the updater payloads are signed with the Tauri key.
+  build-desktop:
+    name: Build desktop app (${{ matrix.label }})
+    needs: [gate, github-release]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, label: linux, args: "" }
+          - { os: windows-2022, label: windows, args: "" }
+          - { os: macos-14, label: macos, args: "--target universal-apple-darwin" }
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            webui/package-lock.json
+            desktop/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+          targets: ${{ matrix.label == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Install web UI and desktop dependencies
+        run: |
+          npm ci --prefix webui
+          npm ci --prefix desktop
+
+      - name: Stamp the version from the tag
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          node -e "const f='desktop/src-tauri/tauri.conf.json';const c=JSON.parse(require('fs').readFileSync(f,'utf8'));c.version='$VERSION';require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
+
+      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0 (tag action-v1.0.0)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AV_STATIC_EXPORT: "1"
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: desktop
+          tagName: ${{ github.ref_name }}
+          releaseName: aether-vault ${{ github.ref_name }}
+          releaseDraft: false
+          includeUpdaterJson: true
+          args: ${{ matrix.args }}
+
+      # Version-less names so the website's download buttons never change between releases.
+      - name: Upload stable-name copies
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          B=desktop/src-tauri/target
+          mkdir -p stable
+          copy() { f=$(find "$B" -path "*bundle*" -name "$1" -not -name "*.sig" | head -n 1); [ -n "$f" ] && cp "$f" "stable/$2" || echo "no $1"; }
+          copy "*-setup.exe" Aether-Vault_x64-setup.exe
+          copy "*.msi" Aether-Vault_x64.msi
+          copy "*.dmg" Aether-Vault_universal.dmg
+          copy "*.AppImage" Aether-Vault_amd64.AppImage
+          copy "*.deb" Aether-Vault_amd64.deb
+          copy "*.rpm" Aether-Vault.x86_64.rpm
+          ls stable
+          (cd stable && sha256sum * > "SHA256SUMS-desktop-${{ matrix.label }}.txt" 2>/dev/null || shasum -a 256 * > "SHA256SUMS-desktop-${{ matrix.label }}.txt")
+          gh release upload "$GITHUB_REF_NAME" stable/* --clobber
+
+  # The wiki is generated from the repo (scripts/build_wiki.py), never edited by hand. Needs the WIKI_TOKEN secret (a PAT
+  # with repo scope, since GITHUB_TOKEN cannot push to the wiki repository); without it the job reports and skips.
+  publish-wiki:
+    name: Publish the wiki
+    needs: [gate, github-release]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Generate and push the wiki
+        env:
+          WIKI_TOKEN: ${{ secrets.WIKI_TOKEN }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          if [ -z "$WIKI_TOKEN" ]; then
+            echo "::warning::WIKI_TOKEN is not set; the wiki was not updated"
+            exit 0
+          fi
+          git clone "https://x-access-token:${WIKI_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki
+          python scripts/build_wiki.py --out wiki --version "$VERSION"
+          # -C: this pushes the separate wiki repository, never a commit back to this one (see tests/test_ci_policy.py)
+          git -C wiki config user.name "github-actions[bot]"
+          git -C wiki config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C wiki add -A
+          if git -C wiki diff --cached --quiet; then
+            echo "wiki already current"
+          else
+            git -C wiki commit -m "Wiki for ${VERSION}"
+            git -C wiki push
+          fi
+
   build-and-push-docker:
     name: Build and push Docker engine image (GHCR)
     needs: gate
@@ -346,7 +469,7 @@ jobs:
 
       # linux/arm64 needs QEMU emulation on an amd64 GitHub-hosted runner; buildx
       # drives the multi-platform build.
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
         with:
           platforms: arm64
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
@@ -377,7 +500,7 @@ jobs:
       # scanning the amd64 build is the accepted proxy for "this image is clean" across
       # both architectures.
       - name: Build engine image (local only, for scanning)
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           target: engine
@@ -399,16 +522,12 @@ jobs:
           exit-code: '1'
           ignore-unfixed: true
 
-      # One multi-stage build produces the engine image (registry + webui in one
-      # container). Already-pulled legacy aether-vault-server/-webui images still
-      # auto-detect their role via engine-entrypoint.sh's legacy detection.
+      # One multi-stage build produces the one published image (registry + webui in one container).
       - name: Build and push engine image
         id: push-engine
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          # Explicit: the Dockerfile's unnamed-default stage is no longer "engine" once
-          # the server/webui targets are appended after it.
           target: engine
           push: true
           platforms: linux/amd64,linux/arm64
@@ -437,48 +556,6 @@ jobs:
           subject-digest: ${{ steps.push-engine.outputs.digest }}
           push-to-registry: true
 
-      # Slim, single-role images alongside the "all" engine image above, for operators
-      # who don't want both runtimes in one container. Stay single-arch for now.
-      - name: Build and push slim server image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
-        with:
-          context: .
-          target: server
-          push: true
-          tags: |
-            ghcr.io/leon1706-lol/aether-vault-engine:server-latest
-            ${{ steps.dh.outputs.enabled == 'true' && '12leon/aether-vault-engine:server-latest' || '' }}
-            ghcr.io/leon1706-lol/aether-vault-engine:server-${{ github.ref_name }}
-            ${{ steps.dh.outputs.enabled == 'true' && '12leon/aether-vault-engine:server-${{ github.ref_name }}' || '' }}
-          build-args: |
-            AV_VERSION=${{ steps.meta.outputs.av_version }}
-            VCS_REF=${{ steps.meta.outputs.vcs_ref }}
-            BUILD_DATE=${{ steps.meta.outputs.build_date }}
-          cache-from: type=gha,scope=release-server
-          cache-to: type=gha,mode=max,scope=release-server
-          sbom: true
-          provenance: mode=max
-
-      - name: Build and push slim webui image
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
-        with:
-          context: .
-          target: webui
-          push: true
-          tags: |
-            ghcr.io/leon1706-lol/aether-vault-engine:webui-latest
-            ${{ steps.dh.outputs.enabled == 'true' && '12leon/aether-vault-engine:webui-latest' || '' }}
-            ghcr.io/leon1706-lol/aether-vault-engine:webui-${{ github.ref_name }}
-            ${{ steps.dh.outputs.enabled == 'true' && '12leon/aether-vault-engine:webui-${{ github.ref_name }}' || '' }}
-          build-args: |
-            AV_VERSION=${{ steps.meta.outputs.av_version }}
-            VCS_REF=${{ steps.meta.outputs.vcs_ref }}
-            BUILD_DATE=${{ steps.meta.outputs.build_date }}
-          cache-from: type=gha,scope=release-webui
-          cache-to: type=gha,mode=max,scope=release-webui
-          sbom: true
-          provenance: mode=max
-
   # The actual rollback drill (see scripts/rollback_drill.sh's own header). Non-blocking
   # to publish-pypi/github-release deliberately: this is about the Docker/DB rollback
   # path specifically, and shouldn't hold up the Python package while a finding is investigated.
@@ -495,7 +572,7 @@ jobs:
         with:
           fetch-depth: 0   # tag history — need the tag immediately before this one
 
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 

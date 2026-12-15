@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Computed facts for the docs. A fact is written `<!--fact:NAME-->value<!--/fact-->` and checked against the repo;
 `--write` rewrites the values, the default mode fails on any stale one. Facts: tests.files, cli.commands,
-exit_codes.count, formal.specs, formal.theorems, fuzz.targets, benchmarks.count, schemas.count, migrations.head."""
+exit_codes.count, formal.specs, formal.theorems, fuzz.targets, benchmarks.count, schemas.count, migrations.head, release.version."""
 from __future__ import annotations
 
 import ast
@@ -46,6 +46,16 @@ def _lean_specs() -> list[Path]:
     return sorted(p for p in (ROOT / "formal" / "AetherVaultFormal").glob("*.lean") if p.stem not in ("GenCases", "Smoke"))
 
 
+_RELEASE = re.compile(r"^## (?:v(\d+\.\d+\.\d+)\b|Phase \d+ .*?\(v(\d+\.\d+\.\d+)\))", re.M)
+
+
+def _latest_release() -> str:
+    """Highest version named by a CHANGELOG heading (`## v1.10.0 ...` or the older `## Phase N ... (v1.9.1)`)."""
+    text = (ROOT / "development" / "CHANGELOG.md").read_text(encoding="utf-8")
+    versions = [tuple(int(p) for p in (a or b).split(".")) for a, b in _RELEASE.findall(text)]
+    return ".".join(str(p) for p in max(versions)) if versions else ""
+
+
 def compute() -> dict[str, str]:
     heads = sorted(p.stem for p in (ROOT / "python" / "av_server" / "migrations" / "versions").glob("[0-9]*.py"))
     return {
@@ -58,6 +68,7 @@ def compute() -> dict[str, str]:
         "benchmarks.count": str(len(list((ROOT / "benchmarks").glob("bench_*.py")))),
         "schemas.count": str(len(list((ROOT / "python" / "av_cli" / "schemas").glob("*.json")))),
         "migrations.head": heads[-1].split("_")[0] if heads else "",
+        "release.version": _latest_release(),
     }
 
 

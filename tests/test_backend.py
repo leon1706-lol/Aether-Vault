@@ -1,0 +1,163 @@
+import json
+import subprocess
+import urllib.error
+
+import pytest
+from click.testing import CliRunner
+
+from python.av_cli import backend
+from python.av_cli.main import cli
+
+
+class Done:
+    def __init__(self, code=0):
+        self.returncode = code
+
+
+@pytest.fixture
+def settings(tmp_path):
+    return tmp_path / "desktop.json"
+
+
+def test_autostart_defaults_on_and_survives_a_bad_file(settings):
+    assert backend.autostart_enabled(settings) is True
+    settings.write_text("not json")
+    assert backend.autostart_enabled(settings) is True
+    settings.write_text("[1]")
+    assert backend.autostart_enabled(settings) is True
+
+
+def test_set_autostart_keeps_other_keys_and_replaces_a_broken_file(settings):
+    settings.write_text(json.dumps({"other": 1}))
+    backend.set_autostart(False, settings)
+    assert json.loads(settings.read_text()) == {"other": 1, "autostart_backend": False}
+    assert backend.autostart_enabled(settings) is False
+    settings.write_text("[1]")
+    backend.set_autostart(True, settings)
+    assert json.loads(settings.read_text()) == {"autostart_backend": True}
+    settings.write_text("garbage")
+    backend.set_autostart(False, settings)
+    assert backend.autostart_enabled(settings) is False
+
+
+def test_healthy_reflects_the_http_answer(monkeypatch):
+    class Response:
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    monkeypatch.setattr(backend.urllib.request, "urlopen", lambda url, timeout: Response())
+    assert backend.healthy() is True
+    monkeypatch.setattr(backend.urllib.request, "urlopen", lambda url, timeout: (_ for _ in ()).throw(urllib.error.URLError("down")))
+    assert backend.healthy() is False
+
+
+def test_docker_helpers_treat_missing_docker_and_timeouts_as_unavailable(monkeypatch):
+    monkeypatch.setattr(backend.subprocess, "run", lambda *a, **k: (_ for _ in ()).throw(OSError("no docker")))
+    assert backend._docker(["info"], 1) is None and backend.docker_ready() is False
+    monkeypatch.setattr(backend.subprocess, "run", lambda *a, **k: (_ for _ in ()).throw(subprocess.TimeoutExpired("docker", 1)))
+    assert backend._docker(["info"], 1) is None
+    monkeypatch.setattr(backend.subprocess, "run", lambda *a, **k: Done(0))
+    assert backend.docker_ready() is True
+    monkeypatch.setattr(backend.subprocess, "run", lambda *a, **k: Done(1))
+    assert backend.docker_ready() is False
+
+
+def test_start_paths(monkeypatch):
+    monkeypatch.setattr(backend, "_wait_healthy", lambda: True)
+    monkeypatch.setattr(backend, "healthy", lambda *a, **k: True)
+    assert backend.start()["already_running"] is True
+
+    monkeypatch.setattr(backend, "healthy", lambda *a, **k: False)
+    monkeypatch.setattr(backend, "docker_ready", lambda: False)
+    assert "Docker" in backend.start()["message"]
+
+    monkeypatch.setattr(backend, "docker_ready", lambda: True)
+    calls = []
+    monkeypatch.setattr(backend, "_docker", lambda args, timeout: calls.append(args[0]) or Done(0))
+    assert backend.start() == {"started": True, "already_running": False, "message": "backend started"}
+    assert calls == ["start"]
+
+    monkeypatch.setattr(backend, "_wait_healthy", lambda: False)
+    assert backend.start()["started"] is False
+
+
+def test_start_creates_the_stack_when_the_containers_do_not_exist(monkeypatch, tmp_path):
+    from python.av_cli import docker_runtime
+    from python.av_cli import main as root
+
+    monkeypatch.setattr(backend, "healthy", lambda *a, **k: False)
+    monkeypatch.setattr(backend, "docker_ready", lambda: True)
+    monkeypatch.setattr(backend, "_wait_healthy", lambda: True)
+    monkeypatch.setattr(root, "_find_source_root", lambda: tmp_path)
+    monkeypatch.setattr(docker_runtime, "resolve_compose_file", lambda root_path: (tmp_path / "compose.yml", True))
+    seen = []
+
+    def fake(args, timeout):
+        seen.append(args[0])
+        return Done(1 if args[0] == "start" else 0)
+
+    monkeypatch.setattr(backend, "_docker", fake)
+    assert backend.start()["started"] is True and seen == ["start", "compose"]
+    monkeypatch.setattr(backend, "_docker", lambda args, timeout: Done(1))
+    assert "could not start" in backend.start()["message"]
+
+
+def test_wait_healthy_polls_until_the_api_answers(monkeypatch):
+    answers = iter([False, False, True])
+    monkeypatch.setattr(backend, "healthy", lambda *a, **k: next(answers))
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    assert backend._wait_healthy(attempts=5, interval=0) is True
+    monkeypatch.setattr(backend, "healthy", lambda *a, **k: False)
+    assert backend._wait_healthy(attempts=2, interval=0) is False
+
+
+def test_stop_reports_both_outcomes(monkeypatch):
+    monkeypatch.setattr(backend, "_docker", lambda args, timeout: Done(0))
+    assert backend.stop()["stopped"] is True
+    monkeypatch.setattr(backend, "_docker", lambda args, timeout: None)
+    assert backend.stop()["stopped"] is False
+
+
+def test_status_collects_everything(monkeypatch, settings):
+    monkeypatch.setattr(backend, "SETTINGS_PATH", settings)
+    monkeypatch.setattr(backend, "healthy", lambda *a, **k: True)
+    monkeypatch.setattr(backend, "docker_ready", lambda: False)
+    assert backend.status() == {"running": True, "docker": False, "autostart": True, "url": "http://localhost:8000"}
+
+
+# -- the command ------------------------------------------------------------------------------
+
+def run(*args):
+    return CliRunner().invoke(cli, list(args))
+
+
+def test_cli_status_and_autostart_in_text_and_json(monkeypatch, settings):
+    monkeypatch.setattr(backend, "SETTINGS_PATH", settings)
+    monkeypatch.setattr(backend, "healthy", lambda *a, **k: False)
+    monkeypatch.setattr(backend, "docker_ready", lambda: True)
+    text = run("backend", "status")
+    assert text.exit_code == 0 and "backend: stopped" in text.output and "auto-start: on" in text.output
+    monkeypatch.setattr(backend, "healthy", lambda *a, **k: True)
+    assert "backend: running" in run("backend", "status").output
+    assert json.loads(run("--output", "json", "backend", "status").output)["data"]["running"] is True
+
+    assert json.loads(run("--output", "json", "backend", "autostart", "off").output)["data"] == {"autostart": False}
+    assert "auto-start: off" in run("backend", "autostart").output
+    assert "auto-start: on" in run("backend", "autostart", "on").output
+
+
+def test_cli_start_and_stop_report_failures_with_the_validation_exit_code(monkeypatch):
+    monkeypatch.setattr(backend, "start", lambda: {"started": True, "already_running": False, "message": "backend started"})
+    assert "backend started" in run("backend", "start").output
+    monkeypatch.setattr(backend, "start", lambda: {"started": False, "already_running": False, "message": "Docker is not installed or not running"})
+    failed = run("--output", "json", "backend", "start")
+    assert failed.exit_code == 15 and json.loads(failed.output)["error"]["code"] == "validation"
+    monkeypatch.setattr(backend, "stop", lambda: {"stopped": True, "message": "backend stopped"})
+    assert "backend stopped" in run("backend", "stop").output
+    monkeypatch.setattr(backend, "stop", lambda: {"stopped": False, "message": "could not stop"})
+    assert run("backend", "stop").exit_code == 15

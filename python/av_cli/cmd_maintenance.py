@@ -59,109 +59,6 @@ def _print_real_repo_speed_diagnostics(repo_root: Path) -> None:
         click.echo(f"{label:<42} {elapsed_ms:>8.1f} ms")
 
 
-def _compose_env_dict(svc: dict) -> dict:
-    """docker-compose `environment:` is either a mapping or a list of `KEY=VALUE` strings
-    — normalizes both to a plain dict. A bare `KEY` (no `=`) list entry means "pass through
-    the host's value" and has no value to migrate, so it's skipped rather than raising."""
-    env = svc.get("environment") or {}
-    if isinstance(env, dict):
-        return {k: v for k, v in env.items()}
-    return dict(e.split("=", 1) for e in env if "=" in e)
-
-
-def _doctor_compose_migrate(path_str: str, write: bool) -> None:
-    """Rewrites a pinned legacy two-container compose file (separate aether-vault-server /
-    aether-vault-webui services) into the consolidated one-container AV_ENGINE_ROLE=all
-    form. Detects the legacy shape narrowly (image name or DATABASE_URL/
-    NEXT_PUBLIC_API_URL env markers) and fails cleanly rather than guessing at an
-    unfamiliar shape. See docs/getting-started/migrate-engine-image.md."""
-    try:
-        import yaml
-    except ImportError:
-        fail(None, "validation",
-             "av doctor --compose requires PyYAML (`pip install PyYAML`), which isn't "
-             "installed. This tool only touches a compose file you point it at — it's "
-             "not needed for anything else `av` does.")
-
-    path = Path(path_str)
-    try:
-        doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    except yaml.YAMLError as exc:
-        fail(None, "validation", f"{path}: not valid YAML ({exc}).")
-    services = doc.get("services") or {}
-    if not isinstance(services, dict):
-        fail(None, "validation", f"{path}: no top-level 'services:' mapping found.")
-
-    def _is_server(svc: dict) -> bool:
-        return "aether-vault-server" in str(svc.get("image", "")) \
-            or "DATABASE_URL" in _compose_env_dict(svc)
-
-    def _is_webui(svc: dict) -> bool:
-        return "aether-vault-webui" in str(svc.get("image", "")) \
-            or "NEXT_PUBLIC_API_URL" in _compose_env_dict(svc)
-
-    server_name = next((n for n, s in services.items() if isinstance(s, dict) and _is_server(s)), None)
-    webui_name = next((n for n, s in services.items() if isinstance(s, dict) and _is_webui(s)), None)
-    if not server_name or not webui_name:
-        fail(None, "validation",
-             f"{path}: could not find both a legacy server AND webui service (looked for "
-             "an 'aether-vault-server'/'aether-vault-webui' image, or DATABASE_URL/"
-             "NEXT_PUBLIC_API_URL in each service's environment) — nothing to migrate, or "
-             "this file doesn't match the expected pre-v1.2.2 two-container shape.")
-
-    server_svc, webui_svc = services[server_name], services[webui_name]
-    merged_env = {**_compose_env_dict(webui_svc), **_compose_env_dict(server_svc)}
-    # Interpolated (V1.6.3) so `AV_ENGINE_ROLE=server` in the neighbouring .env yields an
-    # API-only container without editing the file again -- same form as the shipped
-    # compose files. Defaults to "all", exactly what this migration always produced.
-    merged_env["AV_ENGINE_ROLE"] = "${AV_ENGINE_ROLE:-all}"
-
-    engine_service: dict = {
-        "image": "ghcr.io/leon1706-lol/aether-vault-engine:latest",
-        "ports": ["8000:8000", "3000:3000"],
-        "environment": merged_env,
-        "restart": server_svc.get("restart") or webui_svc.get("restart") or "unless-stopped",
-        # Footprint cap (V1.6.3), overridable from .env like the shipped compose files.
-        "deploy": {"resources": {"limits": {"memory": "${AV_ENGINE_MEM_LIMIT:-768M}"}}},
-    }
-    # Carry forward (or set) a 30s stop_grace_period so AV_ENGINE_STOP_GRACE_SECS' drain
-    # window isn't cut short by Docker's 10s default.
-    engine_service["stop_grace_period"] = (
-        server_svc.get("stop_grace_period") or webui_svc.get("stop_grace_period") or "30s"
-    )
-    depends_on = server_svc.get("depends_on") or webui_svc.get("depends_on")
-    if depends_on:
-        engine_service["depends_on"] = depends_on
-    volumes = server_svc.get("volumes")
-    if volumes:
-        engine_service["volumes"] = volumes
-
-    new_services = {k: v for k, v in services.items() if k not in (server_name, webui_name)}
-    new_services["aether-vault-engine"] = engine_service
-    new_doc = {**doc, "services": new_services}
-    rendered = yaml.safe_dump(new_doc, sort_keys=False, default_flow_style=False)
-
-    if current_output_mode() == "json":
-        emit_json(None, "doctor", data={
-            "mode": "compose_migrate", "path": str(path), "applied": write,
-            "removed_services": [server_name, webui_name],
-            "added_service": "aether-vault-engine", "rendered": rendered,
-        })
-    else:
-        if write:
-            click.secho(
-                f"Rewriting {path}: merging '{server_name}' + '{webui_name}' into "
-                "'aether-vault-engine'.", fg="green")
-        else:
-            click.secho(
-                f"[DRY RUN] Would merge '{server_name}' + '{webui_name}' into "
-                f"'aether-vault-engine' in {path}:", fg="cyan")
-            click.echo(rendered)
-            click.secho("Pass --write to apply this rewrite in place.", fg="yellow")
-    if write:
-        atomic_write_text(path, rendered)
-
-
 @click.command()
 @click.option("--fix", is_flag=True, default=False,
               help="Repair fixable issues: re-link pointers, clear tmp leftovers, clear/retry pending-push entries.")
@@ -169,26 +66,12 @@ def _doctor_compose_migrate(path_str: str, write: bool) -> None:
               help="With --fix, preview what would be repaired without changing anything.")
 @click.option("--speed", "speed", is_flag=True, default=False,
               help="Also print a read-only timing snapshot of this repo's hot paths (index load, config load, file scan, storage stats).")
-@click.option("--compose", "compose_path", type=click.Path(exists=True, dir_okay=False), default=None,
-              help="v1.3.0: instead of diagnosing a repo, rewrite a pinned legacy "
-                   "two-container (aether-vault-server + aether-vault-webui) compose file "
-                   "at PATH into the consolidated one-container AV_ENGINE_ROLE=all form. "
-                   "Dry-run by default (prints the rewrite); pass --write to apply it. "
-                   "See docs/getting-started/migrate-engine-image.md.")
-@click.option("--write", "write_compose", is_flag=True, default=False,
-              help="With --compose, apply the rewrite in place instead of only previewing it.")
 @click.option("--resources", "resources", is_flag=True, default=False,
               help="Also report memory: this process' and the daemon's RSS, free RAM, the effective "
                    "staging worker count, and which low-memory knobs to set on this machine.")
-def doctor(fix: bool, dry_run: bool, speed: bool, compose_path: str | None, write_compose: bool,
-           resources: bool) -> None:
+def doctor(fix: bool, dry_run: bool, speed: bool, resources: bool) -> None:
     """Diagnose common repo and environment problems. Read-only by default; pass --fix to
-    repair what's safely recoverable, or --fix --dry-run to preview. `--compose PATH` is a
-    completely different mode (a compose-file migration tool, not a repo diagnostic)."""
-    if compose_path:
-        _doctor_compose_migrate(compose_path, write_compose)
-        return
-
+    repair what's safely recoverable, or --fix --dry-run to preview."""
     from .client import VaultClient
 
     repo_root = ensure_repo()
@@ -262,6 +145,14 @@ def doctor(fix: bool, dry_run: bool, speed: bool, compose_path: str | None, writ
     if baked:
         warn(f"the native `av` launcher was built for {baked}, this CLI is {__version__}: it cannot reach the "
              "daemon and falls back to Python on every call. Run `pip install -e .` (or reinstall) to rebuild it")
+
+    from .cmd_secrets import sensitive_keys
+
+    env_file = repo_root / ".env"
+    exposed = sensitive_keys(env_file.read_text(encoding="utf-8", errors="replace")) if env_file.is_file() else []
+    if exposed:
+        warn(f".env holds {len(exposed)} secret(s) in plaintext ({', '.join(exposed)}): "
+             "run `av secrets seal --remove-plain` and start from the sealed file")
 
     if client.server_available():
         ok(f"Remote server {cfg.get('remote_url')} reachable")

@@ -8,6 +8,8 @@ from click.testing import CliRunner
 from python.av_cli import cmd_registry
 from python.av_cli.main import cli
 
+pytestmark = pytest.mark.usefixtures("export_signing_key")
+
 OBJ = b"object-bytes"
 H = hashlib.sha256(OBJ).hexdigest()
 COMMIT = {"hash": "c" * 64, "tree": {"m.bin": {"hash": H, "size": 12}}}
@@ -141,10 +143,10 @@ def test_restore_failures(setup):
         "objects": [{"hash": H}, {"hash": bad}], "commits": [{"hash": "d" * 64}],
         "refs": {"p/main": "d" * 64}, "tags": {"p/tags/v": {"commit_hash": "d" * 64}}}))
     use(ref_fail=True, post_status=500)
-    failed = av("registry", "restore", str(out))
+    failed = av("registry", "restore", str(out), "--allow-unsigned")
     assert failed.exit_code == 15 and "CORRUPT archive shard" in failed.output and "missing shard" in failed.output
     assert "Restore INCOMPLETE" in failed.output
-    as_json = json.loads(av("--output", "json", "registry", "restore", str(out)).output)["data"]
+    as_json = json.loads(av("--output", "json", "registry", "restore", str(out), "--allow-unsigned").output)["data"]
     assert as_json["failed"] == 5
 
 
@@ -154,3 +156,20 @@ def test_state_file_corruption_and_helpers(tmp_path):
     with pytest.raises(SystemExit) as exc:
         cmd_registry.ctx_exit(3)
     assert exc.value.code == 3
+
+
+def test_restore_refuses_a_substituted_manifest_unless_allowed(setup):
+    root, use = setup
+    use()
+    out = root / "signed"
+    assert json.loads(av("--output", "json", "registry", "export", str(out)).output)["data"]["signed"] is True
+    key = json.loads((out / "manifest.sig").read_text())["public_key"]
+    assert av("registry", "restore", str(out), "--trusted-key", key).exit_code == 0
+    assert av("registry", "restore", str(out), "--trusted-key", "00" * 32).exit_code == 15
+    manifest = json.loads((out / "manifest.json").read_text())
+    manifest["commits"] = []
+    (out / "manifest.json").write_text(json.dumps(manifest))
+    assert av("registry", "restore", str(out), "--no-resume").exit_code == 15
+    assert av("registry", "restore", str(out), "--no-resume", "--allow-unsigned").exit_code == 0
+    (out / "manifest.sig").unlink()
+    assert av("registry", "restore", str(out), "--no-resume").exit_code == 15

@@ -1,0 +1,32 @@
+# Writer pods for the kind HA drill: each uploads small objects through the Service for DURATION seconds and reports
+# `ok=<n> failed=<n>`; a request that still fails after curl's own retries counts as failed.
+apiVersion: batch/v1
+kind: Job
+metadata: {name: av-load}
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: load
+          image: alpine:3.20
+          env:
+            - {name: BASE, value: "http://av:8000"}
+            - {name: DURATION, value: "60"}
+          command:
+            - sh
+            - -c
+            - |
+              apk add --no-cache curl >/dev/null
+              ok=0; failed=0; end=$(( $(date +%s) + DURATION )); i=0
+              while [ "$(date +%s)" -lt "$end" ]; do
+                i=$((i+1)); body="drill-$(hostname)-$i"
+                hash=$(printf '%s' "$body" | sha256sum | cut -d' ' -f1)
+                code=$(printf '%s' "$body" | curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-all-errors --retry-delay 1 \
+                  --max-time 10 -X POST --data-binary @- "$BASE/api/objects/$hash")
+                case "$code" in 200|201) ok=$((ok+1));; *) failed=$((failed+1));; esac
+                sleep 0.2
+              done
+              echo "ok=$ok failed=$failed"
+              [ "$failed" -eq 0 ]

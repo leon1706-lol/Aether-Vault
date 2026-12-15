@@ -9,6 +9,17 @@ from typing import AsyncIterator
 
 _HEX64 = re.compile(r"[0-9a-f]{64}")
 _TENANT_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
+_COMMIT_ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
+
+
+def _contained(root: Path, candidate: Path) -> Path:
+    """`candidate` normalised, or ValueError when it is not inside `root`. Every on-disk path the registry builds from request data goes through here."""
+    base = os.path.normpath(os.path.abspath(root))
+    full = os.path.normpath(os.path.abspath(candidate))
+    if full != base and not full.startswith(base + os.sep):
+        raise ValueError("path escapes the storage root")
+    return Path(full)
+
 
 class CASStorage:
     def __init__(self, base_path: Path = Path('/data')):
@@ -29,10 +40,15 @@ class CASStorage:
         if not _HEX64.fullmatch(sha256_hash):
             raise ValueError("object hash must be 64 lowercase hex characters")
         if tenant_id is None:
-            return self.objects_dir / sha256_hash[:2] / sha256_hash[2:]
+            return _contained(self.objects_dir, self.objects_dir / sha256_hash[:2] / sha256_hash[2:])
         if not _TENANT_ID.fullmatch(tenant_id):
             raise ValueError("tenant id holds characters not allowed in a path")
-        return self.objects_dir / tenant_id / sha256_hash[:2] / sha256_hash[2:]
+        return _contained(self.objects_dir, self.objects_dir / tenant_id / sha256_hash[:2] / sha256_hash[2:])
+
+    def _commit_path(self, commit_hash: str) -> Path:
+        if not _COMMIT_ID.fullmatch(commit_hash):
+            raise ValueError("commit id holds characters not allowed in a path")
+        return _contained(self.commits_dir, self.commits_dir / f"{commit_hash}.json")
 
     def _safe_ref_path(self, ref_name: str) -> Path:
         """Resolve a ref name under refs_dir, rejecting any path-traversal escape.
@@ -40,11 +56,10 @@ class CASStorage:
         Defence in depth: even though callers validate ref names, never let a crafted
         name resolve outside the refs directory (arbitrary file read/write).
         """
-        p = (self.refs_dir / ref_name).resolve()
-        refs_root = self.refs_dir.resolve()
-        if refs_root != p and refs_root not in p.parents:
-            raise ValueError(f"Ref name escapes refs directory: {ref_name}")
-        return p
+        try:
+            return _contained(self.refs_dir.resolve(), (self.refs_dir / ref_name).resolve())
+        except ValueError:
+            raise ValueError(f"Ref name escapes refs directory: {ref_name}") from None
 
     async def store_object(self, sha256_hash: str, data_stream: AsyncIterator[bytes],
                            tenant_id: str | None = None) -> Path:
@@ -112,14 +127,17 @@ class CASStorage:
         return p.stat().st_size if p else None
 
     def store_commit(self, commit_hash: str, commit_data: dict) -> None:
-        p = self.commits_dir / f"{commit_hash}.json"
+        p = self._commit_path(commit_hash)
         temp_p = p.with_suffix('.tmp')
         with open(temp_p, 'w') as f:
             json.dump(commit_data, f, indent=2)
         shutil.move(temp_p, p)
 
     def get_commit(self, commit_hash: str) -> dict | None:
-        p = self.commits_dir / f"{commit_hash}.json"
+        try:
+            p = self._commit_path(commit_hash)
+        except ValueError:
+            return None
         if not p.exists():
             return None
         with open(p, 'r') as f:

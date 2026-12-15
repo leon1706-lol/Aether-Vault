@@ -67,3 +67,16 @@ def test_lessons_show_downloads_a_missing_document(repo, monkeypatch):
     client.download_object = lambda oid, dest: True
     monkeypatch.setattr(cmd_lessons, "_client", lambda root: client)
     assert len(reads) == 0 and av("--output", "json", "lessons", "show").exit_code == 0 and len(reads) == 2
+
+
+def test_lessons_search_lists_matches_and_handles_none(repo, monkeypatch):
+    row = {"id": "abcdefghij", "object_id": "o" * 64, "created_at": "2026-01-01T00:00:00"}
+    monkeypatch.setattr(cmd_lessons, "_client", lambda root: Client(reply=Resp(200, {"lessons": [row]})))
+    text = av("lessons", "search", "warm")
+    assert text.exit_code == 0 and "abcdefgh" in text.output
+    data = av("--output", "json", "lessons", "search", "warm", "--limit", "5")
+    assert data.exit_code == 0 and '"lessons"' in data.output
+    monkeypatch.setattr(cmd_lessons, "_client", lambda root: Client(reply=Resp(500)))
+    assert "No lessons version mentions that." in av("lessons", "search", "warm").output
+    monkeypatch.setattr(cmd_lessons, "_client", lambda root: Client(online=False))
+    assert av("lessons", "search", "warm").exit_code == 13

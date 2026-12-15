@@ -7,6 +7,8 @@ numpy. Every other format needs its library (extra `sci`); a missing one raises 
 """
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import math
 import os
@@ -467,11 +469,15 @@ def open_container(path: str | Path, kind: str | None = None) -> Container:
         raise SciError(f"{os.path.basename(path)}: no reader for this file type")
     if not os.path.isfile(path):
         raise SciError(f"{path}: no such file")
+    noise = io.StringIO()
     try:
-        return _READERS[kind](path)
+        # meshio's OFF reader prints its error and calls sys.exit(1); that must neither end the process nor reach stdout.
+        with contextlib.redirect_stdout(noise), contextlib.redirect_stderr(noise):
+            return _READERS[kind](path)
     except SciError:
         raise
     except ImportError as error:
         raise SciError(f"{path}: a library needed for {kind} files could not be imported ({error})") from None
-    except Exception as error:
-        raise SciError(f"{path}: cannot read as {kind} ({type(error).__name__}: {str(error)[:160]})") from None
+    except (Exception, SystemExit) as error:
+        detail = str(error) if isinstance(error, Exception) else " ".join(noise.getvalue().split())
+        raise SciError(f"{path}: cannot read as {kind} ({type(error).__name__}: {detail[:160]})") from None

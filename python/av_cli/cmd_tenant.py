@@ -124,3 +124,50 @@ def tenant_resume(tenant_ref: str) -> None:
         emit_json(None, "tenant resume", data=result)
         return
     click.secho(f"Tenant '{result['slug']}' active.", fg="green")
+
+
+@tenant.group(name="entitlements")
+def tenant_entitlements() -> None:
+    """A tenant's plan: which paid features it may use and how many active users it may have."""
+
+
+@tenant_entitlements.command(name="show")
+@click.argument("tenant_ref")
+def entitlements_show(tenant_ref: str) -> None:
+    """Show TENANT_REF's entitlements (none = unrestricted)."""
+    from .admin_http import call
+
+    result = call(ensure_repo(), "tenant entitlements show", "GET", f"/api/tenants/{tenant_ref}/entitlements",
+                  missing=f"No such tenant '{tenant_ref}'.")
+    if current_output_mode() == "json":
+        emit_json(None, "tenant entitlements show", data=result)
+        return
+    record = result["entitlements"]
+    if record is None:
+        click.echo(f"{result['slug']}: unrestricted (no entitlements set)")
+        return
+    seats = record["seats"] or "unlimited"
+    click.echo(f"{result['slug']}: plan={record['plan']} seats={seats} features={', '.join(record['features']) or 'none'}")
+
+
+@tenant_entitlements.command(name="set")
+@click.argument("tenant_ref")
+@click.option("--plan", default=None, help="community | team | enterprise | custom (defaults come from the plan).")
+@click.option("--seats", default=None, type=click.IntRange(min=0), help="Active users allowed; 0 = unlimited.")
+@click.option("--feature", "features", multiple=True, help="Enabled feature (repeatable; sso, scim, audit_export, rsi, or *).")
+@click.option("--clear", is_flag=True, help="Remove the record: the tenant becomes unrestricted again.")
+def entitlements_set(tenant_ref: str, plan: str | None, seats: int | None, features: tuple, clear: bool) -> None:
+    """Set TENANT_REF's plan, seat limit and enabled features."""
+    from .admin_http import call
+
+    if clear == bool(plan or seats is not None or features):
+        fail(None, "validation", "Give --clear, or --plan/--seats/--feature (not both).", command="tenant entitlements set")
+    body: dict = {"plan": None} if clear else {k: v for k, v in
+                                               (("plan", plan), ("seats", seats), ("features", list(features) or None))
+                                               if v is not None}
+    result = call(ensure_repo(), "tenant entitlements set", "PUT", f"/api/tenants/{tenant_ref}/entitlements",
+                  json_body=body, missing=f"No such tenant '{tenant_ref}'.")
+    if current_output_mode() == "json":
+        emit_json(None, "tenant entitlements set", data=result)
+        return
+    click.secho(f"Updated entitlements of {result['slug']}.", fg="green")

@@ -84,3 +84,13 @@ formal/.lake/
 
 # MkDocs build output
 /site/
+
+# OpenTofu / Terraform
+.terraform/
+terraform.tfstate*
+*.tfvars
+webui/coverage/
+desktop/.updater.key
+desktop/node_modules/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/

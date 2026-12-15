@@ -1,0 +1,50 @@
+name: Kubernetes HA Drill
+
+# The Helm chart on a real kind cluster: two replicas, one pod deleted under write load, no lost write.
+# Weekly and on demand, because it builds the image and boots a cluster (~10 min). A failure opens an issue.
+
+on:
+  schedule:
+    - cron: "0 5 * * 1"   # Mondays 05:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: k8s-ha-drill
+  cancel-in-progress: false
+
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Install Helm
+        uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4 # v4
+        with:
+          version: "v3.15.0"
+
+      - name: Create the kind cluster
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with:
+          cluster_name: av-drill
+
+      - name: Run the drill
+        timeout-minutes: 20
+        env:
+          KIND_CLUSTER: av-drill
+        run: bash scripts/k8s_ha_drill.sh
+
+      - name: Open an issue when the drill fails
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Kubernetes HA drill failed" \
+            --body "The weekly drill failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

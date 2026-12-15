@@ -145,3 +145,83 @@ def test_incident_rollback_freezes_then_rolls_back(repo, monkeypatch):
     assert result.exit_code == 0, result.output
     assert json.loads(result.output)["data"]["frozen"] is True
     assert (repo / ".av" / "improver" / "current").read_text(encoding="utf-8").strip() == "improver-abc"
+
+
+def _incident_client(monkeypatch, packs):
+    import python.av_cli.client as client_module
+
+    posts = []
+
+    class _Resp:
+        def __init__(self, status, body):
+            self.status_code, self._body, self.text = status, body, json.dumps(body)
+
+        def json(self):
+            return self._body
+
+    class _Session:
+        def get(self, url, params=None, timeout=None):
+            if url.endswith("/api/policy-packs"):
+                return _Resp(200, {"policy_packs": packs})
+            return _Resp(200, {"frozen": False})
+
+        def post(self, url, json=None, timeout=None):
+            posts.append((url, json))
+            if url.endswith("/api/policy-packs"):
+                return _Resp(packs_status[0], {"id": "pack-new"})
+            return _Resp(200, {"project_id": "p", "frozen": True, "reason": "x"})
+
+    class _Client(client_module.VaultClient):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            self.session = _Session()
+
+        def server_available(self):
+            return True
+
+    packs_status = [201]
+    monkeypatch.setattr(client_module, "VaultClient", _Client)
+    return posts, packs_status
+
+
+def _two_commits(repo):
+    (repo / "m.txt").write_text("one", encoding="utf-8")
+    invoke("add", "m.txt")
+    invoke("commit", "-m", "one", "--no-upload")
+    (repo / "m.txt").write_text("two", encoding="utf-8")
+    invoke("add", "m.txt")
+    invoke("commit", "-m", "two", "--no-upload")
+
+
+def test_incident_rollback_all_returns_pack_and_model_ref(repo, monkeypatch):
+    posts, _ = _incident_client(monkeypatch, [{"id": "p2", "object_id": "b" * 64}, {"id": "p1", "object_id": "a" * 64}])
+    (repo / ".av" / "improver").mkdir(parents=True, exist_ok=True)
+    (repo / ".av" / "improver" / "last_good").write_text("imp-1", encoding="utf-8")
+    _two_commits(repo)
+    from python.av_cli import refs
+
+    branch, tip = refs.head_state(repo)
+    result = invoke_json("incident", "rollback", "--all", "--model-to", "HEAD~1")
+    assert result.exit_code == 0, result.output
+    data = json.loads(result.output)["data"]
+    assert data["frozen"] and data["policy_pack"] == {"rolled_back": True, "pack_id": "pack-new",
+                                                      "restored_from": "p1", "replaced": "p2"}
+    assert data["model"]["branch"] == branch and data["model"]["from"] == tip and data["model"]["to"] != tip
+    assert any(body and body.get("object_id") == "a" * 64 and body["prev_id"] == "p2" for _, body in posts)
+
+
+def test_incident_rollback_all_text_and_edge_cases(repo, monkeypatch):
+    posts, status = _incident_client(monkeypatch, [{"id": "only", "object_id": "a" * 64}])
+    (repo / ".av" / "improver").mkdir(parents=True, exist_ok=True)
+    (repo / ".av" / "improver" / "last_good").write_text("imp-1", encoding="utf-8")
+    assert invoke("incident", "rollback", "--model-to", "HEAD~1").exit_code != 0
+    text = invoke("incident", "rollback", "--all")
+    assert text.exit_code == 0 and "no earlier policy pack" in text.output
+    _incident_client(monkeypatch, [{"id": "p2", "object_id": "b" * 64}, {"id": "p1", "object_id": "a" * 64}])
+    _two_commits(repo)
+    both = invoke("incident", "rollback", "--all", "--model-to", "HEAD~1")
+    assert both.exit_code == 0 and "p1"[:8] in both.output and "Model ref:" in both.output
+    posts, status = _incident_client(monkeypatch, [{"id": "p2", "object_id": "b" * 64}, {"id": "p1", "object_id": "a" * 64}])
+    status[0] = 422
+    refused = invoke_json("incident", "rollback", "--all")
+    assert refused.exit_code == 15 and json.loads(refused.output)["error"]["code"] == "validation"

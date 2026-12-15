@@ -47,6 +47,7 @@ _SERIAL_FILES = {
     "test_server_scim.py", "test_server_rsi_api.py", "test_server_saml.py", "test_server_oidc.py", "test_server_hardening.py", "test_server_gaps.py",
     "test_server_route_matrix.py", "test_daemon.py", "test_perf_gate.py", "test_memory_gate.py", "test_speedcheck.py", "test_server.py",
     "test_engine_healthcheck.py", "test_launcher_native.py", "test_benchmark_mapping.py",
+    "test_server_auth_hardening.py", "test_entitlements.py",  # live database: rows and token caches would race
     "test_benchmark_lowmem.py", "test_lowmem_tests.py",
     "test_wheel_packaging.py",  # concurrent wheel builds fight over build/
 }
@@ -147,6 +148,21 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
 TEARDOWN_WATCHDOG_SECONDS = 120.0
 
 
+def dump_exit_blockers(stream=None) -> list[str]:
+    """Names of the live non-daemon threads (what keeps the interpreter from exiting), and every thread's stack, written to `stream`."""
+    import traceback
+
+    stream = stream or sys.stderr
+    live = {t.ident: t for t in threading.enumerate()}
+    blockers = [f"{t.name} ({type(t).__name__})" for t in live.values() if t is not threading.current_thread() and not t.daemon]
+    print(f"teardown watchdog: non-daemon threads still alive: {blockers or 'none'}", file=stream, flush=True)
+    for ident, frame in sys._current_frames().items():
+        thread = live.get(ident)
+        print(f"--- thread {thread.name if thread else ident} (daemon={thread.daemon if thread else '?'})", file=stream)
+        print("".join(traceback.format_stack(frame)), file=stream, end="", flush=True)
+    return blockers
+
+
 def teardown_watchdog(tests_failed, *, seconds: float = TEARDOWN_WATCHDOG_SECONDS, exit_process=os._exit) -> threading.Timer:
     """After the last test: if the process hasn't gone in `seconds`, say so and leave with what the tests decided. On Windows CI a shutdown hang at pool close
     (Probleme.md #184, #214) outlives every passing test until the job's timeout, and reads as a cancelled run. `tests_failed` is read when it fires."""
@@ -154,6 +170,7 @@ def teardown_watchdog(tests_failed, *, seconds: float = TEARDOWN_WATCHDOG_SECOND
     def leave() -> None:
         status = 1 if tests_failed() else 0
         print(f"\nteardown watchdog: still alive {seconds:.0f}s after the last test, a shutdown hang; leaving with status {status}", file=sys.stderr, flush=True)
+        dump_exit_blockers()
         exit_process(status)
 
     timer = threading.Timer(seconds, leave)
@@ -167,3 +184,34 @@ def pytest_runtest_teardown(item, nextitem):
     if nextitem is None and os.environ.get("CI") and sys.platform == "win32":
         teardown_watchdog(lambda: item.session.testsfailed > 0)
 
+
+
+@pytest.fixture(autouse=True)
+def _no_shared_registry_clients():
+    """`client.shared_client` caches per process; tests patch VaultClient, so each starts and ends with an empty cache.
+    `av_cli.client` and `python.av_cli.client` are distinct module objects with a cache each, so both are cleared."""
+    def clear():
+        for name in ("python.av_cli.client", "av_cli.client"):
+            module = sys.modules.get(name)  # never import here: a test may have patched importlib.import_module
+            if module is None:
+                continue
+            drop = getattr(module, "drop_shared_clients", None)  # a test may have swapped in a stub module
+            if drop:
+                drop()
+
+    clear()
+    yield
+    clear()
+
+
+@pytest.fixture
+def export_signing_key(tmp_path_factory, monkeypatch):
+    """An ed25519 key for `av registry export` / `av admin backup`, which sign their manifest when one is configured."""
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    path = tmp_path_factory.mktemp("exportkey") / "sign.pem"
+    path.write_bytes(Ed25519PrivateKey.generate().private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+    monkeypatch.setenv("AV_AUDIT_SIGNING_KEY_PATH", str(path))
+    return path
