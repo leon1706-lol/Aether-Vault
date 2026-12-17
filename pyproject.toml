@@ -122,7 +122,8 @@ sso = ["authlib>=1.3", "pyjwt[crypto]>=2.8"]
 # repo doesn't control and can't override without genuinely breaking SAML. Reverted;
 # see .trivyignore for the accepted-risk entry this leaves, and Probleme.md #137 for
 # the full account.
-saml = ["pysaml2>=7.5"]
+# python-multipart reads the form the identity provider posts back.
+saml = ["pysaml2>=7.5", "python-multipart>=0.0.22"]
 
 [project.scripts]
 # V1.6.0: `av` is deliberately NOT a `[project.scripts]` entry here -- it is injected

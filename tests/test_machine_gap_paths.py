@@ -296,7 +296,7 @@ def fake_torch(available=True, close=True, cap="8.9", raises=False):
         return np.random.default_rng(0).standard_normal(shape).astype("float32").view(T)
 
     class Linear:
-        def __init__(self, a, b): self.weight = np.ones(3).view(T); self.weight.grad = np.ones(3).view(T)
+        def __init__(self, a, b): self.weight = types.SimpleNamespace(grad=np.ones(3).view(T))
         def cuda(self): return self
         def __call__(self, x):
             if raises:
@@ -344,6 +344,8 @@ def test_verify_hardware_full_cuda_run(monkeypatch):
         checks = machine.verify_hardware(quick=True, torch_module=tm)
         names = [c["name"] for c in checks]
         assert "cuda" in names and any(n.startswith("matmul") for n in names) and "bf16 autocast" in names
+        bf16 = next(c for c in checks if c["name"] == "bf16 autocast")
+        assert bf16["status"] == ("fail" if "bf16 unsupported" in bf16["detail"] else "ok")
     monkeypatch.setitem(sys.modules, "torch", fake_torch(close=False))
     assert [c for c in machine.verify_hardware(quick=True, torch_module=sys.modules["torch"]) if c["name"].startswith("matmul")][0]["status"] == "fail"
 

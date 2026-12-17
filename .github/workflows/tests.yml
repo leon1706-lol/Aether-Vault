@@ -405,6 +405,10 @@ jobs:
       - name: Run framework-plugin tests (+ signed-commit gate)
         run: pytest tests/test_plugins.py tests/test_signing.py -v --cov=python --cov-fail-under=0
 
+      # The only measured job with PyTorch installed, so the checkpoint reader and the tensor compare run here.
+      - name: Run the PyTorch tests of the research tools
+        run: pytest tests/test_sci.py tests/test_formats_gap_paths.py -k torch -v --cov=python --cov-append --cov-fail-under=0
+
       # pytest-cov leaves one combined `.coverage`, which the upload pattern would miss.
       - name: Name the coverage data for upload
         if: always()

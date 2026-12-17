@@ -13,6 +13,22 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 249. The price calculator hid storage costs
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-17)
+
+**Problem:** the storage limit defaulted to 0, so any amount of data gave the same price, and choosing Pro with more than one user showed only an error.
+**Fix:** an empty limit means no limit, Pro fixes the users at one, and the total is broken down.
+**Verification:** `webui/src/app/__tests__/pricing-calculator.test.ts` and a browser run of the built page.
+
+### 248. SAML sign-in could not work in the engine image
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-17)
+
+**Problem:** the SAML callback reads a posted form, which needs `python-multipart`; no extra listed it, so the shipped image answered every SAML response with an error. CI never ran the SAML tests, so nothing noticed.
+**Fix:** `python-multipart` is part of the `saml` extra, and the database job installs that extra.
+**Verification:** `tests/test_server_saml.py` in the `server-tests` CI job.
+
 ### 247. Batch download failed without the database when one object was missing
 
 **Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-17)

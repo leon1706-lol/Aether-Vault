@@ -39,18 +39,39 @@
   }
   function calculate() {
     var out = doc.getElementById("calc-result");
-    var plan = form.elements.plan.value;
+    var id = form.elements.plan.value, plan = catalog.plans[id], users = form.elements.users;
+    // A plan for one person takes the number of users out of the question.
+    users.disabled = plan.max_users === 1;
+    if (users.disabled) users.value = 1;
+    var count = Number(users.value), gb = Number(form.elements.storage.value), limit = form.elements.cap.value;
     try {
-      var bill = invoiceLines(catalog, plan, Number(form.elements.users.value), Number(form.elements.storage.value), [],
-                              Math.round(Number(form.elements.cap.value) * 100));
-      var total = company() ? bill.total : bill.total + roundHalfUp(bill.total * vat.basis_points, 10000);
-      out.textContent = euros(total) + " a month " + (company() ? "plus VAT" : "including VAT")
-        + (bill.storage ? " (" + euros(bill.storage) + " net of it for extra storage)" : "");
+      // Without a limit the whole extra storage is shown; a limit caps what is charged.
+      var cap = limit === "" ? Number.MAX_SAFE_INTEGER : Math.round(Number(limit) * 100);
+      var bill = invoiceLines(catalog, id, count, gb, [], cap);
+      var vatCents = company() ? 0 : roundHalfUp(bill.total * vat.basis_points, 10000);
+      var included = plan.storage_gb + plan.storage_per_user_gb * count;
+      var extraGb = Math.max(0, gb - included);
+      var parts = [];
+      if (bill.base) parts.push("base " + euros(bill.base));
+      if (bill.users) parts.push(plan.included_users ? (count - plan.included_users) + " extra users " + euros(bill.users)
+        : count + " users " + euros(bill.users));
+      parts.push(extraGb ? extraGb.toLocaleString("en") + " GB over the included " + included.toLocaleString("en") + " GB " + euros(bill.storage)
+        : included.toLocaleString("en") + " GB storage included");
+      if (vatCents) parts.push(vat.name + " VAT " + euros(vatCents));
+      var short = bill.storage < extraGb * plan.overage_cents_per_gb;
+      lines(out, euros(bill.total + vatCents) + " a month " + (company() ? "plus VAT" : "including VAT"),
+            parts.join(" \u00b7 ") + (short ? ". Your limit does not cover all of it: uploads beyond it are refused." : ""));
     } catch (error) {
-      out.textContent = error.message === "too many users"
-        ? catalog.plans[plan].title + " allows at most " + catalog.plans[plan].max_users + " users."
-        : "Enter whole numbers of users and GB.";
+      lines(out, error.message === "too many users"
+        ? plan.title + " allows at most " + plan.max_users + " users. Choose a larger plan."
+        : "Enter whole numbers of users and GB.", "");
     }
+  }
+  function lines(out, total, detail) {
+    var small = doc.createElement("small");
+    small.textContent = detail;
+    out.textContent = total;
+    out.appendChild(small);
   }
   function update() { prices(); if (form) calculate(); }
   doc.querySelectorAll('input[name="buyer"]').forEach(function (i) { i.addEventListener("change", update); });

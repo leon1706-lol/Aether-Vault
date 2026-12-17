@@ -162,6 +162,7 @@ table.compare th:first-child,table.compare td:first-child{text-align:left}
 .calc label{display:flex;flex-direction:column;gap:.35rem;font-size:13px;color:var(--muted-fg)}
 .calc input,.calc select,.tools input,.tools select{height:40px;padding:0 .75rem;border-radius:.625rem;border:1px solid var(--border);background:var(--card);color:var(--fg);font:14px var(--font-sans)}
 .calc output{grid-column:1/-1;font-size:1.25rem;font-weight:600}
+.calc output small{display:block;margin-top:.25rem;font-size:13px;font-weight:400;color:var(--muted-fg)}.calc input:disabled{opacity:.5}
 .tools{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin:1rem 0}
 .tools input{flex:1;min-width:12rem}
 .legal{max-width:48rem}
