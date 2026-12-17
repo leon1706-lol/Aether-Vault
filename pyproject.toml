@@ -215,6 +215,8 @@ warn_return_any = false
 source = ["python", "scripts"]
 # Branch coverage is measured and ratcheted; line coverage is the gate (see `fail_under`).
 branch = true
+# The server awaits the database through greenlets; without this the older tracer (Python < 3.14) loses those lines.
+concurrency = ["greenlet", "thread"]
 # One data file per process, combined by `coverage combine`: subprocess patching covers the daemon and CLI children, and
 # relative paths let data from Linux, macOS and Windows runners merge into one report.
 parallel = true

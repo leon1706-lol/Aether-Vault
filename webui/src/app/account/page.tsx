@@ -47,6 +47,19 @@ interface Trial {
 
 const gb = (bytes: number) => `${(bytes / 1e9).toFixed(2)} GB`;
 
+// Shown only where nothing is sold yet; take it out when the hosted cloud opens.
+const WAITLIST_URL = "https://github.com/leon1706-lol/Aether-Vault/discussions/categories/waitlist";
+
+function CloudWaitlist() {
+  return (
+    <p className="muted">
+      The hosted cloud is not open yet.{" "}
+      <a href={WAITLIST_URL} target="_blank" rel="noopener noreferrer">Join the waitlist</a>
+      {isDesktop() && <> ({WAITLIST_URL})</>}
+    </p>
+  );
+}
+
 export function PlanSection({ go }: { go: (url: string) => void }) {
   const billing = useLoad(() => api<Billing>("GET", "/api/billing/status"));
   const trial = useLoad(() => api<Trial>("GET", "/api/account/trial"));
@@ -105,7 +118,10 @@ export function PlanSection({ go }: { go: (url: string) => void }) {
 
       <Section title="Billing">
         {billing.data?.mode === "off" ? (
-          <p className="muted">This server does not sell anything.</p>
+          <>
+            <p className="muted">This server does not sell anything.</p>
+            <CloudWaitlist />
+          </>
         ) : sub ? (
           <div className="command-form">
             <Field label="Users" type="number" min={1} value={users} onChange={(e) => setUsers(e.target.value)} />
@@ -398,6 +414,7 @@ function Account({ go }: { go: (url: string) => void }) {
           {me.error && <p className="muted">{me.error}</p>}
           <SignInForm onDone={me.reload} />
           <a href="/connect">Change the server, or create an account with an invite code</a>
+          <CloudWaitlist />
         </Section>
       ) : (
         <>

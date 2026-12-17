@@ -29,6 +29,7 @@ PROFILES: dict[str, tuple[tuple[str, ...] | None, tuple[str, ...]]] = {
     "fuzz": ((), (f"-r {(ROOT / 'requirements' / 'fuzz.txt').as_posix()}",)),
     "dev": (("dev",), ()),
     "dev-sign": (("dev", "sign", "sso", "ask", "s3", "azure"), ()),
+    "dev-server": (("dev", "sign", "sso", "saml", "ask", "s3", "azure"), ()),
     "dev-sci": (("dev", "sci"), ()),
     "dev-all": (("dev", "watch", "sci", "math", "quant", "sign", "sso", "ask", "s3", "azure"), ()),
     "dev-bench": (("dev", "benchmarks", "sign"), ()),

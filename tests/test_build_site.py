@@ -216,6 +216,8 @@ def test_prices_come_from_the_plan_file(tmp_path):
     assert "{{" not in text and "mailto:" not in text
     assert site.money(150000) == "€1,500" and site.money(3) == "€0.03"
     assert "(Coming soon)" in site.feature_label("sso", {"soon": ["sso"]})
+    home = (tmp_path / "index.html").read_text(encoding="utf-8")
+    assert "Join the cloud waitlist" in home and ">Waitlist</a>" in home.split("</header>")[0] and "{{" not in home
 
 
 def test_the_live_cloud_needs_complete_legal_pages(tmp_path):
@@ -233,7 +235,7 @@ def test_the_live_cloud_needs_complete_legal_pages(tmp_path):
     pricing = (tmp_path / "live" / "pricing.html").read_text(encoding="utf-8")
     assert "av billing upgrade team" in pricing and "Join the waitlist" not in pricing
     index = (tmp_path / "live" / "index.html").read_text(encoding="utf-8")
-    assert "Pick a build" in index and "av cloud on" in index
+    assert "Pick a build" in index and "av cloud on" in index and "waitlist</a>" not in index.lower()
     _copy_site(tmp_path / "mail", contact_email="hi@example.org")
     site.build(tmp_path / "wait", root=tmp_path / "mail")
     assert "mailto:hi@example.org" in (tmp_path / "wait" / "pricing.html").read_text(encoding="utf-8")

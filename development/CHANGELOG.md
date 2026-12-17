@@ -19,6 +19,8 @@ Accounts, plans, billing (switched off), an owner and admin side, teamwork featu
 - **Licensing**: PolyForm Noncommercial plus a draft exception for companies of up to three people and a draft commercial license; CI fails on a GPL or AGPL package in what is shipped.
 
 ### Fixed
+- **The cloud waitlist can be reached.** Links in the website's header, footer and teams section and on the web UI's account page.
+- **Batch download works without the database again.** A missing object made the request fail instead of being left out.
 - **Security**: tenant routes are platform-only, a grant cannot exceed the granter's rights, readers cannot push, project roles apply to their project only, webhook and OIDC addresses cannot reach internal hosts, objects are cached privately, the ref route checks tenancy, the last admin is protected and audit pruning keeps the chain verifiable.
 - **Tests can no longer add trusted license keys**: the suite works on a copy of the shipped key list.
 - **Code scanning**: stored provider ids in sign-in cookies, one plain containment check for storage paths, keyed hashing of cached client tokens, owner-only backup files and an allow-listed download address on the website.

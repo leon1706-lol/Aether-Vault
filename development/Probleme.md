@@ -13,6 +13,14 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 247. Batch download failed without the database when one object was missing
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-17)
+
+**Problem:** V1.11.0 looks up missing files in a workspace's own bucket through the database, so with the database down `/api/sync/batch-download` answered with an error instead of the files on disk.
+**Fix:** The lookup treats an unreachable database as "nothing in a bucket".
+**Verification:** `tests/test_batch_download.py::test_server_streams_each_known_object_and_omits_unknown_ones`, which now runs with the database unreachable; the CI Linux jobs found it.
+
 ### 246. Tests added their own keys to the shipped license key list
 
 **Status:** fixed (v1.11.0) · high

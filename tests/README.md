@@ -1,6 +1,6 @@
 # tests
 
-Owns Aether-Vault's pytest suite: 4,983 tests across 327 files covering the CLI, the
+Owns Aether-Vault's pytest suite: 4,529 tests across 327 files covering the CLI, the
 C++ bindings, the live registry server, the plugins, and the webui logic. Run with
 `pytest tests/ -q` (or `av test`); the skip-summary hook prints WHY anything skipped.
 

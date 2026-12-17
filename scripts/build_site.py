@@ -373,6 +373,10 @@ def build(out: Path, root: Path = ROOT, version: str | None = None) -> list[str]
     live = config["cloud_live"]
     common = {"version": html.escape(version), "repo": REPO_URL, "site_url": html.escape(site_url),
               "download": DOWNLOAD, "nav_action": "Download" if config["downloads_live"] else "Install"}
+    # The waitlist is offered in the header, the footer and the teams section until the cloud is live.
+    waitlist = html.escape(config["waitlist_url"])
+    common["waitlist_link"] = "" if live else f'<a href="{waitlist}">Waitlist</a>'
+    common["waitlist_button"] = "" if live else f' <a class="btn primary" href="{waitlist}">Join the cloud waitlist</a>'
     hero, download_section = download_parts(config["downloads_live"])
     cloud_answer = ("Yes. Cloud sync is off until you switch it on with <code>av cloud on</code>." if live else
                     f'Not yet. It is built and will open later; <a href="{html.escape(config["waitlist_url"])}">join '

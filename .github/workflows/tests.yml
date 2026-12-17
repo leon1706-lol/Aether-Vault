@@ -497,10 +497,10 @@ jobs:
           python-version: "3.10"
 
       - name: Install Aether-Vault (builds the C++ core via pybind11)
-        # [sign] so TestSsoCrypto's real Fernet-encryption path is exercised somewhere
+        # dev-server is dev-sign plus [saml], so the SAML routes run and are measured here; [sign] so TestSsoCrypto's real Fernet-encryption path is exercised somewhere
         # against live Postgres+Redis -- test_server.py importorskip()s it when absent.
         run: |
-          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-server.txt
           pip install --no-deps --no-build-isolation -e .
 
       - name: Start aether-vault-server (for the real-wire test)
@@ -535,7 +535,10 @@ jobs:
 
       # Every test file that uses the server fixtures, so a new one cannot be forgotten here.
       - name: Run av_server tests (TestClient + real-wire) against live Postgres + Redis
-        run: pytest tests/test_server.py $(grep -lE "from test_(server|accounts) import" tests/test_*.py) -v --cov=python --cov-fail-under=0
+        run: |
+          # The file list is meant to split into one argument per file.
+          # shellcheck disable=SC2046
+          pytest tests/test_server.py $(grep -lE "from test_(server|accounts) import" tests/test_*.py) -v --cov=python --cov-fail-under=0
 
       # pytest-cov leaves one combined `.coverage`, which the upload pattern would miss.
       - name: Name the coverage data for upload

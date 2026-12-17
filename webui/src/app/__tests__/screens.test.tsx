@@ -209,6 +209,7 @@ describe("account page", () => {
     render(<AccountPage />);
     expect(await screen.findByText("sign in required")).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("nothing changed");
+    expect(screen.getByRole("link", { name: "Join the waitlist" })).toBeInTheDocument();
   });
 
   it("shows everything about the account and acts on it", async () => {
@@ -315,6 +316,8 @@ describe("plan and billing", () => {
     registry({ "GET /api/billing/status": status(null, { mode: "off" }), "GET /api/account/trial": { used: false } });
     render(<PlanSection go={vi.fn()} />);
     expect(await screen.findByText("This server does not sell anything.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Join the waitlist" })).toHaveAttribute("href",
+      expect.stringMatching(/discussions\/categories\/waitlist$/));
   });
 
   it("goes to the payment page through the window from the page itself", async () => {

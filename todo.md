@@ -40,7 +40,7 @@ first commit (the same for every tool, nothing to deduplicate yet).
 ## Needs you
 
 - `av owner init` (writes the admin key to the Desktop) and `av owner license-keygen` (license keys cannot be issued before it).
-- GitHub: turn on Discussions with a "Waitlist" category; set `TAURI_SIGNING_PRIVATE_KEY`, its password and `WIKI_TOKEN`.
+- GitHub: set the Actions secrets `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` and `WIKI_TOKEN`.
 - Try the installed desktop app once (it was checked as a built binary, not through the installer).
 - [ ] **Have a lawyer check the license drafts** (the small-company exception on top of PolyForm Noncommercial and the commercial
   license text), together with the terms, privacy, withdrawal and data processing drafts, before anything is sold.
@@ -56,4 +56,5 @@ Everything is built and switched off. Nothing costs money until these steps are 
 - [ ] Register the GitHub and Google sign-in apps; switch email to the domain address.
 - [ ] Run `av owner launch-check` until it is green, then set `AV_BILLING_MODE=live`.
 - [ ] Make one real purchase and one refund yourself.
-- [ ] Turn on av-vault-cloud (`cloud_live: true`) and write to the waitlist.
+- [ ] Turn on av-vault-cloud (`cloud_live: true`), take the waitlist note out of the web UI (`CloudWaitlist` on the account
+  page), and write to the waitlist.

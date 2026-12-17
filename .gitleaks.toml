@@ -36,4 +36,14 @@ regexes = [
   # phase, torn down at the end of the same script run.
   '''owner-secret-xyz''',
   '''alice-token-123''',
+  # tests/desktop_vectors.json: fixed made-up keys and ciphertext that keep the Rust and Python formats identical.
+  '''AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=''',
+  '''M0RwqsadbF40/BRhWZ7K0eLaATi8s2y1AvIqSXLPDMs=''',
+  '''Q8O9zRIGyCaBfHK5I5QO8bSjYx/e5CwzYVoq\+d52ZzM=''',
+  '''AwMDAwMDAwMDAwMDXtzCYDlNLTFYemN\+ijScaZ5P''',
+  # tests/test_owner_support.py: made-up owner keys for a throwaway test database.
+  '''Owner-Key-123456''',
+  '''wrong-key-123''',
+  '''third-key-1234''',
+  '''fourth-key-1234''',
 ]

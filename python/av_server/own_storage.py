@@ -12,6 +12,7 @@ from pathlib import Path
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy import delete, func, select
+from sqlalchemy.exc import SQLAlchemyError
 
 from . import authz, backends, edition, netguard, plan_state, usage
 from .database import async_session_factory, get_session
@@ -97,14 +98,17 @@ async def find_many(tenant_id: str, hashes: list[str]) -> dict:
     """{hash: (client, size)} for those of `hashes` that are in a bucket."""
     if not hashes:
         return {}
-    async with async_session_factory() as db:
-        db.info["tenant_id"] = tenant_id
-        rows = (await db.execute(select(DBStorageBackend, DBObject.hash, DBObject.size).join(
-            DBObjectLocation, DBObjectLocation.backend_id == DBStorageBackend.id).join(
-            DBObject, (DBObject.tenant_id == DBObjectLocation.tenant_id) & (DBObject.hash == DBObjectLocation.hash)
-        ).where(DBObjectLocation.tenant_id == tenant_id, DBObjectLocation.hash.in_(hashes),
-                DBObjectLocation.tier == "hot"))).all()  # cold ones are asked for one by one
-        return {sha256: (client_of(row), size) for row, sha256, size in rows}
+    try:
+        async with async_session_factory() as db:
+            db.info["tenant_id"] = tenant_id
+            rows = (await db.execute(select(DBStorageBackend, DBObject.hash, DBObject.size).join(
+                DBObjectLocation, DBObjectLocation.backend_id == DBStorageBackend.id).join(
+                DBObject, (DBObject.tenant_id == DBObjectLocation.tenant_id) & (DBObject.hash == DBObjectLocation.hash)
+            ).where(DBObjectLocation.tenant_id == tenant_id, DBObjectLocation.hash.in_(hashes),
+                    DBObjectLocation.tier == "hot"))).all()  # cold ones are asked for one by one
+            return {sha256: (client_of(row), size) for row, sha256, size in rows}
+    except (OSError, SQLAlchemyError):
+        return {}  # without the database the files on disk are still served
 
 
 async def read_bytes(db, tenant_id: str, sha256: str) -> bytes | None:
