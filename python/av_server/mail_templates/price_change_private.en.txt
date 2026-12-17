@@ -1,0 +1,5 @@
+Aether-Vault: new price for your {plan} plan
+
+We would like to change your monthly price from {old} to {new} {currency} (plus VAT) from {date}.
+To accept it, confirm here: {link}
+If you do nothing, you keep your current price.

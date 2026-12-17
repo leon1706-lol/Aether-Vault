@@ -27,6 +27,13 @@ export function isDesktop(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 }
 
+// Its own flag: a registry address saved by an older build must not skip the first-start screen.
+export const ONBOARDED_STORAGE_KEY = "av.onboarded";
+
+export function setOnboarded(): void {
+  window.localStorage.setItem(ONBOARDED_STORAGE_KEY, "1");
+}
+
 export function needsConnect(): boolean {
-  return isDesktop() && !window.localStorage.getItem(API_URL_STORAGE_KEY);
+  return isDesktop() && !window.localStorage.getItem(ONBOARDED_STORAGE_KEY);
 }

@@ -1,0 +1,20 @@
+{
+ "name": "ann",
+ "pin": "4711",
+ "device_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+ "wrap_key": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+ "stay_key": "M0RwqsadbF40/BRhWZ7K0eLaATi8s2y1AvIqSXLPDMs=",
+ "pin_key": "Q8O9zRIGyCaBfHK5I5QO8bSjYx/e5CwzYVoq+d52ZzM=",
+ "pin_salt": "CQkJCQkJCQkJCQkJCQkJCQ==",
+ "pin_hash": "bBwqcqL1xcAloOX8Y4IkOcNYCcWA4fXkFFGzcCuuiyst222TRre+6kZVXpCXI+rLaU39UWNJe9TjARx90t1QZA==",
+ "wrapped_stay": "AQEBAQEBAQEBAQEBfBJX32kdvAowv46UXi0siODeytMLmLqM/Ov7Wol8JII2WUWsfEqIAV4FXv+tsEDw",
+ "wrapped_pin": "AgICAgICAgICAgICLV/TiULgGgttQrZ0FSIAAiifPkkimqlfzf7hmdeESGU/gQ8jRVE2xfjls6mIQ0Vf",
+ "tokens": "AwMDAwMDAwMDAwMDXtzCYDlNLTFYemN+ijScaZ5PzZvb/vEeDfKnk5GAJsrU1BUAoduHMqvuOWD+psoxSE92qquuHVVJUF7KTEn7N5aXGUKPkkUhe9KDs+yn9E56yk/iVPfgD0WjlHIKihUG",
+ "payload": {
+  "access": "access-token",
+  "refresh": "refresh-token",
+  "expires_at": 4102444800
+ },
+ "device_input": "  ABC-123 ",
+ "device_hash": "776f883345c74043a503562af3182c7bcec83c02a9cf543ce3f948d1d64d8158"
+}

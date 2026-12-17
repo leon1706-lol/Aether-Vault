@@ -31,7 +31,7 @@ COPY requirements/ci/build.txt requirements/ci/engine.txt /build/requirements/ci
 COPY src /build/src
 COPY python /build/python
 WORKDIR /build
-# Every dependency comes from the hash-locked requirements/ci/engine.txt (`.[sso,saml,sign]`
+# Every dependency comes from the hash-locked requirements/ci/engine.txt (`.[sso,saml,sign,s3,azure]`
 # resolved for linux x86_64 / cp312), built here where build-essential + the xmlsec headers
 # exist, so the runtime stage installs from local wheels with zero network access.
 RUN apt-get install -y --no-install-recommends libxml2-dev libxmlsec1-dev pkg-config \

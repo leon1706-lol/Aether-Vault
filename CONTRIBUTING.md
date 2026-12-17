@@ -87,6 +87,9 @@ Every feature/fix follows the checklist in
     layer/chunk shards are additional objects, never replacements.
 - **No comments narrating the obvious**; comments explain *why* and record invariants.
 
+Money is stored as whole cents and times as naive UTC. Prices live only in `python/av_server/plans.json`; run `av docs sync` after changing
+them. Never add a payment or mail key to the repository.
+
 ## Commit & PR style
 
 - Commits follow the existing history's tone: short imperative summaries ("av stash &

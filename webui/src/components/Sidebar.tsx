@@ -182,7 +182,7 @@ export function Sidebar({ active, onSelect }: Props) {
         lineHeight: 1.6,
       }}>
         <div style={{ fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>Open Source</div>
-        <div>Aether-Vault v1.3.1</div>
+        <div>Aether-Vault</div>
         <div>github.com/leon1706</div>
       </div>
     </aside>

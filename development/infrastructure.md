@@ -132,6 +132,35 @@ AV_ACTION_LOG  1   (default; 0 = off)
 AV_FSMONITOR  (empty/unset = off)
                 1 → the daemon watches the working tree and narrows `status` to changed
                 directories (verified against a directory-mtime snapshot).
+AV_PIN / AV_OLD_PIN / AV_PASSWORD / AV_TOKEN  (unset = prompt)
+                Secrets for `av account` and `av login` in scripts, so they never appear on a command line.
+AV_ACCESS_TOKEN / AV_ACCESS_TOKEN_URL  (set by the desktop app)
+                A session token for one `av` call, only sent to exactly that registry address.
+AV_ALERT_URL  (unset)
+                The Slack or Teams webhook for `av alerts add` when --target is not given.
+AV_NO_HINTS  (unset = hints at a plan limit, at most weekly, never in JSON or CI)
+AV_PROFILE  (unset = "profile" in ~/.aether-vault/config.json)
+                The resource profile; `lowmem` lowers workers and buffers.
+AV_THREADS  (auto)
+                Worker threads for hashing and staging.
+AV_LOCK_TIMEOUT  (seconds)
+                How long a command waits for the repository lock.
+AV_NO_DEFAULT_IGNORES  0
+                1 → also walk venv/, node_modules/ and the other default-ignored folders.
+AV_PERF_SAMPLES  (auto)
+                Sample count of the speed probes.
+AV_LICENSE_SIGNING_KEY  (registry)
+                Path of the private license signing key, so a paying workspace can download a key for its own server.
+AV_PUBLIC_PAGES  0
+                1 → public model pages and badges (cloud only).
+AV_AUTH_CACHE_TTL_SECS  30
+AV_TENANT_STATUS_TTL_SECS  5
+                How long the registry caches a token's principal and a tenant's status.
+AV_SESSION_TTL_SECS  28800
+AV_DEVICE_CODE_TTL_SECS  600
+                Lifetime of an SSO session and of a device sign-in code.
+AV_NO_STATCACHE  (unset = normal; native launcher)
+                1 → never reprint a recorded `status` / `add .`; always ask the daemon.
 AV_STATIC_EXPORT  (build time, web UI only)
                 1 → `next build` writes a static export (the desktop app) instead of a server.
 AV_ENGINE_STOP_GRACE_SECS  25   (default)
@@ -171,6 +200,43 @@ AV_ANOMALY_AUTH_SPIKE_THRESHOLD  5   (default)
                counter then resets so one burst raises exactly one event.
 AV_ANOMALY_AUTH_SPIKE_WINDOW_SECS  60   (default)
                Sliding window the threshold above is measured over.
+AV_EDITION  selfhosted   (default) or cloud
+               cloud refuses to start without AV_TENANCY_ENFORCE=1, AV_CAS_ISOLATION=isolated,
+               AV_APP_DATABASE_URL, AV_SECRET_KEY, an https AV_PUBLIC_URL and AV_SMTP_HOST; it turns
+               off /docs and anonymous access and serves no pre-tenancy files.
+AV_REQUIRE_AUTH  0   (default)
+               1 = protected mode without an AV_API_TOKEN: only database tokens and sessions.
+AV_BLOCK_PRIVATE_URLS  0   (default; always on in cloud)
+               1 = webhook and identity-provider addresses must be public; redirects are not followed.
+AV_ACCOUNTS  0   (default; always on in cloud)
+               1 = a self-hosted server serves /api/account/* (Cooperation: the first sign-up owns the
+               server, everyone else needs a join code).
+AV_ACCOUNT_RATE_LIMIT  30/minute   (default; "off" disables)
+               Account requests per client; each login name is also limited to 10 a minute.
+AV_PUBLIC_URL  http://localhost:8000   (default)
+               The server's own address, used in mailed links and sign-in callbacks.
+AV_WEBUI_URL  http://localhost:3000   (default)
+               Where browser sign-ins and device approvals land.
+AV_SMTP_HOST  (unset = no mail; routes that need it answer email_not_configured)
+AV_SMTP_PORT  587   (default)
+AV_SMTP_SECURITY  starttls   (default) | tls | none (local test inboxes only)
+AV_SMTP_USER / AV_SMTP_PASSWORD / AV_SMTP_FROM  (mail login and sender address)
+AV_GITHUB_CLIENT_ID / AV_GITHUB_CLIENT_SECRET  (unset = no GitHub sign-in)
+AV_GOOGLE_CLIENT_ID / AV_GOOGLE_CLIENT_SECRET  (unset = no Google sign-in)
+AV_JOBS  1   (default; 0 = no background job loop)
+AV_BILLING_MODE  off   (off|sandbox|live; live also needs a passed `av owner launch-check`)
+AV_BILLING_PROVIDER  stripe   (stripe|paddle, for new purchases; each subscription keeps its own)
+AV_STRIPE_SECRET_KEY, AV_STRIPE_WEBHOOK_SECRET
+AV_PADDLE_API_KEY, AV_PADDLE_WEBHOOK_SECRET, AV_PADDLE_PRODUCT_ID
+AV_PADDLE_WEBHOOK_TOLERANCE  5   (seconds, Paddle's recommendation)
+AV_ACADEMIC_DOMAINS_FILE  (one domain per line; a listed email gets the academic discount at once, others are reviewed)
+AV_PLAN_CACHE_SECS  10   (how long a workspace's plan is cached)
+AV_OWNER_KEY / AV_OWNER_CODE / AV_OWNER_NEW_KEY / AV_TOTP
+               Client side, for scripting `av owner`: the admin key, the mailed code, your own new key, a two-step code.
+               Mails, trial reminders, usage snapshots, purges and the cloud's weekly garbage collection.
+FORWARDED_ALLOW_IPS  127.0.0.1   (uvicorn's default)
+               Behind a reverse proxy set it to the proxy's address, or every visitor shares the
+               proxy's rate-limit bucket.
 AV_APP_DATABASE_URL  (empty/unset = request-serving sessions use DATABASE_URL)
                Optional second connection string for ORDINARY request-serving sessions
                only — migrations and the two cross-tenant background workers keep using

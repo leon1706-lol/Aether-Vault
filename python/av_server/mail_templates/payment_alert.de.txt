@@ -1,0 +1,3 @@
+Aether-Vault: eine Zahlung wurde erstattet oder angefochten
+
+Der Tarif des Arbeitsbereichs "{workspace}" ist beendet, er ist jetzt schreibgeschützt. Details im Admin-Bereich.

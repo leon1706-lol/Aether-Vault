@@ -1,0 +1,6 @@
+Your Aether-Vault subscription
+
+Your {plan} subscription is active: {amount} {currency} per month, plus VAT where it applies.
+Change or cancel it at any time with "av billing" or on your account page; a cancellation takes effect at the end of the paid month.
+
+Consumers: you asked us to start the service at once. Your right of withdrawal is described in the terms you accepted.

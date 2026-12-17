@@ -1,0 +1,4 @@
+Aether-Vault: the price of your {plan} plan changes
+
+From {date} your monthly price changes from {old} to {new} {currency} (plus VAT). Your first invoice after that date uses the new price.
+If you do not agree, cancel before then: "av billing cancel" or the billing page in the app.

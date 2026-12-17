@@ -1,0 +1,6 @@
+Dein Aether-Vault-Abonnement
+
+Dein {plan}-Abonnement ist aktiv: {amount} {currency} pro Monat, ggf. zuzüglich Umsatzsteuer.
+Ändern oder kündigen kannst du jederzeit mit "av billing" oder auf deiner Kontoseite; eine Kündigung gilt zum Ende des bezahlten Monats.
+
+Verbraucher: Du hast verlangt, dass der Dienst sofort beginnt. Dein Widerrufsrecht steht in den akzeptierten Bedingungen.

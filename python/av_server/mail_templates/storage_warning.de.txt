@@ -1,0 +1,4 @@
+Aether-Vault Speicher zu {percent}% belegt
+
+Der Arbeitsbereich "{workspace}" nutzt {percent}% des verfügbaren Speichers.
+Bei 100% werden Uploads abgelehnt, Commits bleiben auf deinen Rechnern in der Warteschlange. Schaffe Platz, wechsle den Tarif oder setze mit "av billing storage-limit" einen Höchstbetrag für Zusatzspeicher.

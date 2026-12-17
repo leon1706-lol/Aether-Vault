@@ -30,7 +30,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import daemon_common
+from . import daemon_common, statcache
 from .daemon_protocol import (
     PROTOCOL_VERSION,
     ProtocolError,
@@ -230,13 +230,15 @@ class DaemonServer:
 
         stdout_buf = io.StringIO()
         stderr_buf = io.StringIO()
+        cached = statcache.command_key(argv)
         old_cwd = os.getcwd()
         old_env = {k: os.environ.get(k) for k in env_overlay}
         exit_code = 0
         try:
             os.chdir(cwd)
             os.environ.update(env_overlay)
-            with contextlib.redirect_stdout(stdout_buf), contextlib.redirect_stderr(stderr_buf):
+            watch = statcache.recording(self.repo_root) if cached else contextlib.nullcontext()
+            with watch as seen, contextlib.redirect_stdout(stdout_buf), contextlib.redirect_stderr(stderr_buf):
                 try:
                     cli.main(args=argv, prog_name="av", standalone_mode=False)
                 except SystemExit as exc:
@@ -249,6 +251,9 @@ class DaemonServer:
                         exit_code = exc.exit_code
                     else:
                         raise
+            if seen and exit_code == 0:
+                statcache.save(self.repo_root, cached, seen, request, stdout_buf.getvalue(), stderr_buf.getvalue(),
+                               self.cli_version)
         finally:
             os.chdir(old_cwd)
             for k, v in old_env.items():

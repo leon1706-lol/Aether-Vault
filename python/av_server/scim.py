@@ -23,6 +23,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from . import access
 from .database import get_session
 from .identity import anonymous_principal
 from .models import DBAuditLog, DBGroup, DBGroupMember, DBSession, DBUser, DEFAULT_TENANT_ID, utcnow_naive
@@ -163,6 +164,8 @@ async def _set_user_active(db: AsyncSession, user: DBUser, active: bool) -> None
     """The deprovisioning path a real IdP drives (`PATCH {"active": false}`): suspend,
     never hard-delete, so audit history and authorship attribution survive. Revokes
     every live session immediately."""
+    if not active:
+        await access.refuse_losing_last_admin(db, user.tenant_id, user.id, "deactivate")
     was_suspended = user.status == "suspended"
     user.status = "active" if active else "suspended"
     if not active and not was_suspended:
@@ -278,7 +281,18 @@ async def scim_create_user(request: Request, body: dict = Body(...), db: AsyncSe
     if existing is not None:
         return _scim_error(409, f"User {username!r} already exists", "uniqueness")
 
+    from .billing import service as billing_service
+    from .billing.base import BillingError
+    from .database import system_session_factory
     from .entitlements import require_seat
+
+    try:
+        async with system_session_factory() as billing_db:
+            billing_db.info["bypass_rls"] = True
+            if await billing_service.grow_for_new_member(billing_db, tenant_id):
+                await billing_db.commit()
+    except BillingError:
+        pass  # the seat check below answers
 
     try:
         await require_seat(db, tenant_id)

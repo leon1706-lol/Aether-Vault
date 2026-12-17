@@ -14,3 +14,12 @@ A summary of `development/threat-model.md`, which holds the full analysis.
 - **Supply chain.** Actions pinned by commit, Scorecard, CodeQL, dependency audit, SBOM and provenance attestations on release images.
 
 Report a vulnerability as described in [Security](../about/security.md).
+
+## Accounts, payments and support access (v1.11.0)
+
+- Passwords and the owner key are stored as scrypt hashes, tokens as hashes; two-step codes are required for staff in the cloud.
+- A plan changes only after a signed payment event; no card data reaches this software.
+- Support can read a customer's content only with that customer's time-limited permission, read-only and logged.
+- The PIN lock protects against casual use, not against someone who copies your files.
+
+The full list of threats is in `development/threat-model.md` in the repository.

@@ -1,0 +1,4 @@
+Aether-Vault admin sign-in code
+
+Someone is signing in with your admin key from a new computer. The code is {code}. It works for 10 minutes.
+If that was not you, your admin key is known to someone else: reset it now with "av owner reset-key".

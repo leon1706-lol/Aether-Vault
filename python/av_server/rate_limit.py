@@ -59,12 +59,16 @@ def parse_limit(spec: str | None) -> Limit | None:
 
 #: Failed credentials per client per window before further failures answer 429 (`AV_AUTH_RATE_LIMIT`, "" = off).
 AUTH_DEFAULT = "20/minute"
+#: Account routes per client per window (`AV_ACCOUNT_RATE_LIMIT`); they also count per email.
+ACCOUNT_DEFAULT = "30/minute"
 
 
 def bucket_class_for(path: str) -> str | None:
     """Bucket class for a request path; None when limiting does not apply at all."""
     if path in _EXEMPT_PATHS or not path.startswith("/api/"):
         return None
+    if path.startswith("/api/account/"):
+        return "account"
     if path == _GC_PREFIX or path.startswith(_GC_PREFIX + "/"):
         return "gc"
     if path.startswith("/api/events") or path.startswith("/api/webhooks"):
@@ -150,6 +154,7 @@ def build_limiter_from_env(env: dict[str, str] | None = None) -> WindowRateLimit
             "events": parse_limit(env.get("AV_RATE_LIMIT_EVENTS", "")),
             "default": parse_limit(env.get("AV_RATE_LIMIT_DEFAULT", "")),
             "auth": parse_limit(env.get("AV_AUTH_RATE_LIMIT", AUTH_DEFAULT)),
+            "account": parse_limit(env.get("AV_ACCOUNT_RATE_LIMIT", ACCOUNT_DEFAULT)),
         }
     )
 
@@ -219,5 +224,6 @@ def build_redis_limiter_from_env(redis_client, env: dict[str, str] | None = None
             "events": parse_limit(env.get("AV_RATE_LIMIT_EVENTS", "")),
             "default": parse_limit(env.get("AV_RATE_LIMIT_DEFAULT", "")),
             "auth": parse_limit(env.get("AV_AUTH_RATE_LIMIT", AUTH_DEFAULT)),
+            "account": parse_limit(env.get("AV_ACCOUNT_RATE_LIMIT", ACCOUNT_DEFAULT)),
         },
     )

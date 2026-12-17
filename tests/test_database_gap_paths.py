@@ -37,7 +37,7 @@ def test_audit_chain_backfill_covers_every_shape(tmp_path):
     engine.dispose()
 
 
-def test_rls_bypass_hook_only_fires_when_enforced_and_requested(monkeypatch):
+def test_rls_bypass_hook_fires_only_when_requested_with_or_without_tenancy(monkeypatch):
     executed = []
 
     class Connection:
@@ -49,12 +49,16 @@ def test_rls_bypass_hook_only_fires_when_enforced_and_requested(monkeypatch):
             self.info = info
 
     monkeypatch.setattr(database, "TENANCY_ENFORCE", False)
-    database._apply_bypass_rls(Session({"bypass_rls": True}), None, Connection())
-    monkeypatch.setattr(database, "TENANCY_ENFORCE", True)
     database._apply_bypass_rls(Session({}), None, Connection())
     assert executed == []
     database._apply_bypass_rls(Session({"bypass_rls": True}), None, Connection())
     assert "app.bypass_rls" in executed[0]
+
+    class Sqlite(Connection):
+        dialect = type("Dialect", (), {"name": "sqlite"})()
+
+    database._apply_bypass_rls(Session({"bypass_rls": True}), None, Sqlite())
+    assert len(executed) == 1
 
 
 def test_unrecorded_chain_and_missing_table_creation(tmp_path):

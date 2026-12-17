@@ -636,6 +636,12 @@ Additive only. New commands: `av tag`, `av show`, `av revert`, `av reset`, `av r
 
 Additive except for the Docker clean-up, which the project owner decided with no external users. New commands: `av docs sync|--check`, `av secrets seal|unseal|status`, `av audit anchor`, `av tenant entitlements show|set`, `av webhooks purge`, `av lessons search`; new flags `av audit verify --anchors`, `av admin backup create --encrypt/--sign-key`, `av admin backup restore --allow-unsigned/--trusted-key`, `av registry export --sign-key`, `av registry restore --allow-unsigned/--trusted-key`, `av token create --no-expiry`, `av budget consume --auto-stop`, `av incident rollback --all/--model-to`, `av benchmark --repeat` now defaults to 5. New JSON fields: `stopped_runs`, `action_log_object`, `signed`, `signature`, `encrypted`, entitlement fields on tenants; new error `entitlement_denied` (HTTP 403, CLI exit 20). New routes: `POST /api/improvers/{id}/promote`, `GET /api/improver-promotions`, `GET /api/lessons`, `GET /api/admin/audit/anchor`, `GET|PUT /api/tenants/{ref}/entitlements`, `DELETE /api/admin/webhook-deliveries`. New environment variables: `AV_AUTH_RATE_LIMIT`, `AV_TOKEN_DEFAULT_TTL_DAYS`, `AV_ACTION_LOG`, `AV_MAX_TREE_ENTRIES`, `AV_MAX_METRICS`, `AV_MAX_TAGS`, `AV_MAX_MESSAGE_CHARS`, `AV_SECRET_KEY`, `AV_SSO_LINK_BY_EMAIL`, `AV_BACKUP_PASSPHRASE`, `AV_AUDIT_SIGNING_KEY_PATH`, `AV_SECRETS_KEY`, `AV_FSMONITOR`; `AV_WEBHOOK_DISABLE_AFTER` now defaults to 20. Alembic head `0019`. Behaviour changes inside existing contracts: new user tokens expire after 90 days unless `--no-expiry`, `registry restore` and `admin backup restore` refuse unsigned archives unless `--allow-unsigned`, SSO no longer links a verified-less email to an existing account. Removed: the `server-*` and `webui-*` image tags, the unset-role auto-detect in the engine entrypoint, `av doctor --compose` and the migration page; `AV_ENGINE_ROLE` stays.
 
+## v1.11.0 (MINOR, see development/CHANGELOG.md Phase 82)
+
+Additive: new commands (accounts, plans, billing, licenses, owner, teamwork, storage), exit codes 23 and 24, new HTTP routes and database
+migrations 0020-0024. Existing commands, JSON shapes and a default self-hosted install behave as before. Security fixes tighten who may
+call tenant, role and token routes and let the `reader` role no longer push.
+
 ## Release pipeline
 
 - A release is one manual step: push a version tag, `git tag v0.1.0 && git push origin v0.1.0`. `.github/workflows/release.yml` runs only on `v*.*.*` tags, never on a plain push.

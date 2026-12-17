@@ -39,3 +39,8 @@ the private key is the `TAURI_SIGNING_PRIVATE_KEY` repository secret (and `TAURI
 
 The installers are not signed with a Windows or Apple certificate. On Windows, SmartScreen shows "unknown publisher":
 choose **More info > Run anyway**. On macOS, right-click the app and choose **Open** the first time.
+
+## Accounts and the command bridge (v1.11.0)
+
+`src-tauri/src/accounts.rs` reads and writes the same encrypted account store as the CLI (shared vectors in `tests/desktop_vectors.json`),
+`device.rs` computes the device hashes and `bridge.rs` runs `av --output json` with an argument list, only for commands in the manifest.

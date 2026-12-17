@@ -1,0 +1,5 @@
+Aether-Vault admin key reset
+
+A reset of your admin key was requested from {address}. The code is {code}; it works for 15 minutes.
+You can also approve it here: {link}
+Only use the code or the link if you started this yourself. Otherwise ignore this mail: nothing changes.

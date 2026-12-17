@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { TokenGate } from "@/components/TokenGate";
+import { CommandPalette } from "@/components/CommandPalette";
 
 export const metadata: Metadata = {
   title: "Aether-Vault Dashboard",
@@ -16,6 +17,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        {/* Written by the engine's entrypoint with AV_PUBLIC_URL; empty otherwise. It must run before the app. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/av-config.js" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -32,6 +36,7 @@ export default function RootLayout({
       </head>
       <body>
         <TokenGate>{children}</TokenGate>
+        <CommandPalette />
       </body>
     </html>
   );

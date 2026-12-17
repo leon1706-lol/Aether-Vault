@@ -59,6 +59,27 @@ def _print_real_repo_speed_diagnostics(repo_root: Path) -> None:
         click.echo(f"{label:<42} {elapsed_ms:>8.1f} ms")
 
 
+_POSIX = os.name == "posix"
+
+
+def _project_bindings(client) -> int:
+    """How many role bindings are project-scoped; 0 when the server will not say (no permission)."""
+    try:
+        response = client.session.get(f"{client.server_url}/api/role-bindings", timeout=10)
+        if response.status_code != 200:
+            return 0
+        return sum(1 for b in response.json()["bindings"] if b.get("scope_type") == "project")
+    except Exception:
+        return 0
+
+
+def _loose_private_keys(keys_dir: Path) -> list[Path]:
+    """Private keys that group or others can access. POSIX only: Windows modes say nothing here."""
+    if not _POSIX or not keys_dir.is_dir():
+        return []
+    return sorted(p for p in keys_dir.rglob("*.pem") if p.stat().st_mode & 0o077)
+
+
 @click.command()
 @click.option("--fix", is_flag=True, default=False,
               help="Repair fixable issues: re-link pointers, clear tmp leftovers, clear/retry pending-push entries.")
@@ -154,8 +175,23 @@ def doctor(fix: bool, dry_run: bool, speed: bool, resources: bool) -> None:
         warn(f".env holds {len(exposed)} secret(s) in plaintext ({', '.join(exposed)}): "
              "run `av secrets seal --remove-plain` and start from the sealed file")
 
-    if client.server_available():
+    loose_keys = _loose_private_keys(av_dir / "keys")
+    if loose_keys:
+        names = ", ".join(str(p.relative_to(repo_root)) for p in loose_keys)
+        if fix:
+            fixed(f"{'Would set' if preview else 'Set'} 0600 on private key(s): {names}")
+            if not preview:
+                for key_file in loose_keys:
+                    os.chmod(key_file, 0o600)
+        else:
+            warn(f"Private key(s) readable or writable by others: {names} (`av doctor --fix` sets 0600)")
+
+    if not getattr(client, "locked", False) and client.server_available():
         ok(f"Remote server {cfg.get('remote_url')} reachable")
+        narrowed = _project_bindings(client)
+        if narrowed:
+            warn(f"{narrowed} role binding(s) are limited to one project and grant nothing outside it "
+                 "(before v1.11 they applied to the whole workspace): `av role bindings`")
     else:
         warn(f"Remote server {cfg.get('remote_url')} unreachable — commits will queue locally")
 
@@ -195,7 +231,7 @@ def doctor(fix: bool, dry_run: bool, speed: bool, resources: bool) -> None:
             if fix and preview:
                 can_recover = all(client.object_exists(p["hash"]) for p in missing)
             elif fix:
-                can_recover = client.server_available() and all(
+                can_recover = not getattr(client, "locked", False) and client.server_available() and all(
                     client.download_object(p["hash"], av_dir / "objects" / p["hash"][:2] / p["hash"][2:])
                     for p in missing
                 )
@@ -205,7 +241,7 @@ def doctor(fix: bool, dry_run: bool, speed: bool, resources: bool) -> None:
             if fix and preview:
                 can_recover = client.object_exists(h)
             elif fix:
-                can_recover = client.server_available() and client.download_object(h, obj_path)
+                can_recover = not getattr(client, "locked", False) and client.server_available() and client.download_object(h, obj_path)
         (recovered_orphans if can_recover else unrecovered_orphans).append(rel_path)
 
     if recovered_orphans:
@@ -252,7 +288,7 @@ def doctor(fix: bool, dry_run: bool, speed: bool, resources: bool) -> None:
         if not object_available and fix:
             if preview:
                 object_available = client.object_exists(h)
-            elif client.server_available() and client.download_object(h, obj_path):
+            elif not getattr(client, "locked", False) and client.server_available() and client.download_object(h, obj_path):
                 object_available = True
 
         if object_available and fix:
@@ -297,11 +333,11 @@ def doctor(fix: bool, dry_run: bool, speed: bool, resources: bool) -> None:
 
         if recoverable_pending:
             if preview:
-                if client.server_available():
+                if not getattr(client, "locked", False) and client.server_available():
                     fixed(f"Would retry pushing {len(recoverable_pending)} remaining pending commit(s) (server reachable)")
                 else:
                     warn(f"{len(recoverable_pending)} commit(s) pending push (.av/pending_push) — run `av push` once the server is back")
-            elif client.server_available():
+            elif not getattr(client, "locked", False) and client.server_available():
                 still_pending = flush_pending_push(repo_root, client)
                 pushed = len(recoverable_pending) - len(still_pending)
                 if pushed:

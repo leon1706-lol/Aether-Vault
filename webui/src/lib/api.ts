@@ -1,6 +1,7 @@
 // lib/api.ts — typed API client for Aether-Vault FastAPI server
 
 import { apiBase } from "@/lib/config";
+import { restoreSession, sessionToken } from "@/lib/session";
 
 // "Protected" mode support — see TokenGate.tsx. The token lives in localStorage, not a
 // build-time env var, since it's set at runtime long after the webui image is built.
@@ -98,15 +99,16 @@ export interface DashboardData {
 }
 
 async function fetchJSON<T>(path: string, options?: RequestInit): Promise<T> {
-  const token = getStoredApiToken();
-  const headers = new Headers(options?.headers);
-  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const send = () => {
+    const token = sessionToken() ?? getStoredApiToken();
+    const headers = new Headers(options?.headers);
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+    return fetch(`${apiBase()}${path}`, { next: { revalidate: 0 }, ...options, headers });
+  };
 
-  const res = await fetch(`${apiBase()}${path}`, {
-    next: { revalidate: 0 },
-    ...options,
-    headers,
-  });
+  let res = await send();
+  // After a reload the access token is gone from memory; renew it once before asking for one.
+  if (res.status === 401 && (await restoreSession())) res = await send();
   if (res.status === 401) {
     onUnauthorized?.();
     throw new UnauthorizedError();

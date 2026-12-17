@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
-"""Builds the aether-vault.app landing page, changelog and problems pages into a directory (default `site/`).
+"""Builds the product site (landing page, pricing, changelog, problems, legal drafts) into a directory (default `site/`).
 
 Everything comes from the repository: the version from `pyproject`/git, the numbers from `development/BENCHMARKS.md`
 and the README benchmark table, the entries from `development/CHANGELOG.md` and `development/Probleme.md`.
+Prices come from `av_server/plans.json`, addresses and switches from `website/site.config.json`.
 The MkDocs site is built separately into `<out>/docs`."""
 from __future__ import annotations
 
 import argparse
 import html
+import json
 import re
 import shutil
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 WEBSITE = ROOT / "website"
-DOMAIN = "aether-vault.app"
 REPO = "leon1706-lol/Aether-Vault"
 REPO_URL = f"https://github.com/{REPO}"
 DOWNLOAD = f"{REPO_URL}/releases/latest/download/"
@@ -93,10 +95,24 @@ def severity_class(severity: str) -> str:
 
 
 def status_class(status: str) -> str:
-    for word in ("fixed", "partial", "closed"):
+    """Only `fixed` and `closed` count as done; a status nobody recognises is open."""
+    for word in ("partial", "fixed", "closed"):
         if word in status:
             return word
-    return "fixed"
+    return "open"
+
+
+def severity_score(severity: str) -> int:
+    number = re.match(r"(\d+)\s*/\s*10", severity)
+    return int(number.group(1)) if number else 0
+
+
+def is_done(problem: dict) -> bool:
+    return status_class(problem["status"]) in ("fixed", "closed")
+
+
+def open_first(problems: list[dict]) -> list[dict]:
+    return sorted(problems, key=lambda p: (is_done(p), -severity_score(p["severity"]), -p["number"]))
 
 
 def parse_benchmarks(readme: str) -> list[dict]:
@@ -150,8 +166,9 @@ def render_problem(problem: dict) -> str:
     rows = "".join(f"<dt>{label}</dt><dd>{inline(problem[key])}</dd>" for label, key in
                    (("Problem", "problem"), ("Fix", "fix"), ("Verified", "verification")) if problem[key])
     plain = re.sub(r"[`🟢🟡🔴]", "", problem["status"]).strip()
-    return (f'<article class="problem" data-severity="{sev}" data-status="{state}" id="p{problem["number"]}">'
-            f'<h3>#{problem["number"]} · {inline(problem["title"])}</h3><div class="meta">'
+    return (f'<article class="problem" data-severity="{sev}" data-status="{state}" data-done="{int(is_done(problem))}" '
+            f'data-score="{severity_score(problem["severity"])}" data-number="{problem["number"]}" id="p{problem["number"]}">'
+            f'<h3>#{problem["number"]} · {inline(problem["title"])} <span class="tag">{state}</span></h3><div class="meta">'
             f'<span class="sev {sev}">{html.escape(problem["severity"])}</span><span class="sev">{html.escape(plain)}</span></div>'
             f"<dl>{rows}</dl></article>")
 
@@ -159,6 +176,178 @@ def render_problem(problem: dict) -> str:
 def render_bench(rows: list[dict]) -> str:
     body = "".join(f"<tr><td class=mono>{html.escape(r['number'])}</td><td>{inline(r['name'])}</td><td>{inline(r['result'])}</td></tr>" for r in rows)
     return f'<table class="bench"><thead><tr><th>#</th><th>Benchmark</th><th>Versus the best competitor</th></tr></thead><tbody>{body}</tbody></table>'
+
+
+FEATURES = {
+    "local": "Everything local and offline", "pin": "PIN lock", "shared_project": "Shared project",
+    "roles": "Roles", "reviews": "Reviews", "rsi": "Self-improvement tools", "join_code": "Join code",
+    "cloud_sync": "Cloud sync and backup", "commercial_license": "Commercial license", "ask": "av ask",
+    "alerts": "Alerts", "trash": "Trash", "email_support": "Email support", "cloud_workspace": "Shared cloud workspace",
+    "comments": "Comments and mentions", "activity_feed": "Activity feed", "weekly_report": "Weekly report",
+    "audit_export": "Audit export", "support": "Support", "sso": "Single sign-on", "scim": "SCIM provisioning",
+    "project_permissions": "Project permissions", "org_rules": "Company rules",
+    "compliance_pack": "Compliance evidence pack", "own_storage": "Your own storage bucket",
+    "cold_storage": "Cold storage", "priority_support": "Priority support", "license_keys": "License keys",
+    "dedicated_help": "Dedicated server or on-premise help", "response_times": "Agreed response times",
+    "personal_contact": "Personal contact",
+}
+GROUPS = {"individual": ("private", "pro", "cooperation"), "teamplans": ("team", "enterprise", "enterprise_plus")}
+
+
+def money(cents: int) -> str:
+    return f"€{cents // 100:,}" + (f".{cents % 100:02d}" if cents % 100 else "")
+
+
+def feature_label(key: str, catalog: dict) -> str:
+    return html.escape(FEATURES.get(key, key.replace("_", " "))) + (
+        " <em>(Coming soon)</em>" if key in catalog.get("soon", []) else "")
+
+
+def price_line(cents: int, rate: int, country: str) -> str:
+    gross = cents + (2 * cents * rate + 10_000) // 20_000
+    return (f'<span data-net="{cents}">{money(cents)} plus VAT · {money(gross)} incl. {rate / 100:g}% VAT '
+            f"({html.escape(country)})</span>")
+
+
+def storage_note(plan: dict) -> str:
+    size = plan["storage_gb"] or plan["storage_per_user_gb"]
+    if not size:
+        return ""
+    text = f"{size / 1000:g} TB" if size >= 1000 else f"{size} GB"
+    return f"<li>{text} storage{' per user' if plan['storage_per_user_gb'] else ''}</li>"
+
+
+def plan_button(plan_id: str, paid: bool, config: dict) -> str:
+    if not paid:
+        return '<a class="btn" href="index.html#download">Install</a>'
+    if config["cloud_live"]:
+        command = "av billing upgrade " + plan_id if plan_id != "enterprise_plus" else "av support ticket create"
+        return f'<a class="btn primary" href="#" data-copy="{command}"><code>{command}</code></a>'
+    buttons = f'<a class="btn primary" href="{html.escape(config["waitlist_url"])}">Join the waitlist</a>'
+    if config["contact_email"]:
+        buttons += f'<a class="btn" href="mailto:{html.escape(config["contact_email"])}">Write to us</a>'
+    return buttons
+
+
+def render_plan(plan_id: str, catalog: dict, config: dict, rate: int) -> str:
+    plan, order = catalog["plans"][plan_id], catalog["order"]
+    cents = plan["per_user"] or plan["base"]
+    country = config["vat_example"]["name"]
+    if not cents:
+        price, note = "Free", "self-hosted, on your own machines"
+    else:
+        price = ("from " if plan_id == "enterprise_plus" else "") + money(cents)
+        if plan["per_user"] and plan["base"]:
+            note = (f"a month for {plan['included_users']} users, then {money(plan['per_user'])} per user · "
+                    + price_line(plan["base"], rate, country))
+            price = money(plan["base"])
+        else:
+            unit = "per user a month, up to " + str(plan["max_users"]) + " users" if plan["per_user"] else "a month"
+            note = f"{unit} · " + price_line(cents, rate, country)
+    below = order[:order.index(plan_id)]
+    bullets = (f"<li>Everything in {html.escape(catalog['plans'][below[-1]]['title'])}</li>" if below else "")
+    bullets += "".join(f"<li>{feature_label(f, catalog)}</li>" for f in plan["features"]) + storage_note(plan)
+    return (f'<article class="plan{" highlight" if plan_id == "team" else ""}" id="plan-{plan_id}">'
+            f'<h3>{html.escape(plan["title"])}</h3><p class="price">{price}</p><p class="per">{note}</p>'
+            f"<ul>{bullets}</ul>{plan_button(plan_id, bool(cents), config)}</article>")
+
+
+def render_compare(catalog: dict) -> str:
+    order = catalog["order"]
+    head = "".join(f"<th scope=col>{html.escape(catalog['plans'][p]['title'])}</th>" for p in order)
+    rows = []
+    for index, plan_id in enumerate(order):
+        for feature in catalog["plans"][plan_id]["features"]:
+            cells = "".join(f"<td>{'&#10003;' if i >= index else '&ndash;'}</td>" for i in range(len(order)))
+            rows.append(f"<tr><th scope=row>{feature_label(feature, catalog)}</th>{cells}</tr>")
+    return f'<table class="compare"><thead><tr><th>Feature</th>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table>'
+
+
+def _card(title: str, text: str) -> str:
+    return f'<article class="plan"><h3>{html.escape(title)}</h3><p class="muted">{text}</p></article>'
+
+
+def render_programs(catalog: dict) -> str:
+    rules = catalog["discounts"]
+    return "".join((
+        _card("Founding customers", f"{rules['founding']['percent']}% off Pro, Team or Enterprise for the first "
+              f"{rules['founding']['limit']} paying customers, for as long as the subscription runs."),
+        _card("University and students", f"{rules['academic']['percent']}% off Team, renewed yearly. "
+              "<code>av billing program academic</code>"),
+        _card("Startups", f"{rules['startup']['percent']}% off Enterprise for {rules['startup']['months']} months, "
+              f"up to {rules['startup']['max_users']} people. <code>av billing program startup</code>"),
+        _card("Referrals", "One free month for both of you after your friend's first paid invoice, at most "
+              f"{rules['referral']['per_year']} a year. <code>av billing referral</code>"),
+    ))
+
+
+def render_services(catalog: dict) -> str:
+    return "".join(_card(s["title"], f"{money(s['base'])} plus VAT"
+                         + (" (once free with Enterprise)" if key == "onboarding" else ""))
+                   for key, s in catalog["services"].items())
+
+
+def trial_note(catalog: dict) -> str:
+    trial = catalog["trial"]
+    return (f"{trial['days']} days of {catalog['plans'][trial['plan']]['title']} free, up to {trial['max_users']} "
+            f"users and {trial['storage_gb']} GB, without payment data.")
+
+
+def fill_legal(text: str, legal: dict) -> tuple[str, list[str]]:
+    """(page, missing details): an empty detail is shown as a marked gap."""
+    missing: list[str] = []
+
+    def put(match: re.Match) -> str:
+        value = legal.get(match.group(1), "").strip()
+        if value:
+            return html.escape(value)
+        missing.append(match.group(1))
+        return f'<mark class="gap">[{match.group(1).replace("_", " ")}]</mark>'
+
+    return re.sub(r"\{\{legal:(\w+)\}\}", put, text), missing
+
+
+LEGAL_PAGES = {"imprint": "Imprint", "privacy": "Privacy", "terms": "Terms", "withdrawal": "Right of withdrawal",
+               "cancel": "Cancel contracts", "dpa": "Data processing agreement"}
+
+def legal_gaps(root: Path) -> set[str]:
+    """The details website/site.config.json still has to give the legal pages."""
+    legal = json.loads((root / "website" / "site.config.json").read_text(encoding="utf-8"))["legal"]
+    return {name for page_name in LEGAL_PAGES for name in fill_legal(
+        (root / "website" / "templates" / "legal" / f"{page_name}.html").read_text(encoding="utf-8"), legal)[1]}
+
+
+_OS_BUILDS = {
+    "Windows": (("Installer (.exe)", "Aether-Vault_x64-setup.exe"), ("MSI", "Aether-Vault_x64.msi")),
+    "macOS": (("Universal (.dmg)", "Aether-Vault_universal.dmg"),),
+    "Linux": (("AppImage", "Aether-Vault_amd64.AppImage"), (".deb", "Aether-Vault_amd64.deb"),
+              (".rpm", "Aether-Vault.x86_64.rpm")),
+}
+_ARROW = ('<svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+          'stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>')
+_PIP = '<a class="btn" href="#" data-copy="pip install aether-vault"><code>pip install aether-vault</code></a>'
+_CODEBAR = ('<div class="codebar"><code>pip install aether-vault</code>'
+            "<code>docker pull ghcr.io/leon1706-lol/aether-vault-engine:latest</code></div>")
+
+
+def download_parts(live: bool) -> tuple[str, str]:
+    """(hero buttons, download section). Without published installers only pip and Docker are offered."""
+    if not live:
+        hero = f"    {_PIP}"
+        body = ('<p class="eyebrow">Install</p><h2 class="reveal">One command.</h2>' + _CODEBAR
+                + '<p class="muted">Desktop installers are not published yet.</p>')
+    else:
+        hero = (f'    <a class="btn primary" data-os-link data-base="{DOWNLOAD}" href="{DOWNLOAD}Aether-Vault_x64-setup.exe">'
+                f"Download for <span data-os>Windows</span> {_ARROW}</a>\n    {_PIP}")
+        columns = "".join(
+            f'<div class="col"><h4>{name}</h4>' + "".join(
+                f'<a class="btn{" primary" if i == 0 else ""}" href="{DOWNLOAD}{file}">{label}</a>'
+                for i, (label, file) in enumerate(builds)) + "</div>" for name, builds in _OS_BUILDS.items())
+        body = ('<p class="eyebrow">Download</p><h2 class="reveal">Pick a build. Run it.</h2>'
+                f'<div class="dl" data-stagger>{columns}</div>' + _CODEBAR
+                + '<p class="muted">SHA-256 checksums are attached to every release. The installers are not code-signed: '
+                "on Windows choose More info, then Run anyway; on macOS right-click the app and choose Open.</p>")
+    return hero, f'<section id="download"><div class="wrap">\n  {body}\n</div></section>'
 
 
 def page(template: str, **values: str) -> str:
@@ -177,7 +366,18 @@ def build(out: Path, root: Path = ROOT, version: str | None = None) -> list[str]
     rows = parse_benchmarks(read(root / "README.md"))
     figures = headline_numbers(rows)
     layout = read(templates / "layout.html")
-    common = {"version": html.escape(version), "repo": REPO_URL, "domain": DOMAIN, "download": DOWNLOAD}
+    config = json.loads(read(root / "website" / "site.config.json"))
+    catalog = json.loads(read(root / "python" / "av_server" / "plans.json"))
+    site_url = config["site_url"].rstrip("/") + "/"
+    rate = catalog["vat_basis_points"][config["vat_example"]["country"]]
+    live = config["cloud_live"]
+    common = {"version": html.escape(version), "repo": REPO_URL, "site_url": html.escape(site_url),
+              "download": DOWNLOAD, "nav_action": "Download" if config["downloads_live"] else "Install"}
+    hero, download_section = download_parts(config["downloads_live"])
+    cloud_answer = ("Yes. Cloud sync is off until you switch it on with <code>av cloud on</code>." if live else
+                    f'Not yet. It is built and will open later; <a href="{html.escape(config["waitlist_url"])}">join '
+                    "the waitlist</a>. Self-hosting works today.")
+    status_note = "" if live else "The cloud is not open yet; paid plans start when it does."
 
     def wrap(name: str, title: str, body: str) -> str:
         return page(layout, title=html.escape(title), body=body, **common)
@@ -185,13 +385,31 @@ def build(out: Path, root: Path = ROOT, version: str | None = None) -> list[str]
     pages = {
         "index.html": wrap("index", "Aether-Vault — version control for ML artifacts", page(
             read(templates / "index.html"), hashing=figures.get("hashing", "—"), storage=figures.get("storage", "—"),
-            clone=figures.get("clone", "—"), bench=render_bench(rows), **common)),
+            clone=figures.get("clone", "—"), bench=render_bench(rows), hero_actions=hero,
+            download_section=download_section, trial_note=trial_note(catalog), cloud_answer=cloud_answer, **common)),
+        "pricing.html": wrap("pricing", "Pricing — Aether-Vault", page(
+            read(templates / "pricing.html"), status_note=status_note, trial_note=trial_note(catalog),
+            overage=money(catalog["plans"]["pro"]["overage_cents_per_gb"]),
+            compare=render_compare(catalog), programs=render_programs(catalog), services=render_services(catalog),
+            plans_json=json.dumps({"plans": catalog["plans"], "vat": {
+                "name": config["vat_example"]["name"], "basis_points": rate}}).replace("<", "\\u003c"),
+            **{group: "".join(render_plan(i, catalog, config, rate) for i in ids) for group, ids in GROUPS.items()},
+        )).replace('<script src="assets/site.js" defer></script>',
+                   '<script src="assets/site.js" defer></script>\n<script src="assets/pricing.js" defer></script>'),
         "changelog.html": wrap("changelog", "Changelog — Aether-Vault", page(
             read(templates / "changelog.html"), entries="".join(render_release(r, i == 0) for i, r in enumerate(releases)), **common)),
         "problems.html": wrap("problems", "Problems — Aether-Vault", page(
-            read(templates / "problems.html"), entries="".join(render_problem(p) for p in problems),
-            total=str(len(problems)), open=str(sum(1 for p in problems if status_class(p["status"]) != "fixed")), **common)),
+            read(templates / "problems.html"), entries="".join(render_problem(p) for p in open_first(problems)),
+            total=str(len(problems)), open=str(sum(1 for p in problems if not is_done(p))), **common)),
     }
+    gaps: set[str] = set()
+    for name, title in LEGAL_PAGES.items():
+        text, missing = fill_legal(read(templates / "legal" / f"{name}.html"), config["legal"])
+        gaps.update(missing)
+        pages[f"{name}.html"] = wrap(name, f"{title} — Aether-Vault",
+                                     f'<main><div class="wrap legal" style="padding-top:6rem;padding-bottom:4rem">{text}</div></main>')
+    if live and gaps:
+        raise ValueError("cloud_live is on but the legal pages still have gaps: " + ", ".join(sorted(gaps)))
     out.mkdir(parents=True, exist_ok=True)
     written = []
     for name, content in pages.items():
@@ -202,13 +420,19 @@ def build(out: Path, root: Path = ROOT, version: str | None = None) -> list[str]
         shutil.rmtree(assets)
     shutil.copytree(root / "website" / "assets", assets)
     written.append("assets/")
-    (out / "CNAME").write_bytes(f"{DOMAIN}\n".encode())
+    host = urlsplit(site_url).hostname or ""
+    cname = out / "CNAME"
+    if host.endswith(".github.io"):
+        cname.unlink(missing_ok=True)
+    else:
+        cname.write_bytes(f"{host}\n".encode())
+        written.append("CNAME")
     (out / ".nojekyll").write_bytes(b"")
-    urls = "".join(f"<url><loc>https://{DOMAIN}/{n if n != 'index.html' else ''}</loc></url>" for n in pages)
+    urls = "".join(f"<url><loc>{site_url}{n if n != 'index.html' else ''}</loc></url>" for n in pages)
     (out / "sitemap.xml").write_bytes(
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>'.encode())
-    (out / "robots.txt").write_bytes(f"User-agent: *\nAllow: /\nSitemap: https://{DOMAIN}/sitemap.xml\n".encode())
-    return written + ["CNAME", ".nojekyll", "sitemap.xml", "robots.txt"]
+    (out / "robots.txt").write_bytes(f"User-agent: *\nAllow: /\nSitemap: {site_url}sitemap.xml\n".encode())
+    return written + [".nojekyll", "sitemap.xml", "robots.txt"]
 
 
 def main(argv: list[str] | None = None) -> int:

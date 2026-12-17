@@ -113,3 +113,21 @@ def test_scripts_copied_into_images_are_lf_and_pinned_by_gitattributes():
     for rel in ("docker/engine-entrypoint.sh", "docker/engine-healthcheck.sh", "Dockerfile",
                 "docker/ha/nginx/nginx.conf", "scripts/ha_drill.sh"):
         assert b"\r\n" not in (ROOT / rel).read_bytes(), f"{rel} has CRLF line endings"
+
+
+def test_entrypoint_tells_the_web_ui_its_public_address(tmp_path):
+    """The value is written as JSON, so quotes in it cannot end the script."""
+    import os
+    import shutil
+    import subprocess
+
+    bash = shutil.which("bash")
+    text = (ROOT / "docker" / "engine-entrypoint.sh").read_text(encoding="utf-8")
+    function = text[text.index("write_web_config() {"):text.index("start_webui() {")]
+    if bash is None or "system32" in bash.lower():
+        pytest.skip("needs a POSIX shell")
+    (tmp_path / "public").mkdir()
+    env = {**os.environ, "AV_WEB_ROOT": tmp_path.as_posix(), "AV_PUBLIC_URL": 'https://x.example/"a'}
+    subprocess.run([bash, "-c", function + "\nwrite_web_config"], env=env, check=True)
+    written = (tmp_path / "public" / "av-config.js").read_text(encoding="utf-8")
+    assert written.strip() == 'window.__AV_CONFIG__ = {"apiUrl": "https://x.example/\\"a"};'

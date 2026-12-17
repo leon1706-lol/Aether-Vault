@@ -268,9 +268,10 @@ def _load_admin(group: click.Group) -> None:
 
 
 def _load_support(group: click.Group) -> None:
-    from .cmd_support import support_bundle
+    from .cmd_support import support, support_bundle
 
     group.add_command(support_bundle)
+    group.add_command(support)
 
 
 def _load_maintenance(group: click.Group) -> None:
@@ -336,6 +337,9 @@ def _load_policy(group: click.Group) -> None:
     from .cmd_policy import policy as policy_group
     from .cmd_policy import promote
 
+    from .cmd_collab import company
+
+    policy_group.add_command(company)
     group.add_command(policy_group)
     group.add_command(promote)
 
@@ -550,7 +554,74 @@ def _load_machine(group: click.Group) -> None:
     group.add_command(hardware)
 
 
+def _load_accounts(group: click.Group) -> None:
+    from .cmd_account import account
+    from .cmd_billing import billing
+    from .cmd_cloud import cloud
+    from .cmd_device import device
+    from .cmd_trial import trial
+
+    for cmd in (account, billing, cloud, device, trial):
+        group.add_command(cmd)
+
+
+def _load_licenses(group: click.Group) -> None:
+    from .cmd_license import license_
+    from .cmd_owner import owner
+    from . import cmd_owner_price  # noqa: F401 -- adds `av owner price`
+
+    group.add_command(license_)
+    group.add_command(owner)
+
+
+def _load_trash(group: click.Group) -> None:
+    from .cmd_trash import project, trash
+
+    group.add_command(project)
+    group.add_command(trash)
+
+
+def _load_collab(group: click.Group) -> None:
+    from .cmd_collab import alerts, comment, page
+
+    group.add_command(comment)
+    group.add_command(alerts)
+    group.add_command(page)
+
+
+def _load_compliance(group: click.Group) -> None:
+    from .cmd_compliance import compliance
+
+    group.add_command(compliance)
+
+
+def _load_ask(group: click.Group) -> None:
+    from .cmd_ask import ask_command
+
+    group.add_command(ask_command)
+
+
+def _load_storage(group: click.Group) -> None:
+    from .cmd_storage import storage
+
+    group.add_command(storage)
+
+
+def _load_stats(group: click.Group) -> None:
+    from .cmd_stats import stats_command
+
+    group.add_command(stats_command)
+
+
 _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
+    (("stats",), _load_stats),
+    (("storage",), _load_storage),
+    (("ask",), _load_ask),
+    (("compliance",), _load_compliance),
+    (("comment", "alerts", "page"), _load_collab),
+    (("project", "trash"), _load_trash),
+    (("license", "owner"), _load_licenses),
+    (("account", "billing", "cloud", "device", "trial"), _load_accounts),
     (("init", "update"), _load_repo),
     (("config", "add", "file", "rm", "unstage", "status"), _load_staging),
     (("commit", "branch", "checkout", "restore", "log", "stash", "list-meta", "push"), _load_history),
@@ -568,7 +639,7 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("idp",), _load_idp),
     (("scim",), _load_scim),
     (("admin",), _load_admin),
-    (("support-bundle",), _load_support),
+    (("support-bundle", "support"), _load_support),
     (("doctor", "gc"), _load_maintenance),
     (("test", "benchmark", "prove"), _load_devtools),
     (("graph", "handoff", "webui", "import-lightning", "import-transformers",

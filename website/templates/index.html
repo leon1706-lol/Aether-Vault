@@ -5,8 +5,7 @@
     <span class="l2"><span data-typewriter='["model checkpoints","datasets","training runs","autonomous agents"]'>model checkpoints</span><span class="cursor"></span></span></h1>
   <p class="lead reveal">Content-addressed storage for ML artifacts. {{hashing}} faster hashing than Git LFS, {{storage}} less storage across fine-tunes, and pushes that wait for the network instead of failing.</p>
   <div class="actions reveal">
-    <a class="btn primary" data-os-link data-base="{{download}}" href="{{download}}Aether-Vault_x64-setup.exe">Download for <span data-os>Windows</span> <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-    <a class="btn" href="#" data-copy="pip install aether-vault"><code>pip install aether-vault</code></a>
+{{hero_actions}}
   </div>
   <div class="os-row muted mono" style="font-size:12px"><span>Windows</span><span>macOS</span><span>Linux</span></div>
   <div class="stats" data-stagger>
@@ -37,7 +36,7 @@
     <ul><li>Content-addressed, verified on every read</li><li>Fetch one layer instead of the whole checkpoint</li><li>Cold clone and partial pull built in</li><li>Garbage collection that never touches live data</li></ul></div>
     <div class="art"><b>model-v1.safetensors</b>  4.2 GB  new<br><b>model-v2.safetensors</b>  4.2 GB  <span>+0.4 GB stored</span><br><b>model-v3.safetensors</b>  4.2 GB  <span>+0.3 GB stored</span></div></div>
   <div class="feature reveal"><div class="text"><p class="eyebrow">02 · Agents</p><h3>Every command speaks JSON.</h3><p class="muted">Stable envelopes and exit codes, a Python SDK on the same commit path, and an idempotent daemon.</p>
-    <ul><li><code>--output json</code> on every command</li><li>Exit codes 10–22 are a versioned contract</li><li><code>from av_sdk import Repo</code></li><li>Run lineage with zero integration: <code>AV_RUN_ID</code></li></ul></div>
+    <ul><li><code>--output json</code> on every command</li><li>Exit codes 10–24 are a versioned contract</li><li><code>from av_sdk import Repo</code></li><li>Run lineage with zero integration: <code>AV_RUN_ID</code></li></ul></div>
     <div class="art">{"ok": true, "data": {"commit": "9f2c41e"},<br>&nbsp;"error": null, "meta": {"command": "commit"}}</div></div>
   <div class="feature reveal"><div class="text"><p class="eyebrow">03 · RSI</p><h3>Self-improvement with brakes on.</h3><p class="muted">Autonomous loops propose; the registry decides. Promotion is gated, reviewed, budgeted and reversible.</p>
     <ul><li>Server-side promotion gate and policy packs</li><li>Canaries, freeze switch, incident rollback</li><li>Budgets that stop runs automatically</li><li>Every agent action recorded and replayable</li></ul></div>
@@ -71,6 +70,19 @@
   </div>
 </div></section>
 
+<section id="teams"><div class="wrap">
+  <p class="eyebrow">Teams</p><h2 class="reveal">From one laptop to a whole company.</h2>
+  <div class="grid" data-stagger>
+    <div class="card"><h4>Accounts and teams</h4><p>Several accounts on one PC, each with a PIN. <code>av account create ann</code></p></div>
+    <div class="card"><h4>Desktop app</h4><p>Commit, review, manage users and billing without a terminal.</p></div>
+    <div class="card"><h4>Cloud sync, optional</h4><p>Off until you switch it on. <code>av cloud on</code></p></div>
+    <div class="card"><h4>Ask your history</h4><p>Your own Claude or local model, with cited commits checked. <code>av ask "what broke?"</code></p></div>
+    <div class="card"><h4>Own storage</h4><p>Keep file data in your S3 or Azure bucket. <code>av storage connect s3</code></p></div>
+    <div class="card"><h4>Audit evidence</h4><p>A signed pack of audit chain, lineage and approvals. <code>av compliance export</code></p></div>
+  </div>
+  <p><a class="btn" href="pricing.html">See plans and prices</a></p>
+</div></section>
+
 <section id="benchmarks"><div class="wrap">
   <p class="eyebrow">Benchmarks</p><h2 class="reveal">Measured, not claimed.</h2>
   <p class="muted">Real subprocess and HTTP measurements against Git LFS, DVC and MLflow on one machine. Where a competitor wins, the table says so.</p>
@@ -78,23 +90,18 @@
   <p><a class="btn" href="docs/testing/benchmarks/">Full methodology <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
 </div></section>
 
-<section id="download"><div class="wrap">
-  <p class="eyebrow">Download</p><h2 class="reveal">Pick a build. Run it.</h2>
-  <div class="dl" data-stagger>
-    <div class="col"><h4>Windows</h4><a class="btn primary" href="{{download}}Aether-Vault_x64-setup.exe">Installer (.exe)</a><a class="btn" href="{{download}}Aether-Vault_x64.msi">MSI</a></div>
-    <div class="col"><h4>macOS</h4><a class="btn primary" href="{{download}}Aether-Vault_universal.dmg">Universal (.dmg)</a></div>
-    <div class="col"><h4>Linux</h4><a class="btn primary" href="{{download}}Aether-Vault_amd64.AppImage">AppImage</a><a class="btn" href="{{download}}Aether-Vault_amd64.deb">.deb</a><a class="btn" href="{{download}}Aether-Vault.x86_64.rpm">.rpm</a></div>
-  </div>
-  <div class="codebar"><code>pip install aether-vault</code><code>docker pull ghcr.io/leon1706-lol/aether-vault-engine:latest</code></div>
-  <p class="muted">SHA-256 checksums are attached to every release. The installers are not code-signed: on Windows choose More info, then Run anyway; on macOS right-click the app and choose Open.</p>
-</div></section>
+{{download_section}}
 
 <section id="faq"><div class="wrap">
-  <p class="eyebrow">FAQ</p><h2 class="reveal">Questions.</h2>
-  <details><summary>Is it free?</summary><p class="answer">Free for noncommercial use under PolyForm Noncommercial 1.0.0. Commercial use needs a license; see the licensing page in the docs.</p></details>
+  <h2 class="reveal faq-title">FAQ</h2>
+  <details><summary>Is it free?</summary><p class="answer">Free for noncommercial use under PolyForm Noncommercial 1.0.0, and for companies of up to 3 people. Larger commercial use needs a license, which every paid plan includes; see <a href="pricing.html">pricing</a>.</p></details>
+  <details><summary>Which plans are there?</summary><p class="answer">Private and Cooperation (self-hosted, up to 3 people) are free. Pro, Team, Enterprise and Enterprise+ add the cloud, more people and support. Prices are on the <a href="pricing.html">pricing page</a>.</p></details>
+  <details><summary>How does the trial work?</summary><p class="answer">{{trial_note}} Start it with <code>av trial start</code>. When it ends the cloud workspace is read-only; your local repository keeps working.</p></details>
+  <details><summary>Is there a cloud?</summary><p class="answer">{{cloud_answer}}</p></details>
+  <details><summary>How do I cancel?</summary><p class="answer">Any month, to the end of the paid month, with <code>av billing cancel</code> or in the account page. See <a href="cancel.html">cancel contracts here</a>.</p></details>
   <details><summary>Does it work offline?</summary><p class="answer">Yes. Commits are local; pushes are queued in <code>.av/pending_push</code> and drained by <code>av push</code>.</p></details>
   <details><summary>Which formats are understood?</summary><p class="answer">Safetensors, GGUF, NPZ, Parquet and generic files get chunk-level deduplication; safetensors and GGUF also get tensor-level semantic diffs.</p></details>
-  <details><summary>Does my data leave my machine?</summary><p class="answer">Only to the registry you configure, which you run yourself. There is no hosted service and no telemetry.</p></details>
+  <details><summary>Does my data leave my machine?</summary><p class="answer">Only to the registry you configure, or to the cloud if you switch cloud sync on; it is off by default. There is no telemetry.</p></details>
   <details><summary>Which systems does it run on?</summary><p class="answer">Windows, macOS and Linux, on Python 3.10 to 3.14, with a native C++ core and launcher.</p></details>
   <details><summary>I found a bug.</summary><p class="answer">Open an issue on GitHub. Known and fixed problems are listed on the <a href="problems.html">problems page</a>.</p></details>
 </div></section>

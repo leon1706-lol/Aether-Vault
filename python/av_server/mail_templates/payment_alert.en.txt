@@ -1,0 +1,3 @@
+Aether-Vault: a payment was refunded or disputed
+
+The plan of the workspace "{workspace}" ended and it is read-only now. Look at it in the admin dashboard.

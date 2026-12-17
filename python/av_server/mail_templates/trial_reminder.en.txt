@@ -1,0 +1,4 @@
+Your Aether-Vault trial ends on {date}
+
+After that your workspace is read-only until you choose a plan:
+{link}

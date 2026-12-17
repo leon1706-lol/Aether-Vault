@@ -168,6 +168,12 @@ the same two strings, not on any path-canonicalization convention. A stale disco
 having no file at all — self-healing within two invocations, never a hang or an error the
 user sees.
 
+## Unchanged `status` and `add .`
+
+Before contacting the daemon, `replay_if_unchanged()` reads the record `python/av_cli/statcache.py` left in the runtime
+folder (`statcache-<sha256(cwd|command)>.json`), lists the recorded folders again and stats the recorded files. Only an
+exact match prints the recorded output; `AV_NO_STATCACHE=1` turns it off.
+
 ## Diagnostics
 
 `AV_LAUNCHER_TRACE=1` prints one line per decision point to stderr (`[av-native] ...`):

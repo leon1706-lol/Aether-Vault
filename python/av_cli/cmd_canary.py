@@ -130,7 +130,7 @@ def canary_run(name: str, improver_id: str | None) -> None:
     improver_id = improver_id or current_improver_id(repo_root)
     client = _client(repo_root)
     reported = False
-    if improver_id and client.server_available():
+    if improver_id and not getattr(client, "locked", False) and client.server_available():
         if client.upload_object(casobj.object_path(repo_root, object_id), object_id):
             cfg = load_config(repo_root)
             resp = client.session.post(f"{client.server_url}/api/canary-results", json={

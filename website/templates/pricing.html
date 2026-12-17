@@ -1,0 +1,37 @@
+<main><div class="wrap">
+<div class="page-head"><p class="eyebrow">Pricing</p><h1>Free on your own machine.</h1>
+<p>Everything local and self-hosted stays free for noncommercial use and for companies of up to 3 people. Paid plans add the cloud, a commercial license and support. {{status_note}}</p></div>
+
+<div class="switch" role="group" aria-label="Buyer">
+  <label><input type="radio" name="buyer" value="private" checked> For me</label>
+  <label><input type="radio" name="buyer" value="company"> For my company</label>
+</div>
+<div class="filters" role="group" aria-label="Plan group">
+  <button class="chip" type="button" data-tab="individual" aria-pressed="true">Individual</button>
+  <button class="chip" type="button" data-tab="team" aria-pressed="false">Team &amp; Enterprise</button>
+</div>
+<div class="plans" data-panel="individual">{{individual}}</div>
+<div class="plans" data-panel="team">{{teamplans}}</div>
+<p class="muted">{{trial_note}} Extra storage costs {{overage}} per GB a month, only after you agree and up to the maximum you set. Monthly billing, cancel any month.</p>
+
+<h2 style="margin-top:4rem">Compare</h2>
+<div class="scroll">{{compare}}</div>
+
+<h2 style="margin-top:4rem">Calculator</h2>
+<noscript><p class="muted">The calculator needs scripting; the formula is: base price + extra users + extra storage, then VAT.</p></noscript>
+<form class="calc" id="calculator">
+  <label>Plan<select name="plan"><option value="pro">Pro</option><option value="team" selected>Team</option><option value="enterprise">Enterprise</option></select></label>
+  <label>Users<input name="users" type="number" min="1" value="3"></label>
+  <label>Stored data (GB)<input name="storage" type="number" min="0" value="100"></label>
+  <label>Extra storage limit (&euro; a month)<input name="cap" type="number" min="0" value="0"></label>
+  <output id="calc-result" aria-live="polite"></output>
+</form>
+
+<h2 style="margin-top:4rem">Programs</h2>
+<div class="plans">{{programs}}</div>
+
+<h2 style="margin-top:4rem">Services for companies</h2>
+<div class="plans">{{services}}</div>
+<p class="muted" style="margin-bottom:4rem">Request them with <code>av billing service NAME</code>; they are invoiced separately, plus VAT.</p>
+</div></main>
+<script type="application/json" id="plans">{{plans_json}}</script>

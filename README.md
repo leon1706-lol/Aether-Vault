@@ -48,28 +48,44 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 <!-- AV:STATUS_START -->
 | At a glance | Count | Where to look |
 |---|---|---|
-| Commands / exit codes | <!--fact:cli.commands-->276<!--/fact--> / <!--fact:exit_codes.count-->13<!--/fact--> | [CLI reference](docs/reference/cli.md) |
+| Commands / exit codes | <!--fact:cli.commands-->358<!--/fact--> / <!--fact:exit_codes.count-->15<!--/fact--> | [CLI reference](docs/reference/cli.md) |
 | Published JSON schemas | <!--fact:schemas.count-->16<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
-| Test files | <!--fact:tests.files-->295<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
-| Formal specs / theorems | <!--fact:formal.specs-->35<!--/fact--> / <!--fact:formal.theorems-->319<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
+| Test327 files | <!--fact:tests.files-->327<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
+| Formal specs / theorems | <!--fact:formal.specs-->36<!--/fact--> / <!--fact:formal.theorems-->324<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
 | Fuzz targets | <!--fact:fuzz.targets-->17<!--/fact--> Python, plus C++ libFuzzer | [`fuzz/`](fuzz/) |
 | Benchmarks | <!--fact:benchmarks.count-->9<!--/fact--> vs Git LFS, DVC, MLflow | [`BENCHMARKS.md`](development/BENCHMARKS.md) |
 <!-- AV:STATUS_END -->
 
 The numbers above are computed from the repository by `scripts/docs_facts.py`; a test fails if one goes stale.
 
+## Headline features
+
+| What | Try it |
+|---|---|
+| One commit for code, weights and data; offline-safe | `av commit -m "baseline" --metric val_loss=0.034` |
+| Several accounts on one computer, each with a PIN | `av account create work` |
+| A free shared project for three people on your own server | join code, then `av account add --url URL` |
+| Optional cloud sync and backup (not open yet) | `av cloud on` |
+| Ask about your history with your own AI key; every cited commit is checked | `av ask --setup claude` |
+| Keep the objects in your own S3 or Azure bucket | `av storage connect` |
+| Signed evidence pack of lineage, approvals and the audit chain | `av compliance export` |
+| Undo a deletion | `av trash restore` |
+| The whole CLI as a desktop app | [desktop app](docs/guide/desktop-app.md) |
+
 ## Known Limitations
 
-- **No-op `status`/`add` (Perf #4)** — ~1x faster than Git LFS with the warm daemon (a near-tie, 17 vs 20 ms). The first call per repo and `--no-daemon` runs pay the full Python start-up.
-- **Python-API `fetch`** — 40 ms vs MLflow's 30 ms: MLflow copies a local file, Aether-Vault goes over HTTP to the registry. Every CLI row wins or ties.
-- **Real-infrastructure drills are new** — the kind-cluster HA drill and the Keycloak identity-provider job (SSO/SCIM) are in CI but have not completed a run yet; this line goes once both are green.
+- **The paid plans are not on sale yet.** Payments were only tested against a stand-in, never a provider's sandbox or live API.
+- **A 4-digit PIN protects against casual use**, not against someone who copies your files: there are only 10,000 combinations.
+- **Real-infrastructure drills are new** — the kind-cluster HA drill (two replicas, one killed under write load) runs weekly in CI and has not completed a run yet; this line goes once it is green.
 - **License** — PolyForm Noncommercial, so the OpenSSF Best Practices "FLOSS license" criterion is deliberately unmet.
 
 ## Table of Contents
 
+- [Headline features](#headline-features)
 - [Known Limitations](#known-limitations)
 - [Install](#install)
 - [Quickstart](#quickstart)
+- [Pricing](#pricing)
 - [Architecture](#architecture)
 - [Modules and documentation](#modules-and-documentation)
 - [Framework Plugins](#framework-plugins)
@@ -81,22 +97,30 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
 - [CLI Reference](#cli-reference)
 <!-- AV:CLI_TOC_START -->
   - [General](#general)
+    - [`av account`](#av-account)
     - [`av add`](#av-add)
     - [`av aero`](#av-aero)
+    - [`av alerts`](#av-alerts)
+    - [`av ask`](#av-ask)
     - [`av backend`](#av-backend)
     - [`av benchmark`](#av-benchmark)
+    - [`av billing`](#av-billing)
     - [`av branch`](#av-branch)
     - [`av budget`](#av-budget)
     - [`av canary`](#av-canary)
     - [`av card`](#av-card)
     - [`av checkout`](#av-checkout)
     - [`av clone`](#av-clone)
+    - [`av cloud`](#av-cloud)
+    - [`av comment`](#av-comment)
     - [`av commit`](#av-commit)
     - [`av compare`](#av-compare)
     - [`av completion`](#av-completion)
+    - [`av compliance`](#av-compliance)
     - [`av config`](#av-config)
     - [`av context`](#av-context)
     - [`av daemon`](#av-daemon)
+    - [`av device`](#av-device)
     - [`av diff`](#av-diff)
     - [`av docs`](#av-docs)
     - [`av doctor`](#av-doctor)
@@ -119,6 +143,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
     - [`av init`](#av-init)
     - [`av inspect`](#av-inspect)
     - [`av lessons`](#av-lessons)
+    - [`av license`](#av-license)
     - [`av lineage`](#av-lineage)
     - [`av list-meta`](#av-list-meta)
     - [`av log`](#av-log)
@@ -127,9 +152,12 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
     - [`av math`](#av-math)
     - [`av merge`](#av-merge)
     - [`av migrate`](#av-migrate)
+    - [`av owner`](#av-owner)
+    - [`av page`](#av-page)
     - [`av physics`](#av-physics)
     - [`av plan`](#av-plan)
     - [`av policy`](#av-policy)
+    - [`av project`](#av-project)
     - [`av promote`](#av-promote)
     - [`av prove`](#av-prove)
     - [`av pull`](#av-pull)
@@ -152,14 +180,19 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
     - [`av secrets`](#av-secrets)
     - [`av show`](#av-show)
     - [`av stash`](#av-stash)
+    - [`av stats`](#av-stats)
     - [`av status`](#av-status)
+    - [`av storage`](#av-storage)
     - [`av strategy`](#av-strategy)
+    - [`av support`](#av-support)
     - [`av support-bundle`](#av-support-bundle)
     - [`av sweep`](#av-sweep)
     - [`av tag`](#av-tag)
     - [`av task`](#av-task)
     - [`av test`](#av-test)
     - [`av tools`](#av-tools)
+    - [`av trash`](#av-trash)
+    - [`av trial`](#av-trial)
     - [`av units`](#av-units)
     - [`av unstage`](#av-unstage)
     - [`av update`](#av-update)
@@ -225,6 +258,27 @@ av push                                           # drain to the registry (queue
 - Every command also works as a one-off outside the shell.
 - Full walkthrough: [`docs/getting-started/first-repo.md`](docs/getting-started/first-repo.md). Everything else is on the [documentation site](https://leon1706-lol.github.io/Aether-Vault/).
 
+## Pricing
+
+Self-hosting for yourself, research, education and companies of up to three people is free; see [licensing](docs/legal/licensing.md).
+The paid plans are **not open yet**. Join the waitlist through the
+[discussions](https://github.com/leon1706-lol/Aether-Vault/discussions).
+
+<!-- AV:PRICING_START -->
+| Plan | Per month, net | Users | Cloud storage | Support answers within |
+|---|---|---|---|---|
+| Private | free | 1 | your own | community |
+| Cooperation | free | 3 | your own | community |
+| Pro | €8 | 1 | 100 GB | 3 business days |
+| Team | €15 per user | up to 5 | 250 GB per user | 2 business days |
+| Enterprise | €499 | 10 included, then €29 each | 5 TB | 1 business day |
+| Enterprise+ | from €2,990 | unlimited | 20 TB | by contract |
+
+VAT is added on top. Extra storage costs €0.03 per GB a month, only after you agree and set a monthly maximum. A 14-day Team trial (5 users, 25 GB) needs no payment data. The first 50 paying customers get 30% off Pro, Team, Enterprise.
+<!-- AV:PRICING_END -->
+
+Details: [pricing](docs/pricing.md).
+
 ## Architecture
 
 What happens on your machine (the registry, sync and release flow is diagrammed in [`docs/guide/remotes-and-sync.md`](docs/guide/remotes-and-sync.md)):
@@ -261,7 +315,7 @@ graph TD
 | `python/av_server/` | FastAPI CAS registry (PostgreSQL + RedisBloom) | [README](python/av_server/README.md) |
 | `python/av_plugins/` | Lightning / Transformers / MLflow / PyTorch auto-commit callbacks | [README](python/av_plugins/README.md) |
 | `src/` | C++17 core (`aether_core`): hashing, safetensors split, CDC chunker | [README](src/README.md) |
-| `tests/` | 4,600-test suite across 295 files | [README](tests/README.md) |
+| `tests/` | 4,983-test suite across 327 files | [README](tests/README.md) |
 | `webui/` | Next.js dashboard incl. Weight Diff, Playwright E2E | [README](webui/README.md) |
 | `desktop/` | Tauri desktop app around the web UI, self-updating from GitHub Releases | [README](desktop/README.md) |
 | `benchmarks/` | Nine cross-tool benchmarks vs Git LFS / DVC / MLflow | [README](benchmarks/README.md) |
@@ -343,7 +397,7 @@ with AetherVaultCheckpointer("checkpoints/", tag="experiment-1", dataset_paths="
 
 ## Formal Verification
 
-- The pure decision logic is modeled in Lean 4 + Mathlib under [`formal/`](formal/README.md): <!--fact:formal.specs-->35<!--/fact--> specs, <!--fact:formal.theorems-->319<!--/fact--> theorems.
+- The pure decision logic is modeled in Lean 4 + Mathlib under [`formal/`](formal/README.md): <!--fact:formal.specs-->36<!--/fact--> specs, <!--fact:formal.theorems-->324<!--/fact--> theorems.
 - A function inventory classifies every top-level function as modeled or explained; generated cases run against the real Python and C++.
 - `av prove` builds the specs; `av test --formal` runs the differential, drift, no-`sorry` and inventory tests without Lean.
 - What covers what: [`development/verification.md`](development/verification.md).
@@ -352,7 +406,7 @@ with AetherVaultCheckpointer("checkpoints/", tag="experiment-1", dataset_paths="
 
 ## Test Suite
 
-The full suite (`av test` or `pytest tests/ -q`) runs 4,600 tests across 295 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
+The full suite (`av test` or `pytest tests/ -q`) runs 4,983 tests across 327 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
 
 | Test type | What it checks | Run | In CI |
 |---|---|---|---|
@@ -368,7 +422,7 @@ The full suite (`av test` or `pytest tests/ -q`) runs 4,600 tests across 295 fil
 | Web UI | Vitest unit tests, Playwright end to end | `cd webui && npm test` | `webui-tests`, `webui-e2e` |
 | Drills | chaos, HA, disaster recovery, rollback, migrations | `scripts/*_drill.*` | `chaos-drills`, `ha-drill`, `migrations-drill`, `nightly.yml` |
 | Repo guards | links, facts, module-has-test, CI map, badges | `av test --meta` | `meta-guards` |
-| Clean checkout | tests that secretly depend on ignored files | `scripts/clean_checkout_test.ps1` | local |
+| Clean checkout | tests that secretly depend on ignored327 files | `scripts/clean_checkout_test.ps1` | local |
 
 ```bash
 av test -k checkout      # scope to one feature
@@ -426,6 +480,9 @@ Generated from the live CLI: [`docs/reference/cli.md`](docs/reference/cli.md). A
 | RSI control plane | `improver` `canary` `freeze` `incident` `eval` `task` `plan` `budget` `scheduler` `review` `critique` `lineage` `search` `strategy` `lessons` `blackboard` `sandbox` `replay-actions` `tools` | [RSI guide](docs/agents/rsi-operator-guide.md) |
 | Enterprise | `tenant` `user` `role` `token` `login` `logout` `whoami` `idp` `scim` `admin backup` | [operator guide](docs/operations/enterprise-operator-guide.md) |
 | Plugins | `import-lightning` `import-transformers` `import-mlflow` `import-pytorch` | [plugins](docs/guide/plugins.md) |
+| Accounts and plans | `account` `trial` `billing` `license` `device` `cloud` `support` | [accounts](docs/guide/accounts.md) |
+| Teamwork | `comment` `alerts` `project` `trash` `page` `stats` `ask` `compliance` `storage` | [teamwork](docs/guide/teamwork.md) |
+| Owner | `owner` | [owner and admin guide](docs/operations/owner-guide.md) |
 | Tooling | `daemon` `doctor` `update` `webui` `backend` `completion` `help` | [daemon](docs/guide/daemon.md) |
 | Development only | `test` `prove` `benchmark` | [testing](docs/testing/testing.md) |
 
@@ -435,6 +492,24 @@ Generated from the live CLI: [`docs/reference/cli.md`](docs/reference/cli.md). A
 
 <!-- AV:CLI_START -->
 ### General
+
+#### `av account`
+
+```text
+av account [OPTIONS] COMMAND [ARGS]...
+```
+
+Accounts on this computer.
+
+- **`add`:** Sign in to a server and remember the account.
+- **`create`:** A private account that lives only on this computer (no server, no email).
+- **`list`:** Show every account and which one is active.
+- **`lock`:** Block online access until the PIN is entered.
+- **`pin`:** Set or change the four-digit PIN (AV_PIN, and AV_OLD_PIN when changing).
+- **`remove`:** Sign out and forget an account.
+- **`stay-signed-in`:** "on": stay signed in on this computer.
+- **`unlock`:** Unlock with the PIN (AV_PIN or a prompt).
+- **`use`:** Make NAME the active account.
 
 #### `av add`
 
@@ -456,6 +531,27 @@ Aerospace: ISA atmosphere, non-dimensional numbers, simulation-case indexing.
 - **`nondim`:** Reynolds, Mach and dynamic pressure of a flow (plus Knudsen with --mean-free-path).
 - **`sim`:** Index a simulation case: solver, mesh, boundary conditions and residuals, written to .av-sim.json.
 
+#### `av alerts`
+
+```text
+av alerts [OPTIONS] COMMAND [ARGS]...
+```
+
+Alerts by email, Slack or Teams.
+
+- **`add`:** Add a rule.
+- **`list`:** Every rule of this workspace.
+- **`remove`:** Delete a rule.
+- **`test`:** Send a test message through a rule.
+
+#### `av ask`
+
+```text
+av ask [OPTIONS] [QUESTION]
+```
+
+Ask about your history: "av ask 'why did val_loss jump?'". Off until set up. Never sends files.
+
 #### `av backend`
 
 ```text
@@ -465,9 +561,11 @@ av backend [OPTIONS] COMMAND [ARGS]...
 Control the local registry backend (the Docker stack) and the desktop app's auto-start.
 
 - **`autostart`:** Turn the desktop app's automatic backend start on or off (shared with its Backend menu).
-- **`start`:** Start the backend if it is not already running.
-- **`status`:** Show whether the backend answers, whether Docker is usable and whether auto-start is on.
-- **`stop`:** Stop the backend containers (data is kept).
+- **`logs`:** The last log lines of the backend or one service.
+- **`restart`:** Stop and start the backend or one service.
+- **`start`:** Start the backend, or one service of it.
+- **`status`:** Show whether the backend answers, whether Docker is usable and which services run.
+- **`stop`:** Stop the backend or one service (containers and data are kept).
 
 #### `av benchmark`
 
@@ -477,13 +575,31 @@ av benchmark [OPTIONS]
 
 (Development only) Run cross-tool benchmark comparisons against DVC, Git LFS, and MLflow.
 
+#### `av billing`
+
+```text
+av billing [OPTIONS] COMMAND [ARGS]...
+```
+
+Subscription, users and storage limit.
+
+- **`cancel`:** End the subscription with the paid month.
+- **`portal`:** Invoices and payment method at the provider.
+- **`program`:** Apply for the academic (50% off Team) or startup (50% off Enterprise) discount.
+- **`referral`:** Your code: a friend's first paid month earns you both one free month.
+- **`service`:** Ask for a migration, onboarding or workshop; it is invoiced separately.
+- **`status`:** Plan, users, storage and the monthly price.
+- **`storage-limit`:** Agree to pay for extra storage up to AMOUNT euros a month, or `off`.
+- **`upgrade`:** Buy PLAN, or move an existing subscription to it.
+- **`users`:** Pay for COUNT users.
+
 #### `av branch`
 
 ```text
-av branch [OPTIONS] [NAME]
+av branch [OPTIONS] [NAME] [TARGET]
 ```
 
-List existing branches, or create a new one.
+List branches, create one, or `delete NAME --remote`.
 
 #### `av budget`
 
@@ -538,6 +654,32 @@ av clone [OPTIONS] PROJECT [DIRECTORY]
 
 Clone an existing project from a registry into a new directory. Downloads the project's full commit history and materializes the default branch's tip; the cloned repo inherits the source project's identity, so pushes from either copy land in the same project.
 
+#### `av cloud`
+
+```text
+av cloud [OPTIONS] COMMAND [ARGS]...
+```
+
+Cloud sync for this repository.
+
+- **`off`:** Stop uploading.
+- **`on`:** Keep a copy of this repository's commits in the cloud.
+- **`status`:** Whether sync is on and what still waits for upload.
+- **`sync`:** Upload everything the cloud does not have yet.
+
+#### `av comment`
+
+```text
+av comment [OPTIONS] COMMAND [ARGS]...
+```
+
+Comments on commits, runs and promotions.
+
+- **`add`:** Say something about TARGET (a commit hash, run id or promotion event id).
+- **`feed`:** What happened in this project lately.
+- **`list`:** Open comments, of TARGET or of this project.
+- **`resolve`:** Mark a comment as dealt with.
+
 #### `av commit`
 
 ```text
@@ -564,6 +706,17 @@ av completion [OPTIONS] {bash|zsh|fish|powershell}
 ```
 
 Print the tab-completion script for SHELL (e.g. `eval "$(av completion bash)"`).
+
+#### `av compliance`
+
+```text
+av compliance [OPTIONS] COMMAND [ARGS]...
+```
+
+Evidence for auditors (Enterprise). Evidence, not a certification.
+
+- **`export`:** Download the signed pack: audit trail, lineage, approvals, access list and a summary.
+- **`verify`:** Check a pack without any server.
 
 #### `av config`
 
@@ -600,6 +753,16 @@ Manage the optional `av` background daemon (opt-in; off by default).
 - **`start`:** Start the daemon for the current repo, if one isn't already running.
 - **`status`:** Show whether a daemon is running for the current repo.
 - **`stop`:** Stop the daemon running for the current repo, if any.
+
+#### `av device`
+
+```text
+av device [OPTIONS] COMMAND [ARGS]...
+```
+
+This computer.
+
+- **`id`:** The two keyed hashes used for the trial and for device-bound licenses.
 
 #### `av diff`
 
@@ -821,6 +984,18 @@ The distilled, versioned "what we believe now" document.
 - **`show`:** Show the CURRENT (latest) lessons document.
 - **`update`:** Publish FILE as the new current lessons version.
 
+#### `av license`
+
+```text
+av license [OPTIONS] COMMAND [ARGS]...
+```
+
+License keys.
+
+- **`install`:** Check KEY (or a file holding it) and redeem it.
+- **`remove`:** Forget the stored license.
+- **`show`:** The license stored on this computer.
+
 #### `av lineage`
 
 ```text
@@ -895,6 +1070,37 @@ Carry this project to a new machine: export, import, verify.
 - **`import`:** Verify every file's sha256, then place repo files, user config and Claude memory (remapped to this path).
 - **`verify`:** Re-hash every placed file (repo, user config, Claude memory) against the manifest.
 
+#### `av owner`
+
+```text
+av owner [OPTIONS] COMMAND [ARGS]...
+```
+
+The owner's tools.
+
+- **`grant`:** Make another verified account an admin or developer.
+- **`init`:** Make yourself the admin.
+- **`launch-check`:** Check everything that must be true before real money changes hands.
+- **`license`:** Issue, list and revoke license keys.
+- **`license-keygen`:** Make a signing key.
+- **`list`:** Every admin and developer.
+- **`login`:** Sign in with the admin key (AV_OWNER_KEY, the key file or a prompt).
+- **`price`:** Show and change every price.
+- **`reset-key`:** Replace the admin key.
+- **`revoke`:** Take an account's platform role away.
+
+#### `av page`
+
+```text
+av page [OPTIONS] COMMAND [ARGS]...
+```
+
+A public page and badge for this model: lineage and metrics, no files.
+
+- **`list`:** This workspace's public pages.
+- **`publish`:** Make the current project's lineage and metrics public.
+- **`withdraw`:** Take the current project's page offline.
+
 #### `av physics`
 
 ```text
@@ -928,10 +1134,21 @@ av policy [OPTIONS] COMMAND [ARGS]...
 
 Branch protection policies evaluated client-side before merges/promotions.
 
+- **`company`:** Rules every project must meet (Enterprise).
 - **`list`:** 
 - **`pack`:** Signed, hash-chained, append-only publication log for promotion-rule changes.
 - **`remove`:** 
 - **`set`:** Require METRIC OP baseline/threshold and/or a valid signature before writes land on BRANCH.
+
+#### `av project`
+
+```text
+av project [OPTIONS] COMMAND [ARGS]...
+```
+
+Projects on the registry.
+
+- **`delete`:** Move a project to the trash.
 
 #### `av promote`
 
@@ -1162,6 +1379,14 @@ Temporarily shelve uncommitted changes (staged + modified tracked files).
 - **`pop`:** Apply the most recent (or a given) stash, then delete it.
 - **`push`:** Shelve uncommitted changes (same as bare `av stash`).
 
+#### `av stats`
+
+```text
+av stats [OPTIONS]
+```
+
+Numbers measured from this repository.
+
 #### `av status`
 
 ```text
@@ -1169,6 +1394,21 @@ av status [OPTIONS]
 ```
 
 Show the working tree status.
+
+#### `av storage`
+
+```text
+av storage [OPTIONS] COMMAND [ARGS]...
+```
+
+Your own bucket for this workspace's files (Enterprise).
+
+- **`cold`:** Move files no branch tip or tag needs to the bucket's cold class.
+- **`connect`:** Connect a bucket.
+- **`disconnect`:** Send new uploads to the registry's disk again; files in the bucket stay readable.
+- **`migrate`:** Move files, a batch at a time.
+- **`status`:** Where the files are.
+- **`test`:** Check the connected bucket again.
 
 #### `av strategy`
 
@@ -1181,6 +1421,19 @@ Searchable cross-lineage record: technique, hyperparameters, data mix, outcome.
 - **`add`:** 
 - **`search`:** 
 - **`show`:** No dedicated GET-by-id endpoint — searches with no filter and picks the match, since the table is small enough that a...
+
+#### `av support`
+
+```text
+av support [OPTIONS] COMMAND [ARGS]...
+```
+
+Support tickets (paid plans).
+
+- **`grant`:** Let support read this workspace's content for HOURS.
+- **`revoke`:** End that permission at once.
+- **`status`:** Whether support may read your content right now.
+- **`ticket`:** Ask for help and read the answers.
 
 #### `av support-bundle`
 
@@ -1247,6 +1500,29 @@ av tools [OPTIONS] COMMAND [ARGS]...
 Per-improver-version tool permission manifests.
 
 - **`manifest`:** writable paths, network policy, GPU access — enforced by `av sandbox run --improver`.
+
+#### `av trash`
+
+```text
+av trash [OPTIONS] COMMAND [ARGS]...
+```
+
+Deleted projects and branches.
+
+- **`empty`:** Purge everything in the trash now.
+- **`list`:** What can still be restored.
+- **`restore`:** Bring a deleted project or branch back.
+
+#### `av trial`
+
+```text
+av trial [OPTIONS] COMMAND [ARGS]...
+```
+
+The free Team trial.
+
+- **`start`:** Start the trial for the account's workspace.
+- **`status`:** Days left and whether the workspace can still write.
 
 #### `av units`
 

@@ -36,6 +36,8 @@ jobs:
           pip install --require-hashes -r requirements/ci/tools-security.txt
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-audit.txt
           pip install --no-deps --no-build-isolation -e . >/dev/null
+          # A GPL or AGPL package in what is shipped would change what the product's license can promise.
+          python scripts/check_licenses.py
           # --strict would also fail on pip-audit's own inability to find a fix version
           # for a transitive pin outside our control; the summary line below is the
           # actionable signal instead.

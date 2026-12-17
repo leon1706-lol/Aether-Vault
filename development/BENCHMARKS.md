@@ -162,7 +162,7 @@ Fresh, empty-directory checkout of a project someone else already pushed.
 
 ## Partial-Checkpoint Fetch (Layer-Level Pull)
 
-Fetching one 5MB layer of a 20MB checkpoint vs the whole thing, from a real remote with local objects cleared first.
+Fetching one 5MB layer of a 20MB checkpoint vs the whole thing, from a real remote with local objects cleared first. In the Python API row MLflow copies a local file, while Aether-Vault goes over HTTP to the registry.
 
 | Operation | av | git-lfs | dvc | mlflow | Verdict |
 |---|---:|---:|---:|---:|---|

@@ -116,9 +116,14 @@ def commit(
 
 @click.command()
 @click.argument("name", required=False)
-def branch(name: str | None) -> None:
-    """List existing branches, or create a new one."""
+@click.argument("target", required=False)
+@click.option("--remote", "on_server", is_flag=True, help="With `delete NAME`: move the branch on the registry to the trash.")
+def branch(name: str | None, target: str | None, on_server: bool) -> None:
+    """List branches, create one, or `delete NAME --remote`."""
     repo_root = ensure_repo()
+    if target is not None or on_server:
+        _delete_remote_branch(repo_root, name, target, on_server)
+        return
     heads_dir = repo_root / ".av" / "refs" / "heads"
     json_mode = current_output_mode() == "json"
 
@@ -172,6 +177,21 @@ def branch(name: str | None) -> None:
             emit_json(None, "branch", data={"created": name, "at": commit_hash or None})
             return
         click.secho(f"Created branch '{name}'", fg="green")
+
+
+def _delete_remote_branch(repo_root, action: str | None, name: str | None, on_server: bool) -> None:
+    from . import admin_http
+
+    if action != "delete" or not name or not on_server:
+        fail(None, "validation", "Usage: av branch delete NAME --remote (local branches are not deleted).",
+             command="branch")
+    project_id = load_config(repo_root)["project_id"]
+    data = admin_http.call(repo_root, "branch", "DELETE", f"/api/projects/{project_id}/branches/{name}",
+                           missing=f"No branch '{name}' on the registry.")
+    if current_output_mode() == "json":
+        emit_json(None, "branch", data={"deleted": name, "trash_id": data["id"], "purge_at": data["purge_at"]})
+        return
+    click.echo(f"In the trash until {data['purge_at'][:10]}: `av trash restore {data['id']}` brings it back.")
 
 
 @click.command()
@@ -743,6 +763,12 @@ def list_meta() -> None:
         click.echo("\n  Metric Keys: (none)")
 
 
+def _cloud_sync_on(repo_root) -> bool:
+    cfg = load_config(repo_root)
+    cloud = (cfg.get("remotes") or {}).get("cloud") or {}
+    return bool(cloud.get("sync")) and cloud.get("url") != cfg.get("remote_url", "").rstrip("/")
+
+
 @click.command()
 @click.option("--remote", "remote_name", default=None, metavar="NAME",
               help="Registry to push to: a name from `av remote list` (default: origin).")
@@ -755,6 +781,8 @@ def push(remote_name: str | None, all_tags: bool) -> None:
     repo_root = ensure_repo()
     data = sync.push_queued(repo_root, remote=remote_name, all_tags=all_tags, flush=flush_pending_push)
     remote = data["remote"]
+    if remote_name is None and _cloud_sync_on(repo_root):
+        data["cloud"] = sync.push_queued(repo_root, remote="cloud", flush=flush_pending_push)
     if current_output_mode() == "json":
         emit_json(None, "push", data=data)
         return
@@ -774,3 +802,5 @@ def push(remote_name: str | None, all_tags: bool) -> None:
         click.secho(f"  {data['still_queued']} commit(s) still pending", fg="yellow")
     if data["tags_queued"]:
         click.secho(f"  {data['tags_queued']} tag(s) still pending (their commit is not on the registry yet)", fg="yellow")
+    if data.get("cloud", {}).get("still_queued"):
+        click.secho(f"  {data['cloud']['still_queued']} commit(s) still waiting for the cloud", fg="yellow")

@@ -1,7 +1,8 @@
 "use client";
 
 import type { HealthResponse } from "@/lib/api";
-import { apiBase } from "@/lib/config";
+import { apiBase, isDesktop } from "@/lib/config";
+import { AccountSwitcher } from "@/components/AccountSwitcher";
 
 interface Props {
   health: HealthResponse | null;
@@ -35,9 +36,13 @@ export function TopBar({ health, loading, onRefresh, projectName, onClearProject
           </span>
         )}
 
-        <span className="server-url" title="FastAPI server URL">
+        <a className="server-url" href="/connect" title="Registry address — click to change or test the connection">
           {apiUrl}
-        </span>
+        </a>
+
+        {isDesktop() && <a className="btn btn-ghost" href="/commands">Commands</a>}
+        <a className="btn btn-ghost" href="/account">Account</a>
+        <AccountSwitcher />
 
         <div className={`status-badge ${isOnline ? "online" : "offline"}`}>
           <div className="status-dot" />

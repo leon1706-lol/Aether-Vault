@@ -35,3 +35,16 @@ describe("TopBar", () => {
     expect(screen.getByText("Server Online · v1.4.0")).toBeInTheDocument();
   });
 });
+
+describe("TopBar in the desktop app", () => {
+  it("links to the command screen there only", () => {
+    const props = { health: null, loading: false, onRefresh: () => {} };
+    const { unmount } = render(<TopBar {...props} />);
+    expect(screen.queryByRole("link", { name: "Commands" })).toBeNull();
+    unmount();
+    window.__TAURI_INTERNALS__ = { invoke: async () => [] };
+    render(<TopBar {...props} />);
+    expect(screen.getByRole("link", { name: "Commands" })).toHaveAttribute("href", "/commands");
+    delete window.__TAURI_INTERNALS__;
+  });
+});

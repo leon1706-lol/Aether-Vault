@@ -6,6 +6,8 @@ import ast
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -136,3 +138,33 @@ def test_main_reports_each_target(tmp_path, monkeypatch, capsys):
     assert mc.main(["--out", str(out), "--only", "a.py"]) == 0
     report = json.loads(out.read_text(encoding="utf-8"))
     assert [row["file"] for row in report["files"]] == ["a.py"] and '"kill_rate": 1.0' in capsys.readouterr().out
+
+
+def test_the_checked_files_are_a_copy_so_a_killed_run_leaves_the_checkout_alone(monkeypatch):
+    target = ROOT / "python" / "av_cli" / "merge.py"
+    before = target.read_bytes()
+    monkeypatch.setattr(mc, "TARGETS", {"python/av_cli/merge.py": ("tests/test_merge.py",)})
+    seen = {}
+    calls = {"count": 0}
+
+    def fake_tests(tests, timeout):
+        calls["count"] += 1
+        if calls["count"] == 1:
+            return True
+        seen["mutated"] = (mc.ROOT / "python" / "av_cli" / "merge.py").read_bytes()
+        seen["real"] = target.read_bytes()
+        seen["root"] = mc.ROOT
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(mc, "run_tests", fake_tests)
+    with pytest.raises(KeyboardInterrupt):
+        mc.main(["--out", "unused.json"])
+    assert seen["real"] == before and seen["mutated"] != before and seen["root"] != ROOT
+    assert target.read_bytes() == before and mc.ROOT == ROOT
+
+
+def test_the_copy_holds_the_sources_and_not_the_ignored_files():
+    names = mc.snapshot_files(ROOT)
+    assert "scripts/mutation_check.py" in names and "tests/conftest.py" in names
+    assert not any(name.startswith(("venv/", ".av/", "webui/node_modules/")) for name in names)
+    assert not any(name.endswith((".env", ".updater.key")) for name in names)

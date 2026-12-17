@@ -1,3 +1,8 @@
+mod accounts;
+mod bridge;
+mod device;
+mod services;
+
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::path::PathBuf;
@@ -87,6 +92,27 @@ fn backend_running() -> bool {
     stream.read_exact(&mut head).is_ok() && head.starts_with(b"HTTP/1.") && head[9..12] == *b"200"
 }
 
+pub(crate) fn output_of(program: &str, args: &[&str]) -> Option<String> {
+    let mut command = Command::new(program);
+    command.args(args);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x0800_0000);
+    }
+    let out = command.output().ok()?;
+    out.status.success().then(|| String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+/// Reads the auto-start choice, or stores a new one.
+#[tauri::command]
+async fn backend_autostart(value: Option<bool>) -> bool {
+    if let Some(enabled) = value {
+        set_autostart(enabled);
+    }
+    autostart_enabled()
+}
+
 fn run_hidden(program: &str, args: &[&str]) -> bool {
     let mut command = Command::new(program);
     command.args(args);
@@ -128,16 +154,25 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
+        .invoke_handler(tauri::generate_handler![
+            services::service_status, services::service_set, backend_autostart, bridge::av_run,
+            device::device_hashes, accounts::account_list, accounts::account_add, accounts::account_use,
+            accounts::account_remove, accounts::account_sign_out, accounts::account_lock, accounts::account_unlock,
+            accounts::account_set_pin, accounts::account_token
+        ])
         .setup(|app| {
             let check = MenuItemBuilder::with_id("check-update", "Check for updates").build(app)?;
             let help = SubmenuBuilder::new(app, "Help").item(&check).build()?;
+            let connect = MenuItemBuilder::with_id("connection", "Connection…").build(app)?;
+            let accounts = MenuItemBuilder::with_id("account", "Accounts…").build(app)?;
+            let view = SubmenuBuilder::new(app, "Account").item(&accounts).item(&connect).build()?;
             let start = MenuItemBuilder::with_id("backend-start", "Start backend").build(app)?;
             let stop = MenuItemBuilder::with_id("backend-stop", "Stop backend").build(app)?;
             let auto = CheckMenuItemBuilder::with_id("backend-autostart", "Start backend automatically")
                 .checked(autostart_enabled())
                 .build(app)?;
             let backend = SubmenuBuilder::new(app, "Backend").item(&start).item(&stop).separator().item(&auto).build()?;
-            app.set_menu(MenuBuilder::new(app).item(&backend).item(&help).build()?)?;
+            app.set_menu(MenuBuilder::new(app).item(&view).item(&backend).item(&help).build()?)?;
             app.manage(auto);
             let handle = app.handle().clone();
             tauri::async_runtime::spawn(async move { check_for_update(handle, false).await });
@@ -151,6 +186,12 @@ pub fn run() {
         .on_menu_event(|app, event| {
             let handle = app.app_handle().clone();
             match event.id().as_ref() {
+                page @ ("connection" | "account") => {
+                    let route = if page == "connection" { "/connect" } else { "/account" };
+                    if let Some(window) = handle.get_webview_window("main") {
+                        let _ = window.eval(format!("window.location.assign('{route}')"));
+                    }
+                }
                 "check-update" => {
                     tauri::async_runtime::spawn(async move { check_for_update(handle, true).await });
                 }

@@ -1,0 +1,4 @@
+Dein Aether-Vault-Konto wird gelöscht
+
+Die Löschung ist für den {date} geplant. Melde dich vorher an, um das Konto zu behalten:
+{link}

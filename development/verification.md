@@ -28,6 +28,7 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | pointer | Pointer | test_formal_differential_pointer.py | python/av_cli/pointer.py | fuzz: pointer |
 | policy_gate | PolicyGate | test_formal_differential_policy_gate.py | python/av_cli/policy_gate.py | boundary + mutation |
 | rate_limit | RateLimit | test_formal_differential_rate_limit.py | python/av_server/rate_limit.py | boundary + mutation |
+| plans | Plans | test_formal_differential_plans.py | python/av_server/plan_rules.py | property + boundary |
 | ref_names | RefNames | test_formal_differential_ref_names.py | python/av_server/refnames.py | boundary + mutation; fuzz: ref_name |
 | rev_parse | RevParse | test_formal_differential_rev_parse.py | python/av_cli/revparse.py | boundary + mutation; fuzz: rev_parse |
 | review_gate | ReviewGate | test_formal_differential_review_gate.py | python/av_cli/review_gate.py | mutation |
@@ -39,6 +40,9 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 
 Specs without a generated-case differential test (their Python is checked by property tests instead, listed in
 `formal/README.md`): Handoff, SyncRows, Sweeps, SandboxNames, MaskConfig, MachineRemap, QuantStats, Physics, Aero, LeanInventory, Real.
+
+Accounts and billing (v1.11.0): the `Plans` target covers `plan_rules.effective_plan` and `access_state`. Payment adapters,
+license signatures, the PIN lock and row-level security are tested, not proven; nothing was run against a real payment provider.
 
 ## Fuzz targets
 

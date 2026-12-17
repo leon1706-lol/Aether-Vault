@@ -9,57 +9,51 @@ are for — see `AGENTS.md`).
 
 -----
 
-# Main Objektive V1.11.0:
+# Left over from V1.11.0
 
-Close what is still open after v1.10.0 and finish the desktop app's connection and account screens.
+## After the push
 
-## 1. Known limitations (README "Known Limitations")
-
-- **No-op `status`/`add` is a near-tie with Git LFS** (17 vs 20 ms warm). Serve a no-op `status`/`add` from the native launcher's own
-  stat cache without starting CPython, then recapture and delete the bullet once warm is at least 1.5x and cold is no slower.
-- **Python-API `fetch` is 40 ms vs MLflow's 30 ms.** Reuse a warm client in the daemon and recapture; if it still loses, keep the
-  "MLflow copies a local file" row split and state it in the benchmark table instead of the README.
-- **Kubernetes HA drill and live-IdP (Keycloak) jobs have never completed a CI run.** After the push, get `k8s-ha-drill.yml` and the
-  Keycloak job green, fix what they find, then delete the bullet.
-- **License** stays PolyForm Noncommercial (owner's choice, so the Best Practices "FLOSS license" criterion remains unmet).
-
-## 2. Open problems (`development/Probleme.md`)
-
-- **#214** `server-tests-windows` sometimes hangs at exit after every test passed (partial). Run the Windows server job ten times
-  after the push, read the watchdog's thread dump, close whatever holds the process, and mark it fixed.
+- **Kubernetes HA drill** has not completed a CI run. Trigger `k8s-ha-drill.yml` (a failing run can open a public issue), fix what it finds,
+  then delete the README limitation.
+- **#214** `server-tests-windows` sometimes hangs at exit after every test passed (partial). Run the Windows server job ten times,
+  read the watchdog's thread dump, close whatever holds the process, and mark it fixed.
 - **#151** `log()` perf probe fails on this machine only (closed, environmental). Re-check on a clean machine or CI runner.
-- **#38** imports commit everything staged, not just the imported path (closed). Decide whether to fix it for real.
+- **Code scanning:** re-query (`gh api "repos/leon1706-lol/Aether-Vault/code-scanning/alerts?state=open"`), fix what is still real, and
+  dismiss the rest with a written reason (Gitleaks #89/#90 are the updater public key, Scorecard #88 needs a second reviewer).
+- **Dependabot** #44-#47: re-check once master is green and fold in what passes.
+- **Benchmarks:** `benchmarks.yml` does not open a pull request with new numbers, because `tests/test_ci_policy.py` forbids CI commits.
+  Decide whether to allow that; `av docs sync --check` already fails on a stale number.
 
-## 2c. Desktop app: connection and account
+## Next phase: benchmarks where Aether-Vault is not ahead
 
-- **Connection menu.** Add a "Connection" item to the app menu (and a link in the web UI top bar) that opens the Connect screen, so the
-  registry URL and access token can be changed at any time, with a "Test connection" button.
-- **Sign out.** A button that clears the stored token (and URL when wanted) and returns to the Connect screen.
-- **Account section.** Show who is signed in (`whoami`: user, tenant, role, plan and token expiry), support SSO sign-in (device-code
-  flow, like `av login`), list and revoke API tokens, and show the backend status next to the existing Backend menu.
-- **Why the first launch skipped Connect.** The installed app opened the dashboard directly; find out why `needsConnect()` did not fire.
-- Tests: vitest for every new component, and a manual run in the installed app.
+A verdict of GOOD means at least 1.5x better than the best competitor; everything below is under that.
 
-## 3. GitHub code scanning (Security tab, open on 2026-12-15)
+- [ ] **Fetch whole checkpoint, Python API: BAD** (more than 1.5x behind). 34.2 ms against MLflow's 22.2 ms (2026-12-17; the
+  published run of 2026-12-13 had 28.9 ms against 23.9 ms). The partial-fetch claim fails with this number: find out whether it is
+  a slowdown in V1.11.0 or noise, then speed it up or say so in the README, and re-publish `development/BENCHMARKS.md`.
+- [ ] **No-change `status`: about level.** 16.3 ms against Git LFS 19.1 ms (2026-12-17).
+- [ ] **No-change re-`add`: level.** 18.5 ms against Git LFS 18.6 ms (2026-12-17).
 
-Re-query after the push (`gh api "repos/leon1706-lol/Aether-Vault/code-scanning/alerts?state=open"`), fix what is still real in code, and
-dismiss the rest with a written reason. Open alerts then:
+All nine benchmarks were run on 2026-12-17; the other rows with a competitor number are ahead. Not counted: storage after the
+first commit (the same for every tool, nothing to deduplicate yet).
 
-- **CodeQL `py/path-injection`** (#3 #4 #8-#16 #24 in `python/av_server/storage.py`, #25 in `server.py`): v1.10.0 added path validation; confirm the
-  alerts close on the next scan, otherwise route every disk access through one validated helper that CodeQL recognises.
-- **CodeQL `py/url-redirection`** (#20 `sso_saml.py`, #94 `sso_oidc.py`) and **`py/cookie-injection`** (#95 `sso_oidc.py`): same check.
-- **CodeQL `py/weak-sensitive-data-hashing`** (#97 `client.py:68`): a token or key is hashed with a fast hash; use a keyed or slow hash, or
-  show it is only a cache key and dismiss it.
-- **CodeQL `py/clear-text-storage-sensitive-data`** (#93 `cmd_admin.py:249`): the secret is written to disk in plain text; write it 0600 or
-  encrypt it, or dismiss as a deliberate local credential file.
-- **CodeQL `actions/cache-poisoning`** (#92 `pages.yml:63`): remove the cache from the workflow that runs after another workflow.
-- **CodeQL `js/xss-through-dom`** (#91 `website/assets/site.js:53`): build the DOM with `textContent` instead of `innerHTML`.
-- **Gitleaks** (#89 `tauri.conf.json`, #90 `desktop/updater.pub`): the updater public key; allowlisted in `.gitleaks.toml`, dismiss as a false positive.
-- **Scorecard `BranchProtection`** (#88): needs a second reviewer to score fully, which a solo project cannot have; dismiss with that reason.
+## Needs you
 
-## 4. First steps of the phase
+- `av owner init` (writes the admin key to the Desktop) and `av owner license-keygen` (license keys cannot be issued before it).
+- GitHub: turn on Discussions with a "Waitlist" category; set `TAURI_SIGNING_PRIVATE_KEY`, its password and `WIKI_TOKEN`.
+- Try the installed desktop app once (it was checked as a built binary, not through the installer).
+- [ ] **Have a lawyer check the license drafts** (the small-company exception on top of PolyForm Noncommercial and the commercial
+  license text), together with the terms, privacy, withdrawal and data processing drafts, before anything is sold.
 
-Look at the open pull requests (Dependabot's #33-#43 are superseded by v1.10.0: close them after the push) and at the CI of the
-V1.10.0 push; fix every failed job locally (`AGENTS.md`, "Start of every phase"). Known at the time of writing: the Windows and the
-`server-tests-windows` jobs were still running; `gitleaks`, `lint-workflows`, `Fuzz`, `plugin-tests`, `live-idp`, the nightly compat and
-mutation jobs and the Linux suite were fixed in the working tree as V1.10.0.1.
+## Later: go live with sales (owner, when possible buyers exist)
+
+Everything is built and switched off. Nothing costs money until these steps are done.
+
+- [ ] Buy the domain (aether-vault.app was not registered on 2026-12-16) and set `site_url`, DNS and mail records.
+- [ ] Register the business; fill in the imprint; have terms, privacy, license texts and VAT checked.
+- [ ] Rent the server, run `deploy/cloud/deploy.sh`, create the cloud's own admin key.
+- [ ] Add bank details and live keys at Stripe and/or Paddle; create products and discounts there.
+- [ ] Register the GitHub and Google sign-in apps; switch email to the domain address.
+- [ ] Run `av owner launch-check` until it is green, then set `AV_BILLING_MODE=live`.
+- [ ] Make one real purchase and one refund yourself.
+- [ ] Turn on av-vault-cloud (`cloud_live: true`) and write to the waitlist.

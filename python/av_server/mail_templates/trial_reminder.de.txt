@@ -1,0 +1,4 @@
+Deine Aether-Vault-Testphase endet am {date}
+
+Danach ist dein Arbeitsbereich schreibgeschützt, bis du einen Tarif wählst:
+{link}

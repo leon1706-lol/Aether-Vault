@@ -40,7 +40,8 @@ def test_environment_snapshots_survive_broken_introspection(monkeypatch):
 
 
 def test_session_tokens_resolve_to_a_principal(monkeypatch):
-    row = types.SimpleNamespace(revoked_at=None, expires_at=identity._utcnow_naive().replace(year=2999), user_id="u", tenant_id="t")
+    row = types.SimpleNamespace(revoked_at=None, expires_at=identity._utcnow_naive().replace(year=2999), user_id="u", tenant_id="t",
+                                account_id=None)
 
     class Result:
         def __init__(self, value):
@@ -57,7 +58,7 @@ def test_session_tokens_resolve_to_a_principal(monkeypatch):
             return self.answers.pop(0)
 
     async def permissions(db, tenant_id, subject_type, subject_id):
-        return [], ["viewer"]
+        return [], ["viewer"], {}
 
     monkeypatch.setattr(identity, "_permissions_for_subject", permissions)
     identity._principal_cache.clear()

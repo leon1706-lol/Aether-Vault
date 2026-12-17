@@ -227,6 +227,8 @@ def test_list_commands_matches_full_expected_surface_without_importing_anything(
         "sandbox", "scheduler", "scim", "search", "secrets", "show", "stash", "status", "strategy",
         "support-bundle", "sweep", "tag", "task", "tenant", "test", "token", "tools", "units", "unstage", "update",
         "user", "verify", "watch", "webhooks", "webui", "whoami",
+        "account", "alerts", "ask", "billing", "cloud", "comment", "compliance", "device", "license", "owner", "page",
+        "project", "stats", "storage", "support", "trash", "trial",
     ])
     result = _run(
         "import sys\n"

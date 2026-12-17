@@ -1,0 +1,4 @@
+Der Support hat geantwortet: {subject}
+
+Es gibt eine neue Antwort auf deine Anfrage. Lies sie in der App:
+{link}

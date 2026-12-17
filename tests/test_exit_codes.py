@@ -539,6 +539,34 @@ def test_tenant_denied_exits_22_json(repo, monkeypatch):
     assert env["error"]["code"] == "tenant_denied"
 
 
+def test_plan_required_exits_23(repo, monkeypatch):
+    import requests
+
+    def send(self, request, **kwargs):
+        resp = requests.Response()
+        resp.status_code = 200 if request.url.endswith("/api/health") else 403
+        resp._content = json.dumps({"detail": {"error": "plan_required", "reason": "no_plan"}}).encode()
+        resp.url, resp.request = request.url, request
+        return resp
+
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
+    result = invoke_json("freeze", "on")
+    assert result.exit_code == 23, result.output
+    assert json.loads(result.output)["error"]["code"] == "plan_required"
+
+
+def test_account_locked_exits_24(repo, monkeypatch, tmp_path):
+    from python.av_cli import accounts_store, fsutil
+
+    monkeypatch.setattr(fsutil, "USER_CONFIG_DIR", tmp_path / "home")
+    accounts_store.add("ann", "server", "http://localhost:8000", tokens={"access": "t"})
+    accounts_store.set_pin("ann", "1234")
+    accounts_store.lock("ann")
+    result = invoke_json("freeze", "on")
+    assert result.exit_code == 24, result.output
+    assert json.loads(result.output)["error"]["code"] == "account_locked"
+
+
 def test_promote_dry_run_allow_exits_0_and_lands_nothing(repo):
     (repo / "m.txt").write_text("v1")
     invoke("add", "m.txt")

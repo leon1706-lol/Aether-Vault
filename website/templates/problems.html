@@ -1,5 +1,5 @@
 <main><div class="wrap">
-<div class="page-head"><p class="eyebrow">Problems</p><h1>Found, fixed, written down.</h1><p>{{total}} entries; {{open}} not yet fully fixed. Each one states the problem, the fix and how it was verified.</p></div>
+<div class="page-head"><p class="eyebrow">Problems</p><h1>Found, fixed, written down.</h1><p>{{total}} entries; {{open}} still open. Each one states the problem, the fix and how it was verified.</p></div>
 <div class="filters" role="group" aria-label="Severity">
   <button class="chip" data-group="severity" data-filter="all" aria-pressed="true">All severities</button>
   <button class="chip" data-group="severity" data-filter="high" aria-pressed="false">High</button>
@@ -9,9 +9,15 @@
 </div>
 <div class="filters" role="group" aria-label="Status">
   <button class="chip" data-group="status" data-filter="all" aria-pressed="true">All statuses</button>
+  <button class="chip" data-group="status" data-filter="open" aria-pressed="false">Open</button>
   <button class="chip" data-group="status" data-filter="fixed" aria-pressed="false">Fixed</button>
   <button class="chip" data-group="status" data-filter="partial" aria-pressed="false">Partial</button>
   <button class="chip" data-group="status" data-filter="closed" aria-pressed="false">Closed</button>
 </div>
-<div>{{entries}}</div>
+<div class="tools">
+  <input id="problem-search" type="search" placeholder="Search problems" aria-label="Search problems">
+  <select id="problem-sort" aria-label="Sort by"><option value="open">Open first</option><option value="severity">Severity</option><option value="newest">Newest</option></select>
+  <span class="muted mono" id="problem-count" aria-live="polite"></span>
+</div>
+<div id="problems">{{entries}}</div>
 </div></main>

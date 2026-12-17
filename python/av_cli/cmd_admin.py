@@ -225,8 +225,15 @@ def backup_create(output_dir, database_url, data_dir, db_container, engine_conta
         db_dump_path = db_dump_path.with_name("db.dump.enc")
         objects_archive_path = objects_archive_path.with_name("objects.tar.gz.enc")
 
+    try:
+        outside = int(_psql_scalar(
+            database_url, "SELECT count(*) FROM object_locations WHERE backend_id IS NOT NULL", db_container) or 0)
+    except (subprocess.CalledProcessError, ValueError):
+        outside = 0  # a database from before own storage
+
     manifest = {
         "schema": "backup-manifest-1.0",
+        "objects_in_buckets": outside,
         "encryption": {"alg": "scrypt-aes256gcm-chunked", "env": bsec.ENV_PASSPHRASE} if secret else None,
         "created_at": _now_iso(),
         "av_version": _av_version(),
@@ -252,6 +259,9 @@ def backup_create(output_dir, database_url, data_dir, db_container, engine_conta
     signature = bsec.sign_manifest(manifest, sign_key)
     if signature:
         sig_path.write_text(_json.dumps(signature, indent=2, sort_keys=True), encoding="utf-8")
+    for written in (db_dump_path, objects_archive_path, manifest_path, sig_path):
+        if written.exists():
+            written.chmod(0o600)  # a backup holds everything: readable by its owner only
 
     if json_mode:
         emit_json(None, "admin backup create", data=dict(manifest, signed=bool(signature)))
@@ -262,6 +272,9 @@ def backup_create(output_dir, database_url, data_dir, db_container, engine_conta
     click.echo(f"  encrypted     {'yes' if secret else 'no'}    signed  {'yes' if signature else 'no (no signing key)'}")
     click.echo(f"  alembic head  {alembic_head}")
     click.echo(f"  tenants       {len(tenant_ids)}")
+    if outside:
+        click.secho(f"  NOTE: {outside} object(s) live in workspaces' own buckets and are not part of this backup.",
+                    fg="yellow")
 
 
 @backup.command(name="verify")

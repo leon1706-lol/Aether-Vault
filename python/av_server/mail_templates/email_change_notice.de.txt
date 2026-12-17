@@ -1,0 +1,5 @@
+Deine Aether-Vault-Adresse wird geändert
+
+In deinem Konto wurde eine Änderung der Adresse auf {new_email} angefordert.
+Warst du das nicht, setze jetzt ein neues Passwort:
+{link}

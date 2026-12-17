@@ -13,6 +13,36 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 246. Tests added their own keys to the shipped license key list
+
+**Status:** fixed (v1.11.0) · high
+
+**Problem:** A test run of `av owner license-keygen` wrote to the packaged `license_keys.json`, so 11 test public keys, which the server and CLI would trust, reached local checkpoint commits (never pushed).
+
+**Fix:** The file is empty again and an autouse fixture points every test at a copy.
+
+**Verification:** The command matrix, license and owner tests leave the file unchanged.
+
+### 245. The desktop app's first-start screen was skipped
+
+**Status:** fixed (v1.11.0) · medium
+
+**Problem:** The app showed Connect only when no `av.apiUrl` was stored, and the webview keeps that value across installs, so an address saved by an older build skipped the screen.
+
+**Fix:** The screen is keyed on its own `av.onboarded` flag, set when a first-start choice is completed.
+
+**Verification:** `config.test.ts` (a stored address still shows the screen) and a run of the built app.
+
+### 244. The contract-matrix test started and stopped the real containers
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (v1.11.0)
+
+**Problem:** the matrix runs every command, and `av backend start|stop` call `docker start|stop` on containers by name, so a compose sandbox did not protect the developer's running stack.
+**Fix:** the matrix sandbox fakes `backend._docker` and the health probe.
+**Verification:** `docker events` showed the start/stop pair during the old run; after the fix the database and cache containers stay up through the whole matrix.
+
+---
+
 ### 243. `av restore` left `av status` reporting the restored file as modified
 
 **Severity:** 3/10 · **Status:** 🟢 `fixed` (v1.10.0)

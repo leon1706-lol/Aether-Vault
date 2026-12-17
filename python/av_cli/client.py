@@ -1,5 +1,6 @@
 import contextlib
 import hashlib
+import hmac
 import os
 import threading
 import time
@@ -7,6 +8,8 @@ import uuid
 import click
 import requests
 from pathlib import Path
+
+from . import hints
 
 
 def _default_timeout() -> tuple[float, float]:
@@ -34,6 +37,38 @@ class AuthenticationError(Exception):
     look like a generic network/not-found failure."""
 
 
+class PlanRequiredError(AuthenticationError):
+    """The server refused a write because the plan ended or has no room. A subclass of AuthenticationError so every
+    caller treats it alike: stop, keep the queue, say why."""
+
+    av_code = "plan_required"
+
+
+class InTrashError(AuthenticationError):
+    """The project or branch was deleted and is still restorable; nothing is lost, the queue stays."""
+
+    av_code = "validation"
+
+
+class PolicyDeniedError(AuthenticationError):
+    """A company rule on the registry refused the change."""
+
+    av_code = "policy_denied"
+
+
+class AccountLockedError(AuthenticationError):
+    """The account's PIN lock is on, so nothing is sent."""
+
+    av_code = "account_locked"
+
+
+_PLAN_REASONS = {
+    "trial_ended": "your trial has ended", "storage_full": "the storage of your plan is full",
+    "no_plan": "this workspace has no cloud plan", "subscription_ended": "your subscription has ended",
+    "license_ended": "your license has expired", "not_in_plan": "your plan does not include this",
+}
+
+
 class RefRaceError(Exception):
     """Raised when update_ref(expected_hash=...) loses a compare-and-swap race. `.current`/
     `.expected` carry both hashes so the caller can attribute the race instead of just
@@ -57,6 +92,7 @@ class ObjectIntegrityError(Exception):
 
 
 _SHARED_CLIENTS: "dict[tuple[str, str], VaultClient]" = {}
+_SHARED_KEY = os.urandom(32)
 _SHARED_LOCK = threading.Lock()
 _SHARED_MAX = 4
 
@@ -65,7 +101,8 @@ def shared_client(server_url: str = 'http://localhost:8000', api_token: str | No
     """A process-wide client for (url, token): repeated calls reuse one session, so a long-lived process (the daemon, an
     SDK caller) skips connection setup. A different url or token is a different client, so a config change never reuses
     stale credentials; the least recently used one beyond four is closed."""
-    key = (server_url.rstrip('/'), hashlib.sha256((api_token or "").encode("utf-8")).hexdigest())
+    # Keyed with a per-process secret: the token itself is never stored as a key, and its digest is useless elsewhere.
+    key = (server_url.rstrip('/'), hmac.new(_SHARED_KEY, (api_token or "").encode("utf-8"), "sha256").hexdigest())
     with _SHARED_LOCK:
         client = _SHARED_CLIENTS.pop(key, None) or VaultClient(server_url, api_token)
         _SHARED_CLIENTS[key] = client
@@ -89,11 +126,37 @@ class VaultClient:
     def __init__(self, server_url: str = 'http://localhost:8000', api_token: str | None = None):
         self.server_url = server_url.rstrip('/')
         self.session = requests.Session()
+        self.locked = type(api_token).__name__ == "Locked"
+        if self.locked:
+            api_token = None
+            self.session.request = self._refuse_while_locked  # type: ignore[method-assign]
         if api_token:
             self.session.headers["Authorization"] = f"Bearer {api_token}"
+        # Many commands call the session directly; an ended plan must read the same from all of them.
+        self.session.hooks["response"].append(self._refuse_unplanned)
         self._timeout = _default_timeout()
 
+    def _refuse_while_locked(self, *args, **kwargs):
+        raise AccountLockedError("This account is locked: run `av account unlock` first.")
+
+    def _refuse_unplanned(self, resp: "requests.Response", **_kwargs) -> None:
+        if resp.status_code == 403:
+            self._raise_for_auth(resp)
+
     def _raise_for_auth(self, resp: "requests.Response") -> None:
+        if resp.status_code == 403:
+            try:
+                detail = resp.json().get("detail")
+            except (ValueError, AttributeError):
+                detail = None
+            if isinstance(detail, dict) and detail.get("error") == "in_trash":
+                raise InTrashError(f"{detail.get('what')} is in the trash; restore it with `av trash restore`.")
+            if isinstance(detail, dict) and detail.get("error") == "policy_denied":
+                raise PolicyDeniedError(f"Refused by a company rule: {detail.get('reason')}")
+            if isinstance(detail, dict) and detail.get("error") == "plan_required":
+                reason = detail.get("reason")
+                hints.show(reason)
+                raise PlanRequiredError(f"Refused: {_PLAN_REASONS.get(reason, reason)} (see `av billing status`)")
         if resp.status_code == 401:
             raise AuthenticationError(
                 "Server rejected the request (401) — this registry is protected and needs a "
@@ -165,6 +228,8 @@ class VaultClient:
                         )
                     tmp_path.replace(dest_path)
                     return True
+                if resp.status_code == 503:
+                    self._say_restoring(sha256_hash, resp)
                 return False
         except (requests.exceptions.RequestException, ObjectIntegrityError) as e:
             click.echo(f"Error downloading object: {e}", err=True)
@@ -172,6 +237,18 @@ class VaultClient:
         finally:
             if tmp_path and tmp_path.exists():
                 tmp_path.unlink()
+
+    @staticmethod
+    def _say_restoring(sha256_hash: str, resp) -> None:
+        try:
+            detail = resp.json()["detail"]
+            if detail["error"] != "restoring":
+                return
+            minutes = max(int(detail["retry_after"]) // 60, 1)
+        except (ValueError, KeyError, TypeError):
+            return
+        click.echo(f"{sha256_hash[:12]}… is in cold storage and is being restored; "
+                   f"try again in about {minutes} minutes.", err=True)
 
     def download_objects_batch(self, items: dict[str, Path]) -> set[str]:
         """Fetches many small objects in one request; returns the hashes stored under their destination paths. Every
@@ -374,6 +451,8 @@ class VaultClient:
     _SERVER_AVAILABLE_CACHE_TTL = 1.0
 
     def server_available(self) -> bool:
+        if self.locked:
+            self._refuse_while_locked()
         now = time.monotonic()
         cached = getattr(self, "_server_available_cache", None)
         if cached is not None:

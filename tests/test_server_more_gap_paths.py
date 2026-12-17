@@ -43,6 +43,13 @@ def test_startup_continues_when_the_audit_keypair_cannot_be_made(monkeypatch, ca
     async def nothing(*a, **k):
         return None
 
+    # Startup steps that open database or Redis connections would bind them to this throwaway event loop.
+    monkeypatch.setenv("AV_JOBS", "0")
+    monkeypatch.setattr(server_module.billing_service, "assert_can_start", nothing)
+    monkeypatch.setattr(server_module.price_book, "refresh", nothing)
+    monkeypatch.setattr(server_module.price_book, "keep_fresh", nothing)
+    monkeypatch.setattr(server_module, "_revocation_listener", nothing)
+    monkeypatch.setattr(server_module, "_webhook_retry_worker", nothing)
     monkeypatch.setattr(server_module, "init_db", nothing)
     monkeypatch.setattr(server_module.cache, "init_filter", nothing)
     monkeypatch.setattr(server_module.audit_signing, "ensure_keypair", lambda: (_ for _ in ()).throw(OSError("read-only")))

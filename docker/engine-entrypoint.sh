@@ -60,7 +60,17 @@ shutdown() {
 }
 trap shutdown TERM INT
 
+# The web UI learns the registry's public address when the container starts, not when the image is built.
+write_web_config() {
+  local public="${AV_WEB_ROOT:-/webui}/public"
+  if [ -n "${AV_PUBLIC_URL:-}" ] && [ -d "$public" ]; then
+    python -c 'import json, os; print("window.__AV_CONFIG__ = " + json.dumps({"apiUrl": os.environ["AV_PUBLIC_URL"]}) + ";")' \
+      > "$public/av-config.js"
+  fi
+}
+
 start_webui() {
+  write_web_config
   # V1.6.3: bound V8's old-space heap. Next's standalone server idles well under 100 MB
   # (measured, development/MEMORY.md); without a cap node sizes its heap to the HOST's
   # RAM and only collects late. AV_WEBUI_NODE_HEAP_MB=0 leaves node's default.

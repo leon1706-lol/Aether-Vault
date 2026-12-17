@@ -6,8 +6,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import struct
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,6 +22,11 @@ PNG_COPIES = (
     ROOT / "webui" / "public" / "logo.png",
     ROOT / "webui" / "src" / "app" / "icon.png",
 )
+#: Browser tab icons, per site: the website, the docs and the web UI (Next serves `app/favicon.ico` itself).
+ICON_DIRS = (ROOT / "website" / "assets", ROOT / "docs" / "assets")
+ICON_COPIES = tuple(folder / name for folder in ICON_DIRS
+                    for name in ("favicon.ico", "favicon.svg", "apple-touch-icon.png")) + (
+    ROOT / "webui" / "src" / "app" / "favicon.ico", ROOT / "webui" / "src" / "app" / "apple-icon.png")
 RENDERER = ROOT / "scripts" / "render_logo.cjs"
 DESKTOP = ROOT / "desktop"
 
@@ -28,7 +35,38 @@ def digest(source: Path = SOURCE) -> str:
     return hashlib.sha256(source.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
-def stale(source: Path = SOURCE, stamp: Path = STAMP, copies: tuple[Path, ...] = PNG_COPIES) -> list[str]:
+def ico(pngs: dict[int, bytes]) -> bytes:
+    """A .ico holding PNG images as they are: header, one directory entry each, then the data."""
+    offset = 6 + 16 * len(pngs)
+    entries, body = b"", b""
+    for size, data in pngs.items():
+        entries += struct.pack("<BBBBHHII", size % 256, size % 256, 0, 0, 1, 32, len(data), offset + len(body))
+        body += data
+    return struct.pack("<HHH", 0, 1, len(pngs)) + entries + body
+
+
+def _render(source: Path, target: Path, size: int) -> None:
+    _run(["node", str(RENDERER), str(source), str(target), str(size)], ROOT)
+
+
+def build_icons(source: Path = SOURCE, copies: tuple[Path, ...] = ICON_COPIES) -> None:
+    with tempfile.TemporaryDirectory() as folder:
+        sizes = {}
+        for size in (32, 48, 180):
+            _render(source, Path(folder) / f"{size}.png", size)
+            sizes[size] = (Path(folder) / f"{size}.png").read_bytes()
+    for target in copies:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.suffix == ".ico":
+            target.write_bytes(ico({32: sizes[32], 48: sizes[48]}))
+        elif target.suffix == ".svg":
+            target.write_bytes(source.read_bytes().replace(b"\r\n", b"\n"))
+        else:
+            target.write_bytes(sizes[180])
+
+
+def stale(source: Path = SOURCE, stamp: Path = STAMP,
+          copies: tuple[Path, ...] = PNG_COPIES + ICON_COPIES) -> list[str]:
     """What is out of date: the stamp when the SVG changed, and any copy that does not exist."""
     problems = []
     if not stamp.exists() or stamp.read_text().strip() != digest(source):
@@ -41,10 +79,12 @@ def _run(cmd: list[str], cwd: Path) -> None:
     subprocess.run(cmd, cwd=cwd, check=True, shell=sys.platform == "win32")
 
 
-def build(source: Path = SOURCE, stamp: Path = STAMP, copies: tuple[Path, ...] = PNG_COPIES, icons: bool = True) -> None:
+def build(source: Path = SOURCE, stamp: Path = STAMP, copies: tuple[Path, ...] = PNG_COPIES, icons: bool = True,
+          favicons: tuple[Path, ...] = ICON_COPIES) -> None:
     for target in copies:
         target.parent.mkdir(parents=True, exist_ok=True)
-        _run(["node", str(RENDERER), str(source), str(target), "512" if target.name == "icon.png" else "1024"], ROOT)
+        _render(source, target, 512 if target.name == "icon.png" else 1024)
+    build_icons(source, favicons)
     if icons:
         _run(["npx", "tauri", "icon", str(copies[0])], DESKTOP)
     stamp.write_bytes((digest(source) + "\n").encode())

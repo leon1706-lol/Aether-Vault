@@ -209,6 +209,15 @@ authorship attribution survive) all flow through the standard SCIM 2.0 wire prot
 (RFC 7643/7644). A group synced via SCIM that's also granted a role (`av role grant
 group <group-id> <role-id>`) propagates that role to every member automatically.
 
+## 12. Plans, roles of your staff and company rules
+
+A self-hosted server without a plan has no limits. A license key sets the plan and seat count
+([License keys](../guide/license-keys.md)); company rules, the compliance pack, trash periods and your own S3 or Azure storage
+are described in [Teamwork](../guide/teamwork.md). Server-wide admin work is in the [Owner and admin guide](owner-guide.md).
+
+Since v1.11.0 the tenant, entitlement and server-wide audit routes need the platform's admin, nobody can grant more than they
+hold, and the `reader` role cannot push. Check scripts that relied on a tenant admin reaching other tenants.
+
 ## What's next on the enterprise roadmap
 
 SSO and SCIM are now implemented and locally tested (see sections 10-11 above); the

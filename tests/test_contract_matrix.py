@@ -65,7 +65,12 @@ def _sandbox_compose_dir(repo, monkeypatch):
     docker-compose.yml via `_find_source_root()` and writing a real `.env` / restarting
     the real running engine container, since `_find_source_root()` is independent of the
     `repo` fixture's tmp_path sandbox that every other command in this sweep respects."""
+    import python.av_cli.backend as backend_module
     import python.av_cli.main as main_module
+
+    # `av backend start|stop` address containers by name, so a compose sandbox alone would not protect them.
+    monkeypatch.setattr(backend_module, "_docker", lambda args, timeout: None)
+    monkeypatch.setattr(backend_module, "healthy", lambda *a, **k: False)
 
     (repo / "docker-compose.yml").write_text("services: {}\n", encoding="utf-8")
     monkeypatch.setattr(main_module, "_find_source_root", lambda: repo)
@@ -134,6 +139,8 @@ EXIT_CODE_REGISTRY = {
     "scope_denied": 20,
     "login_required": 21,  # v1.3.3: activated once `av login` (a real caller) existed
     "tenant_denied": 22,
+    "plan_required": 23,
+    "account_locked": 24,
 }
 
 # 13 (unreachable_queued) is real in the registry but `commit`/`push` deliberately exit 0

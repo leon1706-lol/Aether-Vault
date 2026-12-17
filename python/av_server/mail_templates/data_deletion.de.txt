@@ -1,0 +1,4 @@
+Deine Aether-Vault-Cloud-Daten werden am {date} gelöscht
+
+Dein Arbeitsbereich ist schreibgeschützt. Exportiere deine Daten oder wähle vorher einen Tarif:
+{link}

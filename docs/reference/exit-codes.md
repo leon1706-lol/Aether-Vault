@@ -19,3 +19,5 @@
 | 20 | `scope_denied` |
 | 21 | `login_required` |
 | 22 | `tenant_denied` |
+| 23 | `plan_required` |
+| 24 | `account_locked` |

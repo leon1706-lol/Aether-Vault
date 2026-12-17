@@ -1,5 +1,6 @@
 """C5: the full agent loop printed in docs/agents/for-agents.md runs as written against a scratch repository."""
 import os
+import shutil
 import re
 import subprocess
 import sys
@@ -18,7 +19,10 @@ def test_the_documented_loop_runs_and_promotes_only_improvements(tmp_path):
     env = dict(os.environ, AV_NO_DAEMON="1", NO_COLOR="1")
     env.pop("AV_RUN_ID", None)
     scripts = Path(sys.executable).parent
-    av = next(str(p) for p in (scripts / "av.exe", scripts / "av") if p.exists())
+    # A Windows system install keeps console scripts in Scripts/, a venv next to the interpreter.
+    found = [p for d in (scripts, scripts / "Scripts") for p in (d / "av.exe", d / "av") if p.is_file()]
+    av = str(found[0]) if found else shutil.which("av")
+    assert av, "the av console script is not installed"
     init = subprocess.run([av, "init", "--mode", "local", "--yes", "--no-repl"], cwd=tmp_path, env=env,
                           capture_output=True, text=True, encoding="utf-8")
     assert init.returncode == 0, init.stderr

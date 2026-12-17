@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "currency": "EUR",
+  "gb_bytes": 1000000000,
+  "trial": {"plan": "team", "days": 14, "max_users": 5, "storage_gb": 25},
+  "grace_days": {"subscription": 7, "license": 14, "trial": 0},
+  "read_only_days": 90,
+  "price_notice_days": 30,
+  "order": ["private", "cooperation", "pro", "team", "enterprise", "enterprise_plus"],
+  "plans": {
+    "private": {
+      "title": "Private", "base": 0, "included_users": 1, "per_user": 0, "max_users": 1,
+      "storage_gb": 0, "storage_per_user_gb": 0, "overage_cents_per_gb": 0,
+      "trash_days": 0, "audit_retention_days": null, "support_business_days": null,
+      "features": ["local", "pin"]
+    },
+    "cooperation": {
+      "title": "Cooperation", "base": 0, "included_users": 3, "per_user": 0, "max_users": 3,
+      "storage_gb": 0, "storage_per_user_gb": 0, "overage_cents_per_gb": 0,
+      "trash_days": 0, "audit_retention_days": null, "support_business_days": null,
+      "features": ["shared_project", "roles", "reviews", "rsi", "join_code"]
+    },
+    "pro": {
+      "title": "Pro", "base": 800, "included_users": 1, "per_user": 0, "max_users": 1,
+      "storage_gb": 100, "storage_per_user_gb": 0, "overage_cents_per_gb": 3,
+      "trash_days": 30, "audit_retention_days": null, "support_business_days": 3,
+      "features": ["cloud_sync", "commercial_license", "ask", "alerts", "trash", "email_support"]
+    },
+    "team": {
+      "title": "Team", "base": 0, "included_users": 0, "per_user": 1500, "max_users": 5,
+      "storage_gb": 0, "storage_per_user_gb": 250, "overage_cents_per_gb": 3,
+      "trash_days": 30, "audit_retention_days": null, "support_business_days": 2,
+      "features": ["cloud_workspace", "comments", "activity_feed", "weekly_report", "audit_export", "support"]
+    },
+    "enterprise": {
+      "title": "Enterprise", "base": 49900, "included_users": 10, "per_user": 2900, "max_users": null,
+      "storage_gb": 5000, "storage_per_user_gb": 0, "overage_cents_per_gb": 3,
+      "trash_days": 180, "audit_retention_days": 365, "support_business_days": 1,
+      "features": ["sso", "scim", "project_permissions", "org_rules", "compliance_pack", "own_storage", "cold_storage",
+                   "priority_support", "license_keys"]
+    },
+    "enterprise_plus": {
+      "title": "Enterprise+", "base": 299000, "included_users": null, "per_user": 0, "max_users": null,
+      "storage_gb": 20000, "storage_per_user_gb": 0, "overage_cents_per_gb": 3,
+      "trash_days": 180, "audit_retention_days": 365, "support_business_days": null,
+      "features": ["dedicated_help", "response_times", "personal_contact"]
+    }
+  },
+  "soon": [],
+  "vat_basis_points": {
+    "AT": 2000, "BE": 2100, "BG": 2000, "CY": 1900, "CZ": 2100, "DE": 1900, "DK": 2500, "EE": 2400, "ES": 2100,
+    "FI": 2550, "FR": 2000, "GR": 2400, "HR": 2500, "HU": 2700, "IE": 2300, "IT": 2200, "LT": 2100, "LU": 1700,
+    "LV": 2100, "MT": 1800, "NL": 2100, "PL": 2300, "PT": 2300, "RO": 2100, "SE": 2500, "SI": 2200, "SK": 2300
+  },
+  "discounts": {
+    "founding": {"percent": 30, "limit": 50, "plans": ["pro", "team", "enterprise"]},
+    "academic": {"percent": 50, "plans": ["team"]},
+    "startup": {"percent": 50, "plans": ["enterprise"], "months": 12, "max_users": 20},
+    "referral": {"free_months": 1, "per_year": 12, "plans": ["pro", "team", "enterprise"]}
+  },
+  "services": {
+    "migration": {"title": "Migration", "base": 49900},
+    "onboarding": {"title": "Onboarding", "base": 19900},
+    "workshop": {"title": "Workshop", "base": 99000}
+  }
+}

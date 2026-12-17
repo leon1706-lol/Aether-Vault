@@ -7738,7 +7738,1904 @@
    "expected": {
     "allowed": true
    }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read"
+    ],
+    "strict": false,
+    "granted": [
+     "review",
+     "*",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": true,
+    "granted": [
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": false,
+    "granted": null
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read"
+    ],
+    "strict": true,
+    "granted": [
+     "review",
+     "read",
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": false,
+    "granted": [
+     "*",
+     "read",
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": false,
+    "granted": [
+     "review",
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read"
+    ],
+    "strict": true,
+    "granted": null
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": true,
+    "granted": [
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read"
+    ],
+    "strict": true,
+    "granted": [
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": true,
+    "granted": []
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "review",
+     "read"
+    ],
+    "strict": true,
+    "granted": [
+     "review",
+     "review",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read",
+     "read"
+    ],
+    "strict": true,
+    "granted": []
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "review",
+     "review",
+     "read"
+    ],
+    "strict": false,
+    "granted": [
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": true,
+    "granted": [
+     "review",
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "review"
+    ],
+    "strict": false,
+    "granted": [
+     "read",
+     "read",
+     "review",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "read"
+    ],
+    "strict": false,
+    "granted": [
+     "read",
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read",
+     "read"
+    ],
+    "strict": false,
+    "granted": [
+     "*",
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "review",
+     "read"
+    ],
+    "strict": false,
+    "granted": []
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": true,
+    "granted": [
+     "read",
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read",
+     "read"
+    ],
+    "strict": true,
+    "granted": []
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": false,
+    "granted": [
+     "read",
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "review",
+     "read"
+    ],
+    "strict": true,
+    "granted": null
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read",
+     "review"
+    ],
+    "strict": false,
+    "granted": null
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "read"
+    ],
+    "strict": true,
+    "granted": [
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read",
+     "review"
+    ],
+    "strict": false,
+    "granted": [
+     "review",
+     "review",
+     "read",
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read"
+    ],
+    "strict": false,
+    "granted": [
+     "read",
+     "*",
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": true,
+    "granted": [
+     "read",
+     "*",
+     "read",
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read"
+    ],
+    "strict": false,
+    "granted": null
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": false,
+    "granted": [
+     "read",
+     "*",
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read",
+     "review"
+    ],
+    "strict": true,
+    "granted": [
+     "review",
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": true,
+    "granted": [
+     "*",
+     "read",
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "read"
+    ],
+    "strict": false,
+    "granted": [
+     "review",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read"
+    ],
+    "strict": true,
+    "granted": [
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": true,
+    "granted": [
+     "read",
+     "review",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "read"
+    ],
+    "strict": true,
+    "granted": [
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read",
+     "review",
+     "review"
+    ],
+    "strict": true,
+    "granted": []
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": false,
+    "granted": [
+     "read",
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": false,
+    "granted": [
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": false,
+    "granted": [
+     "read",
+     "review",
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "read"
+    ],
+    "strict": true,
+    "granted": [
+     "review",
+     "*",
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "review",
+     "read",
+     "review"
+    ],
+    "strict": true,
+    "granted": [
+     "read",
+     "review",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "read"
+    ],
+    "strict": false,
+    "granted": [
+     "review",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read",
+     "read",
+     "read"
+    ],
+    "strict": true,
+    "granted": [
+     "read",
+     "review",
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read"
+    ],
+    "strict": false,
+    "granted": [
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read"
+    ],
+    "strict": true,
+    "granted": null
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "review",
+     "review"
+    ],
+    "strict": true,
+    "granted": []
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read"
+    ],
+    "strict": true,
+    "granted": [
+     "read",
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read"
+    ],
+    "strict": true,
+    "granted": []
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review"
+    ],
+    "strict": true,
+    "granted": [
+     "review",
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "review",
+     "read",
+     "review"
+    ],
+    "strict": true,
+    "granted": [
+     "read",
+     "read",
+     "read",
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": false,
+    "granted": [
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "review",
+     "read"
+    ],
+    "strict": true,
+    "granted": [
+     "*",
+     "read",
+     "read",
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": true,
+    "granted": []
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": true,
+    "granted": [
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": false,
+    "granted": [
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": true,
+    "granted": [
+     "review",
+     "*",
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": false,
+    "granted": [
+     "*",
+     "read",
+     "*",
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "review"
+    ],
+    "strict": false,
+    "granted": [
+     "review",
+     "read",
+     "*",
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read",
+     "read"
+    ],
+    "strict": true,
+    "granted": [
+     "*",
+     "review",
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": false,
+    "granted": [
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": true,
+    "granted": [
+     "*",
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "read"
+    ],
+    "strict": true,
+    "granted": null
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "review",
+     "read"
+    ],
+    "strict": true,
+    "granted": null
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read"
+    ],
+    "strict": false,
+    "granted": [
+     "read",
+     "*",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read",
+     "read",
+     "review"
+    ],
+    "strict": true,
+    "granted": [
+     "review",
+     "review",
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review"
+    ],
+    "strict": false,
+    "granted": []
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": false,
+    "granted": [
+     "*",
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "review"
+    ],
+    "strict": true,
+    "granted": [
+     "read",
+     "read",
+     "review",
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read"
+    ],
+    "strict": true,
+    "granted": [
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": false,
+    "granted": [
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": false,
+    "granted": [
+     "read",
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "review",
+     "review"
+    ],
+    "strict": true,
+    "granted": [
+     "review",
+     "review",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review"
+    ],
+    "strict": true,
+    "granted": [
+     "review",
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": true,
+    "granted": [
+     "*",
+     "read",
+     "read",
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read",
+     "review"
+    ],
+    "strict": true,
+    "granted": null
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": false,
+    "granted": [
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": true,
+    "granted": []
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": false,
+    "granted": []
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": true,
+    "granted": [
+     "*",
+     "read",
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read"
+    ],
+    "strict": false,
+    "granted": [
+     "*",
+     "review",
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": true,
+    "granted": [
+     "read",
+     "read",
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": false,
+    "granted": [
+     "read",
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "review"
+    ],
+    "strict": false,
+    "granted": [
+     "read",
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "review"
+    ],
+    "strict": true,
+    "granted": [
+     "read",
+     "*",
+     "review",
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "read",
+     "review",
+     "read"
+    ],
+    "strict": true,
+    "granted": []
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": true,
+    "granted": [
+     "review",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read",
+     "review",
+     "read"
+    ],
+    "strict": true,
+    "granted": [
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review"
+    ],
+    "strict": true,
+    "granted": null
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read"
+    ],
+    "strict": true,
+    "granted": [
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read"
+    ],
+    "strict": true,
+    "granted": [
+     "review",
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": false,
+    "granted": [
+     "*",
+     "*",
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "review"
+    ],
+    "strict": false,
+    "granted": [
+     "review",
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "read",
+     "review"
+    ],
+    "strict": true,
+    "granted": [
+     "*",
+     "read",
+     "read",
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "review",
+     "read"
+    ],
+    "strict": false,
+    "granted": null
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "review"
+    ],
+    "strict": true,
+    "granted": [
+     "review",
+     "review",
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "review",
+     "review",
+     "read"
+    ],
+    "strict": false,
+    "granted": [
+     "read",
+     "review",
+     "read",
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": false,
+    "granted": []
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": false,
+    "granted": [
+     "read",
+     "*",
+     "*",
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": true,
+    "granted": [
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": false,
+    "granted": [
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read",
+     "read",
+     "read"
+    ],
+    "strict": false,
+    "granted": null
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": true,
+    "granted": null
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read"
+    ],
+    "strict": false,
+    "granted": [
+     "*",
+     "read",
+     "read",
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [],
+    "strict": false,
+    "granted": [
+     "*",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read"
+    ],
+    "strict": false,
+    "granted": [
+     "*",
+     "read",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "read"
+    ],
+    "strict": false,
+    "granted": []
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "read"
+    ],
+    "strict": false,
+    "granted": [
+     "review",
+     "*",
+     "*",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read"
+    ],
+    "strict": false,
+    "granted": [
+     "*",
+     "read",
+     "review",
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": true,
+    "granted": [
+     "review",
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": false,
+    "granted": []
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read",
+     "read",
+     "review"
+    ],
+    "strict": false,
+    "granted": [
+     "*",
+     "read",
+     "read",
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read"
+    ],
+    "strict": true,
+    "granted": [
+     "*",
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "review",
+     "read"
+    ],
+    "strict": true,
+    "granted": null
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "read",
+     "read"
+    ],
+    "strict": false,
+    "granted": null
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "read",
+     "read",
+     "read"
+    ],
+    "strict": true,
+    "granted": [
+     "read",
+     "review",
+     "*",
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": null,
+    "strict": false,
+    "granted": [
+     "review"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "read",
+     "read",
+     "read"
+    ],
+    "strict": true,
+    "granted": null
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review"
+    ],
+    "strict": true,
+    "granted": [
+     "*"
+    ]
+   },
+   "expected": {
+    "read_only": false
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "read",
+     "review",
+     "read"
+    ],
+    "strict": false,
+    "granted": [
+     "read"
+    ]
+   },
+   "expected": {
+    "read_only": true
+   }
+  },
+  {
+   "kind": "read_only",
+   "input": {
+    "token_scopes": [
+     "review",
+     "read",
+     "review"
+    ],
+    "strict": false,
+    "granted": null
+   },
+   "expected": {
+    "read_only": false
+   }
   }
  ],
- "spec_sha256": "a9a6dd1461fb8fbebb934c1136a18fc72d5c30b00aacc7dc37e93706e78a689e"
+ "spec_sha256": "615fbda5d48aa1092534d55c4167ef48095fd69189af53988e5812fa80624ccb"
 }

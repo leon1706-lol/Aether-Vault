@@ -2,6 +2,27 @@
 
 Notable changes per release, newest first. Problems found along the way are logged in [Probleme.md](Probleme.md).
 
+## v1.11.0 — 2026-12-17 · Phase 82
+Accounts, plans, billing (switched off), an owner and admin side, teamwork features and the whole CLI in the desktop app.
+
+### Added
+- **Accounts**: several per computer with a 4-digit PIN, email or GitHub/Google sign-in, two-step codes, a free three-person Cooperation on your own server; new exit codes 23 (`plan_required`) and 24 (`account_locked`).
+- **Plans and billing**: six plans from one catalog, a 14-day Team trial, Stripe and Paddle behind one interface, license keys, storage quotas and usage, `av owner price` to change every price, `av owner launch-check` before live keys are accepted.
+- **Owner, admin and support**: an admin key written to the Desktop, admin and developer roles, support tickets with time-limited content access, an admin dashboard.
+- **Plan features**: trash, comments and feed, alerts, company rules, a signed compliance pack, `av ask`, own S3 or Azure storage with cold storage, public model pages, savings and referral, academic and startup programs.
+- **Desktop and web**: account, admin, device and command screens with forms for every command, an account switcher and a command palette.
+- **Cloud package** (`deploy/cloud/`), not hosted: HTTPS through Caddy, nightly encrypted backups and a restore test.
+- **Website**: pricing page with a calculator, waitlist, open-problem filters and legal drafts.
+
+### Changed
+- **`status` and `add .` without changes** are answered by the native launcher from a stat record, about twice as fast as before; any change goes to Python.
+- **Licensing**: PolyForm Noncommercial plus a draft exception for companies of up to three people and a draft commercial license; CI fails on a GPL or AGPL package in what is shipped.
+
+### Fixed
+- **Security**: tenant routes are platform-only, a grant cannot exceed the granter's rights, readers cannot push, project roles apply to their project only, webhook and OIDC addresses cannot reach internal hosts, objects are cached privately, the ref route checks tenancy, the last admin is protected and audit pruning keeps the chain verifiable.
+- **Tests can no longer add trusted license keys**: the suite works on a copy of the shipped key list.
+- **Code scanning**: stored provider ids in sign-in cookies, one plain containment check for storage paths, keyed hashing of cached client tokens, owner-only backup files and an allow-listed download address on the website.
+
 ## v1.10.0 — 2026-12-15 · Phase 81
 One Docker image, a desktop app, the aether-vault.app site and a security and agent-loop pass.
 

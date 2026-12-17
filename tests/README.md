@@ -1,6 +1,6 @@
 # tests
 
-Owns Aether-Vault's pytest suite: 4,600 tests across 295 files covering the CLI, the
+Owns Aether-Vault's pytest suite: 4,983 tests across 327 files covering the CLI, the
 C++ bindings, the live registry server, the plugins, and the webui logic. Run with
 `pytest tests/ -q` (or `av test`); the skip-summary hook prints WHY anything skipped.
 
@@ -113,3 +113,8 @@ the owner's real config or reaches a live registry (`conftest.py` points `HOME`/
 - Fake clients implement the real method surface - network-free but code-path-faithful.
 - New features add tests for every surface they touch; see
   `../Aether-vault-Obsidian-Vault/Essential-Tasks.md`.
+
+## Accounts, plans and documentation (v1.11.0)
+
+Server tests share `test_server`'s client, `test_accounts`' mail inbox and `test_trial_and_jobs`' cloud fixture; they need `docker compose up -d db redis`.
+`test_docs_complete.py` fails when a command, variable, exit code or plan is undocumented, or a price is typed by hand.

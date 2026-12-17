@@ -1,0 +1,17 @@
+{
+  "site_url": "https://leon1706-lol.github.io/Aether-Vault/",
+  "cloud_live": false,
+  "downloads_live": false,
+  "contact_email": "",
+  "waitlist_url": "https://github.com/leon1706-lol/Aether-Vault/discussions/categories/waitlist",
+  "vat_example": {"country": "DE", "name": "Germany"},
+  "legal": {
+    "name": "",
+    "address": "",
+    "email": "",
+    "phone": "",
+    "vat_id": "",
+    "hosting_provider": "",
+    "mail_provider": ""
+  }
+}

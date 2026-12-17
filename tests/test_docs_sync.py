@@ -1,5 +1,6 @@
 """`av docs sync`: root discovery, the stale/refresh logic against a fake checkout, and the CLI contract."""
 import json
+from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
@@ -118,3 +119,27 @@ def test_cli_text_mode_messages(checkout, monkeypatch):
     assert failed.exit_code == 15 and "tests.files" in failed.output
     done = runner.invoke(cli, ["docs", "sync"])
     assert done.exit_code == 0 and "Refreshed 1 stale doc value(s)" in done.output
+
+
+def test_a_hand_typed_timing_must_still_be_in_the_capture(tmp_path):
+    assert docs_sync._old_number_problems(tmp_path) == []
+    (tmp_path / "development").mkdir()
+    (tmp_path / "development" / "BENCHMARKS.md").write_text("| fetch | 28.9 ms | 1,619.9 ms |", encoding="utf-8")
+    (tmp_path / "README.md").write_text(
+        "fetch takes 28.9 ms, clone 1,619.9 ms, once 40 ms\n<!-- AV:BENCH_TABLE_START -->\n7 ms\n<!-- AV:BENCH_TABLE_END -->\n",
+        encoding="utf-8")
+    assert docs_sync._old_number_problems(tmp_path) == ["README.md: 40 ms is not in development/BENCHMARKS.md"]
+
+
+def test_the_price_table_follows_the_catalog(tmp_path):
+    catalog = (Path(__file__).resolve().parents[1] / "python" / "av_server" / "plans.json").read_text(encoding="utf-8")
+    table = docs_sync.price_table(json.loads(catalog))
+    assert "| Pro | €8 |" in table and "€15 per user" in table and "from €2,990" in table and "€0.03 per GB" in table
+    assert docs_sync._price_problems(tmp_path, True) == []
+    (tmp_path / "python" / "av_server").mkdir(parents=True)
+    (tmp_path / "python" / "av_server" / "plans.json").write_text(catalog, encoding="utf-8")
+    page = tmp_path / "README.md"
+    page.write_text("a\n<!-- AV:PRICING_START -->\nold\n<!-- AV:PRICING_END -->\nb\n", encoding="utf-8")
+    assert docs_sync._price_problems(tmp_path, False) and "old" in page.read_text(encoding="utf-8")
+    assert docs_sync._price_problems(tmp_path, True)
+    assert table in page.read_text(encoding="utf-8") and docs_sync._price_problems(tmp_path, True) == []

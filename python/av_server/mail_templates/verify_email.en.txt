@@ -1,0 +1,6 @@
+Confirm your Aether-Vault address
+
+Open this link and press Confirm:
+{link}
+
+The link works for 24 hours. If you did not sign up, ignore this mail.

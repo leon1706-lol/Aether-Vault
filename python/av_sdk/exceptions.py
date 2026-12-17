@@ -18,6 +18,8 @@ EXIT_CODES = {
     "scope_denied": 20,
     "login_required": 21,  # v1.3.3: activated once `av login` (a real caller) existed
     "tenant_denied": 22,
+    "plan_required": 23,
+    "account_locked": 24,
 }
 
 
@@ -91,6 +93,14 @@ class TenantDeniedError(SDKError):
     code = "tenant_denied"
 
 
+class PlanRequiredError(SDKError):
+    code = "plan_required"
+
+
+class AccountLockedError(SDKError):
+    code = "account_locked"
+
+
 _CODE_TO_CLASS: dict[str, type[SDKError]] = {
     "not_a_repo": NotARepoError,
     "nothing_to_commit": NothingToCommitError,
@@ -105,6 +115,8 @@ _CODE_TO_CLASS: dict[str, type[SDKError]] = {
     "scope_denied": ScopeDeniedError,
     "login_required": LoginRequiredError,
     "tenant_denied": TenantDeniedError,
+    "plan_required": PlanRequiredError,
+    "account_locked": AccountLockedError,
 }
 
 

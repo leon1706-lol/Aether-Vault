@@ -1,0 +1,4 @@
+Du hast schon ein Aether-Vault-Konto
+
+Jemand wollte sich mit dieser Adresse registrieren. Anmelden oder neues Passwort setzen:
+{link}

@@ -1,0 +1,6 @@
+{inviter} invited you to {workspace} on Aether-Vault
+
+Open this link to join:
+{link}
+
+The invitation works for 7 days.

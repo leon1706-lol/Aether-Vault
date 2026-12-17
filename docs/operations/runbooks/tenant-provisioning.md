@@ -47,3 +47,9 @@ it (a `404`, not a `403` — see the Tenancy Isolation Contract for why the resp
 matters). This is exactly what `tests/test_server.py::TestHardTenancy` proves
 automatically in CI; doing it once by hand for a new production tenant is cheap
 insurance.
+
+## In the hosted cloud
+
+Workspaces are created by sign-up, not by hand: the customer registers, verifies the address and starts a trial or a plan.
+An admin changes a plan, trial or license from the admin dashboard ([Owner and admin guide](../owner-guide.md)).
+Creating, listing and changing tenants needs the platform's admin role.

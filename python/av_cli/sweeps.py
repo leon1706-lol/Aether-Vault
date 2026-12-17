@@ -275,7 +275,7 @@ def _finish_remote(repo_root: Path, run_id: str, ok: bool, metrics: dict) -> Non
 
     try:
         client = _client(repo_root)
-        if client.server_available():
+        if not getattr(client, "locked", False) and client.server_available():
             client.session.post(f"{client.server_url}/api/runs/{run_id}/{'complete' if ok else 'fail'}",
                                 json={"metrics_summary": {k: v for k, v in metrics.items()
                                                           if isinstance(v, (int, float, str))}})

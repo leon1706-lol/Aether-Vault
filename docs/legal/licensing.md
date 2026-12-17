@@ -11,14 +11,17 @@ text is what binds.
   the funding source.
 - Evaluating the software at a company, including a proof of concept on non-production data.
 - Reading, modifying and redistributing the source under the same license.
+- Commercial use by a company of up to three people, under the [small-company exception](small-company-exception.md) (draft).
 
 ## Needs a commercial license
+
+For companies with more than three people:
 
 - Running Aether-Vault as part of a for-profit product, service or internal production workflow, including
   versioning models or datasets that a company ships or sells.
 - Offering it, or a service built on it, to customers, whether hosted or self-hosted for them.
 
-Commercial licensing is arranged with the maintainer; a commercially licensed deployment can then use the
+A paid plan or license key includes the [commercial license](commercial-license.md) (draft). It is arranged with the maintainer; a commercially licensed deployment can then use the
 per-tenant plan controls described below.
 
 ## What the license does not change
@@ -29,14 +32,8 @@ per-tenant plan controls described below.
 
 ## Plans in the product
 
-A registry can attach a plan to each tenant (`av tenant entitlements set TENANT --plan team --seats 25`). A tenant
-with no plan is unrestricted, so existing deployments are unaffected. A plan limits active users (seats) and the
-enabled features (`sso`, `scim`, `audit_export`, `rsi`); a request outside the plan answers `403 entitlement_denied`.
-The plans are a way for an operator to run several tenants under different agreements, not a copy-protection layer.
+A registry can attach a plan to each workspace. A workspace with no plan is unrestricted, so existing self-hosted deployments
+are unaffected. A plan limits active users, storage and features; a request outside it answers `403`. See
+[pricing](../pricing.md) for the plans and their limits.
 
-| Plan | Seats | Features |
-|---|---|---|
-| `community` | unlimited | none of the gated features |
-| `team` | 25 | `audit_export` |
-| `enterprise` | unlimited | all |
-| `custom` | as set | as set |
+The plans are a way for an operator to run several workspaces under different agreements, not a copy-protection layer.

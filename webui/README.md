@@ -52,3 +52,8 @@ npx playwright test      # E2E against a seeded live stack (docker compose up)
   "Compare weights" button.
 - Commit graph draws one edge per parent from the reconstructed `parents` array
   (first-parent lane inheritance); payloads without `parents` fall back.
+
+## Account, admin and command screens (v1.11.0)
+
+`src/app/{account,admin,device,commands,connect}` over `src/lib/{session,cli,tauri}.ts`. Command forms come from `lib/cliManifest.json`
+(`python scripts/build_cli_manifest.py`).

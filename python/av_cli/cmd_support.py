@@ -114,3 +114,127 @@ def support_bundle(output_dir: str | None) -> None:
         return
     click.secho(f"[OK] Support bundle written to {out}/bundle.json", fg="green")
     click.echo("  Every token/password/secret-shaped config value has been redacted.")
+
+
+# ---------------------------------------------------------------------------
+# av support — tickets for paid plans
+# ---------------------------------------------------------------------------
+
+_ATTACH_LIMIT = 190_000
+
+
+def _support_call(command: str, method: str, path: str, body: dict | None = None):
+    from . import account_api
+
+    _, entry, token = account_api.account_token(None, command)
+    return account_api.call(entry["url"], method, path, token=token, json_body=body, command=command)
+
+
+def _support_done(command: str, data, text: str) -> None:
+    if current_output_mode() == "json":
+        emit_json(None, command, data=data)
+    else:
+        click.echo(text)
+
+
+def _bundle(directory: str, command: str) -> dict:
+    """The files `av support-bundle` wrote, as one attachment."""
+    files = {p.name: p.read_text(encoding="utf-8", errors="replace")
+             for p in sorted(Path(directory).iterdir()) if p.is_file()}
+    if not files or len(_json.dumps(files)) > _ATTACH_LIMIT:
+        from .core import fail
+
+        fail(None, "validation", "The folder is empty or too large to attach.", command=command)
+    return files
+
+
+@click.group(name="support")
+def support() -> None:
+    """Support tickets (paid plans)."""
+
+
+@support.group(name="ticket")
+def ticket() -> None:
+    """Ask for help and read the answers."""
+
+
+@ticket.command(name="create")
+@click.option("--subject", required=True)
+@click.option("--body", required=True, help="What happened.")
+@click.option("--attach", "attach_dir", type=click.Path(exists=True, file_okay=False), default=None,
+              help="A folder written by `av support-bundle`.")
+@click.option("--yes", is_flag=True, help="Send the attachment without asking.")
+def ticket_create(subject: str, body: str, attach_dir: str | None, yes: bool) -> None:
+    """Open a ticket."""
+    payload = {"subject": subject, "body": body}
+    if attach_dir:
+        payload["attachment"] = _bundle(attach_dir, "support ticket create")
+        if not yes:
+            if current_output_mode() == "json":
+                from .core import fail
+
+                fail(None, "validation", "Pass --yes to send the attachment.", command="support ticket create")
+            for name, text in payload["attachment"].items():
+                click.echo(f"--- {name}\n{text[:600]}")
+            click.confirm("Send these files to support?", abort=True)
+    data = _support_call("support ticket create", "POST", "/api/support/tickets", payload)
+    _support_done("support ticket create", data,
+                  f"Ticket {data['id']} opened" + (f"; an answer is due by {data['due_at'][:10]}." if data["due_at"] else "."))
+
+
+@ticket.command(name="list")
+def ticket_list() -> None:
+    """This workspace's tickets."""
+    rows = _support_call("support ticket list", "GET", "/api/support/tickets")
+    _support_done("support ticket list", {"tickets": rows},
+                  "\n".join(f"{r['id']}  {r['status']:<9} {r['subject']}" for r in rows) or "No tickets.")
+
+
+@ticket.command(name="show")
+@click.argument("ticket_id")
+def ticket_show(ticket_id: str) -> None:
+    """One ticket with its messages."""
+    data = _support_call("support ticket show", "GET", f"/api/support/tickets/{ticket_id}")
+    text = [f"{data['subject']} ({data['status']})"]
+    text += [f"\n[{m['created_at'][:16]}] {m['author']}:\n{m['body']}" for m in data["messages"]]
+    _support_done("support ticket show", data, "\n".join(text))
+
+
+@ticket.command(name="reply")
+@click.argument("ticket_id")
+@click.option("--body", required=True)
+def ticket_reply(ticket_id: str, body: str) -> None:
+    """Add a message."""
+    data = _support_call("support ticket reply", "POST", f"/api/support/tickets/{ticket_id}/reply", {"body": body})
+    _support_done("support ticket reply", data, "Sent.")
+
+
+@ticket.command(name="close")
+@click.argument("ticket_id")
+def ticket_close(ticket_id: str) -> None:
+    """Close a ticket."""
+    data = _support_call("support ticket close", "POST", f"/api/support/tickets/{ticket_id}/close", {})
+    _support_done("support ticket close", data, "Closed.")
+
+
+@support.command(name="grant")
+@click.argument("hours", type=click.Choice(["1", "24", "72"]))
+def support_grant(hours: str) -> None:
+    """Let support read this workspace's content for HOURS."""
+    data = _support_call("support grant", "POST", "/api/support/grant", {"hours": int(hours)})
+    _support_done("support grant", data, f"Support may read your content until {data['expires_at'][:16]} UTC.")
+
+
+@support.command(name="revoke")
+def support_revoke() -> None:
+    """End that permission at once."""
+    data = _support_call("support revoke", "DELETE", "/api/support/grant")
+    _support_done("support revoke", data, "Support can no longer read your content.")
+
+
+@support.command(name="status")
+def support_status() -> None:
+    """Whether support may read your content right now."""
+    data = _support_call("support status", "GET", "/api/support/grant")
+    _support_done("support status", data, f"Allowed until {data['expires_at'][:16]} UTC." if data["expires_at"]
+                  else "Not allowed.")

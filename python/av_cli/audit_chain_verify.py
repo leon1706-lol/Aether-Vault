@@ -17,6 +17,7 @@ def verify_export(rows: list[dict], public_key_hex: str | None, expect_last_hash
     signature_checks = {"verified": 0, "failed": 0, "absent": 0}
     checked = 0
     for row in rows:
+        prev_hash = row.get("pruned_prev") or prev_hash  # pruned rows leave their hash behind
         expected = compute_chain_hash(
             prev_hash, row.get("ts"), row.get("username"), row.get("action"),
             row.get("project_id"), row.get("status_code"), row.get("details"),

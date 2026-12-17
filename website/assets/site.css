@@ -143,3 +143,36 @@ footer a{display:block;text-decoration:none;margin:.3rem 0}footer a:hover{color:
   .js .reveal,.js .shot{opacity:1!important;transform:none!important}
   .cursor{animation:none}
 }
+
+/* pricing, problems tools, legal pages */
+[hidden]{display:none!important}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin-top:1.5rem}
+.plan{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:1rem;padding:1.5rem;background:var(--card)}
+.plan.highlight{border-color:var(--accent)}
+.plan .price{font-size:1.9rem;font-weight:600;letter-spacing:-.03em;margin:.75rem 0 0}
+.plan .per{color:var(--muted-fg);font-size:13px;margin:0 0 .75rem;min-height:3em}
+.plan ul{padding-left:1.1rem;font-size:14px;color:var(--muted-fg);flex:1}
+.plan .btn{justify-content:center;margin-top:.5rem}
+.switch{display:flex;flex-wrap:wrap;gap:1rem;margin:1.5rem 0;font-size:14px}
+.scroll{overflow-x:auto}
+table.compare{width:100%;border-collapse:collapse;font-size:14px;margin-top:1.5rem;min-width:40rem}
+table.compare th,table.compare td{padding:.6rem .75rem;border-bottom:1px solid var(--border);text-align:center}
+table.compare th:first-child,table.compare td:first-child{text-align:left}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:1rem;margin-top:1.5rem}
+.calc label{display:flex;flex-direction:column;gap:.35rem;font-size:13px;color:var(--muted-fg)}
+.calc input,.calc select,.tools input,.tools select{height:40px;padding:0 .75rem;border-radius:.625rem;border:1px solid var(--border);background:var(--card);color:var(--fg);font:14px var(--font-sans)}
+.calc output{grid-column:1/-1;font-size:1.25rem;font-weight:600}
+.tools{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin:1rem 0}
+.tools input{flex:1;min-width:12rem}
+.legal{max-width:48rem}
+.legal h2{font-size:1.5rem;margin:2rem 0 .75rem}
+.legal h3{font-size:1.05rem;margin:1.5rem 0 .5rem}
+mark.gap{background:#f5c451;color:#111;padding:0 .25rem;border-radius:.25rem}
+.faq-title{font-weight:700}
+/* phones: the glow and long test names must not widen the page */
+section{overflow-x:clip}
+.problem dl{grid-template-columns:7rem minmax(0,1fr)}
+.problem h3,.problem dd,.problem .meta{overflow-wrap:anywhere}
+.problem .meta{flex-wrap:wrap}
+@media(max-width:600px){.problem dl{grid-template-columns:minmax(0,1fr)}}
+footer p a{display:inline;margin:0}

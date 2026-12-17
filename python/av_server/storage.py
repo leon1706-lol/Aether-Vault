@@ -14,15 +14,17 @@ _COMMIT_ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
 
 def _contained(root: Path, candidate: Path) -> Path:
     """`candidate` normalised, or ValueError when it is not inside `root`. Every on-disk path the registry builds from request data goes through here."""
-    base = os.path.normpath(os.path.abspath(root))
+    base = os.path.join(os.path.normpath(os.path.abspath(root)), "")
     full = os.path.normpath(os.path.abspath(candidate))
-    if full != base and not full.startswith(base + os.sep):
+    if not full.startswith(base):  # one plain prefix test: code scanning recognises it as the barrier
         raise ValueError("path escapes the storage root")
     return Path(full)
 
 
 class CASStorage:
-    def __init__(self, base_path: Path = Path('/data')):
+    def __init__(self, base_path: Path = Path('/data'), legacy_fallback: bool = True):
+        # False in the cloud: the flat pre-tenancy files belong to no tenant.
+        self.legacy_fallback = legacy_fallback
         self.base_path = base_path
         self.objects_dir = self.base_path / 'objects'
         self.commits_dir = self.base_path / 'commits'
@@ -119,6 +121,8 @@ class CASStorage:
             scoped = self._object_path(sha256_hash, tenant_id)
             if scoped.exists():
                 return scoped
+            if not self.legacy_fallback:
+                return None
         flat = self._object_path(sha256_hash, None)
         return flat if flat.exists() else None
 
@@ -134,6 +138,8 @@ class CASStorage:
         shutil.move(temp_p, p)
 
     def get_commit(self, commit_hash: str) -> dict | None:
+        if not self.legacy_fallback:
+            return None
         try:
             p = self._commit_path(commit_hash)
         except ValueError:
@@ -153,11 +159,13 @@ class CASStorage:
 
     def get_ref(self, ref_name: str) -> str | None:
         p = self._safe_ref_path(ref_name)
-        if not p.exists():
+        if not self.legacy_fallback or not p.exists():
             return None
         return p.read_text().strip()
 
     def list_refs(self) -> dict:
+        if not self.legacy_fallback:
+            return {}
         refs = {}
         for root, _, files in os.walk(self.refs_dir):
             for file in files:
@@ -167,6 +175,8 @@ class CASStorage:
         return refs
 
     def get_storage_stats(self) -> dict:
+        if not self.legacy_fallback:
+            return {"total_objects": 0, "total_commits": 0, "total_refs": 0, "total_size_bytes": 0}
         total_objects = 0
         total_size = 0
         for root, _, files in os.walk(self.objects_dir):

@@ -1,0 +1,6 @@
+Bestätige deine neue Aether-Vault-Adresse
+
+Öffne diesen Link und klicke auf Bestätigen:
+{link}
+
+Der Link gilt 24 Stunden.

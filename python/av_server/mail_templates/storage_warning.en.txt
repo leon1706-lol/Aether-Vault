@@ -1,0 +1,4 @@
+Aether-Vault storage at {percent}%
+
+The workspace "{workspace}" uses {percent}% of the storage it can hold.
+At 100% uploads are refused and commits stay queued on your computers. Free space, change the plan, or set a maximum for extra storage with "av billing storage-limit".

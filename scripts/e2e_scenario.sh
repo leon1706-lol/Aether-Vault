@@ -745,11 +745,22 @@ elif ! command -v pg_dump >/dev/null 2>&1; then
 fi
 
 BACKUP_DIR="$WORK/dr-backup"
-command av admin backup create "$BACKUP_DIR" \
+# A throwaway key signs the manifest, so restore runs its signature check for real.
+DR_SIGN_KEY="$WORK/dr-sign.pem"
+"$PY" - "$DR_SIGN_KEY" <<'PYKEY' || die "Phase U: could not create a signing key (is cryptography installed?)"
+import sys
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+pem = Ed25519PrivateKey.generate().private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
+open(sys.argv[1], "wb").write(pem)
+PYKEY
+AV_AUDIT_SIGNING_KEY_PATH="$DR_SIGN_KEY" command av admin backup create "$BACKUP_DIR" \
   --database-url "$DB_URL_ASYNC" --data-dir "$WORK/data" "${DB_CONTAINER_ARGS[@]}" \
   >"$WORK/dr-backup-create.out" 2>&1 \
   || { cat "$WORK/dr-backup-create.out" >&2; die "Phase U: av admin backup create failed"; }
 [[ -f "$BACKUP_DIR/manifest.json" ]] || die "Phase U: backup create did not write a manifest.json"
+[[ -f "$BACKUP_DIR/manifest.sig" ]] || die "Phase U: the backup manifest was not signed"
 pass "Phase U: backup created ($(du -sh "$BACKUP_DIR" 2>/dev/null | cut -f1))"
 
 command av admin backup verify "$BACKUP_DIR" >"$WORK/dr-backup-verify.out" 2>&1 \

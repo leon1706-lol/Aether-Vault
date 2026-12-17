@@ -117,6 +117,8 @@ Every failure — CLI exit code, JSON envelope `error.code`, and a matching
 | `scope_denied` | 20 | `ScopeDeniedError` | Token authenticated but lacks the required scope — the server returned 403 (e.g. `av freeze on/off` needs the `admin` scope) |
 | `login_required` | 21 | `LoginRequiredError` | `av login`'s SSO device-code flow timed out with no approval — distinct from `auth_failed` (12), which is a *rejected* credential, not a missing one |
 | `tenant_denied` | 22 | `TenantDeniedError` | Your credential authenticated fine but doesn't own the target `project_id` — the server returned 403 (`AV_TENANCY_ENFORCE=1` deployments only; enforcement is off by default) |
+| `plan_required` | 23 | `PlanRequiredError` | The workspace is read-only (trial, subscription or license ended) or its plan has no room. Queued commits are kept; `av push` delivers them once the plan allows. |
+| `account_locked` | 24 | `AccountLockedError` | The account's PIN lock is on: run `av account unlock`. Local commits still save and queue (exit 0, `queued_reason: account_locked`). |
 | — | 0 | — | Success, **including a queued commit** — see below |
 | — | 2 | — | Click's own usage error (missing/bad CLI argument) — not part of this registry |
 

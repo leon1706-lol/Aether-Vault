@@ -19,7 +19,7 @@ from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request, Respo
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel
-from sqlalchemy import String, and_, cast, delete, func, or_, select, tuple_
+from sqlalchemy import String, and_, cast, delete, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -32,7 +32,17 @@ from .database import (
     init_db,
     system_session_factory,
 )
+from . import access
 from . import audit_signing
+from .billing import service as billing_service
+from . import edition
+from . import gc_run
+from . import jobs
+from . import plan_state
+from . import trials
+from . import usage
+from . import netguard
+from . import pricing
 from . import authz as authz_module
 from .refnames import validate_ref_name as _validate_ref_name
 from . import entitlements
@@ -123,7 +133,12 @@ async def _webhook_retry_worker(interval_secs: float = 30.0):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Replaces the deprecated @app.on_event("startup") hook.
+    edition.check_startup()
     await init_db()
+    async with system_session_factory() as db:
+        db.info["bypass_rls"] = True
+        await billing_service.assert_can_start(db)
+        await price_book.refresh(db)
     await cache.init_filter()
     # Generates the server's audit-signing keypair on first boot if AV_AUDIT_SIGNING_KEY_PATH
     # is set and no key exists yet. A no-op, not a startup failure, when unset/unavailable.
@@ -133,13 +148,35 @@ async def lifespan(app: FastAPI):
         logger.exception("audit signing keypair setup failed -- continuing without it")
     worker = asyncio.create_task(_webhook_retry_worker(WEBHOOK_RETRY_INTERVAL_SECS))
     listener = asyncio.create_task(_revocation_listener())
+    tasks = [worker, listener, asyncio.create_task(price_book.keep_fresh())]
+    if jobs.enabled():
+        tasks.append(asyncio.create_task(jobs.run_forever({"objects_dir": storage.objects_dir, "run_gc": _scheduled_gc})))
     try:
         yield
     finally:
-        for task in (worker, listener):
+        for task in tasks:
             task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await task
+
+
+async def _scheduled_gc(db) -> dict:
+    return await gc_run.run_gc(db, storage, cache, grace_seconds=GC_GRACE_SECONDS, isolation=CAS_ISOLATION,
+                               event_days=EVENT_RETENTION_DAYS, audit_days=AUDIT_RETENTION_DAYS)
+
+
+async def _quota_of(request: Request, db: AsyncSession) -> tuple[str, int | None]:
+    """The workspace an upload counts against and its byte limit (None = no limit)."""
+    # Without enforcement the database sees every writer as the default workspace.
+    tenant_id = (db.info.get("tenant_id") if TENANCY_ENFORCE else None) or DEFAULT_TENANT_ID
+    if edition.is_cloud() and tenant_id == DEFAULT_TENANT_ID:
+        return tenant_id, None
+    state = await plan_state.state_of(tenant_id, _principal(request).platform_role)
+    return tenant_id, state.storage_limit if state else None
+
+
+def _storage_full() -> HTTPException:
+    return HTTPException(status_code=403, detail={"error": "plan_required", "reason": "storage_full"})
 
 
 async def _revoked(keys: list[str] | None) -> None:
@@ -184,12 +221,16 @@ AV_API_TOKEN = os.environ.get("AV_API_TOKEN", "").strip()
 # Always reachable even in Protected mode: health/ready probes must answer with no
 # credentials (or the orchestration restarting/checking the server can never succeed),
 # and the Swagger/ReDoc docs have no way to attach our custom Bearer header anyway.
-_AUTH_EXEMPT_PATHS = {"/api/health", "/api/ready", "/docs", "/openapi.json", "/redoc"}
+_DOC_PATHS = {"/docs", "/openapi.json", "/redoc"}
+# The cloud edition serves no interactive docs.
+_AUTH_EXEMPT_PATHS = {"/api/health", "/api/ready", "/api/pricing"} | (set() if edition.is_cloud() else _DOC_PATHS)
 # Login-flow routes a caller reaches BEFORE holding any credential; each authenticates the
 # request itself (state cookie, signed assertion, device code). SAML SLS stays protected: it
 # revokes sessions by NameID and does not verify the IdP's signature.
 _AUTH_EXEMPT_LOGIN = re.compile(
-    r"^/api/auth/(?:oidc/[^/]+/(?:login|callback)|device/(?:code|verify|token)|saml/[^/]+/(?:metadata|acs))$")
+    r"^/api/(?:auth/(?:oidc/[^/]+/(?:login|callback)|device/(?:code|verify|token)|saml/[^/]+/(?:metadata|acs))"
+    r"|account/(?:options|signup|login|refresh|verify-email|confirm|password/(?:forgot|reset)|sso-options"
+    r"|device/(?:code|token)|oauth/(?:exchange|[a-z]+/(?:start|callback)))|billing/webhook/[a-z]+|account/(?:owner-login|owner-reset/(?:request|finish))|public/[A-Za-z0-9_-]+(?:/badge\.svg|/report)?)$")
 
 
 @functools.lru_cache(maxsize=1)
@@ -312,7 +353,7 @@ async def require_token(request: Request, call_next):
 
     scheme, _, supplied = request.headers.get("authorization", "").partition(" ")
     has_bearer = scheme.lower() == "bearer" and bool(supplied)
-    protected_mode = bool(AV_API_TOKEN or _AUTH_USERS)
+    protected_mode = bool(AV_API_TOKEN or _AUTH_USERS) or edition.require_auth()
 
     if not has_bearer:
         # No credential presented at all: Anonymous mode's exact pre-v1.3.2 behavior —
@@ -422,15 +463,8 @@ async def _enforce_project_tenant(
     if tenant_id is None:
         return None
 
-    project_id = request.path_params.get("project_id") or request.query_params.get("project_id")
-    if project_id is None and request.method in ("POST", "PUT", "PATCH"):
-        try:
-            body = await request.json()
-        except Exception:
-            body = None
-        if isinstance(body, dict):
-            project_id = body.get("project_id")
-    if not project_id or not isinstance(project_id, str):
+    project_id = await access.named_project(request)
+    if not project_id:
         return None  # route doesn't target a single project (e.g. list_projects)
 
     async with async_session_factory() as db:
@@ -486,7 +520,10 @@ async def _enforce_tenant_active(request: Request) -> None:
 
 
 app = FastAPI(title="Aether-Vault Server", version="1.4.0", lifespan=lifespan,
-             dependencies=[Depends(_enforce_project_tenant), Depends(_enforce_tenant_active)])
+             # Access rules run first, so a refused caller never claims a new project id.
+             dependencies=[Depends(access.enforce_access), Depends(_enforce_project_tenant), Depends(_enforce_tenant_active),
+                           Depends(access.enforce_plan_state)],
+             **({"docs_url": None, "redoc_url": None, "openapi_url": None} if edition.is_cloud() else {}))
 
 
 # MIDDLEWARE PIPELINE — Starlette runs the LAST-added middleware OUTERMOST, so these
@@ -511,9 +548,22 @@ if not _CORS_ORIGINS:
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_CORS_ORIGINS,
-    allow_methods=["GET", "POST", "PUT", "HEAD"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"],
     allow_headers=["*"],
+    # Lets the web UI on another port send its refresh cookie; never combined with "any origin".
+    allow_credentials="*" not in _CORS_ORIGINS,
 )
+
+
+@app.middleware("http")
+async def open_pricing_to_every_origin(request: Request, call_next):
+    """The price list is public and the website reads it from another origin; no credentials are involved."""
+    response = await call_next(request)
+    if request.url.path == "/api/pricing":
+        response.headers["Access-Control-Allow-Origin"] = "*"
+        if "access-control-allow-credentials" in response.headers:
+            del response.headers["access-control-allow-credentials"]
+    return response
 
 
 # --- Rate limiting (outermost middleware: floods are rejected before any other work) ---
@@ -575,7 +625,7 @@ async def collect_metrics(request: Request, call_next):
 
 
 DATA_DIR = Path(os.environ.get("AV_DATA_DIR", "/data"))
-storage = CASStorage(DATA_DIR)
+storage = CASStorage(DATA_DIR, legacy_fallback=not edition.is_cloud())
 
 # Physical per-tenant CAS object storage separation — OFF by default ("shared": one
 # global dedup domain, as always). "isolated" physically separates every tenant's
@@ -732,6 +782,14 @@ async def build_merkle_tree(db: AsyncSession, tree_data: Dict[str, Any],
 # Health
 # ---------------------------------------------------------------------------
 
+@app.get("/api/pricing")
+async def get_pricing() -> Dict[str, Any]:
+    """The public price list, net of VAT, in cents."""
+    catalog = pricing.load_catalog()
+    return {**catalog, "plans": {name: {**plan, "all_features": pricing.features_of(name, catalog)}
+                                 for name, plan in catalog["plans"].items()}}
+
+
 @app.get("/api/health")
 def health_check() -> dict:
     """Liveness: DB-free, auth-exempt, always answers if the process is up at all. Do
@@ -777,7 +835,8 @@ async def readiness_check(db: AsyncSession = Depends(get_session)) -> Response:
                     status_code=200 if ready else 503)
 
 
-@app.get("/api/metrics", dependencies=[Depends(require_scope("admin"))])
+@app.get("/api/metrics", dependencies=[Depends(require_scope("admin")),
+    Depends(access.require_platform("developer"))])
 async def get_metrics(db: AsyncSession = Depends(get_session)) -> Response:
     """Prometheus text-exposition metrics. `admin`-scoped like every other observability
     surface in this file. Per-process counters ONLY -- webhook queue depth and DB pool
@@ -839,8 +898,17 @@ async def upload_object(
         if result.scalar_one_or_none():
             return Response(status_code=409, content="Object already exists")
 
+    quota_tenant, limit = await _quota_of(request, db)
+    bucket = await own_storage.active(db, quota_tenant)
+    if bucket is not None:
+        limit = None  # the workspace's own bucket does not count against the plan
+    declared = request.headers.get("content-length")
+    # Refused before the body is read when it cannot fit; the binding check is the reservation below.
+    if limit is not None and declared is not None and declared.isdigit() \
+            and await usage.used(db, quota_tenant) + int(declared) > limit:
+        raise _storage_full()
+
     if MAX_UPLOAD_BYTES > 0:
-        declared = request.headers.get("content-length")
         if declared is not None and declared.isdigit() and int(declared) > MAX_UPLOAD_BYTES:
             raise HTTPException(status_code=413, detail=f"object exceeds AV_MAX_UPLOAD_BYTES ({MAX_UPLOAD_BYTES})")
         body = _limited_stream(request.stream(), MAX_UPLOAD_BYTES)
@@ -850,10 +918,24 @@ async def upload_object(
     try:
         path = await storage.store_object(hash, body, cas_tenant_id)
         size = path.stat().st_size
+        if bucket is not None:
+            try:
+                await own_storage.put_upload(db, bucket, hash, path)
+            except backends.BackendError as exc:
+                path.unlink(missing_ok=True)  # a leftover would make the next HEAD claim the object exists
+                raise HTTPException(status_code=502, detail=f"own storage refused the upload: {exc}")
+        # A refused or duplicate upload rolls this back; its file is swept by garbage collection.
+        elif not await usage.reserve(db, quota_tenant, size, limit):
+            raise _storage_full()
         db.add(DBObject(hash=hash, size=size))
         await db.commit()
+        if bucket is not None:
+            path.unlink(missing_ok=True)
         await cache.add_hash(hash, cas_tenant_id)
         return Response(status_code=201)
+    except HTTPException:
+        await db.rollback()
+        raise
     except _UploadTooLarge:
         raise HTTPException(status_code=413, detail=f"object exceeds AV_MAX_UPLOAD_BYTES ({MAX_UPLOAD_BYTES})")
     except ValueError as exc:
@@ -877,12 +959,15 @@ class _LargeChunkFileResponse(FileResponse):
 
 
 @app.get("/api/objects/{hash}")
-def download_object(hash: str, request: Request) -> Response:
+async def download_object(hash: str, request: Request) -> Response:
     if not re.match(r"^[a-f0-9]{64}$", hash):
         raise HTTPException(status_code=400, detail="Invalid hash format")
     obj_path = storage.get_object_path(hash, _cas_tenant_id(request))
     if not obj_path:
-        raise HTTPException(status_code=404, detail="Object not found")
+        away = await own_storage.download(_principal(request).tenant_id or DEFAULT_TENANT_ID, hash, request)
+        if away is None:
+            raise HTTPException(status_code=404, detail="Object not found")
+        return away
 
     # V1.6.0: was a hand-rolled 8MB-chunked StreamingResponse with no Range/ETag/caching
     # support at all -- every partial-fetch/resume had to re-download the whole object, and
@@ -894,7 +979,7 @@ def download_object(hash: str, request: Request) -> Response:
     # handles `If-None-Match`/conditional requests against the ETag automatically.
     return _LargeChunkFileResponse(
         obj_path, media_type="application/octet-stream",
-        headers={"Cache-Control": "public, max-age=31536000, immutable", "ETag": f'"{hash}"'},
+        headers={"Cache-Control": "private, max-age=31536000, immutable", "ETag": f'"{hash}"'},
     )
 
 
@@ -963,6 +1048,8 @@ async def push_commit(
     project_name = commit_data.get("project_name") or "Legacy / Unknown"
     if not isinstance(project_id, str) or len(project_id) > 128 or not isinstance(project_name, str) or len(project_name) > 200:
         raise HTTPException(status_code=422, detail="Invalid project_id/project_name")
+    if await trash.project_is_trashed(db, project_id):
+        raise trash.refuse(project_id)
 
     # Support both new flat-tree and legacy {code:{}, artifacts:{}} formats
     if "code" in raw_tree or "artifacts" in raw_tree:
@@ -1059,6 +1146,8 @@ async def push_commit(
         })
         await _detect_commit_anomalies(db, project_id, commit_hash, metrics,
                                        parents[0] if parents else None, root_tree_hash)
+        await alerts.on_commit(db, new_commit.tenant_id, project_id, commit_hash, metrics,
+                               parents[0] if parents else None)
         _audit(db, username, "commit.push", project_id,
                {"hash": commit_hash, "message": new_commit.message}, status_code=201)
 
@@ -1282,6 +1371,8 @@ async def update_ref(
     result = await db.execute(stmt)
     ref = result.scalar_one_or_none()
     current_hash = ref.commit_hash if ref else None
+    if (ref is not None and ref.deleted_at is not None) or await trash.project_is_trashed(db, project_id):
+        raise trash.refuse(ref_name)
     if ref is not None and (ref.kind or "branch") != kind:
         raise HTTPException(status_code=409, detail={"error": "kind_conflict", "ref": ref_name,
                                                      "existing_kind": ref.kind or "branch"})
@@ -1303,6 +1394,14 @@ async def update_ref(
             detail={"error": "ref_race", "ref": ref_name, "current": current_hash,
                     "expected": payload.expected_hash},
         )
+    if kind == "branch" and project_id:
+        reason = await org_rules.refused_ref_update(db, _principal(request).tenant_id or DEFAULT_TENANT_ID,
+                                                    ref_name.split("/", 1)[1], payload.commit_hash, current_hash)
+        if reason:
+            _audit(db, _identity(request), "ref.update", project_id,
+                   {"ref": ref_name, "commit_hash": payload.commit_hash, "reason": reason}, status_code=403)
+            await db.commit()
+            raise HTTPException(status_code=403, detail={"error": "policy_denied", "reason": reason})
     if ref:
         ref.commit_hash = payload.commit_hash
         if kind == "tag":
@@ -1324,6 +1423,8 @@ async def get_ref(
     ref_name = validate_ref_name(ref_name)
     result = await db.execute(select(DBRef).where(DBRef.name == ref_name))
     ref = result.scalar_one_or_none()
+    if ref is not None and ref.deleted_at is not None:
+        raise HTTPException(status_code=404, detail="Ref not found")
     if not ref:
         # Fallback to legacy file-based storage
         commit_hash = storage.get_ref(ref_name)
@@ -1362,7 +1463,7 @@ async def list_refs(project_id: Optional[str] = None, kind: str = Query("branch"
     # /api/sync/refs which already carries a paging envelope.
     # `kind` defaults to "branch" so tags never show up where callers expect branches; tag
     # listings (kind=tag) return {name: commit_hash} too, with annotations via GET /api/refs/{name}.
-    query = select(DBRef)
+    query = select(DBRef).where(DBRef.deleted_at.is_(None))
     if kind != "all":
         query = query.where(DBRef.kind == kind)
     if project_id:
@@ -1413,185 +1514,29 @@ async def get_stats(db: AsyncSession = Depends(get_session)) -> dict:
 GC_GRACE_SECONDS = int(os.environ.get("AV_GC_GRACE_SECONDS", "3600"))
 
 # Delete in batches to stay well under driver bind-parameter limits (asyncpg ~32k).
-_GC_DELETE_BATCH = 500
 
 
-@app.post("/api/admin/gc", dependencies=[Depends(require_scope("admin"))])
+@app.post("/api/admin/gc", dependencies=[Depends(require_scope("admin")),
+    Depends(access.require_platform("admin"))])
 async def run_garbage_collection(request: Request, db: AsyncSession = Depends(get_system_session)) -> dict:
     """
-    Mark-and-sweep GC:
+    Mark-and-sweep GC (see `gc_run.py`):
     1. Walk every commit's Merkle Tree to collect live hashes.
     2. Delete orphaned DBObject rows and physical shard files (respecting a grace period
        so concurrently-uploaded-but-not-yet-committed objects are not reaped).
     3. Delete DBTree rows for trees no longer referenced.
     4. Rebuild the Redis Bloom Filter from surviving hashes.
     """
-    import asyncio
-    from datetime import timedelta
-
     try:
-        gc_cutoff = utcnow_naive() - timedelta(seconds=GC_GRACE_SECONDS)
-
-        # --- Mark phase: PER-TENANT trees/marks always -- one query shape serves both
-        # isolation modes. `alive_hashes`/`visited_trees` (the union across every tenant)
-        # is mathematically identical to a flat computation, since each tenant's commits
-        # only ever reference trees that tenant fully wrote.
-        #
-        # V1.6.3: trees and commits are streamed as column tuples (`yield_per`) into
-        # `gc_mark.mark_alive`, never materialized as ORM instances -- identical alive/
-        # visited sets (tests/test_gc_mark.py), a fraction of the resident memory.
-        from .gc_mark import TreeRow, mark_alive
-
-        tree_stream = await db.stream(
-            select(DBTree.tenant_id, DBTree.tree_hash, DBTree.child_tree_hash, DBTree.object_hash,
-                   DBTree.layers, DBTree.chunks).execution_options(yield_per=2000)
-        )
-        tree_rows = [TreeRow(*row) async for row in tree_stream]
-        commit_stream = await db.stream(
-            select(DBCommit.tenant_id, DBCommit.root_tree_hash).execution_options(yield_per=2000)
-        )
-        roots = [(tenant_id, root) async for tenant_id, root in commit_stream]
-        alive_by_tenant, visited_by_tenant, all_tree_hashes = mark_alive(tree_rows, roots)
-        del tree_rows, roots
-
-        alive_hashes: set = set().union(*alive_by_tenant.values()) if alive_by_tenant else set()
-        visited_trees: set = set().union(*visited_by_tenant.values()) if visited_by_tenant else set()
-
-        # --- Sweep DB objects (protect recently-created rows via grace period) ---
-        # Streamed too: only the DEAD rows are ever held, and deletes go out per batch.
-        obj_stream = await db.stream(
-            select(DBObject.tenant_id, DBObject.hash, DBObject.created_at).execution_options(yield_per=2000)
-        )
-        if CAS_ISOLATION == "isolated":
-            # Tenant-scoped: a row is dead only if ITS OWN tenant's commit history no
-            # longer references it. The flat union would be WRONG here -- safe under
-            # isolated mode precisely because uploads/dedup never cross the tenant boundary.
-            dead_pairs: set = set()
-            async for t, h, created_at in obj_stream:
-                if h not in alive_by_tenant.get(t, set()) and (created_at is None or created_at < gc_cutoff):
-                    dead_pairs.add((t, h))
-            dead_pairs_list = list(dead_pairs)
-            for i in range(0, len(dead_pairs_list), _GC_DELETE_BATCH):
-                batch = dead_pairs_list[i : i + _GC_DELETE_BATCH]
-                # One statement per batch (row-value IN), not one DELETE per pair.
-                await db.execute(delete(DBObject).where(tuple_(DBObject.tenant_id, DBObject.hash).in_(batch)))
-        else:
-            # Shared mode (default): a hash is dead only if NO tenant's commit history
-            # references it anywhere -- a per-tenant check would be wrong here, since
-            # tenant B can reference an object whose one DBObject row carries tenant A's
-            # id (A uploaded it first; B's identical upload was rejected as a duplicate).
-            dead_hashes: set = set()
-            async for _t, h, created_at in obj_stream:
-                if h not in alive_hashes and (created_at is None or created_at < gc_cutoff):
-                    dead_hashes.add(h)
-            dead_list = list(dead_hashes)
-            for i in range(0, len(dead_list), _GC_DELETE_BATCH):
-                batch = dead_list[i : i + _GC_DELETE_BATCH]
-                await db.execute(delete(DBObject).where(DBObject.hash.in_(batch)))
-
-        if visited_trees:
-            dead_trees = [th for th in all_tree_hashes if th not in visited_trees]
-            for i in range(0, len(dead_trees), _GC_DELETE_BATCH):
-                batch = dead_trees[i : i + _GC_DELETE_BATCH]
-                await db.execute(delete(DBTree).where(DBTree.tree_hash.in_(batch)))
-
-        # --- Sweep physical shard files (skip alive + recently-written, off the event loop) ---
-        loop = asyncio.get_running_loop()
-        # gc_cutoff is a *naive* datetime representing UTC -- calling .timestamp()
-        # directly on it would make Python treat it as *local* time, silently shifting
-        # the epoch by the host's UTC offset. Attaching tzinfo=utc first fixes that.
-        grace_ts = gc_cutoff.replace(tzinfo=timezone.utc).timestamp()
-
-        def purge_orphans():
-            count = 0
-            # Legacy flat layout (objects_dir/xx/yyyy...) -- exists in BOTH modes and is
-            # always swept against the FLAT union, matching how it was originally written.
-            for obj_path in storage.objects_dir.glob("*/*"):
-                if obj_path.is_file():
-                    h = obj_path.parent.name + obj_path.name
-                    if h in alive_hashes:
-                        continue
-                    if obj_path.stat().st_mtime >= grace_ts:
-                        continue
-                    obj_path.unlink()
-                    count += 1
-            # Tenant-scoped layout (objects_dir/<tenant_id>/xx/yyyy...) -- harmless
-            # no-op if never used. `*/*/*` (3 segments) is naturally disjoint from the
-            # flat layout's `*/*` glob above (2 segments), so there's no double-sweep.
-            for obj_path in storage.objects_dir.glob("*/*/*"):
-                if not obj_path.is_file():
-                    continue
-                tenant_id = obj_path.parents[1].name
-                h = obj_path.parent.name + obj_path.name
-                if h in alive_by_tenant.get(tenant_id, set()):
-                    continue
-                if obj_path.stat().st_mtime >= grace_ts:
-                    continue
-                obj_path.unlink()
-                count += 1
-            return count
-
-        deleted_count = await loop.run_in_executor(None, purge_orphans)
-
-        # Rebuild the Bloom Filter(s) from the surviving set(s) -- but ONLY when the sweep
-        # actually deleted something. A Redis Bloom Filter can't remove individual entries
-        # (only a full reset+rebuild shrinks it), which is the ONLY reason GC ever touches
-        # it at all: every upload already calls add_hash() incrementally, so an alive set
-        # that didn't shrink is already correctly represented and a full rebuild would be
-        # pure waste (V1.6.0, real measured cost on this project's own GC benchmark).
-        # Rebuilds that DO happen batch via add_hashes() (BF.MADD, chunked) instead of one
-        # BF.ADD round trip per surviving hash. Shared mode: just the global filter.
-        # Isolated mode: the global filter too (legacy flat directory) plus each tenant's.
-        bloom_rebuilt = deleted_count > 0
-        if bloom_rebuilt:
-            await cache.reset_filter()
-            await cache.init_filter()
-            if CAS_ISOLATION == "isolated":
-                for tenant_id, tenant_alive in alive_by_tenant.items():
-                    await cache.reset_filter(tenant_id)
-                    await cache.init_filter(tenant_id)
-                    await cache.add_hashes(tenant_alive, tenant_id)
-            await cache.add_hashes(alive_hashes)
-
-        # Retention sweeps: events (30d default), audit_log (90d default). Terminal-status
-        # webhook deliveries ride the event window; stuck pending/failed rows are never
-        # swept here -- the retry worker owns them.
-        from datetime import timedelta as _td
-
-        event_cutoff = utcnow_naive() - _td(days=EVENT_RETENTION_DAYS)
-        await db.execute(delete(DBEvent).where(DBEvent.ts < event_cutoff))
-
-        audit_cutoff = utcnow_naive() - _td(days=AUDIT_RETENTION_DAYS)
-        await db.execute(delete(DBAuditLog).where(DBAuditLog.ts < audit_cutoff))
-
-        await db.execute(
-            delete(DBWebhookDelivery).where(
-                DBWebhookDelivery.status.in_(["delivered", "dead"]),
-                DBWebhookDelivery.updated_at < event_cutoff,
-            )
-        )
-
-        await db.commit()
-        await _emit_event(db, None, "gc", {
-            "deleted_objects": deleted_count,
-            "alive_objects": len(alive_hashes),
-            "reused_trees": len(visited_trees),
-        })
+        result = await gc_run.run_gc(db, storage, cache, grace_seconds=GC_GRACE_SECONDS, isolation=CAS_ISOLATION,
+                                     event_days=EVENT_RETENTION_DAYS, audit_days=AUDIT_RETENTION_DAYS)
+        summary = {key: result[key] for key in ("deleted_objects", "alive_objects", "reused_trees")}
+        await _emit_event(db, None, "gc", summary)
         # v1.2.5: GC is destructive (permanently deletes objects/trees) and was the most
         # notable audit-coverage gap — closing it per the WP-2 coverage matrix.
-        _audit(db, _identity(request), "admin.gc", None, {
-            "deleted_objects": deleted_count,
-            "alive_objects": len(alive_hashes),
-            "reused_trees": len(visited_trees),
-        }, status_code=200)
+        _audit(db, _identity(request), "admin.gc", None, summary, status_code=200)
         await db.commit()
-        return {
-            "status": "success",
-            "alive_objects": len(alive_hashes),
-            "deleted_objects": deleted_count,
-            "reused_trees": len(visited_trees),
-            "bloom_rebuilt": bloom_rebuilt,
-        }
+        return result
     except Exception as exc:
         await db.rollback()
         raise HTTPException(status_code=500, detail=str(exc))
@@ -1600,7 +1545,8 @@ async def run_garbage_collection(request: Request, db: AsyncSession = Depends(ge
 async def sync_refs(limit: int = Query(1000, ge=1, le=5000), offset: int = Query(0, ge=0),
                     db: AsyncSession = Depends(get_session)):
     """Endpoint for remote teams to pull branch references with pagination."""
-    result = await db.execute(select(DBRef).order_by(DBRef.name).limit(limit).offset(offset))
+    result = await db.execute(select(DBRef).where(DBRef.deleted_at.is_(None))
+                              .order_by(DBRef.name).limit(limit).offset(offset))
     refs = result.scalars().all()
     return {
         "timestamp": utcnow_naive().isoformat(),
@@ -1614,7 +1560,7 @@ BATCH_DOWNLOAD_MAX_OBJECTS = 512
 
 
 @app.post("/api/sync/batch-download")
-def download_objects_batch(hashes: List[str], request: Request) -> StreamingResponse:
+async def download_objects_batch(hashes: List[str], request: Request) -> StreamingResponse:
     """Many objects in one response: for each requested hash that exists, a frame of the 64-hex hash, an 8-byte
     big-endian length and the bytes. Hashes the server lacks are simply absent; the client asks again, one by one."""
     if len(hashes) > BATCH_DOWNLOAD_MAX_OBJECTS:
@@ -1623,10 +1569,16 @@ def download_objects_batch(hashes: List[str], request: Request) -> StreamingResp
         raise HTTPException(status_code=400, detail="Invalid hash format")
     tenant = _cas_tenant_id(request)
     paths = [(h, storage.get_object_path(h, tenant)) for h in dict.fromkeys(hashes)]
+    away = await own_storage.find_many(_principal(request).tenant_id or DEFAULT_TENANT_ID,
+                                       [h for h, path in paths if not path])
 
     def frames():
         for h, path in paths:
             if not path:
+                if h in away:
+                    client, size = away[h]
+                    yield h.encode("ascii") + size.to_bytes(8, "big")
+                    yield from client.open(h)
                 continue
             with open(path, "rb") as f:
                 size = os.fstat(f.fileno()).st_size
@@ -1703,8 +1655,8 @@ async def list_commits(
     out one AsyncSession per request backed by a single connection, and concurrent
     queries on it aren't safe.
     """
-    query = select(DBCommit)
-    count_query = select(func.count(DBCommit.hash))
+    query = select(DBCommit).where(DBCommit.project_id.not_in(trash.trashed_projects()))
+    count_query = select(func.count(DBCommit.hash)).where(DBCommit.project_id.not_in(trash.trashed_projects()))
     if project_id:
         query = query.where(DBCommit.project_id == project_id)
         count_query = count_query.where(DBCommit.project_id == project_id)
@@ -1776,11 +1728,14 @@ async def list_projects(request: Request, db: AsyncSession = Depends(get_session
             func.max(DBCommit.timestamp).label("last_push"),
         ).group_by(DBCommit.project_id, DBCommit.project_name)
         .order_by(func.max(DBCommit.timestamp).desc())
-    )
+    ).where(DBCommit.project_id.not_in(trash.trashed_projects()))
     if TENANCY_ENFORCE:
         principal = _principal(request)
         if principal.tenant_id is not None:
             stmt = stmt.where(DBCommit.tenant_id == principal.tenant_id)
+    caller = _principal(request)
+    if caller.project_restricted:
+        stmt = stmt.where(DBCommit.project_id.in_(sorted(caller.project_grants)))
     result = await db.execute(stmt)
     return {
         "projects": [
@@ -1808,7 +1763,7 @@ async def dashboard_summary(db: AsyncSession = Depends(get_session)) -> dict:
     total_commits = total_commits_result.scalar_one()
 
     # Refs
-    ref_result = await db.execute(select(DBRef).order_by(DBRef.name).limit(1000))
+    ref_result = await db.execute(select(DBRef).where(DBRef.deleted_at.is_(None)).order_by(DBRef.name).limit(1000))
     refs = ref_result.scalars().all()
 
     # Objects count and size
@@ -2019,6 +1974,7 @@ async def _emit_event(db: AsyncSession, project_id: str | None, kind: str, paylo
     row = DBEvent(project_id=project_id, kind=kind, payload=payload)
     db.add(row)
     await db.flush()
+    await alerts.on_event(db, row)
     hook_count = (
         await db.execute(
             select(func.count()).select_from(DBWebhook).where(DBWebhook.active.is_(True))
@@ -2054,6 +2010,9 @@ def _event_body(event: dict) -> bytes:
     byte-identical (and therefore signature-identical) payload."""
     import json as _json
 
+    if event["kind"] == "alert":  # Slack and Teams incoming webhooks take exactly this
+        return _json.dumps({"text": (event.get("payload") or {}).get("text", "")}).encode()
+
     return _json.dumps(
         {"id": event["id"], "kind": event["kind"], "project_id": event.get("project_id"), "payload": event.get("payload")},
         sort_keys=True,
@@ -2081,8 +2040,11 @@ async def _deliver_one(hook, delivery: DBWebhookDelivery, event: dict,
         import requests as _requests
 
         try:
-            resp = _requests.post(hook.url, data=body, headers=headers,
-                                  timeout=_WEBHOOK_TIMEOUT_SECS)
+            if edition.block_private_urls():
+                resp = netguard.send("POST", hook.url, content=body, headers=headers, timeout=_WEBHOOK_TIMEOUT_SECS)
+            else:
+                resp = _requests.post(hook.url, data=body, headers=headers,
+                                      timeout=_WEBHOOK_TIMEOUT_SECS)
             return resp.status_code, None
         except Exception as exc:
             return None, str(exc)
@@ -2240,6 +2202,11 @@ AUDIT_EXEMPT_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/objects/{hash}"),
     # Existence-check only -- never creates, deletes, or mutates anything.
     ("POST", "/api/sync/batch-objects"),
+    # Nobody is signed in yet and nothing lasting changes; the approval itself is audited.
+    ("POST", "/api/account/device/code"),
+    ("POST", "/api/account/device/token"),
+    # Every 15 minutes per device; a reused refresh token is audited.
+    ("POST", "/api/account/refresh"),
     # Read-only multi-object download; the single-object GET is likewise unaudited.
     ("POST", "/api/sync/batch-download"),
     # Both device-code endpoints mutate only an ephemeral Redis record; the
@@ -2927,13 +2894,22 @@ IMPROVER_PROMOTION_EVENT = "improver_promotion"
 _BRANCH_NAME = re.compile(r"(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._/-]{0,99}")
 
 
-def _read_cas_json(object_id: str | None, tenant_id: str | None) -> Optional[dict]:
+async def _read_cas_text(db: AsyncSession, object_id: str | None, tenant_id: str | None) -> Optional[str]:
+    """One stored object as text, from disk or from the workspace's bucket. `tenant_id` is the CAS scope."""
     path = storage.get_object_path(object_id, tenant_id) if object_id else None
-    if not path:
-        return None
+    if path:
+        try:
+            return Path(path).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return None
+    data = await own_storage.read_bytes(db, tenant_id or DEFAULT_TENANT_ID, object_id) if object_id else None
+    return None if data is None else data.decode("utf-8", errors="replace")
+
+
+async def _read_cas_json(db: AsyncSession, object_id: str | None, tenant_id: str | None) -> Optional[dict]:
     try:
-        doc = json.loads(Path(path).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        doc = json.loads(await _read_cas_text(db, object_id, tenant_id) or "")
+    except ValueError:
         return None
     return doc if isinstance(doc, dict) else None
 
@@ -2951,7 +2927,7 @@ async def _evaluate_improver_promotion(db: AsyncSession, row: DBImproverVersion,
     if policy.get("require_signature"):
         from av_cli import casobj
 
-        ok, why = casobj.verify_object(_read_cas_json(row.manifest_object_id, tenant_id) or {})
+        ok, why = casobj.verify_object(await _read_cas_json(db, row.manifest_object_id, tenant_id) or {})
         if not ok:
             return False, f"require_signature: {why}", "require_signature"
     if policy.get("require_review"):
@@ -2993,7 +2969,10 @@ async def promote_improver(improver_id: str, request: Request, body: Dict[str, A
     pack = (await db.execute(
         select(DBPolicyPack).where(DBPolicyPack.project_id == row.project_id)
         .order_by(DBPolicyPack.created_at.desc()).limit(1))).scalar_one_or_none()
-    policy = ((_read_cas_json(pack.object_id, tenant_id) or {}).get("improver_policies") or {}).get(branch) if pack else None
+    published = await _read_cas_json(db, pack.object_id, tenant_id) if pack else None
+    policy = ((published or {}).get("improver_policies") or {}).get(branch)
+    policy = org_rules.stricter_improver_policy(
+        policy, await org_rules.of(db, _principal(request).tenant_id), branch)
 
     if frozen and frozen.frozen:
         allowed, reason, rule = False, f"project is frozen: {frozen.reason or 'no reason given'}", "frozen"
@@ -3803,6 +3782,9 @@ async def consume_budget(budget_id: str, request: Request, body: Dict[str, Any] 
     row.updated_at = utcnow_naive()
     exceeded = _budget_exceeded_dims(row)
     stopped = await _auto_stop_runs(db, row, exceeded) if exceeded and body.get("auto_stop") else []
+    if exceeded:
+        await alerts.notify(db, row.tenant_id, row.project_id, "budget",
+                            f"Budget of project {row.project_id} is used up: {', '.join(exceeded)}.")
     _audit(db, _identity(request), "budget.consume", row.project_id,
           {"budget_id": budget_id, "exceeded": exceeded, "stopped_runs": stopped}, status_code=200)
     await db.commit()
@@ -3989,11 +3971,7 @@ async def search_lessons(project_id: str, q: Optional[str] = None, limit: int = 
     found = []
     for row in rows:
         if needle:
-            path = storage.get_object_path(row.object_id, tenant_id)
-            try:
-                text = Path(path).read_text(encoding="utf-8", errors="replace") if path else ""
-            except OSError:
-                text = ""
+            text = await _read_cas_text(db, row.object_id, tenant_id) or ""
             if needle not in text.lower():
                 continue
         found.append(_lessons_to_dict(row))
@@ -4523,7 +4501,8 @@ def _audit_row_dict(a: "DBAuditLog") -> dict:
             "status_code": a.status_code,
             # Exported/listed alongside everything else so an offline `av audit verify
             # --export` has what it needs without a second round trip.
-            "chain_hash": a.chain_hash, "signature": a.signature}
+            "chain_hash": a.chain_hash, "signature": a.signature,
+            **({"pruned_prev": a.pruned_prev} if a.pruned_prev else {})}
 
 
 @app.get("/api/admin/audit", dependencies=[Depends(require_scope("admin"))])
@@ -4604,7 +4583,7 @@ async def export_audit_log(
     ).order_by(DBAuditLog.id.asc()).execution_options(yield_per=500)
     tenant_id = db.info.get("tenant_id")
     fieldnames = ["id", "ts", "username", "action", "project_id", "details",
-                  "status_code", "chain_hash", "signature"]
+                  "status_code", "chain_hash", "signature", "pruned_prev"]
 
     async def _rows():
         async with async_session_factory() as session:
@@ -4641,10 +4620,11 @@ async def export_audit_log(
     )
 
 
-@app.delete("/api/admin/audit", dependencies=[Depends(require_scope("admin"))])
+@app.delete("/api/admin/audit", dependencies=[Depends(require_scope("admin")),
+    Depends(access.require_platform("admin"))])
 async def prune_audit_log(request: Request, before_days: int = Query(AUDIT_RETENTION_DAYS, ge=0),
                           dry_run: bool = Query(False),
-                          db: AsyncSession = Depends(get_session)):
+                          db: AsyncSession = Depends(get_system_session)):
     """Manual audit-trail pruning; the same window is swept automatically during GC.
     dry_run=true reports the count that WOULD be deleted without touching anything --
     no audit row is written for a dry run either."""
@@ -4654,15 +4634,16 @@ async def prune_audit_log(request: Request, before_days: int = Query(AUDIT_RETEN
             select(func.count()).select_from(DBAuditLog).where(DBAuditLog.ts < cutoff)
         )).scalar_one()
         return {"deleted": 0, "would_delete": count, "dry_run": True}
-    result = await db.execute(delete(DBAuditLog).where(DBAuditLog.ts < cutoff))
+    deleted = await gc_run.prune_audit(db, DBAuditLog.ts < cutoff)
     await db.commit()
     _audit(db, _identity(request), "audit.prune", None,
-           {"deleted": result.rowcount, "before_days": before_days}, status_code=200)
+           {"deleted": deleted, "before_days": before_days}, status_code=200)
     await db.commit()
-    return {"deleted": result.rowcount, "dry_run": False}
+    return {"deleted": deleted, "dry_run": False}
 
 
-@app.get("/api/admin/audit/verify", dependencies=[Depends(require_scope("admin"))])
+@app.get("/api/admin/audit/verify", dependencies=[Depends(require_scope("admin")),
+    Depends(access.require_platform("developer"))])
 async def verify_audit_chain(
     since_id: int = Query(0, ge=0),
     limit: int = Query(0, ge=0),
@@ -4698,6 +4679,7 @@ async def verify_audit_chain(
     try:
         async for row in result.scalars():
             last_id = row.id
+            prev_hash = row.pruned_prev or prev_hash
             expected = compute_chain_hash(
                 prev_hash, row.ts, row.username, row.action, row.project_id,
                 row.status_code, row.details,
@@ -4765,6 +4747,11 @@ async def create_webhook(request: Request, wh: WebhookCreate,
                          db: AsyncSession = Depends(get_session)):
     if not wh.url.startswith(("http://", "https://")):
         raise HTTPException(status_code=422, detail="url must be http(s)")
+    if edition.block_private_urls():
+        try:
+            await asyncio.to_thread(netguard.check_url, wh.url)
+        except netguard.BlockedURL as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
     row = DBWebhook(url=wh.url, secret=encrypt_value(wh.secret), project_id=wh.project_id, kinds=wh.kinds)
     db.add(row)
     _audit(db, _identity(request), "webhook.create", wh.project_id, {"webhook_id": row.id, "url": wh.url}, status_code=201)
@@ -4788,7 +4775,7 @@ async def list_webhooks(limit: int = Query(500, ge=1, le=2000), offset: int = Qu
          "last_failure_at": w.last_failure_at.isoformat() if w.last_failure_at else None,
          "consecutive_failures": w.consecutive_failures or 0,
          "disabled_reason": w.disabled_reason}
-        for w in rows
+        for w in rows if w.kinds != alerts.HOOK_KINDS
     ]}
 
 
@@ -4977,6 +4964,8 @@ async def create_api_token(request: Request, body: Dict[str, Any] = Body(...),
     scopes = body.get("scopes")
     if scopes is not None and not (isinstance(scopes, list) and all(isinstance(s, str) for s in scopes)):
         raise HTTPException(status_code=422, detail="scopes must be a list of strings")
+    if scopes:
+        await _require_can_grant(request, db, scopes, "token.create")
     if scopes and "scim" in scopes:
         await entitlements.require_feature(db, tenant_id, "scim")
     expires_at = None
@@ -5052,11 +5041,25 @@ async def revoke_api_token(token_id: str, request: Request,
 # deliberately no "platform superadmin manages every tenant" surface yet.
 # ---------------------------------------------------------------------------
 
+async def _require_can_grant(request: Request, db: AsyncSession, permissions: List[str], action: str) -> None:
+    """403 unless the caller holds every permission being handed out, so a user manager cannot make an owner."""
+    held = getattr(request.state, "scopes", None) or ["*"]
+    wanted = set(permissions or []) - {"read"}
+    if "admin" in held:
+        wanted.discard("scim")
+    if authz_module.can_grant(held, wanted):
+        return
+    _audit(db, _identity(request), action, None, {"permissions": sorted(wanted), "reason": "exceeds_creator"}, status_code=403)
+    await db.commit()
+    raise HTTPException(status_code=403, detail={"error": "scope_denied", "reason": "grant_exceeds_creator"})
+
+
 def _effective_tenant_id(request: Request) -> str:
     return _principal(request).tenant_id or DEFAULT_TENANT_ID
 
 
-@app.post("/api/tenants", dependencies=[Depends(require_scope("admin"))])
+@app.post("/api/tenants", dependencies=[Depends(require_scope("admin")),
+    Depends(access.require_platform("admin"))])
 async def create_tenant(request: Request, body: Dict[str, Any] = Body(...),
                         db: AsyncSession = Depends(get_session)):
     """Provisions a NEW tenant -- a platform-level bootstrap operation, deliberately
@@ -5105,7 +5108,8 @@ async def _tenant_by_ref(db: AsyncSession, tenant_ref: str) -> DBTenant:
     return row
 
 
-@app.get("/api/tenants", dependencies=[Depends(require_scope("admin"))])
+@app.get("/api/tenants", dependencies=[Depends(require_scope("admin")),
+    Depends(access.require_platform("developer"))])
 async def list_tenants(limit: int = Query(500, ge=1, le=2000), offset: int = Query(0, ge=0),
                        status: Optional[str] = Query(None, pattern="^(active|suspended)$"),
                        db: AsyncSession = Depends(get_session)):
@@ -5117,12 +5121,14 @@ async def list_tenants(limit: int = Query(500, ge=1, le=2000), offset: int = Que
     return {"tenants": [_tenant_row_dict(r) for r in rows]}
 
 
-@app.get("/api/tenants/{tenant_ref}", dependencies=[Depends(require_scope("admin"))])
+@app.get("/api/tenants/{tenant_ref}", dependencies=[Depends(require_scope("admin")),
+    Depends(access.require_platform("developer"))])
 async def get_tenant(tenant_ref: str, db: AsyncSession = Depends(get_session)):
     return _tenant_row_dict(await _tenant_by_ref(db, tenant_ref))
 
 
-@app.patch("/api/tenants/{tenant_ref}", dependencies=[Depends(require_scope("admin"))])
+@app.patch("/api/tenants/{tenant_ref}", dependencies=[Depends(require_scope("admin")),
+    Depends(access.require_platform("admin"))])
 async def update_tenant(tenant_ref: str, request: Request, body: Dict[str, Any] = Body(...),
                         db: AsyncSession = Depends(get_session)):
     """Renames a tenant and/or replaces its `settings` (quotas, metadata). The slug and id
@@ -5162,14 +5168,16 @@ async def _set_tenant_status(db: AsyncSession, request: Request, tenant_ref: str
     return _tenant_row_dict(row)
 
 
-@app.get("/api/tenants/{tenant_ref}/entitlements", dependencies=[Depends(require_scope("admin"))])
+@app.get("/api/tenants/{tenant_ref}/entitlements", dependencies=[Depends(require_scope("admin")),
+    Depends(access.require_platform("developer"))])
 async def get_entitlements(tenant_ref: str, db: AsyncSession = Depends(get_session)):
     row = await _tenant_by_ref(db, tenant_ref)
     return {"tenant_id": row.id, "slug": row.slug, "entitlements": entitlements.of(row.settings),
             "known_features": list(entitlements.FEATURES), "plans": sorted(entitlements.PLANS)}
 
 
-@app.put("/api/tenants/{tenant_ref}/entitlements", dependencies=[Depends(require_scope("admin"))])
+@app.put("/api/tenants/{tenant_ref}/entitlements", dependencies=[Depends(require_scope("admin")),
+    Depends(access.require_platform("admin"))])
 async def set_entitlements(tenant_ref: str, request: Request, body: Dict[str, Any] = Body(...),
                            db: AsyncSession = Depends(get_session)):
     """Sets a tenant's plan, seat limit and enabled features; `{"plan": null}` removes the record (unrestricted)."""
@@ -5184,13 +5192,15 @@ async def set_entitlements(tenant_ref: str, request: Request, body: Dict[str, An
     return {"tenant_id": row.id, "slug": row.slug, "entitlements": entitlements.of(row.settings)}
 
 
-@app.post("/api/tenants/{tenant_ref}/suspend", dependencies=[Depends(require_scope("admin"))])
+@app.post("/api/tenants/{tenant_ref}/suspend", dependencies=[Depends(require_scope("admin")),
+    Depends(access.require_platform("admin"))])
 async def suspend_tenant(tenant_ref: str, request: Request, db: AsyncSession = Depends(get_session)):
     """Every credential of the tenant then answers 403 `tenant_denied` until `resume`."""
     return await _set_tenant_status(db, request, tenant_ref, "suspended")
 
 
-@app.post("/api/tenants/{tenant_ref}/resume", dependencies=[Depends(require_scope("admin"))])
+@app.post("/api/tenants/{tenant_ref}/resume", dependencies=[Depends(require_scope("admin")),
+    Depends(access.require_platform("admin"))])
 async def resume_tenant(tenant_ref: str, request: Request, db: AsyncSession = Depends(get_session)):
     return await _set_tenant_status(db, request, tenant_ref, "active")
 
@@ -5253,6 +5263,7 @@ async def suspend_user(user_id: str, request: Request, db: AsyncSession = Depend
     )).scalar_one_or_none()
     if not row:
         raise HTTPException(status_code=404, detail="User not found")
+    await access.refuse_losing_last_admin(db, tenant_id, row.id, "suspend")
     row.status = "suspended"
     row.updated_at = utcnow_naive()
     from .models import DBSession as _DBSession
@@ -5293,28 +5304,6 @@ async def get_user(user_id: str, request: Request, db: AsyncSession = Depends(ge
             "deleted_at": row.deleted_at.isoformat() if row.deleted_at else None}
 
 
-async def _admin_user_ids(db: AsyncSession, tenant_id: str) -> set:
-    """Active users of the tenant whose role bindings include `admin` or the wildcard."""
-    roles = (await db.execute(
-        select(DBRole).where(or_(DBRole.tenant_id.is_(None), DBRole.tenant_id == tenant_id))
-    )).scalars().all()
-    admin_roles = {r.id for r in roles if authz_module.WILDCARD in (r.permissions or []) or "admin" in (r.permissions or [])}
-    if not admin_roles:
-        return set()
-    bound = (await db.execute(
-        select(DBRoleBinding.subject_id).where(
-            DBRoleBinding.tenant_id == tenant_id, DBRoleBinding.subject_type == "user",
-            DBRoleBinding.role_id.in_(admin_roles))
-    )).scalars().all()
-    if not bound:
-        return set()
-    active = (await db.execute(
-        select(DBUser.id).where(DBUser.tenant_id == tenant_id, DBUser.id.in_(set(bound)),
-                                DBUser.status == "active", DBUser.deleted_at.is_(None))
-    )).scalars().all()
-    return set(active)
-
-
 @app.delete("/api/users/{user_id}", dependencies=[Depends(require_scope("user:write"))])
 async def delete_user(user_id: str, request: Request, db: AsyncSession = Depends(get_session)):
     """Soft delete: `deleted_at` is set, the username is freed for reuse, every token and
@@ -5326,9 +5315,7 @@ async def delete_user(user_id: str, request: Request, db: AsyncSession = Depends
     )).scalar_one_or_none()
     if not row or row.deleted_at is not None:
         raise HTTPException(status_code=404, detail="User not found")
-    admins = await _admin_user_ids(db, tenant_id)
-    if authz_module.last_admin_blocks_delete(row.id in admins, len(admins - {row.id})):
-        raise HTTPException(status_code=422, detail="cannot delete the last admin of this tenant")
+    await access.refuse_losing_last_admin(db, tenant_id, row.id, "delete")
     from .models import DBSession as _DBSession
 
     now = utcnow_naive()
@@ -5439,6 +5426,7 @@ async def create_role_binding(request: Request, body: Dict[str, Any] = Body(...)
     )).scalar_one_or_none()
     if not role:
         raise HTTPException(status_code=422, detail=f"Unknown role '{role_id}' for this tenant")
+    await _require_can_grant(request, db, role.permissions, "role_binding.create")
     scope_type = body.get("scope_type", "tenant")
     if scope_type not in ("tenant", "project"):
         raise HTTPException(status_code=422, detail="scope_type must be 'tenant' or 'project'")
@@ -5478,6 +5466,11 @@ async def revoke_role_binding(binding_id: str, request: Request,
     )).scalar_one_or_none()
     if not row:
         raise HTTPException(status_code=404, detail="Role binding not found")
+    if row.subject_type == "user":
+        admins = await access.admin_user_ids(db, tenant_id)
+        remaining = await access.admin_user_ids(db, tenant_id, without_binding=binding_id)
+        if row.subject_id in admins and not remaining:
+            raise HTTPException(status_code=422, detail="cannot remove the role of the last admin of this tenant")
     await db.execute(DBRoleBinding.__table__.delete().where(DBRoleBinding.id == binding_id))
     _audit(db, _identity(request), "role_binding.revoke", None,
            {"binding_id": binding_id}, status_code=200)
@@ -5634,6 +5627,45 @@ except Exception as exc:  # pragma: no cover - needs a broken pyOpenSSL/cryptogr
         "pysaml2 is installed but failed to import cleanly (%s: %s) -- SAML SSO routes "
         "are not mounted; OIDC and every other server route are unaffected", type(exc).__name__, exc,
     )
+
+from . import accounts  # noqa: E402
+
+app.include_router(accounts.router)
+app.include_router(trials.router)
+
+from .billing import programs as billing_programs
+from .billing import routes as billing_routes  # noqa: E402
+
+app.include_router(billing_routes.router)
+app.include_router(billing_programs.router)
+
+from . import licenses  # noqa: E402
+
+app.include_router(licenses.router)
+
+from . import platform_admin, support  # noqa: E402
+
+app.include_router(platform_admin.router)
+app.include_router(support.router)
+
+from . import price_book  # noqa: E402
+
+app.include_router(price_book.router)
+
+from . import trash  # noqa: E402
+
+app.include_router(trash.router)
+
+from . import alerts, backends, collab, compliance, org_rules, own_storage, public_pages  # noqa: E402
+
+app.include_router(collab.router)
+app.include_router(alerts.router)
+app.include_router(org_rules.router)
+app.include_router(compliance.router)
+app.include_router(own_storage.router)
+app.include_router(public_pages.router)
+from . import launch_check  # noqa: E402
+app.include_router(launch_check.router)
 
 try:
     from . import scim as scim_module

@@ -2,7 +2,49 @@
 
 # HTTP API
 
-The registry's 172 operations, from the OpenAPI document (`av_server.server.app.openapi()`), grouped by the first path segment after `/api`.
+The registry's 295 operations, from the OpenAPI document (`av_server.server.app.openapi()`), grouped by the first path segment after `/api`.
+
+## account
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/account/confirm` | Confirm Page |
+| POST | `/api/account/confirm` | Confirm |
+| POST | `/api/account/delete` | Request Deletion |
+| POST | `/api/account/device/approve` | Device Approve |
+| POST | `/api/account/device/code` | Device Code |
+| POST | `/api/account/device/token` | Device Token |
+| POST | `/api/account/email/change` | Email Change |
+| GET | `/api/account/export` | Export |
+| GET | `/api/account/invites` | List Invites |
+| POST | `/api/account/invites` | Create Invite |
+| DELETE | `/api/account/invites/{invite_id}` | Revoke Invite |
+| POST | `/api/account/join` | Join |
+| POST | `/api/account/login` | Login |
+| POST | `/api/account/logout` | Logout |
+| GET | `/api/account/me` | Me |
+| POST | `/api/account/oauth/exchange` | Oauth Exchange |
+| GET | `/api/account/oauth/{provider}/callback` | Oauth Callback |
+| GET | `/api/account/oauth/{provider}/start` | Oauth Start |
+| GET | `/api/account/options` | Options |
+| POST | `/api/account/owner-login` | Owner Login |
+| POST | `/api/account/owner-reset/finish` | Owner Reset Finish |
+| POST | `/api/account/owner-reset/request` | Owner Reset Request |
+| POST | `/api/account/password/forgot` | Password Forgot |
+| POST | `/api/account/password/reset` | Password Reset |
+| POST | `/api/account/refresh` | Refresh |
+| GET | `/api/account/sessions` | Sessions |
+| DELETE | `/api/account/sessions/{family}` | End Session |
+| POST | `/api/account/signup` | Signup |
+| GET | `/api/account/sso-options` | Sso Options |
+| POST | `/api/account/totp/disable` | Totp Disable |
+| POST | `/api/account/totp/enable` | Totp Enable |
+| POST | `/api/account/totp/setup` | Totp Setup |
+| GET | `/api/account/trial` | Trial Status |
+| POST | `/api/account/trial` | Start Trial |
+| POST | `/api/account/verify-email` | Verify Email |
+| GET | `/api/account/workspaces` | Workspaces |
+| POST | `/api/account/workspaces/switch` | Switch Workspace |
 
 ## action-logs
 
@@ -11,6 +53,12 @@ The registry's 172 operations, from the OpenAPI document (`av_server.server.app.
 | GET | `/api/action-logs` | List Action Logs |
 | POST | `/api/action-logs` | Create Action Log |
 | GET | `/api/action-logs/{log_id}` | Get Action Log |
+
+## activity
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/activity` | Activity |
 
 ## admin
 
@@ -27,6 +75,15 @@ The registry's 172 operations, from the OpenAPI document (`av_server.server.app.
 | GET | `/api/admin/webhook-deliveries` | List Webhook Deliveries |
 | POST | `/api/admin/webhook-deliveries/{delivery_id}/replay` | Replay Webhook Delivery |
 
+## alerts
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/alerts` | List Rules |
+| POST | `/api/alerts` | Add Rule |
+| DELETE | `/api/alerts/{rule_id}` | Remove Rule |
+| POST | `/api/alerts/{rule_id}/test` | Test Rule |
+
 ## auth
 
 | Method | Path | Summary |
@@ -41,6 +98,22 @@ The registry's 172 operations, from the OpenAPI document (`av_server.server.app.
 | GET | `/api/auth/saml/{provider_id}/sls` | Saml Sls |
 | POST | `/api/auth/saml/{provider_id}/sls` | Saml Sls |
 | GET | `/api/auth/whoami` | Auth Whoami |
+
+## billing
+
+| Method | Path | Summary |
+|---|---|---|
+| POST | `/api/billing/cancel` | Cancel |
+| POST | `/api/billing/checkout` | Checkout |
+| POST | `/api/billing/plan` | Change Plan |
+| POST | `/api/billing/portal` | Portal |
+| POST | `/api/billing/programs` | Apply For Program |
+| GET | `/api/billing/referral` | Referral |
+| POST | `/api/billing/services` | Request Service |
+| GET | `/api/billing/status` | Status |
+| POST | `/api/billing/storage-limit` | Storage Limit |
+| POST | `/api/billing/users` | Change Users |
+| POST | `/api/billing/webhook/{provider}` | Webhook |
 
 ## blackboard
 
@@ -82,6 +155,14 @@ The registry's 172 operations, from the OpenAPI document (`av_server.server.app.
 | GET | `/api/change-sets/{cs_id}` | Get Change Set |
 | POST | `/api/change-sets/{cs_id}/status` | Update Change Set Status |
 
+## comments
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/comments` | List Comments |
+| POST | `/api/comments` | Add Comment |
+| POST | `/api/comments/{comment_id}/resolve` | Resolve Comment |
+
 ## commits
 
 | Method | Path | Summary |
@@ -90,6 +171,12 @@ The registry's 172 operations, from the OpenAPI document (`av_server.server.app.
 | POST | `/api/commits` | Push Commit |
 | GET | `/api/commits/{base_hash}/diff/{target_hash}` | Get Commit Diff |
 | GET | `/api/commits/{hash}` | Get Commit |
+
+## compliance
+
+| Method | Path | Summary |
+|---|---|---|
+| POST | `/api/compliance/export` | Export |
 
 ## critiques
 
@@ -166,6 +253,23 @@ The registry's 172 operations, from the OpenAPI document (`av_server.server.app.
 | GET | `/api/lessons/latest` | Get Latest Lessons |
 | GET | `/api/lessons/{lessons_id}` | Get Lessons |
 
+## licenses
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/licenses` | List Licenses |
+| POST | `/api/licenses/download` | Download |
+| POST | `/api/licenses/redeem` | Redeem |
+| POST | `/api/licenses/revoke` | Revoke |
+| DELETE | `/api/licenses/{license_id}` | Remove |
+
+## mentions
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/mentions` | Mentions |
+| POST | `/api/mentions/seen` | Mentions Seen |
+
 ## metrics
 
 | Method | Path | Summary |
@@ -180,6 +284,14 @@ The registry's 172 operations, from the OpenAPI document (`av_server.server.app.
 | HEAD | `/api/objects/{hash}` | Head Object |
 | POST | `/api/objects/{hash}` | Upload Object |
 
+## org-rules
+
+| Method | Path | Summary |
+|---|---|---|
+| DELETE | `/api/org-rules` | Clear Rules |
+| GET | `/api/org-rules` | Show |
+| PUT | `/api/org-rules` | Set Rules |
+
 ## plans
 
 | Method | Path | Summary |
@@ -187,6 +299,41 @@ The registry's 172 operations, from the OpenAPI document (`av_server.server.app.
 | GET | `/api/plans` | List Plans |
 | POST | `/api/plans` | Create Plan |
 | GET | `/api/plans/{plan_id}` | Get Plan |
+
+## platform
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/platform/accounts` | List Accounts |
+| DELETE | `/api/platform/accounts/{account_id}` | Delete Account |
+| GET | `/api/platform/accounts/{account_id}` | Account Detail |
+| POST | `/api/platform/accounts/{account_id}/suspend` | Suspend Account |
+| GET | `/api/platform/audit` | Audit |
+| GET | `/api/platform/discounts` | Discounts |
+| POST | `/api/platform/discounts` | Add Discount |
+| DELETE | `/api/platform/discounts/{discount_id}` | Remove Discount |
+| GET | `/api/platform/health` | Health |
+| POST | `/api/platform/launch-check` | Launch Check |
+| GET | `/api/platform/licenses` | Licenses |
+| GET | `/api/platform/prices` | Prices |
+| POST | `/api/platform/prices` | Change Route |
+| GET | `/api/platform/prices/history` | History |
+| POST | `/api/platform/prices/preview` | Preview Route |
+| POST | `/api/platform/prices/undo` | Undo Route |
+| GET | `/api/platform/public-pages` | Reported |
+| DELETE | `/api/platform/public-pages/{page_id}` | Take Down |
+| GET | `/api/platform/revenue` | Revenue |
+| GET | `/api/platform/staff` | Staff |
+| POST | `/api/platform/staff` | Grant Role |
+| POST | `/api/platform/staff/revoke` | Revoke Role |
+| GET | `/api/platform/tickets` | All Tickets |
+| GET | `/api/platform/tickets/{ticket_id}` | Staff Show |
+| POST | `/api/platform/tickets/{ticket_id}/reply` | Staff Reply |
+| GET | `/api/platform/trials` | Trials |
+| POST | `/api/platform/trials/{trial_id}/reset` | Reset Trial |
+| GET | `/api/platform/workspaces` | Workspaces |
+| GET | `/api/platform/workspaces/{tenant_id}/content` | Workspace Content |
+| PUT | `/api/platform/workspaces/{tenant_id}/plan` | Grant Plan |
 
 ## policy-packs
 
@@ -197,11 +344,35 @@ The registry's 172 operations, from the OpenAPI document (`av_server.server.app.
 | GET | `/api/policy-packs/latest` | Get Latest Policy Pack |
 | GET | `/api/policy-packs/{pack_id}` | Get Policy Pack |
 
+## pricing
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/pricing` | Get Pricing |
+
 ## projects
 
 | Method | Path | Summary |
 |---|---|---|
 | GET | `/api/projects` | List Projects |
+| DELETE | `/api/projects/{project_id}` | Delete Project |
+| DELETE | `/api/projects/{project_id}/branches/{branch}` | Delete Branch |
+
+## public
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/public/{slug}` | Show |
+| GET | `/api/public/{slug}/badge.svg` | Badge |
+| POST | `/api/public/{slug}/report` | Report |
+
+## public-pages
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/public-pages` | List Pages |
+| POST | `/api/public-pages` | Publish |
+| DELETE | `/api/public-pages/{project_id}` | Withdraw |
 
 ## ready
 
@@ -318,12 +489,36 @@ The registry's 172 operations, from the OpenAPI document (`av_server.server.app.
 |---|---|---|
 | GET | `/api/stats` | Get Stats |
 
+## storage
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/storage` | Status |
+| POST | `/api/storage/cold` | Set Cold |
+| POST | `/api/storage/connect` | Connect |
+| POST | `/api/storage/disconnect` | Disconnect |
+| POST | `/api/storage/migrate` | Migrate |
+| POST | `/api/storage/test` | Test Connection |
+
 ## strategy
 
 | Method | Path | Summary |
 |---|---|---|
 | GET | `/api/strategy` | Search Strategy |
 | POST | `/api/strategy` | Create Strategy Entry |
+
+## support
+
+| Method | Path | Summary |
+|---|---|---|
+| DELETE | `/api/support/grant` | Revoke Grant |
+| GET | `/api/support/grant` | Grant Status |
+| POST | `/api/support/grant` | Grant |
+| GET | `/api/support/tickets` | List Tickets |
+| POST | `/api/support/tickets` | Create Ticket |
+| GET | `/api/support/tickets/{ticket_id}` | Show Ticket |
+| POST | `/api/support/tickets/{ticket_id}/close` | Close |
+| POST | `/api/support/tickets/{ticket_id}/reply` | Reply |
 
 ## sync
 
@@ -370,6 +565,14 @@ The registry's 172 operations, from the OpenAPI document (`av_server.server.app.
 | POST | `/api/tool-manifests` | Create Tool Manifest |
 | GET | `/api/tool-manifests/latest` | Get Latest Tool Manifest |
 | GET | `/api/tool-manifests/{manifest_id}` | Get Tool Manifest |
+
+## trash
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/trash` | List Trash |
+| POST | `/api/trash/empty` | Empty Trash |
+| POST | `/api/trash/{trash_id}/restore` | Restore |
 
 ## users
 

@@ -141,10 +141,10 @@ def test_tenant_status_is_read_from_the_database_when_not_cached(monkeypatch):
 
 def test_admin_user_ids_without_admin_roles_or_bindings():
     role = types.SimpleNamespace(id="r", permissions=["read"], tenant_id=None)
-    assert run(server_module._admin_user_ids(FakeDb(Rows([role])), "t")) == set()
+    assert run(server_module.access.admin_user_ids(FakeDb(Rows([role])), "t")) == set()
     admin = types.SimpleNamespace(id="r", permissions=["admin"], tenant_id=None)
-    assert run(server_module._admin_user_ids(FakeDb(Rows([admin]), Rows([])), "t")) == set()
-    assert run(server_module._admin_user_ids(FakeDb(Rows([admin]), Rows(["u1"]), Rows(["u1"])), "t")) == {"u1"}
+    assert run(server_module.access.admin_user_ids(FakeDb(Rows([admin]), Rows([])), "t")) == set()
+    assert run(server_module.access.admin_user_ids(FakeDb(Rows([admin]), Rows(["u1"]), Rows(["u1"])), "t")) == {"u1"}
 
 
 def test_import_time_configuration_guards(tmp_path):
@@ -213,7 +213,7 @@ def test_the_last_admin_of_a_tenant_cannot_be_deleted(monkeypatch):
     async def only_admin(db, tenant_id):
         return {"u1"}
 
-    monkeypatch.setattr(server_module, "_admin_user_ids", only_admin)
+    monkeypatch.setattr(server_module.access, "admin_user_ids", only_admin)
     monkeypatch.setattr(server_module, "_effective_tenant_id", lambda request: "t")
     row = ns(id="u1", deleted_at=None)
     with pytest.raises(server_module.HTTPException) as refused:
@@ -260,7 +260,7 @@ def test_audit_chain_walk_resumes_from_a_stored_row_and_flags_bad_signatures(mon
         async def close(self):
             return None
 
-    row = ns(id=2, ts="t", username="u", action="a", project_id=None, status_code=200, details={}, signature="bad", chain_hash="")
+    row = ns(id=2, ts="t", username="u", action="a", project_id=None, status_code=200, details={}, signature="bad", chain_hash="", pruned_prev=None)
     row.chain_hash = audit_chain.compute_chain_hash("prevhash", row.ts, row.username, row.action, row.project_id, row.status_code, row.details)
 
     class Db(FakeDb):

@@ -11,7 +11,10 @@ def call(repo_root, command: str, method: str, path: str, *, json_body=None, par
     client = VaultClient(*resolve_remote(repo_root))
     try:
         resp = client.session.request(method, f"{client.server_url}{path}", json=json_body, params=params)
-    except Exception:
+    except Exception as exc:
+        refused = getattr(exc, "av_code", None)
+        if refused:
+            fail(None, refused, str(exc), command=command)
         fail(None, "unreachable_queued", "Registry unreachable — nothing changed.", command=command)
     if resp.status_code == 403:
         detail = ""
@@ -19,6 +22,9 @@ def call(repo_root, command: str, method: str, path: str, *, json_body=None, par
             detail = str(resp.json().get("detail", ""))
         except ValueError:
             pass
+        if "plan_required" in detail:
+            fail(None, "plan_required", "The workspace is read-only or its plan has no room (see `av billing status`).",
+                 command=command)
         if "tenant_denied" in detail:
             fail(None, "tenant_denied", "The tenant is suspended or not yours.", command=command)
         if "entitlement_denied" in detail:
