@@ -314,7 +314,7 @@ graph TD
 | `python/av_server/` | FastAPI CAS registry (PostgreSQL + RedisBloom) | [README](python/av_server/README.md) |
 | `python/av_plugins/` | Lightning / Transformers / MLflow / PyTorch auto-commit callbacks | [README](python/av_plugins/README.md) |
 | `src/` | C++17 core (`aether_core`): hashing, safetensors split, CDC chunker | [README](src/README.md) |
-| `tests/` | 4,769-test suite across 333 files | [README](tests/README.md) |
+| `tests/` | 4,770-test suite across 333 files | [README](tests/README.md) |
 | `webui/` | Next.js dashboard incl. Weight Diff, Playwright E2E | [README](webui/README.md) |
 | `desktop/` | Tauri desktop app around the web UI, self-updating from GitHub Releases | [README](desktop/README.md) |
 | `benchmarks/` | Nine cross-tool benchmarks vs Git LFS / DVC / MLflow | [README](benchmarks/README.md) |
@@ -405,7 +405,7 @@ with AetherVaultCheckpointer("checkpoints/", tag="experiment-1", dataset_paths="
 
 ## Test Suite
 
-The full suite (`av test` or `pytest tests/ -q`) runs 4,769 tests across 333 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
+The full suite (`av test` or `pytest tests/ -q`) runs 4,770 tests across 333 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
 
 | Test type | What it checks | Run | In CI |
 |---|---|---|---|

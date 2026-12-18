@@ -305,3 +305,43 @@ def test_refreshing_never_extends_the_absolute_chain_lifetime():
         assert caught.value.status_code == 401
 
     asyncio.run(run())
+
+
+def test_source_liveness_covers_revoked_expired_valid_and_unknown_credentials(monkeypatch):
+    import datetime
+    from types import SimpleNamespace
+
+    from python.av_server import server
+
+    rows = []
+
+    class _Result:
+        def __init__(self, row):
+            self.row = row
+
+        def scalar_one_or_none(self):
+            return self.row
+
+    class _Db:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+        async def execute(self, _query):
+            return _Result(rows.pop(0) if rows else None)
+
+    monkeypatch.setattr(server, "async_session_factory", lambda: _Db())
+    now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+    hour = datetime.timedelta(hours=1)
+    cases = [
+        ([None, None], True),  # a shared-secret environment token has no row and cannot be revoked here
+        ([SimpleNamespace(revoked_at=now, expires_at=None)], False),
+        ([SimpleNamespace(revoked_at=None, expires_at=now - hour)], False),
+        ([SimpleNamespace(revoked_at=None, expires_at=now + hour)], True),
+        ([None, SimpleNamespace(revoked_at=None, expires_at=None)], True),
+    ]
+    for queued, expected in cases:
+        rows[:] = queued
+        assert asyncio.run(server._handoff_source_alive("h")) is expected
