@@ -28,20 +28,21 @@ CONCURRENT_PUSHES = 8
 
 
 def _fake_commit() -> dict:
-    # The server validates `hash` as a real-looking 64-char hex sha256 -- uuid4().hex
-    # alone is only 32 chars and would 400.
-    fake_hash = hashlib.sha256(uuid.uuid4().bytes).hexdigest()
-    return {
-        "hash": fake_hash,
+    # The registry recomputes a commit's hash from its payload, so the hash is the real one (random content, no real tree).
+    from av_cli.signing import canonical_commit_bytes
+
+    commit = {
         "parent_hash": None,
         "project_id": f"bench-concurrent-{uuid.uuid4().hex[:8]}",
         "author": "bench",
-        "message": "concurrent push bench",
+        "message": f"concurrent push bench {uuid.uuid4().hex}",
         "timestamp": None,
         "tree": {},
         "tags": [],
         "metrics": {},
     }
+    commit["hash"] = hashlib.sha256(canonical_commit_bytes(commit)).hexdigest()
+    return commit
 
 
 def _push_one(_: int) -> bool:

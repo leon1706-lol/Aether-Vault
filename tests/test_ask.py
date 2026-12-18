@@ -151,7 +151,7 @@ def test_a_local_model(repo, model):
     for bad in ([], ["--url", "file:///x", "--model", "m"], ["--url", model]):
         av("--setup", "local", *bad, code=15)
     assert av("--setup", "local", "--url", f"{model}/v1/", "--model", "llama")["data"]["url"] == f"{model}/v1"
-    Model.reply = (200, {"choices": [{"message": {"content": f"It was {head[:8]}."}}]})
+    Model.reply = (200, {"choices": [{"message": {"content": f"It was {head}."}}]})
     data = av("why?", "--yes")["data"]
     assert data["commits"] == [head] and data["unverified"] == [] and Model.seen[0][0] == "/v1/chat/completions"
     Model.reply = (500, {})
