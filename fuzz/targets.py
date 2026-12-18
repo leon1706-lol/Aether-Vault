@@ -188,8 +188,22 @@ def safetensors_header(data: bytes) -> None:
             return
 
 
+def rel_path(data: bytes) -> None:
+    from av_cli.exceptions import UnsafePathError
+    from av_cli.pathsafe import validate_rel_path
+
+    for windows in (False, True):
+        try:
+            clean = validate_rel_path(_text(data), windows=windows)
+        except UnsafePathError:
+            continue
+        parts = clean.split("/")
+        assert not clean.startswith("/") and "\\" not in clean and all(p not in ("", ".", "..") for p in parts)
+        assert parts[0].lower() != ".av" and validate_rel_path(clean, windows=windows) == clean
+
+
 TARGETS = {fn.__name__: fn for fn in (
     pointer, gitignore, avignore, avattributes, daemon_frame, handoff_avh, json_envelope, commit_json,
     casobj_verify, audit_export_verify, policy_pack, sweep_spec, scim_filter, env_file, ref_name, rev_parse,
-    safetensors_header,
+    safetensors_header, rel_path,
 )}

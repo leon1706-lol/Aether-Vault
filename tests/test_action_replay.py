@@ -274,7 +274,7 @@ def test_replay_actions_execute_reruns_commands(repo, monkeypatch):
     _fake_client(monkeypatch, get_map={
         "/api/action-logs/log-3": (200, {"id": "log-3", "object_id": object_id})})
 
-    result = invoke_json("replay-actions", "log-3", "--execute")
-    assert result.exit_code == 0, result.output
-    executed = json.loads(result.output)["data"]["executed"]
-    assert executed[0]["state"] == "succeeded"
+    # An unsigned log is never executed, whatever the flags (AV-05); the full gate is in test_audit_sandbox.py.
+    result = invoke_json("replay-actions", "log-3", "--execute", "--driver", "docker", "--yes")
+    assert result.exit_code == 16, result.output
+    assert "not validly signed" in json.loads(result.output)["error"]["message"]

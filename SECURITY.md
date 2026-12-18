@@ -59,8 +59,12 @@ recovery are also available. Audit logs are cryptographically hash-chained
 the first broken row forward; optional ed25519 signing via `AV_AUDIT_SIGNING_KEY_PATH`
 adds non-repudiation), SSO (OIDC authorization-code+PKCE and SAML 2.0, `av login`/`av
 idp`), and SCIM 2.0 provisioning (`/scim/v2/*`, `av scim`). SSO/SCIM's protocol handling
-is implemented and tested against this server's own routes; it has not yet been driven
-end-to-end against a live external IdP (Keycloak/Okta/Entra) in this environment — see
+is implemented and tested against this server's own routes. OIDC login, the device flow, a
+wrong password, a replayed state, a wrong issuer, a rejected client secret and an unreachable
+IdP are driven against a real Keycloak in CI (`live-idp`). Okta and Microsoft Entra ID tests run
+when a tenant's secrets are configured (`live-idp-hosted`), and only their redirect and
+refusal paths are automated; SAML and SCIM have not been driven against a live external IdP,
+and nobody has exercised key rotation against one. See
 `development/threat-model.md`'s T19–T22 for the genuinely new trust boundary an external
 IdP introduces. Reports about the shipped defaults are still welcome — reference them so
 we can link.

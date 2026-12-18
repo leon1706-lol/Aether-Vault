@@ -221,10 +221,12 @@ def test_docker_logs(monkeypatch, tmp_path):
 
 def test_kubernetes_submit_applies_manifest(monkeypatch, tmp_path):
     captured = {}
+    monkeypatch.setenv("AV_SANDBOX_ALLOWED_ROOTS", "/data")
 
     def fake_run(args, **kwargs):
-        captured["args"] = args
-        captured["input"] = kwargs.get("input")
+        if kwargs.get("input"):
+            captured.setdefault("inputs", []).append(kwargs["input"])
+            captured["args"] = args
         return _FakeCompleted(returncode=0)
 
     import python.av_cli.sandbox.drivers.kubernetes as k8s_mod
@@ -237,10 +239,11 @@ def test_kubernetes_submit_applies_manifest(monkeypatch, tmp_path):
     assert status.state == "running"
     assert captured["args"][:3] == ["kubectl", "apply", "-f"]
     import json
-    manifest = json.loads(captured["input"])
+    policy, manifest = (json.loads(i) for i in captured["inputs"])
+    assert policy["kind"] == "NetworkPolicy" and policy["spec"]["policyTypes"] == ["Ingress", "Egress"]
     assert manifest["metadata"]["name"] == "av-sandbox-k1"
     assert manifest["spec"]["containers"][0]["image"] == "myimage:latest"
-    assert manifest["spec"]["volumes"][0]["hostPath"]["path"] == "/data"
+    assert manifest["spec"]["volumes"][1]["hostPath"]["path"] == "/data"
     assert manifest["spec"]["containers"][0]["resources"]["limits"]["nvidia.com/gpu"] == "1"
 
 

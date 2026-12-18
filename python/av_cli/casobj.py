@@ -10,6 +10,7 @@ import base64
 import datetime
 import hashlib
 import json
+import os
 from pathlib import Path
 
 DEFAULT_EXCLUDE = ("signature",)
@@ -22,8 +23,10 @@ def canonical_bytes(doc: dict, exclude: tuple = DEFAULT_EXCLUDE) -> bytes:
     return json.dumps(canon, sort_keys=True).encode("utf-8")
 
 
-def object_id(doc: dict, exclude: tuple = DEFAULT_EXCLUDE) -> str:
-    """Content-addressed id: sha256 of the canonical bytes."""
+def object_id(doc: dict, exclude: tuple = ()) -> str:
+    """Content-addressed id: sha256 of the stored bytes, so the id the registry checks an upload
+    against is the id the object was written under. The signature is part of those bytes;
+    `verify_object` still checks it over the signature-less canonical form."""
     return hashlib.sha256(canonical_bytes(doc, exclude=exclude)).hexdigest()
 
 
@@ -31,27 +34,45 @@ def object_path(repo_root: Path, oid: str) -> Path:
     return repo_root / ".av" / "objects" / oid[:2] / oid[2:]
 
 
-def write_object(repo_root: Path, doc: dict, exclude: tuple = DEFAULT_EXCLUDE) -> str:
-    """Writes `doc` to the CAS (idempotent) and returns its content-addressed id. Stored
-    bytes are the sorted-keys JSON of the full doc (including any `signature`), but the id
-    itself is computed over the canonicalized, signature-excluded form."""
-    oid = object_id(doc, exclude=exclude)
+def write_object(repo_root: Path, doc: dict, exclude: tuple = ()) -> str:
+    """Writes `doc` to the CAS and returns its id. An existing file under that id is kept only
+    if its bytes still hash to it; a damaged one is replaced."""
+    data = canonical_bytes(doc, exclude=exclude)
+    oid = hashlib.sha256(data).hexdigest()
     path = object_path(repo_root, oid)
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(json.dumps(doc, sort_keys=True).encode("utf-8"))
+    if path.exists():
+        try:
+            if hashlib.sha256(path.read_bytes()).hexdigest() == oid:
+                return oid
+        except OSError:
+            pass
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + f".tmp{os.getpid()}")
+    try:
+        tmp.write_bytes(data)
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
     return oid
 
 
 def read_object(repo_root: Path, oid: str) -> dict | None:
-    """Reads a CAS object back as a dict, or None if absent/corrupt."""
+    """The document stored under `oid`, or None if it is absent, malformed, or its bytes no
+    longer hash to `oid` (callers treat None as "fetch it again"). Local objects written before
+    signatures became part of the id are still accepted when they match the old rule."""
     path = object_path(repo_root, oid)
-    if not path.exists():
-        return None
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        data = path.read_bytes()
+        doc = json.loads(data.decode("utf-8"))
     except (OSError, ValueError):
         return None
+    if not isinstance(doc, dict):
+        return None
+    if hashlib.sha256(data).hexdigest() == oid:
+        return doc
+    if "signature" in doc and hashlib.sha256(canonical_bytes(doc, exclude=DEFAULT_EXCLUDE)).hexdigest() == oid:
+        return doc
+    return None
 
 
 def sign_object(doc: dict, repo_root: Path) -> dict | None:

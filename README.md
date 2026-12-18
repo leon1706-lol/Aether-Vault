@@ -50,9 +50,9 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 |---|---|---|
 | Commands / exit codes | <!--fact:cli.commands-->358<!--/fact--> / <!--fact:exit_codes.count-->15<!--/fact--> | [CLI reference](docs/reference/cli.md) |
 | Published JSON schemas | <!--fact:schemas.count-->16<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
-| Test327 files | <!--fact:tests.files-->327<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
+| Test files | <!--fact:tests.files-->333<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
 | Formal specs / theorems | <!--fact:formal.specs-->36<!--/fact--> / <!--fact:formal.theorems-->324<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
-| Fuzz targets | <!--fact:fuzz.targets-->17<!--/fact--> Python, plus C++ libFuzzer | [`fuzz/`](fuzz/) |
+| Fuzz targets | <!--fact:fuzz.targets-->18<!--/fact--> Python, plus C++ libFuzzer | [`fuzz/`](fuzz/) |
 | Benchmarks | <!--fact:benchmarks.count-->9<!--/fact--> vs Git LFS, DVC, MLflow | [`BENCHMARKS.md`](development/BENCHMARKS.md) |
 <!-- AV:STATUS_END -->
 
@@ -76,7 +76,6 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
 
 - **The paid plans are not on sale yet.** Payments were only tested against a stand-in, never a provider's sandbox or live API.
 - **A 4-digit PIN protects against casual use**, not against someone who copies your files: there are only 10,000 combinations.
-- **Real-infrastructure drills are new** — the kind-cluster HA drill (two replicas, one killed under write load) runs weekly in CI and has not completed a run yet; this line goes once it is green.
 - **License** — PolyForm Noncommercial, so the OpenSSF Best Practices "FLOSS license" criterion is deliberately unmet.
 
 ## Table of Contents
@@ -260,7 +259,7 @@ av push                                           # drain to the registry (queue
 
 ## Pricing
 
-Self-hosting for yourself, research, education and companies of up to three people is free; see [licensing](docs/legal/licensing.md).
+Self-hosting for yourself, research, education and companies of up to three people is free; see [licensing](docs/legal/licensing.md) and the [decision record](LICENSING.md).
 The paid plans are **not open yet**. Join the waitlist through the
 [discussions](https://github.com/leon1706-lol/Aether-Vault/discussions).
 
@@ -315,7 +314,7 @@ graph TD
 | `python/av_server/` | FastAPI CAS registry (PostgreSQL + RedisBloom) | [README](python/av_server/README.md) |
 | `python/av_plugins/` | Lightning / Transformers / MLflow / PyTorch auto-commit callbacks | [README](python/av_plugins/README.md) |
 | `src/` | C++17 core (`aether_core`): hashing, safetensors split, CDC chunker | [README](src/README.md) |
-| `tests/` | 4,530-test suite across 327 files | [README](tests/README.md) |
+| `tests/` | 4,530-test suite across 333 files | [README](tests/README.md) |
 | `webui/` | Next.js dashboard incl. Weight Diff, Playwright E2E | [README](webui/README.md) |
 | `desktop/` | Tauri desktop app around the web UI, self-updating from GitHub Releases | [README](desktop/README.md) |
 | `benchmarks/` | Nine cross-tool benchmarks vs Git LFS / DVC / MLflow | [README](benchmarks/README.md) |
@@ -406,7 +405,7 @@ with AetherVaultCheckpointer("checkpoints/", tag="experiment-1", dataset_paths="
 
 ## Test Suite
 
-The full suite (`av test` or `pytest tests/ -q`) runs 4,530 tests across 327 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
+The full suite (`av test` or `pytest tests/ -q`) runs 4,530 tests across 333 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
 
 | Test type | What it checks | Run | In CI |
 |---|---|---|---|
@@ -422,7 +421,7 @@ The full suite (`av test` or `pytest tests/ -q`) runs 4,530 tests across 327 fil
 | Web UI | Vitest unit tests, Playwright end to end | `cd webui && npm test` | `webui-tests`, `webui-e2e` |
 | Drills | chaos, HA, disaster recovery, rollback, migrations | `scripts/*_drill.*` | `chaos-drills`, `ha-drill`, `migrations-drill`, `nightly.yml` |
 | Repo guards | links, facts, module-has-test, CI map, badges | `av test --meta` | `meta-guards` |
-| Clean checkout | tests that secretly depend on ignored327 files | `scripts/clean_checkout_test.ps1` | local |
+| Clean checkout | tests that secretly depend on ignored files | `scripts/clean_checkout_test.ps1` | local |
 
 ```bash
 av test -k checkout      # scope to one feature

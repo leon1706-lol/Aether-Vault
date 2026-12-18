@@ -165,9 +165,10 @@ def test_onboarding_start_failure_and_slow_backend(env, tmp_path):
 def test_open_browser_url_and_failure(monkeypatch, quiet):
     opened = []
     monkeypatch.setattr(dr.webbrowser, "open", lambda url: opened.append(url))
+    monkeypatch.setattr(dr, "_handoff_code", lambda api, token: f"c-{token}")
     dr._open_browser("http://x", "a b")
     dr._open_browser("http://x?y=1", "t")
-    assert opened == ["http://x?av_token=a%20b", "http://x?y=1&av_token=t"]
+    assert opened == ["http://x#handoff=c-a%20b", "http://x?y=1#handoff=c-t"]
     monkeypatch.setattr(dr.webbrowser, "open", raising(RuntimeError("no display")))
     dr._open_browser("http://x")
     assert any("Could not open browser" in m for _, m in quiet)

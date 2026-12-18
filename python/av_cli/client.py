@@ -313,7 +313,23 @@ class VaultClient:
         try:
             resp = self.session.post(url, json=commit_data, timeout=self._timeout)
             self._raise_for_auth(resp)
-            return resp.status_code in (201, 409)  # 409 = commit already exists, idempotent success
+            if resp.status_code == 201:
+                return True
+            if resp.status_code == 409:
+                # A plain-text 409 means the same commit is already stored (idempotent success). A JSON
+                # `commit_conflict` means the registry holds a different commit under this hash.
+                try:
+                    body = resp.json()
+                except ValueError:
+                    return True
+                if isinstance(body, dict) and body.get("error") == "commit_conflict":
+                    click.echo(f"Error pushing commit: the registry already holds a different commit with hash "
+                               f"{str(commit_data.get('hash'))[:12]}; it stays queued.", err=True)
+                    return False
+                return True
+            if resp.status_code == 422:
+                click.echo(f"Error pushing commit: the registry refused it: {resp.text[:300]}", err=True)
+            return False
         except requests.exceptions.RequestException as e:
             click.echo(f"Error pushing commit: {e}", err=True)
             return False

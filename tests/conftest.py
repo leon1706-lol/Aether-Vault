@@ -238,3 +238,25 @@ def export_signing_key(tmp_path_factory, monkeypatch):
         serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
     monkeypatch.setenv("AV_AUDIT_SIGNING_KEY_PATH", str(path))
     return path
+
+
+@pytest.fixture(autouse=True)
+def _legacy_tests_post_synthetic_commit_hashes(request, monkeypatch):
+    """Most server tests post commits with made-up hashes. The registry's hash recomputation is switched off for them;
+    a test that wants the real behaviour requests `strict_commit_hash`."""
+    if "strict_commit_hash" in request.fixturenames:
+        return
+    monkeypatch.setenv("AV_VERIFY_COMMIT_HASH", "0")  # a server module imported or reloaded later reads this
+    for name in ("python.av_server.server", "av_server.server"):
+        module = sys.modules.get(name)
+        if module is not None:
+            monkeypatch.setattr(module, "VERIFY_COMMIT_HASH", False)
+
+
+@pytest.fixture
+def strict_commit_hash(monkeypatch):
+    monkeypatch.setenv("AV_VERIFY_COMMIT_HASH", "1")
+    for name in ("python.av_server.server", "av_server.server"):
+        module = sys.modules.get(name)
+        if module is not None:
+            monkeypatch.setattr(module, "VERIFY_COMMIT_HASH", True)

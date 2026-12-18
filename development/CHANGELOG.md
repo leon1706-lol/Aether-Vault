@@ -2,6 +2,24 @@
 
 Notable changes per release, newest first. Problems found along the way are logged in [Probleme.md](Probleme.md).
 
+## v1.12.0 — 2026-12-18 · Phase 83
+Audit release: the 20 findings of the December review are fixed, with fail-closed security defaults.
+
+### Added
+- **One path rule for every checkout.** `pathsafe` validates a remote tree before the first write (traversal, absolute, drive, device names, links) and the registry refuses the same paths at push.
+- **Single-use browser sign-in.** `av webui` and SSO open `#handoff=<code>`; the page trades it for an in-memory session and an HttpOnly refresh cookie, and the web UI sends a CSP.
+- **Sandbox isolation you can see.** Results carry `isolation`; Docker runs unprivileged, Kubernetes applies a per-job deny-all NetworkPolicy and `AV_SANDBOX_ALLOWED_ROOTS`; `replay-actions --execute` needs a trusted signature and a non-local driver.
+- **Hosted IdP tests.** Okta and Entra checks run when their secrets exist; the Keycloak drill covers an outage, a wrong issuer and a rejected secret.
+- **A decision record for licensing** (`LICENSING.md`) and a benchmark PR job (`bench/update-*`, never merged by CI).
+
+### Changed
+- **The registry verifies what it is sent.** It recomputes the commit hash, bounds paths, depth, pieces and body size, builds the Merkle tree without recursion, and answers 409 `commit_conflict` for a different commit under a known hash.
+- **CAS objects are addressed by their stored bytes** (signature included) and reads verify the id; restores stream every piece through sha256 into a temp file and rename only when the whole file matches.
+- **Safer defaults.** `--driver` is required, the Helm chart defaults to one replica with required auth, tenancy enforcement refuses shared storage or a superuser role, and the image runs as uid 10001.
+
+### Fixed
+- **An unreachable or misconfigured IdP no longer crashes the login** (502 and 401 instead of an unhandled error).
+- **The local sandbox driver validated its job id only after running the command.**
 ## v1.11.2 — 2026-12-18 · Phase 82
 Release fix: the macOS desktop app of 1.11.1 was never built.
 

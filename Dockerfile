@@ -86,7 +86,9 @@ COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
 COPY --from=py-builder /wheels /wheels
 # Installs the whole dependency closure from the local wheels py-builder built, no network.
 RUN pip install --no-cache-dir /wheels/*.whl \
-    && mkdir -p /data && chmod 777 /data
+    && groupadd --gid 10001 av \
+    && useradd --uid 10001 --gid av --no-create-home --home-dir /tmp --shell /usr/sbin/nologin av \
+    && mkdir -p /data && chown av:av /data && chmod 750 /data
 
 # Next standalone bundle: server.js at /webui/server.js, static assets beside it.
 COPY --from=web-builder /build/webui/.next/standalone /webui
@@ -98,10 +100,14 @@ COPY docker/engine-healthcheck.sh /engine-healthcheck.sh
 RUN chmod +x /engine-entrypoint.sh /engine-healthcheck.sh
 
 ENV AV_DATA_DIR=/data \
+    HOME=/tmp \
     WEBUI_PORT=3000 \
     HOSTNAME=0.0.0.0 \
     NODE_ENV=production
 EXPOSE 8000 3000
+# Unprivileged from here on. /data (a named volume or a mount owned by uid 10001) and /tmp are the only
+# writable paths, so the image also runs with `--read-only --tmpfs /tmp`.
+USER 10001:10001
 # Baking the same dual python-urllib(/api/ready) + node-fetch(:3000/) probe
 # docker-compose.yml runs into the image means a bare `docker run` still gets a real
 # health signal. `/api/ready`, not `/api/health`: a container whose DB/Redis/data-dir

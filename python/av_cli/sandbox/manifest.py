@@ -66,6 +66,10 @@ def verify_spec_against_manifest(spec, manifest: dict) -> tuple[bool, str]:
     if spec.network == "bridge" and manifest_network == "none":
         return False, "job requests network access but the manifest declares network: none"
 
+    if manifest.get("network_destinations"):
+        return False, ("network_destinations cannot be enforced by any driver (only none/bridge); "
+                       "remove them or enforce the allowlist outside the job")
+
     if spec.gpu and not manifest.get("gpu", False):
         return False, "job requests GPU access but the manifest does not grant it"
 

@@ -12,12 +12,12 @@
 # /api/ready (not /api/health) on purpose: ready also checks DB/Redis/data-dir
 # writability, which is what "this container is actually usable" should mean.
 #
-# The role is read from /run/av-engine-role, written by engine-entrypoint.sh.
+# The role is read from /tmp/av-engine-role, written by engine-entrypoint.sh.
 # AV_HC_API_PORT / AV_HC_WEBUI_PORT exist for the unit test
 # (tests/test_engine_healthcheck.py) that drives this script against a stub.
 set -u
 
-role="$(cat /run/av-engine-role 2>/dev/null || true)"
+role="$(cat /tmp/av-engine-role 2>/dev/null || true)"
 role="${role:-${AV_ENGINE_ROLE:-all}}"
 api_port="${AV_HC_API_PORT:-8000}"
 webui_port="${AV_HC_WEBUI_PORT:-${WEBUI_PORT:-3000}}"

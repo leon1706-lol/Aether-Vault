@@ -10,11 +10,11 @@ AV_LIVE_IDP_URL=http://localhost:8080/realms/av pytest tests/live_idp -m live_id
 docker compose -f docker-compose.keycloak.yml down
 ```
 
-CI runs it on every push as the `live-idp` job. The tests prove four things against Keycloak itself:
+CI runs it on every push as the `live-idp` job. The tests prove these things against Keycloak itself:
 
 | Check | What it shows |
 |---|---|
-| Login | The browser flow ends in a redirect to the web UI carrying a session token that `/api/auth/whoami` accepts. |
+| Login | The browser flow ends in a redirect to the web UI carrying a one-time `#handoff=` code. Redeeming it once yields a session that `/api/auth/whoami` accepts; a second redemption is refused. |
 | Wrong password | Keycloak issues no code, so no session can be minted. |
 | Replayed state | A callback with a valid `code` and `state` but without the binding cookie is refused (400). |
 | Device flow | `av login`'s device code is approved through the real IdP login and exchanged for a bearer token. |
@@ -31,3 +31,20 @@ Once per quarter, with a non-production client on your real IdP (Okta, Entra ID,
 
 SAML and SCIM are covered by unit tests with a stubbed signature check; run steps 1-4 with `--kind saml` against a test
 application to cover them live, because they need the `xmlsec1` binary this repository's CI does not install.
+
+More checks in the same job: logging in twice gives one user, an issuer that does not match is refused, a client secret the IdP rejects
+never yields a session, and an unreachable IdP answers with a gateway error instead of crashing.
+
+## Okta and Microsoft Entra ID
+
+`tests/live_idp/test_hosted_oidc.py` runs against your own tenant. The job `live-idp-hosted` skips with a warning until its secrets
+exist, so a fresh clone stays green. Create one OIDC web application per provider, then store its values as repository secrets.
+
+| Provider | Create | Redirect URI | Secrets |
+|---|---|---|---|
+| Okta | An "OIDC - Web Application" with the authorization-code grant; assign it to a test user | `https://<your registry>/api/auth/oidc/<provider id>/callback` | `AV_OKTA_ISSUER` (`https://<org>.okta.com` or `.../oauth2/default`), `AV_OKTA_CLIENT_ID`, `AV_OKTA_CLIENT_SECRET` |
+| Entra ID | An app registration, platform "Web", a client secret; supported account type "this directory only" | the same | `AV_ENTRA_ISSUER` (`https://login.microsoftonline.com/<tenant id>/v2.0`), `AV_ENTRA_CLIENT_ID`, `AV_ENTRA_CLIENT_SECRET` |
+
+The provider id appears when the test registers the provider; for a real registry, create the provider first with `av idp add`. The
+automated checks cover discovery, the authorization redirect (PKCE, state, nonce), and refusal of a callback the registry did not start.
+The interactive login on the hosted page is a manual step.

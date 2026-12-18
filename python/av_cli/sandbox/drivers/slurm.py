@@ -13,16 +13,18 @@ import subprocess
 from pathlib import Path
 
 from ..base import FAILED, RUNNING, SUCCEEDED, JobSpec, JobStatus
+from ..ids import validate_job_id
 
 _JOB_PREFIX = "av-sandbox-"
 
 
 def _job_name(job_id: str) -> str:
-    return f"{_JOB_PREFIX}{job_id}"
+    return f"{_JOB_PREFIX}{validate_job_id(job_id)}"
 
 
 class SlurmDriver:
     name = "slurm"
+    isolation = "cluster"
 
     def __init__(self, repo_root: Path):
         self.repo_root = Path(repo_root)
@@ -30,10 +32,10 @@ class SlurmDriver:
         self.scripts_dir.mkdir(parents=True, exist_ok=True)
 
     def _script_path(self, job_id: str) -> Path:
-        return self.scripts_dir / f"{job_id}.sh"
+        return self.scripts_dir / f"{validate_job_id(job_id)}.sh"
 
     def _output_path(self, job_id: str) -> Path:
-        return self.scripts_dir / f"{job_id}.out"
+        return self.scripts_dir / f"{validate_job_id(job_id)}.out"
 
     def submit(self, spec: JobSpec) -> JobStatus:
         from ...fsutil import atomic_write_text

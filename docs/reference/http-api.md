@@ -2,7 +2,7 @@
 
 # HTTP API
 
-The registry's 295 operations, from the OpenAPI document (`av_server.server.app.openapi()`), grouped by the first path segment after `/api`.
+The registry's 298 operations, from the OpenAPI document (`av_server.server.app.openapi()`), grouped by the first path segment after `/api`.
 
 ## account
 
@@ -91,6 +91,9 @@ The registry's 295 operations, from the OpenAPI document (`av_server.server.app.
 | POST | `/api/auth/device/code` | Device Code Start |
 | POST | `/api/auth/device/token` | Device Token |
 | GET | `/api/auth/device/verify` | Device Verify |
+| POST | `/api/auth/handoff` | Create |
+| POST | `/api/auth/handoff/redeem` | Redeem Route |
+| POST | `/api/auth/handoff/refresh` | Refresh Route |
 | GET | `/api/auth/oidc/{provider_id}/callback` | Oidc Callback |
 | GET | `/api/auth/oidc/{provider_id}/login` | Oidc Login |
 | POST | `/api/auth/saml/{provider_id}/acs` | Saml Acs |

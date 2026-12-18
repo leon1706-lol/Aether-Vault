@@ -12,6 +12,23 @@
 # "Low-memory mode" has the block for a small machine.
 # ============================================================================
 services:
+  # The engine runs as uid 10001. A volume created by an older (root) image keeps root ownership, so this one-shot
+  # step hands /data to the engine user before it starts; on a fresh volume it changes nothing.
+  vault-data-init:
+    image: aether-vault-aether-vault-engine
+    build:
+      context: .
+      target: engine
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c", "chown -R 10001:10001 /data && chmod 750 /data"]
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+    volumes:
+      - vault_data:/data
+    restart: "no"
+
   aether-vault-engine:
     build:
       context: .
@@ -53,6 +70,8 @@ services:
       - AV_DB_MAX_OVERFLOW=${AV_DB_MAX_OVERFLOW:-20}
       - AV_MAX_UPLOAD_BYTES=${AV_MAX_UPLOAD_BYTES:-0}
     depends_on:
+      vault-data-init:
+        condition: service_completed_successfully
       db:
         condition: service_healthy
       redis:

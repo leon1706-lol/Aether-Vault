@@ -1064,7 +1064,7 @@ class Repo:
 
     # -- sandbox + tool manifests -------------------------------------------------
 
-    def sandbox_run(self, command: list[str], *, driver: str = "local", job_id: str | None = None,
+    def sandbox_run(self, command: list[str], *, driver: str, job_id: str | None = None,
                     improver_id: str | None = None, mounts=None, network: str = "none",
                     cpu_limit: float | None = None, memory_limit_mb: int | None = None,
                     gpu: bool = False, timeout_secs: int = 3600) -> dict:
@@ -1072,7 +1072,13 @@ class Repo:
         from av_cli.sandbox.base import JobSpec, get_driver
         from av_cli.sandbox.manifest import load_manifest, verify_spec_against_manifest
 
-        job_id = job_id or str(uuid.uuid4())
+        from av_cli.exceptions import UnsafePathError
+        from av_cli.sandbox.ids import validate_job_id
+
+        try:
+            job_id = validate_job_id(job_id or str(uuid.uuid4()))
+        except UnsafePathError as exc:
+            self._fail("validation", str(exc))
         spec = JobSpec(job_id=job_id, command=list(command), cwd=self.path,
                        mounts=list(mounts or []), network=network, cpu_limit=cpu_limit,
                        memory_limit_mb=memory_limit_mb, gpu=gpu, timeout_secs=timeout_secs)
@@ -1082,11 +1088,12 @@ class Repo:
             _report_job(self.path, job_id, driver, improver_id, list(command), "failed")
             self._fail("validation", f"Tool manifest violation: {reason}")
         try:
-            status = get_driver(driver, self.path).submit(spec)
+            drv = get_driver(driver, self.path)
+            status = drv.submit(spec)
         except ValueError as exc:
             self._fail("validation", str(exc))
         _report_job(self.path, job_id, driver, improver_id, list(command), status.state)
-        result = {"job_id": job_id, "driver": driver, "state": status.state,
+        result = {"job_id": job_id, "driver": driver, "isolation": getattr(drv, "isolation", "none"), "state": status.state,
                  "exit_code": status.exit_code, "message": status.message}
         if status.state == "failed":
             # Matches `av sandbox run`'s contract: a failed job is a failure the caller

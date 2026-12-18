@@ -5,6 +5,8 @@ import { invoke, listAccounts } from "@/lib/tauri";
 
 /** Set while a browser holds a refresh cookie, so signed-out visitors cause no refresh requests. */
 export const SESSION_FLAG_KEY = "av.session";
+/** Same, for a session started from a registry token (a flag only; the token itself is never stored). */
+export const HANDOFF_FLAG_KEY = "av.handoff";
 
 let access: string | null = null;
 
@@ -54,11 +56,48 @@ export async function restoreSession(): Promise<boolean> {
       access = await invoke<string | null>("account_token", { name: active.name });
       return access !== null;
     }
+    if (window.localStorage.getItem(HANDOFF_FLAG_KEY)) return await handoffRequest("/api/auth/handoff/refresh", {});
     if (!window.localStorage.getItem(SESSION_FLAG_KEY)) return false;
     const res = await send("POST", "/api/account/refresh", {});
     if (!res.ok) return false;
     access = ((await res.json()) as Tokens).access_token;
     return true;
+  } catch {
+    return false;
+  }
+}
+
+async function handoffRequest(path: string, body: unknown, bearer?: string): Promise<boolean> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (bearer) headers.Authorization = `Bearer ${bearer}`;
+  const res = await fetch(`${apiBase()}${path}`, { method: "POST", headers, body: JSON.stringify(body), credentials: "include" });
+  if (!res.ok) {
+    window.localStorage.removeItem(HANDOFF_FLAG_KEY);
+    return false;
+  }
+  const data = (await res.json()) as { access_token?: string; code?: string };
+  if (!data.access_token) return false;
+  access = data.access_token;
+  window.localStorage.setItem(HANDOFF_FLAG_KEY, "1");
+  return true;
+}
+
+/** Trades a one-time code (from the `#handoff=` fragment `av webui` opens) for a session. */
+export async function redeemHandoff(code: string): Promise<boolean> {
+  try {
+    return await handoffRequest("/api/auth/handoff/redeem", { code });
+  } catch {
+    return false;
+  }
+}
+
+/** Signs in with a registry token typed by hand: the token is used once to get a code and is then forgotten. */
+export async function signInWithToken(token: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${apiBase()}/api/auth/handoff`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) return false;
+    const { code } = (await res.json()) as { code?: string };
+    return code ? await redeemHandoff(code) : false;
   } catch {
     return false;
   }
@@ -113,6 +152,7 @@ export async function signOut(): Promise<void> {
   } finally {
     access = null;
     window.localStorage.removeItem(SESSION_FLAG_KEY);
+    window.localStorage.removeItem(HANDOFF_FLAG_KEY);
     if (isDesktop()) {
       const active = (await listAccounts()).find((a) => a.active);
       if (active) await invoke("account_sign_out", { name: active.name });

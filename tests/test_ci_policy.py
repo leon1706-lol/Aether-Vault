@@ -25,6 +25,9 @@ _FORBIDDEN_SUBSTRINGS = [
     "peter-evans/create-pull-request",
 ]
 
+# The one owner-approved exception (2026-12-18): the weekly benchmark capture may OPEN a review PR from its own `bench/` branch.
+_PR_OPENING_EXCEPTION = "benchmarks.yml"
+
 # A workflow step that pushes commits back to the repo — the mechanism an auto-updating
 # bot would use even without matching any of the substrings above.
 _PUSH_BACK_PATTERNS = [
@@ -54,7 +57,8 @@ class TestNoBotOrAutoMergeInWorkflows:
     @pytest.mark.parametrize("path", _all_workflow_files(), ids=lambda p: p.name)
     def test_workflow_has_no_forbidden_substring(self, path):
         text = path.read_text(encoding="utf-8").lower()
-        hits = [s for s in _FORBIDDEN_SUBSTRINGS if s in text]
+        allowed = ("peter-evans/create-pull-request",) if path.name == _PR_OPENING_EXCEPTION else ()
+        hits = [s for s in _FORBIDDEN_SUBSTRINGS if s in text and s not in allowed]
         assert not hits, (
             f"{path.relative_to(REPO_ROOT)} contains forbidden substring(s) {hits} — "
             f"this repo's CI must never open, approve, or merge a PR on its own; every "
@@ -141,3 +145,30 @@ class TestActionPinning:
                 f"must be pinned by digest or a specific version tag, never a bare "
                 f"repository name (which resolves to `:latest`)"
             )
+
+
+class TestBenchmarkPullRequestException:
+    """The weekly benchmark workflow may open a PR, and only that: from a `bench/` branch, in its own job, never merging."""
+
+    TEXT = (WORKFLOWS_DIR / "benchmarks.yml").read_text(encoding="utf-8")
+
+    def test_only_the_benchmarks_workflow_uses_the_action(self):
+        users = [p.name for p in _all_workflow_files() if "peter-evans/create-pull-request" in p.read_text(encoding="utf-8")]
+        assert users == ["benchmarks.yml"]
+
+    def test_the_action_is_pinned_to_a_full_sha_in_its_own_job(self):
+        assert re.search(r"peter-evans/create-pull-request@[0-9a-f]{40}", self.TEXT)
+        propose = self.TEXT.split("\n  propose:")[1]
+        assert "peter-evans/create-pull-request" in propose and "peter-evans/create-pull-request" not in self.TEXT.split("\n  propose:")[0]
+
+    def test_it_targets_a_bench_branch_never_the_default_branch(self):
+        assert re.search(r"branch: bench/update-", self.TEXT)
+        assert not re.search(r"^\s*branch: (master|main)\s*$", self.TEXT, re.MULTILINE)
+
+    def test_write_permissions_are_confined_to_the_propose_job(self):
+        head, propose = self.TEXT.split("\n  propose:")
+        assert "contents: write" not in head and "pull-requests: write" not in head
+        assert "contents: write" in propose and "pull-requests: write" in propose
+
+    def test_nothing_in_the_workflow_merges_or_pushes(self):
+        assert "gh pr merge" not in self.TEXT and "--auto" not in self.TEXT and not re.search(r"git\s+push\b", self.TEXT)

@@ -45,18 +45,20 @@ def test_kubernetes_manifest_resources_and_env():
     container = pod["spec"]["containers"][0]
     assert container["resources"]["limits"] == {"cpu": "2.0", "memory": "512Mi", "nvidia.com/gpu": "1"}
     assert container["env"] == [{"name": "K", "value": "v"}]
-    assert pod["spec"]["volumes"][0]["hostPath"]["path"] == "/h"
+    assert pod["spec"]["volumes"][1]["hostPath"]["path"] == "/h"
 
 
 def test_kubernetes_failures_and_phases(tmp_path, monkeypatch):
     driver = KubernetesDriver(tmp_path)
     spec = JobSpec(job_id="j", command=["img"])
     fake_run(monkeypatch, "kubernetes", OSError("no kubectl"))
-    assert "apply failed" in driver.submit(spec).message
+    assert "isolation could not be set up" in driver.submit(spec).message
+    bridge = JobSpec(job_id="j", command=["img"], network="bridge")
+    assert "apply failed" in driver.submit(bridge).message
     assert driver.status("j").state == FAILED
     assert driver.logs("j") == ""
     fake_run(monkeypatch, "kubernetes", Done(1, stderr="denied"))
-    assert "denied" in driver.submit(spec).message
+    assert "denied" in driver.submit(spec).message and "denied" in driver.submit(bridge).message
     fake_run(monkeypatch, "kubernetes", Done(0, stdout="Weird "))
     assert "unexpected pod phase" in driver.status("j").message
     fake_run(monkeypatch, "kubernetes", Done(0, stdout="Running "), OSError("gone"))

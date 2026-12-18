@@ -19,7 +19,8 @@ workflows:
     plugin-tests: 8               # v1.4.0: +torch install cost (CPU-only wheel, cached)
     webui-tests: 4                # observed 1min + margin
     server-tests: 4               # observed 1min + margin
-    live-idp: 8                   # estimated (Keycloak boot ~1min + 4 tests)
+    live-idp: 8                   # estimated (Keycloak boot ~1min + 9 tests)
+    live-idp-hosted: 6            # estimated (Okta + Entra token calls, skipped without secrets)
     opentofu: 4                   # estimated (setup + init + validate)
     server-tests-windows: 30      # observed 25min (choco ~11min + tests ~14min, 199 items) + margin
     e2e-suite: 5                  # observed 2min + margin
@@ -81,6 +82,7 @@ workflows:
 
   benchmarks.yml:
     capture: 45                   # estimated (9 benchmarks x repeat=3, warm + cold capture, + DVC/MLflow subprocess overhead)
+    propose: 10                   # estimated (download artifact + open a pull request)
 
   formal.yml:
     prove: 40                     # estimated (Mathlib cache fetch + full build)

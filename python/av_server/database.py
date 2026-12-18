@@ -52,6 +52,22 @@ DEFAULT_TENANT_ID = "00000000-0000-0000-0000-000000000001"
 TENANCY_ENFORCE: bool = os.environ.get("AV_TENANCY_ENFORCE", "0") == "1"
 
 
+async def app_role_problem() -> str | None:
+    """Why the request-serving database role cannot enforce row-level security, or None when it can (or when
+    enforcement is off). A superuser or a BYPASSRLS role ignores every policy, which silently turns tenancy off."""
+    if not TENANCY_ENFORCE or app_engine.dialect.name != "postgresql":
+        return None
+    async with app_engine.connect() as conn:
+        row = (await conn.execute(text(
+            "SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user"))).first()
+    if row is None:
+        return "the request-serving database role does not exist"
+    if row[0] or row[1]:
+        return ("the request-serving database role is a superuser or has BYPASSRLS, so row-level security does not apply: "
+                "point AV_APP_DATABASE_URL at the restricted av_app role")
+    return None
+
+
 class TenantScopedSession(Session):
     """A dedicated Session subclass (not the bare `Session` class) so the event
     listeners below are scoped to av_server's own session factories only — never firing

@@ -629,6 +629,67 @@ jobs:
         if: failure()
         run: docker compose -f docker-compose.keycloak.yml logs --tail=200 || true
 
+  # Hosted identity providers (Okta, Microsoft Entra ID). Runs only when a tenant's secrets are configured; without
+  # them the job passes with a warning instead of failing, so a fork or a fresh clone stays green.
+  live-idp-hosted:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:15-alpine@sha256:fe0737ba566a2c5b2a28f34433c0a423261900ec17b9bf7ad115e1aae7e57f1b
+        env:
+          POSTGRES_USER: av_user
+          POSTGRES_PASSWORD: av_password
+          POSTGRES_DB: aether_vault_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis/redis-stack-server:latest@sha256:798ab84d9f266936b034ab11c4d04a2b8e4b441884c5aa7d17ac951eefdf742a
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      AV_TEST_DATABASE_URL: postgresql+asyncpg://av_user:av_password@localhost:5432/aether_vault_test
+      AV_TEST_REDIS_URL: redis://localhost:6379/0
+      AV_OKTA_ISSUER: ${{ secrets.AV_OKTA_ISSUER }}
+      AV_OKTA_CLIENT_ID: ${{ secrets.AV_OKTA_CLIENT_ID }}
+      AV_OKTA_CLIENT_SECRET: ${{ secrets.AV_OKTA_CLIENT_SECRET }}
+      AV_ENTRA_ISSUER: ${{ secrets.AV_ENTRA_ISSUER }}
+      AV_ENTRA_CLIENT_ID: ${{ secrets.AV_ENTRA_CLIENT_ID }}
+      AV_ENTRA_CLIENT_SECRET: ${{ secrets.AV_ENTRA_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Hosted tenants configured?
+        id: tenants
+        run: |
+          if [ -n "$AV_OKTA_ISSUER" ] || [ -n "$AV_ENTRA_ISSUER" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else echo "::warning::No Okta or Entra tenant secrets are set (AV_OKTA_*, AV_ENTRA_*); the hosted-IdP tests were skipped."; echo "enabled=false" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.tenants.outputs.enabled == 'true'
+        with:
+          python-version: "3.10"
+
+      - name: Install Aether-Vault
+        if: steps.tenants.outputs.enabled == 'true'
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
+          pip install --no-deps --no-build-isolation -e .
+
+      - name: Run the hosted-IdP tests
+        if: steps.tenants.outputs.enabled == 'true'
+        run: pytest tests/live_idp/test_hosted_oidc.py -m live_idp -v --cov=python --cov-fail-under=0
+
       # pytest-cov leaves one combined `.coverage`, which the upload pattern would miss.
       - name: Name the coverage data for upload
         if: always()
@@ -1321,7 +1382,8 @@ jobs:
             --set database.url=postgresql+asyncpg://u:p@h:5432/d --set redis.url=redis://h:6379/0
           helm lint deploy/helm/aether-vault \
             --set database.existingSecret=x --set redis.existingSecret=y \
-            --set ingress.enabled=true --set autoscaling.enabled=true --set replicaCount=3
+            --set ingress.enabled=true --set autoscaling.enabled=true --set replicaCount=3 \
+            --set rateLimit.backend=redis --set authSpike.backend=redis
 
       - name: helm template | kubeconform -strict (default values)
         run: |
@@ -1332,13 +1394,14 @@ jobs:
           helm template av deploy/helm/aether-vault \
             --set database.url=postgresql+asyncpg://u:p@h:5432/d --set redis.url=redis://h:6379/0 \
             --set ingress.enabled=true --set autoscaling.enabled=true --set replicaCount=3 \
+            --set rateLimit.backend=redis --set authSpike.backend=redis \
             | kubeconform -strict -summary
 
       - name: helm template | kubeconform -strict (existingSecret + tenancy + redis backends)
         run: |
           helm template av deploy/helm/aether-vault \
             --set database.existingSecret=my-secret \
-            --set tenancy.enforce=true --set rateLimit.backend=redis --set authSpike.backend=redis \
+            --set tenancy.enforce=true --set tenancy.casIsolation=isolated --set rateLimit.backend=redis --set authSpike.backend=redis \
             | kubeconform -strict -summary
 
   # The real HA proof — brings up docker-compose.ha.yml (nginx LB + 2 engine replicas +

@@ -15,27 +15,30 @@ import subprocess
 from pathlib import Path
 
 from ..base import FAILED, RUNNING, SUCCEEDED, JobSpec, JobStatus
+from ..ids import validate_job_id
 
 _CONTAINER_PREFIX = "av-sandbox-"
 
 
 class DockerDriver:
     name = "docker"
+    isolation = "container"
 
     def __init__(self, repo_root: Path):
         self.repo_root = Path(repo_root)
 
     def _container_name(self, job_id: str) -> str:
-        return f"{_CONTAINER_PREFIX}{job_id}"
+        return f"{_CONTAINER_PREFIX}{validate_job_id(job_id)}"
 
     def submit(self, spec: JobSpec) -> JobStatus:
         name = self._container_name(spec.job_id)
         args = ["docker", "run", "-d", "--name", name,
                "--network", "none" if spec.network != "bridge" else "bridge"]
-        if spec.cpu_limit:
-            args += ["--cpus", str(spec.cpu_limit)]
-        if spec.memory_limit_mb:
-            args += ["--memory", f"{spec.memory_limit_mb}m"]
+        # Least privilege by default: a job gets no capabilities, no new privileges, a read-only
+        # root with a small scratch tmpfs, an unprivileged user and bounded processes/memory/CPU.
+        args += ["--user", "65534:65534", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+                 "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=512m", "--pids-limit", "256",
+                 "--cpus", str(spec.cpu_limit or 2), "--memory", f"{spec.memory_limit_mb or 2048}m"]
         if spec.gpu:
             args += ["--gpus", "all"]
         for mount in spec.mounts:

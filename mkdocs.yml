@@ -132,6 +132,7 @@ nav:
       - Cloud launch: operations/cloud-launch.md
       - OpenSSF Best Practices: operations/best-practices.md
       - Security model: operations/security-model.md
+      - Security invariants: security/invariants.md
   - Testing and verification:
       - Testing: testing/testing.md
       - Formal proofs: testing/formal.md

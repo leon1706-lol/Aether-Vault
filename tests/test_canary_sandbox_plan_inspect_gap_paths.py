@@ -129,12 +129,19 @@ def test_sandbox_mount_parsing_and_cancel_reporting(repo, monkeypatch):
 def test_replay_actions_prints_the_log_and_its_replay_results(repo, monkeypatch):
     import python.av_cli.casobj as casobj
 
-    doc = {"actions": [{"action": "train", "actor": "agent", "ts": "t0", "command": ["python", "-c", "print(1)"]},
+    doc = {"actions": [{"action": "train", "actor": "agent", "ts": "t0", "command": ["echo", "1"]},
                        {"action": "think", "actor": "agent"}]}
     monkeypatch.setattr(casobj, "read_object", lambda root, oid: doc)
     routes = {"api/action-logs": Resp(200, {"action_logs": [{"id": "abcdefghij", "object_id": "o" * 64}]})}
     patch(monkeypatch, cmd_sandbox, Client(routes))
-    out = av("replay-actions", "run-9", "--execute").output
+    from types import SimpleNamespace
+
+    from python.av_cli.sandbox import base, replay_policy
+
+    monkeypatch.setattr(replay_policy, "log_signer_problem", lambda doc, root: None)
+    monkeypatch.setattr(base, "get_driver", lambda name, root: SimpleNamespace(
+        submit=lambda spec: SimpleNamespace(state="succeeded", exit_code=0)))
+    out = av("replay-actions", "run-9", "--execute", "--driver", "docker", "--yes").output
     assert "Action log abcdefghij (2 action(s)):" in out and "[t0] agent: train" in out
     assert "Replay results:" in out and "#0 train" in out
 

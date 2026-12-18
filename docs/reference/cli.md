@@ -4200,9 +4200,14 @@ Usage: av replay-actions [OPTIONS] TARGET
   decisions reproduction; this command deliberately does not auto-chain that heavier step itself.
 
 Options:
-  --execute  Actually re-run each logged action's command via the local driver (default: print the
-             recorded decision sequence only, no execution).
-  --help     Show this message and exit.
+  --execute                       Actually re-run each logged action's command (default: print the
+                                  recorded decision sequence only). Needs a log signed by a trusted
+                                  key and a non-local --driver.
+  --driver [docker|kubernetes|slurm]
+                                  The isolated driver to run replayed commands on (required with
+                                  --execute).
+  --yes                           Confirm --execute without a prompt (required in json mode).
+  --help                          Show this message and exit.
 ```
 
 ## `av repro`
@@ -4696,8 +4701,9 @@ Usage: av sandbox run [OPTIONS] COMMAND...
 
 Options:
   --driver [local|docker|kubernetes|slurm]
-                                  [default: local]
-  --job-id TEXT                   Defaults to a fresh uuid.
+                                  Where the job runs. `local` is a plain process with NO isolation;
+                                  use docker, kubernetes or slurm for untrusted work.  [required]
+  --job-id TEXT                   1-63 letters, digits, '_' or '-'. Defaults to a fresh uuid.
   --improver TEXT                 Enforce this improver version's tool manifest (default: maximally
                                   restrictive).
   --mount TEXT                    "host:container[:ro|rw]" (repeatable).

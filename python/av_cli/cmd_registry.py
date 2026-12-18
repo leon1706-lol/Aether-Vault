@@ -334,7 +334,7 @@ def restore(archive_dir: str, resume: bool, allow_unsigned: bool, trusted_key: s
             payload = dict(commit)
             payload.pop("timestamp", None)  # server re-stamps from message payload if absent
             resp = client.session.post(f"{client.server_url}/api/commits", json=payload,
-                                       timeout=60)
+                                       headers={"X-AV-Restore": "1"}, timeout=60)
             if resp.status_code in (201, 409):
                 c_ok += 1
                 if resp.status_code == 409:

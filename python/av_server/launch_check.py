@@ -73,6 +73,8 @@ def evaluate(env: dict, facts: dict, confirmed: dict, legal_gaps: list[str]) -> 
         ("license_keys", bool(confirmed.get("license_key_backup")) and facts["public_license_keys"] > 0,
          "a public license key ships with the server and " + CONFIRMATIONS["license_key_backup"]),
         ("isolation", isolated, "cloud mode with tenancy, isolated storage and the restricted database role"),
+        ("auth_required", bool(facts["cloud"]) or env.get("AV_REQUIRE_AUTH", "").lower() in ("1", "true", "yes", "on"),
+         "anonymous access is off (cloud mode, or AV_REQUIRE_AUTH=1)"),
         ("passwords", passwords_changed, "the database passwords are not the shipped ones"),
         ("audit_signing", bool(audit_key) and Path(audit_key).is_file(), "AV_AUDIT_SIGNING_KEY_PATH names a key"),
     ]

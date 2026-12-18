@@ -20,4 +20,11 @@ def test_python_matches_the_lean_model():
 
 def test_the_excluded_key_never_changes_the_id():
     base = {"a": 1, "b": 2}
-    assert object_id({**base, "signature": {"x": 1}}) == object_id({**base, "signature": "other"}) == object_id(base)
+    ex = ("signature",)
+    assert object_id({**base, "signature": {"x": 1}}, exclude=ex) == object_id({**base, "signature": "other"}, exclude=ex) \
+        == object_id(base, exclude=ex)
+
+
+def test_the_default_id_covers_every_key_including_the_signature():
+    base = {"a": 1, "b": 2}
+    assert object_id({**base, "signature": {"x": 1}}) != object_id(base)

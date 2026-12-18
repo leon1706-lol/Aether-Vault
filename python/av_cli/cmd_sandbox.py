@@ -68,8 +68,9 @@ def sandbox() -> None:
 
 @sandbox.command("run")
 @click.argument("command", nargs=-1, required=True)
-@click.option("--driver", type=click.Choice(_DRIVER_NAMES), default="local", show_default=True)
-@click.option("--job-id", "job_id", default=None, help="Defaults to a fresh uuid.")
+@click.option("--driver", type=click.Choice(_DRIVER_NAMES), required=True,
+              help="Where the job runs. `local` is a plain process with NO isolation; use docker, kubernetes or slurm for untrusted work.")
+@click.option("--job-id", "job_id", default=None, help="1-63 letters, digits, '_' or '-'. Defaults to a fresh uuid.")
 @click.option("--improver", "improver_id", default=None,
               help="Enforce this improver version's tool manifest (default: maximally restrictive).")
 @click.option("--mount", "mounts_raw", multiple=True, help='"host:container[:ro|rw]" (repeatable).')
@@ -88,8 +89,10 @@ def sandbox_run(command: tuple, driver: str, job_id: str | None, improver_id: st
     from .sandbox.base import JobSpec, get_driver
     from .sandbox.manifest import load_manifest, verify_spec_against_manifest
 
+    from .sandbox.ids import validate_job_id
+
     repo_root = ensure_repo()
-    job_id = job_id or str(_uuid.uuid4())
+    job_id = validate_job_id(job_id or str(_uuid.uuid4()))
     spec = JobSpec(job_id=job_id, command=list(command), cwd=repo_root,
                   mounts=[_parse_mount(m) for m in mounts_raw], network=network,
                   cpu_limit=cpu_limit, memory_limit_mb=memory_limit_mb, gpu=gpu,
@@ -102,10 +105,15 @@ def sandbox_run(command: tuple, driver: str, job_id: str | None, improver_id: st
         fail(None, "validation", f"Tool manifest violation: {reason}")
 
     drv = get_driver(driver, repo_root)
+    isolation = getattr(drv, "isolation", "none")
+    if isolation == "none" and current_output_mode() != "json":
+        click.secho("Warning: the local driver runs a plain process on this machine. It is NOT a sandbox: "
+                    "no filesystem or network isolation. Use --driver docker, kubernetes or slurm for untrusted commands.",
+                    fg="yellow", err=True)
     status = drv.submit(spec)
     _report_job(repo_root, job_id, driver, improver_id, list(command), status.state)
     if current_output_mode() == "json":
-        emit_json(None, "sandbox run", data={"job_id": job_id, "driver": driver,
+        emit_json(None, "sandbox run", data={"job_id": job_id, "driver": driver, "isolation": isolation,
                                              "state": status.state, "exit_code": status.exit_code,
                                              "message": status.message})
         if status.state == "failed":
@@ -124,8 +132,10 @@ def sandbox_run(command: tuple, driver: str, job_id: str | None, improver_id: st
 def sandbox_status(job_id: str, driver: str) -> None:
     from .sandbox.base import get_driver
 
+    from .sandbox.ids import validate_job_id
+
     repo_root = ensure_repo()
-    status = get_driver(driver, repo_root).status(job_id)
+    status = get_driver(driver, repo_root).status(validate_job_id(job_id))
     _report_status(repo_root, job_id, status.state, status.exit_code)
     if current_output_mode() == "json":
         emit_json(None, "sandbox status", data={"job_id": job_id, "state": status.state,
@@ -140,8 +150,10 @@ def sandbox_status(job_id: str, driver: str) -> None:
 def sandbox_cancel(job_id: str, driver: str) -> None:
     from .sandbox.base import get_driver
 
+    from .sandbox.ids import validate_job_id
+
     repo_root = ensure_repo()
-    cancelled = get_driver(driver, repo_root).cancel(job_id)
+    cancelled = get_driver(driver, repo_root).cancel(validate_job_id(job_id))
     if cancelled:
         _report_status(repo_root, job_id, "cancelled", None)
     if current_output_mode() == "json":
@@ -157,8 +169,10 @@ def sandbox_cancel(job_id: str, driver: str) -> None:
 def sandbox_logs(job_id: str, driver: str) -> None:
     from .sandbox.base import get_driver
 
+    from .sandbox.ids import validate_job_id
+
     repo_root = ensure_repo()
-    output = get_driver(driver, repo_root).logs(job_id)
+    output = get_driver(driver, repo_root).logs(validate_job_id(job_id))
     if current_output_mode() == "json":
         emit_json(None, "sandbox logs", data={"job_id": job_id, "output": output})
         return
@@ -168,9 +182,12 @@ def sandbox_logs(job_id: str, driver: str) -> None:
 @click.command("replay-actions")
 @click.argument("target")
 @click.option("--execute", is_flag=True, default=False,
-              help="Actually re-run each logged action's command via the local driver "
-                   "(default: print the recorded decision sequence only, no execution).")
-def replay_actions(target: str, execute: bool) -> None:
+              help="Actually re-run each logged action's command (default: print the recorded decision sequence only). "
+                   "Needs a log signed by a trusted key and a non-local --driver.")
+@click.option("--driver", "driver_name", type=click.Choice([d for d in _DRIVER_NAMES if d != "local"]), default=None,
+              help="The isolated driver to run replayed commands on (required with --execute).")
+@click.option("--yes", "assume_yes", is_flag=True, default=False, help="Confirm --execute without a prompt (required in json mode).")
+def replay_actions(target: str, execute: bool, driver_name: str | None, assume_yes: bool) -> None:
     """Replay agent DECISIONS (todo.md G.31), not just training code — TARGET is an
     action-log id or a run id. Combine with `av env replay <snapshot-id> --execute`
     first for a full environment-plus-decisions reproduction; this command deliberately
@@ -200,12 +217,31 @@ def replay_actions(target: str, execute: bool) -> None:
 
     results = []
     if execute:
-        driver = get_driver("local", repo_root)
-        for i, action in enumerate(actions):
-            command = action.get("command")
-            if not command:
-                continue
-            job_id = f"replay-{row['id'][:8]}-{i}"
+        import re
+
+        from .sandbox.replay_policy import command_problem, log_signer_problem
+
+        if driver_name is None:
+            fail(None, "validation", "--execute needs --driver docker|kubernetes|slurm: replayed commands never run on the local driver.")
+        why = log_signer_problem(doc, repo_root)
+        if why:
+            fail(None, "policy_denied", f"Refusing to execute: {why}.")
+        todo = [(i, a) for i, a in enumerate(actions) if a.get("command")]
+        for i, action in todo:
+            why = command_problem(action["command"])
+            if why:
+                fail(None, "policy_denied", f"Refusing to execute action #{i}: {why}.")
+        if todo and not assume_yes:
+            if current_output_mode() == "json":
+                fail(None, "validation", "--execute in json mode needs --yes after reviewing the commands.")
+            click.secho("About to run, in order:", bold=True)
+            for i, action in todo:
+                click.echo(f"  #{i}: {' '.join(action['command'])}")
+            click.confirm(f"Run these {len(todo)} command(s) on the {driver_name} driver?", abort=True)
+        driver = get_driver(driver_name, repo_root)
+        for i, action in todo:
+            command = action["command"]
+            job_id = f"replay-{re.sub(r'[^A-Za-z0-9]', '', str(row['id']))[:8]}-{i}"
             status = driver.submit(JobSpec(job_id=job_id, command=command, cwd=repo_root))
             results.append({"index": i, "action": action["action"], "state": status.state,
                             "exit_code": status.exit_code})

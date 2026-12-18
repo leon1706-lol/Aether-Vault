@@ -1,44 +1,54 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { setStoredApiToken, setUnauthorizedHandler } from "@/lib/api";
+import { useEffect, useRef, useState } from "react";
+import { setUnauthorizedHandler } from "@/lib/api";
+import { redeemHandoff, signInWithToken } from "@/lib/session";
 
 interface Props {
   children: React.ReactNode;
 }
 
-// Gates the whole dashboard behind the shared-secret access token when the server is running
-// in "Protected" mode. Two ways a token reaches this component: (1) `av webui` appends it as
-// a one-time `?av_token=` query param, saved to localStorage and stripped from the URL on
-// mount; (2) opened directly, any API call's 401 triggers the manual entry prompt via
-// setUnauthorizedHandler.
+// Gates the whole dashboard behind a credential when the server runs in "Protected" mode. `av webui` opens
+// `#handoff=<one-time code>`: a URL fragment is never sent to a server or proxy, the code works once for 60 s, and the
+// page trades it for a short-lived in-memory session plus an HttpOnly refresh cookie. The registry's own token is never
+// put in a URL or stored. Opened directly, a 401 shows the manual prompt, which does the same trade.
 export function TokenGate({ children }: Props) {
   const [showPrompt, setShowPrompt] = useState(false);
   const [input, setInput] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  // Consume the one-time handoff token during render (guarded to the browser), not in
-  // an effect: child panels fire their first fetches before this component's useEffect
-  // ever runs, so an effect-based consume would race the very requests it authenticates.
-  if (typeof window !== "undefined") {
+  // Take the code out of the address bar before anything else renders. A leftover `?av_token=` from an old link is
+  // dropped too, and never read.
+  const handoffCode = useRef<string | null>(null);
+  if (typeof window !== "undefined" && handoffCode.current === null) {
     const url = new URL(window.location.href);
-    const handoffToken = url.searchParams.get("av_token");
-    if (handoffToken) {
-      setStoredApiToken(handoffToken);
-      url.searchParams.delete("av_token");
-      window.history.replaceState({}, "", url.toString());
+    const hash = new URLSearchParams(url.hash.replace(/^#/, ""));
+    handoffCode.current = hash.get("handoff") ?? "";
+    let changed = false;
+    if (hash.has("handoff")) {
+      hash.delete("handoff");
+      url.hash = hash.toString();
+      changed = true;
     }
-  }
-
-  // Strip safety-net after hydration: a replaceState issued before hydration finishes
-  // can be overridden when it completes, restoring the ?av_token= param in the address
-  // bar (token itself already persisted). Idempotent and costs nothing when unneeded.
-  useEffect(() => {
-    const url = new URL(window.location.href);
     if (url.searchParams.has("av_token")) {
       url.searchParams.delete("av_token");
-      window.history.replaceState({}, "", url.toString());
+      changed = true;
     }
+    if (changed) window.history.replaceState({}, "", url.toString());
+  }
+
+  // Redeem after mount, then reload so every panel starts with the new session instead of racing its first fetches.
+  useEffect(() => {
+    const code = handoffCode.current;
+    if (!code) return;
+    handoffCode.current = "";
+    void redeemHandoff(code).then((ok) => {
+      if (ok) window.location.reload();
+      else {
+        setError("That sign-in link has expired. Enter the access token instead.");
+        setShowPrompt(true);
+      }
+    });
   }, []);
 
   useEffect(() => {
@@ -49,17 +59,18 @@ export function TokenGate({ children }: Props) {
     return () => setUnauthorizedHandler(null);
   }, []);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const token = input.trim();
     if (!token) {
       setError("Enter the access token, or leave it to your administrator to provide.");
       return;
     }
-    setStoredApiToken(token);
-    // Simplest reliable way for every already-mounted panel (each with its own fetch effect)
-    // to immediately retry with the newly-stored token, rather than wiring a refetch callback
-    // through every component that calls fetchJSON.
+    if (!(await signInWithToken(token))) {
+      setError("The registry did not accept that token.");
+      return;
+    }
+    // Every already-mounted panel has its own fetch effect; a reload is the simplest way to make them all retry.
     window.location.reload();
   }
 

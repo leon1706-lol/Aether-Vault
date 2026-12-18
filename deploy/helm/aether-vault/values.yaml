@@ -4,7 +4,9 @@
 # drilled against a real running cluster on this machine — see docker-compose.ha.yml /
 # scripts/ha_drill.sh for the topology that IS genuinely drilled locally.
 
-replicaCount: 2
+# One replica by default: the memory-backed rate limiter and auth-spike guard are per process, so more
+# replicas multiply every limit. The chart refuses replicaCount > 1 (or the HPA) unless both are on redis.
+replicaCount: 1
 
 image:
   # tests/test_helm_chart.py pins this against release.yml so it can't drift.
@@ -97,14 +99,31 @@ redis:
   existingSecret: ""
 
 auth:
-  # AV_API_TOKEN / AV_AUTH_USERS — left empty (Anonymous mode) by default. Set via
-  # --set or an existingSecret in production.
+  # Protected mode (AV_REQUIRE_AUTH=1): every route but the health probes needs a credential. Turning it off
+  # makes the registry anonymous and the chart refuses to render unless allowAnonymous is also true.
+  requireAuth: true
+  allowAnonymous: false
+  # AV_API_TOKEN / AV_AUTH_USERS: set via --set or an existingSecret in production.
   apiToken: ""
   authUsers: ""
   existingSecret: ""
 
 tenancy:
   enforce: false
+  # AV_CAS_ISOLATION. With enforce=true the chart refuses "shared" (one dedup domain for every tenant, so a
+  # known hash is readable across tenants) unless allowSharedCas is also true.
+  casIsolation: shared
+  allowSharedCas: false
+
+# Runs as an unprivileged user with a read-only root; /data is the only writable volume besides /tmp.
+securityContext:
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+dataVolume:
+  # emptyDir loses data on restart: set persistentVolumeClaim.claimName for anything but a trial.
+  persistentVolumeClaim:
+    claimName: ""
 
 rateLimit:
   backend: memory   # "redis" recommended once replicaCount > 1

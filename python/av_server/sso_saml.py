@@ -192,8 +192,11 @@ async def saml_acs(provider_id: str, request: Request):
     webui_url = os.environ.get("AV_WEBUI_URL", "http://localhost:3000")
     relay_state = form.get("RelayState")
     target = safe_redirect_target(relay_state, webui_url)
-    separator = "&" if "?" in target else "?"
-    return RedirectResponse(f"{target}{separator}av_token={session_token}", status_code=303)
+    from . import handoff
+    from .redis_cache import cache as redis_cache
+
+    code = await handoff.issue_for_session(redis_cache._client, session_token)
+    return RedirectResponse(f"{target}#handoff={code}", status_code=303)
 
 
 @router.get("/api/auth/saml/{provider_id}/sls")

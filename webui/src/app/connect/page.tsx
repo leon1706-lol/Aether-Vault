@@ -4,8 +4,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiBase, isDesktop, setApiBase, setOnboarded } from "@/lib/config";
-import { setStoredApiToken } from "@/lib/api";
-import { api, signIn } from "@/lib/session";
+import { api, signIn, signInWithToken } from "@/lib/session";
 import { invoke } from "@/lib/tauri";
 import { SignInForm } from "@/components/SignInForm";
 import { Field, Page, Section, useAction } from "@/components/ui";
@@ -57,7 +56,7 @@ export default function ConnectPage() {
     await run(async () => {
       await health(base);
       setApiBase(base);
-      if (token.trim()) setStoredApiToken(token.trim());
+      if (token.trim() && !(await signInWithToken(token.trim()))) throw new Error("The registry did not accept that token.");
       done();
     });
   }

@@ -1,3 +1,4 @@
+{{- include "aether-vault.validate" . }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -17,10 +18,37 @@ spec:
         {{- include "aether-vault.selectorLabels" . | nindent 8 }}
     spec:
       terminationGracePeriodSeconds: {{ .Values.engine.terminationGracePeriodSeconds }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: {{ .Values.securityContext.runAsUser }}
+        runAsGroup: {{ .Values.securityContext.runAsGroup }}
+        fsGroup: {{ .Values.securityContext.fsGroup }}
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: data
+          {{- if .Values.dataVolume.persistentVolumeClaim.claimName }}
+          persistentVolumeClaim:
+            claimName: {{ .Values.dataVolume.persistentVolumeClaim.claimName }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        - name: tmp
+          emptyDir: {}
       containers:
         - name: engine
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
           ports:
             - name: http
               containerPort: {{ .Values.engine.port }}
@@ -49,6 +77,14 @@ spec:
               value: {{ .Values.engine.webuiPort | quote }}
             - name: AV_TENANCY_ENFORCE
               value: {{ .Values.tenancy.enforce | ternary "1" "0" | quote }}
+            - name: AV_CAS_ISOLATION
+              value: {{ .Values.tenancy.casIsolation | quote }}
+            {{- if .Values.tenancy.allowSharedCas }}
+            - name: AV_CAS_SHARED_ACK
+              value: "1"
+            {{- end }}
+            - name: AV_REQUIRE_AUTH
+              value: {{ .Values.auth.requireAuth | ternary "1" "0" | quote }}
             - name: AV_RATE_LIMIT_BACKEND
               value: {{ .Values.rateLimit.backend | quote }}
             - name: AV_RATE_LIMIT_DEFAULT

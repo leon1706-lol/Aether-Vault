@@ -11,6 +11,7 @@ import uuid       # this module's own stash-id generation needs them explicitly.
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import _collect_dirty_paths, _materialize_tree
 from .core import MissingObjectError, RepoLock, tree_missing_objects
+from .pathsafe import validate_tree_paths
 
 
 
@@ -341,6 +342,7 @@ def restore(source: str, paths: tuple) -> None:
                 f"{len(missing)} file(s) can't be restored, their objects are missing or corrupt: "
                 f"{', '.join(sorted(missing)[:5])}. Nothing was written."
             )
+    validate_tree_paths(selected)
     for rel_path, info in selected.items():
         materialize_file(repo_root, client, rel_path, info["hash"], info.get("layers", []), info.get("chunks", []), verify=True)
     _refresh_restored_entries(repo_root, selected)
@@ -599,6 +601,7 @@ def _stash_apply_or_pop(stash_id: str | None, delete_after: bool) -> None:
     idx = Index(repo_root)
     head_tree = resolve_head_tree(repo_root)  # only needed for was_staged=False entries below
 
+    validate_tree_paths(entry["rel_path"] for entry in record["entries"])
     for entry in record["entries"]:
         rel_path = entry["rel_path"]
         layers = entry.get("layers", [])

@@ -190,6 +190,24 @@ AV_TENANCY_ENFORCE  0 = off   (default)
                1 = the application-level tenant guard + RLS GUC application activate.
                Off means every route behaves as if tenancy didn't exist, regardless
                of tenant_id columns existing on disk.
+AV_CAS_SHARED_ACK  1 = accept AV_TENANCY_ENFORCE=1 with AV_CAS_ISOLATION=shared (any tenant that knows an
+               object's hash can read it). Without it that combination refuses to start, as does
+               enforcement without a non-superuser AV_APP_DATABASE_URL role.
+AV_VERIFY_COMMIT_HASH  1 = the registry recomputes every pushed commit's hash (default); 0 = trust the client (diagnostics only).
+AV_MAX_PATH_LEN / AV_MAX_PATH_DEPTH / AV_MAX_COMPONENT_LEN / AV_MAX_PIECES  4096 / 64 / 255 / 200000: bounds on a pushed tree.
+AV_MAX_COMMIT_BODY_BYTES  134217728 (128 MiB): largest accepted commit push.
+AV_SANDBOX_ALLOWED_ROOTS  path list; the Kubernetes driver mounts host paths only below these (none = no host mounts).
+AV_K8S_NETWORK_POLICY  preprovisioned = the operator supplies the deny-all policy `av-sandbox-deny-all`; default = the driver applies one per job.
+AV_TRUSTED_KEYS  comma-separated public keys (hex) whose signed action logs `av replay-actions --execute` may run.
+AV_CAS_SHARED_ACK  1 = accept AV_TENANCY_ENFORCE=1 with AV_CAS_ISOLATION=shared (any tenant that knows an
+               object's hash can read it). Without it that combination refuses to start, as does
+               enforcement without a non-superuser AV_APP_DATABASE_URL role.
+AV_VERIFY_COMMIT_HASH  1 = the registry recomputes every pushed commit's hash (default); 0 = trust the client (diagnostics only).
+AV_MAX_PATH_LEN / AV_MAX_PATH_DEPTH / AV_MAX_COMPONENT_LEN / AV_MAX_PIECES  4096 / 64 / 255 / 200000: bounds on a pushed tree.
+AV_MAX_COMMIT_BODY_BYTES  134217728 (128 MiB): largest accepted commit push.
+AV_SANDBOX_ALLOWED_ROOTS  path list; the Kubernetes driver mounts host paths only below these (none = no host mounts).
+AV_K8S_NETWORK_POLICY  preprovisioned = the operator supplies the deny-all policy `av-sandbox-deny-all`; default = the driver applies one per job.
+AV_TRUSTED_KEYS  comma-separated public keys (hex) whose signed action logs `av replay-actions --execute` may run.
 AV_RATE_LIMIT_BACKEND  memory   (default)
                memory = today's in-process WindowRateLimiter (correct at N=1 replica,
                silently wrong under N>1 — see the HA Contract). redis = one shared,

@@ -28,10 +28,11 @@ def test_object_id_is_sha256_of_canonical_bytes():
     assert casobj.object_id(doc) == hashlib.sha256(b'{"a": 1}').hexdigest()
 
 
-def test_object_id_ignores_signature_field():
+def test_object_id_covers_the_signature_field():
     doc1 = {"a": 1}
     doc2 = {"a": 1, "signature": {"algo": "ed25519", "sig": "whatever"}}
-    assert casobj.object_id(doc1) == casobj.object_id(doc2)
+    assert casobj.object_id(doc1) != casobj.object_id(doc2)  # the id is the hash of the stored bytes
+    assert casobj.object_id(doc2, exclude=casobj.DEFAULT_EXCLUDE) == casobj.object_id(doc1)
 
 
 def test_write_object_round_trips(tmp_path):
@@ -57,8 +58,8 @@ def test_write_object_preserves_full_doc_including_signature(tmp_path):
     oid = casobj.write_object(tmp_path, doc)
     back = casobj.read_object(tmp_path, oid)
     assert back["signature"] == {"algo": "ed25519", "sig": "abc"}
-    # the id itself must NOT depend on the signature block
-    assert oid == casobj.object_id({"a": 1})
+    # the signature is part of the stored bytes, so it is part of the id
+    assert oid == casobj.object_id(doc) != casobj.object_id({"a": 1})
 
 
 def test_object_path_uses_two_char_fanout(tmp_path):

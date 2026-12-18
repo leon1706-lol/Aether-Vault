@@ -9,6 +9,7 @@ subprocess logic in two places.
 from __future__ import annotations
 
 import importlib.resources
+import json
 import subprocess
 import time
 import urllib.error
@@ -344,12 +345,26 @@ def ensure_local_backend_running(
     return DockerOnboardingResult(success=True, already_running=False, backend_url=url)
 
 
-def _open_browser(url: str, token: str | None = None) -> None:
-    """Opens the webui. When `token` is given, appends it as a one-time `av_token` query
-    param so TokenGate.tsx can save it to localStorage and strip it from the URL on load."""
+def _handoff_code(api_url: str, token: str) -> str | None:
+    """A single-use, 60 s sign-in code for the browser, or None when the registry offers none (older server, down)."""
+    request = urllib.request.Request(f"{api_url.rstrip('/')}/api/auth/handoff", data=b"", method="POST",
+                                     headers={"Authorization": f"Bearer {token}"})
+    try:
+        with urllib.request.urlopen(request, timeout=5) as response:  # noqa: S310 - the local registry URL
+            code = json.load(response).get("code")
+    except (OSError, ValueError, urllib.error.URLError):
+        return None
+    return code if isinstance(code, str) and code else None
+
+
+def _open_browser(url: str, token: str | None = None, api_url: str = "http://localhost:8000") -> None:
+    """Opens the webui. With a `token`, trades it for a one-time code and passes only that, in the URL fragment
+    (`#handoff=`), which no server or proxy ever sees; the long-lived token itself never enters a URL or the browser's
+    storage. Without a code (older registry) the page just asks for the token."""
     full_url = url
-    if token:
-        full_url = f"{url}{'&' if '?' in url else '?'}av_token={urllib.parse.quote(token)}"
+    code = _handoff_code(api_url, token) if token else None
+    if code:
+        full_url = f"{url}#handoff={urllib.parse.quote(code)}"
     ui.print_step(f"Opening {url} in your browser…", status="success")
     try:
         webbrowser.open(full_url)

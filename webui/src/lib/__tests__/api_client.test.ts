@@ -26,16 +26,15 @@ afterEach(() => {
 });
 
 describe("token storage and auth handling", () => {
-  it("stores, reads and clears the token and sends it as a bearer header", async () => {
-    expect(api.getStoredApiToken()).toBeNull();
-    api.setStoredApiToken("secret");
-    expect(api.getStoredApiToken()).toBe("secret");
+  it("sends the in-memory session token as a bearer header and nothing else", async () => {
+    const session = await import("@/lib/session");
+    session.setSessionToken("secret");
     await api.fetchHealth();
     expect(new Headers(calls[0].init?.headers).get("Authorization")).toBe("Bearer secret");
-    api.clearStoredApiToken();
-    expect(api.getStoredApiToken()).toBeNull();
+    session.setSessionToken(null);
     await api.fetchHealth();
     expect(new Headers(calls[1].init?.headers).get("Authorization")).toBeNull();
+    expect(JSON.stringify({ ...window.localStorage })).not.toContain("secret");
   });
 
   it("calls the unauthorized handler and throws UnauthorizedError on 401", async () => {
