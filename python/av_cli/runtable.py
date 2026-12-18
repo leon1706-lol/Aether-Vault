@@ -44,7 +44,7 @@ def run_metrics(repo_root: Path, run_id: str) -> tuple[dict, str]:
 
     try:
         client = _client(repo_root)
-        if client.server_available():
+        if not getattr(client, "locked", False) and client.server_available():
             body = client.session.get(f"{client.server_url}/api/runs/{run_id}").json()
             if isinstance(body, dict) and body.get("metrics_summary"):
                 return dict(body["metrics_summary"]), "registry"

@@ -205,3 +205,16 @@ def test_table_formats(tmp_path):
             assert box.arrays["i"].read(0, 2).tolist() == [1, 2]
             assert box.arrays["i"].read(1, 3).tolist() == [2, 3]
             assert not box.arrays["s"].readable
+
+
+def test_torch_gpu_compare_kernel_matches_the_numpy_one(monkeypatch):
+    """The CUDA kernel is plain torch, so it can be checked on CPU by keeping `.to("cuda")` where the data is."""
+    torch = pytest.importorskip("torch")
+    from python.av_cli.sci import arrays
+
+    move = torch.Tensor.to
+    monkeypatch.setattr(torch.Tensor, "to", lambda self, *a, **k: self if a == ("cuda",) else move(self, *a, **k))
+    for a, b in ((np.array([1.0, 2.0, np.nan, np.nan]), np.array([1.0, 2.5, np.nan, 4.0])),
+                 (np.array([1 + 1j, 2j]), np.array([1 + 1j, 3j])),
+                 (np.array([]), np.array([]))):
+        assert arrays._chunk_stats_cuda(a, b, 1e-5, 1e-8) == pytest.approx(arrays._chunk_stats_numpy(a, b, 1e-5, 1e-8))

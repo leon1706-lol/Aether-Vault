@@ -35,6 +35,7 @@
 #include <cstdio>
 #include <fcntl.h>
 #include <poll.h>
+#include <sys/stat.h>
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <unistd.h>
@@ -818,6 +819,114 @@ void write_std_utf8(int fd, const std::string &text_in) {
 // platform's raw argv into a std::vector<std::string> and hand it here.
 // ============================================================================
 
+// -- unchanged `status` / `add .` --------------------------------------------------------
+// python/av_cli/statcache.py records the folder names and tracked files a run depended on. Only an exact match of
+// all of it reprints the recorded output; anything unexpected returns to the normal path.
+
+// {size, mtime_ns} as Python's os.stat reports them, null when the file is gone, nothing when unsure.
+std::optional<json> file_stamp(const fs::path &path) {
+#ifdef _WIN32
+    WIN32_FILE_ATTRIBUTE_DATA data;
+    if (!GetFileAttributesExW(path.c_str(), GetFileExInfoStandard, &data)) {
+        DWORD error = GetLastError();
+        if (error == ERROR_FILE_NOT_FOUND || error == ERROR_PATH_NOT_FOUND) return json(nullptr);
+        return std::nullopt;  // GCOVR_EXCL_LINE needs a file the OS refuses to describe
+    }
+    if (data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) return std::nullopt;
+    int64_t ticks = (int64_t)(((uint64_t)data.ftLastWriteTime.dwHighDateTime << 32) | data.ftLastWriteTime.dwLowDateTime);
+    int64_t size = (int64_t)(((uint64_t)data.nFileSizeHigh << 32) | data.nFileSizeLow);
+    return json::array({size, (ticks - 116444736000000000LL) * 100});
+#else
+    struct stat info {};
+    if (::stat(path.c_str(), &info) != 0) {
+        if (errno == ENOENT) return json(nullptr);
+        return std::nullopt;  // GCOVR_EXCL_LINE needs a file the OS refuses to describe
+    }
+#if defined(__APPLE__)
+    const auto &when = info.st_mtimespec;
+#else
+    const auto &when = info.st_mtim;
+#endif
+    return json::array({(int64_t)info.st_size, (int64_t)when.tv_sec * 1000000000LL + when.tv_nsec});
+#endif
+}
+
+bool folder_unchanged(const fs::path &folder, const json &expected) {
+    std::vector<std::string> names;
+    std::error_code error;
+    for (fs::directory_iterator it(folder, error), end; !error && it != end; it.increment(error)) {
+        std::error_code kind_error;
+        std::string name = it->path().filename().u8string();
+        if (it->is_directory(kind_error)) name += '/';
+        names.push_back(std::move(name));
+    }
+    if (error || names.size() != expected.size()) return false;
+    std::sort(names.begin(), names.end());
+    for (size_t i = 0; i < names.size(); ++i) {
+        if (!expected[i].is_string() || expected[i].get_ref<const std::string &>() != names[i]) return false;
+    }
+    return true;
+}
+
+fs::path from_utf8(const std::string &text) {
+#ifdef _WIN32
+    return fs::path(utf8_to_wide(text));
+#else
+    return fs::path(text);
+#endif
+}
+
+void replay_if_unchanged(const fs::path &repo_root, const std::string &sub, const std::vector<std::string> &argv) {
+    if (truthy_env("AV_NO_STATCACHE")) return;
+    std::error_code cwd_error;
+    fs::path cwd = fs::current_path(cwd_error);
+    if (cwd_error) return;  // GCOVR_EXCL_LINE the current folder was deleted under us
+    std::string name = "statcache-" + sha256_hex(cwd.u8string() + "|" + sub).substr(0, 16) + ".json";
+    std::ifstream in(user_runtime_dir() / name, std::ios::binary);
+    if (!in.good()) return;
+    std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    json record = json::parse(text, nullptr, false);
+    try {
+#ifdef _WIN32
+        json isatty = {{"stdout", _isatty(_fileno(stdout)) != 0}, {"stderr", _isatty(_fileno(stderr)) != 0}};
+#else
+        json isatty = {{"stdout", ::isatty(STDOUT_FILENO) != 0}, {"stderr", ::isatty(STDERR_FILENO) != 0}};
+#endif
+        if (record.at("cli_version") != AV_LAUNCHER_VERSION || record.at("argv") != json(argv) ||
+            record.at("cwd") != cwd.u8string() || record.at("env") != collect_allowlisted_env() ||
+            record.at("isatty") != isatty) {
+            trace("the recorded call differs from this one");
+            return;
+        }
+        for (const auto &[name, stamp] : record.at("files").items()) {
+            auto now = file_stamp(repo_root / from_utf8(name));
+            if (!now || *now != stamp) {
+                trace("changed: " + name);
+                return;
+            }
+        }
+        for (const auto &[name, listing] : record.at("dirs").items()) {
+            if (!folder_unchanged(name.empty() ? repo_root : repo_root / from_utf8(name), listing)) {
+                trace("changed folder: " + (name.empty() ? std::string(".") : name));
+                return;
+            }
+        }
+        std::string output = record.at("stdout").get<std::string>();
+        trace("nothing changed: reprinting the recorded output");
+#ifdef _WIN32
+        write_std_utf8(STD_OUTPUT_HANDLE, output);
+#else
+        write_std_utf8(STDOUT_FILENO, output);
+#endif
+    } catch (const json::exception &) {
+        return;  // a damaged or unknown record is simply not used
+    }  // GCOVR_EXCL_LINE implicit unwind cleanup
+#ifdef AV_GCOV
+    __gcov_dump();
+#endif
+    std::exit(0);  // GCOVR_EXCL_LINE gcov counts are written by the dump above, before this line runs
+}
+
 int run(const std::vector<std::string> &argv) {
     fs::path exe_path = own_exe_path();
 
@@ -854,6 +963,10 @@ int run(const std::vector<std::string> &argv) {
     auto repo_root = find_repo_root();
     if (!repo_root) {
         fallback_exec(argv, exe_path, std::nullopt, "not_a_repo");
+    }
+
+    if (*sub == "status" || *sub == "add") {
+        replay_if_unchanged(*repo_root, *sub, argv);
     }
 
     std::string exe_s = exe_path.u8string();

@@ -53,3 +53,10 @@ writable `AV_DATA_DIR`.
 - Merge commits store `parents[0]` in `parent_hash` + the rest in `extra_parents`;
   read endpoints reconstruct the full `parents` array.
 - Refs are namespaced `<project_id>/<branch>`; `/api/refs?project_id=` filters the prefix.
+
+## Accounts, plans and selling (v1.11.0)
+
+`accounts.py`, `passwords.py`, `oauth_login.py`, `mailer.py` (sign-up and sign-in) · `plans.json`, `pricing.py`, `plan_rules.py`, `plan_state.py`
+(prices and what a workspace may do) · `billing/` (Stripe, Paddle, fake) · `licenses.py`, `license_check.py` · `trials.py`, `usage.py`, `jobs.py` ·
+`platform_admin.py`, `support.py`, `owner_tool.py`, `price_book.py`, `launch_check.py` (owner and admin) · `trash.py`, `collab.py`, `alerts.py`,
+`org_rules.py`, `compliance.py`, `own_storage.py`, `public_pages.py` (plan features).

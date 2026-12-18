@@ -67,6 +67,13 @@ class Repo:
         return resolve_head(self.path)
 
     @staticmethod
+    def _refused(exc: Exception) -> None:
+        """A locked account or an ended plan reaches callers as its typed SDK error."""
+        code = getattr(exc, "av_code", None)
+        if code:
+            raise error_from_code(code, str(exc)) from None
+
+    @staticmethod
     def _fail(code: str, message: str) -> NoReturn:
         raise error_from_code(code, message)
 
@@ -184,7 +191,11 @@ class Repo:
         `tags_queued`, `tag_conflicts`, `remote`. `tags=True` also queues every local tag."""
         from av_cli import sync
 
-        return sync.push_queued(self.path, remote=remote, all_tags=tags)
+        try:
+            return sync.push_queued(self.path, remote=remote, all_tags=tags)
+        except Exception as exc:
+            self._refused(exc)
+            raise
 
     # -- fetch ------------------------------------------------------------------
 
@@ -221,6 +232,9 @@ class Repo:
             raise SDKError("unreachable_queued", str(exc)) from None
         except AetherVaultException as exc:
             raise SDKError("validation", str(exc)) from None
+        except Exception as exc:
+            self._refused(exc)
+            raise
 
     # -- tags / show -----------------------------------------------------------
 
@@ -783,7 +797,7 @@ class Repo:
         improver_id = improver_id or current_improver_id(self.path)
         client = self._client()
         reported = False
-        if improver_id and client.server_available() and client.upload_object(
+        if improver_id and not getattr(client, "locked", False) and client.server_available() and client.upload_object(
                 casobj.object_path(self.path, object_id), object_id):
             resp = client.session.post(f"{client.server_url}/api/canary-results", json={
                 "project_id": self._cfg()["project_id"], "improver_id": improver_id,

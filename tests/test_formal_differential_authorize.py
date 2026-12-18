@@ -27,9 +27,11 @@ def test_python_matches_the_lean_model():
             assert (authz.tenant_decision(g["caller"], g["status"]) == "allow") == want["allowed"], (index, g)
         elif kind == "last_admin":
             assert authz.last_admin_blocks_delete(g["is_admin"], g["others"]) == want["blocks"], (index, g)
+        elif kind == "read_only":
+            assert authz.is_read_only(g["granted"], g["token_scopes"], g["strict"]) == want["read_only"], (index, g)
         elif kind == "role_name":
             assert authz.role_name_allowed(g["name"]) == want["allowed"], (index, g)
-    assert kinds == {"has_scope", "effective", "can_grant", "unknown_scopes", "project_decision", "tenant_decision", "last_admin", "role_name"}
+    assert kinds == {"has_scope", "effective", "can_grant", "unknown_scopes", "project_decision", "tenant_decision", "last_admin", "role_name", "read_only"}
 
 
 def test_the_cases_cover_grants_and_refusals():

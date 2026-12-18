@@ -11,9 +11,10 @@ def test_the_sdk_table_equals_the_cli_table():
         "unreachable_queued": "UNREACHABLE_QUEUED", "merge_conflict": "CONFLICT", "validation": "VALIDATION",
         "policy_denied": "POLICY_DENIED", "budget_exhausted": "BUDGET_EXHAUSTED", "frozen": "FROZEN",
         "review_required": "REVIEW_REQUIRED", "scope_denied": "SCOPE_DENIED", "login_required": "LOGIN_REQUIRED",
-        "tenant_denied": "TENANT_DENIED"}.items()}
+        "tenant_denied": "TENANT_DENIED",
+        "plan_required": "PLAN_REQUIRED", "account_locked": "ACCOUNT_LOCKED"}.items()}
     assert sdk.EXIT_CODES == core._EXIT_CODES
-    assert sorted(sdk.EXIT_CODES.values()) == list(range(10, 23))
+    assert sorted(sdk.EXIT_CODES.values()) == list(range(10, 25))
 
 
 @pytest.mark.parametrize("code,exit_code", sorted(sdk.EXIT_CODES.items(), key=lambda kv: kv[1]))

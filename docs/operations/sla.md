@@ -17,6 +17,9 @@ starting point for a real commercial support agreement.
 Fill in real contact channels and hours before using this as an actual customer-facing
 document — placeholders above are illustrative, not live.
 
+Paid plans on the hosted cloud aim to answer within 3 business days (Pro), 2 (Team), 1 (Enterprise) or as contracted
+(Enterprise+); see [Support](support.md). The cloud is not on sale yet.
+
 ## Severity definitions
 
 | Severity | Definition | Example |

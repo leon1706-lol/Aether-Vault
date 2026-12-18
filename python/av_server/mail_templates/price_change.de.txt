@@ -1,0 +1,4 @@
+Aether-Vault: der Preis deines Tarifs {plan} ändert sich
+
+Ab {date} ändert sich dein Monatspreis von {old} auf {new} {currency} (zuzüglich Mehrwertsteuer). Die erste Rechnung danach nutzt den neuen Preis.
+Bist du nicht einverstanden, kündige vorher: "av billing cancel" oder die Abrechnungsseite in der App.

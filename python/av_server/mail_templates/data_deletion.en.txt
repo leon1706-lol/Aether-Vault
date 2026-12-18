@@ -1,0 +1,4 @@
+Your Aether-Vault cloud data will be deleted on {date}
+
+Your workspace has been read-only. Export your data or choose a plan before then:
+{link}

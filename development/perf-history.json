@@ -153,6 +153,57 @@
         "compute_status() (2000 files)": 446.36,
         "log() (150 commits)": 2677.34
       }
+    },
+    {
+      "date": "2026-12-17",
+      "version": "1.11.0",
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.14.10",
+      "probes": {
+        "Index.save() (500 entries)": 3.33,
+        "Index.load() (500 entries)": 3.06,
+        "load_config()": 4.05,
+        "iter_working_files() (2000 files)": 2.52,
+        "Storage stats (1000 objs)": 17.1,
+        "semdiff.diff_trees() (500 entries)": 1.2,
+        "commit_staged() (300 entries)": 26.5,
+        "compute_status() (2000 files)": 27.23,
+        "log() (150 commits)": 354.37
+      }
+    },
+    {
+      "date": "2026-12-18",
+      "version": "1.11.1",
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.14.10",
+      "probes": {
+        "Index.save() (500 entries)": 3.42,
+        "Index.load() (500 entries)": 3.17,
+        "load_config()": 4.4,
+        "iter_working_files() (2000 files)": 2.63,
+        "Storage stats (1000 objs)": 16.72,
+        "semdiff.diff_trees() (500 entries)": 1.18,
+        "commit_staged() (300 entries)": 26.76,
+        "compute_status() (2000 files)": 27.45,
+        "log() (150 commits)": 358.44
+      }
+    },
+    {
+      "date": "2026-12-18",
+      "version": "1.11.2",
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.14.10",
+      "probes": {
+        "Index.save() (500 entries)": 3.42,
+        "Index.load() (500 entries)": 3.17,
+        "load_config()": 4.4,
+        "iter_working_files() (2000 files)": 2.63,
+        "Storage stats (1000 objs)": 16.72,
+        "semdiff.diff_trees() (500 entries)": 1.18,
+        "commit_staged() (300 entries)": 26.76,
+        "compute_status() (2000 files)": 27.45,
+        "log() (150 commits)": 358.44
+      }
     }
   ]
 }

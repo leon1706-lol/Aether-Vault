@@ -33,4 +33,5 @@ import AetherVaultFormal.Physics
 import AetherVaultFormal.Aero
 import AetherVaultFormal.LeanInventory
 import AetherVaultFormal.Cdc
+import AetherVaultFormal.Plans
 import AetherVaultFormal.Real

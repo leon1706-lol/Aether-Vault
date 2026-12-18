@@ -17,6 +17,9 @@ SETTINGS_PATH = USER_CONFIG_DIR / "desktop.json"
 HEALTH_URL = "http://localhost:8000/api/health"
 CONTAINERS = ("aether-vault-db", "aether-vault-redis", "aether-vault-engine")
 START_TIMEOUT_SECONDS = 600
+#: service name -> (container, compose service)
+SERVICES = {"postgres": ("aether-vault-db", "db"), "redis": ("aether-vault-redis", "redis"),
+            "engine": ("aether-vault-engine", "aether-vault-engine")}
 
 
 def autostart_enabled(path: Path | None = None) -> bool:
@@ -98,3 +101,71 @@ def stop() -> dict:
     done = _docker(["stop", *CONTAINERS], 120)
     ok = bool(done and done.returncode == 0)
     return {"stopped": ok, "message": "backend stopped" if ok else "could not stop the containers (are they running?)"}
+
+
+def _wanted(service: str, action: str) -> list[str]:
+    """Service names an action on `service` covers; starting the engine also starts what it needs."""
+    if service == "all" or (service == "engine" and action == "start"):
+        return ["postgres", "redis", "engine"]
+    return [service]
+
+
+def running(service: str) -> bool:
+    done = _docker(["inspect", "--format", "{{.State.Running}}", SERVICES[service][0]], 30)
+    return bool(done and done.returncode == 0 and done.stdout.strip() == "true")
+
+
+def services() -> dict:
+    return {name: {"container": container, "running": running(name)} for name, (container, _) in SERVICES.items()}
+
+
+def needed_by_engine(service: str) -> bool:
+    """Whether stopping this service pulls something from under a running engine."""
+    return service in ("postgres", "redis") and running("engine")
+
+
+def start_service(service: str) -> dict:
+    """Starts one service (the engine with what it needs); a container that does not exist yet is created."""
+    if not docker_ready():
+        return {"ok": False, "message": "Docker is not installed or not running"}
+    names = _wanted(service, "start")
+    done = _docker(["start", *[SERVICES[n][0] for n in names]], 120)
+    if not (done and done.returncode == 0):
+        from . import docker_runtime
+        from . import main as _root
+
+        compose_file, _ = docker_runtime.resolve_compose_file(_root._find_source_root())
+        done = _docker(["compose", "-f", str(compose_file), "up", "-d", *[SERVICES[n][1] for n in names]],
+                       START_TIMEOUT_SECONDS)
+        if not (done and done.returncode == 0):
+            return {"ok": False, "message": f"could not start {service} (see `av backend logs {service}`)"}
+    if service in ("engine", "all") and not _wait_healthy():
+        return {"ok": False, "message": "containers started but the API did not answer in time"}
+    return {"ok": True, "message": f"{service} started"}
+
+
+def stop_service(service: str) -> dict:
+    """Stops containers; they and their data stay."""
+    names = _wanted(service, "stop")
+    done = _docker(["stop", *[SERVICES[n][0] for n in names]], 120)
+    ok = bool(done and done.returncode == 0)
+    return {"ok": ok, "message": f"{service} stopped" if ok else f"could not stop {service} (is it running?)"}
+
+
+def restart_service(service: str) -> dict:
+    stopped = stop_service(service)
+    if not stopped["ok"]:
+        return stopped
+    started = start_service(service)
+    return {**started, "message": f"{service} restarted" if started["ok"] else started["message"]}
+
+
+def logs(service: str, tail: int = 100) -> dict:
+    """The last lines of each container's log, by service."""
+    found = {}
+    for name in _wanted(service, "logs"):
+        done = _docker(["logs", "--tail", str(tail), SERVICES[name][0]], 60)
+        if not (done and done.returncode == 0):
+            return {"ok": False, "message": f"no log for {name} (does the container exist?)", "logs": found}
+        found[name] = (done.stdout + done.stderr).rstrip()
+    return {"ok": True, "message": "", "logs": found}

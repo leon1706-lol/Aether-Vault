@@ -50,7 +50,8 @@
   var link = document.querySelector("[data-os-link]");
   if (link) {
     var map = { Windows: "Aether-Vault_x64-setup.exe", macOS: "Aether-Vault_universal.dmg", Linux: "Aether-Vault_amd64.AppImage" };
-    link.setAttribute("href", link.getAttribute("data-base") + map[os]);
+    var base = link.getAttribute("data-base") || "";
+    if (/^https:\/\/github\.com\//.test(base)) link.setAttribute("href", base + map[os]);
   }
 
   // copy to clipboard with a short confirmation
@@ -80,21 +81,41 @@
     seen.observe(el);
   });
 
-  // problems page: filter chips
-  var chips = document.querySelectorAll(".chip[data-filter]");
-  chips.forEach(function (chip) {
-    chip.addEventListener("click", function () {
-      var group = chip.getAttribute("data-group"), value = chip.getAttribute("data-filter");
-      document.querySelectorAll('.chip[data-group="' + group + '"]').forEach(function (c) {
-        c.setAttribute("aria-pressed", c === chip ? "true" : "false");
-      });
-      var active = {};
-      document.querySelectorAll('.chip[aria-pressed="true"]').forEach(function (c) { active[c.getAttribute("data-group")] = c.getAttribute("data-filter"); });
-      document.querySelectorAll(".problem").forEach(function (card) {
-        var ok = (active.severity === "all" || card.getAttribute("data-severity") === active.severity)
-              && (active.status === "all" || card.getAttribute("data-status") === active.status);
+  // problems page: filter chips, search and sorting
+  var list = document.getElementById("problems");
+  if (list) {
+    var cards = Array.prototype.slice.call(list.children);
+    var search = document.getElementById("problem-search"), sort = document.getElementById("problem-sort");
+    var chips = Array.prototype.slice.call(document.querySelectorAll(".chip[data-filter]"));
+    var active = { severity: "all", status: "all" };
+    var number = function (card, name) { return Number(card.getAttribute("data-" + name)); };
+    var orders = {
+      open: function (a, b) { return number(a, "done") - number(b, "done") || number(b, "score") - number(a, "score") || number(b, "number") - number(a, "number"); },
+      severity: function (a, b) { return number(b, "score") - number(a, "score") || number(b, "number") - number(a, "number"); },
+      newest: function (a, b) { return number(b, "number") - number(a, "number"); }
+    };
+    var apply = function () {
+      var words = search.value.trim().toLowerCase(), shown = 0;
+      cards.slice().sort(orders[sort.value]).forEach(function (card) { list.appendChild(card); });
+      cards.forEach(function (card) {
+        var status = active.status === "all" || (active.status === "open" ? card.getAttribute("data-done") === "0" : card.getAttribute("data-status") === active.status);
+        var ok = status && (active.severity === "all" || card.getAttribute("data-severity") === active.severity)
+              && (!words || card.textContent.toLowerCase().indexOf(words) !== -1);
         card.hidden = !ok;
+        if (ok) shown += 1;
       });
-    });
-  });
+      document.getElementById("problem-count").textContent = shown + " shown";
+    };
+    var press = function (chip) {
+      var group = chip.getAttribute("data-group");
+      active[group] = chip.getAttribute("data-filter");
+      chips.forEach(function (c) { if (c.getAttribute("data-group") === group) c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
+      apply();
+    };
+    chips.forEach(function (chip) { chip.addEventListener("click", function () { press(chip); }); });
+    search.addEventListener("input", apply);
+    sort.addEventListener("change", apply);
+    var wanted = new URLSearchParams(window.location.search).get("status");
+    chips.forEach(function (chip) { if (chip.getAttribute("data-group") === "status" && chip.getAttribute("data-filter") === wanted) press(chip); });
+  }
 })();

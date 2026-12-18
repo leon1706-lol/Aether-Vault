@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { API_URL_STORAGE_KEY, apiBase, isDesktop, needsConnect, setApiBase } from "../config";
+import { API_URL_STORAGE_KEY, apiBase, isDesktop, needsConnect, setApiBase, setOnboarded } from "../config";
 
 afterEach(() => {
   window.localStorage.clear();
@@ -37,7 +37,9 @@ describe("desktop detection", () => {
     (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__ = {};
     expect(isDesktop()).toBe(true);
     expect(needsConnect()).toBe(true);
-    setApiBase("http://x");
+    setApiBase("http://x"); // saved by an older build: the first-start screen must still show
+    expect(needsConnect()).toBe(true);
+    setOnboarded();
     expect(needsConnect()).toBe(false);
   });
 });

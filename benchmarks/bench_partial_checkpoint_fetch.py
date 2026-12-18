@@ -336,7 +336,8 @@ def run(tool_order: list[str] | None = None) -> BenchmarkResult:
         title="Partial-Checkpoint Fetch (Layer-Level Pull)",
         description=(
             f"Fetching one {LAYER_SIZE_MB}MB layer of a {LAYER_COUNT * LAYER_SIZE_MB}MB checkpoint "
-            "vs the whole thing, from a real remote with local objects cleared first."
+            "vs the whole thing, from a real remote with local objects cleared first. "
+            "In the Python API row MLflow copies a local file, while Aether-Vault goes over HTTP to the registry."
         ),
         tool_order=tool_order,
         rows=rows,

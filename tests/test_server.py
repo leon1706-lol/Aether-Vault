@@ -75,6 +75,7 @@ os.environ.setdefault("AV_DB_MAX_OVERFLOW", "3")
 
 import python.av_server.server as server_module  # noqa: E402
 from python.av_server.server import app, validate_ref_name  # noqa: E402
+from python.av_server.models import PLATFORM_TABLES, WORKSPACE_TABLES  # noqa: E402
 from python.av_server.storage import CASStorage  # noqa: E402
 
 
@@ -117,7 +118,8 @@ async def _truncate_all() -> None:
             " causal_links, strategy_entries, lessons, reviews, critiques, blackboard_entries,"
             " sandbox_jobs, tool_manifests, action_logs,"
             " projects, users, user_identities, groups, group_members, role_bindings,"
-            " api_tokens, sso_providers, sessions CASCADE"
+            " api_tokens, sso_providers, sessions,"
+            f" {', '.join(PLATFORM_TABLES + WORKSPACE_TABLES)} CASCADE"
         )
         # Roles a test created (the seeded built-ins stay).
         await conn.execute("DELETE FROM roles WHERE builtin IS NOT TRUE")
@@ -556,7 +558,7 @@ def test_download_object_supports_range_and_immutable_caching(db):
     full = db.get(f"/api/objects/{h}")
     assert full.status_code == 200
     assert full.headers["etag"] == f'"{h}"'
-    assert full.headers["cache-control"] == "public, max-age=31536000, immutable"
+    assert full.headers["cache-control"] == "private, max-age=31536000, immutable"
     assert full.headers["accept-ranges"] == "bytes"
 
     ranged = db.get(f"/api/objects/{h}", headers={"Range": "bytes=100-199"})
@@ -1058,7 +1060,7 @@ def test_alembic_brings_schema_to_head(db):
             await conn.close()
 
     version, tables = asyncio.run(_probe())
-    assert version == "0019"  # current migration head — bump alongside new revisions
+    assert version == "0024"  # current migration head — bump alongside new revisions
     assert {"objects", "trees", "commits", "refs", "alembic_version"} <= tables
     assert {"extra_parents"} <= _pg_columns("commits")
     assert {"chunks"} <= _pg_columns("trees")
@@ -1196,7 +1198,7 @@ def test_legacy_database_is_healed_and_stamped(db):
         finally:
             await conn.close()
 
-    assert asyncio.run(_version()) == "0019"  # stamps to CURRENT head, not a hardcoded rev
+    assert asyncio.run(_version()) == "0024"  # stamps to CURRENT head, not a hardcoded rev
 
 
 def test_migration_chain_downgrades_and_reupgrades_cleanly(db):
@@ -1238,7 +1240,7 @@ def test_migration_chain_downgrades_and_reupgrades_cleanly(db):
         command.upgrade(cfg, "head")
 
         version = asyncio.run(_version_after())
-        assert version == "0019"
+        assert version == "0024"
         tables_at_head = asyncio.run(_tables())
         assert {"objects", "trees", "commits", "refs", "runs", "webhooks",
                 "audit_log", "webhook_deliveries", "events",

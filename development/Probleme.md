@@ -13,6 +13,68 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 250. The v1.11.0 release published no engine image or desktop app
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-18)
+
+**Problem:** a `${{ }}` nested inside the Docker Hub tag expression was passed on as text, so the image build failed on an invalid tag; the desktop builds failed because the updater signing key secret was not set, the macOS launcher job ran out of its 12 minutes, and the macOS desktop job was cancelled before its first step because GitHub retired the `macos-14` runner image. PyPI and the GitHub release were already out.
+**Fix:** the tag uses `format()`, the rollback drill picks the nearest older tag that has an image, a missing signing key builds without update payloads, the launcher job has 30 minutes, and the desktop build uses `macos-latest`.
+**Verification:** the v1.11.2 release run, with the image on GHCR and Docker Hub and the desktop installers on the release.
+
+### 249. The price calculator hid storage costs
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-17)
+
+**Problem:** the storage limit defaulted to 0, so any amount of data gave the same price, and choosing Pro with more than one user showed only an error.
+**Fix:** an empty limit means no limit, Pro fixes the users at one, and the total is broken down.
+**Verification:** `webui/src/app/__tests__/pricing-calculator.test.ts` and a browser run of the built page.
+
+### 248. SAML sign-in could not work in the engine image
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-17)
+
+**Problem:** the SAML callback reads a posted form, which needs `python-multipart`; no extra listed it, so the shipped image answered every SAML response with an error. CI never ran the SAML tests, so nothing noticed.
+**Fix:** `python-multipart` is part of the `saml` extra, and the database job installs that extra.
+**Verification:** `tests/test_server_saml.py` in the `server-tests` CI job.
+
+### 247. Batch download failed without the database when one object was missing
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-17)
+
+**Problem:** V1.11.0 looks up missing files in a workspace's own bucket through the database, so with the database down `/api/sync/batch-download` answered with an error instead of the files on disk.
+**Fix:** The lookup treats an unreachable database as "nothing in a bucket".
+**Verification:** `tests/test_batch_download.py::test_server_streams_each_known_object_and_omits_unknown_ones`, which now runs with the database unreachable; the CI Linux jobs found it.
+
+### 246. Tests added their own keys to the shipped license key list
+
+**Status:** fixed (v1.11.0) · high
+
+**Problem:** A test run of `av owner license-keygen` wrote to the packaged `license_keys.json`, so 11 test public keys, which the server and CLI would trust, reached local checkpoint commits (never pushed).
+
+**Fix:** The file is empty again and an autouse fixture points every test at a copy.
+
+**Verification:** The command matrix, license and owner tests leave the file unchanged.
+
+### 245. The desktop app's first-start screen was skipped
+
+**Status:** fixed (v1.11.0) · medium
+
+**Problem:** The app showed Connect only when no `av.apiUrl` was stored, and the webview keeps that value across installs, so an address saved by an older build skipped the screen.
+
+**Fix:** The screen is keyed on its own `av.onboarded` flag, set when a first-start choice is completed.
+
+**Verification:** `config.test.ts` (a stored address still shows the screen) and a run of the built app.
+
+### 244. The contract-matrix test started and stopped the real containers
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (v1.11.0)
+
+**Problem:** the matrix runs every command, and `av backend start|stop` call `docker start|stop` on containers by name, so a compose sandbox did not protect the developer's running stack.
+**Fix:** the matrix sandbox fakes `backend._docker` and the health probe.
+**Verification:** `docker events` showed the start/stop pair during the old run; after the fix the database and cache containers stay up through the whole matrix.
+
+---
+
 ### 243. `av restore` left `av status` reporting the restored file as modified
 
 **Severity:** 3/10 · **Status:** 🟢 `fixed` (v1.10.0)

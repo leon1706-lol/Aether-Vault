@@ -35,7 +35,12 @@ def _parse(body: bytes) -> dict[str, bytes]:
 
 
 @pytest.fixture()
-def api():
+def api(monkeypatch):
+    def unreachable():
+        raise ConnectionRefusedError("database is down")
+
+    # Files on disk are served without a database, also when one object is missing.
+    monkeypatch.setattr(server_module.own_storage, "async_session_factory", unreachable)
     return TestClient(server_module.app)
 
 

@@ -1,0 +1,4 @@
+Support answered: {subject}
+
+There is a new answer to your support ticket. Read it in the app:
+{link}

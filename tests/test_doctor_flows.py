@@ -159,3 +159,57 @@ def test_pending_queue_fix_modes(repo, monkeypatch):
     assert "Removed 1 leftover temp file" in removed.output and "issue(s) fixed" in removed.output
     (repo / ".av" / "commits" / "y.tmp.1").write_text("j")
     assert "Would remove 1 leftover" in av("doctor", "--fix", "--dry-run").output
+
+
+def test_project_scoped_bindings_are_pointed_out(repo, monkeypatch):
+    from types import SimpleNamespace
+
+    from python.av_cli import cmd_maintenance
+
+    bindings = [{"scope_type": "project"}, {"scope_type": "tenant"}]
+    answer = SimpleNamespace(status_code=200, json=lambda: {"bindings": bindings})
+    client = SimpleNamespace(server_url="http://x", session=SimpleNamespace(get=lambda url, timeout: answer))
+    assert cmd_maintenance._project_bindings(client) == 1
+    answer.status_code = 403
+    assert cmd_maintenance._project_bindings(client) == 0
+    assert cmd_maintenance._project_bindings(SimpleNamespace()) == 0
+    Remote.up = True
+    monkeypatch.setattr(cmd_maintenance, "_project_bindings", lambda c: 2)
+    assert any("limited to one project" in m for m in messages(report(av("--output", "json", "doctor"))))
+
+
+def test_loose_private_keys_are_reported_and_fixed(repo, monkeypatch):
+    from python.av_cli import cmd_maintenance
+
+    keys = repo / ".av" / "keys"
+    keys.mkdir(parents=True, exist_ok=True)
+    (keys / "signing.pem").write_text("secret")
+    monkeypatch.setattr(cmd_maintenance, "_POSIX", True)
+    seen: list = []
+    monkeypatch.setattr(cmd_maintenance.os, "chmod", lambda path, mode: seen.append((path.name, mode)))
+    monkeypatch.setattr(cmd_maintenance, "_loose_private_keys", lambda directory: [keys / "signing.pem"])
+
+    assert any("Private key(s) readable" in m for m in messages(report(av("--output", "json", "doctor"))))
+    preview = messages(report(av("--output", "json", "doctor", "--fix", "--dry-run")))
+    assert any("Would set 0600" in m for m in preview) and seen == []
+    assert any("Set 0600" in m for m in messages(report(av("--output", "json", "doctor", "--fix"))))
+    assert seen == [("signing.pem", 0o600)]
+
+
+def test_loose_private_key_detection_follows_the_mode_bits(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from python.av_cli import cmd_maintenance
+
+    (tmp_path / "signing.pem").write_text("k")
+    monkeypatch.setattr(cmd_maintenance, "_POSIX", False)
+    assert cmd_maintenance._loose_private_keys(tmp_path) == []
+    monkeypatch.setattr(cmd_maintenance, "_POSIX", True)
+    assert cmd_maintenance._loose_private_keys(tmp_path / "absent") == []
+    modes = iter([0o100600, 0o100601, 0o100640])
+    monkeypatch.setattr(cmd_maintenance.Path, "stat", lambda self, **kw: SimpleNamespace(st_mode=next(modes), st_size=1))
+    monkeypatch.setattr(cmd_maintenance.Path, "is_dir", lambda self: True)
+    monkeypatch.setattr(cmd_maintenance.Path, "rglob", lambda self, pattern: [tmp_path / "signing.pem"])
+    assert cmd_maintenance._loose_private_keys(tmp_path) == []
+    assert cmd_maintenance._loose_private_keys(tmp_path)
+    assert cmd_maintenance._loose_private_keys(tmp_path)

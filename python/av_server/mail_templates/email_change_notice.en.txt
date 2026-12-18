@@ -1,0 +1,5 @@
+Your Aether-Vault address is being changed
+
+Someone signed in to your account asked to change its address to {new_email}.
+If this was not you, set a new password now:
+{link}

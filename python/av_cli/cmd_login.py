@@ -22,6 +22,27 @@ def _resolve_url(url_opt: str | None) -> str:
     return "http://localhost:8000"
 
 
+def _has_accounts(url: str) -> bool:
+    import requests
+
+    try:
+        resp = requests.get(f"{url}/api/account/options", timeout=10)
+        return resp.status_code == 200 and resp.json().get("enabled") is True
+    except Exception:
+        return False  # the sign-in below reports what is wrong
+
+
+def _account_login(url: str, *, open_browser: bool) -> None:
+    from . import account_api
+
+    tokens = account_api.device_sign_in(url, open_browser=open_browser)
+    name, me = account_api.store_sign_in(url, tokens)
+    if current_output_mode() == "json":
+        emit_json(None, "login", data={"url": url, "username": me.get("email") or me.get("username"), "account": name})
+        return
+    click.secho(f"Logged in as {name} on {url}.", fg="green")
+
+
 @click.command(name="login")
 @click.option("--provider", "provider_id", default=None,
               help="SSO provider id (see `av idp list`). Required when the server has "
@@ -39,6 +60,9 @@ def login(provider_id: str | None, url_opt: str | None, no_browser: bool) -> Non
     ctx = click.get_current_context(silent=True)
 
     if not provider_id:
+        if _has_accounts(url):
+            _account_login(url, open_browser=not no_browser)
+            return
         try:
             resp = requests.get(f"{url}/api/sso-providers", timeout=10)
         except Exception:
@@ -129,6 +153,10 @@ def logout() -> None:
     """Clear the locally stored SSO session (does not revoke it server-side -- use
     `av token revoke` for a static token, or ask an admin to revoke your session row)."""
     session_store.clear_session()
+    from . import accounts_store
+
+    if accounts_store.exists():
+        accounts_store.sign_out()
     ctx = click.get_current_context(silent=True)
     if current_output_mode() == "json":
         emit_json(ctx, "logout", data={"logged_out": True})

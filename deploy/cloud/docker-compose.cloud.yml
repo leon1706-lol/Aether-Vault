@@ -1,0 +1,97 @@
+# The cloud on one server: only Caddy is reachable from outside (ports 80 and 443). Start it with ./deploy.sh, which
+# writes .env with random passwords first.
+name: aether-cloud
+services:
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      AV_DOMAIN: ${AV_DOMAIN:?set AV_DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - engine
+    restart: unless-stopped
+
+  engine:
+    build:
+      context: ../..
+      target: engine
+    container_name: aether-cloud-engine
+    env_file: .env
+    environment:
+      AV_EDITION: cloud
+      AV_DATA_DIR: /data
+      AV_PUBLIC_URL: https://${AV_DOMAIN}
+      AV_WEBUI_URL: https://${AV_DOMAIN}
+      AV_TENANCY_ENFORCE: '1'
+      AV_CAS_ISOLATION: isolated
+      AV_AUDIT_SIGNING_KEY_PATH: /data/audit-signing.pem
+      DATABASE_URL: postgresql+asyncpg://av_user:${POSTGRES_PASSWORD}@db:5432/aether_vault
+      AV_APP_DATABASE_URL: postgresql+asyncpg://av_app:${AV_APP_PASSWORD}@db:5432/aether_vault
+      REDIS_URL: redis://redis:6379/0
+      # Requests arrive through Caddy on the internal network: trust its forwarded address.
+      FORWARDED_ALLOW_IPS: '*'
+      NODE_ENV: production
+    volumes:
+      - vault_data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: av_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run ./deploy.sh}
+      POSTGRES_DB: aether_vault
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U av_user -d aether_vault"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis/redis-stack-server:latest
+    environment:
+      - REDIS_ARGS=--maxmemory 256mb --maxmemory-policy volatile-lru
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backup:
+    build: ./backup
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:?run ./deploy.sh}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+    volumes:
+      - vault_data:/vault:ro
+      - ./backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  vault_data:
+  postgres_data:
+  redis_data:
+  caddy_data:
+  caddy_config:

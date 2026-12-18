@@ -1,0 +1,3 @@
+Aether-Vault alert
+
+{text}

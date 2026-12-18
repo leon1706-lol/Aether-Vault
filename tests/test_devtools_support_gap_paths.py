@@ -143,3 +143,15 @@ def test_support_bundle_refuses_to_write_a_raw_token(tmp_path, monkeypatch):
     result = av("support-bundle", str(tmp_path / "b2"))
     assert result.exit_code != 0 and "raw token" in result.output
     assert not (tmp_path / "b2" / "bundle.json").exists()
+
+
+def test_speed_check_flags_a_probe_over_its_budget(monkeypatch, capsys):
+    import shutil
+
+    from python.av_cli import cmd_devtools, speedcheck
+
+    monkeypatch.setattr(speedcheck, "run_synthetic_probes", lambda *a: [("slow one", 9.0, 1.0), ("free one", 2.0, None)])
+    monkeypatch.setattr(shutil, "which", lambda name: None)
+    cmd_devtools._print_synthetic_speed_check()
+    out = capsys.readouterr().out
+    assert "SLOW" in out and "1 of 2 probes exceeded" in out

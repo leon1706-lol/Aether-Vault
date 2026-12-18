@@ -84,9 +84,13 @@ def discovery(native_repo, **fields) -> Path:
     return path
 
 
+# Each fallback runs Python, which would otherwise start a real daemon that overwrites the test's discovery file.
+NO_SPAWN = {"AV_DAEMON": "0"}
+
+
 def run(native_repo, *args, env=None, cwd=None, launcher=None):
     return subprocess.run([launcher or LAUNCHER, *args], cwd=str(cwd or native_repo), capture_output=True, text=True,
-                          env=env or _clean_env(), timeout=30)
+                          env={**(env or _clean_env()), **NO_SPAWN}, timeout=30)
 
 
 def key_file(tmp_path, token="secret-token\n") -> str:

@@ -4,7 +4,8 @@ A test suite that passes proves little if it would also pass with the code broke
 a constant moved by one, `+` swapped for `-`), runs that module's tests, and counts a change the tests did not notice as a survivor. A survivor in a safety or admission path needs a test that
 kills it, or a written reason it changes nothing (an equivalent mutant). It samples a fixed number of sites per file with a fixed seed, so a run is repeatable.
 
-It edits the real file in place and restores it in a `finally` (and checks the restore); never run it while you are editing those files.
+It mutates a temporary copy of the checkout, never the real files: a killed run cannot leave a changed module behind. The copy holds the
+tracked and untracked (not ignored) files plus the compiled C++ module.
 
     python scripts/mutation_check.py --out development/mutation-report.json [--max-per-file 40] [--only python/av_cli/merge.py]
 """
@@ -13,10 +14,14 @@ from __future__ import annotations
 
 import argparse
 import ast
+import contextlib
 import json
+import os
 import random
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -37,6 +42,13 @@ TARGETS: dict[str, tuple[str, ...]] = {
     "python/av_cli/signing.py": ("tests/test_signing.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_signing_canonical.py"),
     "python/av_server/audit_chain.py": ("tests/test_audit_coverage.py", "tests/test_fuzz_targets.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_audit_chain.py"),
     "python/av_cli/audit_chain_verify.py": ("tests/test_audit_coverage.py", "tests/test_fuzz_targets.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_audit_chain.py"),
+    "python/av_server/plan_rules.py": ("tests/test_plan_pricing.py", "tests/test_formal_differential_plans.py"),
+    "python/av_server/pricing.py": ("tests/test_plan_pricing.py",),
+    "python/av_server/license_check.py": ("tests/test_license_check.py",),
+    "python/av_server/licenses.py": ("tests/test_boundaries_money.py", "tests/test_licenses.py"),
+    "python/av_server/trials.py": ("tests/test_boundaries_money.py", "tests/test_trial_and_jobs.py"),
+    "python/av_server/billing/service.py": ("tests/test_boundaries_money.py", "tests/test_billing.py", "tests/test_gap_billing.py"),
+    "python/av_server/accounts.py": ("tests/test_boundaries_money.py", "tests/test_accounts.py", "tests/test_gap_accounts_server.py"),
     "python/av_cli/core.py": ("tests/test_ignore_rules.py", "tests/test_formal_differential_ignore_rules.py"),
 }
 # core.py is large; only its ignore-rule functions are in scope.
@@ -115,11 +127,43 @@ def sample(found: list[Site], limit: int, seed: int) -> list[Site]:
     return sorted(rng.sample(found, limit), key=lambda site: site.index)
 
 
+#: Git-ignored files a test run still needs.
+BUILT_FILES = ("python/aether_core*.pyd", "python/aether_core*.so", "python/av_cli/_version.py")
+
+
+def snapshot_files(root: Path) -> list[str]:
+    """Relative paths of everything the isolated copy needs."""
+    listed = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=root, capture_output=True, check=True)
+    names = {name for name in listed.stdout.decode("utf-8").split("\0") if name}
+    for pattern in BUILT_FILES:
+        names.update(found.relative_to(root).as_posix() for found in root.glob(pattern))
+    return sorted(name for name in names if (root / name).is_file())
+
+
+@contextlib.contextmanager
+def isolated_copy():
+    """Points `ROOT` at a throwaway copy of the checkout for the duration of the block."""
+    global ROOT
+    real = ROOT
+    with tempfile.TemporaryDirectory(prefix="av-mutation-", ignore_cleanup_errors=True) as tmp:
+        copy = Path(tmp) / "repo"
+        for name in snapshot_files(real):
+            (copy / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(real / name, copy / name)
+        ROOT = copy
+        try:
+            yield copy
+        finally:
+            ROOT = real
+
+
 def run_tests(tests: tuple[str, ...], timeout: float) -> bool:
     """True when the tests pass (the change went unnoticed). A timeout or a crash counts as noticed."""
     command = [sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", "-p", "no:randomly", "--no-header", *[t for t in tests if (ROOT / t).exists()]]
+    # The copy must win over the editable install, which points at the real checkout.
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(ROOT), str(ROOT / "python")]), "AV_NO_DAEMON": "1"}
     try:
-        result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=timeout, check=False)
+        result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, timeout=timeout, check=False)
     except subprocess.TimeoutExpired:
         return False
     return result.returncode == 0
@@ -164,12 +208,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     started = time.time()
     report = {"seed": args.seed, "max_per_file": args.max_per_file, "files": []}
-    for relative, tests in TARGETS.items():
-        if args.only and relative not in args.only:
-            continue
-        result = check_file(relative, tests, limit=args.max_per_file, seed=args.seed, timeout=args.timeout)
-        report["files"].append(result)
-        print(json.dumps({key: result.get(key) for key in ("file", "tried", "killed", "survived", "kill_rate", "error")}), flush=True)
+    with isolated_copy():
+        for relative, tests in TARGETS.items():
+            if args.only and relative not in args.only:
+                continue
+            result = check_file(relative, tests, limit=args.max_per_file, seed=args.seed, timeout=args.timeout)
+            report["files"].append(result)
+            print(json.dumps({key: result.get(key) for key in ("file", "tried", "killed", "survived", "kill_rate", "error")}), flush=True)
     report["seconds"] = round(time.time() - started)
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(report, indent=1), encoding="utf-8", newline="\n")

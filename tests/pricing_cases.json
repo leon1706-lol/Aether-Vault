@@ -1,0 +1,16 @@
+[
+  {"name": "enterprise extra users and storage with a discount", "plan": "enterprise", "users": 30, "stored_gb": 5100, "cap": 100000, "discounts": [30], "total": 75830},
+  {"name": "pro", "plan": "pro", "users": 1, "stored_gb": 0, "total": 800},
+  {"name": "team of five", "plan": "team", "users": 5, "stored_gb": 1250, "total": 7500},
+  {"name": "team over storage without consent", "plan": "team", "users": 1, "stored_gb": 1000, "total": 1500},
+  {"name": "team over storage", "plan": "team", "users": 1, "stored_gb": 350, "cap": 100000, "total": 1800},
+  {"name": "enterprise of ten", "plan": "enterprise", "users": 10, "stored_gb": 5000, "total": 49900},
+  {"name": "enterprise eleventh user", "plan": "enterprise", "users": 11, "stored_gb": 0, "total": 52800},
+  {"name": "enterprise of thirty", "plan": "enterprise", "users": 30, "stored_gb": 0, "total": 107900},
+  {"name": "one extra terabyte", "plan": "enterprise", "users": 10, "stored_gb": 6000, "cap": 100000, "total": 52900},
+  {"name": "storage capped", "plan": "enterprise", "users": 10, "stored_gb": 6000, "cap": 1000, "total": 50900},
+  {"name": "founding enterprise", "plan": "enterprise", "users": 10, "stored_gb": 0, "discounts": [30], "total": 34930},
+  {"name": "largest discount only, not on storage", "plan": "enterprise", "users": 10, "stored_gb": 6000, "cap": 100000, "discounts": [30, 50], "total": 27950},
+  {"name": "half a cent rounds up", "plan": "pro", "users": 1, "stored_gb": 0, "discounts": [31], "total": 552},
+  {"name": "enterprise plus has no user charge", "plan": "enterprise_plus", "users": 500, "stored_gb": 20000, "total": 299000}
+]

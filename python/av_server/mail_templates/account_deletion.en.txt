@@ -1,0 +1,4 @@
+Your Aether-Vault account will be deleted
+
+Deletion is planned for {date}. Sign in before then to keep the account:
+{link}

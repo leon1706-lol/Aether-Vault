@@ -32,6 +32,11 @@ def canGrant (creator : Option (List String)) (perms : List String) : Bool :=
     | some l => l
   held.contains "*" || perms.all (fun p => held.contains p)
 
+/-- `is_read_only`: the token's own list is only `read`, or the roles' scopes are; no role at all is read-only
+only when `strict`. -/
+def isReadOnly (granted token : List String) (strict : Bool) : Bool :=
+  (!token.isEmpty && token.all (· == "read")) || (if granted.isEmpty then strict else granted.all (· == "read"))
+
 def isWrite (m : String) : Bool := ["POST", "PUT", "PATCH", "DELETE"].contains m.toUpper
 
 inductive Decision | allow | deny | notFound
@@ -167,5 +172,20 @@ theorem not_last_admin_free (n : Nat) (h : 0 < n) : lastAdminBlocks true n = fal
   simp [lastAdminBlocks]; omega
 
 theorem non_admin_deletable (n : Nat) : lastAdminBlocks false n = false := rfl
+
+/-- A token narrowed to `read` never writes, whatever its roles say. -/
+theorem read_token_is_read_only (granted : List String) (strict : Bool) : isReadOnly granted ["read"] strict = true := by
+  simp [isReadOnly]
+
+/-- A role scope other than `read` keeps write access for a token without its own list. -/
+theorem writer_is_not_read_only (granted : List String) (s : String) (hs : s ∈ granted) (h : s ≠ "read") (strict : Bool) :
+    isReadOnly granted [] strict = false := by
+  cases granted with
+  | nil => simp at hs
+  | cons x xs =>
+    have hall : (x :: xs).all (· == "read") = false := by
+      rw [List.all_eq_false]
+      exact ⟨s, hs, by simpa using h⟩
+    simpa [isReadOnly] using hall
 
 end AetherVaultFormal.Authorize

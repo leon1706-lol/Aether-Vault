@@ -163,7 +163,9 @@ system_session_factory = sessionmaker(
 
 @event.listens_for(TenantScopedSession, "after_begin")
 def _apply_bypass_rls(session, transaction, connection) -> None:
-    if not TENANCY_ENFORCE or not session.info.get("bypass_rls"):
+    # Not gated on TENANCY_ENFORCE: platform tables are policed even on a server without tenancy.
+    dialect = getattr(connection, "dialect", None)
+    if not session.info.get("bypass_rls") or (dialect is not None and dialect.name != "postgresql"):
         return
     connection.execute(text("SELECT set_config('app.bypass_rls', 'true', true)"))
 
@@ -188,14 +190,17 @@ _LEGACY_COLUMNS = {
     # left as a documented, deliberate gap rather than in scope for this ADD-COLUMN tool.
     "objects": {"tenant_id": _TENANT_ID_DDL},
     "trees": {"chunks": "JSON", "tenant_id": _TENANT_ID_DDL},
-    "refs": {"tenant_id": _TENANT_ID_DDL},
+    "refs": {"tenant_id": _TENANT_ID_DDL, "deleted_at": "TIMESTAMP"},
+    "users": {"account_id": "TEXT"},
+    "sessions": {"account_id": "TEXT", "family": "TEXT"},
+    "projects": {"deleted_at": "TIMESTAMP"},
     "run_commits": {"tenant_id": _TENANT_ID_DDL},
     "events": {"tenant_id": _TENANT_ID_DDL},
     # chain_hash healed NULLABLE here; _heal_audit_chain_hash() below runs the real
     # backfill right after this ADD COLUMN, then sets NOT NULL itself, since a bare DDL
     # default can't express "each row's own computed hash".
     "audit_log": {"status_code": "INTEGER", "tenant_id": _TENANT_ID_DDL,
-                  "chain_hash": "VARCHAR", "signature": "VARCHAR"},
+                  "chain_hash": "VARCHAR", "signature": "VARCHAR", "pruned_prev": "VARCHAR"},
     "webhooks": {
         "last_success_at": "TIMESTAMP",
         "last_failure_at": "TIMESTAMP",

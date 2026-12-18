@@ -67,6 +67,12 @@ unchanged) and `benchmark-results-1.0` (`av benchmark --dump-results`, internal 
 **V1.9.0:** `av prove` (dev-only, no JSON envelope, like `test`/`benchmark`) builds the Lean specs; the case files in
 `tests/formal_cases/` are internal and carry a `spec_sha256`.
 
+## Accounts and plans (v1.11.0)
+
+Two exit codes matter to an unattended loop: `plan_required` (23) means a trial, subscription or license ended or a limit is
+reached, and `account_locked` (24) means the account's PIN lock is on. Neither loses work: `commit` still saves and queues
+(exit 0 with a `queued_reason`), and `av push` delivers once the cause is gone. Do not retry either in a loop; report it.
+
 ## Where the underlying contracts are described in prose
 
 `development/architecture.md`'s per-subsystem contract sections (Commit, Merge, Runs,

@@ -1,0 +1,6 @@
+Bestätige deine Aether-Vault-Adresse
+
+Öffne diesen Link und klicke auf Bestätigen:
+{link}
+
+Der Link gilt 24 Stunden. Wenn du dich nicht angemeldet hast, ignoriere diese Mail.

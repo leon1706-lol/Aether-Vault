@@ -88,3 +88,8 @@ shared logic lives in `core.py`, commands live one-feature-per `cmd_*.py`, and
   `commit_scoped_paths()`. Never build a second persist path.
 - **Offline resilience is sacred**: unreachable/401 pushes queue in
   `.av/pending_push` and drain later; nothing network-fatal ever loses a commit.
+
+## Accounts and plans (v1.11.0)
+
+`accounts_store.py` and `account_api.py` (accounts, PIN, sessions), `cmd_account.py`, `cmd_cloud.py`, `cmd_trial.py`, `cmd_billing.py`,
+`cmd_license.py`, `cmd_owner.py`, `cmd_owner_price.py`, `device.py`. `statcache.py` records `status` / `add .` for the native launcher.

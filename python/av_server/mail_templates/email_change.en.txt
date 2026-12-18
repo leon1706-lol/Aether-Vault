@@ -1,0 +1,6 @@
+Confirm your new Aether-Vault address
+
+Open this link and press Confirm:
+{link}
+
+The link works for 24 hours.

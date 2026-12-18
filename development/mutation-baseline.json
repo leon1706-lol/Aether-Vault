@@ -70,6 +70,57 @@
     "python/av_cli/core.py": {
       "tried": 20,
       "survivors": []
+    },
+    "python/av_server/plan_rules.py": {
+      "tried": 10,
+      "survivors": []
+    },
+    "python/av_server/pricing.py": {
+      "tried": 32,
+      "survivors": []
+    },
+    "python/av_server/license_check.py": {
+      "tried": 19,
+      "survivors": []
+    },
+    "python/av_server/licenses.py": {
+      "tried": 40,
+      "survivors": [
+        {
+          "kind": "int",
+          "count": 1,
+          "reason": "The revoke route's length limit of 64 or 65: the pattern check after it refuses 65 characters with the same answer."
+        }
+      ]
+    },
+    "python/av_server/trials.py": {
+      "tried": 40,
+      "survivors": []
+    },
+    "python/av_server/billing/service.py": {
+      "tried": 40,
+      "survivors": [
+        {
+          "kind": "compare",
+          "count": 1,
+          "reason": "An end date equal to now: keeping it or writing now gives the same value."
+        },
+        {
+          "kind": "bool",
+          "count": 1,
+          "reason": "The default of the row-lock flag: it changes locking between requests, not any result."
+        }
+      ]
+    },
+    "python/av_server/accounts.py": {
+      "tried": 40,
+      "survivors": [
+        {
+          "kind": "compare",
+          "count": 1,
+          "reason": "An invite expiring at exactly this microsecond counts as usable or not: no observable difference."
+        }
+      ]
     }
   }
 }

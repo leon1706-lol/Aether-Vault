@@ -1,0 +1,20 @@
+# AV_DOMAIN=localhost gives a self-signed certificate for a trial run; a real domain gets one from Let's Encrypt.
+{$AV_DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Content-Security-Policy "frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+		-Server
+	}
+
+	@api path /api/* /scim/*
+	handle @api {
+		reverse_proxy engine:8000
+	}
+	handle {
+		reverse_proxy engine:3000
+	}
+}

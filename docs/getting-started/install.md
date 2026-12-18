@@ -40,6 +40,11 @@ cd Aether-Vault
 pip install -e .[dev]
 ```
 
+## Accounts, the cloud and the desktop app
+
+Nothing on this page needs an account. Accounts, plans and cloud sync are optional: [Accounts](../guide/accounts.md),
+[Cloud sync](../guide/cloud-sync.md) and the [Desktop app](../guide/desktop-app.md).
+
 ## Verify an install
 
 ```bash

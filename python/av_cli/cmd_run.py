@@ -137,7 +137,7 @@ def finish(metrics_raw: tuple, as_failed: bool) -> None:
     endpoint = f"/api/runs/{run_id}/{'fail' if as_failed else 'complete'}"
     client = _client(repo_root)
     delivered = False
-    if client.server_available():
+    if not getattr(client, "locked", False) and client.server_available():
         try:
             resp = client.session.post(f"{client.server_url}{endpoint}",
                                        json={"metrics_summary": summary})

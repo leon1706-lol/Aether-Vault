@@ -57,6 +57,15 @@ def can_grant(creator_scopes: Iterable[str] | None, permissions: Iterable[str]) 
     return WILDCARD in held or set(permissions) <= held
 
 
+def is_read_only(granted: Iterable[str] | None, token_scopes: Iterable[str] | None, strict: bool = False) -> bool:
+    """True when only `read` is held, by roles or by the token's own list. A caller with no role at all is
+    read-only only when `strict` (cloud); self-hosted tokens minted without roles keep writing."""
+    if token_scopes and set(token_scopes) == {"read"}:
+        return True
+    held = set(granted or [])
+    return held == {"read"} if held else strict
+
+
 def role_name_allowed(name: str, builtin_names: Iterable[str] = BUILTIN_ROLE_NAMES) -> bool:
     """Custom roles may not reuse a built-in name (built-ins are immutable)."""
     return bool(name) and name.strip().lower() not in {b.lower() for b in builtin_names}

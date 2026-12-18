@@ -33,6 +33,7 @@ import pytest
 from click.testing import CliRunner
 
 from python.av_cli import daemon as daemon_module
+from python.av_cli import statcache
 from python.av_cli import daemon_common
 from python.av_cli.daemon_protocol import PROTOCOL_VERSION
 from python.av_cli.main import cli
@@ -247,3 +248,49 @@ def test_not_allowlisted_command_never_attempts_the_daemon(native_repo):
         capture_output=True, text=True, env=env, timeout=20,
     )
     assert "fallback: not_eligible" in result.stderr
+
+
+def test_an_unchanged_status_is_reprinted_and_every_change_goes_back_to_python(live_daemon, native_repo):
+    """V1.11.0: `status` / `add .` from the stat record (statcache.py), compared with a full scan each time."""
+    (native_repo / "src").mkdir()
+    (native_repo / "src" / "a.py").write_text("one\n", encoding="utf-8")
+    assert CliRunner().invoke(cli, ["add", "."]).exit_code == 0
+
+    def run(*args, env=None, cwd=native_repo):
+        done = subprocess.run([LAUNCHER, *args], cwd=str(cwd), capture_output=True, env=_clean_env(env), timeout=30)
+        assert done.returncode == 0, done.stderr
+        return done.stdout, "reprinting the recorded output" in done.stderr.decode(errors="replace")
+
+    def full_scan(*args):
+        return run(*args, env={"AV_NO_DAEMON": "1"})[0]
+
+    def settled(*args):
+        run(*args)  # without a discovery file yet, the first call goes through Python and records that call
+        first, _ = run(*args)
+        again, replayed = run(*args)
+        assert replayed and again == first == full_scan(*args)
+
+    for args in (("status",), ("--output", "json", "status"), ("add", ".")):
+        settled(*args)
+    assert CliRunner().invoke(cli, ["commit", "-m", "one", "--no-upload"]).exit_code == 0
+
+    def change(how):
+        settled("status")
+        how()
+        out, replayed = run("status")
+        assert not replayed and out == full_scan("status")
+
+    change(lambda: (native_repo / "new.txt").write_text("n", encoding="utf-8"))
+    change(lambda: (native_repo / "new.txt").unlink())
+    change(lambda: (native_repo / "src" / "a.py").write_text("two, longer\n", encoding="utf-8"))
+    change(lambda: (native_repo / "src" / "deep").mkdir())
+    change(lambda: (native_repo / "src" / "deep" / "x.bin").write_bytes(b"1"))
+    change(lambda: (native_repo / ".gitignore").write_text("*.bin\n", encoding="utf-8"))
+    change(lambda: (native_repo / "src" / "a.py").unlink())
+
+    settled("status")
+    assert not run("status", env={"AV_NO_STATCACHE": "1"})[1]
+    assert not run("status", env={"NO_COLOR": "1"})[1]  # another environment, another record
+    assert not run("status", cwd=native_repo / "src")[1]
+    statcache.cache_file(str(native_repo), "status").write_text("{broken", encoding="utf-8")
+    assert not run("status")[1]

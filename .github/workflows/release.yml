@@ -22,11 +22,9 @@ jobs:
   gate:
     name: Release gate
     runs-on: ubuntu-latest
-    # 30min is the required-checks-green poll window itself (scripts/release_gate.py's
-    # own default) -- a tag pushed alongside its carrying commit routinely finds
-    # tests.yml still running, and this job now waits that out instead of failing
-    # immediately. +10min covers checkout/install/the stack-free suite re-run.
-    timeout-minutes: 40
+    # The tag is often pushed together with its commit, so the gate waits for tests.yml to finish: 200 min for the
+    # checks (a full run takes about 90, more when runners are scarce) plus checkout, install and the suite re-run.
+    timeout-minutes: 240
     permissions:
       contents: read
     steps:
@@ -40,13 +38,13 @@ jobs:
 
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         run: |
-          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
           pip install --no-deps --no-build-isolation -e .
 
       - name: Run the release gate
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/release_gate.py --tag "${{ github.ref_name }}" --report release-gate-report.md
+        run: python scripts/release_gate.py --tag "${{ github.ref_name }}" --wait-timeout-minutes 200 --report release-gate-report.md
 
       # The gate outcome as an artifact attached to the GitHub Release, not just a claim
       # in this job's log; `if: always()` since it's most wanted when the gate failed.
@@ -150,7 +148,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: wheels-${{ matrix.os }}
           path: dist
@@ -229,13 +227,13 @@ jobs:
     permissions:
       id-token: write # required for PyPI trusted publishing (OIDC)
     steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: wheels-*
           path: dist
           merge-multiple: true
 
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: sdist
           path: dist
@@ -257,20 +255,20 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: wheels-*
           path: dist
           merge-multiple: true
 
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: sdist
           path: dist
 
       # v1.3.4 (todo.md item 23, W4d): the gate's own report, attached alongside the
       # wheels/sdist — evidence the sign-off actually happened, not just a claim.
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release-gate-report
           path: dist
@@ -335,7 +333,7 @@ jobs:
         include:
           - { os: ubuntu-22.04, label: linux, args: "" }
           - { os: windows-2022, label: windows, args: "" }
-          - { os: macos-14, label: macos, args: "--target universal-apple-darwin" }
+          - { os: macos-latest, label: macos, args: "--target universal-apple-darwin" }
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
@@ -369,6 +367,21 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           node -e "const f='desktop/src-tauri/tauri.conf.json';const c=JSON.parse(require('fs').readFileSync(f,'utf8'));c.version='$VERSION';require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
 
+      # Without the updater key the bundles are still built, just without update payloads; a missing
+      # secret must not fail the whole release.
+      - name: Updater signing key present?
+        id: sign
+        shell: bash
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [[ -n "$KEY" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::TAURI_SIGNING_PRIVATE_KEY is not set; building without updater payloads"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0 (tag action-v1.0.0)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -380,8 +393,8 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: aether-vault ${{ github.ref_name }}
           releaseDraft: false
-          includeUpdaterJson: true
-          args: ${{ matrix.args }}
+          includeUpdaterJson: ${{ steps.sign.outputs.enabled == 'true' }}
+          args: ${{ matrix.args }}${{ steps.sign.outputs.enabled == 'true' && '' || ' --config {"bundle":{"createUpdaterArtifacts":false}}' }}
 
       # Version-less names so the website's download buttons never change between releases.
       - name: Upload stable-name copies
@@ -474,7 +487,7 @@ jobs:
           platforms: arm64
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
-      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -489,7 +502,7 @@ jobs:
         run: |
           if [[ -n "$DH_USER" && -n "$DH_TOKEN" ]]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "enabled=false" >> "$GITHUB_OUTPUT"; fi
 
-      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         if: steps.dh.outputs.enabled == 'true'
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -535,7 +548,7 @@ jobs:
             ghcr.io/leon1706-lol/aether-vault-engine:latest
             ${{ steps.dh.outputs.enabled == 'true' && '12leon/aether-vault-engine:latest' || '' }}
             ghcr.io/leon1706-lol/aether-vault-engine:${{ github.ref_name }}
-            ${{ steps.dh.outputs.enabled == 'true' && '12leon/aether-vault-engine:${{ github.ref_name }}' || '' }}
+            ${{ steps.dh.outputs.enabled == 'true' && format('12leon/aether-vault-engine:{0}', github.ref_name) || '' }}
           build-args: |
             AV_VERSION=${{ steps.meta.outputs.av_version }}
             VCS_REF=${{ steps.meta.outputs.vcs_ref }}
@@ -581,18 +594,23 @@ jobs:
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt
           pip install --no-deps --no-build-isolation -e .
 
-      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # The nearest older tag that has a published image: a release whose image job failed (v1.11.0)
+      # has a tag but nothing to roll back to.
       - name: Resolve the previous release tag
         id: prev
         run: |
-          prev="$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
+          prev=""
+          for t in $(git tag --merged "${GITHUB_REF_NAME}^" --sort=-v:refname); do
+            if docker manifest inspect "ghcr.io/leon1706-lol/aether-vault-engine:${t}" >/dev/null 2>&1; then prev="$t"; break; fi
+          done
           if [[ -z "$prev" ]]; then
-            echo "no previous tag reachable from ${GITHUB_REF_NAME} -- nothing to roll back TO, skipping this drill"
+            echo "no earlier release with a published image -- nothing to roll back TO, skipping this drill"
             echo "skip=1" >> "$GITHUB_OUTPUT"
           else
             echo "previous tag: $prev"

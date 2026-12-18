@@ -10,7 +10,7 @@ strict: true
 theme:
   name: material
   logo: assets/logo.png
-  favicon: assets/logo.png
+  favicon: assets/favicon.svg
   features:
     - navigation.sections
     - navigation.top
@@ -84,6 +84,7 @@ nav:
       - A new machine: getting-started/new-machine.md
       - Low-memory mode: getting-started/low-memory.md
       - Shell completion: getting-started/shell-completion.md
+      - Plans and prices: pricing.md
   - Guide:
       - Concepts: guide/concepts.md
       - Architecture: guide/architecture.md
@@ -101,6 +102,12 @@ nav:
       - Quant tutorial: guide/quant-tutorial.md
       - Recorded metrics: guide/record-metrics.md
       - The daemon: guide/daemon.md
+      - Accounts: guide/accounts.md
+      - Plans and the trial: guide/plans-and-trial.md
+      - Cloud sync: guide/cloud-sync.md
+      - License keys: guide/license-keys.md
+      - Teamwork: guide/teamwork.md
+      - Desktop app: guide/desktop-app.md
   - Agents:
       - For agents: agents/for-agents.md
       - Contracts: agents/contracts.md
@@ -121,6 +128,8 @@ nav:
       - SLA runbook: operations/sla-runbook.md
       - Objectives: operations/slo.md
       - Support: operations/support.md
+      - Owner and admin guide: operations/owner-guide.md
+      - Cloud launch: operations/cloud-launch.md
       - OpenSSF Best Practices: operations/best-practices.md
       - Security model: operations/security-model.md
   - Testing and verification:
@@ -136,10 +145,13 @@ nav:
       - Python SDK: reference/sdk.md
       - Plugins: reference/plugins.md
       - Environment variables: reference/env-vars.md
+      - Desktop parity: reference/desktop-parity.md
       # AV:REFERENCE_NAV_END
   - About:
       - License: about/license.md
       - Licensing boundary: legal/licensing.md
+      - Small-company exception: legal/small-company-exception.md
+      - Commercial license: legal/commercial-license.md
       - Security policy: about/security.md
       - Changelog: about/changelog.md
       - Versioning: about/versioning.md

@@ -21,6 +21,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from . import edition, netguard
 from .models import DBSsoProvider
 from .sso_common import SsoProvisioningError, issue_session, upsert_user_from_claims
 from .sso_crypto import decrypt_config
@@ -95,6 +96,10 @@ _metadata_cache: dict[str, tuple[float, dict]] = {}
 _METADATA_CACHE_TTL = 3600
 
 
+def _http():
+    return netguard.GuardedClient() if edition.block_private_urls() else httpx.AsyncClient(timeout=10)
+
+
 async def _oidc_metadata(issuer: str) -> dict:
     """`.well-known/openid-configuration`, cached per-issuer for an hour -- every login
     would otherwise cost an extra round trip for data that never changes in practice."""
@@ -102,7 +107,7 @@ async def _oidc_metadata(issuer: str) -> dict:
     if cached and time.time() < cached[0]:
         return cached[1]
     url = issuer.rstrip("/") + "/.well-known/openid-configuration"
-    async with httpx.AsyncClient(timeout=10) as client:
+    async with _http() as client:
         resp = await client.get(url)
         resp.raise_for_status()
         metadata = resp.json()
@@ -117,7 +122,7 @@ async def _jwks(jwks_uri: str) -> dict:
     cached = _jwks_cache.get(jwks_uri)
     if cached and time.time() < cached[0]:
         return cached[1]
-    async with httpx.AsyncClient(timeout=10) as client:
+    async with _http() as client:
         resp = await client.get(jwks_uri)
         resp.raise_for_status()
         keys = resp.json()
@@ -140,6 +145,7 @@ async def oidc_login(provider_id: str, request: Request,
     async with async_session_factory() as db:
         provider = await _get_provider(db, provider_id)
         config = decrypt_config(provider.config)
+        provider_id = provider.id  # from here on the stored id, not the text from the address
 
     code_verifier = secrets.token_urlsafe(64)[:64]
     code_challenge = _pkce_challenge(code_verifier)
@@ -195,7 +201,7 @@ async def oidc_callback(provider_id: str, request: Request,
         config = decrypt_config(provider.config)
         metadata = await _oidc_metadata(config["issuer"])
 
-        async with httpx.AsyncClient(timeout=10) as client:
+        async with _http() as client:
             token_resp = await client.post(metadata["token_endpoint"], data={
                 "grant_type": "authorization_code",
                 "code": code,
@@ -265,8 +271,13 @@ async def _verify_id_token(id_token: str, config: dict, metadata: dict, expected
     from jwt import PyJWKClient
 
     jwks_uri = metadata["jwks_uri"]
-    jwk_client = PyJWKClient(jwks_uri)
-    signing_key = jwk_client.get_signing_key_from_jwt(id_token)
+    if edition.block_private_urls():
+        # PyJWKClient fetches on its own, so the keys come through the guarded request instead.
+        keys = pyjwt.PyJWKSet.from_dict(await _jwks(jwks_uri))
+        kid = pyjwt.get_unverified_header(id_token).get("kid")
+        signing_key = keys[kid] if kid else keys.keys[0]
+    else:
+        signing_key = PyJWKClient(jwks_uri).get_signing_key_from_jwt(id_token)
     claims = pyjwt.decode(
         id_token, signing_key.key, algorithms=["RS256", "ES256"],
         audience=config["client_id"], issuer=config["issuer"],

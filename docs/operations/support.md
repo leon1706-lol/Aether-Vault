@@ -4,12 +4,26 @@ Where to get help, and what to gather before you ask.
 
 ## Community support (no SLA)
 
-- **Bugs**: [GitHub Issues](https://github.com/leon1706/aether-vault/issues) — include
+- **Bugs**: [GitHub Issues](https://github.com/leon1706-lol/Aether-Vault/issues) — include
   `av --version`, your deployment shape (compose/Helm/bare), and (ideally) an
   `av support-bundle` output (see below — it redacts every credential before writing).
 - **Questions/discussion**: GitHub Discussions.
 - **Security reports**: **not** a public issue — see `SECURITY.md`'s private
   vulnerability reporting process.
+
+## Support for paid plans
+
+```bash
+av support ticket create --subject "Push fails" --body "what happened" --attach ./av-support-bundle-…
+av support ticket list
+av support ticket show ID
+av support ticket reply ID
+av support ticket close ID
+```
+
+Targets: Pro three business days, Team two, Enterprise one, Enterprise+ by contract. You get a mail with a link when there is an
+answer. Support sees your account data; your content only while you allow it (`av support grant`, 1, 24 or 72 hours) and
+`av support revoke` ends it at once. Every access is logged and visible to you.
 
 ## Commercial support
 

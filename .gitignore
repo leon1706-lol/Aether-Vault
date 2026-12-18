@@ -94,3 +94,10 @@ desktop/.updater.key
 desktop/node_modules/
 desktop/src-tauri/target/
 desktop/src-tauri/gen/
+.coverage
+.coverage.*
+
+# The cloud deployment: its secrets and backups stay on the server
+deploy/cloud/.env
+deploy/cloud/backups/
+admin-key.txt

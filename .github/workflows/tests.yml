@@ -51,6 +51,12 @@ jobs:
           pytest --cov=python --cov-fail-under=0 --cov-report=term-missing tests/ 2>&1 | Tee-Object -FilePath pytest_output.log
           exit $LASTEXITCODE
 
+      # pytest-cov leaves one combined `.coverage`, which the upload pattern would miss.
+      - name: Name the coverage data for upload
+        if: always()
+        shell: bash
+        run: if [ -f .coverage ]; then mv .coverage ".coverage.covdata-windows-py${{ matrix.python-version }}"; fi
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
@@ -152,6 +158,12 @@ jobs:
         # job; `fail_under` is read from pyproject.toml's [tool.coverage.report].
         run: |
           pytest -m "not flaky" --cov=python --cov-fail-under=0 --cov-report=term-missing --junitxml=junit.xml --durations=25 tests/ -q
+
+      # pytest-cov leaves one combined `.coverage`, which the upload pattern would miss.
+      - name: Name the coverage data for upload
+        if: always()
+        shell: bash
+        run: if [ -f .coverage ]; then mv .coverage ".coverage.covdata-linux-py${{ matrix.python-version }}"; fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
@@ -290,7 +302,7 @@ jobs:
   # same tests/test_launcher_native.py) and `smoke-sdist-windows` below.
   launcher-native-posix:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -332,9 +344,11 @@ jobs:
           av-native --av-launcher-info
 
       - name: Run the native launcher test suite (real subprocess against a real in-thread daemon)
+        timeout-minutes: 10
         run: pytest tests/test_launcher_native.py -v
 
       - name: Build a real wheel and verify av is injected as the real binary, not an entry point
+        timeout-minutes: 15
         run: pytest tests/test_wheel_packaging.py -v
 
   # Lints .github/workflows/*.yml and every shell script this repo ships -- no
@@ -392,6 +406,16 @@ jobs:
 
       - name: Run framework-plugin tests (+ signed-commit gate)
         run: pytest tests/test_plugins.py tests/test_signing.py -v --cov=python --cov-fail-under=0
+
+      # The only measured job with PyTorch installed, so the checkpoint reader and the tensor compare run here.
+      - name: Run the PyTorch tests of the research tools
+        run: pytest tests/test_sci.py tests/test_formats_gap_paths.py -k torch -v --cov=python --cov-append --cov-fail-under=0
+
+      # pytest-cov leaves one combined `.coverage`, which the upload pattern would miss.
+      - name: Name the coverage data for upload
+        if: always()
+        shell: bash
+        run: if [ -f .coverage ]; then mv .coverage ".coverage.covdata-plugins"; fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
@@ -479,10 +503,10 @@ jobs:
           python-version: "3.10"
 
       - name: Install Aether-Vault (builds the C++ core via pybind11)
-        # [sign] so TestSsoCrypto's real Fernet-encryption path is exercised somewhere
+        # dev-server is dev-sign plus [saml], so the SAML routes run and are measured here; [sign] so TestSsoCrypto's real Fernet-encryption path is exercised somewhere
         # against live Postgres+Redis -- test_server.py importorskip()s it when absent.
         run: |
-          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-server.txt
           pip install --no-deps --no-build-isolation -e .
 
       - name: Start aether-vault-server (for the real-wire test)
@@ -504,8 +528,29 @@ jobs:
             exit 1
           }
 
+      # The workspace's-own-bucket clients are tested against an S3 and an Azure emulator.
+      - name: Start S3 and Azure emulators
+        run: |
+          key="$(openssl rand -base64 64 | tr -d '\n')"
+          docker run -d -p 9100:5000 motoserver/moto@sha256:9d6a02f85c40484818cece7a5f54cb27ca4a5eabcfe395c8da1462dcd4997219
+          docker run -d -p 10100:10000 -e AZURITE_ACCOUNTS="avtest:$key" \
+            mcr.microsoft.com/azure-storage/azurite@sha256:c26024d62bf4a5b88a40968afd217234c00e1fc9a4790dc6105d1ca7979f6eec \
+            azurite-blob --blobHost 0.0.0.0 --skipApiVersionCheck
+          echo "AV_TEST_S3_ENDPOINT=http://127.0.0.1:9100" >> "$GITHUB_ENV"
+          echo "AV_TEST_AZURE_CONNECTION=DefaultEndpointsProtocol=http;AccountName=avtest;AccountKey=$key;BlobEndpoint=http://127.0.0.1:10100/avtest;" >> "$GITHUB_ENV"
+
+      # Every test file that uses the server fixtures, so a new one cannot be forgotten here.
       - name: Run av_server tests (TestClient + real-wire) against live Postgres + Redis
-        run: pytest tests/test_server.py -v --cov=python --cov-fail-under=0
+        run: |
+          # The file list is meant to split into one argument per file.
+          # shellcheck disable=SC2046
+          pytest tests/test_server.py $(grep -lE "from test_(server|accounts) import" tests/test_*.py) -v --cov=python --cov-fail-under=0
+
+      # pytest-cov leaves one combined `.coverage`, which the upload pattern would miss.
+      - name: Name the coverage data for upload
+        if: always()
+        shell: bash
+        run: if [ -f .coverage ]; then mv .coverage ".coverage.covdata-server"; fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
@@ -584,6 +629,12 @@ jobs:
         if: failure()
         run: docker compose -f docker-compose.keycloak.yml logs --tail=200 || true
 
+      # pytest-cov leaves one combined `.coverage`, which the upload pattern would miss.
+      - name: Name the coverage data for upload
+        if: always()
+        shell: bash
+        run: if [ -f .coverage ]; then mv .coverage ".coverage.covdata-live-idp"; fi
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
@@ -642,6 +693,12 @@ jobs:
       - name: Run av_server tests against live native Postgres + Memurai
         shell: pwsh
         run: pytest tests/test_server.py -v --cov=python --cov-fail-under=0
+
+      # pytest-cov leaves one combined `.coverage`, which the upload pattern would miss.
+      - name: Name the coverage data for upload
+        if: always()
+        shell: bash
+        run: if [ -f .coverage ]; then mv .coverage ".coverage.covdata-server-windows"; fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
@@ -1016,7 +1073,7 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: dist
@@ -1065,7 +1122,7 @@ jobs:
     timeout-minutes: 20
 
     steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: dist

@@ -1,11 +1,12 @@
 # website/
 
-Source of the product site at https://aether-vault.app: a landing page, a changelog and a problems page, in plain HTML,
+Source of the product site: a landing page, pricing, a changelog, a problems page and the legal drafts, in plain HTML,
 CSS and JavaScript with no framework and no runtime dependencies.
 
 ```
-templates/   layout.html (navbar, footer) + index / changelog / problems bodies, filled with {{placeholders}}
-assets/      site.css (design tokens, motion), site.js, logo, self-hosted Inter and Geist Mono (OFL-1.1)
+site.config.json   address, switches (cloud_live, downloads_live), contact mailbox, legal details
+templates/   layout.html (navbar, footer) + page bodies, filled with {{placeholders}}; legal/ holds DE+EN drafts
+assets/      site.css, site.js, pricing.js (calculator), logo and icons, self-hosted Inter and Geist Mono (OFL-1.1)
 ```
 
 `python scripts/build_site.py --out site` renders the pages into `site/`: the version is the newest `CHANGELOG.md`
@@ -15,4 +16,15 @@ documentation, and `pages.yml` publishes it after a green `master` run and on ev
 
 Motion is CSS transitions plus ~100 lines of JavaScript (scroll reveal, navbar pill, typewriter, count-up); everything
 is visible without scripting and switched off under `prefers-reduced-motion`. Colours follow the system theme, dark first.
-The custom domain is the `CNAME` file the build writes; DNS is set at the registrar.
+Prices, plan features, programs and services come from `python/av_server/plans.json`; `pricing.js` mirrors the
+server's formula and both are tested against `tests/pricing_cases.json`.
+
+- `cloud_live: false` shows waitlist buttons; `true` shows the upgrade commands and **fails the build** while a legal
+  detail is missing. Have the drafts checked by a lawyer before switching it on.
+- `downloads_live: false` offers `pip install` and Docker instead of installer links.
+- `site_url` may include a sub-path (GitHub Pages). For an own domain set it there; the build then writes `CNAME`.
+
+## Pricing and legal pages (v1.11.0)
+
+`templates/pricing.html` is filled from `python/av_server/plans.json`; `site.config.json` holds `cloud_live`, the contact address and the
+legal details. The build fails when `cloud_live` is true while a legal gap remains.

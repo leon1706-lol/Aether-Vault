@@ -4,6 +4,132 @@
 
 Every command and subcommand, generated from the live command tree. Prefix any agent-facing command with `--output json` for the stable JSON envelope.
 
+## `av account`
+
+```text
+Usage: av account [OPTIONS] COMMAND [ARGS]...
+
+  Accounts on this computer.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  add             Sign in to a server and remember the account.
+  create          A private account that lives only on this computer (no server, no email).
+  list            Show every account and which one is active.
+  lock            Block online access until the PIN is entered.
+  pin             Set or change the four-digit PIN (AV_PIN, and AV_OLD_PIN when changing).
+  remove          Sign out and forget an account.
+  stay-signed-in  "on": stay signed in on this computer.
+  unlock          Unlock with the PIN (AV_PIN or a prompt).
+  use             Make NAME the active account.
+```
+
+### `av account add`
+
+```text
+Usage: av account add [OPTIONS] [NAME]
+
+  Sign in to a server and remember the account.
+
+Options:
+  --url TEXT    The server to sign in to.  [required]
+  --login TEXT  Email or name; with it the password is asked here instead of in the browser.
+  --token       Store a registry access token (AV_TOKEN or a prompt) instead of signing in.
+  --no-browser  Print the sign-in page instead of opening it.
+  --help        Show this message and exit.
+```
+
+### `av account create`
+
+```text
+Usage: av account create [OPTIONS] NAME
+
+  A private account that lives only on this computer (no server, no email).
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av account list`
+
+```text
+Usage: av account list [OPTIONS]
+
+  Show every account and which one is active.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av account lock`
+
+```text
+Usage: av account lock [OPTIONS] [NAME]
+
+  Block online access until the PIN is entered. Commits keep saving locally.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av account pin`
+
+```text
+Usage: av account pin [OPTIONS] [NAME]
+
+  Set or change the four-digit PIN (AV_PIN, and AV_OLD_PIN when changing).
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av account remove`
+
+```text
+Usage: av account remove [OPTIONS] NAME
+
+  Sign out and forget an account. Local repositories are not touched.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av account stay-signed-in`
+
+```text
+Usage: av account stay-signed-in [OPTIONS] {on|off} [NAME]
+
+  "on": stay signed in on this computer. "off": always ask for the PIN. Needs a PIN.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av account unlock`
+
+```text
+Usage: av account unlock [OPTIONS] [NAME]
+
+  Unlock with the PIN (AV_PIN or a prompt). With "always ask" this lasts 15 minutes.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av account use`
+
+```text
+Usage: av account use [OPTIONS] NAME
+
+  Make NAME the active account.
+
+Options:
+  --here  Use this account for this repository only.
+  --help  Show this message and exit.
+```
+
 ## `av add`
 
 ```text
@@ -193,6 +319,92 @@ Options:
                                   be inside the repo).
   --tag TEXT                      Extra tag on the commit.
   --help                          Show this message and exit.
+```
+
+## `av alerts`
+
+```text
+Usage: av alerts [OPTIONS] COMMAND [ARGS]...
+
+  Alerts by email, Slack or Teams.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  add     Add a rule.
+  list    Every rule of this workspace.
+  remove  Delete a rule.
+  test    Send a test message through a rule.
+```
+
+### `av alerts add`
+
+```text
+Usage: av alerts add [OPTIONS] {failed_run|metric_change|budget|storage|weekly_report}
+
+  Add a rule. A Slack or Teams address is a secret: better pass it in AV_ALERT_URL than on the
+  command line.
+
+Options:
+  --channel [email|slack|teams]  [required]
+  --target TEXT                  Email address, or AV_ALERT_URL / a prompt for a webhook address.
+  --metric TEXT                  metric_change: which metric.
+  --percent FLOAT                metric_change: smallest change; storage: how full.
+  --direction [up|down|any]      metric_change only.
+  --all-projects                 Not only this project.
+  --help                         Show this message and exit.
+```
+
+### `av alerts list`
+
+```text
+Usage: av alerts list [OPTIONS]
+
+  Every rule of this workspace.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av alerts remove`
+
+```text
+Usage: av alerts remove [OPTIONS] ALERT_ID
+
+  Delete a rule.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av alerts test`
+
+```text
+Usage: av alerts test [OPTIONS] ALERT_ID
+
+  Send a test message through a rule.
+
+Options:
+  --help  Show this message and exit.
+```
+
+## `av ask`
+
+```text
+Usage: av ask [OPTIONS] [QUESTION]
+
+  Ask about your history: "av ask 'why did val_loss jump?'". Off until set up. Never sends files.
+
+Options:
+  --setup [claude|local]  Turn it on and pick the model.
+  --model TEXT            With --setup: the model name.
+  --url TEXT              With --setup local: the model server, e.g. http://localhost:11434/v1.
+  --off                   Turn it off again.
+  --show                  Print exactly what would be sent and send nothing.
+  -y, --yes               Send without asking first.
+  --limit INTEGER RANGE   Newest commits to include.  [default: 200; 1<=x<=5000]
+  --help                  Show this message and exit.
 ```
 
 ## `av audit`
@@ -450,9 +662,11 @@ Options:
 
 Commands:
   autostart  Turn the desktop app's automatic backend start on or off (shared with its Backend...
-  start      Start the backend if it is not already running.
-  status     Show whether the backend answers, whether Docker is usable and whether auto-start...
-  stop       Stop the backend containers (data is kept).
+  logs       The last log lines of the backend or one service.
+  restart    Stop and start the backend or one service.
+  start      Start the backend, or one service of it.
+  status     Show whether the backend answers, whether Docker is usable and which services run.
+  stop       Stop the backend or one service (containers and data are kept).
 ```
 
 ### `av backend autostart`
@@ -466,12 +680,36 @@ Options:
   --help  Show this message and exit.
 ```
 
+### `av backend logs`
+
+```text
+Usage: av backend logs [OPTIONS] [postgres|redis|engine|all]
+
+  The last log lines of the backend or one service.
+
+Options:
+  --tail INTEGER RANGE  [default: 100; 1<=x<=10000]
+  --help                Show this message and exit.
+```
+
+### `av backend restart`
+
+```text
+Usage: av backend restart [OPTIONS] [postgres|redis|engine|all]
+
+  Stop and start the backend or one service.
+
+Options:
+  --force  Restart the database or cache although the engine runs.
+  --help   Show this message and exit.
+```
+
 ### `av backend start`
 
 ```text
-Usage: av backend start [OPTIONS]
+Usage: av backend start [OPTIONS] [postgres|redis|engine|all]
 
-  Start the backend if it is not already running.
+  Start the backend, or one service of it.
 
 Options:
   --help  Show this message and exit.
@@ -480,9 +718,9 @@ Options:
 ### `av backend status`
 
 ```text
-Usage: av backend status [OPTIONS]
+Usage: av backend status [OPTIONS] [postgres|redis|engine|all]
 
-  Show whether the backend answers, whether Docker is usable and whether auto-start is on.
+  Show whether the backend answers, whether Docker is usable and which services run.
 
 Options:
   --help  Show this message and exit.
@@ -491,12 +729,13 @@ Options:
 ### `av backend stop`
 
 ```text
-Usage: av backend stop [OPTIONS]
+Usage: av backend stop [OPTIONS] [postgres|redis|engine|all]
 
-  Stop the backend containers (data is kept).
+  Stop the backend or one service (containers and data are kept).
 
 Options:
-  --help  Show this message and exit.
+  --force  Stop the database or cache although the engine runs.
+  --help   Show this message and exit.
 ```
 
 ## `av benchmark`
@@ -538,6 +777,150 @@ Options:
                          that never gets it is reported as failed, never skipped silently).
                          [default: 400]
   --help                 Show this message and exit.
+```
+
+## `av billing`
+
+```text
+Usage: av billing [OPTIONS] COMMAND [ARGS]...
+
+  Subscription, users and storage limit.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  cancel         End the subscription with the paid month.
+  portal         Invoices and payment method at the provider.
+  program        Apply for the academic (50% off Team) or startup (50% off Enterprise) discount.
+  referral       Your code: a friend's first paid month earns you both one free month.
+  service        Ask for a migration, onboarding or workshop; it is invoiced separately.
+  status         Plan, users, storage and the monthly price.
+  storage-limit  Agree to pay for extra storage up to AMOUNT euros a month, or `off`.
+  upgrade        Buy PLAN, or move an existing subscription to it.
+  users          Pay for COUNT users.
+```
+
+### `av billing cancel`
+
+```text
+Usage: av billing cancel [OPTIONS]
+
+  End the subscription with the paid month.
+
+Options:
+  --yes           Do not ask.
+  --account TEXT  The account (default: the active one).
+  --help          Show this message and exit.
+```
+
+### `av billing portal`
+
+```text
+Usage: av billing portal [OPTIONS]
+
+  Invoices and payment method at the provider.
+
+Options:
+  --no-browser
+  --account TEXT  The account (default: the active one).
+  --help          Show this message and exit.
+```
+
+### `av billing program`
+
+```text
+Usage: av billing program [OPTIONS] {academic|startup}
+
+  Apply for the academic (50% off Team) or startup (50% off Enterprise) discount.
+
+Options:
+  --note TEXT     What we should know: university, company, team size.
+  --account TEXT  The account (default: the active one).
+  --help          Show this message and exit.
+```
+
+### `av billing referral`
+
+```text
+Usage: av billing referral [OPTIONS]
+
+  Your code: a friend's first paid month earns you both one free month.
+
+Options:
+  --account TEXT  The account (default: the active one).
+  --help          Show this message and exit.
+```
+
+### `av billing service`
+
+```text
+Usage: av billing service [OPTIONS] {migration|onboarding|workshop}
+
+  Ask for a migration, onboarding or workshop; it is invoiced separately.
+
+Options:
+  --note TEXT     What you need and when.
+  --account TEXT  The account (default: the active one).
+  --help          Show this message and exit.
+```
+
+### `av billing status`
+
+```text
+Usage: av billing status [OPTIONS]
+
+  Plan, users, storage and the monthly price.
+
+Options:
+  --account TEXT  The account (default: the active one).
+  --help          Show this message and exit.
+```
+
+### `av billing storage-limit`
+
+```text
+Usage: av billing storage-limit [OPTIONS] AMOUNT
+
+  Agree to pay for extra storage up to AMOUNT euros a month, or `off`.
+
+Options:
+  --account TEXT  The account (default: the active one).
+  --help          Show this message and exit.
+```
+
+### `av billing upgrade`
+
+```text
+Usage: av billing upgrade [OPTIONS] {pro|team|enterprise}
+
+  Buy PLAN, or move an existing subscription to it.
+
+Options:
+  --users INTEGER      How many users to pay for.
+  --country XX         Two-letter country code (needed to buy).
+  --company TEXT       Buying for a company: its name.
+  --vat-id TEXT        The company's VAT id.
+  --private            Buying as a private person.
+  --accept-withdrawal  Private: start at once and accept the withdrawal notice.
+  --referral TEXT      A friend's referral code (first purchase only).
+  --no-browser         Print the payment page instead of opening it.
+  --account TEXT       The account (default: the active one).
+  --help               Show this message and exit.
+```
+
+### `av billing users`
+
+```text
+Usage: av billing users [OPTIONS] COUNT
+
+  Pay for COUNT users.
+
+Options:
+  --max-users INTEGER  Enterprise: how far automatic provisioning may add users.
+  --yes                Accept the additional monthly cost.
+  --account TEXT       The account (default: the active one).
+  --help               Show this message and exit.
 ```
 
 ## `av blackboard`
@@ -589,12 +972,13 @@ Options:
 ## `av branch`
 
 ```text
-Usage: av branch [OPTIONS] [NAME]
+Usage: av branch [OPTIONS] [NAME] [TARGET]
 
-  List existing branches, or create a new one.
+  List branches, create one, or `delete NAME --remote`.
 
 Options:
-  --help  Show this message and exit.
+  --remote  With `delete NAME`: move the branch on the registry to the trash.
+  --help    Show this message and exit.
 ```
 
 ## `av budget`
@@ -806,6 +1190,132 @@ Options:
   --help            Show this message and exit.
 ```
 
+## `av cloud`
+
+```text
+Usage: av cloud [OPTIONS] COMMAND [ARGS]...
+
+  Cloud sync for this repository.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  off     Stop uploading.
+  on      Keep a copy of this repository's commits in the cloud.
+  status  Whether sync is on and what still waits for upload.
+  sync    Upload everything the cloud does not have yet.
+```
+
+### `av cloud off`
+
+```text
+Usage: av cloud off [OPTIONS]
+
+  Stop uploading. The copy in the cloud stays.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av cloud on`
+
+```text
+Usage: av cloud on [OPTIONS]
+
+  Keep a copy of this repository's commits in the cloud.
+
+Options:
+  --account TEXT  The cloud account (default: the active one).
+  --help          Show this message and exit.
+```
+
+### `av cloud status`
+
+```text
+Usage: av cloud status [OPTIONS]
+
+  Whether sync is on and what still waits for upload.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av cloud sync`
+
+```text
+Usage: av cloud sync [OPTIONS]
+
+  Upload everything the cloud does not have yet.
+
+Options:
+  --help  Show this message and exit.
+```
+
+## `av comment`
+
+```text
+Usage: av comment [OPTIONS] COMMAND [ARGS]...
+
+  Comments on commits, runs and promotions.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  add      Say something about TARGET (a commit hash, run id or promotion event id).
+  feed     What happened in this project lately.
+  list     Open comments, of TARGET or of this project.
+  resolve  Mark a comment as dealt with.
+```
+
+### `av comment add`
+
+```text
+Usage: av comment add [OPTIONS] TARGET BODY
+
+  Say something about TARGET (a commit hash, run id or promotion event id). @name mentions a user.
+
+Options:
+  --kind [commit|run|promotion]  [default: commit]
+  --help                         Show this message and exit.
+```
+
+### `av comment feed`
+
+```text
+Usage: av comment feed [OPTIONS]
+
+  What happened in this project lately.
+
+Options:
+  --limit INTEGER RANGE  [default: 20; 1<=x<=500]
+  --help                 Show this message and exit.
+```
+
+### `av comment list`
+
+```text
+Usage: av comment list [OPTIONS] [TARGET]
+
+  Open comments, of TARGET or of this project.
+
+Options:
+  --resolved  Include resolved comments.
+  --help      Show this message and exit.
+```
+
+### `av comment resolve`
+
+```text
+Usage: av comment resolve [OPTIONS] COMMENT_ID
+
+  Mark a comment as dealt with.
+
+Options:
+  --help  Show this message and exit.
+```
+
 ## `av commit`
 
 ```text
@@ -875,6 +1385,45 @@ Usage: av completion [OPTIONS] {bash|zsh|fish|powershell}
 
 Options:
   --help  Show this message and exit.
+```
+
+## `av compliance`
+
+```text
+Usage: av compliance [OPTIONS] COMMAND [ARGS]...
+
+  Evidence for auditors (Enterprise). Evidence, not a certification.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  export  Download the signed pack: audit trail, lineage, approvals, access list and a summary.
+  verify  Check a pack without any server.
+```
+
+### `av compliance export`
+
+```text
+Usage: av compliance export [OPTIONS]
+
+  Download the signed pack: audit trail, lineage, approvals, access list and a summary.
+
+Options:
+  -o, --out FILE  [default: av-evidence.zip]
+  --help          Show this message and exit.
+```
+
+### `av compliance verify`
+
+```text
+Usage: av compliance verify [OPTIONS] PACK
+
+  Check a pack without any server.
+
+Options:
+  --public-key TEXT  The key you expect, from the registry's /api/admin/audit/public-key.
+  --help             Show this message and exit.
 ```
 
 ## `av config`
@@ -1115,6 +1664,32 @@ Options:
 Usage: av daemon stop [OPTIONS]
 
   Stop the daemon running for the current repo, if any.
+
+Options:
+  --help  Show this message and exit.
+```
+
+## `av device`
+
+```text
+Usage: av device [OPTIONS] COMMAND [ARGS]...
+
+  This computer.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  id  The two keyed hashes used for the trial and for device-bound licenses.
+```
+
+### `av device id`
+
+```text
+Usage: av device id [OPTIONS]
+
+  The two keyed hashes used for the trial and for device-bound licenses. The raw values are never
+  shown or sent.
 
 Options:
   --help  Show this message and exit.
@@ -2113,6 +2688,58 @@ Options:
   --help  Show this message and exit.
 ```
 
+## `av license`
+
+```text
+Usage: av license [OPTIONS] COMMAND [ARGS]...
+
+  License keys.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  install  Check KEY (or a file holding it) and redeem it.
+  remove   Forget the stored license.
+  show     The license stored on this computer.
+```
+
+### `av license install`
+
+```text
+Usage: av license install [OPTIONS] KEY
+
+  Check KEY (or a file holding it) and redeem it.
+
+Options:
+  --local   Only store it here; do not redeem it on a server.
+  --server  Redeem it on this repository's registry.
+  --help    Show this message and exit.
+```
+
+### `av license remove`
+
+```text
+Usage: av license remove [OPTIONS]
+
+  Forget the stored license.
+
+Options:
+  --server  Also remove it from this repository's registry.
+  --help    Show this message and exit.
+```
+
+### `av license show`
+
+```text
+Usage: av license show [OPTIONS]
+
+  The license stored on this computer.
+
+Options:
+  --help  Show this message and exit.
+```
+
 ## `av lineage`
 
 ```text
@@ -2385,6 +3012,338 @@ Options:
   --help            Show this message and exit.
 ```
 
+## `av owner`
+
+```text
+Usage: av owner [OPTIONS] COMMAND [ARGS]...
+
+  The owner's tools.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  grant           Make another verified account an admin or developer.
+  init            Make yourself the admin.
+  launch-check    Check everything that must be true before real money changes hands.
+  license         Issue, list and revoke license keys.
+  license-keygen  Make a signing key.
+  list            Every admin and developer.
+  login           Sign in with the admin key (AV_OWNER_KEY, the key file or a prompt).
+  price           Show and change every price.
+  reset-key       Replace the admin key.
+  revoke          Take an account's platform role away.
+```
+
+### `av owner grant`
+
+```text
+Usage: av owner grant [OPTIONS] EMAIL
+
+  Make another verified account an admin or developer.
+
+Options:
+  --role [admin|developer]  [required]
+  --help                    Show this message and exit.
+```
+
+### `av owner init`
+
+```text
+Usage: av owner init [OPTIONS]
+
+  Make yourself the admin. The key is written to the Desktop and never shown.
+
+Options:
+  --email TEXT      The owner's address.  [required]
+  --own-key         Choose the key yourself (at least 8 characters).
+  --container TEXT  The running engine container.
+  --direct          The server runs without Docker on this computer.
+  --key-file FILE   Default: Aether-Vault-Admin-Key.txt on the Desktop.
+  --help            Show this message and exit.
+```
+
+### `av owner launch-check`
+
+```text
+Usage: av owner launch-check [OPTIONS]
+
+  Check everything that must be true before real money changes hands.
+
+Options:
+  --legal-reviewed         Terms, privacy, imprint and license texts were checked.
+  --vat-reviewed           You know how VAT is reported.
+  --license-key-backed-up  The private license signing key is backed up.
+  --help                   Show this message and exit.
+```
+
+### `av owner license`
+
+```text
+Usage: av owner license [OPTIONS] COMMAND [ARGS]...
+
+  Issue, list and revoke license keys.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  issue   Sign a new license key.
+  list    Every license issued from this computer.
+  revoke  Mark a key revoked, here and on the server you are signed in to as an admin.
+```
+
+#### `av owner license issue`
+
+```text
+Usage: av owner license issue [OPTIONS]
+
+  Sign a new license key.
+
+Options:
+  --firm TEXT                     Who the license is for.  [required]
+  --plan [pro|team|enterprise|enterprise_plus]
+  --users INTEGER RANGE           [x>=1]
+  --days INTEGER RANGE            [1<=x<=365]
+  --device HASH                   Bind to one computer (`av device id`).
+  --trial                         A 14-day key for one computer.
+  --help                          Show this message and exit.
+```
+
+#### `av owner license list`
+
+```text
+Usage: av owner license list [OPTIONS]
+
+  Every license issued from this computer.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av owner license revoke`
+
+```text
+Usage: av owner license revoke [OPTIONS] LICENSE_ID
+
+  Mark a key revoked, here and on the server you are signed in to as an admin.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av owner license-keygen`
+
+```text
+Usage: av owner license-keygen [OPTIONS]
+
+  Make a signing key. The private half stays in your home folder; the public half ships with the
+  package.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av owner list`
+
+```text
+Usage: av owner list [OPTIONS]
+
+  Every admin and developer.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av owner login`
+
+```text
+Usage: av owner login [OPTIONS]
+
+  Sign in with the admin key (AV_OWNER_KEY, the key file or a prompt).
+
+Options:
+  --email TEXT     [required]
+  --url TEXT       The server (default: the active account's).
+  --key-file FILE  Default: Aether-Vault-Admin-Key.txt on the Desktop.
+  --help           Show this message and exit.
+```
+
+### `av owner price`
+
+```text
+Usage: av owner price [OPTIONS] COMMAND [ARGS]...
+
+  Show and change every price.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  adjust   Raise or lower prices together.
+  history  Earlier changes.
+  list     The prices in force.
+  set      Set values of a plan, `discount:NAME` or `service:NAME`.
+  undo     Take back the newest change.
+```
+
+#### `av owner price adjust`
+
+```text
+Usage: av owner price adjust [OPTIONS]
+
+  Raise or lower prices together.
+
+Options:
+  --all        Every plan that costs something.
+  --plan TEXT  One plan.
+  --by TEXT    +10% or -2 (euros); write --by=-2.  [required]
+  --exact      Do not round.
+  --yes        Do not ask.
+  --dry-run    Only show what would change.
+  --server     Change the signed-in server's price book.
+  --help       Show this message and exit.
+```
+
+#### `av owner price history`
+
+```text
+Usage: av owner price history [OPTIONS]
+
+  Earlier changes.
+
+Options:
+  --server
+  --help    Show this message and exit.
+```
+
+#### `av owner price list`
+
+```text
+Usage: av owner price list [OPTIONS]
+
+  The prices in force.
+
+Options:
+  --server
+  --help    Show this message and exit.
+```
+
+#### `av owner price set`
+
+```text
+Usage: av owner price set [OPTIONS] TARGET
+
+  Set values of a plan, `discount:NAME` or `service:NAME`.
+
+Options:
+  --base TEXT                 Monthly price in euros (services: one-time).
+  --per-user TEXT             Price per extra user in euros.
+  --included-users TEXT
+  --max-users TEXT            A number or 'none'.
+  --storage-gb TEXT
+  --storage-per-user-gb TEXT
+  --overage TEXT              Euros per extra GB and month.
+  --percent TEXT              Discounts only.
+  --limit TEXT                Discounts only: how many customers.
+  --yes                       Do not ask.
+  --dry-run                   Only show what would change.
+  --server                    Change the signed-in server's price book.
+  --help                      Show this message and exit.
+```
+
+#### `av owner price undo`
+
+```text
+Usage: av owner price undo [OPTIONS]
+
+  Take back the newest change.
+
+Options:
+  --server
+  --help    Show this message and exit.
+```
+
+### `av owner reset-key`
+
+```text
+Usage: av owner reset-key [OPTIONS]
+
+  Replace the admin key. The old key and every admin sign-in stop working.
+
+Options:
+  --email TEXT      [required]
+  --url TEXT
+  --own-key
+  --local           On the server itself, without email.
+  --wait-approval   Wait for the button in the mail instead of typing the code.
+  --container TEXT
+  --direct
+  --key-file FILE   Default: Aether-Vault-Admin-Key.txt on the Desktop.
+  --help            Show this message and exit.
+```
+
+### `av owner revoke`
+
+```text
+Usage: av owner revoke [OPTIONS] EMAIL
+
+  Take an account's platform role away.
+
+Options:
+  --help  Show this message and exit.
+```
+
+## `av page`
+
+```text
+Usage: av page [OPTIONS] COMMAND [ARGS]...
+
+  A public page and badge for this model: lineage and metrics, no files.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  list      This workspace's public pages.
+  publish   Make the current project's lineage and metrics public.
+  withdraw  Take the current project's page offline.
+```
+
+### `av page list`
+
+```text
+Usage: av page list [OPTIONS]
+
+  This workspace's public pages.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av page publish`
+
+```text
+Usage: av page publish [OPTIONS]
+
+  Make the current project's lineage and metrics public.
+
+Options:
+  -y, --yes  Do not ask first.
+  --help     Show this message and exit.
+```
+
+### `av page withdraw`
+
+```text
+Usage: av page withdraw [OPTIONS]
+
+  Take the current project's page offline.
+
+Options:
+  --help  Show this message and exit.
+```
+
 ## `av physics`
 
 ```text
@@ -2531,10 +3490,65 @@ Options:
   --help  Show this message and exit.
 
 Commands:
+  company  Rules every project must meet (Enterprise).
   list
-  pack    Signed, hash-chained, append-only publication log for promotion-rule changes.
+  pack     Signed, hash-chained, append-only publication log for promotion-rule changes.
   remove
-  set     Require METRIC OP baseline/threshold and/or a valid signature before writes land on...
+  set      Require METRIC OP baseline/threshold and/or a valid signature before writes land on...
+```
+
+### `av policy company`
+
+```text
+Usage: av policy company [OPTIONS] COMMAND [ARGS]...
+
+  Rules every project must meet (Enterprise).
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  clear  Remove the company rules.
+  set    Replace the company rules.
+  show   The rules in force.
+```
+
+#### `av policy company clear`
+
+```text
+Usage: av policy company clear [OPTIONS]
+
+  Remove the company rules.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av policy company set`
+
+```text
+Usage: av policy company set [OPTIONS]
+
+  Replace the company rules.
+
+Options:
+  --require-review
+  --require-canaries
+  --require-signature
+  --rule METRIC OP VALUE  For example "val_loss < previous" or "accuracy >= 0.9".
+  --branch TEXT           Protected branches (default: main).
+  --help                  Show this message and exit.
+```
+
+#### `av policy company show`
+
+```text
+Usage: av policy company show [OPTIONS]
+
+  The rules in force.
+
+Options:
+  --help  Show this message and exit.
 ```
 
 ### `av policy list`
@@ -2640,6 +3654,32 @@ Options:
   --protect-tag        V1.9.0: with a `tag:<glob>` BRANCH (e.g. 'tag:release/*'), forbid moving
                        matching tags with `av tag --force` (exit 16).
   --help               Show this message and exit.
+```
+
+## `av project`
+
+```text
+Usage: av project [OPTIONS] COMMAND [ARGS]...
+
+  Projects on the registry.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  delete  Move a project to the trash.
+```
+
+### `av project delete`
+
+```text
+Usage: av project delete [OPTIONS] NAME
+
+  Move a project to the trash. Local repositories are not touched.
+
+Options:
+  --yes   Do not ask.
+  --help  Show this message and exit.
 ```
 
 ## `av promote`
@@ -3954,12 +4994,120 @@ Options:
   --help              Show this message and exit.
 ```
 
+## `av stats`
+
+```text
+Usage: av stats [OPTIONS]
+
+  Numbers measured from this repository.
+
+Options:
+  --savings         What storing each piece only once has saved here.
+  --hints [on|off]  Turn upgrade tips on or off (they never show in CI).
+  --help            Show this message and exit.
+```
+
 ## `av status`
 
 ```text
 Usage: av status [OPTIONS]
 
   Show the working tree status.
+
+Options:
+  --help  Show this message and exit.
+```
+
+## `av storage`
+
+```text
+Usage: av storage [OPTIONS] COMMAND [ARGS]...
+
+  Your own bucket for this workspace's files (Enterprise).
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  cold        Move files no branch tip or tag needs to the bucket's cold class.
+  connect     Connect a bucket.
+  disconnect  Send new uploads to the registry's disk again; files in the bucket stay readable.
+  migrate     Move files, a batch at a time.
+  status      Where the files are.
+  test        Check the connected bucket again.
+```
+
+### `av storage cold`
+
+```text
+Usage: av storage cold [OPTIONS]
+
+  Move files no branch tip or tag needs to the bucket's cold class. Off by default.
+
+Options:
+  --after INTEGER RANGE  Days after which unneeded files go cold.  [1<=x<=3650]
+  --off
+  --help                 Show this message and exit.
+```
+
+### `av storage connect`
+
+```text
+Usage: av storage connect [OPTIONS] {s3|azure}
+
+  Connect a bucket. It is written to, read, listed and cleaned once before it is used.
+
+Options:
+  --bucket TEXT        s3: the bucket.
+  --region TEXT        s3: the region.
+  --endpoint-url TEXT  s3: for Google, Hetzner, MinIO and other S3-compatible services.
+  --container TEXT     azure: the container.
+  --prefix TEXT        A folder inside the bucket or container.
+  --help               Show this message and exit.
+```
+
+### `av storage disconnect`
+
+```text
+Usage: av storage disconnect [OPTIONS]
+
+  Send new uploads to the registry's disk again; files in the bucket stay readable.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av storage migrate`
+
+```text
+Usage: av storage migrate [OPTIONS]
+
+  Move files, a batch at a time. Stop it any time and run it again to go on.
+
+Options:
+  --to [bucket|local]    [default: bucket]
+  --keep-old             Do not remove the old copy after the new one was checked.
+  --batch INTEGER RANGE  [default: 50; 1<=x<=500]
+  --help                 Show this message and exit.
+```
+
+### `av storage status`
+
+```text
+Usage: av storage status [OPTIONS]
+
+  Where the files are.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av storage test`
+
+```text
+Usage: av storage test [OPTIONS]
+
+  Check the connected bucket again.
 
 Options:
   --help  Show this message and exit.
@@ -4020,6 +5168,134 @@ Usage: av strategy show [OPTIONS] ENTRY_ID
 Options:
   --project TEXT
   --help          Show this message and exit.
+```
+
+## `av support`
+
+```text
+Usage: av support [OPTIONS] COMMAND [ARGS]...
+
+  Support tickets (paid plans).
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  grant   Let support read this workspace's content for HOURS.
+  revoke  End that permission at once.
+  status  Whether support may read your content right now.
+  ticket  Ask for help and read the answers.
+```
+
+### `av support grant`
+
+```text
+Usage: av support grant [OPTIONS] {1|24|72}
+
+  Let support read this workspace's content for HOURS.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av support revoke`
+
+```text
+Usage: av support revoke [OPTIONS]
+
+  End that permission at once.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av support status`
+
+```text
+Usage: av support status [OPTIONS]
+
+  Whether support may read your content right now.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av support ticket`
+
+```text
+Usage: av support ticket [OPTIONS] COMMAND [ARGS]...
+
+  Ask for help and read the answers.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  close   Close a ticket.
+  create  Open a ticket.
+  list    This workspace's tickets.
+  reply   Add a message.
+  show    One ticket with its messages.
+```
+
+#### `av support ticket close`
+
+```text
+Usage: av support ticket close [OPTIONS] TICKET_ID
+
+  Close a ticket.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av support ticket create`
+
+```text
+Usage: av support ticket create [OPTIONS]
+
+  Open a ticket.
+
+Options:
+  --subject TEXT      [required]
+  --body TEXT         What happened.  [required]
+  --attach DIRECTORY  A folder written by `av support-bundle`.
+  --yes               Send the attachment without asking.
+  --help              Show this message and exit.
+```
+
+#### `av support ticket list`
+
+```text
+Usage: av support ticket list [OPTIONS]
+
+  This workspace's tickets.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av support ticket reply`
+
+```text
+Usage: av support ticket reply [OPTIONS] TICKET_ID
+
+  Add a message.
+
+Options:
+  --body TEXT  [required]
+  --help       Show this message and exit.
+```
+
+#### `av support ticket show`
+
+```text
+Usage: av support ticket show [OPTIONS] TICKET_ID
+
+  One ticket with its messages.
+
+Options:
+  --help  Show this message and exit.
 ```
 
 ## `av support-bundle`
@@ -4543,6 +5819,95 @@ Options:
   --network [none|bridge]
   --gpu
   --help                   Show this message and exit.
+```
+
+## `av trash`
+
+```text
+Usage: av trash [OPTIONS] COMMAND [ARGS]...
+
+  Deleted projects and branches.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  empty    Purge everything in the trash now.
+  list     What can still be restored.
+  restore  Bring a deleted project or branch back.
+```
+
+### `av trash empty`
+
+```text
+Usage: av trash empty [OPTIONS]
+
+  Purge everything in the trash now. This cannot be undone.
+
+Options:
+  --yes   Do not ask.
+  --help  Show this message and exit.
+```
+
+### `av trash list`
+
+```text
+Usage: av trash list [OPTIONS]
+
+  What can still be restored.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av trash restore`
+
+```text
+Usage: av trash restore [OPTIONS] TRASH_ID
+
+  Bring a deleted project or branch back.
+
+Options:
+  --help  Show this message and exit.
+```
+
+## `av trial`
+
+```text
+Usage: av trial [OPTIONS] COMMAND [ARGS]...
+
+  The free Team trial.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  start   Start the trial for the account's workspace.
+  status  Days left and whether the workspace can still write.
+```
+
+### `av trial start`
+
+```text
+Usage: av trial start [OPTIONS]
+
+  Start the trial for the account's workspace.
+
+Options:
+  --account TEXT  The account (default: the active one).
+  --help          Show this message and exit.
+```
+
+### `av trial status`
+
+```text
+Usage: av trial status [OPTIONS]
+
+  Days left and whether the workspace can still write.
+
+Options:
+  --account TEXT  The account (default: the active one).
+  --help          Show this message and exit.
 ```
 
 ## `av units`

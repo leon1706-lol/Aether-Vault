@@ -1,0 +1,5 @@
+Aether-Vault Admin-Schlüssel zurücksetzen
+
+Von {address} wurde angefragt, deinen Admin-Schlüssel zurückzusetzen. Der Code ist {code}; er gilt 15 Minuten.
+Du kannst auch hier zustimmen: {link}
+Nutze Code oder Link nur, wenn du das selbst gestartet hast. Sonst ignoriere diese Mail: es ändert sich nichts.

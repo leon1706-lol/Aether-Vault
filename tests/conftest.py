@@ -3,6 +3,7 @@ import sys
 import os
 import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 # Must run before ANY test module is imported: server.py builds CASStorage(DATA_DIR) at
 # import time, defaulting to '/data' when AV_DATA_DIR is unset, which dies at collection
@@ -15,6 +16,11 @@ os.environ.setdefault("AV_DATA_DIR", tempfile.mkdtemp(prefix="av-test-data-"))
 os.environ["DATABASE_URL"] = os.environ.get(
     "AV_TEST_DATABASE_URL", "postgresql+asyncpg://av_user:av_password@localhost:5432/aether_vault_test")
 os.environ["REDIS_URL"] = os.environ.get("AV_TEST_REDIS_URL", "redis://localhost:6379/1")
+# The app role too: a module that imports the server before test_server.py would otherwise leave
+# row-level security switched off for the whole run.
+_db = urlsplit(os.environ["DATABASE_URL"])
+os.environ["AV_APP_DATABASE_URL"] = os.environ.get("AV_TEST_APP_DATABASE_URL", urlunsplit(
+    _db._replace(netloc="av_app:av_app_password@" + _db.netloc.rsplit("@", 1)[-1])))
 
 # V1.5.0: the test suite drives commands via CliRunner().invoke(cli, ...) directly, which
 # never goes through av_cli.launcher's daemon-or-fallback decision -- so this isn't strictly
@@ -24,6 +30,9 @@ os.environ["REDIS_URL"] = os.environ.get("AV_TEST_REDIS_URL", "redis://localhost
 # braces). tests/test_daemon.py drives daemon_client/daemon.py directly and needs the real
 # path enabled for that, so it clears this per-test via its own autouse fixture.
 os.environ.setdefault("AV_NO_DAEMON", "1")
+
+# No background job loop in tests: they call the jobs themselves with a fixed clock.
+os.environ.setdefault("AV_JOBS", "0")
 
 import pytest
 from click.testing import CliRunner
@@ -184,6 +193,20 @@ def pytest_runtest_teardown(item, nextitem):
     if nextitem is None and os.environ.get("CI") and sys.platform == "win32":
         teardown_watchdog(lambda: item.session.testsfailed > 0)
 
+
+
+@pytest.fixture(autouse=True)
+def _isolate_license_keys(tmp_path_factory, monkeypatch):
+    """`av owner license-keygen` writes the public half into the package; a test must never reach the shipped file.
+    A test's own patch still wins."""
+    import av_server.license_check
+
+    copy = tmp_path_factory.mktemp("license-keys") / "license_keys.json"
+    copy.write_bytes(av_server.license_check.KEYS_PATH.read_bytes())
+    for name in ("av_server.license_check", "python.av_server.license_check"):
+        if name in sys.modules:
+            monkeypatch.setattr(sys.modules[name], "KEYS_PATH", copy)
+    yield
 
 
 @pytest.fixture(autouse=True)

@@ -110,6 +110,22 @@
   },
   {
    "input": {
+    "code": "plan_required"
+   },
+   "expected": {
+    "exit": 23
+   }
+  },
+  {
+   "input": {
+    "code": "account_locked"
+   },
+   "expected": {
+    "exit": 24
+   }
+  },
+  {
+   "input": {
     "code": "no_such_code"
    },
    "expected": {
@@ -133,5 +149,5 @@
    }
   }
  ],
- "spec_sha256": "4804c3fc4923ef5101e87e147a82d654117111f5e737c27a682766d34c5e2087"
+ "spec_sha256": "829bdd49bdda33a9a9073b32df561419eb7b7d500d79ef75ee039b8f7c061ddd"
 }

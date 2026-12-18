@@ -164,7 +164,7 @@ jobs:
       - name: Install Aether-Vault + postgresql-client (pg_dump/pg_restore)
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client
-          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
           pip install --no-deps --no-build-isolation -e .
 
       - name: "DR drill (Phase U: backup -> destroy -> restore)"

@@ -1,0 +1,5 @@
+Aether-Vault: neuer Preis für deinen Tarif {plan}
+
+Wir möchten deinen Monatspreis ab {date} von {old} auf {new} {currency} (zuzüglich Mehrwertsteuer) ändern.
+Zum Zustimmen hier bestätigen: {link}
+Tust du nichts, behältst du deinen bisherigen Preis.

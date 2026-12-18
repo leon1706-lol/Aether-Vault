@@ -3,13 +3,24 @@ active users it may have. Stored under `tenants.settings["entitlements"]`. A ten
 unrestricted, so an existing deployment behaves exactly as before until an operator sets a plan."""
 from __future__ import annotations
 
+from . import pricing
+
 KEY = "entitlements"
 FEATURES = ("sso", "scim", "audit_export", "rsi")
-PLANS = {
-    "community": {"seats": 0, "features": []},
-    "team": {"seats": 25, "features": ["audit_export"]},
-    "enterprise": {"seats": 0, "features": ["*"]},
-}
+
+
+def _plans() -> dict:
+    """Entitlement defaults per sellable plan; `community` is the self-hosted record that unlocks nothing."""
+    catalog = pricing.load_catalog()
+    plans = {"community": {"seats": 0, "features": []}}
+    for name in catalog["order"]:
+        features = sorted(set(pricing.features_of(name, catalog)) & set(FEATURES))
+        everything = set(FEATURES) - {"rsi"} <= set(features)
+        plans[name] = {"seats": catalog["plans"][name]["max_users"] or 0, "features": ["*"] if everything else features}
+    return plans
+
+
+PLANS = _plans()
 
 
 class EntitlementError(ValueError):

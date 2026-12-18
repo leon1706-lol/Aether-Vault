@@ -1,0 +1,4 @@
+You already have an Aether-Vault account
+
+Someone tried to sign up with this address. To sign in, or to set a new password, open:
+{link}

@@ -557,6 +557,8 @@ def iter_working_files(root: Path, repo_root: Path | None = None):
 
     for dirpath, dirnames, files in os.walk(root):
         dpath = Path(dirpath)
+        if observer is not None:  # the full listing, before anything is filtered out
+            observer.folder(dpath, dirnames, files)
         kept_dirnames = []
         for d in dirnames:
             if d in _IGNORED_DIRS:
@@ -810,6 +812,9 @@ class _AuthRetryGroup(click.Group):
         except Exception as exc:
             if _is_network_error(exc):
                 fail(ctx, "unreachable_queued", f"Registry unreachable: {exc}")
+            refused = getattr(exc, "av_code", None)
+            if refused:
+                fail(ctx, refused, str(exc))
             client_mod = sys.modules.get(f"{__name__.rsplit('.', 1)[0]}.client")
             auth_error_cls = getattr(client_mod, "AuthenticationError", None) if client_mod else None
             if auth_error_cls is None or not isinstance(exc, auth_error_cls):
@@ -1253,10 +1258,16 @@ def get_file_meta_safe(path: str) -> dict:
     return {"exists": True, "size": stat.st_size, "mtime_ns": stat.st_mtime_ns}
 
 
+#: Set while the daemon records what a command looked at (statcache.py).
+observer = None
+
+
 def compare_meta_safe(path: str, exp_size: int, exp_mtime: int) -> bool:
     # Mirrors get_file_meta_safe exactly (same Unix-epoch source) so a freshly captured
     # entry always compares equal to itself.
     meta = get_file_meta_safe(path)
+    if observer is not None:
+        observer.file(path, meta)
     return meta["exists"] and meta["size"] == exp_size and meta["mtime_ns"] == exp_mtime
 
 
@@ -1910,6 +1921,9 @@ def _finalize_commit(
     with RepoLock(repo_root):
         atomic_write_json(repo_root / ".av" / "commits" / f"{commit_hash}.json", commit_data)
         queue_pending_push(repo_root, commit_hash, remote_ref_name)
+        cloud = (cfg.get("remotes") or {}).get("cloud") or {}
+        if cloud.get("sync") and cloud.get("url") != cfg.get("remote_url", "").rstrip("/"):
+            queue_pending_push(repo_root, commit_hash, remote_ref_name, remote="cloud")
 
         from . import refs as _refs
 
@@ -1966,6 +1980,11 @@ def _finalize_commit(
 
     from .client import AuthenticationError, RefRaceError
 
+    if getattr(client, "locked", False):
+        defer_upload, locked = True, True
+    else:
+        locked = False
+
     if not defer_upload:  # deferred means no network at all, not even for older commits
         try:
             flush_pending_push(repo_root, client, skip={commit_hash})
@@ -1976,9 +1995,10 @@ def _finalize_commit(
         # High-frequency mode: skip every network attempt, queue directly. The commit is
         # fully durable locally; `av push` (or the next online commit) drains the queue.
         queue_pending_push(repo_root, commit_hash, remote_ref_name)
-        _queued("upload_deferred")
+        _queued("account_locked" if locked else "upload_deferred")
         if result_sink is None:
-            click.secho("  Upload deferred — queued for `av push`", fg="yellow")
+            click.secho("  Account locked — commit saved and queued (`av account unlock`, then `av push`)" if locked
+                        else "  Upload deferred — queued for `av push`", fg="yellow")
     elif client.server_available():
         try:
             # Objects must reach the server before the commit -- upload_commit_objects()'s
@@ -2045,7 +2065,7 @@ def _finalize_commit(
                 _queued("push_failed")
                 if result_sink is None:
                     click.secho("  Push failed — commit queued for retry (run `av push` later)", fg="yellow")
-        except AuthenticationError:
+        except AuthenticationError as refusal:
             # client.server_available() only proves the server is up (it's exempt from the
             # auth gate) — it does NOT prove this token is valid, so a bad/stale token surfaces
             # here as an exception instead of push_commit's normal False return. Queue exactly
@@ -2053,13 +2073,18 @@ def _finalize_commit(
             # specifically, vs. a network problem, would be an arbitrary distinction the user
             # shouldn't have to think about.
             queue_pending_push(repo_root, commit_hash, remote_ref_name)
-            _queued("auth_rejected")
-            if result_sink is None:
-                click.secho(
-                    "  Server rejected the access token — commit queued for retry "
-                    "(run `av auth set-token <token>` then `av push`)",
-                    fg="yellow",
-                )
+            if getattr(refusal, "av_code", None) == "plan_required":
+                _queued("plan_required")
+                if result_sink is None:
+                    click.secho(f"  {refusal} — commit kept and queued for `av push`", fg="yellow")
+            else:
+                _queued("auth_rejected")
+                if result_sink is None:
+                    click.secho(
+                        "  Server rejected the access token — commit queued for retry "
+                        "(run `av auth set-token <token>` then `av push`)",
+                        fg="yellow",
+                    )
     else:
         queue_pending_push(repo_root, commit_hash, remote_ref_name)
         _queued("server_unreachable")
@@ -2245,6 +2270,18 @@ def resolve_remote(repo_root: Path, cfg: dict | None = None, remote: str | None 
         token = cfg.get("remote_api_token")
 
     from . import session_store
+
+    env_token = os.environ.get("AV_ACCESS_TOKEN")
+    if env_token and os.environ.get("AV_ACCESS_TOKEN_URL", "").rstrip("/") == remote_url.rstrip("/"):
+        return remote_url, env_token
+
+    from . import accounts_store
+
+    if accounts_store.exists():
+        bound = entry.get("account") if remote and remote != ORIGIN else None
+        found = accounts_store.credential_for(remote_url, bound or cfg.get("account"))
+        if found:
+            return remote_url, found
 
     session = session_store.load_session()
     if session and session.get("url") == remote_url and session.get("token"):
@@ -2438,7 +2475,7 @@ def _materialize_tree(repo_root: Path, client: "VaultClient", tree: dict, idx: I
     if "code" not in tree and "artifacts" not in tree:
         # Fail closed: every object must be local and sound before the first working-tree write, so a restore either
         # completes or leaves the tree exactly as it was.
-        server_up = client.server_available()
+        server_up = not getattr(client, "locked", False) and client.server_available()
         if server_up:
             from . import sync as _sync
 
@@ -2540,6 +2577,8 @@ EXIT_SCOPE_DENIED = 20            # token authenticated but lacks the required s
 # project_id they targeted (AV_TENANCY_ENFORCE=1 only).
 EXIT_LOGIN_REQUIRED = 21          # av login's device-code flow timed out with no approval
 EXIT_TENANT_DENIED = 22
+EXIT_PLAN_REQUIRED = 23           # the plan ended or has no room; queued work is kept
+EXIT_ACCOUNT_LOCKED = 24          # the account's PIN lock is on; local work still saves
 
 _EXIT_CODES = {
     "not_a_repo": EXIT_NOT_A_REPO,
@@ -2555,6 +2594,8 @@ _EXIT_CODES = {
     "scope_denied": EXIT_SCOPE_DENIED,
     "login_required": EXIT_LOGIN_REQUIRED,
     "tenant_denied": EXIT_TENANT_DENIED,
+    "plan_required": EXIT_PLAN_REQUIRED,
+    "account_locked": EXIT_ACCOUNT_LOCKED,
 }
 
 

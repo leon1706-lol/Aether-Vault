@@ -85,6 +85,11 @@ compromise for subscribers; commit attestations are HMAC-based integrity-v0 (tam
 evidence vs. key-holders only). Asymmetric (ed25519) commit signing is a regular,
 free-tier feature (`av registry keygen`) — see the next section.
 
+## Accounts and selling
+
+Report problems with sign-in, sessions, the PIN lock, the owner key, payments or license keys privately, as above. A 4-digit PIN is not
+protection against someone who copies your files; see `development/threat-model.md` (T23-T31) for what is and is not covered.
+
 ## Signed commits - the trust model, stated plainly
 
 `av registry keygen` generates an ed25519 keypair under `.av/keys/` (private key 0600);

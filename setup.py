@@ -407,7 +407,7 @@ setup(
     # Subpackages are listed on purpose (V1.8.0): relying on setuptools_scm's tracked-file finder to
     # sweep them in as package data worked for sandbox/ but silently dropped a new sci/ whenever
     # egg-info's SOURCES.txt was stale.
-    packages=["av_cli", "av_cli.sandbox", "av_cli.sandbox.drivers", "av_cli.sci", "av_cli.domains", "av_server",
+    packages=["av_cli", "av_cli.sandbox", "av_cli.sandbox.drivers", "av_cli.sci", "av_cli.domains", "av_server", "av_server.billing",
               "av_server.migrations", "av_server.migrations.versions", "av_plugins", "av_sdk"],
     package_dir={"": "python"},
     package_data={

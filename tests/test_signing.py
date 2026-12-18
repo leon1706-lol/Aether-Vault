@@ -244,6 +244,12 @@ def test_unsigned_commit_verifies_as_unsigned_not_failure():
     ok, reason = verify_signature({"hash": "3" * 64})
     assert not ok and reason == "unsigned"
 
+def test_an_unknown_algorithm_is_never_reported_as_verified():
+    """A signature bypass once shipped to the working tree here: any algo but ed25519 must fail."""
+    ok, reason = verify_signature({"hash": "4" * 64, "signature": {"algo": "none", "sig": "AA==", "public_key": "00" * 32}})
+    assert ok is False and "unsupported algo" in reason
+
+
 
 # ---------------------------------------------------------------------------
 # Integration: auto-sign through the single commit writer + av verify CLI

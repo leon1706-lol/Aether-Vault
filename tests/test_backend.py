@@ -1,6 +1,7 @@
 import json
 import subprocess
 import urllib.error
+from types import SimpleNamespace
 
 import pytest
 from click.testing import CliRunner
@@ -161,3 +162,85 @@ def test_cli_start_and_stop_report_failures_with_the_validation_exit_code(monkey
     assert "backend stopped" in run("backend", "stop").output
     monkeypatch.setattr(backend, "stop", lambda: {"stopped": False, "message": "could not stop"})
     assert run("backend", "stop").exit_code == 15
+
+
+# --- one service at a time ------------------------------------------------------------------------
+
+class Fake:
+    """Docker with a set of running containers."""
+
+    def __init__(self, monkeypatch, running=(), fail=()):
+        self.calls, self.up, self.fail = [], set(running), set(fail)
+        monkeypatch.setattr(backend, "_docker", self)
+        monkeypatch.setattr(backend, "healthy", lambda *a, **k: True)
+        monkeypatch.setattr(backend, "_wait_healthy", lambda: "health" not in self.fail)
+
+    def __call__(self, args, timeout):
+        self.calls.append(args)
+        verb = args[0]
+        if verb in self.fail:
+            return SimpleNamespace(returncode=1, stdout="", stderr="")
+        out = ""
+        if verb == "start":
+            self.up.update(args[1:])
+        elif verb == "stop":
+            self.up.difference_update(args[1:])
+        elif verb == "inspect":
+            out = "true\n" if args[-1] in self.up else "false\n"
+        elif verb == "logs":
+            out = f"line of {args[-1]}\n"
+        return SimpleNamespace(returncode=0, stdout=out, stderr="")
+
+
+def test_each_service_has_its_own_switch(monkeypatch):
+    docker = Fake(monkeypatch)
+    assert backend.start_service("engine")["ok"]
+    assert docker.up == {"aether-vault-db", "aether-vault-redis", "aether-vault-engine"}
+    assert backend.needed_by_engine("redis") and not backend.needed_by_engine("engine")
+    assert backend.stop_service("redis")["ok"] and "aether-vault-redis" not in docker.up
+    assert backend.services()["redis"] == {"container": "aether-vault-redis", "running": False}
+    assert backend.restart_service("postgres")["message"] == "postgres restarted"
+    assert backend.logs("postgres")["logs"] == {"postgres": "line of aether-vault-db"}
+    assert set(backend.logs("all")["logs"]) == {"postgres", "redis", "engine"}
+    assert not any(call[0] in ("rm", "down") for call in docker.calls)
+
+
+def test_a_service_that_fails_is_reported(monkeypatch, tmp_path):
+    (tmp_path / "docker-compose.yml").write_text("services: {}\n", encoding="utf-8")
+    from python.av_cli import main
+
+    monkeypatch.setattr(main, "_find_source_root", lambda: tmp_path)
+    Fake(monkeypatch, fail=["start"])
+    assert backend.start_service("redis")["ok"]  # created from the compose file instead
+    Fake(monkeypatch, fail=["start", "compose"])
+    assert "could not start redis" in backend.start_service("redis")["message"]
+    Fake(monkeypatch, fail=["health"])
+    assert "did not answer" in backend.start_service("engine")["message"]
+    Fake(monkeypatch, fail=["stop"])
+    assert not backend.stop_service("redis")["ok"] and not backend.restart_service("redis")["ok"]
+    Fake(monkeypatch, fail=["logs"])
+    assert not backend.logs("engine")["ok"]
+    Fake(monkeypatch, fail=["info"])
+    assert "Docker" in backend.start_service("redis")["message"]
+
+
+def test_cli_stopping_the_database_under_a_running_engine_needs_a_yes(monkeypatch, settings):
+    docker = Fake(monkeypatch, running=["aether-vault-db", "aether-vault-redis", "aether-vault-engine"])
+    refused = run("--output", "json", "backend", "stop", "postgres")
+    assert refused.exit_code == 15 and json.loads(refused.output)["error"]["data"]["reason"] == "engine_running"
+    assert run("--output", "json", "backend", "restart", "redis").exit_code == 15
+    assert "aether-vault-db" in docker.up
+    assert run("backend", "stop", "postgres", "--force").exit_code == 0 and "aether-vault-db" not in docker.up
+    assert CliRunner().invoke(cli, ["backend", "stop", "redis"], input="n\n").exit_code == 1
+    assert CliRunner().invoke(cli, ["backend", "stop", "redis"], input="y\n").exit_code == 0
+    assert run("backend", "start", "engine").exit_code == 0 and len(docker.up) == 3
+    assert run("backend", "restart", "engine").exit_code == 0
+    assert "engine: running" in run("backend", "status").output
+    one = json.loads(run("--output", "json", "backend", "status", "redis").output)["data"]["services"]
+    assert list(one) == ["redis"]
+    assert "--- redis" in run("backend", "logs", "redis").output
+    assert json.loads(run("--output", "json", "backend", "logs").output)["data"]["ok"]
+    docker.fail.add("logs")
+    assert run("backend", "logs").exit_code == 15
+    docker.fail.add("stop")
+    assert run("backend", "stop", "engine").exit_code == 15

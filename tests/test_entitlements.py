@@ -12,7 +12,7 @@ from python.av_server import entitlements as ent
 
 
 def test_normalize_applies_plan_defaults_and_validates():
-    assert ent.normalize({"plan": "team"}) == {"plan": "team", "seats": 25, "features": ["audit_export"]}
+    assert ent.normalize({"plan": "team"}) == {"plan": "team", "seats": 5, "features": ["audit_export", "rsi"]}
     assert ent.normalize({"plan": "custom", "seats": 3, "features": ["sso", "sso"]}) == {
         "plan": "custom", "seats": 3, "features": ["sso"]}
     assert ent.normalize({})["plan"] == "custom"

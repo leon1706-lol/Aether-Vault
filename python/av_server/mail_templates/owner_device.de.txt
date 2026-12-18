@@ -1,0 +1,4 @@
+Aether-Vault Code für die Admin-Anmeldung
+
+Jemand meldet sich mit deinem Admin-Schlüssel auf einem neuen Computer an. Der Code ist {code}. Er gilt 10 Minuten.
+Warst du das nicht, kennt jemand deinen Admin-Schlüssel: setze ihn sofort mit "av owner reset-key" zurück.

@@ -22,6 +22,7 @@ import AetherVaultFormal.DaemonProtocol
 import AetherVaultFormal.RevParse
 import AetherVaultFormal.GcMark
 import AetherVaultFormal.Cdc
+import AetherVaultFormal.Plans
 import Mathlib.Algebra.Order.Field.Rat
 import Lean.Data.Json
 
@@ -218,6 +219,14 @@ def authorizeCases : Gen Json := do
     let name ← randStr ["admin", "Admin", " ", "owner", "x", "READER", "labeler", "trainer "] 3
     cases := cases ++ [Json.mkObj [("kind", "role_name"), ("input", Json.mkObj [("name", name)]),
       ("expected", Json.mkObj [("allowed", nameAllowed name.toList)])]]
+  for _ in [0:120] do
+    let granted ← oPick ["*", "read", "review", "read"]
+    let tok ← oPick ["read", "review", "read"]
+    let strict ← randBool
+    let g := granted.getD []
+    let t := tok.getD []
+    cases := cases ++ [Json.mkObj [("kind", "read_only"), ("input", Json.mkObj [("granted", oList granted),
+      ("token_scopes", oList tok), ("strict", strict)]), ("expected", Json.mkObj [("read_only", isReadOnly g t strict)])]]
   return file "authorize" ["AetherVaultFormal/Authorize.lean"] cases
 
 /-! ### exit_codes -/
@@ -784,6 +793,44 @@ def cdcCases : Gen Json := do
   cases := cases ++ [Json.mkObj [("kind", "gear"), ("input", Json.mkObj [("n", toJson 4)]), ("expected", Json.mkObj [("head", Json.arr gearHead.toArray)])]]
   return file "cdc" ["AetherVaultFormal/Cdc.lean"] cases
 
+/-! ### plans -/
+
+def stateName : Plans.State → String
+  | .active => "active"
+  | .grace => "grace"
+  | .readOnly => "read_only"
+  | .expired => "expired"
+
+/-- A time on or one second around a whole day, so every boundary gets hit. -/
+def planTime : Gen Nat := do
+  let d ← pick [0, 1, 3, 6, 7, 8, 13, 14, 15, 89, 90, 91, 96, 97, 98, 103, 104, 105, 200]
+  let base := (d + 200) * Plans.day
+  let j ← pick [0, 0, 1, 2]
+  return base + j - 1
+
+def plansCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:500] do
+    let count ← nextNat 4
+    let mut sources : List Plans.Source := []
+    for _ in [0:count] do
+      let kind ← pick ["license", "subscription", "trial"]
+      let kindValue : Plans.Kind := if kind == "license" then .license else if kind == "trial" then .trial else .subscription
+      let plan ← pick ["pro", "team", "enterprise"]
+      let ends ← if (← randBool) then some <$> planTime else pure none
+      let failed ← if (← nextNat 4) == 0 then some <$> planTime else pure none
+      sources := sources ++ [⟨kindValue, plan, ends, failed⟩]
+    let now ← planTime
+    let staff := (← nextNat 12) == 0
+    let out := Plans.effectivePlan sources now staff
+    let inputs := sources.map fun s => Json.mkObj [("kind", Plans.kindName s.kind), ("plan", s.plan),
+      ("ends_at", toJson s.endsAt), ("failed_at", toJson s.failedAt)]
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("sources", Json.arr inputs.toArray), ("now", toJson now), ("staff", staff)]),
+      ("expected", Json.mkObj [("plan", out.plan), ("source", out.source), ("state", stateName out.state),
+        ("states", toJson (sources.map fun s => stateName (Plans.accessState s now)))])]]
+  return file "plans" ["AetherVaultFormal/Plans.lean"] cases
+
 def all : List (String × Gen Json) :=
   [("policy_gate", policyGate), ("freeze_gate", freezeGate), ("review_gate", reviewGate), ("budget", budgetCases),
    ("authorize", authorizeCases), ("exit_codes", exitCodesCases), ("stage_workers", stageWorkersCases),
@@ -791,7 +838,8 @@ def all : List (String × Gen Json) :=
    ("merge", mergeCases), ("merge_base", mergeBaseCases), ("ignore_rules", ignoreRulesCases),
    ("pointer", pointerCases), ("cas_object", casObjectCases), ("signing_canonical", signingCanonicalCases),
    ("audit_chain", auditChainCases), ("attributes", attributesCases),
-   ("semdiff", semdiffCases), ("daemon_protocol", daemonProtocolCases), ("rev_parse", revParseCases), ("gc_mark", gcMarkCases), ("cdc", cdcCases)]
+   ("semdiff", semdiffCases), ("daemon_protocol", daemonProtocolCases), ("rev_parse", revParseCases), ("gc_mark", gcMarkCases), ("cdc", cdcCases),
+   ("plans", plansCases)]
 
 end AetherVaultFormal.GenCases
 

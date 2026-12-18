@@ -2,7 +2,11 @@
 from __future__ import annotations
 
 import importlib.util
+import json
+import re
 import runpy
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -121,8 +125,11 @@ def test_severity_class(severity, expected):
     assert site.severity_class(severity) == expected
 
 
-def test_status_class_defaults_to_fixed():
-    assert [site.status_class(s) for s in ("🟡 `partial`", "🔴 `closed`", "🟢 `fixed`", "")] == ["partial", "closed", "fixed", "fixed"]
+def test_only_fixed_and_closed_count_as_done():
+    states = ("🟡 `partial`", "🔴 `closed`", "🟢 `fixed`", "", "partially fixed")
+    assert [site.status_class(s) for s in states] == ["partial", "closed", "fixed", "open", "partial"]
+    ordered = site.open_first(site.parse_problems(PROBLEMS))
+    assert [p["number"] for p in ordered] == [2, 0, 3, 1]
 
 
 def test_benchmarks_and_headline_numbers():
@@ -155,10 +162,12 @@ def test_project_version_is_the_newest_changelog_release(tmp_path):
 def test_build_writes_every_page_and_asset(tmp_path):
     written = site.build(tmp_path / "out", version="v1.2.3")
     out = tmp_path / "out"
-    assert {"index.html", "changelog.html", "problems.html", "CNAME", "sitemap.xml", "robots.txt"} <= set(written)
+    assert {"index.html", "pricing.html", "changelog.html", "problems.html", "imprint.html", "sitemap.xml",
+            "robots.txt"} <= set(written)
     index = (out / "index.html").read_text(encoding="utf-8")
-    assert "v1.2.3" in index and "{{" not in index and "Pick a build" in index
-    assert (out / "CNAME").read_bytes() == b"aether-vault.app\n" and (out / "assets" / "site.css").exists()
+    assert "v1.2.3" in index and "{{" not in index and "pip install aether-vault" in index
+    assert 'class="reveal faq-title">FAQ</h2>' in index and "Questions." not in index
+    assert not (out / "CNAME").exists() and (out / "assets" / "site.css").exists()
     assert (out / "assets" / "fonts" / "inter-latin-wght-normal.woff2").exists()
     changelog = (out / "changelog.html").read_text(encoding="utf-8")
     assert changelog.count('class="tag"') == 0 and "Latest" in changelog and "{{" not in changelog
@@ -178,17 +187,85 @@ def test_build_on_a_synthetic_repo_without_numbers(tmp_path):
     root = tmp_path / "repo"
     (root / "development").mkdir(parents=True)
     (root / "website").mkdir()
-    for name in ("templates", "assets"):
-        (root / "website" / name).mkdir()
-    for name in ("layout", "index", "changelog", "problems"):
-        (root / "website" / "templates" / f"{name}.html").write_bytes(
-            (ROOT / "website" / "templates" / f"{name}.html").read_bytes())
-    (root / "website" / "assets" / "site.css").write_bytes(b"")
+    _copy_site(root)
     (root / "development" / "CHANGELOG.md").write_bytes(CHANGELOG.encode())
     (root / "development" / "Probleme.md").write_bytes(PROBLEMS.encode())
     (root / "README.md").write_bytes(b"no table")
     site.build(tmp_path / "out", root=root)
     assert "—" in (tmp_path / "out" / "index.html").read_text(encoding="utf-8")
+
+
+def _copy_site(root, **config):
+    shutil.copytree(ROOT / "website", root / "website", dirs_exist_ok=True)
+    (root / "python" / "av_server").mkdir(parents=True)
+    shutil.copy(ROOT / "python" / "av_server" / "plans.json", root / "python" / "av_server" / "plans.json")
+    (root / "development").mkdir(exist_ok=True)
+    (root / "development" / "CHANGELOG.md").write_bytes(CHANGELOG.encode())
+    (root / "development" / "Probleme.md").write_bytes(PROBLEMS.encode())
+    (root / "README.md").write_bytes(b"no table")
+    path = root / "website" / "site.config.json"
+    path.write_text(json.dumps({**json.loads(path.read_text(encoding="utf-8")), **config}), encoding="utf-8")
+
+
+def test_prices_come_from_the_plan_file(tmp_path):
+    site.build(tmp_path, version="v1")
+    text = (tmp_path / "pricing.html").read_text(encoding="utf-8")
+    for expected in ("€8 plus VAT · €9.52 incl. 19% VAT (Germany)", "€15", "€499", "from €2,990", "Join the waitlist",
+                     "Founding customers", "€990 plus VAT", 'id="calculator"', "assets/pricing.js"):
+        assert expected in text, expected
+    assert "{{" not in text and "mailto:" not in text
+    assert site.money(150000) == "€1,500" and site.money(3) == "€0.03"
+    assert "(Coming soon)" in site.feature_label("sso", {"soon": ["sso"]})
+    home = (tmp_path / "index.html").read_text(encoding="utf-8")
+    assert "Join the cloud waitlist" in home and ">Waitlist</a>" in home.split("</header>")[0] and "{{" not in home
+
+
+def test_the_live_cloud_needs_complete_legal_pages(tmp_path):
+    gaps = tmp_path / "gaps"
+    _copy_site(gaps, cloud_live=True)
+    with pytest.raises(ValueError, match="legal pages still have gaps"):
+        site.build(tmp_path / "out", root=gaps)
+    full = tmp_path / "full"
+    legal = {k: "Ann & Co" for k in ("name", "address", "email", "phone", "vat_id", "hosting_provider", "mail_provider")}
+    _copy_site(full, cloud_live=True, downloads_live=True, legal=legal, contact_email="hi@example.org",
+               site_url="https://vault.example/")
+    written = site.build(tmp_path / "live", root=full)
+    assert "CNAME" in written and (tmp_path / "live" / "CNAME").read_bytes() == b"vault.example\n"
+    assert "Ann &amp; Co" in (tmp_path / "live" / "imprint.html").read_text(encoding="utf-8")
+    pricing = (tmp_path / "live" / "pricing.html").read_text(encoding="utf-8")
+    assert "av billing upgrade team" in pricing and "Join the waitlist" not in pricing
+    index = (tmp_path / "live" / "index.html").read_text(encoding="utf-8")
+    assert "Pick a build" in index and "av cloud on" in index and "waitlist</a>" not in index.lower()
+    _copy_site(tmp_path / "mail", contact_email="hi@example.org")
+    site.build(tmp_path / "wait", root=tmp_path / "mail")
+    assert "mailto:hi@example.org" in (tmp_path / "wait" / "pricing.html").read_text(encoding="utf-8")
+
+
+def test_every_relative_link_points_at_a_built_file(tmp_path):
+    site.build(tmp_path, version="v1")
+    pages = {p.name: p.read_text(encoding="utf-8") for p in tmp_path.glob("*.html")}
+    ids = {name: set(re.findall(r'\sid="([^"]+)"', text)) for name, text in pages.items()}
+    for name, text in pages.items():
+        for target in re.findall(r'(?:href|src)="([^"]*)"', re.sub(r"<code>.*?</code>", "", text)):
+            if not target or target.startswith(("http", "mailto:", "#")):
+                continue
+            path, _, anchor = target.partition("#")
+            if path.startswith("docs/"):
+                continue  # built by mkdocs
+            assert (tmp_path / path.partition("?")[0]).exists(), (name, target)
+            if anchor and path in ids:
+                assert anchor in ids[path], (name, target)
+        assert not re.search(r'(?:href|src)="/', text), name  # the site also lives under a sub-path
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_browser_calculator_matches_the_server_formula():
+    program = ("const p=require(process.argv[1]), plans=require(process.argv[2]), cases=require(process.argv[3]);"
+               "console.log(JSON.stringify(cases.map(c=>p.invoiceLines(plans,c.plan,c.users,c.stored_gb,c.discounts,c.cap).total)))")
+    paths = [ROOT / "website" / "assets" / "pricing.js", ROOT / "python" / "av_server" / "plans.json",
+             ROOT / "tests" / "pricing_cases.json"]
+    result = subprocess.run(["node", "-e", program, *map(str, paths)], capture_output=True, text=True, check=True)
+    assert json.loads(result.stdout) == [c["total"] for c in json.loads(paths[2].read_text(encoding="utf-8"))]
 
 
 def test_main_and_entry_point(tmp_path, capsys, monkeypatch):
