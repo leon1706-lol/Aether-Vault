@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { setUnauthorizedHandler } from "@/lib/api";
 import { redeemHandoff, signInWithToken } from "@/lib/session";
 
@@ -17,13 +17,13 @@ export function TokenGate({ children }: Props) {
   const [input, setInput] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  // Take the code out of the address bar before anything else renders. A leftover `?av_token=` from an old link is
-  // dropped too, and never read.
-  const handoffCode = useRef<string | null>(null);
-  if (typeof window !== "undefined" && handoffCode.current === null) {
+  // Take the code out of the address bar first thing after mount, then redeem it and reload so every panel starts with
+  // the new session instead of racing its first fetches. A leftover `?av_token=` from an old link is dropped too, and
+  // never read.
+  useEffect(() => {
     const url = new URL(window.location.href);
     const hash = new URLSearchParams(url.hash.replace(/^#/, ""));
-    handoffCode.current = hash.get("handoff") ?? "";
+    const code = hash.get("handoff") ?? "";
     let changed = false;
     if (hash.has("handoff")) {
       hash.delete("handoff");
@@ -35,13 +35,7 @@ export function TokenGate({ children }: Props) {
       changed = true;
     }
     if (changed) window.history.replaceState({}, "", url.toString());
-  }
-
-  // Redeem after mount, then reload so every panel starts with the new session instead of racing its first fetches.
-  useEffect(() => {
-    const code = handoffCode.current;
     if (!code) return;
-    handoffCode.current = "";
     void redeemHandoff(code).then((ok) => {
       if (ok) window.location.reload();
       else {

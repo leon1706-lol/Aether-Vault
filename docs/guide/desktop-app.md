@@ -2,8 +2,8 @@
 
 The desktop app is the web UI in its own window, with a bridge to the `av` installed on the computer.
 
-!!! note
-    Installers are not published yet. Build it from `desktop/` (see its README), or use the web UI in the browser:
+Installers for Windows, macOS and Linux are attached to every [release](https://github.com/leon1706-lol/Aether-Vault/releases/latest).
+They are not code-signed: on Windows choose More info, then Run anyway; on macOS right-click the app and choose Open. Or use the web UI in the browser:
 
 ```bash
 av webui

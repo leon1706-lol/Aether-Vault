@@ -1,7 +1,7 @@
 {
   "site_url": "https://leon1706-lol.github.io/Aether-Vault/",
   "cloud_live": false,
-  "downloads_live": false,
+  "downloads_live": true,
   "contact_email": "",
   "waitlist_url": "https://github.com/leon1706-lol/Aether-Vault/discussions/categories/waitlist",
   "vat_example": {"country": "DE", "name": "Germany"},

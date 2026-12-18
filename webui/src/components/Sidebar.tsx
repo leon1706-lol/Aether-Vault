@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import { apiBase, isDesktop } from "@/lib/config";
+import { invoke } from "@/lib/tauri";
 
 type NavItem = {
   id: string;
@@ -159,7 +161,12 @@ export function Sidebar({ active, onSelect }: Props) {
         <button
           id="nav-docs"
           className="nav-item"
-          onClick={() => window.open("http://localhost:8000/docs", "_blank")}
+          onClick={() => {
+            const url = `${apiBase()}/docs`;
+            // A desktop webview ignores window.open; hand the address to the system browser instead.
+            if (isDesktop()) void invoke("open_external", { url });
+            else window.open(url, "_blank");
+          }}
         >
           <span className="nav-icon">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

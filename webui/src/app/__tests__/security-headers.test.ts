@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const config = require("../../../next.config.js");
 
 describe("web UI security headers", () => {
@@ -22,8 +21,7 @@ describe("web UI security headers", () => {
     process.env.AV_STATIC_EXPORT = "1";
     try {
       delete require.cache[require.resolve("../../../next.config.js")];
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const exported = require("../../../next.config.js");
+            const exported = require("../../../next.config.js");
       expect(exported.headers).toBeUndefined();
       expect(exported.output).toBe("export");
     } finally {

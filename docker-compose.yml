@@ -44,6 +44,7 @@ services:
       - AV_DATA_DIR=/data
       # `AV_ENGINE_ROLE=server` in .env gives an API-only container (no Next.js process).
       - AV_ENGINE_ROLE=${AV_ENGINE_ROLE:-all}
+      - AV_ACCOUNTS=${AV_ACCOUNTS:-}
       - NEXT_PUBLIC_API_URL=http://localhost:8000
       - NODE_ENV=production
       - WEBUI_PORT=3000
