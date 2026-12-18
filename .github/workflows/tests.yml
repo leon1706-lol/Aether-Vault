@@ -1325,7 +1325,7 @@ jobs:
           DATABASE_URL=postgresql+asyncpg://av_user:av_password@localhost:5432/aether_vault \
           REDIS_URL=redis://localhost:6379/0 \
           AV_DATA_DIR=${{ runner.temp }}/av-data \
-          AV_API_TOKEN=owner-browser-secret AV_AUTH_USERS='{"alice":"alice-browser-token"}' \
+          AV_AUTH_RATE_LIMIT=1000/minute AV_API_TOKEN=owner-browser-secret AV_AUTH_USERS='{"alice":"alice-browser-token"}' \
             nohup python -m uvicorn av_server.server:app --host 0.0.0.0 --port 8000 \
             > /tmp/prot-server.log 2>&1 &
           for i in $(seq 1 30); do
