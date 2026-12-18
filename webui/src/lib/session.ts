@@ -46,8 +46,20 @@ async function send(method: string, path: string, body?: unknown): Promise<Respo
   });
 }
 
-/** Signs in from what is stored: the desktop account file, or the browser's refresh cookie. */
-export async function restoreSession(): Promise<boolean> {
+let restoring: Promise<boolean> | null = null;
+
+/**
+ * Signs in from what is stored: the desktop account file, or the browser's refresh cookie. Concurrent callers share one
+ * attempt: a refresh token is single-use, so parallel panels that all got a 401 must not each spend it.
+ */
+export function restoreSession(): Promise<boolean> {
+  restoring ??= restore().finally(() => {
+    restoring = null;
+  });
+  return restoring;
+}
+
+async function restore(): Promise<boolean> {
   try {
     if (isDesktop()) {
       const active = (await listAccounts()).find((a) => a.active);
