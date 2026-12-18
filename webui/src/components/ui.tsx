@@ -2,7 +2,6 @@
 
 // Small building blocks shared by the account, admin and command screens.
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 
 export function Page({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -10,9 +9,11 @@ export function Page({ title, children }: { title: string; children: React.React
       <header className="screen-head">
         <h1>{title}</h1>
         <nav>
-          <Link href="/">Dashboard</Link>
-          <Link href="/commands">Commands</Link>
-          <Link href="/account">Account</Link>
+          {/* Plain links: the desktop shell serves a static export, where client-side route changes can silently fail. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/">Dashboard</a>
+          <a href="/commands">Commands</a>
+          <a href="/account">Account</a>
         </nav>
       </header>
       {children}
