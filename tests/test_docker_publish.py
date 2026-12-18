@@ -19,7 +19,7 @@ def test_gate_step_reads_both_secrets_and_login_is_conditional():
     for wf in WORKFLOWS:
         text = wf.read_text(encoding="utf-8")
         assert "DOCKERHUB_USERNAME" in text and "DOCKERHUB_TOKEN" in text
-        login = re.search(r"- uses: docker/login-action@\S+ # v3\n\s+if: steps\.dh\.outputs\.enabled == 'true'", text)
+        login = re.search(r"- uses: docker/login-action@\S+ # v\d+(?:\.\d+)*\n\s+if: steps\.dh\.outputs\.enabled == 'true'", text)
         assert login, f"{wf.name}: the Docker Hub login must be conditional"
 
 
