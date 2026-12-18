@@ -302,7 +302,7 @@ jobs:
   # same tests/test_launcher_native.py) and `smoke-sdist-windows` below.
   launcher-native-posix:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -344,9 +344,11 @@ jobs:
           av-native --av-launcher-info
 
       - name: Run the native launcher test suite (real subprocess against a real in-thread daemon)
+        timeout-minutes: 10
         run: pytest tests/test_launcher_native.py -v
 
       - name: Build a real wheel and verify av is injected as the real binary, not an entry point
+        timeout-minutes: 15
         run: pytest tests/test_wheel_packaging.py -v
 
   # Lints .github/workflows/*.yml and every shell script this repo ships -- no

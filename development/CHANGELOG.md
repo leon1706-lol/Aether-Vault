@@ -2,6 +2,14 @@
 
 Notable changes per release, newest first. Problems found along the way are logged in [Probleme.md](Probleme.md).
 
+## v1.11.1 — 2026-12-18 · Phase 82
+Release fixes: the engine image and the desktop app of 1.11.0 never got published.
+
+### Fixed
+- **The engine image is published again.** A nested expression in the Docker Hub tag made the build fail; the rollback drill now compares against the nearest older release that has an image.
+- **The desktop app builds without the signing key too.** A missing updater key skips the update payloads with a warning instead of failing the release.
+- **The macOS launcher check has enough time** (30 minutes, each test step limited separately).
+
 ## v1.11.0 — 2026-12-17 · Phase 82
 Accounts, plans, billing (switched off), an owner and admin side, teamwork features and the whole CLI in the desktop app.
 

@@ -367,6 +367,21 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           node -e "const f='desktop/src-tauri/tauri.conf.json';const c=JSON.parse(require('fs').readFileSync(f,'utf8'));c.version='$VERSION';require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
 
+      # Without the updater key the bundles are still built, just without update payloads; a missing
+      # secret must not fail the whole release.
+      - name: Updater signing key present?
+        id: sign
+        shell: bash
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [[ -n "$KEY" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::TAURI_SIGNING_PRIVATE_KEY is not set; building without updater payloads"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0 (tag action-v1.0.0)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -378,8 +393,8 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: aether-vault ${{ github.ref_name }}
           releaseDraft: false
-          includeUpdaterJson: true
-          args: ${{ matrix.args }}
+          includeUpdaterJson: ${{ steps.sign.outputs.enabled == 'true' }}
+          args: ${{ matrix.args }}${{ steps.sign.outputs.enabled == 'true' && '' || ' --config {"bundle":{"createUpdaterArtifacts":false}}' }}
 
       # Version-less names so the website's download buttons never change between releases.
       - name: Upload stable-name copies
@@ -533,7 +548,7 @@ jobs:
             ghcr.io/leon1706-lol/aether-vault-engine:latest
             ${{ steps.dh.outputs.enabled == 'true' && '12leon/aether-vault-engine:latest' || '' }}
             ghcr.io/leon1706-lol/aether-vault-engine:${{ github.ref_name }}
-            ${{ steps.dh.outputs.enabled == 'true' && '12leon/aether-vault-engine:${{ github.ref_name }}' || '' }}
+            ${{ steps.dh.outputs.enabled == 'true' && format('12leon/aether-vault-engine:{0}', github.ref_name) || '' }}
           build-args: |
             AV_VERSION=${{ steps.meta.outputs.av_version }}
             VCS_REF=${{ steps.meta.outputs.vcs_ref }}
@@ -585,12 +600,17 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # The nearest older tag that has a published image: a release whose image job failed (v1.11.0)
+      # has a tag but nothing to roll back to.
       - name: Resolve the previous release tag
         id: prev
         run: |
-          prev="$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
+          prev=""
+          for t in $(git tag --merged "${GITHUB_REF_NAME}^" --sort=-v:refname); do
+            if docker manifest inspect "ghcr.io/leon1706-lol/aether-vault-engine:${t}" >/dev/null 2>&1; then prev="$t"; break; fi
+          done
           if [[ -z "$prev" ]]; then
-            echo "no previous tag reachable from ${GITHUB_REF_NAME} -- nothing to roll back TO, skipping this drill"
+            echo "no earlier release with a published image -- nothing to roll back TO, skipping this drill"
             echo "skip=1" >> "$GITHUB_OUTPUT"
           else
             echo "previous tag: $prev"
