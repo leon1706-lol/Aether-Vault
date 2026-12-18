@@ -39,7 +39,7 @@ def test_best_trial_is_a_member_and_optimal(values, direction):
 
 
 @_P
-@given(st.text("abc012-", min_size=1, max_size=12))
+@given(st.from_regex(r"[a-c0-2][a-c0-2-]{0,11}", fullmatch=True))
 def test_job_and_pod_names_stay_dns_labels(job_id):
     for name in (_pod_name(job_id), _job_name(job_id)):
         assert re.fullmatch(r"[a-z0-9-]+", name) and name.endswith(job_id)

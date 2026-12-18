@@ -104,12 +104,12 @@ def test_acs_logs_in_once_and_rejects_replays(db, provider, monkeypatch):
     assertion = f"assertion-{uuid.uuid4().hex}"
     fake_response(monkeypatch, assertion_id=assertion)
     first = db.post(url, data={"SAMLResponse": "x", "RelayState": "https://evil.example/"}, follow_redirects=False)
-    assert first.status_code == 303 and first.headers["location"].startswith("http://web.test/?av_token=")
+    assert first.status_code == 303 and first.headers["location"].startswith("http://web.test/#handoff=")
     again = db.post(url, data={"SAMLResponse": "x"}, follow_redirects=False)
     assert again.status_code == 400 and "replay" in again.text
     fake_response(monkeypatch, assertion_id=None)
     ok = db.post(url, data={"SAMLResponse": "x", "RelayState": "http://web.test/runs?x=1"}, follow_redirects=False)
-    assert ok.status_code == 303 and "/runs?x=1&av_token=" in ok.headers["location"]
+    assert ok.status_code == 303 and "/runs?x=1#handoff=" in ok.headers["location"]
 
 
 def test_acs_refuses_when_provisioning_fails(db, provider, monkeypatch):

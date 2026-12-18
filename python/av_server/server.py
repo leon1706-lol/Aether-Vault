@@ -26,6 +26,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from .database import (
     TENANCY_ENFORCE,
+    app_role_problem,
     async_session_factory,
     get_session,
     get_system_session,
@@ -45,7 +46,9 @@ from . import netguard
 from . import pricing
 from . import authz as authz_module
 from .refnames import validate_ref_name as _validate_ref_name
+from .relpath import rel_path_problem
 from . import entitlements
+from . import handoff
 from . import identity as identity_module
 from . import metrics
 from . import rate_limit
@@ -130,11 +133,27 @@ async def _webhook_retry_worker(interval_secs: float = 30.0):
             logger.exception("webhook retry worker tick failed")
 
 
+async def _handoff_source_alive(source_hash: str) -> bool:
+    """False once the API token or session a hand-off was made from is revoked or expired. A source with no row
+    (the shared-secret environment tokens) cannot be revoked here and stays valid."""
+    from .models import DBSession
+
+    async with async_session_factory() as db:
+        for model in (DBApiToken, DBSession):
+            row = (await db.execute(select(model).where(model.token_hash == source_hash))).scalar_one_or_none()
+            if row is not None:
+                return row.revoked_at is None and (row.expires_at is None or row.expires_at > utcnow_naive())
+    return True
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Replaces the deprecated @app.on_event("startup") hook.
     edition.check_startup()
     await init_db()
+    role_problem = await app_role_problem()
+    if role_problem:
+        raise RuntimeError(role_problem)
     async with system_session_factory() as db:
         db.info["bypass_rls"] = True
         await billing_service.assert_can_start(db)
@@ -228,7 +247,7 @@ _AUTH_EXEMPT_PATHS = {"/api/health", "/api/ready", "/api/pricing"} | (set() if e
 # request itself (state cookie, signed assertion, device code). SAML SLS stays protected: it
 # revokes sessions by NameID and does not verify the IdP's signature.
 _AUTH_EXEMPT_LOGIN = re.compile(
-    r"^/api/(?:auth/(?:oidc/[^/]+/(?:login|callback)|device/(?:code|verify|token)|saml/[^/]+/(?:metadata|acs))"
+    r"^/api/(?:auth/(?:handoff/(?:redeem|refresh)|oidc/[^/]+/(?:login|callback)|device/(?:code|verify|token)|saml/[^/]+/(?:metadata|acs))"
     r"|account/(?:options|signup|login|refresh|verify-email|confirm|password/(?:forgot|reset)|sso-options"
     r"|device/(?:code|token)|oauth/(?:exchange|[a-z]+/(?:start|callback)))|billing/webhook/[a-z]+|account/(?:owner-login|owner-reset/(?:request|finish))|public/[A-Za-z0-9_-]+(?:/badge\.svg|/report)?)$")
 
@@ -381,6 +400,12 @@ async def require_token(request: Request, call_next):
         return await call_next(request)
 
     principal = None
+    shared = await handoff.resolve_access(cache._client, supplied, _handoff_source_alive) if supplied.startswith("avh_") else None
+    if shared is not None:
+        principal = identity_module.Principal(username=shared["username"], tenant_id=shared["tenant_id"],
+                                              auth_method="session", scopes=shared["scopes"], granted=shared["granted"])
+        request.state.username, request.state.scopes, request.state.principal = principal.username, principal.scopes, principal
+        return await call_next(request)
     async with async_session_factory() as db:
         principal = await identity_module.resolve_db_token(db, supplied)
         if principal is None:
@@ -600,6 +625,18 @@ async def limit_request_rate(request: Request, call_next):
     return await call_next(request)
 
 
+@app.middleware("http")
+async def limit_commit_body(request: Request, call_next):
+    """A commit push is parsed whole, so its declared size is capped before the body is read."""
+    if request.method == "POST" and request.url.path == "/api/commits":
+        declared = request.headers.get("content-length")
+        if declared is None:
+            return JSONResponse(status_code=411, content={"detail": "Content-Length is required"})
+        if not declared.isdigit() or int(declared) > MAX_COMMIT_BODY_BYTES:
+            return JSONResponse(status_code=413, content={"detail": f"commit exceeds AV_MAX_COMMIT_BODY_BYTES ({MAX_COMMIT_BODY_BYTES})"})
+    return await call_next(request)
+
+
 # Registered LAST among the four `http` middlewares, which Starlette applies in REVERSE
 # registration order -- deliberately the OUTERMOST layer, so it observes every request
 # end to end. Adds no response header and never touches the body -- purely read-only
@@ -658,6 +695,15 @@ MAX_METRICS = _env_cap("AV_MAX_METRICS", 1_000, 10_000)
 MAX_TAGS = _env_cap("AV_MAX_TAGS", 200, 1_000)
 MAX_MESSAGE_LEN = _env_cap("AV_MAX_MESSAGE_CHARS", 20_000, 200_000)
 MAX_TAG_LEN = 200
+# Bounds on what a pushed commit may carry; checked before any recursion or database work.
+MAX_PATH_LEN = _env_cap("AV_MAX_PATH_LEN", 4096, 32_768)
+MAX_PATH_DEPTH = _env_cap("AV_MAX_PATH_DEPTH", 64, 512)
+MAX_COMPONENT_LEN = _env_cap("AV_MAX_COMPONENT_LEN", 255, 4096)
+MAX_COMMIT_BODY_BYTES = _env_cap("AV_MAX_COMMIT_BODY_BYTES", 128 * 1024 * 1024, 2 * 1024 ** 3)
+MAX_PIECES = _env_cap("AV_MAX_PIECES", 200_000, 2_000_000)  # layers or chunks of one file
+MAX_JSON_DEPTH = 8
+# On by default: the registry recomputes a pushed commit's hash. Off only for diagnostics and the legacy test suite.
+VERIFY_COMMIT_HASH = os.environ.get("AV_VERIFY_COMMIT_HASH", "1") != "0"
 
 # Object upload cap in bytes (V1.6.3); 0 = unlimited (the default -- model shards are
 # routinely multi-GB). Enforced against Content-Length when present AND while streaming,
@@ -709,49 +755,139 @@ def validate_ref_name(ref_name: str) -> str:
 # Merkle Tree builder
 # ---------------------------------------------------------------------------
 
+_HEX64 = re.compile(r"^[a-f0-9]{64}$")
+
+
+def _is_count(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def _piece_problem(piece: Any, with_offset: bool) -> str | None:
+    if not isinstance(piece, dict) or not isinstance(piece.get("hash"), str) or not _HEX64.match(piece["hash"]):
+        return "a layer or chunk without a valid hash"
+    if "size" in piece and not _is_count(piece["size"]):
+        return "a layer or chunk with an invalid size"
+    if "offset" in piece and not _is_count(piece["offset"]):
+        return "a layer or chunk with an invalid offset"
+    if "name" in piece and (not isinstance(piece["name"], str) or len(piece["name"]) > 1024):
+        return "a layer with an invalid name"
+    return None
+
+
+def tree_problem(tree: Any) -> str | None:
+    """Why a flat `path -> entry` commit tree is refused, or None. Runs before any recursion or
+    database work, so malformed input costs one pass and never an exception."""
+    if not isinstance(tree, dict):
+        return "tree is not an object"
+    if len(tree) > MAX_TREE_ENTRIES:
+        return "tree has too many entries"
+    dirs: set[str] = set()
+    for path, info in tree.items():
+        why = rel_path_problem(path, windows=False, max_len=MAX_PATH_LEN, max_depth=MAX_PATH_DEPTH,
+                               max_component=MAX_COMPONENT_LEN)
+        if why:
+            return f"path {str(path)[:80]!r}: {why}"
+        parts = path.split("/")
+        for i in range(1, len(parts)):
+            dirs.add("/".join(parts[:i]))
+        if isinstance(info, str):  # legacy code format: just the hash
+            if not _HEX64.match(info):
+                return f"entry {path[:80]!r}: invalid hash"
+            continue
+        if not isinstance(info, dict) or not isinstance(info.get("hash"), str) or not _HEX64.match(info["hash"]):
+            return f"entry {path[:80]!r}: missing or invalid hash"
+        if "size" in info and not _is_count(info["size"]):
+            return f"entry {path[:80]!r}: invalid size"
+        if "type" in info and (not isinstance(info["type"], str) or len(info["type"]) > 32):
+            return f"entry {path[:80]!r}: invalid type"
+        for key in ("layers", "chunks"):
+            pieces = info.get(key, [])
+            if not isinstance(pieces, list) or len(pieces) > MAX_PIECES:
+                return f"entry {path[:80]!r}: invalid {key}"
+            for piece in pieces:
+                why = _piece_problem(piece, key == "chunks")
+                if why:
+                    return f"entry {path[:80]!r}: {why}"
+    clash = dirs.intersection(tree)
+    if clash:
+        return f"path {sorted(clash)[0][:80]!r} is both a file and a directory"
+    return None
+
+
+def json_problem(value: Any, *, max_depth: int = MAX_JSON_DEPTH, max_nodes: int = 100_000) -> str | None:
+    """Refuses JSON nested deeper than `max_depth` or with more than `max_nodes` values (iterative, no recursion)."""
+    stack = [(value, 1)]
+    seen = 0
+    while stack:
+        item, depth = stack.pop()
+        seen += 1
+        if seen > max_nodes:
+            return "too many values"
+        if depth > max_depth:
+            return "nested too deeply"
+        if isinstance(item, dict):
+            stack.extend((v, depth + 1) for v in item.values())
+        elif isinstance(item, list):
+            stack.extend((v, depth + 1) for v in item)
+    return None
+
+
+def _file_entry(name: str, info: Any) -> Dict[str, Any]:
+    # Support both flat-tree format {"hash":..., "size":..., "type":...}
+    # and legacy code/artifacts split format (just a plain hash string).
+    if isinstance(info, str):
+        info = {"hash": info, "size": 0, "type": "code"}
+    return {
+        "name": name,
+        "child_hash": None,
+        "obj_hash": info.get("hash"),
+        "type": info.get("type", "file"),
+        "size": info.get("size", 0),
+        "layers": info.get("layers", []),
+        "chunks": info.get("chunks", []),
+    }
+
+
 async def build_merkle_tree(db: AsyncSession, tree_data: Dict[str, Any],
                             cas_tenant_id: str | None = None) -> str:
-    """Recursively converts the flat path→info dict (from a commit) into a content-
-    addressed Merkle Tree stored in DBTree rows. Returns the root tree hash.
+    """Converts the flat path→info dict (from a commit) into a content-addressed Merkle Tree
+    stored in DBTree rows and returns the root tree hash. Iterative, bottom-up: depth costs a
+    list, never the interpreter stack. The input must have passed `tree_problem`.
     `cas_tenant_id`: None under `shared` isolation (the existence check stays global);
     under `isolated`, scoped to the caller's tenant so tenant B never skips creating its
     own tree rows just because tenant A has identical content."""
-    nodes: Dict[str, Any] = {}
+    root: Dict[str, Any] = {}
     for path, info in tree_data.items():
-        parts = path.split("/", 1)
-        name = parts[0]
-        if len(parts) == 1:
-            nodes[name] = {"is_dir": False, "info": info}
-        else:
-            if name not in nodes:
-                nodes[name] = {"is_dir": True, "children": {}}
-            nodes[name]["children"][parts[1]] = info
+        parts = path.split("/")
+        cur = root
+        for name in parts[:-1]:
+            cur = cur.setdefault(name, {"dir": {}})["dir"]
+        cur[parts[-1]] = {"info": info}
 
-    entries = []
-    for name, node in sorted(nodes.items()):
-        if node["is_dir"]:
-            child_hash = await build_merkle_tree(db, node["children"], cas_tenant_id)
-            entries.append(
-                {"name": name, "child_hash": child_hash, "obj_hash": None, "type": "tree", "size": 0}
-            )
-        else:
-            info = node["info"]
-            # Support both flat-tree format {"hash":..., "size":..., "type":...}
-            # and legacy code/artifacts split format (just a plain hash string).
-            if isinstance(info, str):
-                info = {"hash": info, "size": 0, "type": "code"}
-            entries.append(
-                {
-                    "name": name,
-                    "child_hash": None,
-                    "obj_hash": info.get("hash"),
-                    "type": info.get("type", "file"),
-                    "size": info.get("size", 0),
-                    "layers": info.get("layers", []),
-                    "chunks": info.get("chunks", []),
-                }
-            )
+    order: List[Dict[str, Any]] = []
+    stack: List[tuple] = [(root, False)]
+    while stack:
+        directory, expanded = stack.pop()
+        if expanded:
+            order.append(directory)
+            continue
+        stack.append((directory, True))
+        stack.extend((node["dir"], False) for node in directory.values() if "dir" in node)
 
+    hashes: Dict[int, str] = {}
+    for directory in order:
+        entries = []
+        for name, node in sorted(directory.items()):
+            if "dir" in node:
+                entries.append({"name": name, "child_hash": hashes[id(node["dir"])], "obj_hash": None,
+                                "type": "tree", "size": 0})
+            else:
+                entries.append(_file_entry(name, node["info"]))
+        hashes[id(directory)] = await _store_tree(db, entries, cas_tenant_id)
+    return hashes[id(root)]
+
+
+async def _store_tree(db: AsyncSession, entries: List[Dict[str, Any]], cas_tenant_id: str | None) -> str:
     tree_content = json.dumps(entries, sort_keys=True)
     tree_hash = hashlib.sha256(tree_content.encode()).hexdigest()
 
@@ -1013,17 +1149,36 @@ async def head_object(
 # Commits
 # ---------------------------------------------------------------------------
 
+def _expected_commit_hash(commit_data: Dict[str, Any]) -> str:
+    """The hash the client computed: sha256 of the canonical payload, which excludes the hash and signature
+    fields it adds afterwards. The one canonicalization is the CLI's (`signing.canonical_commit_bytes`)."""
+    from av_cli.signing import canonical_commit_bytes
+
+    payload = {k: v for k, v in commit_data.items() if k not in ("hash", "signature")}
+    return hashlib.sha256(canonical_commit_bytes(payload)).hexdigest()
+
+
+def _commit_conflicts(existing: DBCommit, data: Dict[str, Any], message: str, tags: list, metrics: dict,
+                      project_id: str) -> bool:
+    """True when a pushed commit shares a stored commit's hash but not its content (the fields the server keeps verbatim)."""
+    return (
+        message != (existing.message or "")
+        or list(data.get("parents") or []) != _full_parents(existing.parent_hash, existing.extra_parents)
+        or list(tags) != list(existing.tags or [])
+        or metrics != dict(existing.metrics or {})
+        or project_id != existing.project_id
+    )
+
+
 @app.post("/api/commits")
 async def push_commit(
     request: Request, commit_data: Dict[str, Any], db: AsyncSession = Depends(get_session)
 ) -> Response:
     commit_hash = commit_data.get("hash", "")
-    if not re.match(r"^[a-f0-9]{64}$", commit_hash):
+    if not isinstance(commit_hash, str) or not re.match(r"^[a-f0-9]{64}$", commit_hash):
         raise HTTPException(status_code=400, detail="Invalid commit hash format")
 
-    result = await db.execute(select(DBCommit).where(DBCommit.hash == commit_hash))
-    if result.scalar_one_or_none():
-        return Response(status_code=409, content="Commit already exists")
+    existing = (await db.execute(select(DBCommit).where(DBCommit.hash == commit_hash))).scalar_one_or_none()
 
     # Reject oversized/abusive payloads before doing any DB work (the endpoint is otherwise
     # unauthenticated; without bounds a single request could store an unbounded tree/metrics
@@ -1034,13 +1189,21 @@ async def push_commit(
     metrics = commit_data.get("metrics", {})
     if not isinstance(metrics, dict) or len(metrics) > MAX_METRICS:
         raise HTTPException(status_code=422, detail="Too many metrics or malformed")
+    if json_problem(metrics):
+        raise HTTPException(status_code=422, detail=f"Metrics {json_problem(metrics)}")
     tags = commit_data.get("tags", [])
     if not isinstance(tags, list) or len(tags) > MAX_TAGS or any(
         not isinstance(t, str) or len(t) > MAX_TAG_LEN for t in tags
     ):
         raise HTTPException(status_code=422, detail="Too many/oversized tags or malformed")
-    if len(commit_data.get("message", "") or "") > MAX_MESSAGE_LEN:
+    message = commit_data.get("message", "") or ""
+    if not isinstance(message, str) or len(message) > MAX_MESSAGE_LEN:
         raise HTTPException(status_code=422, detail="Commit message too long")
+    parents_in = commit_data.get("parents", [])
+    if not isinstance(parents_in, list) or len(parents_in) > 1_000 or any(
+        not isinstance(p, str) or not _HEX64.match(p) for p in parents_in
+    ):
+        raise HTTPException(status_code=422, detail="Invalid parents")
 
     # Fall back to a single "legacy" bucket rather than rejecting the push outright, so
     # an older client that hasn't picked up the project_id backfill still syncs.
@@ -1048,18 +1211,38 @@ async def push_commit(
     project_name = commit_data.get("project_name") or "Legacy / Unknown"
     if not isinstance(project_id, str) or len(project_id) > 128 or not isinstance(project_name, str) or len(project_name) > 200:
         raise HTTPException(status_code=422, detail="Invalid project_id/project_name")
-    if await trash.project_is_trashed(db, project_id):
-        raise trash.refuse(project_id)
 
     # Support both new flat-tree and legacy {code:{}, artifacts:{}} formats
     if "code" in raw_tree or "artifacts" in raw_tree:
         # Flatten legacy format into unified dict
+        code, artifacts = raw_tree.get("code", {}), raw_tree.get("artifacts", {})
+        if not isinstance(code, dict) or not isinstance(artifacts, dict):
+            raise HTTPException(status_code=422, detail="Commit tree too large or malformed")
         flat_tree: Dict[str, Any] = {}
-        for path, h in raw_tree.get("code", {}).items():
+        for path, h in code.items():
             flat_tree[path] = {"hash": h, "size": 0, "type": "code"}
-        for path, info in raw_tree.get("artifacts", {}).items():
+        for path, info in artifacts.items():
             flat_tree[path] = info
         raw_tree = flat_tree
+    why = tree_problem(raw_tree)
+    if why:
+        raise HTTPException(status_code=422, detail=f"Invalid commit tree: {why}")
+
+    # The registry recomputes the hash from the payload instead of trusting the claimed one. A restore from an
+    # archive (admin only) carries rows the server re-serialised, which cannot reproduce the original bytes.
+    restoring = request.headers.get("x-av-restore") == "1" and authz_module.has_scope(
+        getattr(request.state, "scopes", None) or ["*"], "admin")
+    if VERIFY_COMMIT_HASH and os.environ.get("AV_VERIFY_COMMIT_HASH", "1") != "0" and not restoring:
+        expected = _expected_commit_hash(commit_data)
+        if expected != commit_hash:
+            raise HTTPException(status_code=422, detail={"error": "commit_hash_mismatch", "expected": expected})
+
+    if existing is not None:
+        if not restoring and _commit_conflicts(existing, commit_data, message, tags, metrics, project_id):
+            return JSONResponse(status_code=409, content={"error": "commit_conflict", "hash": commit_hash})
+        return Response(status_code=409, content="Commit already exists")
+    if await trash.project_is_trashed(db, project_id):
+        raise trash.refuse(project_id)
 
     # Persist the author-supplied commit time rather than the insert time, otherwise
     # commits flushed late from the client's pending-push queue would sort as "newest"
@@ -2213,6 +2396,11 @@ AUDIT_EXEMPT_ROUTES: frozenset[tuple[str, str]] = frozenset({
     # security-relevant event is the login itself, audited as `auth.oidc_login`.
     ("POST", "/api/auth/device/code"),
     ("POST", "/api/auth/device/token"),
+    # The browser hand-off only moves an ephemeral Redis record (60 s code, rotating refresh);
+    # the token it exchanges was issued, and audited, by the login that created it.
+    ("POST", "/api/auth/handoff"),
+    ("POST", "/api/auth/handoff/redeem"),
+    ("POST", "/api/auth/handoff/refresh"),
 })
 
 
@@ -5631,6 +5819,8 @@ except Exception as exc:  # pragma: no cover - needs a broken pyOpenSSL/cryptogr
 from . import accounts  # noqa: E402
 
 app.include_router(accounts.router)
+app.include_router(handoff.routes(lambda: cache._client, lambda request: getattr(request.state, "principal", None),
+                                 _handoff_source_alive))
 app.include_router(trials.router)
 
 from .billing import programs as billing_programs

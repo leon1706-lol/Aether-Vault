@@ -62,6 +62,12 @@ class MissingObjectError(ReportedValidationError):
     reason = "missing_object"
 
 
+class UnsafePathError(ReportedValidationError):
+    """A path from a remote tree, stash or caller would leave the repository or hit its metadata."""
+
+    reason = "unsafe_path"
+
+
 class RemoteError(ReportedValidationError):
     """`--remote NAME` names no configured remote."""
 

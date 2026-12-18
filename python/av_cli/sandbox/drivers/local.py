@@ -6,7 +6,7 @@ exits or `spec.timeout_secs` elapses, then persists the terminal result.
 (checked before `submit()` runs) -- it CANNOT stop the process from writing elsewhere the
 OS user can reach, and CANNOT enforce `network: "none"` at all, since a local subprocess
 shares this machine's real network stack. Use `docker` when network isolation matters;
-`local` is for trusted, low-risk jobs only.
+`local` is for trusted, low-risk jobs only: it is a plain process, not a sandbox.
 """
 from __future__ import annotations
 
@@ -16,10 +16,12 @@ import subprocess
 from pathlib import Path
 
 from ..base import FAILED, SUCCEEDED, JobSpec, JobStatus
+from ..ids import validate_job_id
 
 
 class LocalDriver:
     name = "local"
+    isolation = "none"
 
     def __init__(self, repo_root: Path):
         self.repo_root = Path(repo_root)
@@ -27,7 +29,7 @@ class LocalDriver:
         self.jobs_dir.mkdir(parents=True, exist_ok=True)
 
     def _job_path(self, job_id: str) -> Path:
-        return self.jobs_dir / f"{job_id}.json"
+        return self.jobs_dir / f"{validate_job_id(job_id)}.json"
 
     def _load(self, job_id: str) -> dict | None:
         path = self._job_path(job_id)
@@ -44,6 +46,7 @@ class LocalDriver:
         atomic_write_text(self._job_path(job_id), json.dumps(record, indent=2))
 
     def submit(self, spec: JobSpec) -> JobStatus:
+        validate_job_id(spec.job_id)
         env = {**os.environ, **spec.env}
         cwd = str(spec.cwd) if spec.cwd else str(self.repo_root)
         try:
@@ -73,6 +76,7 @@ class LocalDriver:
     def cancel(self, job_id: str) -> bool:
         # submit() already ran to completion by the time cancel() could be called --
         # nothing in-flight to stop.
+        validate_job_id(job_id)
         return False
 
     def logs(self, job_id: str) -> str:

@@ -4,8 +4,9 @@ import Mathlib.Data.String.Basic
 /-!
 # `casobj.canonical_bytes`, `object_id`, `verify_object`
 
-A document is a list of `(key, value)` entries. The canonical form drops the excluded keys (`signature` by default)
-and sorts the rest by key; `object_id` is a hash of its rendering. The hash is abstract: `verify` is "the id matches".
+A document is a list of `(key, value)` entries. The canonical form drops the excluded keys and sorts the rest by key;
+`object_id` is a hash of its rendering. The id excludes nothing (`ex = []`), so it covers the signature; the signature check
+uses `ex = ["signature"]`. The hash is abstract: `verify` is "the id matches".
 -/
 
 namespace AetherVaultFormal.CasObject

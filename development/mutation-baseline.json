@@ -121,6 +121,75 @@
           "reason": "An invite expiring at exactly this microsecond counts as usable or not: no observable difference."
         }
       ]
+    },
+    "python/av_server/relpath.py": {
+      "tried": 19,
+      "survivors": [
+        {
+          "kind": "int",
+          "count": 2,
+          "reason": "Equivalent mutant: the default limit constants are overridden through AV_MAX_* and every test passes explicit limits at the boundary."
+        },
+        {
+          "kind": "compare",
+          "count": 1,
+          "reason": "Equivalent mutant: `os.name == \"nt\"` only picks the default rule set when `windows` is None; both rule sets reject the tested paths."
+        }
+      ]
+    },
+    "python/av_cli/pathsafe.py": {
+      "tried": 19,
+      "survivors": [
+        {
+          "kind": "int",
+          "count": 3,
+          "reason": "Equivalent mutant: the reparse-point flag value and the 40-character message truncation do not change which paths are accepted."
+        },
+        {
+          "kind": "compare",
+          "count": 1,
+          "reason": "Equivalent mutant: the message truncation boundary only changes the text of the error."
+        },
+        {
+          "kind": "boolop",
+          "count": 2,
+          "reason": "Needs a real symlink or junction, which the Windows dev box cannot create without privilege; the Linux CI legs run it (tests/test_audit_paths.py)."
+        },
+        {
+          "kind": "bool",
+          "count": 2,
+          "reason": "Needs a real symlink or junction, which the Windows dev box cannot create without privilege; the Linux CI legs run it (tests/test_audit_paths.py)."
+        },
+        {
+          "kind": "not",
+          "count": 1,
+          "reason": "Needs a real symlink or junction, which the Windows dev box cannot create without privilege; the Linux CI legs run it (tests/test_audit_paths.py)."
+        }
+      ]
+    },
+    "python/av_cli/casobj.py": {
+      "tried": 23,
+      "survivors": [
+        {
+          "kind": "bool",
+          "count": 1,
+          "reason": "Unreachable in the test environment: the branch is taken only when the cryptography package is missing."
+        }
+      ]
+    },
+    "python/av_cli/sandbox/ids.py": {
+      "tried": 4,
+      "survivors": [
+        {
+          "kind": "int",
+          "count": 1,
+          "reason": "Equivalent mutant: the 40-character truncation only shortens the error text."
+        }
+      ]
+    },
+    "python/av_cli/sandbox/replay_policy.py": {
+      "tried": 10,
+      "survivors": []
     }
   }
 }

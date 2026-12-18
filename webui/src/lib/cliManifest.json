@@ -8842,7 +8842,30 @@
      "required": false,
      "multiple": false,
      "flag": "--execute",
-     "help": "Actually re-run each logged action's command via the local driver (default: print the recorded decision sequence only, no execution)."
+     "help": "Actually re-run each logged action's command (default: print the recorded decision sequence only). Needs a log signed by a trusted key and a non-local --driver."
+    },
+    {
+     "name": "driver_name",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--driver",
+     "help": "The isolated driver to run replayed commands on (required with --execute).",
+     "choices": [
+      "docker",
+      "kubernetes",
+      "slurm"
+     ]
+    },
+    {
+     "name": "assume_yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Confirm --execute without a prompt (required in json mode)."
     }
    ],
    "destructive": false,
@@ -9883,10 +9906,10 @@
      "name": "driver",
      "kind": "option",
      "type": "choice",
-     "required": false,
+     "required": true,
      "multiple": false,
      "flag": "--driver",
-     "help": "",
+     "help": "Where the job runs. `local` is a plain process with NO isolation; use docker, kubernetes or slurm for untrusted work.",
      "choices": [
       "local",
       "docker",
@@ -9901,7 +9924,7 @@
      "required": false,
      "multiple": false,
      "flag": "--job-id",
-     "help": "Defaults to a fresh uuid."
+     "help": "1-63 letters, digits, '_' or '-'. Defaults to a fresh uuid."
     },
     {
      "name": "improver_id",

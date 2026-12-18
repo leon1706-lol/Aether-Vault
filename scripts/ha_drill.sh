@@ -116,14 +116,28 @@ push_object_and_commit() {
   # NOT curl -f: 409 ("already exists") is the correct idempotent outcome for a CAS
   # re-upload of identical content, which this function's sequential re-push call site
   # deliberately exercises -- -f would turn that harmless retry into a hard failure.
-  local obj_code
-  obj_code="$(curl -s --connect-timeout 5 --max-time 10 -o /dev/null -w '%{http_code}' -X POST "$API/api/objects/$hash" \
-    -H "Content-Type: application/octet-stream" --data-binary "$body")"
+  # A request already in flight on a killed replica cannot be replayed by the LB (the body is streamed, not buffered), so
+  # like `av push` the client retries: object and commit uploads are idempotent, a repeat answers 409.
+  local obj_code attempt
+  for attempt in 1 2 3; do
+    obj_code="$(curl -s --connect-timeout 5 --max-time 10 -o /dev/null -w '%{http_code}' -X POST "$API/api/objects/$hash" \
+      -H "Content-Type: application/octet-stream" --data-binary "$body")"
+    [[ "$obj_code" == "201" || "$obj_code" == "409" ]] && break
+    sleep 1
+  done
   [[ "$obj_code" == "201" || "$obj_code" == "409" ]] || { echo "push $n object upload got HTTP $obj_code" >&2; return 1; }
-  local code
-  code="$(curl -s --connect-timeout 5 --max-time 10 -o /dev/null -w '%{http_code}' -X POST "$API/api/commits" \
-    -H "Content-Type: application/json" \
-    -d "{\"hash\": \"$hash\", \"message\": \"ha-drill-$n\", \"root_tree_hash\": \"$hash\", \"project_id\": \"ha-drill\", \"project_name\": \"ha-drill\"}")"
+  # The registry recomputes a commit's hash from its payload (sha256 of the sorted-keys JSON without hash/signature).
+  local commit_body commit_hash
+  commit_body="$($PY -c "import json,sys; print(json.dumps({'message': 'ha-drill-' + sys.argv[1], 'root_tree_hash': sys.argv[2], 'project_id': 'ha-drill', 'project_name': 'ha-drill'}, sort_keys=True))" "$n" "$hash")"
+  commit_hash="$($PY -c "import hashlib,sys; print(hashlib.sha256(sys.argv[1].encode()).hexdigest())" "$commit_body")"
+  local code commit_json
+  commit_json="$($PY -c "import json,sys; d=json.loads(sys.argv[1]); d['hash']=sys.argv[2]; print(json.dumps(d))" "$commit_body" "$commit_hash")"
+  for attempt in 1 2 3; do
+    code="$(curl -s --connect-timeout 5 --max-time 10 -o /dev/null -w '%{http_code}' -X POST "$API/api/commits" \
+      -H "Content-Type: application/json" -d "$commit_json")"
+    [[ "$code" == "201" || "$code" == "409" ]] && break
+    sleep 1
+  done
   [[ "$code" == "201" || "$code" == "409" ]] || { echo "push $n commit got HTTP $code" >&2; return 1; }
 }
 export -f push_object_and_commit

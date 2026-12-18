@@ -39,9 +39,11 @@ def test_a_ready_server_passes_and_each_missing_piece_is_named(tmp_path):
     assert failed(env, {**FACTS, "mail_error": "down", "restore_age_days": None, "without_two_step": ["a"],
                         "public_license_keys": 0}) == {"mail", "restore_test", "two_step", "license_keys"}
     assert failed(env, {**FACTS, "restore_age_days": 31}) == {"restore_test"}
-    assert failed(env, {**FACTS, "cloud": False, "app_database_url": None}) == {"isolation"}
+    assert failed(env, {**FACTS, "cloud": False, "app_database_url": None}) == {"isolation", "auth_required"}
     assert failed(env, {**FACTS, "database_url": "postgresql://av_user:av_password@db/x"}) == {"passwords"}
     assert failed(env, {**FACTS, "app_database_url": "postgresql://av_app:av_app_password@db/x"}) == {"passwords"}
+    assert failed(env, {**FACTS, "cloud": False}) == {"isolation", "auth_required"}
+    assert failed({**env, "AV_REQUIRE_AUTH": "1"}, {**FACTS, "cloud": False}) == {"isolation"}
     assert failed(env, confirmed={}) == {"vat", "legal", "license_keys"}
     assert failed(env, gaps=["name"]) == {"legal"}
     assert failed({**env, "AV_AUDIT_SIGNING_KEY_PATH": str(tmp_path / "none")}) == {"audit_signing"}

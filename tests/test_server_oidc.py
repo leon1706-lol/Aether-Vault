@@ -123,7 +123,7 @@ def test_callback_logs_in_and_redirects_to_the_webui(db, provider, monkeypatch):
     monkeypatch.setattr(sso_oidc.httpx, "AsyncClient", FakeHttp())
     monkeypatch.setattr(sso_oidc, "_verify_id_token", claims())
     resp = db.get(f"/api/auth/oidc/{provider}/callback", params={"code": "c", "state": state}, follow_redirects=False)
-    assert resp.status_code in (302, 307) and resp.headers["location"].startswith("http://web.test/?av_token=")
+    assert resp.status_code in (302, 307) and resp.headers["location"].startswith("http://web.test/#handoff=")
     db.cookies.clear()
 
 
@@ -238,3 +238,64 @@ def test_verify_id_token_checks_the_nonce(monkeypatch):
     with pytest.raises(HTTPException, match="nonce"):
         asyncio.run(sso_oidc._verify_id_token("t", cfg, {"jwks_uri": "u"}, "other"))
     assert types
+
+
+class _FailingHttp(FakeHttp):
+    async def post(self, url, data=None):
+        import httpx
+
+        raise httpx.ConnectError("idp down")
+
+
+def test_callback_answers_502_when_the_idp_is_unreachable(db, provider, monkeypatch):
+    state = _login_state(db, provider)
+    monkeypatch.setattr(sso_oidc.httpx, "AsyncClient", _FailingHttp())
+    resp = db.get(f"/api/auth/oidc/{provider}/callback", params={"code": "c", "state": state})
+    assert resp.status_code == 502 and "could not be reached" in resp.text
+    db.cookies.clear()
+
+
+@pytest.mark.parametrize("error", ["issuer", "key", "value", "http"])
+def test_verify_id_token_turns_any_verification_failure_into_401(monkeypatch, error):
+    import asyncio
+
+    import httpx
+    import jwt as pyjwt
+    from fastapi import HTTPException
+
+    class Key:
+        key = "k"
+
+    class Client:
+        def __init__(self, uri):
+            pass
+
+        def get_signing_key_from_jwt(self, token):
+            return Key()
+
+    raised = {"issuer": pyjwt.InvalidIssuerError("iss"), "key": KeyError("kid"), "value": ValueError("bad"),
+              "http": httpx.ConnectError("jwks down")}[error]
+
+    def decode(*a, **k):
+        raise raised
+
+    monkeypatch.setattr("jwt.PyJWKClient", Client)
+    monkeypatch.setattr(pyjwt, "decode", decode)
+    with pytest.raises(HTTPException) as caught:
+        asyncio.run(sso_oidc._verify_id_token("t", {"client_id": "c", "issuer": "https://i"}, {"jwks_uri": "u"}, "n"))
+    assert caught.value.status_code == 401
+
+
+def test_verify_id_token_lets_an_http_error_from_the_guarded_key_fetch_through(monkeypatch):
+    import asyncio
+
+    from fastapi import HTTPException
+
+    async def jwks(uri):
+        raise HTTPException(status_code=502, detail="blocked")
+
+    monkeypatch.setattr(sso_oidc.edition, "block_private_urls", lambda: True)
+    monkeypatch.setattr(sso_oidc, "_jwks", jwks)
+    with pytest.raises(HTTPException) as caught:
+        asyncio.run(sso_oidc._verify_id_token("t", {"client_id": "c", "issuer": "https://i"}, {"jwks_uri": "u"}, "n"))
+    assert caught.value.status_code == 502

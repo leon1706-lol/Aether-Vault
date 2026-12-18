@@ -3,24 +3,8 @@
 import { apiBase } from "@/lib/config";
 import { restoreSession, sessionToken } from "@/lib/session";
 
-// "Protected" mode support — see TokenGate.tsx. The token lives in localStorage, not a
-// build-time env var, since it's set at runtime long after the webui image is built.
-export const API_TOKEN_STORAGE_KEY = "aether-vault:api-token";
-
-export function getStoredApiToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(API_TOKEN_STORAGE_KEY);
-}
-
-export function setStoredApiToken(token: string): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(API_TOKEN_STORAGE_KEY, token);
-}
-
-export function clearStoredApiToken(): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.removeItem(API_TOKEN_STORAGE_KEY);
-}
+// "Protected" mode support — see TokenGate.tsx and session.ts. The registry's long-lived token is never kept
+// in the browser: it is traded once for a short-lived access token held in memory, plus an HttpOnly refresh cookie.
 
 export class UnauthorizedError extends Error {
   constructor() {
@@ -100,7 +84,7 @@ export interface DashboardData {
 
 async function fetchJSON<T>(path: string, options?: RequestInit): Promise<T> {
   const send = () => {
-    const token = sessionToken() ?? getStoredApiToken();
+    const token = sessionToken();
     const headers = new Headers(options?.headers);
     if (token) headers.set("Authorization", `Bearer ${token}`);
     return fetch(`${apiBase()}${path}`, { next: { revalidate: 0 }, ...options, headers });

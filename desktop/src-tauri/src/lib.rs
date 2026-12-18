@@ -149,6 +149,40 @@ fn stop_backend() -> bool {
     run_hidden("docker", &args)
 }
 
+/// Opens a web address in the default browser. Only plain http(s) addresses, never run through a shell.
+#[tauri::command]
+fn open_external(url: String) -> Result<(), String> {
+    if !is_web_url(&url) {
+        return Err("only http and https addresses can be opened".into());
+    }
+    let mut command = if cfg!(target_os = "windows") {
+        Command::new("explorer.exe")
+    } else if cfg!(target_os = "macos") {
+        Command::new("open")
+    } else {
+        Command::new("xdg-open")
+    };
+    command.arg(&url).spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
+fn is_web_url(url: &str) -> bool {
+    (url.starts_with("http://") || url.starts_with("https://")) && !url.chars().any(|c| c.is_control() || c == ' ')
+}
+
+#[cfg(test)]
+mod open_external_tests {
+    use super::is_web_url;
+
+    #[test]
+    fn only_plain_web_addresses_pass() {
+        assert!(is_web_url("http://localhost:8000/docs"));
+        assert!(is_web_url("https://example.org/a?b=c"));
+        for refused in ["file:///c:/windows", "javascript:alert(1)", "http://a b", "http://a\nb", "", "calc.exe"] {
+            assert!(!is_web_url(refused), "{refused}");
+        }
+    }
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -158,7 +192,7 @@ pub fn run() {
             services::service_status, services::service_set, backend_autostart, bridge::av_run,
             device::device_hashes, accounts::account_list, accounts::account_add, accounts::account_use,
             accounts::account_remove, accounts::account_sign_out, accounts::account_lock, accounts::account_unlock,
-            accounts::account_set_pin, accounts::account_token
+            accounts::account_set_pin, accounts::account_token, open_external
         ])
         .setup(|app| {
             let check = MenuItemBuilder::with_id("check-update", "Check for updates").build(app)?;

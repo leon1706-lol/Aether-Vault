@@ -38,7 +38,13 @@ describe("connect page", () => {
   });
 
   it("saves the URL and token once /api/health answers", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, status: 200 }));
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const path = String(input);
+      if (path.endsWith("/api/auth/handoff")) return { ok: true, status: 200, json: async () => ({ code: "c1" }) };
+      if (path.endsWith("/api/auth/handoff/redeem")) return { ok: true, status: 200, json: async () => ({ access_token: "avh_x", expires_in: 3600 }) };
+      return { ok: true, status: 200, json: async () => ({}) };
+    });
+    vi.stubGlobal("fetch", fetchMock);
     render(<ConnectPage />);
     const [url, token] = screen.getAllByRole("textbox").concat(document.querySelector("input[type=password]") as HTMLElement);
     await userEvent.clear(url);
@@ -47,7 +53,8 @@ describe("connect page", () => {
     await userEvent.click(screen.getByRole("button", { name: /test and connect/i }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/"));
     expect(window.localStorage.getItem("av.apiUrl")).toBe("http://reg:8000");
-    expect(window.localStorage.getItem("aether-vault:api-token")).toBe("tok");
+    expect(window.localStorage.getItem("aether-vault:api-token")).toBeNull();
+    expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith("/api/auth/handoff"))).toBe(true);
   });
 
   it("shows why it could not connect and saves nothing", async () => {

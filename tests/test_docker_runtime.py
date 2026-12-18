@@ -252,13 +252,49 @@ def test_env_token_round_trips_awkward_characters(tmp_path, awkward_token):
     assert docker_runtime.read_env_token(compose_file) == awkward_token
 
 
-def test_open_browser_appends_token_as_query_param(monkeypatch):
+def test_open_browser_passes_a_one_time_code_in_the_fragment_never_the_token(monkeypatch):
     opened = []
     monkeypatch.setattr(docker_runtime.webbrowser, "open", lambda url: opened.append(url))
+    monkeypatch.setattr(docker_runtime, "_handoff_code", lambda api, token: "code123")
 
     docker_runtime._open_browser("http://localhost:3000", "abc123")
 
-    assert opened == ["http://localhost:3000?av_token=abc123"]
+    assert opened == ["http://localhost:3000#handoff=code123"]
+    assert "abc123" not in opened[0]
+
+
+def test_open_browser_falls_back_to_the_plain_url_without_a_code(monkeypatch):
+    opened = []
+    monkeypatch.setattr(docker_runtime.webbrowser, "open", lambda url: opened.append(url))
+    monkeypatch.setattr(docker_runtime, "_handoff_code", lambda api, token: None)
+
+    docker_runtime._open_browser("http://localhost:3000", "abc123")
+
+    assert opened == ["http://localhost:3000"]
+
+
+def test_handoff_code_reads_the_registry_answer(monkeypatch):
+    import io
+
+    seen = {}
+
+    def fake_urlopen(request, timeout=None):
+        seen["url"], seen["auth"] = request.full_url, request.get_header("Authorization")
+        return io.BytesIO(b'{"code": "c1", "expires_in": 60}')
+
+    monkeypatch.setattr(docker_runtime.urllib.request, "urlopen", fake_urlopen)
+    assert docker_runtime._handoff_code("http://api:8000/", "tok") == "c1"
+    assert seen == {"url": "http://api:8000/api/auth/handoff", "auth": "Bearer tok"}
+    monkeypatch.setattr(docker_runtime.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(b'{"code": 5}'))
+    assert docker_runtime._handoff_code("http://api", "tok") is None
+    monkeypatch.setattr(docker_runtime.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(b"nope"))
+    assert docker_runtime._handoff_code("http://api", "tok") is None
+
+    def refuse(*a, **k):
+        raise OSError("down")
+
+    monkeypatch.setattr(docker_runtime.urllib.request, "urlopen", refuse)
+    assert docker_runtime._handoff_code("http://api", "tok") is None
 
 
 def test_open_browser_without_token_opens_plain_url(monkeypatch):

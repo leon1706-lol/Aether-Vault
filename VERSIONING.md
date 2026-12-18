@@ -642,6 +642,18 @@ Additive: new commands (accounts, plans, billing, licenses, owner, teamwork, sto
 migrations 0020-0024. Existing commands, JSON shapes and a default self-hosted install behave as before. Security fixes tighten who may
 call tenant, role and token routes and let the `reader` role no longer push.
 
+## v1.12.0 (MINOR, see development/CHANGELOG.md Phase 83)
+
+Additive, with fail-closed defaults for security: the registry recomputes a pushed commit's hash and refuses unsafe tree paths (422), a
+duplicate hash with different content answers a JSON 409 `commit_conflict`, the CAS object id now covers a signed object's signature
+(unsigned objects keep their ids), `av sandbox run --driver` is required (the SDK's `sandbox_run(driver=...)` too) and the result gains
+an `isolation` field, `av replay-actions --execute` needs `--driver` and a trusted signature, `av webui` opens `#handoff=<code>` instead
+of `?av_token=`, the Helm chart defaults to one replica and `auth.requireAuth: true`, and the engine image runs as uid 10001. New
+routes: `POST /api/auth/handoff`, `/redeem`, `/refresh`. New env vars: `AV_VERIFY_COMMIT_HASH`, `AV_MAX_PATH_LEN`, `AV_MAX_PATH_DEPTH`,
+`AV_MAX_COMPONENT_LEN`, `AV_MAX_PIECES`, `AV_MAX_COMMIT_BODY_BYTES`, `AV_CAS_SHARED_ACK`, `AV_SANDBOX_ALLOWED_ROOTS`,
+`AV_K8S_NETWORK_POLICY`, `AV_TRUSTED_KEYS`. A deployment relying on the old behavior (anonymous chart, root image, `local` as the sandbox default)
+sets the matching value explicitly.
+
 ## Release pipeline
 
 - A release is one manual step: push a version tag, `git tag v0.1.0 && git push origin v0.1.0`. `.github/workflows/release.yml` runs only on `v*.*.*` tags, never on a plain push.

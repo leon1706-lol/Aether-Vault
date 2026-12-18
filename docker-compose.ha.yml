@@ -34,6 +34,21 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # Hands a root-owned volume from an older image to the engine user (uid 10001) before any replica starts.
+  vault-data-init:
+    build:
+      context: .
+      target: engine
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c", "chown -R 10001:10001 /data && chmod 750 /data"]
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+    volumes:
+      - ha_vault_data:/data
+    restart: "no"
+
   engine-1: &engine
     build:
       context: .
@@ -77,6 +92,8 @@ services:
       - AV_DB_MAX_OVERFLOW=${AV_DB_MAX_OVERFLOW:-20}
       - AV_MAX_UPLOAD_BYTES=${AV_MAX_UPLOAD_BYTES:-0}
     depends_on:
+      vault-data-init:
+        condition: service_completed_successfully
       db-primary:
         condition: service_healthy
       redis-primary:

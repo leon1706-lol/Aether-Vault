@@ -48,7 +48,25 @@ def missing_cloud_settings(env: Mapping[str, str] | None = None) -> list[str]:
     return [name for name, present in wanted if not present]
 
 
+def tenancy_problems(env: Mapping[str, str] | None = None) -> list[str]:
+    """Unsafe tenancy settings. With enforcement on and one shared object store, any tenant that knows an
+    object's hash can read it, so the server refuses to start unless the operator accepts that explicitly."""
+    env = env if env is not None else os.environ
+    if env.get("AV_TENANCY_ENFORCE") != "1":
+        return []
+    problems = []
+    if env.get("AV_CAS_ISOLATION", "shared") != "isolated" and env.get("AV_CAS_SHARED_ACK") != "1":
+        problems.append("AV_TENANCY_ENFORCE=1 with AV_CAS_ISOLATION=shared lets one tenant read another's objects by hash: "
+                        "set AV_CAS_ISOLATION=isolated, or AV_CAS_SHARED_ACK=1 to accept that")
+    if not env.get("AV_APP_DATABASE_URL"):
+        problems.append("AV_TENANCY_ENFORCE=1 needs AV_APP_DATABASE_URL, a non-superuser role: the owner role bypasses row-level security")
+    return problems
+
+
 def check_startup(env: Mapping[str, str] | None = None) -> None:
     missing = missing_cloud_settings(env)
     if missing:
         raise RuntimeError("AV_EDITION=cloud needs: " + ", ".join(missing))
+    problems = tenancy_problems(env)
+    if problems:
+        raise RuntimeError("; ".join(problems))

@@ -107,10 +107,13 @@ async def _oidc_metadata(issuer: str) -> dict:
     if cached and time.time() < cached[0]:
         return cached[1]
     url = issuer.rstrip("/") + "/.well-known/openid-configuration"
-    async with _http() as client:
-        resp = await client.get(url)
-        resp.raise_for_status()
-        metadata = resp.json()
+    try:
+        async with _http() as client:
+            resp = await client.get(url)
+            resp.raise_for_status()
+            metadata = resp.json()
+    except (httpx.HTTPError, ValueError) as exc:
+        raise HTTPException(status_code=502, detail="The identity provider could not be reached") from exc
     _metadata_cache[issuer] = (time.time() + _METADATA_CACHE_TTL, metadata)
     return metadata
 
@@ -201,15 +204,18 @@ async def oidc_callback(provider_id: str, request: Request,
         config = decrypt_config(provider.config)
         metadata = await _oidc_metadata(config["issuer"])
 
-        async with _http() as client:
-            token_resp = await client.post(metadata["token_endpoint"], data={
-                "grant_type": "authorization_code",
-                "code": code,
-                "redirect_uri": _redirect_uri(request, provider_id),
-                "client_id": config["client_id"],
-                "client_secret": config.get("client_secret", ""),
-                "code_verifier": payload["code_verifier"],
-            })
+        try:
+            async with _http() as client:
+                token_resp = await client.post(metadata["token_endpoint"], data={
+                    "grant_type": "authorization_code",
+                    "code": code,
+                    "redirect_uri": _redirect_uri(request, provider_id),
+                    "client_id": config["client_id"],
+                    "client_secret": config.get("client_secret", ""),
+                    "code_verifier": payload["code_verifier"],
+                })
+        except httpx.HTTPError as exc:
+            raise HTTPException(status_code=502, detail="The identity provider could not be reached") from exc
         if token_resp.status_code != 200:
             raise HTTPException(status_code=400, detail=f"IdP token exchange failed: {token_resp.text[:300]}")
         tokens = token_resp.json()
@@ -256,8 +262,11 @@ async def oidc_callback(provider_id: str, request: Request,
         await db.commit()
 
     webui_url = os.environ.get("AV_WEBUI_URL", "http://localhost:3000")
+    from . import handoff
+    from .redis_cache import cache as redis_cache
+
     response = RedirectResponse(
-        f"{webui_url}/?av_token={session_token}" if not device_user_code
+        f"{webui_url}/#handoff={await handoff.issue_for_session(redis_cache._client, session_token)}" if not device_user_code
         else f"{webui_url}/device-approved"
     )
     response.delete_cookie(f"{STATE_COOKIE_PREFIX}{provider_id}")
@@ -271,17 +280,23 @@ async def _verify_id_token(id_token: str, config: dict, metadata: dict, expected
     from jwt import PyJWKClient
 
     jwks_uri = metadata["jwks_uri"]
-    if edition.block_private_urls():
-        # PyJWKClient fetches on its own, so the keys come through the guarded request instead.
-        keys = pyjwt.PyJWKSet.from_dict(await _jwks(jwks_uri))
-        kid = pyjwt.get_unverified_header(id_token).get("kid")
-        signing_key = keys[kid] if kid else keys.keys[0]
-    else:
-        signing_key = PyJWKClient(jwks_uri).get_signing_key_from_jwt(id_token)
-    claims = pyjwt.decode(
-        id_token, signing_key.key, algorithms=["RS256", "ES256"],
-        audience=config["client_id"], issuer=config["issuer"],
-    )
+    try:
+        if edition.block_private_urls():
+            # PyJWKClient fetches on its own, so the keys come through the guarded request instead.
+            keys = pyjwt.PyJWKSet.from_dict(await _jwks(jwks_uri))
+            kid = pyjwt.get_unverified_header(id_token).get("kid")
+            signing_key = keys[kid] if kid else keys.keys[0]
+        else:
+            signing_key = PyJWKClient(jwks_uri).get_signing_key_from_jwt(id_token)
+        claims = pyjwt.decode(
+            id_token, signing_key.key, algorithms=["RS256", "ES256"],
+            audience=config["client_id"], issuer=config["issuer"],
+        )
+    except HTTPException:
+        raise
+    except (pyjwt.PyJWTError, KeyError, ValueError, httpx.HTTPError) as exc:
+        # Wrong issuer, audience, signature, expiry, unknown key id or an unreachable key set: a refused login, never a crash.
+        raise HTTPException(status_code=401, detail="The identity provider's token could not be verified") from exc
     if claims.get("nonce") != expected_nonce:
         raise HTTPException(status_code=400, detail="ID token nonce mismatch — possible replay")
     return claims

@@ -97,3 +97,17 @@ describe("desktop session", () => {
     expect(await pickFolder()).toBe("C:/repo");
   });
 });
+
+describe("shared restore", () => {
+  it("lets parallel callers share one single-use refresh", async () => {
+    window.localStorage.setItem(SESSION_FLAG_KEY, "1");
+    const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ access_token: "tok" }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const results = await Promise.all([restoreSession(), restoreSession(), restoreSession()]);
+    expect(results).toEqual([true, true, true]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(await restoreSession()).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    window.localStorage.removeItem(SESSION_FLAG_KEY);
+  });
+});

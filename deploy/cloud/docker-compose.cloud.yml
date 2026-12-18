@@ -17,6 +17,21 @@ services:
       - engine
     restart: unless-stopped
 
+  # The engine runs as uid 10001; a volume made by an older (root) image is handed over once before it starts.
+  vault-data-init:
+    build:
+      context: ../..
+      target: engine
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c", "chown -R 10001:10001 /data && chmod 750 /data"]
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+    volumes:
+      - vault_data:/data
+    restart: "no"
+
   engine:
     build:
       context: ../..
@@ -40,6 +55,8 @@ services:
     volumes:
       - vault_data:/data
     depends_on:
+      vault-data-init:
+        condition: service_completed_successfully
       db:
         condition: service_healthy
       redis:

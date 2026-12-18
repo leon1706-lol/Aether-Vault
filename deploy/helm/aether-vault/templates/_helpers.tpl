@@ -13,6 +13,26 @@ Chart name and fullname helpers — standard Helm chart-starter pattern.
 {{- end }}
 {{- end }}
 
+{{/*
+Refuses unsafe combinations at render time, so a bad values file fails `helm template`/`install`
+instead of producing a deployment that looks fine and is not.
+*/}}
+{{- define "aether-vault.validate" -}}
+{{- if and (not .Values.auth.requireAuth) (not .Values.auth.allowAnonymous) -}}
+{{- fail "auth.requireAuth=false makes the registry anonymous: also set auth.allowAnonymous=true to confirm that is intended" -}}
+{{- end -}}
+{{- if and .Values.tenancy.enforce (ne .Values.tenancy.casIsolation "isolated") (not .Values.tenancy.allowSharedCas) -}}
+{{- fail "tenancy.enforce=true with tenancy.casIsolation=shared lets one tenant read another's objects by hash: use casIsolation=isolated, or set tenancy.allowSharedCas=true to accept that" -}}
+{{- end -}}
+{{- if and .Values.tenancy.enforce (not .Values.database.appUrl) (not .Values.database.existingSecret) -}}
+{{- fail "tenancy.enforce=true needs database.appUrl (a non-superuser role): the owner role bypasses row-level security" -}}
+{{- end -}}
+{{- $multi := or (gt (int .Values.replicaCount) 1) .Values.autoscaling.enabled -}}
+{{- if and $multi (or (ne .Values.rateLimit.backend "redis") (ne .Values.authSpike.backend "redis")) -}}
+{{- fail "more than one replica (replicaCount > 1 or autoscaling.enabled) needs rateLimit.backend=redis and authSpike.backend=redis: memory limits are per process" -}}
+{{- end -}}
+{{- end }}
+
 {{- define "aether-vault.labels" -}}
 app.kubernetes.io/name: {{ include "aether-vault.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}

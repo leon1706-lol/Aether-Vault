@@ -744,19 +744,18 @@ def test_materialize_tree_prefetches_missing_parts_in_one_batch(tmp_path):
         import hashlib
         return hashlib.sha256(label.encode()).hexdigest()
 
-    layer_a, layer_b, layer_c, layer_d = h("a"), h("b"), h("c"), h("d")
-    objects = {
-        layer_a: b"A" * 100, layer_b: b"B" * 100,
-        layer_c: b"C" * 100, layer_d: b"D" * 100,
-    }
+    import hashlib
+    blobs = [b"A" * 100, b"B" * 100, b"C" * 100, b"D" * 100]
+    layer_a, layer_b, layer_c, layer_d = (hashlib.sha256(b).hexdigest() for b in blobs)
+    objects = dict(zip((layer_a, layer_b, layer_c, layer_d), blobs))
     tree = {
         "model1.safetensors": {
-            "hash": h("whole1"), "size": 200, "type": "artifact",
+            "hash": hashlib.sha256(blobs[0] + blobs[1]).hexdigest(), "size": 200, "type": "artifact",
             "layers": [{"hash": layer_a, "size": 100, "offset": 0},
                        {"hash": layer_b, "size": 100, "offset": 100}],
         },
         "model2.safetensors": {
-            "hash": h("whole2"), "size": 200, "type": "artifact",
+            "hash": hashlib.sha256(blobs[2] + blobs[3]).hexdigest(), "size": 200, "type": "artifact",
             "layers": [{"hash": layer_c, "size": 100, "offset": 0},
                        {"hash": layer_d, "size": 100, "offset": 100}],
         },

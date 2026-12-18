@@ -20,8 +20,8 @@ set -u
 
 ROLE="${AV_ENGINE_ROLE:-all}"
 
-# The role, for /engine-healthcheck.sh. Best-effort: a read-only rootfs just falls back to AV_ENGINE_ROLE.
-printf '%s' "$ROLE" > /run/av-engine-role 2>/dev/null || true
+# The role, for /engine-healthcheck.sh. /tmp is the writable scratch path of the unprivileged, read-only image.
+printf '%s' "$ROLE" > /tmp/av-engine-role 2>/dev/null || true
 
 STOP_GRACE_SECS="${AV_ENGINE_STOP_GRACE_SECS:-25}"
 RESTART_SUBSERVICE="${AV_ENGINE_RESTART_SUBSERVICE:-1}"

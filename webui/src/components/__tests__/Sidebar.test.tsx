@@ -31,4 +31,22 @@ describe("Sidebar", () => {
     expect(open).toHaveBeenCalledWith("http://localhost:8000/docs", "_blank");
     open.mockRestore();
   });
+
+  it("hands the docs address to the system browser in the desktop app", async () => {
+    const user = userEvent.setup();
+    const invoke = vi.fn().mockResolvedValue(undefined);
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    window.__TAURI_INTERNALS__ = { invoke };
+    window.localStorage.setItem("av.apiUrl", "http://registry.test:9000/");
+    try {
+      render(<Sidebar active="dashboard" onSelect={vi.fn()} />);
+      await user.click(document.getElementById("nav-docs") as HTMLElement);
+      expect(invoke).toHaveBeenCalledWith("open_external", { url: "http://registry.test:9000/docs" });
+      expect(open).not.toHaveBeenCalled();
+    } finally {
+      delete window.__TAURI_INTERNALS__;
+      window.localStorage.removeItem("av.apiUrl");
+      open.mockRestore();
+    }
+  });
 });

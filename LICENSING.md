@@ -13,3 +13,22 @@ release SBOM lists them. `scripts/check_licenses.py` fails CI when a GPL or AGPL
 
 The repository follows the [REUSE specification](https://reuse.software/spec/): `REUSE.toml` assigns the default license and copyright,
 `LICENSES/` holds the full text of each license in use, and `reuse lint` runs in the `python-static` job of `.github/workflows/security.yml`.
+
+## Decision record (Phase 83, 2026-12-18)
+
+**Decision.** The project stays under PolyForm Noncommercial 1.0.0. Commercial use is by paid plan, by the small-company exception
+(up to three people) or by a commercial license, as the table above says. The two commercial texts remain **drafts**; nothing in
+the code or the releases changes with this decision.
+
+**What is allowed without paying.** Personal use, research, education, hobby projects and evaluation. Anything done for a company
+with more than three people, or for a product or service sold to others, needs a plan or a commercial license.
+
+**Why.** The server, the CLI and the desktop app are one product; a noncommercial source license keeps the code readable and
+auditable while the paid plans and the commercial license fund the work. Relicensing to an OSI-approved license later stays
+possible, because every contribution is under the same terms.
+
+**Open before the first paying customer.** A lawyer reads the three legal drafts (`docs/legal/`), and the owner confirms the
+company details they name. This is tracked in `todo.md` as an owner item, not as engineering work.
+
+**Where the licensing is stated.** This file, [`LICENSE`](LICENSE), `docs/legal/licensing.md`, `docs/about/license.md`, the pricing
+and FAQ pages of the website, and the `licenses` field of the PyPI metadata. A change to one is a change to all of them.

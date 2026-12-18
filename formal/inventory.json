@@ -135,6 +135,7 @@
    "_commit_staged_locked": "excluded:io",
    "_compiled_glob": "excluded:io",
    "_compute_stage_result": "excluded:io",
+   "_copy_verified": "excluded:io",
    "_default_ignores_enabled": "excluded:io",
    "_entry_remote": "excluded:tested",
    "_env_int": "excluded:io",
@@ -155,6 +156,7 @@
    "_replace_or_accept_concurrent_publish": "excluded:io",
    "_stage_buffer_cap_bytes": "excluded:io",
    "_status_full": "excluded:io",
+   "_stream_piece": "excluded:io",
    "_strip_ignore_trailing_spaces": "spec:IgnoreRules",
    "apply_stage_result": "excluded:io",
    "canonical_env_bytes": "excluded:tested",
@@ -278,6 +280,7 @@
    "machine_id": "excluded:tested"
   },
   "av_cli.docker_runtime": {
+   "_handoff_code": "excluded:io",
    "_image_id": "excluded:io",
    "_open_browser": "excluded:io",
    "_quote_env_value": "spec:EnvQuoting",
@@ -615,6 +618,14 @@
    "read": "excluded:tested",
    "save": "excluded:tested"
   },
+  "av_cli.pathsafe": {
+   "_is_link": "excluded:io",
+   "_walk": "excluded:io",
+   "ensure_parent_dirs": "excluded:io",
+   "safe_repo_path": "excluded:io",
+   "validate_rel_path": "excluded:tested",
+   "validate_tree_paths": "excluded:tested"
+  },
   "av_cli.perfprofile": {
    "_config_path": "excluded:io",
    "active_profile_name": "excluded:io",
@@ -706,17 +717,29 @@
    "get_driver": "excluded:io"
   },
   "av_cli.sandbox.drivers.kubernetes": {
+   "_allowed_roots": "excluded:io",
+   "_build_network_policy": "excluded:tested",
    "_build_pod_manifest": "excluded:tested",
-   "_pod_name": "spec:SandboxNames"
+   "_pod_name": "spec:SandboxNames",
+   "_policy_name": "excluded:tested",
+   "mount_problem": "excluded:io"
   },
   "av_cli.sandbox.drivers.slurm": {
    "_job_name": "spec:SandboxNames"
+  },
+  "av_cli.sandbox.ids": {
+   "validate_job_id": "excluded:tested"
   },
   "av_cli.sandbox.manifest": {
    "_manifest_path": "excluded:io",
    "load_manifest": "excluded:io",
    "save_manifest": "excluded:io",
    "verify_spec_against_manifest": "spec:SandboxNames"
+  },
+  "av_cli.sandbox.replay_policy": {
+   "command_problem": "excluded:tested",
+   "log_signer_problem": "excluded:io",
+   "trusted_keys": "excluded:io"
   },
   "av_cli.savings": {
    "measure": "excluded:tested"
@@ -1244,6 +1267,7 @@
    "_populate_tenant_id": "excluded:io",
    "_schema_is_ahead_of_this_binary": "excluded:tested",
    "_unrecorded_chain": "excluded:tested",
+   "app_role_problem": "excluded:io",
    "get_session": "excluded:io",
    "get_system_session": "excluded:io",
    "init_db": "excluded:io"
@@ -1262,7 +1286,8 @@
    "edition": "excluded:tested",
    "is_cloud": "excluded:tested",
    "missing_cloud_settings": "excluded:tested",
-   "require_auth": "excluded:tested"
+   "require_auth": "excluded:tested",
+   "tenancy_problems": "excluded:io"
   },
   "av_server.entitlements": {
    "_plans": "excluded:tested",
@@ -1284,6 +1309,21 @@
    "correct_usage": "excluded:tested",
    "prune_audit": "excluded:tested",
    "run_gc": "excluded:tested"
+  },
+  "av_server.handoff": {
+   "_h": "excluded:third-party",
+   "_key": "excluded:tested",
+   "_live": "excluded:io",
+   "_mint": "excluded:io",
+   "_response": "excluded:tested",
+   "_take": "excluded:io",
+   "issue_code": "excluded:io",
+   "issue_for_session": "excluded:io",
+   "redeem": "excluded:io",
+   "refresh": "excluded:io",
+   "resolve_access": "excluded:io",
+   "routes": "excluded:io",
+   "source_hash": "excluded:tested"
   },
   "av_server.identity": {
    "_cache_get": "excluded:io",
@@ -1565,6 +1605,9 @@
    "ref_name_problem": "spec:RefNames",
    "validate_ref_name": "spec:RefNames"
   },
+  "av_server.relpath": {
+   "rel_path_problem": "excluded:io"
+  },
   "av_server.scim": {
    "_audit": "excluded:io",
    "_first_email": "excluded:tested",
@@ -1608,6 +1651,7 @@
    "_canary_result_to_dict": "excluded:presentation",
    "_cas_tenant_id": "excluded:io",
    "_change_set_to_dict": "excluded:presentation",
+   "_commit_conflicts": "excluded:tested",
    "_critique_to_dict": "excluded:presentation",
    "_decode_id_cursor": "excluded:tested",
    "_decode_run_commit_cursor": "excluded:io",
@@ -1629,15 +1673,19 @@
    "_eval_suite_to_dict": "excluded:presentation",
    "_evaluate_improver_promotion": "excluded:io",
    "_event_body": "excluded:tested",
+   "_expected_commit_hash": "excluded:third-party",
    "_fetch_eval_suite": "excluded:io",
    "_fetch_improver": "excluded:io",
    "_fetch_run": "excluded:io",
+   "_file_entry": "excluded:tested",
    "_finish_run": "excluded:io",
    "_freeze_to_dict": "excluded:presentation",
    "_full_parents": "excluded:tested",
+   "_handoff_source_alive": "excluded:io",
    "_identity": "excluded:io",
    "_improver_to_dict": "excluded:presentation",
    "_installed_version": "excluded:tested",
+   "_is_count": "excluded:tested",
    "_is_expired": "excluded:io",
    "_lessons_to_dict": "excluded:presentation",
    "_like_escape": "excluded:tested",
@@ -1646,6 +1694,7 @@
    "_object_exists": "excluded:io",
    "_parse_auth_users": "excluded:tested",
    "_parse_iso_dt": "excluded:io",
+   "_piece_problem": "excluded:tested",
    "_plan_to_dict": "excluded:presentation",
    "_policy_pack_to_dict": "excluded:presentation",
    "_principal": "excluded:io",
@@ -1669,6 +1718,7 @@
    "_sign": "excluded:third-party",
    "_signature_out": "excluded:presentation",
    "_storage_full": "excluded:tested",
+   "_store_tree": "excluded:io",
    "_strategy_to_dict": "excluded:presentation",
    "_summarize_tree_diff": "excluded:tested",
    "_task_to_dict": "excluded:presentation",
@@ -1757,7 +1807,9 @@
    "get_user": "excluded:io",
    "head_object": "excluded:io",
    "health_check": "excluded:tested",
+   "json_problem": "excluded:tested",
    "lifespan": "excluded:io",
+   "limit_commit_body": "excluded:io",
    "limit_request_rate": "excluded:io",
    "link_run_avh": "excluded:io",
    "link_run_budget": "excluded:io",
@@ -1828,6 +1880,7 @@
    "sync_refs": "excluded:io",
    "test_sso_provider": "excluded:io",
    "test_webhook": "excluded:io",
+   "tree_problem": "excluded:tested",
    "update_change_set_status": "excluded:io",
    "update_eval_suite": "excluded:io",
    "update_ref": "excluded:io",

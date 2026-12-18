@@ -37,3 +37,7 @@ are unaffected. A plan limits active users, storage and features; a request outs
 [pricing](../pricing.md) for the plans and their limits.
 
 The plans are a way for an operator to run several workspaces under different agreements, not a copy-protection layer.
+
+## Decision record
+
+Why the project is licensed this way, what stays a draft and what is open before the first paying customer is written down in [`LICENSING.md`](https://github.com/leon1706-lol/Aether-Vault/blob/master/LICENSING.md).

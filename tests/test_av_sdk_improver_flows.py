@@ -246,10 +246,14 @@ def test_sandbox_run_status_and_manifest_violation(env, monkeypatch):
     import sys
 
     repo, client, root = env
-    ok = repo.sandbox_run([sys.executable, "-c", "print(1)"], timeout_secs=60)
+    ok = repo.sandbox_run([sys.executable, "-c", "print(1)"], driver="local", timeout_secs=60)
+    assert ok["isolation"] == "none"
+    with pytest.raises(SDKError) as exc:
+        repo.sandbox_run(["x"], driver="local", job_id="../../x")
+    assert code(exc) == "validation"
     assert ok["state"] in ("succeeded", "completed", "running", "queued") or ok["exit_code"] in (0, None)
     with pytest.raises(SDKError) as exc:
-        repo.sandbox_run([sys.executable, "-c", "raise SystemExit(3)"], timeout_secs=60)
+        repo.sandbox_run([sys.executable, "-c", "raise SystemExit(3)"], driver="local", timeout_secs=60)
     assert code(exc) == "validation" and "failed" in str(exc.value)
     with pytest.raises(SDKError) as exc:
         repo.sandbox_run(["x"], driver="no-such-driver")
@@ -264,7 +268,7 @@ def test_sandbox_run_status_and_manifest_violation(env, monkeypatch):
 
     monkeypatch.setattr(manifest_mod, "verify_spec_against_manifest", lambda spec, manifest: (False, "network not allowed"))
     with pytest.raises(SDKError) as exc:
-        repo.sandbox_run(["x"], improver_id="imp-1")
+        repo.sandbox_run(["x"], driver="local", improver_id="imp-1")
     assert "Tool manifest violation: network not allowed" in str(exc.value)
 
 

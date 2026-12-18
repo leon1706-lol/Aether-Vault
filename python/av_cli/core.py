@@ -100,9 +100,11 @@ from .exceptions import (
     NetworkError,
     ReportedValidationError,
     StorageError,
+    UnsafePathError,
     ValidationError,
 )
 from .index import Index
+from .pathsafe import ensure_parent_dirs, safe_repo_path, validate_tree_paths
 from .pointer import create_pointer, get_pointer_path, is_pointer_file, parse_pointer
 
 # ---------------------------------------------------------------------------
@@ -1304,72 +1306,99 @@ def materialize_file(
     stays `repo_root`'s), so `av inspect REF:path` / `av diff --content` read a committed file
     through this same reassembly instead of a second one. `quiet` drops the progress lines."""
     layers = layers or []
-    import shutil  # V1.6.0 (WS2.1): restore-only (checkout/stash/clone/pull/merge) -- never
-                    # reached by status/add, so never worth core.py's own module scope.
     chunks = chunks or []
-    obj_path = repo_root / ".av" / "objects" / h[:2] / h[2:]
-    dest = (target_root or repo_root) / rel_path
-    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest = ensure_parent_dirs(target_root or repo_root, rel_path)
+    objects = repo_root / ".av" / "objects"
+
+    def local(digest: str) -> Path:
+        return objects / digest[:2] / digest[2:]
+
+    def announce(text: str) -> None:
+        if not quiet and current_output_mode() != "json":  # progress line; never inside a JSON envelope
+            click.echo(text)
+
+    def piece_path(digest: str, kind: str) -> Path:
+        path = local(digest)
+        if not path.exists() and client.server_available():
+            client.download_object(digest, path)
+        if not path.exists():
+            raise click.ClickException(f"Missing {kind} {digest} for {rel_path}; aborted to avoid a corrupt artifact")
+        return path
 
     if layers:
-        if not quiet and current_output_mode() != "json":  # progress line; never inside a JSON envelope
-            click.echo(f"Reassembling {rel_path} from {len(layers)} layers...")
-        try:
-            with open(dest, "wb") as f_out:
-                for layer in layers:
-                    lh = layer["hash"]
-                    l_obj = repo_root / ".av" / "objects" / lh[:2] / lh[2:]
-                    if not l_obj.exists() and client.server_available():
-                        client.download_object(lh, l_obj)
-                    if not l_obj.exists():
-                        raise click.ClickException(
-                            f"Missing layer {lh} for {rel_path}; aborted to avoid a corrupt artifact"
-                        )
-                    with open(l_obj, "rb") as f_in:
-                        shutil.copyfileobj(f_in, f_out)
-        except click.ClickException:
-            dest.unlink(missing_ok=True)
-            raise
+        announce(f"Reassembling {rel_path} from {len(layers)} layers...")
+        pieces, kind = [(p["hash"], p) for p in layers], "layer"
     elif chunks:
         ordered = sorted(chunks, key=lambda c: c.get("offset", 0))
-        if not quiet and current_output_mode() != "json":
-            click.echo(f"Reassembling {rel_path} from {len(ordered)} chunks...")
-        try:
-            with open(dest, "wb") as f_out:
-                for chunk in ordered:
-                    ch = chunk["hash"]
-                    c_obj = repo_root / ".av" / "objects" / ch[:2] / ch[2:]
-                    if not c_obj.exists() and client.server_available():
-                        client.download_object(ch, c_obj)
-                    if not c_obj.exists():
-                        raise click.ClickException(
-                            f"Missing chunk {ch} for {rel_path}; aborted to avoid a corrupt artifact"
-                        )
-                    with open(c_obj, "rb") as f_in:
-                        shutil.copyfileobj(f_in, f_out)
-        except click.ClickException:
-            dest.unlink(missing_ok=True)
-            raise
+        announce(f"Reassembling {rel_path} from {len(ordered)} chunks...")
+        pieces, kind = [(p["hash"], p) for p in ordered], "chunk"
     else:
-        if obj_path.exists():
-            if verify and hash_file_safe(str(obj_path)) != h:
-                raise MissingObjectError(f"Object {h} for {rel_path} is corrupt; {rel_path} was not touched.")
-            shutil.copy2(obj_path, dest)
+        path = local(h)
+        if not path.exists():
+            if not client.server_available():
+                raise MissingObjectError(f"Object {h} for {rel_path} is missing; {rel_path} was not restored.")
+            announce(f"Downloading {rel_path}...")
+            if not client.download_object(h, dest):  # verified and moved into place by the client
+                raise MissingObjectError(f"Object {h} for {rel_path} is missing; {rel_path} was not restored.")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            _copy_verified(dest, path, h)
             return
-        downloaded = False
-        if client.server_available():
-            if not quiet and current_output_mode() != "json":  # progress line; never inside a JSON envelope
-                click.echo(f"Downloading {rel_path}...")
-            downloaded = client.download_object(h, dest)
-        if not downloaded:
-            raise MissingObjectError(f"Object {h} for {rel_path} is missing; {rel_path} was not restored.")
-        obj_path.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(dest, obj_path)
-        return
+        pieces, kind = [(h, {})], "object"
 
-    if verify and hash_file_safe(str(dest)) != h:
-        dest.unlink(missing_ok=True)
-        raise MissingObjectError(f"Reassembled {rel_path} does not match its hash {h}.")
+    import secrets
+
+    tmp = dest.with_name(f".av-restore-{secrets.token_hex(6)}")
+    whole = hashlib.sha256()
+    try:
+        with open(tmp, "xb") as f_out:
+            for digest, piece in pieces:
+                for attempt in (0, 1):
+                    start, snapshot = f_out.tell(), whole.copy()
+                    path = piece_path(digest, kind) if kind != "object" else local(digest)
+                    got = _stream_piece(f_out, path, whole)
+                    if got == digest and piece.get("size") in (None, f_out.tell() - start) and piece.get("offset") in (None, start):
+                        break
+                    f_out.seek(start)
+                    f_out.truncate()
+                    whole = snapshot
+                    # A damaged local copy is replaced when a fresh one can be fetched, never reused.
+                    if attempt or not client.server_available() or not (path.unlink(missing_ok=True) or client.download_object(digest, path)):
+                        what = f"Object {digest} for {rel_path} is corrupt; {rel_path} was not touched." \
+                            if kind == "object" else f"The {kind} {digest} of {rel_path} is corrupt; {rel_path} was not touched."
+                        raise MissingObjectError(what)
+            if whole.hexdigest() != h:
+                raise MissingObjectError(f"Reassembled {rel_path} does not match its hash {h}.")
+        os.replace(tmp, dest)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def _stream_piece(f_out, src: Path, whole) -> str:
+    """Copies `src` into `f_out` in 1 MiB steps, feeding `whole` too; returns the piece's sha256."""
+    piece = hashlib.sha256()
+    with open(src, "rb") as f_in:
+        while True:
+            buf = f_in.read(1024 * 1024)
+            if not buf:
+                break
+            piece.update(buf)
+            whole.update(buf)
+            f_out.write(buf)
+    return piece.hexdigest()
+
+
+def _copy_verified(src: Path, dst: Path, digest: str) -> None:
+    """Puts a copy of `src` at `dst` only if its bytes hash to `digest` (the cached object of a fresh download)."""
+    import secrets
+
+    tmp = dst.with_name(f".av-restore-{secrets.token_hex(6)}")
+    try:
+        with open(tmp, "xb") as f_out:
+            if _stream_piece(f_out, src, hashlib.sha256()) != digest:
+                raise MissingObjectError(f"Object {digest} was damaged in transit.")
+        os.replace(tmp, dst)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def read_committed_to_temp(repo_root: Path, rel_path: str, entry: dict, temp_root: Path) -> Path:
@@ -1412,7 +1441,7 @@ def remove_file_and_pointer(repo_root: Path, rel_path: str) -> None:
     parent directories — extracted from `checkout()`'s "this path no longer exists in the
     target commit" cleanup so `av stash push`/`av unstage` can remove a file the same way.
     """
-    file_path = repo_root / rel_path
+    file_path = safe_repo_path(repo_root, rel_path, follow_final=True)
     if file_path.exists() and file_path.is_file():
         file_path.unlink()
         try:
@@ -1425,7 +1454,7 @@ def remove_file_and_pointer(repo_root: Path, rel_path: str) -> None:
                     break
         except Exception:
             pass
-    ptr_path = repo_root / (rel_path + ".av-pointer")
+    ptr_path = safe_repo_path(repo_root, rel_path + ".av-pointer", follow_final=True)
     if ptr_path.exists() and ptr_path.is_file():
         ptr_path.unlink()
 
@@ -2472,6 +2501,9 @@ def _materialize_tree(repo_root: Path, client: "VaultClient", tree: dict, idx: I
     deletes working files the tree no longer contains, then re-stats every entry and
     clears its staged flag so `av status` reads clean immediately after."""
     import shutil  # V1.6.0 (WS2.1): checkout/clone/pull-only -- never status/add.
+    # Every path comes from a remote or stored commit: check them all before anything is downloaded or written.
+    validate_tree_paths(tree.get("code", {}) if "code" in tree or "artifacts" in tree else tree)
+    validate_tree_paths(tree.get("artifacts", {}))
     if "code" not in tree and "artifacts" not in tree:
         # Fail closed: every object must be local and sound before the first working-tree write, so a restore either
         # completes or leaves the tree exactly as it was.
@@ -2504,8 +2536,7 @@ def _materialize_tree(repo_root: Path, client: "VaultClient", tree: dict, idx: I
             idx.add_entry(rel_path, h, size, 0, "artifact", pointer, auto_save=False)
             if pointer:
                 obj_path = repo_root / ".av" / "objects" / h[:2] / h[2:]
-                dest = repo_root / rel_path
-                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest = ensure_parent_dirs(repo_root, rel_path)
                 if obj_path.exists():
                     shutil.copy2(obj_path, dest)
                 elif client.server_available():
@@ -2537,7 +2568,10 @@ def _materialize_tree(repo_root: Path, client: "VaultClient", tree: dict, idx: I
 
     for rel_path in old_entries:
         if rel_path not in idx.entries:
-            remove_file_and_pointer(repo_root, rel_path)
+            try:
+                remove_file_and_pointer(repo_root, rel_path)
+            except UnsafePathError:
+                continue  # an old index entry that names a path outside the repo is dropped, never deleted
 
     # Record the real on-disk size/mtime for every materialized file and clear the staged
     # flag, so `av status` reports a clean tree right after checkout.
