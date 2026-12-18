@@ -1313,6 +1313,7 @@
   "av_server.handoff": {
    "_h": "excluded:third-party",
    "_key": "excluded:tested",
+   "_live": "excluded:io",
    "_mint": "excluded:io",
    "_response": "excluded:tested",
    "_take": "excluded:io",
@@ -1321,7 +1322,8 @@
    "redeem": "excluded:io",
    "refresh": "excluded:io",
    "resolve_access": "excluded:io",
-   "routes": "excluded:io"
+   "routes": "excluded:io",
+   "source_hash": "excluded:tested"
   },
   "av_server.identity": {
    "_cache_get": "excluded:io",
@@ -1679,6 +1681,7 @@
    "_finish_run": "excluded:io",
    "_freeze_to_dict": "excluded:presentation",
    "_full_parents": "excluded:tested",
+   "_handoff_source_alive": "excluded:io",
    "_identity": "excluded:io",
    "_improver_to_dict": "excluded:presentation",
    "_installed_version": "excluded:tested",
