@@ -333,7 +333,7 @@ jobs:
         include:
           - { os: ubuntu-22.04, label: linux, args: "" }
           - { os: windows-2022, label: windows, args: "" }
-          - { os: macos-14, label: macos, args: "--target universal-apple-darwin" }
+          - { os: macos-latest, label: macos, args: "--target universal-apple-darwin" }
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 

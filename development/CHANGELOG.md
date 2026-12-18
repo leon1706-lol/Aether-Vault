@@ -2,6 +2,12 @@
 
 Notable changes per release, newest first. Problems found along the way are logged in [Probleme.md](Probleme.md).
 
+## v1.11.2 — 2026-12-18 · Phase 82
+Release fix: the macOS desktop app of 1.11.1 was never built.
+
+### Fixed
+- **The macOS desktop build runs again.** GitHub retired the `macos-14` runner image, so the job was cancelled before its first step; it now uses `macos-latest`.
+
 ## v1.11.1 — 2026-12-18 · Phase 82
 Release fixes: the engine image and the desktop app of 1.11.0 never got published.
 

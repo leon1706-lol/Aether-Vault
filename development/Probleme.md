@@ -17,9 +17,9 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-18)
 
-**Problem:** a `${{ }}` nested inside the Docker Hub tag expression was passed on as text, so the image build failed on an invalid tag; the desktop builds failed because the updater signing key secret was not set, and the macOS launcher job ran out of its 12 minutes. PyPI and the GitHub release were already out.
-**Fix:** the tag uses `format()`, the rollback drill picks the nearest older tag that has an image, a missing signing key builds without update payloads, and the launcher job has 30 minutes.
-**Verification:** the v1.11.1 release run, with the image on GHCR and Docker Hub and the desktop installers on the release.
+**Problem:** a `${{ }}` nested inside the Docker Hub tag expression was passed on as text, so the image build failed on an invalid tag; the desktop builds failed because the updater signing key secret was not set, the macOS launcher job ran out of its 12 minutes, and the macOS desktop job was cancelled before its first step because GitHub retired the `macos-14` runner image. PyPI and the GitHub release were already out.
+**Fix:** the tag uses `format()`, the rollback drill picks the nearest older tag that has an image, a missing signing key builds without update payloads, the launcher job has 30 minutes, and the desktop build uses `macos-latest`.
+**Verification:** the v1.11.2 release run, with the image on GHCR and Docker Hub and the desktop installers on the release.
 
 ### 249. The price calculator hid storage costs
 
