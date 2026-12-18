@@ -141,10 +141,10 @@ def list_keys(repo_root: Path) -> list[dict]:
         })
     archive_dir = archived_keys_dir(repo_root)
     if archive_dir.is_dir():
-        for sub in sorted(archive_dir.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
-            archived_pub = sub / PUBLIC_KEY_PATH
-            if not archived_pub.exists():
-                continue
+        # Sorted by the key file's own mtime, the same value `created_at` reports (a directory's mtime can order
+        # two keys archived within a millisecond differently).
+        archived = [(sub / PUBLIC_KEY_PATH) for sub in archive_dir.iterdir()]
+        for archived_pub in sorted((p for p in archived if p.exists()), key=lambda p: p.stat().st_mtime, reverse=True):
             entries.append({
                 "fingerprint": fingerprint(archived_pub.read_bytes()),
                 "active": False,
