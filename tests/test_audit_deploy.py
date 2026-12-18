@@ -229,7 +229,7 @@ def test_the_handoff_route_refuses_an_unresolved_or_anonymous_caller():
 
     for principal in (None, SimpleNamespace(auth_method="anonymous")):
         app = FastAPI()
-        app.include_router(handoff.routes(lambda: object(), lambda request: principal))
+        app.include_router(handoff.routes(lambda: object(), lambda request, p=principal: p))
         resp = TestClient(app).post("/api/auth/handoff")
         assert resp.status_code == 401 and resp.json()["detail"]["error"] == "sign_in_required"
 

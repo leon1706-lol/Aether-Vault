@@ -342,7 +342,6 @@ def test_trusted_keys_come_from_the_repo_file_and_the_environment(repo, monkeypa
     (repo / ".av" / "trusted_keys").write_text(f"{'cd' * 32}  # colleague\nnot-a-key\n", encoding="utf-8")
     monkeypatch.setenv("AV_TRUSTED_KEYS", "ef" * 32)
     assert replay_policy.trusted_keys(repo) == {own, "cd" * 32, "ef" * 32}
-    doc = {"kind": "x", "signature": {"public_key": "ab" * 32}}
     assert replay_policy.log_signer_problem(None, repo) == "the action log could not be read"
 
 
