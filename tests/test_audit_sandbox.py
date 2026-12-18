@@ -131,8 +131,15 @@ def test_network_destinations_are_refused_because_no_driver_can_enforce_them():
     assert verify_spec_against_manifest(spec, DEFAULT_MANIFEST)[0]
 
 
-@pytest.mark.skipif(subprocess.run(["docker", "info"], capture_output=True).returncode != 0 if __import__("shutil").which("docker") else True,
-                    reason="needs a running Docker daemon")
+def _linux_docker() -> bool:
+    """A reachable daemon that runs Linux containers (a Windows runner's daemon runs Windows ones)."""
+    if not __import__("shutil").which("docker"):
+        return False
+    info = subprocess.run(["docker", "info", "--format", "{{.OSType}}"], capture_output=True, text=True)
+    return info.returncode == 0 and info.stdout.strip() == "linux"
+
+
+@pytest.mark.skipif(not _linux_docker(), reason="needs a running Docker daemon with Linux containers")
 def test_live_docker_job_is_unprivileged_read_only_and_offline(tmp_path):
     driver = DockerDriver(tmp_path)
 
