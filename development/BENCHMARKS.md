@@ -206,7 +206,6 @@ Time to run `av gc` on the remote CAS server after committing and pushing 20 sma
 
 | Date | Version | Index.save() | Index.load() | load_config() | iter_working_files() | Storage stats | semdiff.diff_trees() | commit_staged() | compute_status() | log() |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2026-09-07 | 1.3.6 | 9.0 ms | 17.1 ms | 16.7 ms | 45.6 ms | 535.3 ms | 8.1 ms | 97.7 ms | 695.7 ms | 2789.5 ms |
 | 2026-09-07 | 1.3.7 | 9.6 ms | 15.7 ms | 12.4 ms | 17.6 ms | 301.0 ms | 9.2 ms | 80.6 ms | 440.2 ms | 2069.8 ms |
 | 2026-09-07 | 1.4.0 | 14.8 ms | 29.5 ms | 16.2 ms | 72.0 ms | 970.2 ms | 18.9 ms | 135.0 ms | 1264.6 ms | 5314.9 ms |
 | 2026-09-11 | 1.4.1.dev0+ga73ebdeb2.d20260911 | 14.2 ms | 29.7 ms | 16.4 ms | 661.1 ms | 619.8 ms | 20.4 ms | 105.3 ms | 1311.2 ms | 4126.7 ms |
@@ -216,7 +215,8 @@ Time to run `av gc` on the remote CAS server after committing and pushing 20 sma
 | 2026-12-17 | 1.11.0 | 3.3 ms | 3.1 ms | 4.0 ms | 2.5 ms | 17.1 ms | 1.2 ms | 26.5 ms | 27.2 ms | 354.4 ms |
 | 2026-12-18 | 1.11.1 | 3.4 ms | 3.2 ms | 4.4 ms | 2.6 ms | 16.7 ms | 1.2 ms | 26.8 ms | 27.4 ms | 358.4 ms |
 | 2026-12-18 | 1.11.2 | 3.4 ms | 3.2 ms | 4.4 ms | 2.6 ms | 16.7 ms | 1.2 ms | 26.8 ms | 27.4 ms | 358.4 ms |
+| 2026-12-18 | 1.12.0 | 3.5 ms | 3.9 ms | 4.2 ms | 2.8 ms | 18.0 ms | 1.2 ms | 26.6 ms | 27.7 ms | 384.1 ms |
 
-12 capture(s) total, showing the most recent 10. Machine varies across captures (see each entry's `os`/`python` in `development/perf-history.json`) — read this as a rough trend, not an apples-to-apples benchmark; `av test --speed` / the perf gate (`tests/test_perf_gate.py`) are the authoritative regression check for a single machine.
+13 capture(s) total, showing the most recent 10. Machine varies across captures (see each entry's `os`/`python` in `development/perf-history.json`) — read this as a rough trend, not an apples-to-apples benchmark; `av test --speed` / the perf gate (`tests/test_perf_gate.py`) are the authoritative regression check for a single machine.
 
 <!-- PERF-HISTORY:END -->
