@@ -161,7 +161,7 @@ def init(mode: str | None, yes: bool, no_repl: bool, protected_flag: bool, join_
             repl.run_repl(repo_root, login_mode=cfg.get("login_mode", "local"))
         return
 
-    if not json_mode:
+    if not json_mode and ui.is_interactive():  # decoration for a person; scripts skip its ~30 ms
         ui.print_banner("Aether-Vault", "version control for ML models & datasets")
 
     # --mode enterprise logs in against the registry's configured OIDC provider

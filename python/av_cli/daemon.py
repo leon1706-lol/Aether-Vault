@@ -209,7 +209,8 @@ class DaemonServer:
         with contextlib.suppress(OSError):
             from .fsutil import atomic_write_text
 
-            atomic_write_text(self.repo_root / ".av" / INTENT_FILE, json.dumps(self._intents))
+            # No fsync: it guards against this process dying, which keeps the OS cache; a power cut takes the retrying client too.
+            atomic_write_text(self.repo_root / ".av" / INTENT_FILE, json.dumps(self._intents), durable=False)
 
     def _replay(self, request: dict, recorded: dict) -> dict:
         nonce = str(request.get("nonce", ""))

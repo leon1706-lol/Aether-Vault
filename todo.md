@@ -17,10 +17,6 @@ Pull request #53:
 - [ ] Merge to `master`, then confirm the code-scanning alert list is empty (the Scorecard alerts close only after merge).
 - [ ] Benchmarks: `commit`, clone + pull and whole-checkpoint fetch (CLI and Python API) are still BAD; `init` is BAD on the CI runner.
 
-## Open decisions
-
-- [ ] **AV-18** Okta and Entra tests wait for your tenants and the `AV_OKTA_*` / `AV_ENTRA_*` secrets (`docs/operations/idp-drill.md`).
-
 ## Needs you
 
 - [ ] **Have a lawyer check the license drafts** (the small-company exception on top of PolyForm Noncommercial and the commercial

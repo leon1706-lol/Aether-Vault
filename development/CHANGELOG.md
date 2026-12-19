@@ -14,6 +14,8 @@ Hardening close-out: the 14 code-scanning alerts, object compression, live SAML/
 - **Branch hygiene.** PR branches are deleted after merge; `master` requires a PR, checks and linear history for administrators too.
 
 ### Changed
+- **Faster `init` and fetch.** `rich` loads only when something draws with it and the `init` banner appears only in a terminal, which makes `init` about 20 ms faster; a download is now hashed while the next block arrives.
+- **Daemon journal without `fsync`.** It only guards against the daemon process dying, so a commit through the daemon forces four files to disk instead of five.
 - **SSO redirects come from fixed data.** The web UI route is picked from a table, the device verify link from the stored record, the mail template from a listed set, and failed object moves report fixed reasons instead of exception text.
 - **Supply chain.** `cryptography>=49`, the `semver` lock, container images pinned by digest with Dependabot entries, and the Pages badge job no longer runs repository code after a cache restore.
 - **Benchmark capture.** Recaptured locally on Linux with compression off: `commit`, `clone + pull` and both whole-checkpoint fetches stay BAD, and `init` is BAD on the CI runner though OK locally. The Python-API fetch spends its 37 ms receiving, writing and verifying 20 MB, so it is left as is.

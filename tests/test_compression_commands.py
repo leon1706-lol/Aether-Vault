@@ -285,3 +285,11 @@ def test_compression_that_does_not_pay_off_sends_the_raw_bytes(db, monkeypatch, 
     assert wire.sent[0] == ({}, len(data))
     got = db.get(f"/api/objects/{digest(data)}", headers=PACKED)
     assert got.content == data and "x-av-object-encoding" not in got.headers
+
+
+@pytest.mark.parametrize("chunks", [[], [b"one"], [b"one", b"two"], [bytes([i]) * 70000 for i in range(9)]])
+def test_a_download_is_hashed_in_order_while_it_is_written(chunks):
+    sink = io.BytesIO()
+    assert VaultClient._write_hashing(iter(chunks), sink) == digest(b"".join(chunks))
+    assert sink.getvalue() == b"".join(chunks)
+

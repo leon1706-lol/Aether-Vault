@@ -251,12 +251,8 @@ class VaultClient:
                 if resp.status_code == 200:
                     dest_path.parent.mkdir(parents=True, exist_ok=True)
                     tmp_path = dest_path.with_name(dest_path.name + f".tmp.{uuid.uuid4().hex}")
-                    digest = hashlib.sha256()
                     with open(tmp_path, 'wb') as f:
-                        for chunk in resp.iter_content(chunk_size=8 * 1024 * 1024):
-                            f.write(chunk)
-                            digest.update(chunk)
-                    got = digest.hexdigest()
+                        got = self._write_hashing(resp.iter_content(chunk_size=1024 * 1024), f)
                     if encoded and resp.headers.get("X-AV-Object-Encoding") == "avz1":
                         got = self._decoded_hash(tmp_path)
                     if got != sha256_hash:
@@ -276,6 +272,31 @@ class VaultClient:
         finally:
             if tmp_path and tmp_path.exists():
                 tmp_path.unlink()
+
+    @staticmethod
+    def _write_hashing(chunks, sink) -> str:
+        """Writes `chunks` to `sink` and returns their SHA-256. From the second chunk on, hashing runs on its own thread
+        so it overlaps with receiving and writing the next one; a one-chunk object never pays for a thread."""
+        digest = hashlib.sha256()
+        chunks = iter(chunks)
+        first = next(chunks, b"")
+        sink.write(first)
+        second = next(chunks, None)
+        if second is None:
+            digest.update(first)
+            return digest.hexdigest()
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(max_workers=1) as hasher:
+            pending = hasher.submit(digest.update, first)
+            chunk = second
+            while chunk is not None:
+                pending.result()  # one chunk in flight: bounded memory, and updates stay in order
+                pending = hasher.submit(digest.update, chunk)
+                sink.write(chunk)
+                chunk = next(chunks, None)
+            pending.result()
+        return digest.hexdigest()
 
     @staticmethod
     def _decoded_hash(path: Path) -> str:
