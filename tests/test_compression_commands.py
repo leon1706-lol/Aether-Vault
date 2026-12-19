@@ -226,3 +226,62 @@ def test_a_compressing_repository_downloads_and_keeps_the_packed_form(db, monkey
     assert _download_and_pack(wire, repo, object_id)
     assert asked[-1] == PACKED and stored_compressed(repo, data)
     assert objstore.hash_object(objstore.object_file(repo, object_id)) == object_id
+
+
+# --- edges ---
+
+def test_config_says_what_to_run_to_convert_existing_objects(repo):
+    for setting, flag in (("on", "--compress"), ("off", "--decompress")):
+        out = CliRunner().invoke(cli, ["config", "--compression", setting]).output
+        assert f"Turned object compression {setting}" in out and f"av gc {flag}" in out
+
+
+def test_compressor_and_reader_edges(tmp_path):
+    assert objcodec.pick_stride(bytes(64 * 1024)) is not None  # accepted early, no other stride compared
+    tiny = tmp_path / "tiny"
+    tiny.write_bytes(b"ab")
+    assert objcodec.compress_file(tiny) == "skipped"
+    unreadable = tmp_path / "ab" / ("c" * 62)
+    unreadable.mkdir(parents=True)
+    assert objcodec.is_raw_object(unreadable) is False
+    short = tmp_path / "short"
+    short.write_bytes(objcodec.header(objcodec.CODEC_STORED, 1, 100) + b"only this")
+    assert objcodec.is_encoded(short) is False
+    assert VaultClient._decoded_hash(short) == "damaged compressed data"
+
+
+def test_two_paths_with_one_object_compress_it_once(repo, monkeypatch):
+    monkeypatch.setenv("AV_COMPRESS", "1")
+    data = weights(41)
+    path = objstore.object_file(repo, digest(data))
+    path.parent.mkdir(parents=True)
+    path.write_bytes(data)
+    stats = objstore.compress_tree_objects(repo, {"a": {"hash": digest(data)}, "b": {"hash": digest(data)}})
+    assert stats == {"compressed": 1, "wrapped": 0, "skipped": 0}
+
+
+def test_a_range_that_starts_after_the_first_decoded_block(db, monkeypatch):
+    monkeypatch.setenv("AV_SERVER_COMPRESS", "1")
+    data = weights(42, objcodec.BLOCK + 2 * 1024 * 1024)
+    object_id = upload(db, data)
+    start = objcodec.BLOCK + 1000
+    assert b"".join(backends.LocalBackend(server_module.storage, None).open(object_id, start, 10)) == data[start:start + 10]
+
+
+def test_compression_that_does_not_pay_off_sends_the_raw_bytes(db, monkeypatch, tmp_path):
+    def longer(src, size, dst, stride, level=objcodec.LEVEL):
+        dst.write(bytes(size + 1))
+        return size + 1
+
+    monkeypatch.setenv("AV_SERVER_COMPRESS", "0")
+    monkeypatch.setenv("AV_COMPRESS", "1")
+    monkeypatch.setattr(objcodec, "encode_stream", longer)
+    monkeypatch.setattr(server_module.objcodec, "encode_stream", longer)  # the registry may import its own copy
+    data = weights(43)
+    source = tmp_path / "w"
+    source.write_bytes(data)
+    wire = Wire(db)
+    assert wire.upload_object(source, digest(data), known_missing=True)
+    assert wire.sent[0] == ({}, len(data))
+    got = db.get(f"/api/objects/{digest(data)}", headers=PACKED)
+    assert got.content == data and "x-av-object-encoding" not in got.headers

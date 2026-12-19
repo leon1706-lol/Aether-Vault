@@ -176,6 +176,9 @@ jobs:
           cp capture/development/BENCHMARKS-cold.md development/BENCHMARKS-cold.md
 
       - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        id: pr
+        # A repository may forbid Actions from opening pull requests; the pushed branch is still usable.
+        continue-on-error: true
         with:
           branch: bench/update-${{ github.run_id }}
           base: master
@@ -186,3 +189,8 @@ jobs:
           title: "bench: weekly capture ${{ github.run_id }}"
           body: "Captured by the Benchmarks workflow (regression gate: ${{ needs.gate.result }}). Review the tables, then run `python scripts/append_perf_history.py` locally if the numbers should enter the history. This PR is never merged automatically."
           labels: benchmarks
+
+      - name: Say where the tables are when no pull request could be opened
+        if: ${{ steps.pr.outcome == 'failure' }}
+        run: |
+          echo "::warning::No pull request was opened. Compare ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/master...bench/update-${GITHUB_RUN_ID}"

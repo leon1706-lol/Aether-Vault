@@ -628,7 +628,7 @@ jobs:
           pip install --no-deps --no-build-isolation -e .
 
       - name: Install xmlsec1 (pysaml2 verifies assertion signatures with it)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq xmlsec1 libxmlsec1-openssl
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xmlsec1
 
       - name: Start Keycloak with the av realm
         run: docker compose -f docker-compose.keycloak.yml up -d --wait

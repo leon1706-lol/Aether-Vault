@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -215,6 +216,7 @@ def objcodec_decode(data: bytes) -> None:
 
 
 def tree_validate(data: bytes) -> None:
+    os.environ.setdefault("AV_DATA_DIR", tempfile.mkdtemp(prefix="av-fuzz-data-"))  # the server creates it on import
     from av_server.server import tree_problem
 
     doc = _json(data)

@@ -16,7 +16,7 @@ Hardening close-out: the 14 code-scanning alerts, object compression, live SAML/
 ### Changed
 - **SSO redirects come from fixed data.** The web UI route is picked from a table, the device verify link from the stored record, the mail template from a listed set, and failed object moves report fixed reasons instead of exception text.
 - **Supply chain.** `cryptography>=49`, the `semver` lock, container images pinned by digest with Dependabot entries, and the Pages badge job no longer runs repository code after a cache restore.
-- **Benchmark capture.** Recaptured locally on Linux with compression off: `init` is OK again; `commit`, `clone + pull` and both whole-checkpoint fetches stay BAD. The Python-API fetch spends its 37 ms receiving, writing and verifying 20 MB, so it is left as is.
+- **Benchmark capture.** Recaptured locally on Linux with compression off: `commit`, `clone + pull` and both whole-checkpoint fetches stay BAD, and `init` is BAD on the CI runner though OK locally. The Python-API fetch spends its 37 ms receiving, writing and verifying 20 MB, so it is left as is.
 - **Benchmarks.** The regression gate is its own job so a failing gate still opens the capture PR; `av init` and `av clone` write the config once.
 - **Web UI.** Browser-only values (registry address, desktop shell) are read after mount, which removes the hydration error, and the screens show a hint instead of links that bounce before the first connection.
 

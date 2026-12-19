@@ -9,34 +9,22 @@ are for — see `AGENTS.md`).
 
 -----
 
-## Phase 84 (V1.13.0): left to check after the push
+## Phase 84 (V1.13.0): left before it counts as done
 
-These need a CI run on the `phase-84` pull request:
+Pull request #53:
 
-- [ ] All required checks green, and the new `sandbox-k8s-live` job (AV-02, never run on a real cluster yet). Make it required after two green runs.
-- [ ] The 13 code-scanning alerts fixed in code read as closed (CodeQL on the PR; Scorecard after merge). Then dismiss #88 with the reason
-  in `SECURITY.md`.
-- [ ] Coverage: read the combined number from the `coverage` job and raise `fail_under` (still 99.3; the Windows-only local run is 99.1%).
+- [ ] All required checks green, and the new `sandbox-k8s-live` job. Make it required after two green runs.
+- [ ] Merge to `master`, then confirm the code-scanning alert list is empty (the Scorecard alerts close only after merge).
+- [ ] Coverage: read the combined number from the `coverage` job and raise `fail_under` (still 99.3).
 - [ ] **#214** run `server-tests-windows` ten times and read the watchdog dump if it hangs. **#151** re-check the `log()` probe on the runner.
-- [ ] `gh workflow run k8s-ha-drill.yml --ref phase-84` against the non-root chart.
-- [ ] `gh workflow run benchmarks.yml --ref phase-84`: the four BAD rows (`init`, `commit`, clone + pull, whole-checkpoint fetch) are only
-  measurable there. `init` and `clone` now write their config once; no row is claimed fixed until re-captured.
-- [ ] Before tagging: benchmark capture and `scripts/append_perf_history.py` (the release gate fails on both until then).
-- [ ] Desktop app: check the API Docs button in a built app.
+- [ ] Benchmarks: `commit`, clone + pull and whole-checkpoint fetch (CLI and Python API) are still BAD; `init` is BAD on the CI runner.
 
 ## Open decisions
 
-- [ ] Benchmarks still level, not GOOD, and not profiled in this phase: whole-checkpoint fetch through the Python API (against
-  MLflow), no-change `status`, no-change re-`add`.
-
 - [ ] **AV-18** Okta and Entra tests wait for your tenants and the `AV_OKTA_*` / `AV_ENTRA_*` secrets (`docs/operations/idp-drill.md`).
-- [ ] Compression is in (about 1.4x on bf16 weights: OK, not GOOD). Downloads and server storage stay raw; compressing them is a later step.
-- [ ] SAML single logout revokes by NameID for a `user:write` caller; it does not parse an IdP's signed LogoutRequest.
 
 ## Needs you
 
-- GitHub: set the Actions secret `WIKI_TOKEN` (the Tauri signing secrets are set).
-- Try the installed desktop app once (it was checked as a built binary, not through the installer).
 - [ ] **Have a lawyer check the license drafts** (the small-company exception on top of PolyForm Noncommercial and the commercial
   license text), together with the terms, privacy, withdrawal and data processing drafts, before anything is sold.
 

@@ -18,6 +18,13 @@ pytestmark = [pytest.mark.live_k8s, pytest.mark.skipif(os.environ.get("AV_LIVE_K
 IMAGE = "busybox:1.36@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662"
 SERVICE = "av-echo"
 WANT = "av-echo-says-hi"
+# Read before the suite gives each test its own HOME, where kubectl would find no cluster.
+KUBECONFIG = os.environ.get("KUBECONFIG") or os.path.join(os.path.expanduser("~"), ".kube", "config")
+
+
+@pytest.fixture(autouse=True)
+def cluster_config(monkeypatch):
+    monkeypatch.setenv("KUBECONFIG", KUBECONFIG)
 
 
 def kubectl(*args, input=None, check=True):
