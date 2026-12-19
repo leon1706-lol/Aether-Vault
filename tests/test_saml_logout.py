@@ -98,6 +98,15 @@ def test_tampering_after_signing_is_refused():
             saml_logout.verify(tampered, certs_for, HERE)
 
 
+@pytest.mark.parametrize("alias", ["SAML%52equest", "Sig%41lg", "Relay%53tate", "%53ignature"])
+def test_an_encoded_twin_of_a_parameter_cannot_replace_the_signed_one(alias):
+    # A user holds a genuine signed logout of their own; the forged XML names someone else.
+    genuine = request_query(HERE)
+    forged = request_query(HERE, name_id="someone-else").split("&")[0].split("=", 1)[1]
+    with pytest.raises(saml_logout.LogoutError, match="encoded or repeated"):
+        saml_logout.verify(f"{genuine}&{alias}={forged}", certs_for, HERE)
+
+
 def test_a_request_for_another_service_provider_is_refused():
     with pytest.raises(saml_logout.LogoutError, match="someone else"):
         saml_logout.verify(request_query("https://other.example/sls"), certs_for, HERE)

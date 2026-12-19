@@ -9,7 +9,7 @@ import re
 import uuid
 import zlib
 from dataclasses import dataclass
-from urllib.parse import parse_qsl, urlencode
+from urllib.parse import parse_qsl, unquote_plus, urlencode
 from xml.sax.saxutils import quoteattr, escape
 
 from cryptography import x509
@@ -45,8 +45,9 @@ def _signed_octets(raw_query: str) -> bytes:
     parts: dict[str, str] = {}
     for piece in raw_query.split("&"):
         key = piece.split("=", 1)[0]
-        if key in parts:
-            raise LogoutError("a parameter is repeated")
+        # The values read later are the decoded ones, so a key spelled another way would swap an unsigned value in.
+        if key in parts or unquote_plus(key) != key:
+            raise LogoutError("a parameter is encoded or repeated")
         parts[key] = piece
     return "&".join(parts[k] for k in ("SAMLRequest", "RelayState", "SigAlg") if k in parts).encode("ascii", "replace")
 
@@ -86,6 +87,7 @@ def _when(text: str) -> datetime.datetime:
 def verify(raw_query: str, certs_for, destination: str, now: datetime.datetime | None = None) -> LogoutRequest:
     """Checks signature, issuer, destination and freshness. `certs_for(issuer)` returns that IdP's signing
     certificates, empty for an unknown one."""
+    octets = _signed_octets(raw_query)
     params = dict(parse_qsl(raw_query, keep_blank_values=True))
     algorithm = _ALGORITHMS.get(params.get("SigAlg", ""))
     if algorithm is None or not params.get("Signature") or not params.get("SAMLRequest"):
@@ -99,7 +101,6 @@ def verify(raw_query: str, certs_for, destination: str, now: datetime.datetime |
         signature = base64.b64decode(params["Signature"], validate=True)
     except binascii.Error:
         raise LogoutError("the signature cannot be read") from None
-    octets = _signed_octets(raw_query)
     for cert in certs:
         try:
             _public_key(cert).verify(signature, octets, padding.PKCS1v15(), algorithm())

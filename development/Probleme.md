@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 266. An encoded parameter name swapped unsigned XML into a signed SAML logout
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-19, before release)
+
+**Problem:** The signature was checked over `SAMLRequest` as written, but the XML was read from the decoded query, where a later `SAML%52equest=` won; any IdP user with one signed logout of their own could end other users' sessions.
+**Fix:** A query with an encoded or repeated parameter name is refused before anything is read from it.
+**Verification:** `test_an_encoded_twin_of_a_parameter_cannot_replace_the_signed_one` failed for all four names before the fix and passes after.
+
+---
+
 ### 265. The HA drill's writer sent no token
 
 **Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-19)
