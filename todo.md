@@ -15,8 +15,6 @@ Pull request #53:
 
 - [ ] All required checks green, and the new `sandbox-k8s-live` job. Make it required after two green runs.
 - [ ] Merge to `master`, then confirm the code-scanning alert list is empty (the Scorecard alerts close only after merge).
-- [ ] Coverage: read the combined number from the `coverage` job and raise `fail_under` (still 99.3).
-- [ ] **#214** run `server-tests-windows` ten times and read the watchdog dump if it hangs. **#151** re-check the `log()` probe on the runner.
 - [ ] Benchmarks: `commit`, clone + pull and whole-checkpoint fetch (CLI and Python API) are still BAD; `init` is BAD on the CI runner.
 
 ## Open decisions

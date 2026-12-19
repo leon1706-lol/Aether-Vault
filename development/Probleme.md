@@ -503,7 +503,7 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 **Problem:** About a third of recent `server-tests-windows` runs reach 100% and then hang until the 40-minute timeout, the same symptom as #184 with an unknown cause, and it can't be reproduced without a Windows runner with Postgres.
 **Fix:** A Windows-CI-only watchdog in `tests/conftest.py` logs the hang 120 s after the last teardown begins and exits 1 if any test failed, else 0; a first version in `pytest_sessionfinish` fired too late.
-**Verification:** `tests/test_integrity_hardening.py`; four full local runs of `tests/test_server.py` (203 tests each) all exited within a second of finishing, and the watchdog now dumps every thread and asyncio task if it ever fires, so a recurrence names the culprit.
+**Verification:** `tests/test_integrity_hardening.py`; four full local runs of `tests/test_server.py` (203 tests each) all exited within a second of finishing, and the watchdog now dumps every thread and asyncio task if it ever fires, so a recurrence names the culprit. On 2026-12-19 ten CI runs in a row passed (201 passed, 3 skipped each) without the watchdog firing.
 
 ---
 
@@ -1133,7 +1133,7 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 **Problem:** `test_perf_gate.py`'s `log()` probe failed even at 8x budget (3632 ms median for 150 commits), yet a bare-stdlib loop over 150 small files cost ~16.5 ms/file on this box.
 **Fix:** None applicable: `history.walk_history()` is already the O(limit) first-parent walk, and the cost is per-file-open latency from Defender/Norton scanning.
-**Verification:** The av_cli-free script reproduces the cost (39.7 ms/file on a 2026-09-12 re-check under Docker/RAM pressure); `AV_PERF_BUDGET_MULTIPLIER` exists for this noise; on 2026-12-15 `tests/test_perf_gate.py` passes on this box.
+**Verification:** The av_cli-free script reproduces the cost (39.7 ms/file on a 2026-09-12 re-check under Docker/RAM pressure); `AV_PERF_BUDGET_MULTIPLIER` exists for this noise; on 2026-12-15 `tests/test_perf_gate.py` passes on this box. On 2026-12-19 it passed on the CI Windows runner too.
 
 ---
 
