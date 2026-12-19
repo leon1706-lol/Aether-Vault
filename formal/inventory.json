@@ -150,6 +150,7 @@
    "_is_network_error": "excluded:tested",
    "_matches_avignore": "spec:IgnoreRules",
    "_materialize_tree": "excluded:io",
+   "_object_digest": "excluded:io",
    "_parse_gitignore_lines": "spec:IgnoreRules",
    "_publish_inline": "excluded:io",
    "_ref_contains": "excluded:io",
@@ -164,6 +165,7 @@
    "commit_scoped_paths": "excluded:io",
    "commit_staged": "excluded:io",
    "compare_meta_safe": "excluded:tested",
+   "compression_option": "excluded:io",
    "compute_status": "excluded:io",
    "configure_native_threads": "excluded:io",
    "cpu_count_for_threading": "excluded:io",
@@ -608,6 +610,19 @@
    "three_way_tree_merge": "spec:Merge",
    "tree_is_flat": "spec:Merge"
   },
+  "av_cli.objstore": {
+   "_pieces": "excluded:tested",
+   "compress_all": "excluded:io",
+   "compress_tree_objects": "excluded:io",
+   "compression_enabled": "excluded:io",
+   "copy_raw": "excluded:io",
+   "decompress_object": "excluded:io",
+   "hash_object": "excluded:io",
+   "iter_object": "excluded:io",
+   "object_file": "excluded:io",
+   "raw_size": "excluded:io",
+   "repo_compresses": "excluded:tested"
+  },
   "av_cli.owner_key": {
    "_only_for_me": "excluded:tested",
    "default_path": "excluded:tested",
@@ -872,6 +887,7 @@
    "validate_spec": "excluded:tested"
   },
   "av_cli.sync": {
+   "_download_and_pack": "excluded:io",
    "_fetch_small_in_batches": "excluded:io",
    "_require_on_server": "excluded:io",
    "_require_reachable": "excluded:io",
@@ -1415,6 +1431,24 @@
    "identify": "excluded:tested",
    "pkce_pair": "excluded:tested"
   },
+  "av_server.objcodec": {
+   "_plain": "excluded:tested",
+   "_zstd": "excluded:tested",
+   "compress_file": "excluded:io",
+   "decoded_size": "excluded:io",
+   "encode_stream": "excluded:tested",
+   "group": "excluded:tested",
+   "header": "excluded:tested",
+   "is_encoded": "excluded:io",
+   "is_raw_object": "excluded:io",
+   "iter_decoded": "excluded:tested",
+   "iter_object": "excluded:io",
+   "parse_header": "excluded:tested",
+   "pick_stride": "excluded:tested",
+   "starts_with_magic": "excluded:io",
+   "ungroup": "excluded:tested",
+   "wrap_stored": "excluded:tested"
+  },
   "av_server.org_rules": {
    "_audit": "excluded:tested",
    "_caller": "excluded:tested",
@@ -1444,6 +1478,7 @@
    "delete_orphans": "excluded:tested",
    "disconnect": "excluded:tested",
    "download": "excluded:tested",
+   "failure_reason": "excluded:tested",
    "find": "excluded:tested",
    "find_many": "excluded:tested",
    "migrate": "excluded:tested",
@@ -1606,7 +1641,15 @@
    "validate_ref_name": "spec:RefNames"
   },
   "av_server.relpath": {
-   "rel_path_problem": "excluded:io"
+   "rel_path_problem": "spec:PathSafe"
+  },
+  "av_server.saml_logout": {
+   "_public_key": "excluded:tested",
+   "_signed_octets": "excluded:tested",
+   "_when": "excluded:io",
+   "_xml": "excluded:tested",
+   "response_url": "excluded:io",
+   "verify": "excluded:io"
   },
   "av_server.scim": {
    "_audit": "excluded:io",
@@ -1655,12 +1698,14 @@
    "_critique_to_dict": "excluded:presentation",
    "_decode_id_cursor": "excluded:tested",
    "_decode_run_commit_cursor": "excluded:io",
+   "_decoded_stream": "excluded:io",
    "_deliver_one": "excluded:io",
    "_deliver_webhooks": "excluded:io",
    "_delivery_row_dict": "excluded:presentation",
    "_deny_401": "excluded:io",
    "_detect_commit_anomalies": "excluded:io",
    "_detect_metric_jump": "excluded:tested",
+   "_drain": "excluded:tested",
    "_effective_tenant_id": "excluded:io",
    "_emit_auth_spike_anomaly": "excluded:io",
    "_emit_event": "excluded:io",
@@ -1692,6 +1737,7 @@
    "_limited_stream": "excluded:io",
    "_note_auth_failure": "excluded:io",
    "_object_exists": "excluded:io",
+   "_pack_for_download": "excluded:io",
    "_parse_auth_users": "excluded:tested",
    "_parse_iso_dt": "excluded:io",
    "_piece_problem": "excluded:tested",
@@ -1717,6 +1763,7 @@
    "_set_tenant_status": "excluded:io",
    "_sign": "excluded:third-party",
    "_signature_out": "excluded:presentation",
+   "_spool_encoded": "excluded:io",
    "_storage_full": "excluded:tested",
    "_store_tree": "excluded:io",
    "_strategy_to_dict": "excluded:presentation",
@@ -1932,7 +1979,10 @@
   "av_server.sso_saml": {
    "_audit": "excluded:io",
    "_base_url": "excluded:io",
+   "_evict_revoked": "excluded:io",
    "_get_provider": "excluded:io",
+   "_idp_logout": "excluded:io",
+   "_idp_signing": "excluded:tested",
    "_sp_config": "excluded:io",
    "saml_acs": "excluded:io",
    "saml_metadata": "excluded:io",

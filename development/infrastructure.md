@@ -300,6 +300,13 @@ AV_NO_UPDATE_CHECK  (unset = normal caching behavior)
                call, regardless of the user config's cache state. For `av init`/`av
                benchmark`'s init row — a routine command's own update check shouldn't
                skew a timing meant to compare against tools that never make one.
+AV_COMPRESS  (unset = off; CLI-side)
+               1/on → objects of 1 MiB or more are stored and sent compressed; 0/off → raw. Unset follows
+               `av config --compression` (off by default). `--compress/--no-compress` on a command sets it for
+               that command. Compressed objects stay readable either way; `av gc --compress/--decompress` converts.
+AV_SERVER_COMPRESS  (unset = off; server-side)
+               1 → the registry stores uploaded objects of 1 MiB or more compressed on its own disk. Downloads and
+               object ids are unchanged, quotas count the raw size, and a workspace's own bucket gets raw bytes.
 AV_NO_DAEMON  (unset = normal; CLI-side)
                1/true/yes → the daemon path is never even considered, this invocation and
                every spawn decision (`enabled_mode()` returns "never" unconditionally,
@@ -646,6 +653,7 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 | WebUI lint/typecheck/Vitest | `webui-tests` |
 | Server live stack (Postgres+Redis): TestClient + real-wire | `server-tests` |
 | OIDC login + device flow against a real Keycloak (`docker-compose.keycloak.yml`, `tests/live_idp`) | `live-idp` |
+| A `network: none` sandbox pod cannot reach an in-cluster service on kind + Calico (`tests/live_k8s`) | `sandbox-k8s-live` |
 | OIDC against hosted Okta and Entra tenants (`tests/live_idp/test_hosted_oidc.py`); skips with a warning until the `AV_OKTA_*`/`AV_ENTRA_*` secrets exist | `live-idp-hosted` |
 | OpenTofu reference module formatted and valid (`deploy/opentofu`) | `opentofu` |
 | Same, native Windows services | `server-tests-windows` |
@@ -759,6 +767,7 @@ release gate for the same reason):
 | Surface | Job(s) |
 |---|---|
 | Cross-tool benchmark capture (Git LFS/DVC/MLflow) against a live bare-metal registry stack, warm + `--no-daemon` cold; uploads `development/BENCHMARKS{,-cold}.md` + JSON snapshots as artifacts, never commits | `capture` |
+| Fails when a row is >15% slower than the previous capture in both warm runs (`scripts/bench_gate.py`); runs apart from `capture` so a failing gate still lets `propose` open the PR | `gate` |
 | Opens a review pull request (`bench/update-<run>`) with the captured tables; never merges, never touches the default branch | `propose` |
 
 V1.6.1: added so the nine `av benchmark` rows still get run somewhere real on a schedule,

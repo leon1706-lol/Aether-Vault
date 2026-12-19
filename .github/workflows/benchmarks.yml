@@ -105,20 +105,9 @@ jobs:
       - name: Capture cold benchmarks (--no-daemon)
         run: av benchmark --repeat 5 --no-daemon --markdown development/BENCHMARKS-cold.md --save-json bench-cold.json
 
-      # Regression gate: a second warm capture of the same commit, then compared with the previous successful run's
-      # capture. A row fails only when it is >15% slower in BOTH captures (one slow run is noise). The first scheduled
-      # run has no previous capture and only reports.
+      # A second warm capture of the same commit feeds the regression gate (its own job below).
       - name: Capture the confirming warm run
         run: av benchmark --repeat 5 --save-json bench-confirm.json
-
-      - name: Regression gate against the previous capture
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          previous=$(gh run list --workflow benchmarks.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-          if [ -z "$previous" ]; then echo "no previous capture; nothing to compare"; exit 0; fi
-          gh run download "$previous" -n benchmark-capture -D previous
-          python scripts/bench_gate.py previous/bench-warm.json bench-warm.json bench-confirm.json
 
       - name: Stop the daemon this run may have spawned
         if: always()
@@ -140,9 +129,33 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
+  # Regression gate: compares this capture with the previous successful run's. A row fails only when it is >15% slower in
+  # BOTH captures (one slow run is noise). The first scheduled run has no previous capture and only reports. A separate
+  # job, so a failed gate still lets `propose` open the review PR with the tables.
+  gate:
+    needs: capture
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: benchmark-capture
+          path: capture
+
+      - name: Regression gate against the previous capture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous=$(gh run list --workflow benchmarks.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -z "$previous" ]; then echo "no previous capture; nothing to compare"; exit 0; fi
+          gh run download "$previous" -n benchmark-capture -D previous
+          python3 scripts/bench_gate.py previous/bench-warm.json capture/bench-warm.json capture/bench-confirm.json
+
   # Opens a review PR with the captured tables. Separate job so the broad capture job keeps `contents: read` only.
   propose:
-    needs: capture
+    needs: [capture, gate]
     if: ${{ always() && needs.capture.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -171,5 +184,5 @@ jobs:
             development/BENCHMARKS-cold.md
           commit-message: "bench: weekly capture ${{ github.run_id }}"
           title: "bench: weekly capture ${{ github.run_id }}"
-          body: "Captured by the Benchmarks workflow. Review the tables, then run `python scripts/append_perf_history.py` locally if the numbers should enter the history. This PR is never merged automatically."
+          body: "Captured by the Benchmarks workflow (regression gate: ${{ needs.gate.result }}). Review the tables, then run `python scripts/append_perf_history.py` locally if the numbers should enter the history. This PR is never merged automatically."
           labels: benchmarks

@@ -202,8 +202,48 @@ def rel_path(data: bytes) -> None:
         assert parts[0].lower() != ".av" and validate_rel_path(clean, windows=windows) == clean
 
 
+def objcodec_decode(data: bytes) -> None:
+    import io
+
+    from av_server import objcodec
+
+    try:
+        total = sum(len(block) for block in objcodec.iter_decoded(io.BytesIO(data), 1 << 16))
+    except objcodec.CodecError:
+        return
+    assert total == objcodec.parse_header(data)[2]
+
+
+def tree_validate(data: bytes) -> None:
+    from av_server.server import tree_problem
+
+    doc = _json(data)
+    why = tree_problem(doc)
+    assert why is None or isinstance(why, str)
+    if why is None:
+        from av_server.relpath import rel_path_problem
+
+        assert all(rel_path_problem(path, windows=False) is None for path in doc)
+
+
+def read_object(data: bytes) -> None:
+    import hashlib
+    import tempfile
+
+    from av_cli import casobj
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        oid = hashlib.sha256(data).hexdigest()
+        path = casobj.object_path(root, oid)
+        path.parent.mkdir(parents=True)
+        path.write_bytes(data)
+        doc = casobj.read_object(root, oid)
+        assert doc is None or isinstance(doc, dict)
+
+
 TARGETS = {fn.__name__: fn for fn in (
     pointer, gitignore, avignore, avattributes, daemon_frame, handoff_avh, json_envelope, commit_json,
     casobj_verify, audit_export_verify, policy_pack, sweep_spec, scim_filter, env_file, ref_name, rev_parse,
-    safetensors_header, rel_path,
+    safetensors_header, rel_path, objcodec_decode, tree_validate, read_object,
 )}

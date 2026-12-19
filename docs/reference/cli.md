@@ -1169,8 +1169,10 @@ Usage: av checkout [OPTIONS] TARGET
   Checkout a branch or a specific commit hash.
 
 Options:
-  -f, --force  Discard uncommitted local changes instead of aborting.
-  --help       Show this message and exit.
+  --compress / --no-compress  Compress large objects this command stores or sends (default:
+                              AV_COMPRESS, then `av config --compression`, then off).
+  -f, --force                 Discard uncommitted local changes instead of aborting.
+  --help                      Show this message and exit.
 ```
 
 ## `av clone`
@@ -1183,11 +1185,14 @@ Usage: av clone [OPTIONS] PROJECT [DIRECTORY]
   project's identity, so pushes from either copy land in the same project.
 
 Options:
-  --remote-url URL  Registry to clone from (default: $AV_REMOTE_URL, else http://localhost:8000).
-  --token TEXT      Access token for a Protected registry.
-  --remote NAME     Name to record the source registry under (default: origin; always the repo's
-                    remote_url too).
-  --help            Show this message and exit.
+  --remote-url URL            Registry to clone from (default: $AV_REMOTE_URL, else
+                              http://localhost:8000).
+  --token TEXT                Access token for a Protected registry.
+  --remote NAME               Name to record the source registry under (default: origin; always the
+                              repo's remote_url too).
+  --compress / --no-compress  Turn object compression on or off for the cloned repository (default:
+                              off).
+  --help                      Show this message and exit.
 ```
 
 ## `av cloud`
@@ -1324,13 +1329,15 @@ Usage: av commit [OPTIONS]
   Record staged changes to the repository with optional tags and metrics.
 
 Options:
-  -m, --message TEXT       Commit message.  [required]
-  --tag TEXT               Free-form tag label (repeatable).
-  --metric TEXT            Metric in key=value format (repeatable). E.g. --metric sharpe=2.45
-  --no-upload              Skip the registry entirely: persist locally and queue for `av push`.
-  --metric-sharpe FLOAT    Sharpe ratio (legacy shorthand).
-  --metric-drawdown FLOAT  Max drawdown (legacy shorthand).
-  --help                   Show this message and exit.
+  -m, --message TEXT          Commit message.  [required]
+  --tag TEXT                  Free-form tag label (repeatable).
+  --metric TEXT               Metric in key=value format (repeatable). E.g. --metric sharpe=2.45
+  --no-upload                 Skip the registry entirely: persist locally and queue for `av push`.
+  --compress / --no-compress  Compress large objects this command stores or sends (default:
+                              AV_COMPRESS, then `av config --compression`, then off).
+  --metric-sharpe FLOAT       Sharpe ratio (legacy shorthand).
+  --metric-drawdown FLOAT     Max drawdown (legacy shorthand).
+  --help                      Show this message and exit.
 ```
 
 ## `av compare`
@@ -1431,15 +1438,18 @@ Options:
 ```text
 Usage: av config [OPTIONS] [VALUE]
 
-  Set the LFS threshold in MB, the remote registry URL, and/or the project name.
+  Set the LFS threshold in MB, the remote registry URL, the project name and/or object compression.
 
   Run with no arguments to print the current configuration.
 
 Options:
-  --remote-url TEXT  Set the remote registry URL for this repo.
-  --name TEXT        Rename this repo's project (display name only — does not change its
-                     project_id).
-  --help             Show this message and exit.
+  --remote-url TEXT       Set the remote registry URL for this repo.
+  --name TEXT             Rename this repo's project (display name only — does not change its
+                          project_id).
+  --compression [on|off]  Compress large objects in this repo's local store on commit and fetch
+                          (default: off). Existing objects are converted with `av gc --compress` /
+                          `--decompress`.
+  --help                  Show this message and exit.
 ```
 
 ## `av context`
@@ -1976,12 +1986,15 @@ Usage: av fetch [OPTIONS] [PATHS]...
   them.
 
 Options:
-  --layer NAME   Restrict a layer-split entry to just these named layers (repeatable). Requires
-                 exactly one PATH — the single-layer partial-fetch capability no other tool in the
-                 benchmark suite has (see benchmarks/README.md).
-  --remote NAME  Registry to fetch from: a name from `av remote list` (default: origin).
-  --all          Prefetch every object HEAD's tree references, ignoring PATHS.
-  --help         Show this message and exit.
+  --compress / --no-compress  Compress large objects this command stores or sends (default:
+                              AV_COMPRESS, then `av config --compression`, then off).
+  --layer NAME                Restrict a layer-split entry to just these named layers (repeatable).
+                              Requires exactly one PATH — the single-layer partial-fetch capability
+                              no other tool in the benchmark suite has (see benchmarks/README.md).
+  --remote NAME               Registry to fetch from: a name from `av remote list` (default:
+                              origin).
+  --all                       Prefetch every object HEAD's tree references, ignoring PATHS.
+  --help                      Show this message and exit.
 ```
 
 ## `av file`
@@ -2056,10 +2069,14 @@ Options:
 ```text
 Usage: av gc [OPTIONS]
 
-  Trigger garbage collection on the remote CAS server.
+  Trigger garbage collection on the remote CAS server (or, with --compress/--decompress, repack the
+  local store).
 
 Options:
-  --help  Show this message and exit.
+  --compress    Instead of the remote run: store this repo's large objects compressed (lossless; ids
+                unchanged).
+  --decompress  Instead of the remote run: store every object of this repo as raw bytes again.
+  --help        Show this message and exit.
 ```
 
 ## `av graph`
@@ -2608,14 +2625,15 @@ Usage: av init [OPTIONS]
   Initialize a new Aether-Vault repository in the current directory.
 
 Options:
-  --mode [local|enterprise]  Skip the interactive prompt and use this login mode.
-  -y, --yes                  Skip interactive prompts.
-  --no-repl                  Don't enter the interactive session after init (used by scripts/CI).
-  --protected                Non-interactive equivalent of choosing Protected + Generate a new
-                             token.
-  --token TEXT               Non-interactive equivalent of choosing Protected + Enter an existing
-                             token — for joining a registry someone else already protected.
-  --help                     Show this message and exit.
+  --mode [local|enterprise]   Skip the interactive prompt and use this login mode.
+  -y, --yes                   Skip interactive prompts.
+  --no-repl                   Don't enter the interactive session after init (used by scripts/CI).
+  --protected                 Non-interactive equivalent of choosing Protected + Generate a new
+                              token.
+  --token TEXT                Non-interactive equivalent of choosing Protected + Enter an existing
+                              token — for joining a registry someone else already protected.
+  --compress / --no-compress  Turn object compression on or off for this repository (default: off).
+  --help                      Show this message and exit.
 ```
 
 ## `av inspect`
@@ -2935,14 +2953,16 @@ Usage: av merge [OPTIONS] TARGET
   file differently, the merge aborts cleanly and lists the conflicts for --ours/--theirs to resolve.
 
 Options:
-  -m, --message TEXT      Override the default merge commit message.
-  --ours                  Resolve conflicting files by keeping THIS branch's version.
-  --theirs                Resolve conflicting files by taking TARGET's version.
-  --no-ff                 Create a merge commit even when a fast-forward would do.
-  -f, --force             Bypass an armed branch policy for this merge (recorded in output).
-  --conflict-report PATH  On conflict, also write the structured conflict report to this path
-                          (always written to .av/last_conflict.json regardless of this flag).
-  --help                  Show this message and exit.
+  --compress / --no-compress  Compress large objects this command stores or sends (default:
+                              AV_COMPRESS, then `av config --compression`, then off).
+  -m, --message TEXT          Override the default merge commit message.
+  --ours                      Resolve conflicting files by keeping THIS branch's version.
+  --theirs                    Resolve conflicting files by taking TARGET's version.
+  --no-ff                     Create a merge commit even when a fast-forward would do.
+  -f, --force                 Bypass an armed branch policy for this merge (recorded in output).
+  --conflict-report PATH      On conflict, also write the structured conflict report to this path
+                              (always written to .av/last_conflict.json regardless of this flag).
+  --help                      Show this message and exit.
 ```
 
 ## `av migrate`
@@ -3728,9 +3748,11 @@ Usage: av pull [OPTIONS]
   tip>` resolves it explicitly.
 
 Options:
-  -f, --force    Discard uncommitted local changes instead of aborting.
-  --remote NAME  Registry to pull from: a name from `av remote list` (default: origin).
-  --help         Show this message and exit.
+  --compress / --no-compress  Compress large objects this command stores or sends (default:
+                              AV_COMPRESS, then `av config --compression`, then off).
+  -f, --force                 Discard uncommitted local changes instead of aborting.
+  --remote NAME               Registry to pull from: a name from `av remote list` (default: origin).
+  --help                      Show this message and exit.
 ```
 
 ## `av push`
@@ -3741,9 +3763,12 @@ Usage: av push [OPTIONS]
   Retry pushing locally committed but not-yet-synced commits (and tags) to the registry.
 
 Options:
-  --remote NAME  Registry to push to: a name from `av remote list` (default: origin).
-  --tags         Also (re)queue every local tag for this push, not only the pending ones.
-  --help         Show this message and exit.
+  --compress / --no-compress  Compress large objects this command stores or sends (default:
+                              AV_COMPRESS, then `av config --compression`, then off).
+  --remote NAME               Registry to push to: a name from `av remote list` (default: origin).
+  --tags                      Also (re)queue every local tag for this push, not only the pending
+                              ones.
+  --help                      Show this message and exit.
 ```
 
 ## `av quant`
@@ -6095,12 +6120,14 @@ Usage: av watch [OPTIONS]
   `av push`.
 
 Options:
-  --glob TEXT            fnmatch pattern (relative paths) to watch.  [default: *.ckpt]
-  --interval FLOAT       Scan interval seconds.  [default: 10.0]
-  --debounce FLOAT       A file must be stable for this many seconds before committing.  [default:
-                         5.0]
-  --max-commits INTEGER  Stop after N commits (0 = run until Ctrl+C).
-  --help                 Show this message and exit.
+  --compress / --no-compress  Compress large objects this command stores or sends (default:
+                              AV_COMPRESS, then `av config --compression`, then off).
+  --glob TEXT                 fnmatch pattern (relative paths) to watch.  [default: *.ckpt]
+  --interval FLOAT            Scan interval seconds.  [default: 10.0]
+  --debounce FLOAT            A file must be stable for this many seconds before committing.
+                              [default: 5.0]
+  --max-commits INTEGER       Stop after N commits (0 = run until Ctrl+C).
+  --help                      Show this message and exit.
 ```
 
 ## `av webhooks`

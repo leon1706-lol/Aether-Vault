@@ -11,7 +11,7 @@ from pathlib import Path
 MAGIC = b"AVBK1\n"
 CHUNK = 1024 * 1024
 SIG_FILE = "manifest.sig"
-ENV_PASSPHRASE = "AV_BACKUP_PASSPHRASE"
+ENCRYPTION_ENV_VAR = "AV_BACKUP_PASSPHRASE"
 ENV_SIGN_KEY = "AV_AUDIT_SIGNING_KEY_PATH"
 
 
@@ -31,9 +31,9 @@ def _need_crypto():
 
 
 def passphrase() -> str:
-    value = os.environ.get(ENV_PASSPHRASE, "")
+    value = os.environ.get(ENCRYPTION_ENV_VAR, "")
     if not value:
-        raise BackupSecurityError(f"set ${ENV_PASSPHRASE} (never passed on the command line) to encrypt or decrypt a backup.")
+        raise BackupSecurityError(f"set ${ENCRYPTION_ENV_VAR} (never passed on the command line) to encrypt or decrypt a backup.")
     return value
 
 

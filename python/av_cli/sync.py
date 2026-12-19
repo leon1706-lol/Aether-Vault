@@ -154,6 +154,19 @@ def collect_tree_hashes(tree: dict) -> list[str]:
     return hashes
 
 
+def _download_and_pack(client, repo_root: Path, digest: str) -> bool:
+    """Downloads one object into the store and stores it compressed when that pays off."""
+    from . import objstore
+
+    dest = objstore.object_file(repo_root, digest)
+    compress = objstore.compression_enabled(repo_root)
+    if not client.download_object(digest, dest, **({"encoded": True} if compress else {})):
+        return False
+    if compress:
+        objstore.compress_object(dest)  # a registry that sent raw bytes; already encoded ones are skipped
+    return True
+
+
 def ensure_objects_local(repo_root: Path, client, tree: dict) -> int:
     """Makes every object the tree references present under `.av/objects/`.
 
@@ -176,8 +189,7 @@ def ensure_objects_local(repo_root: Path, client, tree: dict) -> int:
     if downloadable:
         with ThreadPoolExecutor(max_workers=min(_FETCH_WORKERS, len(downloadable))) as pool:
             futures = {
-                h: pool.submit(client.download_object, h,
-                               repo_root / ".av" / "objects" / h[:2] / h[2:])
+                h: pool.submit(_download_and_pack, client, repo_root, h)
                 for h in downloadable
             }
             for h, future in futures.items():

@@ -1,9 +1,10 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { COMMANDS, REPO_STORAGE_KEY, SECTIONS, commandName, findCommand, runArgv, searchCommands, type Result } from "@/lib/cli";
 import { isDesktop } from "@/lib/config";
+import { useClientValue } from "@/hooks/useClientValue";
 import { pickFolder } from "@/lib/tauri";
 import { CommandForm, ResultView } from "@/components/CommandForm";
 import { WorkPanel } from "@/components/WorkPanel";
@@ -27,12 +28,12 @@ function Commands() {
   const [section, setSection] = useState(asked?.section ?? params.get("group") ?? SECTIONS[0]);
   const [selected, setSelected] = useState(asked ? commandName(asked) : "");
   const [search, setSearch] = useState("");
-  const [repo, setRepo] = useState(() =>
-    typeof window === "undefined" ? "" : window.localStorage.getItem(REPO_STORAGE_KEY) ?? ""
-  );
+  const [repo, setRepo] = useState("");
+  const desktop = useClientValue(isDesktop, false);
+  useEffect(() => setRepo(window.localStorage.getItem(REPO_STORAGE_KEY) ?? ""), []);
   const [overview, setOverview] = useState<{ name: string; result: Result } | null>(null);
 
-  if (!isDesktop()) {
+  if (!desktop) {
     return (
       <Page title="Commands">
         <EmptyState title="The command screen is part of the desktop app" hint="In a browser, use the av command line tool." />

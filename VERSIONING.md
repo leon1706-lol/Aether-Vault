@@ -654,6 +654,17 @@ routes: `POST /api/auth/handoff`, `/redeem`, `/refresh`. New env vars: `AV_VERIF
 `AV_K8S_NETWORK_POLICY`, `AV_TRUSTED_KEYS`. A deployment relying on the old behavior (anonymous chart, root image, `local` as the sandbox default)
 sets the matching value explicitly.
 
+## v1.13.0 (MINOR, see development/CHANGELOG.md Phase 84)
+
+Additive: object compression, off by default. When on (`av config --compression on`, `--compress` on `init`, `clone`,
+`commit`, `push`, `pull`, `fetch`, `checkout`, `merge`, `watch`, or `AV_COMPRESS=1`), objects of 1 MiB or more are stored
+compressed in `.av/objects` (the object id stays the sha256 of the raw bytes; older clients cannot read a compressed local
+store, `av gc --decompress` makes it readable). `GET /api/health` lists `object_encodings`; uploads accept
+`X-AV-Object-Encoding: avz1`, downloads send it when asked with `X-AV-Accept-Object-Encoding: avz1`; `av gc` gains
+`--compress` and `--decompress`. The SAML logout route accepts the IdP's signed LogoutRequest and evicts cached sessions.
+SSO redirects now go to a fixed table of web UI routes, SCIM `204` answers carry no body, and mail templates are an
+allow-list. New env vars: `AV_COMPRESS`, `AV_SERVER_COMPRESS`.
+
 ## Release pipeline
 
 - A release is one manual step: push a version tag, `git tag v0.1.0 && git push origin v0.1.0`. `.github/workflows/release.yml` runs only on `v*.*.*` tags, never on a plain push.

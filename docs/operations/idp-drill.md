@@ -10,7 +10,7 @@ AV_LIVE_IDP_URL=http://localhost:8080/realms/av pytest tests/live_idp -m live_id
 docker compose -f docker-compose.keycloak.yml down
 ```
 
-CI runs it on every push as the `live-idp` job. The tests prove these things against Keycloak itself:
+CI runs it on every push as the `live-idp` job (OIDC, SAML against a Keycloak SAML client, and SCIM 2.0 over a real server process). The tests prove these things against Keycloak itself:
 
 | Check | What it shows |
 |---|---|
@@ -18,6 +18,8 @@ CI runs it on every push as the `live-idp` job. The tests prove these things aga
 | Wrong password | Keycloak issues no code, so no session can be minted. |
 | Replayed state | A callback with a valid `code` and `state` but without the binding cookie is refused (400). |
 | Device flow | `av login`'s device code is approved through the real IdP login and exchanged for a bearer token. |
+| SAML | A signed assertion from a Keycloak SAML client logs the user in once; a replayed or tampered assertion is refused; an off-site RelayState is never followed; single logout, by an administrator or signed by Keycloak itself, ends the session. |
+| SCIM | Okta's create/replace/deactivate sequence and Entra's group sync run over a real TCP connection; paging, filters, `204` bodies and bad tokens behave. |
 
 ## Quarterly drill against your own IdP
 

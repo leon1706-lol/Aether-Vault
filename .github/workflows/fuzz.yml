@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [audit_export_verify, avattributes, avignore, casobj_verify, commit_json, daemon_frame, env_file, gitignore, handoff_avh, json_envelope, pointer, policy_pack, ref_name, rev_parse, safetensors_header, scim_filter, sweep_spec]
+        target: [audit_export_verify, avattributes, avignore, casobj_verify, commit_json, daemon_frame, env_file, gitignore, handoff_avh, json_envelope, pointer, policy_pack, ref_name, rev_parse, safetensors_header, scim_filter, sweep_spec, rel_path, objcodec_decode, tree_validate, read_object]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

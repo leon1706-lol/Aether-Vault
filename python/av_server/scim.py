@@ -19,7 +19,7 @@ import re
 from typing import Any
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -401,7 +401,7 @@ async def scim_delete_user(user_id: str, request: Request, db: AsyncSession = De
     _audit(db, _scim_actor(request), "scim.user.delete", None,
                       {"user_id": user.id}, status_code=204)
     await db.commit()
-    return JSONResponse(status_code=204, content=None)
+    return Response(status_code=204)
 
 
 # ---------------------------------------------------------------------------
@@ -578,4 +578,4 @@ async def scim_delete_group(group_id: str, request: Request, db: AsyncSession = 
     _audit(db, _scim_actor(request), "scim.group.delete", None,
                       {"group_id": group_id}, status_code=204)
     await db.commit()
-    return JSONResponse(status_code=204, content=None)
+    return Response(status_code=204)

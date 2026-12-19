@@ -17,6 +17,8 @@ from .models import DBEmailOutbox, utcnow_naive
 
 logger = logging.getLogger(__name__)
 TEMPLATES = Path(__file__).parent / "mail_templates"
+# Every readable template, listed once: render() looks names up here and never builds a path from its arguments.
+_FILES = {tuple(p.name.removesuffix(".txt").rsplit(".", 1)): p for p in TEMPLATES.glob("*.txt")}
 MAX_ATTEMPTS = 8
 LOCALES = ("en", "de")
 
@@ -31,7 +33,9 @@ def configured() -> bool:
 
 def render(template: str, locale: str, **values: str) -> tuple[str, str]:
     """(subject, body) from `mail_templates/<template>.<locale>.txt`; the first line is the subject."""
-    path = TEMPLATES / f"{template}.{locale if locale in LOCALES else 'en'}.txt"
+    path = _FILES.get((template, locale if locale in LOCALES else "en"))
+    if path is None:
+        raise ValueError(f"unknown mail template: {template!r}")
     subject, _, body = path.read_text(encoding="utf-8").partition("\n")
     clean = {key: str(value).replace("\r", " ").replace("\n", " ") for key, value in values.items()}
     return subject.format(**clean), body.lstrip("\n").format(**clean)

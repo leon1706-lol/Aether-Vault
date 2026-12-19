@@ -26,6 +26,7 @@ from .pathsafe import validate_tree_paths
 )
 @click.option("--no-upload", is_flag=True, default=False,
               help="Skip the registry entirely: persist locally and queue for `av push`.")
+@compression_option
 @click.option("--metric-sharpe", type=float, default=None, help="Sharpe ratio (legacy shorthand).")
 @click.option("--metric-drawdown", type=float, default=None, help="Max drawdown (legacy shorthand).")
 def commit(
@@ -196,6 +197,7 @@ def _delete_remote_branch(repo_root, action: str | None, name: str | None, on_se
 
 
 @click.command()
+@compression_option
 @click.argument("target")
 @click.option("--force", "-f", is_flag=True, default=False,
               help="Discard uncommitted local changes instead of aborting.")
@@ -773,6 +775,7 @@ def _cloud_sync_on(repo_root) -> bool:
 
 
 @click.command()
+@compression_option
 @click.option("--remote", "remote_name", default=None, metavar="NAME",
               help="Registry to push to: a name from `av remote list` (default: origin).")
 @click.option("--tags", "all_tags", is_flag=True, default=False,

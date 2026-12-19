@@ -60,6 +60,7 @@ def _try_start_watchdog(repo_root, pattern: str):
 
 
 @click.command()
+@compression_option
 @click.option("--glob", "pattern", default="*.ckpt", show_default=True,
               help="fnmatch pattern (relative paths) to watch.")
 @click.option("--interval", default=10.0, show_default=True, help="Scan interval seconds.")

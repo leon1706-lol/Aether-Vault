@@ -8,6 +8,7 @@ main.py (`_find_source_root`, `_update_readme_test_badge`) are accessed late-bou
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import current_output_mode, emit_json  # noqa: E402
 from .core import _compute_stage_result  # noqa: E402
+from .objstore import repo_compresses  # noqa: E402
 
 
 
@@ -15,8 +16,11 @@ from .core import _compute_stage_result  # noqa: E402
 @click.argument("value", type=int, required=False, default=None)
 @click.option("--remote-url", default=None, help="Set the remote registry URL for this repo.")
 @click.option("--name", "project_name", default=None, help="Rename this repo's project (display name only — does not change its project_id).")
-def config(value: int | None, remote_url: str | None, project_name: str | None) -> None:
-    """Set the LFS threshold in MB, the remote registry URL, and/or the project name.
+@click.option("--compression", type=click.Choice(["on", "off"]), default=None,
+              help="Compress large objects in this repo's local store on commit and fetch (default: off). "
+                   "Existing objects are converted with `av gc --compress` / `--decompress`.")
+def config(value: int | None, remote_url: str | None, project_name: str | None, compression: str | None) -> None:
+    """Set the LFS threshold in MB, the remote registry URL, the project name and/or object compression.
 
     Run with no arguments to print the current configuration.
     """
@@ -24,19 +28,21 @@ def config(value: int | None, remote_url: str | None, project_name: str | None) 
     cfg = load_config(repo_root)
     json_mode = current_output_mode() == "json"
 
-    if value is None and remote_url is None and project_name is None:
+    if value is None and remote_url is None and project_name is None and compression is None:
         if json_mode:
             emit_json(None, "config", data={
                 "lfs_threshold_mb": cfg.get("lfs_threshold_mb"),
                 "remote_url": cfg.get("remote_url"),
                 "project_name": cfg.get("project_name"),
                 "project_id": cfg.get("project_id"),
+                "compression": "on" if repo_compresses(cfg) else "off",
             })
             return
         click.echo(f"LFS threshold : {cfg.get('lfs_threshold_mb')} MB")
         click.echo(f"Remote URL    : {cfg.get('remote_url')}")
         click.echo(f"Project name  : {cfg.get('project_name')}")
         click.echo(f"Project ID    : {cfg.get('project_id')}")
+        click.echo(f"Compression   : {'on' if repo_compresses(cfg) else 'off'}")
         return
 
     changed = {}
@@ -55,6 +61,14 @@ def config(value: int | None, remote_url: str | None, project_name: str | None) 
         changed["project_name"] = project_name
         if not json_mode:
             click.secho(f"Configured project name to {project_name}", fg="green")
+
+    if compression is not None:
+        cfg["compress"] = compression
+        changed["compression"] = compression
+        if not json_mode:
+            click.secho(f"Turned object compression {compression}", fg="green")
+            convert = "--compress" if compression == "on" else "--decompress"
+            click.echo(f"Objects already in the store are unchanged; convert them with `av gc {convert}`.")
 
     save_config(repo_root, cfg)
     if json_mode:

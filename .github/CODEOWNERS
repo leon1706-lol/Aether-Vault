@@ -1,6 +1,6 @@
 # CODEOWNERS for the highest-risk paths in this repo. Auto-requests review on any PR
 # touching these; deliberately does NOT enable "require code owner reviews" in branch
-# protection, which would break this repo's direct-to-master flow.
+# protection: a single maintainer cannot approve their own pull request (see SECURITY.md).
 
 # Default owner for everything not more specifically matched below.
 *                                       @leon1706-lol

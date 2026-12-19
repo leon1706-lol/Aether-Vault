@@ -72,6 +72,13 @@ def _sandbox_compose_dir(repo, monkeypatch):
     monkeypatch.setattr(backend_module, "_docker", lambda args, timeout: None)
     monkeypatch.setattr(backend_module, "healthy", lambda *a, **k: False)
 
+    # A registry that answers on localhost:8000 (a developer's own stack) must not be reached: `av login` against one
+    # starts a device flow and waits. Port 9 refuses at once.
+    config = repo / ".av" / "config"
+    config.write_text(json.dumps({**json.loads(config.read_text(encoding="utf-8")), "remote_url": "http://127.0.0.1:9"}),
+                      encoding="utf-8")
+    monkeypatch.setenv("AV_REMOTE_URL", "http://127.0.0.1:9")
+
     (repo / "docker-compose.yml").write_text("services: {}\n", encoding="utf-8")
     monkeypatch.setattr(main_module, "_find_source_root", lambda: repo)
 

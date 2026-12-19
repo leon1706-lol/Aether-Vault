@@ -39,7 +39,7 @@ TARGETS: dict[str, tuple[str, ...]] = {
     "python/av_cli/revparse.py": ("tests/test_properties_core.py", "tests/test_tags_revisions.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_rev_parse.py"),
     "python/av_server/rate_limit.py": ("tests/test_rate_limit.py", "tests/test_boundaries_server.py", "tests/test_formal_differential_rate_limit.py"),
     "python/av_server/gc_mark.py": ("tests/test_gc_mark.py", "tests/test_boundaries_security.py", "tests/test_formal_differential_gc_mark.py"),
-    "python/av_server/relpath.py": ("tests/test_audit_paths.py", "tests/test_audit_commit_integrity.py"),
+    "python/av_server/relpath.py": ("tests/test_audit_paths.py", "tests/test_audit_commit_integrity.py", "tests/test_formal_differential_path_safe.py"),
     "python/av_cli/pathsafe.py": ("tests/test_audit_paths.py",),
     "python/av_cli/casobj.py": ("tests/test_audit_cas.py", "tests/test_casobj.py"),
     "python/av_cli/sandbox/ids.py": ("tests/test_audit_sandbox.py",),

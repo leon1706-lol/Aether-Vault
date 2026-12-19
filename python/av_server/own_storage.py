@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import logging
 import os
 import re
 import tempfile
@@ -19,6 +20,27 @@ from .database import async_session_factory, get_session
 from .models import (DBAuditLog, DBCommit, DBObject, DBObjectLocation, DBRef, DBStorageBackend, DBTenant, DBTree,
                      DEFAULT_TENANT_ID, utcnow_naive)
 from .sso_crypto import VALUE_PREFIX, decrypt_value, encrypt_value
+
+logger = logging.getLogger(__name__)
+
+
+class ColdStorageRestoreStarted(backends.BackendError):
+    """The object is in cold storage; a restore was started and the copy can be retried later."""
+
+
+class HashMismatch(backends.BackendError):
+    """A copy's bytes do not hash to the object id."""
+
+
+def failure_reason(exc: Exception) -> str:
+    """A fixed, safe reason for the response; the exception itself (provider messages, paths) goes to the log only."""
+    logger.warning("object move failed", exc_info=exc)
+    if isinstance(exc, ColdStorageRestoreStarted):
+        return "it is in cold storage; a restore was started"
+    if isinstance(exc, HashMismatch):
+        return "a copy does not match its hash; nothing was removed"
+    return "storage backend error" if isinstance(exc, backends.BackendError) else "i/o error"
+
 
 router = APIRouter()
 _SECRETS = {"s3": ("access_key_id", "secret_access_key"), "azure": ("connection_string",)}
@@ -388,13 +410,13 @@ def _copy(sha256: str, source, target) -> int:
                 size += len(chunk)
                 handle.write(chunk)
         if digest.hexdigest() != sha256:
-            raise backends.BackendError("the source copy does not match its hash")
+            raise HashMismatch("the source copy does not match its hash")
         target.put(sha256, path)
     check = hashlib.sha256()
     for chunk in target.open(sha256):
         check.update(chunk)
     if check.hexdigest() != sha256:
-        raise backends.BackendError("the new copy does not match its hash")
+        raise HashMismatch("the new copy does not match its hash")
     return size
 
 
@@ -432,10 +454,10 @@ async def migrate(request: Request, body: dict = Body(default={}), db=Depends(ge
         try:
             location = await db.get(DBObjectLocation, (tenant_id, sha256))
             if location is not None and location.tier == "cold" and not await _readable(db, location, source):
-                raise backends.BackendError("it is in cold storage; a restore was started")
+                raise ColdStorageRestoreStarted()
             await asyncio.to_thread(_copy, sha256, source, target)
         except (backends.BackendError, OSError) as exc:
-            failed.append({"hash": sha256, "reason": str(exc)[:200]})
+            failed.append({"hash": sha256, "reason": failure_reason(exc)})
             continue
         await db.execute(delete(DBObjectLocation).where(
             DBObjectLocation.tenant_id == tenant_id, DBObjectLocation.hash == sha256))

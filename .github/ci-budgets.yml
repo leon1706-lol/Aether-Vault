@@ -20,6 +20,7 @@ workflows:
     webui-tests: 4                # observed 1min + margin
     server-tests: 4               # observed 1min + margin
     live-idp: 8                   # estimated (Keycloak boot ~1min + 9 tests)
+    sandbox-k8s-live: 12          # estimated (kind + Calico boot)
     live-idp-hosted: 6            # estimated (Okta + Entra token calls, skipped without secrets)
     opentofu: 4                   # estimated (setup + init + validate)
     server-tests-windows: 30      # observed 25min (choco ~11min + tests ~14min, 199 items) + margin
@@ -82,6 +83,7 @@ workflows:
 
   benchmarks.yml:
     capture: 45                   # estimated (9 benchmarks x repeat=3, warm + cold capture, + DVC/MLflow subprocess overhead)
+    gate: 10                      # estimated (download two artifacts, compare)
     propose: 10                   # estimated (download artifact + open a pull request)
 
   formal.yml:

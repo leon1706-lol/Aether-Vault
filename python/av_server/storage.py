@@ -7,6 +7,8 @@ import re
 from pathlib import Path
 from typing import AsyncIterator
 
+from . import objcodec
+
 _HEX64 = re.compile(r"[0-9a-f]{64}")
 _TENANT_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
 _COMMIT_ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
@@ -59,7 +61,7 @@ class CASStorage:
         name resolve outside the refs directory (arbitrary file read/write).
         """
         try:
-            return _contained(self.refs_dir.resolve(), (self.refs_dir / ref_name).resolve())
+            return _contained(self.refs_dir, self.refs_dir / ref_name)
         except ValueError:
             raise ValueError(f"Ref name escapes refs directory: {ref_name}") from None
 
@@ -128,7 +130,13 @@ class CASStorage:
 
     def get_object_size(self, sha256_hash: str, tenant_id: str | None = None) -> int | None:
         p = self.get_object_path(sha256_hash, tenant_id)
-        return p.stat().st_size if p else None
+        return self.raw_size(p) if p else None
+
+    @staticmethod
+    def raw_size(path: Path) -> int:
+        """The object's own size, whether or not it is stored compressed."""
+        declared = objcodec.decoded_size(path)
+        return path.stat().st_size if declared is None else declared
 
     def store_commit(self, commit_hash: str, commit_data: dict) -> None:
         p = self._commit_path(commit_hash)

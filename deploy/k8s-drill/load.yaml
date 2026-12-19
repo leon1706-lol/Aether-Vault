@@ -10,10 +10,11 @@ spec:
       restartPolicy: Never
       containers:
         - name: load
-          image: alpine:3.20
+          image: alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
           env:
             - {name: BASE, value: "http://av:8000"}
             - {name: DURATION, value: "60"}
+            - {name: TOKEN, valueFrom: {secretKeyRef: {name: av-load-token, key: token}}}
           command:
             - sh
             - -c
@@ -24,7 +25,7 @@ spec:
                 i=$((i+1)); body="drill-$(hostname)-$i"
                 hash=$(printf '%s' "$body" | sha256sum | cut -d' ' -f1)
                 code=$(printf '%s' "$body" | curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-all-errors --retry-delay 1 \
-                  --max-time 10 -X POST --data-binary @- "$BASE/api/objects/$hash")
+                  -H "Authorization: Bearer $TOKEN" --max-time 10 -X POST --data-binary @- "$BASE/api/objects/$hash")
                 case "$code" in 200|201) ok=$((ok+1));; *) failed=$((failed+1));; esac
                 sleep 0.2
               done

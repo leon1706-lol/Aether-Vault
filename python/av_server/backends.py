@@ -11,6 +11,8 @@ from pathlib import Path
 from typing import Iterator
 from urllib.parse import urlsplit
 
+from . import objcodec
+
 CHUNK = 1024 * 1024
 RESTORE_DAYS = 3  # how long a restored S3 copy stays readable
 _HEX64 = re.compile(r"[0-9a-f]{64}")
@@ -41,13 +43,18 @@ class LocalBackend:
         path = self.storage.get_object_path(sha256, self.tenant)
         if path is None:
             raise BackendError("object not found on disk")
-        with open(path, "rb") as handle:
-            handle.seek(start)
-            left = length
-            while chunk := handle.read(CHUNK if left is None else min(CHUNK, left)):
+        skip, left = start, length
+        for chunk in objcodec.iter_object(path, CHUNK):
+            if skip >= len(chunk):
+                skip -= len(chunk)
+                continue
+            chunk, skip = chunk[skip:], 0
+            if left is not None:
+                chunk, left = chunk[:left], left - len(chunk[:left])
+            if chunk:
                 yield chunk
-                if left is not None:
-                    left -= len(chunk)
+            if left == 0:
+                return
 
     def stat(self, sha256: str) -> int | None:
         return self.storage.get_object_size(sha256, self.tenant)
@@ -63,7 +70,7 @@ class LocalBackend:
         root = self.storage.objects_dir / self.tenant if self.tenant else self.storage.objects_dir
         for path in root.glob("*/*"):
             if path.is_file() and _HEX64.fullmatch(path.parent.name + path.name):
-                yield path.parent.name + path.name, path.stat().st_size
+                yield path.parent.name + path.name, self.storage.raw_size(path)
 
 
 class S3Backend:

@@ -1323,12 +1323,13 @@ def test_rate_limit_blocks_gc_burst_but_data_plane_stays_open(db, monkeypatch):
     import hashlib
 
     from python.av_server import server as server_module
-    from python.av_server.rate_limit import build_limiter_from_env
+    from python.av_server.rate_limit import WindowRateLimiter, parse_limit
 
+    # A frozen clock: the burst can never straddle a window boundary, however slow the machine is.
     monkeypatch.setattr(
         server_module,
         "_RATE_LIMITER",
-        build_limiter_from_env({"AV_RATE_LIMIT_GC": "2/minute"}),
+        WindowRateLimiter({"gc": parse_limit("2/minute")}, now_fn=lambda: 1000.0),
     )
     try:
         codes = [db.post("/api/admin/gc").status_code for _ in range(3)]

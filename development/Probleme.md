@@ -13,6 +13,48 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 265. The HA drill's writer sent no token
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-19)
+
+**Problem:** The chart requires authentication since v1.12.0, but `scripts/k8s_ha_drill.sh` and `deploy/k8s-drill/load.yaml` set and sent none, so every write got 401 (`ok=0 failed=21`).
+**Fix:** The drill installs the chart with a per-run token and hands it to the writer job through a secret.
+**Verification:** Rerun on a two-replica kind cluster with one pod deleted under load.
+
+---
+
+### 264. SAML single logout left the session usable
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-19)
+
+**Problem:** the logout route revoked the session row but the cached principal kept answering for up to `AV_AUTH_CACHE_TTL_SECS`, and any credential, read-only included, could call it for another user's NameID.
+**Fix:** it evicts the cache locally and publishes on the revocation channel for the other replicas, and requires `user:write`.
+**Verification:** `tests/live_idp/test_keycloak_saml.py::test_single_logout_revokes_the_session` against a real Keycloak.
+
+### 263. SCIM DELETE answered `204` with a body
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-19)
+
+**Problem:** `JSONResponse(status_code=204, content=None)` wrote `null`, so uvicorn raised "Response content longer than Content-Length" and a real client saw a broken response.
+**Fix:** a bodiless `Response(status_code=204)` for user and group deletes.
+**Verification:** `tests/live_idp/test_scim_live.py` over a real TCP connection; the in-process TestClient never noticed.
+
+### 262. Tests that reload a module left a second copy of the server behind
+
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-19)
+
+**Problem:** `test_dependency_guards` popped `python.av_server.server` from `sys.modules`, so later tests got a second server with a different storage directory (`test_own_storage` failed, the rate-limit test patched the wrong limiter).
+**Fix:** the helper puts the original module back; the rate-limit test also uses a frozen clock.
+**Verification:** the two files in the failing order pass, plus a regression test for the helper.
+
+### 261. Fourteen code-scanning alerts (CodeQL 10, Scorecard 4)
+
+**Severity:** 5/10 · **Status:** 🟡 `partial` (2026-12-19)
+
+**Problem:** redirects built from request data (#121, #94), a template and a ref path built from names (#111, #96), exception text in a response (#108), an HMAC where a plain key sufficed (#112), a secret-named constant in a manifest (#93), URL substring checks (#109, #110), DOM text into an `href` (#107), repository code after a cache restore in Pages (#92), unpinned images (#98) and old dependency floors (#30).
+**Fix:** each flow now ends in fixed data (route table, stored record, listed templates, contained path, fixed reasons) or the offending construct is gone; images are digest-pinned; #88 is handled by enforcing admins and requiring PRs, and dismissed for the two settings a single maintainer cannot use.
+**Verification:** a regression test per fix; the alert list must read empty after the PR's CodeQL run and the next Scorecard run.
+
 ### 260. A hostile registry could make a checkout write or delete outside the repository
 
 **Severity:** 9/10 · **Status:** 🟢 `fixed` (2026-12-18)

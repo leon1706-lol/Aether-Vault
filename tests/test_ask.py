@@ -82,7 +82,7 @@ def test_off_until_set_up_and_shows_what_it_sends(repo, model):
     assert av()["data"]["provider"] is None and "Off." in text()
     assert "av ask is off" in av("why?", code=15)["error"]["message"]
     assert av("--setup", "claude")["data"]["model"] == "claude-opus-5-5"
-    assert "api.anthropic.com" in text()
+    assert any(word.strip(".,:;'\"()") == "api.anthropic.com" for word in text().split())
     assert av()["data"]["provider"] == "claude"
     shown = av("why?", "--show")["data"]
     assert "lr too high" in shown["prompt"] and "loss" in shown["prompt"] and "weights.bin" not in shown["prompt"]

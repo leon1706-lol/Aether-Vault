@@ -91,6 +91,7 @@ services:
       - AV_DB_POOL_SIZE=${AV_DB_POOL_SIZE:-10}
       - AV_DB_MAX_OVERFLOW=${AV_DB_MAX_OVERFLOW:-20}
       - AV_MAX_UPLOAD_BYTES=${AV_MAX_UPLOAD_BYTES:-0}
+      - AV_SERVER_COMPRESS=${AV_SERVER_COMPRESS:-}
     depends_on:
       vault-data-init:
         condition: service_completed_successfully

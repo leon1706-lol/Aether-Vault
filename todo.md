@@ -9,38 +9,33 @@ are for — see `AGENTS.md`).
 
 -----
 
-# Left over from V1.11.0
+## Phase 84 (V1.13.0): left to check after the push
 
-## After the push
+These need a CI run on the `phase-84` pull request:
 
-- **Kubernetes HA drill** has not completed a CI run. Trigger `k8s-ha-drill.yml` (a failing run can open a public issue), fix what it finds,
-  then delete the README limitation.
-- **#214** `server-tests-windows` sometimes hangs at exit after every test passed (partial). Run the Windows server job ten times,
-  read the watchdog's thread dump, close whatever holds the process, and mark it fixed.
-- **#151** `log()` perf probe fails on this machine only (closed, environmental). Re-check on a clean machine or CI runner.
-- **Code scanning:** re-query (`gh api "repos/leon1706-lol/Aether-Vault/code-scanning/alerts?state=open"`), fix what is still real, and
-  dismiss the rest with a written reason (Gitleaks #89/#90 are the updater public key, Scorecard #88 needs a second reviewer).
-- **Dependabot** #44-#47: re-check once master is green and fold in what passes.
-- **Benchmarks:** `benchmarks.yml` does not open a pull request with new numbers, because `tests/test_ci_policy.py` forbids CI commits.
-  Decide whether to allow that; `av docs sync --check` already fails on a stale number.
+- [ ] All required checks green, and the new `sandbox-k8s-live` job (AV-02, never run on a real cluster yet). Make it required after two green runs.
+- [ ] The 13 code-scanning alerts fixed in code read as closed (CodeQL on the PR; Scorecard after merge). Then dismiss #88 with the reason
+  in `SECURITY.md`.
+- [ ] Coverage: read the combined number from the `coverage` job and raise `fail_under` (still 99.3; the Windows-only local run is 99.1%).
+- [ ] **#214** run `server-tests-windows` ten times and read the watchdog dump if it hangs. **#151** re-check the `log()` probe on the runner.
+- [ ] `gh workflow run k8s-ha-drill.yml --ref phase-84` against the non-root chart.
+- [ ] `gh workflow run benchmarks.yml --ref phase-84`: the four BAD rows (`init`, `commit`, clone + pull, whole-checkpoint fetch) are only
+  measurable there. `init` and `clone` now write their config once; no row is claimed fixed until re-captured.
+- [ ] Before tagging: benchmark capture and `scripts/append_perf_history.py` (the release gate fails on both until then).
+- [ ] Desktop app: check the API Docs button in a built app.
 
-## Next phase: benchmarks where Aether-Vault is not ahead
+## Open decisions
 
-A verdict of GOOD means at least 1.5x better than the best competitor; everything below is under that.
+- [ ] Benchmarks still level, not GOOD, and not profiled in this phase: whole-checkpoint fetch through the Python API (against
+  MLflow), no-change `status`, no-change re-`add`.
 
-- [ ] **Fetch whole checkpoint, Python API: BAD** (more than 1.5x behind). 34.2 ms against MLflow's 22.2 ms (2026-12-17; the
-  published run of 2026-12-13 had 28.9 ms against 23.9 ms). The partial-fetch claim fails with this number: find out whether it is
-  a slowdown in V1.11.0 or noise, then speed it up or say so in the README, and re-publish `development/BENCHMARKS.md`.
-- [ ] **No-change `status`: about level.** 16.3 ms against Git LFS 19.1 ms (2026-12-17).
-- [ ] **No-change re-`add`: level.** 18.5 ms against Git LFS 18.6 ms (2026-12-17).
-
-All nine benchmarks were run on 2026-12-17; the other rows with a competitor number are ahead. Not counted: storage after the
-first commit (the same for every tool, nothing to deduplicate yet).
+- [ ] **AV-18** Okta and Entra tests wait for your tenants and the `AV_OKTA_*` / `AV_ENTRA_*` secrets (`docs/operations/idp-drill.md`).
+- [ ] Compression is in (about 1.4x on bf16 weights: OK, not GOOD). Downloads and server storage stay raw; compressing them is a later step.
+- [ ] SAML single logout revokes by NameID for a `user:write` caller; it does not parse an IdP's signed LogoutRequest.
 
 ## Needs you
 
-- `av owner init` (writes the admin key to the Desktop) and `av owner license-keygen` (license keys cannot be issued before it).
-- GitHub: set the Actions secrets `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` and `WIKI_TOKEN`.
+- GitHub: set the Actions secret `WIKI_TOKEN` (the Tauri signing secrets are set).
 - Try the installed desktop app once (it was checked as a built binary, not through the installer).
 - [ ] **Have a lawyer check the license drafts** (the small-company exception on top of PolyForm Noncommercial and the commercial
   license text), together with the terms, privacy, withdrawal and data processing drafts, before anything is sold.

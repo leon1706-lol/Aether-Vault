@@ -54,6 +54,23 @@ def test_device_verify_refuses_a_pending_record_with_a_malformed_provider_id(db,
     assert db.get("/api/auth/device/verify", params={"user_code": "ABCD-1234"}, follow_redirects=False).status_code == 404
 
 
+def test_device_verify_redirects_with_the_stored_user_code_not_the_query(db, monkeypatch):
+    from python.av_server import device_flow
+
+    async def pending(user_code):
+        return {"provider_id": "p1", "user_code": "ABCD-1234"}
+
+    monkeypatch.setattr(device_flow, "lookup_by_user_code", pending)
+    resp = db.get("/api/auth/device/verify", params={"user_code": "whatever"}, follow_redirects=False)
+    assert resp.headers["location"] == "/api/auth/oidc/p1/login?device_user_code=ABCD-1234"
+
+    async def legacy(user_code):
+        return {"provider_id": "p1"}
+
+    monkeypatch.setattr(device_flow, "lookup_by_user_code", legacy)
+    assert db.get("/api/auth/device/verify", params={"user_code": "x"}, follow_redirects=False).status_code == 404
+
+
 def test_login_refuses_a_malformed_device_user_code(db, provider):
     resp = db.get(f"/api/auth/oidc/{provider}/login", params={"device_user_code": "a;b=c\r\nSet-Cookie: x"}, follow_redirects=False)
     assert resp.status_code == 400 and "set-cookie" not in resp.headers

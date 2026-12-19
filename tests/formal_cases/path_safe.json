@@ -1,0 +1,2665 @@
+{
+ "target": "path_safe",
+ "spec_files": [
+  "AetherVaultFormal/PathSafe.lean"
+ ],
+ "cases": [
+  {
+   "input": {
+    "path": ".AV\\\u00e9model"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "..C: \u007f"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".av.AVa"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "..AV"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": " .. /."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "////\u007fmodel//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "...av//\n/.."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u007f/\u007f.av\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\\a.AV .."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "~//.. .AV"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "../x.bin"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".av .AV\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "x.bin "
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "\u007fa\u007f"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u00e9"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "model\n\nx.bin\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "aaa"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "//\\b~.AV"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "/a"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "..AVx.bin"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "\\//////"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "b.av"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": ".avx.binmodel.avC:"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": ".av."
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "\\.."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\\\u007f\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "//\u007f\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".~.AV"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "modelx.bin.AV"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "/.AV//\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "~\\ .avC:C:"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".AV"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": " /b"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "\\\n~\u007f\nb"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "/\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".av.av"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "/./"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\\...model"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "// "
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "model"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "bC:///"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\\b"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "~x.binaC:b\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u007f"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "~"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u00e9model.AV//a"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "model.av"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "aa\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".AV .av"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "model..////b"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "~\u00e9x.bin.AV"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "\u007f"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "b~ "
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "//x.binC:"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "C:"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u007f//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": " \u00e9"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "C:.."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\\///.AV."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": " .AVmodel "
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "//x.binx.bin"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\nmodel /\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\n.av\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".......av\u00e9."
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "C:.av/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "/.avC:bmodel"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "..\u007fC:"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".av"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "model/b"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "///\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".AV\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "//~modelC:.av"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "//\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "model//modelmodelb"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "//...av"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".avx.bin//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "x.bin.AV/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "model\\/b.av/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u00e9.AV\u00e9//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u007f\n \n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "x.bin"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "aC:/C:.."
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": ".modelx.bin..a"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "~"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": ".AV.av/.avC:\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".av/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "~//\\//C:~"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "model"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": ".av\u00e9/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "a"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "b~\u00e9/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "x.binmodel"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "modela.av.."
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".AVx.bin/model"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "\u007f"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u00e9model.\u00e9model"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u007f C:"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u00e9ab/x.bin/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "x.bin.av.av\n..C:"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "b\\\u00e9//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "C:C: \u00e9C:model"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "bmodel "
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "x.bin\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "a\u007f"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u007f~ "
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\\./"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "a.av.//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\\\u00e9model"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": " "
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "x.bin.av..C:"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": ".\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\n/a"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "b amodel"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "model/.AV\\//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "//~.av"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "x.bin"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "ax.binmodelb.."
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": ".AV..~a.AV\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "/.AVa"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u00e9////.AV"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\\ "
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\n\n.\u007f x.bin"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "//~//C:/a"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "x.binC:\u007f"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "C:.\u007f"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "/a.AV/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "//.modelmodel.av/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".//\\C:..av"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "..x.bin./"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": " \u00e9C:\n/ "
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "x.bin.AV~/x.bin"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "..\\..C:"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".av~..\u00e9/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "C:\n~//\n/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "//\n\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "x.bin\u00e9\\.AV//.AV"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "~C:\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\n a\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "x.bin~..model~.."
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": ".av \\\u00e9/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "x.bin"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "..\n\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "b\u007f~"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "bx.bin\\~a\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "..~/."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".AVaab"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "/x.bin"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "bmodel"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "~x.bin"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": ".."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "model"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "C:"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u007f.av/b/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u00e9..\n/C:"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".\u007f\n~a"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".~//\u007fa/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "b\u00e9"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "b.av"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "C:.."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u007f\u007fC:../C:"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "C:\n/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u007fC:.avC:\n\u007f"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u007fmodel/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\\a "
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\nmodel .av"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "/.\n..//.."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "b"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "a.AV\u00e9"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": ".AVx.bin"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "C:"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "~/b/.AV"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "\n\u007f\u00e9C:"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\\/b"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\\model\n/\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u007fC:\\b"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "x.bin.av\u007f"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "a.."
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "C:/ /C:"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": " ~//x.bin"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "a//x.binC:"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\n\\x.bin.av"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u007f"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "~//..~model"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u00e9C:.\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "x.bin/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": " \\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u00e9ax.binC:"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "C:"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".///~C:.av"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\\///C:.av"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "a"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u007f~\\/model"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "ax.bin\\\u00e9x.bin"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u007f\u007f.//\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "/a\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "/x.bin\\a"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "C:.AV//modelx.bin\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "/\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".AV\u007f\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u007f\nx.bin"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "///"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "x.bin"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "//.av.av. "
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "/.av..."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "model\u007f\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\\ .AV"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "b\u00e9"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "C:.AV /"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".avmodelab//"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "C:"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".av//..\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\\modelC:~\n"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\n/.AV"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "b."
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "modelaC:../."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u007fmodel"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "C://\u00e9\u007f\u007f"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "/~//.AV"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u00e9C:/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "/.ava/."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "~"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "/."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\\.av\\\u00e9\\\u007f"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "bb.C:. "
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "C:\u00e9\u007f."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "~ \u007f"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "//\u007f \u007fa\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u00e9\n/b"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "// model\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".\\\u00e9~\\"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "~x.bin/../."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "x.binb..AV.av"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "\\\\~\\a\u007f"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ""
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "a"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "a/b"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "/a"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "a/"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "a//b"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "a/./b"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "a/../b"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "../a"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "a/.."
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "C:/x"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "C:x"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "1:/x"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "a\\b"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".av/x"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".AV"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": ".Av/y"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "a/.av"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": ".avx"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": ".a"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "tab\there"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "del\u007f"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u00fcn\u00ef/\u00f6"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a/a"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9a"
+   },
+   "expected": {
+    "valid": true
+   }
+  },
+  {
+   "input": {
+    "path": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+   },
+   "expected": {
+    "valid": false
+   }
+  },
+  {
+   "input": {
+    "path": "model/layer_1.safetensors"
+   },
+   "expected": {
+    "valid": true
+   }
+  }
+ ],
+ "spec_sha256": "a618a76e32780efe4552af1e7d2079d1d08486aeaf80b34b9c7a63028945b61b"
+}

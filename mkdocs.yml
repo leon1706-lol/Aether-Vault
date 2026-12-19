@@ -90,6 +90,7 @@ nav:
       - Architecture: guide/architecture.md
       - Branching and merging: guide/branching-and-merging.md
       - Remotes and sync: guide/remotes-and-sync.md
+      - Storage and compression: guide/storage.md
       - .avattributes: guide/avattributes.md
       - Migrating from Git LFS or DVC: guide/migrate-from-git-lfs-dvc.md
       - Runs and lineage: guide/runs-and-lineage.md

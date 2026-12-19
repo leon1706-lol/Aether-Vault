@@ -1,7 +1,7 @@
 import contextlib
 import hashlib
-import hmac
 import os
+import tempfile
 import threading
 import time
 import uuid
@@ -92,7 +92,6 @@ class ObjectIntegrityError(Exception):
 
 
 _SHARED_CLIENTS: "dict[tuple[str, str], VaultClient]" = {}
-_SHARED_KEY = os.urandom(32)
 _SHARED_LOCK = threading.Lock()
 _SHARED_MAX = 4
 
@@ -101,8 +100,8 @@ def shared_client(server_url: str = 'http://localhost:8000', api_token: str | No
     """A process-wide client for (url, token): repeated calls reuse one session, so a long-lived process (the daemon, an
     SDK caller) skips connection setup. A different url or token is a different client, so a config change never reuses
     stale credentials; the least recently used one beyond four is closed."""
-    # Keyed with a per-process secret: the token itself is never stored as a key, and its digest is useless elsewhere.
-    key = (server_url.rstrip('/'), hmac.new(_SHARED_KEY, (api_token or "").encode("utf-8"), "sha256").hexdigest())
+    # The cached client already holds the token in memory, so keying by it exposes nothing a hash would hide.
+    key = (server_url.rstrip('/'), api_token or "")
     with _SHARED_LOCK:
         client = _SHARED_CLIENTS.pop(key, None) or VaultClient(server_url, api_token)
         _SHARED_CLIENTS[key] = client
@@ -192,15 +191,50 @@ class VaultClient:
                 if head_resp.status_code == 200:
                     return True # Already exists
 
-            with open(file_path, 'rb') as f:
-                resp = self.session.post(url, data=f, timeout=self._timeout)
+            from av_server import objcodec
+
+            if objcodec.is_encoded(file_path) and objcodec.ENCODING in self.object_encodings():
+                with open(file_path, 'rb') as f:  # already compressed locally: sent as is, the registry decodes and verifies
+                    resp = self.session.post(url, data=f, headers={"X-AV-Object-Encoding": objcodec.ENCODING},
+                                             timeout=self._timeout)
+            elif objcodec.is_encoded(file_path):  # an older registry: it must receive the raw bytes
+                resp = self.session.post(url, data=objcodec.iter_object(file_path), timeout=self._timeout)
+            else:
+                resp = self._post_raw(url, file_path)
             self._raise_for_auth(resp)
             return resp.status_code == 201
-        except requests.exceptions.RequestException as e:
+        except (requests.exceptions.RequestException, ValueError) as e:
             click.echo(f"Error uploading object: {e}", err=True)
             return False
 
-    def download_object(self, sha256_hash: str, dest_path: Path) -> bool:
+    def _post_raw(self, url: str, file_path: Path):
+        """Sends a raw store file, compressed on the way when this command asked for it (`push --compress`)."""
+        from av_server import objcodec
+
+        from . import objstore
+
+        with open(file_path, 'rb') as f:
+            size = os.fstat(f.fileno()).st_size
+            if (objstore.compression_enabled() and size >= objcodec.MIN_SIZE and not objcodec.starts_with_magic(file_path)
+                    and objcodec.ENCODING in self.object_encodings()):
+                stride = objcodec.pick_stride(f.read(objcodec.SAMPLE))
+                f.seek(0)
+                if stride is not None:
+                    with tempfile.TemporaryFile() as packed:
+                        if objcodec.encode_stream(f, size, packed, stride) < size:
+                            packed.seek(0)
+                            return self.session.post(url, data=packed, headers={"X-AV-Object-Encoding": objcodec.ENCODING},
+                                                     timeout=self._timeout)
+                    f.seek(0)
+            return self.session.post(url, data=f, timeout=self._timeout)
+
+    def object_encodings(self) -> frozenset[str]:
+        """Compressed upload encodings the registry accepts, from its /api/health; empty for an older one or when unreachable."""
+        if getattr(self, "_encodings", None) is None:
+            self.server_available()
+        return getattr(self, "_encodings", None) or frozenset()
+
+    def download_object(self, sha256_hash: str, dest_path: Path, encoded: bool = False) -> bool:
         """Downloads `sha256_hash` to `dest_path` via a temp-file + atomic rename, verifying
         the received bytes' own SHA-256 against `sha256_hash` before publishing (V1.6.0,
         Probleme.md: previously unverified -- a truncated transfer or a compromised/buggy
@@ -210,7 +244,9 @@ class VaultClient:
         url = f"{self.server_url}/api/objects/{sha256_hash}"
         tmp_path = None
         try:
-            with self.session.get(url, stream=True, timeout=self._timeout) as resp:
+            # `encoded` asks for the avz1 form (the store keeps it as is); an older registry ignores the header.
+            accept = {"headers": {"X-AV-Accept-Object-Encoding": "avz1"}} if encoded else {}
+            with self.session.get(url, stream=True, timeout=self._timeout, **accept) as resp:
                 self._raise_for_auth(resp)
                 if resp.status_code == 200:
                     dest_path.parent.mkdir(parents=True, exist_ok=True)
@@ -220,10 +256,13 @@ class VaultClient:
                         for chunk in resp.iter_content(chunk_size=8 * 1024 * 1024):
                             f.write(chunk)
                             digest.update(chunk)
-                    if digest.hexdigest() != sha256_hash:
+                    got = digest.hexdigest()
+                    if encoded and resp.headers.get("X-AV-Object-Encoding") == "avz1":
+                        got = self._decoded_hash(tmp_path)
+                    if got != sha256_hash:
                         raise ObjectIntegrityError(
                             f"downloaded content for {sha256_hash[:12]}… hashes to "
-                            f"{digest.hexdigest()[:12]}… -- discarding, not publishing a "
+                            f"{got[:12]}… -- discarding, not publishing a "
                             "corrupt/mismatched object"
                         )
                     tmp_path.replace(dest_path)
@@ -237,6 +276,15 @@ class VaultClient:
         finally:
             if tmp_path and tmp_path.exists():
                 tmp_path.unlink()
+
+    @staticmethod
+    def _decoded_hash(path: Path) -> str:
+        from . import objstore
+
+        try:
+            return objstore.hash_object(path)
+        except ValueError:
+            return "damaged compressed data"
 
     @staticmethod
     def _say_restoring(sha256_hash: str, resp) -> None:
@@ -483,6 +531,11 @@ class VaultClient:
         try:
             resp = self.session.get(url, timeout=2)
             value = resp.status_code == 200
+            if value:
+                try:
+                    self._encodings = frozenset(resp.json().get("object_encodings") or ())
+                except (ValueError, AttributeError):
+                    self._encodings = frozenset()
         except requests.exceptions.RequestException:
             value = False
         self._server_available_cache = (value, now)

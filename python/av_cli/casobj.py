@@ -62,7 +62,9 @@ def read_object(repo_root: Path, oid: str) -> dict | None:
     signatures became part of the id are still accepted when they match the old rule."""
     path = object_path(repo_root, oid)
     try:
-        data = path.read_bytes()
+        from av_server import objcodec
+
+        data = b"".join(objcodec.iter_object(path))
         doc = json.loads(data.decode("utf-8"))
     except (OSError, ValueError):
         return None

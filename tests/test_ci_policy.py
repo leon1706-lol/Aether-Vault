@@ -170,5 +170,12 @@ class TestBenchmarkPullRequestException:
         assert "contents: write" not in head and "pull-requests: write" not in head
         assert "contents: write" in propose and "pull-requests: write" in propose
 
+    def test_a_failed_regression_gate_still_proposes_the_tables(self):
+        gate = self.TEXT.split("\n  gate:")[1].split("\n  propose:")[0]
+        propose = self.TEXT.split("\n  propose:")[1]
+        assert "bench_gate.py" in gate and "bench_gate.py" not in self.TEXT.split("\n  gate:")[0]
+        assert "needs: [capture, gate]" in propose and "needs.capture.result == 'success'" in propose
+        assert "needs.gate.result" in propose
+
     def test_nothing_in_the_workflow_merges_or_pushes(self):
         assert "gh pr merge" not in self.TEXT and "--auto" not in self.TEXT and not re.search(r"git\s+push\b", self.TEXT)

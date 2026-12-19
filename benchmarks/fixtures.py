@@ -5,7 +5,9 @@ those stays in speedcheck.py, which is scoped to av's own internal hot-path prob
 adds constants specific to cross-tool benchmarking that don't belong there.
 """
 
+import functools
 import json
+import random
 import struct
 from pathlib import Path
 
@@ -24,6 +26,24 @@ HASH_BENCH_FILE_SIZES_MB = [10, 50, 100, 200]
 STORAGE_CURVE_COMMIT_COUNT = 6
 SAFETENSORS_LAYER_COUNT = 4
 SAFETENSORS_LAYER_SIZE_MB = 5
+
+
+@functools.lru_cache(maxsize=16)
+def bf16_weights(size: int, seed: int) -> bytes:
+    """`size` bytes of seeded bf16 weights drawn from N(0, 0.02): the byte statistics of a real checkpoint (an
+    exponent that barely varies, noise in the mantissa), so a storage comparison cannot be won by constant data."""
+    count = size // 2
+    try:
+        import numpy as np
+
+        values = (np.random.default_rng(seed).standard_normal(count) * 0.02).astype(np.float32)
+        return (values.view(np.uint32) >> 16).astype("<u2").tobytes()
+    except ImportError:
+        rng = random.Random(seed)
+        packed = struct.pack(f"<{count}f", *(rng.gauss(0.0, 0.02) for _ in range(count)))
+        out = bytearray(size)
+        out[0::2], out[1::2] = packed[2::4], packed[3::4]
+        return bytes(out)
 
 
 def make_large_file(path: Path, size_mb: int) -> None:
@@ -62,8 +82,7 @@ def make_finetune_step_safetensors(path: Path, step: int) -> None:
     scenario layer-level dedup exists for.
     """
     layer_size = SAFETENSORS_LAYER_SIZE_MB * 1024 * 1024
-    # Backbone and head use disjoint byte-value ranges so their content can never
-    # coincidentally collide and get deduped into the same CAS object.
-    layers = {f"backbone.layer_{i}": bytes([i]) * layer_size for i in range(SAFETENSORS_LAYER_COUNT - 1)}
-    layers["classifier_head"] = bytes([200 + (step % 50)]) * layer_size
+    # Every layer has its own seed, so no two layers (or steps of the head) can collide into one CAS object.
+    layers = {f"backbone.layer_{i}": bf16_weights(layer_size, 1000 + i) for i in range(SAFETENSORS_LAYER_COUNT - 1)}
+    layers["classifier_head"] = bf16_weights(layer_size, 5000 + step)
     make_safetensors(path, layers)

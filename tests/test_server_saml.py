@@ -108,8 +108,8 @@ def test_acs_logs_in_once_and_rejects_replays(db, provider, monkeypatch):
     again = db.post(url, data={"SAMLResponse": "x"}, follow_redirects=False)
     assert again.status_code == 400 and "replay" in again.text
     fake_response(monkeypatch, assertion_id=None)
-    ok = db.post(url, data={"SAMLResponse": "x", "RelayState": "http://web.test/runs?x=1"}, follow_redirects=False)
-    assert ok.status_code == 303 and "/runs?x=1#handoff=" in ok.headers["location"]
+    ok = db.post(url, data={"SAMLResponse": "x", "RelayState": "http://web.test/run?x=1"}, follow_redirects=False)
+    assert ok.status_code == 303 and "/run#handoff=" in ok.headers["location"]
 
 
 def test_acs_refuses_when_provisioning_fails(db, provider, monkeypatch):
@@ -134,3 +134,10 @@ def test_sls_is_best_effort(db, provider, monkeypatch):
 
 def test_sls_is_not_reachable_without_a_credential(db, provider):
     assert db.get(f"/api/auth/saml/{provider}/sls", params={"NameID": "x"}).status_code == 401
+
+
+def test_single_logout_needs_user_administration_rights(db, provider):
+    reader = {"Authorization": "Bearer reader-token-12345"}
+    refused = db.post(f"/api/auth/saml/{provider}/sls", data={"NameID": "someone@example.test"}, headers=reader)
+    assert refused.status_code == 403
+    assert db.post(f"/api/auth/saml/{provider}/sls", data={"NameID": "someone@example.test"}, headers=ADMIN).status_code == 200

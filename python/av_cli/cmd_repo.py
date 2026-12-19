@@ -129,7 +129,10 @@ def _handle_init_protection_choice(
     help="Non-interactive equivalent of choosing Protected + Enter an existing token — for "
          "joining a registry someone else already protected.",
 )
-def init(mode: str | None, yes: bool, no_repl: bool, protected_flag: bool, join_token: str | None) -> None:
+@click.option("--compress/--no-compress", "compress", default=None,
+              help="Turn object compression on or off for this repository (default: off).")
+def init(mode: str | None, yes: bool, no_repl: bool, protected_flag: bool, join_token: str | None,
+         compress: bool | None) -> None:
     """Initialize a new Aether-Vault repository in the current directory."""
     from . import ui
 
@@ -168,7 +171,8 @@ def init(mode: str | None, yes: bool, no_repl: bool, protected_flag: bool, join_
     else:
         login_mode = "local"
 
-    _init_repo_structure(repo_root)
+    _init_repo_structure(repo_root, {"login_mode": login_mode,
+                                     **({} if compress is None else {"compress": "on" if compress else "off"})})
     if not json_mode:
         click.secho(f"Initialized empty Aether-Vault repository in {av_dir}", fg="green")
 
@@ -180,8 +184,9 @@ def init(mode: str | None, yes: bool, no_repl: bool, protected_flag: bool, join_
             login_mode = "local"
 
     cfg = load_config(repo_root)
-    cfg["login_mode"] = login_mode
-    save_config(repo_root, cfg)
+    if cfg.get("login_mode") != login_mode:  # enterprise login fell back to local
+        cfg["login_mode"] = login_mode
+        save_config(repo_root, cfg)
 
     # Anonymous-vs-Protected only applies to Local mode -- this shared-secret token is the
     # free/OSS-tier mechanism, not layered underneath Enterprise login.

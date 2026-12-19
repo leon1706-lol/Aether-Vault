@@ -1,9 +1,10 @@
 "use client";
 
 // First-start screen: how this computer uses Aether-Vault. Also "Connection" afterwards.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { apiBase, isDesktop, setApiBase, setOnboarded } from "@/lib/config";
+import { apiBase, isDesktop, serverApiBase, setApiBase, setOnboarded } from "@/lib/config";
+import { useClientValue } from "@/hooks/useClientValue";
 import { api, signIn, signInWithToken } from "@/lib/session";
 import { invoke } from "@/lib/tauri";
 import { SignInForm } from "@/components/SignInForm";
@@ -27,7 +28,8 @@ async function health(base: string): Promise<void> {
 
 export default function ConnectPage() {
   const [mode, setMode] = useState<Mode>("registry");
-  const [url, setUrl] = useState(apiBase());
+  const [url, setUrl] = useState(serverApiBase());
+  useEffect(() => setUrl(apiBase()), []);
   const [token, setToken] = useState("");
   const [name, setName] = useState("");
   const [join, setJoin] = useState({ username: "", password: "", code: "" });
@@ -36,7 +38,7 @@ export default function ConnectPage() {
   const [account, setAccount] = useState<string | null>(null);
   const { busy, run, status } = useAction();
   const router = useRouter();
-  const desktop = isDesktop();
+  const desktop = useClientValue(isDesktop, false);
   const modes = desktop ? MODES : MODES.filter(([id]) => id !== "private");
   const base = url.trim().replace(/\/+$/, "");
 

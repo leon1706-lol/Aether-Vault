@@ -73,6 +73,18 @@ Two exit codes matter to an unattended loop: `plan_required` (23) means a trial,
 reached, and `account_locked` (24) means the account's PIN lock is on. Neither loses work: `commit` still saves and queues
 (exit 0 with a `queued_reason`), and `av push` delivers once the cause is gone. Do not retry either in a loop; report it.
 
+## Object compression (v1.13.0)
+
+Additive. `GET /api/health` gains `object_encodings` (`["avz1"]`), an upload may carry `X-AV-Object-Encoding: avz1` (the body is the
+`avz1` form of the raw object; the id is still the sha256 of the raw bytes), and `av gc --compress|--decompress` returns
+`{"ran": true, "local": true, "mode", "converted", "skipped", "bytes_before", "bytes_after"}`. A client that never sends the header, or a
+registry that never advertises the field, behaves as before.
+
+`GET /api/objects/{hash}` with `X-AV-Accept-Object-Encoding: avz1` may answer with `X-AV-Object-Encoding: avz1` and the
+encoded body; without the request header the body is always the raw object. Compression is off by default;
+`--compress/--no-compress` exists on `commit`, `push`, `pull`, `fetch`, `checkout`, `merge`, `watch`, `init` and `clone`,
+and `av config --output json` reports `compression` as `on` or `off`.
+
 ## Where the underlying contracts are described in prose
 
 `development/architecture.md`'s per-subsystem contract sections (Commit, Merge, Runs,

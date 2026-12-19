@@ -275,3 +275,12 @@ def test_main_and_entry_point(tmp_path, capsys, monkeypatch):
     with pytest.raises(SystemExit) as stop:
         runpy.run_path(str(SCRIPT), run_name="__main__")
     assert stop.value.code == 0 and (tmp_path / "b" / "index.html").exists()
+
+
+def test_hero_has_one_fixed_link_per_os_and_only_windows_is_visible_without_script():
+    hero, _ = site.download_parts(True)
+    links = re.findall(r'<a class="btn primary" data-os-dl="(\w+)"( hidden)? href="(https://[^"]+)"', hero)
+    assert [name for name, _, _ in links] == ["Windows", "macOS", "Linux"]
+    assert [bool(hidden) for _, hidden, _ in links] == [False, True, True]
+    assert all(url.startswith(site.DOWNLOAD) for _, _, url in links)
+    assert "data-os-dl" not in site.download_parts(False)[0]

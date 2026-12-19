@@ -21,7 +21,7 @@ def _simulate_missing_and_reload(module_name: str, missing_imports: list[str]):
     for name in missing_imports:
         saved[name] = sys.modules.pop(name, "NOTSET")
         sys.modules[name] = None
-    sys.modules.pop(module_name, None)
+    original_module = sys.modules.pop(module_name, None)
     try:
         return importlib.import_module(module_name)
     finally:
@@ -29,7 +29,14 @@ def _simulate_missing_and_reload(module_name: str, missing_imports: list[str]):
             sys.modules.pop(name, None)
             if original != "NOTSET":
                 sys.modules[name] = original
-        sys.modules.pop(module_name, None)  # force a real re-import next time it's needed
+        # Put the module the rest of the suite already holds back: a second instance of the server module would own a
+        # different storage directory than the routers that look it up lazily (test_own_storage after this file).
+        sys.modules.pop(module_name, None)
+        if original_module is not None:
+            sys.modules[module_name] = original_module
+            parent, _, child = module_name.rpartition(".")
+            if parent in sys.modules:
+                setattr(sys.modules[parent], child, original_module)
 
 
 def test_ui_raises_clear_error_when_questionary_missing():
@@ -94,3 +101,11 @@ def test_server_module_imports_cleanly_under_a_clean_env(monkeypatch):
     monkeypatch.setenv("AV_DATA_DIR", tempfile.mkdtemp(prefix="av-server-import-test-"))
     module = _simulate_missing_and_reload("python.av_server.server", [])
     assert hasattr(module, "app")
+
+
+def test_the_reload_helper_puts_back_the_module_already_imported():
+    before = importlib.import_module("python.av_cli.ui")
+    with pytest.raises(click.ClickException):
+        _simulate_missing_and_reload("python.av_cli.ui", ["questionary"])
+    assert sys.modules["python.av_cli.ui"] is before
+    assert importlib.import_module("python.av_cli").ui is before

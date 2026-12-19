@@ -2,6 +2,30 @@
 
 Notable changes per release, newest first. Problems found along the way are logged in [Probleme.md](Probleme.md).
 
+## v1.13.0 — 2026-12-19 · Phase 84
+Hardening close-out: the 14 code-scanning alerts, object compression, live SAML/SCIM and Kubernetes tests, and the Phase 83 leftovers.
+
+### Added
+- **Object compression, optional and off by default.** Zstd with byte grouping (about 1.4x on bf16 weights, nothing on random data) for objects of 1 MiB or more; ids, commits and dedup are unchanged. Turn it on with `av config --compression on`, `--compress` on `init`, `clone`, `commit`, `push`, `pull`, `fetch`, `checkout`, `merge` and `watch`, or `AV_COMPRESS=1`; `av gc --compress/--decompress` converts a repo.
+- **Compressed transfers and registry storage.** A compressing client uploads and downloads the `avz1` form; `AV_SERVER_COMPRESS=1` also stores it compressed on the registry's disk.
+- **Live tests against real systems.** Keycloak SAML (login, replay, tamper, RelayState, logout), SCIM 2.0 over a real server process, and a `network: none` sandbox pod on kind + Calico (`sandbox-k8s-live`).
+- **IdP-initiated SAML single logout.** A LogoutRequest signed by the provider ends its user's sessions without a credential; signature, destination, age and replay are all checked.
+- **A formal spec and fuzz targets for path safety** (`PathSafe.lean`, `tree_validate`, `read_object`, `objcodec_decode`).
+- **Branch hygiene.** PR branches are deleted after merge; `master` requires a PR, checks and linear history for administrators too.
+
+### Changed
+- **SSO redirects come from fixed data.** The web UI route is picked from a table, the device verify link from the stored record, the mail template from a listed set, and failed object moves report fixed reasons instead of exception text.
+- **Supply chain.** `cryptography>=49`, the `semver` lock, container images pinned by digest with Dependabot entries, and the Pages badge job no longer runs repository code after a cache restore.
+- **Benchmark capture.** Recaptured locally on Linux with compression off: `init` is OK again; `commit`, `clone + pull` and both whole-checkpoint fetches stay BAD. The Python-API fetch spends its 37 ms receiving, writing and verifying 20 MB, so it is left as is.
+- **Benchmarks.** The regression gate is its own job so a failing gate still opens the capture PR; `av init` and `av clone` write the config once.
+- **Web UI.** Browser-only values (registry address, desktop shell) are read after mount, which removes the hydration error, and the screens show a hint instead of links that bounce before the first connection.
+
+### Fixed
+- **SAML single logout did not end the session** until the principal cache expired; it now evicts it on every replica, and only a token with `user:write` may call it.
+- **SCIM `DELETE` answered 204 with a body**, which real HTTP clients reject.
+- **Two order-dependent test failures** (a reloaded server module split its storage from its routers) and a flaky rate-limit test (now a frozen clock).
+- **The Kubernetes HA drill wrote without a token**, so every write got 401 once the chart required authentication; it now creates a throwaway token for the run.
+
 ## v1.12.0 — 2026-12-18 · Phase 83
 Audit release: the 20 findings of the December review are fixed, with fail-closed security defaults.
 

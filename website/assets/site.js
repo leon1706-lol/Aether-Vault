@@ -46,13 +46,8 @@
   // detected OS for the hero download button
   var hint = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
   var os = /mac/i.test(hint) ? "macOS" : /win/i.test(hint) ? "Windows" : "Linux";
-  document.querySelectorAll("[data-os]").forEach(function (el) { el.textContent = os; });
-  var link = document.querySelector("[data-os-link]");
-  if (link) {
-    var map = { Windows: "Aether-Vault_x64-setup.exe", macOS: "Aether-Vault_universal.dmg", Linux: "Aether-Vault_amd64.AppImage" };
-    var base = link.getAttribute("data-base") || "";
-    if (/^https:\/\/github\.com\//.test(base)) link.setAttribute("href", base + map[os]);
-  }
+  // every OS has its own fixed link in the page; the script only shows the one that matches
+  document.querySelectorAll("[data-os-dl]").forEach(function (a) { a.hidden = a.getAttribute("data-os-dl") !== os; });
 
   // copy to clipboard with a short confirmation
   document.querySelectorAll("[data-copy]").forEach(function (btn) {
