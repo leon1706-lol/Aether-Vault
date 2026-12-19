@@ -11,6 +11,6 @@ rich>=13.7.0
 questionary>=2.0.0
 prompt_toolkit>=3.0.0
 packaging>=23.0
-cryptography>=49.0.0
+cryptography>=50.0.0
 httpx>=0.24.0
 zstandard>=0.23

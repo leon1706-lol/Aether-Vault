@@ -47,7 +47,7 @@ dependencies = [
     "questionary>=2.0.0",
     "prompt_toolkit>=3.0.0",
     "packaging>=23.0",
-    "cryptography>=49.0.0",
+    "cryptography>=50.0.0",
     "httpx>=0.24.0",
     "zstandard>=0.23",
 ]
@@ -60,7 +60,7 @@ mlflow = ["mlflow>=2.0.0"]
 # hook to piggyback on, so this is torch itself rather than a framework that pulls it in.
 pytorch = ["torch>=2.0"]
 # v1.2.2 signed commits: ed25519 keygen/auto-sign/verify (av registry keygen, av verify).
-sign = ["cryptography>=49.0.0"]
+sign = ["cryptography>=50.0.0"]
 # `av ask` with Claude; the user brings their own key or sign-in.
 ask = ["anthropic>=0.80"]
 # The registry's own-storage backends (a workspace's own bucket).
