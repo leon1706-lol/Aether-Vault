@@ -207,14 +207,20 @@ async def issue_session(
     return raw
 
 
+# Fixed table: the redirect is picked from these constants, never assembled from the RelayState.
+_UI_ROUTES = {route: route for route in ("/account", "/admin", "/commands", "/connect", "/device", "/improver", "/run")}
+
+
 def safe_redirect_target(relay_state: str | None, webui_url: str) -> str:
-    """The web UI URL to send the browser to: `webui_url` plus the RelayState's path and query when that stays on the web UI's origin, else `webui_url/`. Built from the configured base, never from the raw RelayState."""
+    """The web UI URL to send the browser to: `webui_url` plus the web UI route the RelayState names, when it stays on the
+    web UI's origin; anything else gives `webui_url/`. The route comes from a fixed table, so no part of the RelayState
+    (host, query, sub-path) reaches the Location header."""
     base = webui_url.rstrip("/")
     if not same_origin_target(relay_state, webui_url):
         return f"{base}/"
-    parts = urlsplit(relay_state or "")
-    path = parts.path if parts.path.startswith("/") else f"/{parts.path}"
-    return f"{base}{path}" + (f"?{parts.query}" if parts.query else "")
+    path = urlsplit(relay_state or "").path
+    segment = "/" + path.lstrip("/").split("/", 1)[0]
+    return f"{base}{_UI_ROUTES.get(segment, '/')}"
 
 
 def same_origin_target(relay_state: str | None, webui_url: str) -> bool:

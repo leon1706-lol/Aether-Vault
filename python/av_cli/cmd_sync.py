@@ -38,7 +38,10 @@ def _receive_tags(repo_root, client, cfg: dict) -> list[str]:
 @click.option("--token", default=None, help="Access token for a Protected registry.")
 @click.option("--remote", "remote_name", default="origin", metavar="NAME",
               help="Name to record the source registry under (default: origin; always the repo's remote_url too).")
-def clone(project: str, directory: str | None, remote_url: str | None, token: str | None, remote_name: str) -> None:
+@click.option("--compress/--no-compress", "compress", default=None,
+              help="Turn object compression on or off for the cloned repository (default: off).")
+def clone(project: str, directory: str | None, remote_url: str | None, token: str | None, remote_name: str,
+          compress: bool | None) -> None:
     """Clone an existing project from a registry into a new directory. Downloads the
     project's full commit history and materializes the default branch's tip; the cloned
     repo inherits the source project's identity, so pushes from either copy land in the
@@ -71,14 +74,14 @@ def clone(project: str, directory: str | None, remote_url: str | None, token: st
 
     created_target = not target.exists()
     target.mkdir(parents=True, exist_ok=True)
-    _init_repo_structure(target)
-    cfg = load_config(target)
-    cfg.update({
+    _init_repo_structure(target, {
         "remote_url": url,
         "login_mode": "local",
         "project_id": pid,
         "project_name": proj.get("project_name") or target.name,
+        **({} if compress is None else {"compress": "on" if compress else "off"}),
     })
+    cfg = load_config(target)
     if api_token:
         cfg["remote_api_token"] = api_token
     if remote_name != "origin":
@@ -89,7 +92,8 @@ def clone(project: str, directory: str | None, remote_url: str | None, token: st
         except RemoteConfigError as exc:
             shutil_rmtree_quiet(target, created_target)
             fail(ctx, "validation", str(exc))
-    save_config(target, cfg)
+    if api_token or remote_name != "origin":
+        save_config(target, cfg)
 
     # Commits are written as each page arrives (V1.6.3) -- only the tip's tree is kept in
     # memory, never the whole history. durable=False (WS4.8): a clone that's interrupted
@@ -157,6 +161,7 @@ from .core import tip_run_id as _tip_run_id  # noqa: F401
 
 
 @click.command()
+@compression_option
 @click.option("--force", "-f", is_flag=True, default=False,
               help="Discard uncommitted local changes instead of aborting.")
 @click.option("--remote", "remote_name", default=None, metavar="NAME",
@@ -332,6 +337,7 @@ def pull(force: bool, remote_name: str | None) -> None:
 
 
 @click.command()
+@compression_option
 @click.argument("target")
 @click.option("-m", "--message", default=None, help="Override the default merge commit message.")
 @click.option("--ours", "policy_ours", is_flag=True, default=False,
@@ -596,6 +602,7 @@ def merge(target: str, message: str | None, policy_ours: bool, policy_theirs: bo
 
 
 @click.command("fetch")
+@compression_option
 @click.argument("paths", nargs=-1)
 @click.option("--layer", "layer_names", multiple=True, metavar="NAME",
               help="Restrict a layer-split entry to just these named layers (repeatable). "

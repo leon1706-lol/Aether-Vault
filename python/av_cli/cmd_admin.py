@@ -121,7 +121,7 @@ def backup_create(output_dir, database_url, data_dir, db_container, engine_conta
     from . import backup_security as bsec
 
     if encrypt is None:
-        encrypt = bool(os.environ.get(bsec.ENV_PASSPHRASE))
+        encrypt = bool(os.environ.get(bsec.ENCRYPTION_ENV_VAR))
     secret = None
     if encrypt:
         try:
@@ -231,10 +231,11 @@ def backup_create(output_dir, database_url, data_dir, db_container, engine_conta
     except (subprocess.CalledProcessError, ValueError):
         outside = 0  # a database from before own storage
 
+    encrypted = secret is not None
     manifest = {
         "schema": "backup-manifest-1.0",
         "objects_in_buckets": outside,
-        "encryption": {"alg": "scrypt-aes256gcm-chunked", "env": bsec.ENV_PASSPHRASE} if secret else None,
+        "encryption": {"alg": "scrypt-aes256gcm-chunked", "env": bsec.ENCRYPTION_ENV_VAR} if encrypted else None,
         "created_at": _now_iso(),
         "av_version": _av_version(),
         "alembic_head": alembic_head,

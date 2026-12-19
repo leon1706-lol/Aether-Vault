@@ -2572,6 +2572,15 @@
    "help": "Checkout a branch or a specific commit hash.",
    "params": [
     {
+     "name": "compress",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--compress",
+     "help": "Compress large objects this command stores or sends (default: AV_COMPRESS, then `av config --compression`, then off)."
+    },
+    {
      "name": "target",
      "kind": "argument",
      "type": "text",
@@ -2639,6 +2648,15 @@
      "multiple": false,
      "flag": "--remote",
      "help": "Name to record the source registry under (default: origin; always the repo's remote_url too)."
+    },
+    {
+     "name": "compress",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--compress",
+     "help": "Turn object compression on or off for the cloned repository (default: off)."
     }
    ],
    "destructive": false,
@@ -2859,6 +2877,15 @@
      "help": "Skip the registry entirely: persist locally and queue for `av push`."
     },
     {
+     "name": "compress",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--compress",
+     "help": "Compress large objects this command stores or sends (default: AV_COMPRESS, then `av config --compression`, then off)."
+    },
+    {
      "name": "metric_sharpe",
      "kind": "option",
      "type": "float",
@@ -3066,7 +3093,7 @@
    "path": [
     "config"
    ],
-   "help": "Set the LFS threshold in MB, the remote registry URL, and/or the project name.",
+   "help": "Set the LFS threshold in MB, the remote registry URL, the project name and/or object compression.",
    "params": [
     {
      "name": "value",
@@ -3092,6 +3119,19 @@
      "multiple": false,
      "flag": "--name",
      "help": "Rename this repo's project (display name only — does not change its project_id)."
+    },
+    {
+     "name": "compression",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--compression",
+     "help": "Compress large objects in this repo's local store on commit and fetch (default: off). Existing objects are converted with `av gc --compress` / `--decompress`.",
+     "choices": [
+      "on",
+      "off"
+     ]
     }
    ],
    "destructive": false,
@@ -4049,6 +4089,15 @@
    "help": "Download the objects one or more tracked paths need at HEAD into `.av/objects`, without touching the working tree.",
    "params": [
     {
+     "name": "compress",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--compress",
+     "help": "Compress large objects this command stores or sends (default: AV_COMPRESS, then `av config --compression`, then off)."
+    },
+    {
      "name": "paths",
      "kind": "argument",
      "type": "text",
@@ -4179,8 +4228,27 @@
    "path": [
     "gc"
    ],
-   "help": "Trigger garbage collection on the remote CAS server.",
-   "params": [],
+   "help": "Trigger garbage collection on the remote CAS server (or, with --compress/--decompress, repack the local store).",
+   "params": [
+    {
+     "name": "compress",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--compress",
+     "help": "Instead of the remote run: store this repo's large objects compressed (lossless; ids unchanged)."
+    },
+    {
+     "name": "decompress",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--decompress",
+     "help": "Instead of the remote run: store every object of this repo as raw bytes again."
+    }
+   ],
    "destructive": true,
    "bridge": true,
    "section": "Work",
@@ -5315,6 +5383,15 @@
      "multiple": false,
      "flag": "--token",
      "help": "Non-interactive equivalent of choosing Protected + Enter an existing token — for joining a registry someone else already protected."
+    },
+    {
+     "name": "compress",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--compress",
+     "help": "Turn object compression on or off for this repository (default: off)."
     }
    ],
    "destructive": false,
@@ -5974,6 +6051,15 @@
    ],
    "help": "Merge another branch or commit into the current branch.",
    "params": [
+    {
+     "name": "compress",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--compress",
+     "help": "Compress large objects this command stores or sends (default: AV_COMPRESS, then `av config --compression`, then off)."
+    },
     {
      "name": "target",
      "kind": "argument",
@@ -7698,6 +7784,15 @@
    "help": "Fetch the current branch from the registry and fast-forward onto it.",
    "params": [
     {
+     "name": "compress",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--compress",
+     "help": "Compress large objects this command stores or sends (default: AV_COMPRESS, then `av config --compression`, then off)."
+    },
+    {
      "name": "force",
      "kind": "option",
      "type": "flag",
@@ -7727,6 +7822,15 @@
    ],
    "help": "Retry pushing locally committed but not-yet-synced commits (and tags) to the registry.",
    "params": [
+    {
+     "name": "compress",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--compress",
+     "help": "Compress large objects this command stores or sends (default: AV_COMPRESS, then `av config --compression`, then off)."
+    },
     {
      "name": "remote_name",
      "kind": "option",
@@ -12454,6 +12558,15 @@
    ],
    "help": "Watch for new/changed checkpoints and commit them automatically.",
    "params": [
+    {
+     "name": "compress",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--compress",
+     "help": "Compress large objects this command stores or sends (default: AV_COMPRESS, then `av config --compression`, then off)."
+    },
     {
      "name": "pattern",
      "kind": "option",

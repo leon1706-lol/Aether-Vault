@@ -7,6 +7,7 @@ import AetherVaultFormal.Authorize
 import AetherVaultFormal.ExitCodes
 import AetherVaultFormal.StageWorkers
 import AetherVaultFormal.RefNames
+import AetherVaultFormal.PathSafe
 import AetherVaultFormal.EnvQuoting
 import AetherVaultFormal.UpdateCheck
 import AetherVaultFormal.RateLimit

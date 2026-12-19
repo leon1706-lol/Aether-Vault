@@ -21,6 +21,9 @@ class State:
         self.fail = False
 
 
+PADDLE_HOSTS = frozenset({"api.paddle.com", "sandbox-api.paddle.com"})
+
+
 def _id(prefix: str) -> str:
     return f"{prefix}_{uuid.uuid4().hex[:12]}"
 
@@ -29,7 +32,7 @@ def transport(state: State) -> httpx.MockTransport:
     def handle(request: httpx.Request) -> httpx.Response:
         path, host = request.url.path, request.url.host
         raw = request.content.decode() if request.content else ""
-        paddle = host.endswith("paddle.com")
+        paddle = host in PADDLE_HOSTS
         data = json.loads(raw) if paddle and raw else dict(urllib.parse.parse_qsl(raw))
         state.calls.append((request.method, path, data))
         if state.fail:

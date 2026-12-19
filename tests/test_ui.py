@@ -5,6 +5,9 @@ render when the dependencies ARE present.
 
 from rich.console import Console
 
+import pytest
+from click.testing import CliRunner
+from python.av_cli.main import cli
 from python.av_cli import ui
 
 
@@ -86,3 +89,20 @@ def test_is_interactive_true_only_when_both_streams_are_a_tty(monkeypatch):
 
     monkeypatch.setattr(ui.sys.stdout, "isatty", lambda: False)
     assert ui.is_interactive() is False
+
+
+def test_console_is_built_on_first_use(monkeypatch):
+    monkeypatch.setattr(ui._LazyConsole, "_real", None)
+    assert ui.console.width > 0 and ui._LazyConsole._real is not None
+
+
+@pytest.mark.parametrize("interactive", [True, False])
+def test_init_draws_the_banner_for_a_terminal_only(tmp_path, monkeypatch, interactive):
+    drawn = []
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(ui, "is_interactive", lambda: interactive)
+    monkeypatch.setattr(ui, "print_banner", lambda *a: drawn.append(a))
+    result = CliRunner().invoke(cli, ["init", "--mode", "local", "--yes", "--no-repl"])
+    assert result.exit_code == 0, result.output
+    assert bool(drawn) is interactive
+

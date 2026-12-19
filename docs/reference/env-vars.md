@@ -242,6 +242,13 @@ AV_NO_UPDATE_CHECK  (unset = normal caching behavior)
                call, regardless of the user config's cache state. For `av init`/`av
                benchmark`'s init row — a routine command's own update check shouldn't
                skew a timing meant to compare against tools that never make one.
+AV_COMPRESS  (unset = off; CLI-side)
+               1/on → objects of 1 MiB or more are stored and sent compressed; 0/off → raw. Unset follows
+               `av config --compression` (off by default). `--compress/--no-compress` on a command sets it for
+               that command. Compressed objects stay readable either way; `av gc --compress/--decompress` converts.
+AV_SERVER_COMPRESS  (unset = off; server-side)
+               1 → the registry stores uploaded objects of 1 MiB or more compressed on its own disk. Downloads and
+               object ids are unchanged, quotas count the raw size, and a workspace's own bucket gets raw bytes.
 AV_NO_DAEMON  (unset = normal; CLI-side)
                1/true/yes → the daemon path is never even considered, this invocation and
                every spawn decision (`enabled_mode()` returns "never" unconditionally,

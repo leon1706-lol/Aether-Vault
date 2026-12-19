@@ -6,6 +6,7 @@ import AetherVaultFormal.Authorize
 import AetherVaultFormal.ExitCodes
 import AetherVaultFormal.StageWorkers
 import AetherVaultFormal.RefNames
+import AetherVaultFormal.PathSafe
 import AetherVaultFormal.EnvQuoting
 import AetherVaultFormal.UpdateCheck
 import AetherVaultFormal.RateLimit
@@ -277,6 +278,24 @@ def refNamesCases : Gen Json := do
       String.ofList (List.replicate 200 'a'), String.ofList (List.replicate 201 'a'), "ünï", "tab\there", "a/b/c-1_2.3"] do
     cases := cases ++ [Json.mkObj [("input", Json.mkObj [("name", str)]), ("expected", Json.mkObj [("valid", valid str.toList)])]]
   return file "ref_names" ["AetherVaultFormal/RefNames.lean"] cases
+
+/-! ### path_safe -/
+
+open PathSafe in
+def pathSafeCases : Gen Json := do
+  let pieces := ["a", "b", "model", ".", "..", "/", "/", "//", "\\", "C:", ".av", ".AV", "é", "\n", "\u007f", " ", "x.bin", "~"]
+  let mk (str : String) : Json :=
+    Json.mkObj [("input", Json.mkObj [("path", str)]), ("expected", Json.mkObj [("valid", valid str.toList)])]
+  let mut cases : List Json := []
+  for _ in [0:300] do
+    let str ← randStr pieces 7
+    cases := cases ++ [mk str]
+  let rep (n : Nat) (piece : String) : String := String.join (List.replicate n piece)
+  for str in ["", "a", "a/b", "/a", "a/", "a//b", "a/./b", "a/../b", "../a", "a/..", "C:/x", "C:x", "1:/x", "a\\b", ".av/x", ".AV", ".Av/y",
+      "a/.av", ".avx", ".a", "tab\there", "del\u007f", "ünï/ö", rep 4096 "a", rep 4097 "a", rep 64 "a/" ++ "a", rep 63 "a/" ++ "a",
+      rep 255 "a", rep 256 "a", rep 127 "é" ++ "a", rep 128 "é", "model/layer_1.safetensors"] do
+    cases := cases ++ [mk str]
+  return file "path_safe" ["AetherVaultFormal/PathSafe.lean"] cases
 
 /-! ### env_quoting -/
 
@@ -839,7 +858,7 @@ def all : List (String × Gen Json) :=
    ("pointer", pointerCases), ("cas_object", casObjectCases), ("signing_canonical", signingCanonicalCases),
    ("audit_chain", auditChainCases), ("attributes", attributesCases),
    ("semdiff", semdiffCases), ("daemon_protocol", daemonProtocolCases), ("rev_parse", revParseCases), ("gc_mark", gcMarkCases), ("cdc", cdcCases),
-   ("plans", plansCases)]
+   ("plans", plansCases), ("path_safe", pathSafeCases)]
 
 end AetherVaultFormal.GenCases
 

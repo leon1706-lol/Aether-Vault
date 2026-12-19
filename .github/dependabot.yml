@@ -43,3 +43,22 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+  # Digest-pinned images outside the root Dockerfile: the backup image and the cloud compose file.
+  - package-ecosystem: "docker"
+    directory: "/deploy/cloud/backup"
+    schedule:
+      interval: "weekly"
+      day: "thursday"
+    open-pull-requests-limit: 1
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+  - package-ecosystem: "docker-compose"
+    directory: "/deploy/cloud"
+    schedule:
+      interval: "weekly"
+      day: "thursday"
+    open-pull-requests-limit: 1
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

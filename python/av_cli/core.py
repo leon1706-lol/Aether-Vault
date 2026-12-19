@@ -1374,16 +1374,18 @@ def materialize_file(
 
 
 def _stream_piece(f_out, src: Path, whole) -> str:
-    """Copies `src` into `f_out` in 1 MiB steps, feeding `whole` too; returns the piece's sha256."""
+    """Copies the raw bytes of the object file `src` (decoded when it is stored compressed) into `f_out`, feeding
+    `whole` too; returns the piece's sha256."""
+    from . import objstore
+
     piece = hashlib.sha256()
-    with open(src, "rb") as f_in:
-        while True:
-            buf = f_in.read(1024 * 1024)
-            if not buf:
-                break
+    try:
+        for buf in objstore.iter_object(src):
             piece.update(buf)
             whole.update(buf)
             f_out.write(buf)
+    except ValueError:  # a damaged compressed object reads as corrupt, which the caller replaces or reports
+        return "damaged"
     return piece.hexdigest()
 
 
@@ -1414,6 +1416,16 @@ def read_committed_to_temp(repo_root: Path, rel_path: str, entry: dict, temp_roo
     return temp_root / rel_path
 
 
+def _object_digest(path: Path) -> str:
+    """sha256 of an object file's raw bytes; "damaged" when a compressed object cannot be decoded."""
+    from . import objstore
+
+    try:
+        return objstore.hash_object(path)
+    except ValueError:
+        return "damaged"
+
+
 def tree_missing_objects(repo_root: Path, tree: dict, *, verify: bool = False) -> list[str]:
     """Paths of a flat tree whose bytes aren't all in the local object store, checked before
     anything is written so a failure leaves the working tree as it was. `verify` also hashes
@@ -1431,7 +1443,7 @@ def tree_missing_objects(repo_root: Path, tree: dict, *, verify: bool = False) -
                 missing.append(rel_path)
             continue
         path = local(info["hash"])
-        if not path.exists() or (verify and hash_file_safe(str(path)) != info["hash"]):
+        if not path.exists() or (verify and _object_digest(path) != info["hash"]):
             missing.append(rel_path)
     return missing
 
@@ -1801,8 +1813,8 @@ def stage_one_file(
     return True
 
 
-def _init_repo_structure(repo_root: Path) -> None:
-    """Bootstrap the .av/ directory layout. Behavior-preserving extraction from `init`."""
+def _init_repo_structure(repo_root: Path, extra_config: dict | None = None) -> None:
+    """Bootstrap the .av/ directory layout. `extra_config` joins the first config write: each write costs an fsync."""
     import uuid  # V1.6.0 (WS2.1): `av init`-only -- never worth core.py's own module scope.
     av_dir = repo_root / ".av"
     (av_dir / "objects").mkdir(parents=True, exist_ok=True)
@@ -1814,6 +1826,7 @@ def _init_repo_structure(repo_root: Path) -> None:
         "remote_url": "http://localhost:8000",
         "project_id": uuid.uuid4().hex,
         "project_name": repo_root.name,
+        **(extra_config or {}),
     })
 
     idx = Index(repo_root)
@@ -1941,6 +1954,11 @@ def _finalize_commit(
             commit_data["signature"] = signature
     except Exception as exc:  # pragma: no cover - defensive; sign_payload swallows its own
         logger.warning("commit signing skipped: %s", exc)
+
+    # Large new objects are stored compressed from here on; the raw bytes and the object id never change.
+    from . import objstore
+
+    objstore.compress_tree_objects(repo_root, tree, changed_paths)
 
     # Refs are namespaced as "<project_id>/<branch>" on the shared registry so two projects
     # can each have a branch named "main" without overwriting each other's ref.
@@ -2538,7 +2556,9 @@ def _materialize_tree(repo_root: Path, client: "VaultClient", tree: dict, idx: I
                 obj_path = repo_root / ".av" / "objects" / h[:2] / h[2:]
                 dest = ensure_parent_dirs(repo_root, rel_path)
                 if obj_path.exists():
-                    shutil.copy2(obj_path, dest)
+                    from . import objstore
+
+                    objstore.copy_raw(obj_path, dest)
                 elif client.server_available():
                     if current_output_mode() != "json":  # progress line; never inside a JSON envelope
                         click.echo(f"Downloading {rel_path}...")
@@ -2728,3 +2748,25 @@ def fail(ctx, code: str, message: str, command: str | None = None, data: dict | 
     # result.exit_code at 0 regardless of the code passed. A bare SystemExit propagates
     # correctly either way, so it's the only mechanism used here.
     raise SystemExit(exit_code)
+
+
+def compression_option(func):
+    """`--compress/--no-compress` for one command: sets `AV_COMPRESS` while it runs, so every object it writes,
+    downloads or uploads follows the flag (also inside the daemon, where the previous value must come back)."""
+    @functools.wraps(func)
+    def wrapper(*args, compress: bool | None = None, **kwargs):
+        if compress is None:
+            return func(*args, **kwargs)
+        previous = os.environ.get("AV_COMPRESS")
+        os.environ["AV_COMPRESS"] = "1" if compress else "0"
+        try:
+            return func(*args, **kwargs)
+        finally:
+            if previous is None:
+                os.environ.pop("AV_COMPRESS", None)
+            else:
+                os.environ["AV_COMPRESS"] = previous
+
+    return click.option("--compress/--no-compress", "compress", default=None,
+                        help="Compress large objects this command stores or sends "
+                             "(default: AV_COMPRESS, then `av config --compression`, then off).")(wrapper)

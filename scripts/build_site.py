@@ -337,8 +337,11 @@ def download_parts(live: bool) -> tuple[str, str]:
         body = ('<p class="eyebrow">Install</p><h2 class="reveal">One command.</h2>' + _CODEBAR
                 + '<p class="muted">Desktop installers are not published yet.</p>')
     else:
-        hero = (f'    <a class="btn primary" data-os-link data-base="{DOWNLOAD}" href="{DOWNLOAD}Aether-Vault_x64-setup.exe">'
-                f"Download for <span data-os>Windows</span> {_ARROW}</a>\n    {_PIP}")
+        links = "".join(
+            f'    <a class="btn primary" data-os-dl="{name}"{"" if name == "Windows" else " hidden"} '
+            f'href="{DOWNLOAD}{builds[0][1]}">Download for {name} {_ARROW}</a>\n'
+            for name, builds in _OS_BUILDS.items())
+        hero = f"{links}    {_PIP}"
         columns = "".join(
             f'<div class="col"><h4>{name}</h4>' + "".join(
                 f'<a class="btn{" primary" if i == 0 else ""}" href="{DOWNLOAD}{file}">{label}</a>'

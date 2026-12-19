@@ -25,6 +25,7 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | ignore_rules | IgnoreRules | test_formal_differential_ignore_rules.py | python/av_cli/core.py | fuzz: gitignore, avignore |
 | merge | Merge | test_formal_differential_merge.py | python/av_cli/merge.py | boundary + mutation |
 | merge_base | MergeBase | test_formal_differential_merge_base.py | python/av_cli/merge.py | mutation |
+| path_safe | PathSafe | test_formal_differential_path_safe.py | python/av_server/relpath.py | boundary + mutation; fuzz: rel_path, tree_validate |
 | pointer | Pointer | test_formal_differential_pointer.py | python/av_cli/pointer.py | fuzz: pointer |
 | policy_gate | PolicyGate | test_formal_differential_policy_gate.py | python/av_cli/policy_gate.py | boundary + mutation |
 | rate_limit | RateLimit | test_formal_differential_rate_limit.py | python/av_server/rate_limit.py | boundary + mutation |
@@ -48,7 +49,7 @@ license signatures, the PIN lock and row-level security are tested, not proven; 
 
 Every target in `fuzz/targets.py` has a seed corpus in `fuzz/corpus/<target>/` and runs in `.github/workflows/fuzz.yml`:
 pointer, gitignore, avignore, avattributes, daemon_frame, handoff_avh, json_envelope, commit_json, casobj_verify, audit_export_verify,
-policy_pack, sweep_spec, scim_filter, env_file, ref_name, rev_parse, safetensors_header, rel_path. C++ libFuzzer harnesses: `fuzz/cpp/`.
+policy_pack, sweep_spec, scim_filter, env_file, ref_name, rev_parse, safetensors_header, rel_path, objcodec_decode, tree_validate, read_object. C++ libFuzzer harnesses: `fuzz/cpp/`.
 
 ## Workflows
 

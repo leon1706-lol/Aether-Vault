@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Kubernetes HA drill: the Helm chart on a real (kind) cluster with two replicas, one pod deleted under write load.
 # Asserts: the Service stays writable (no failed write after retries), the migration Job completed, the replaced
-# pod comes back Ready, and every uploaded object is readable afterwards.
+# pod comes back Ready, and the registry is healthy afterwards.
 #
 # Needs: kind (cluster already created), kubectl, helm, docker. Env: IMAGE (default aether-vault-engine:drill; built
 # from ./Dockerfile when absent), KIND_CLUSTER (default: the current kubectl context's cluster name).
@@ -11,6 +11,8 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 IMAGE="${IMAGE:-aether-vault-engine:drill}"
 RELEASE=av
+# The chart requires auth by default; this token only ever exists in the throwaway drill cluster.
+DRILL_TOKEN="drill-$(date +%s)-$RANDOM"
 log()  { printf '\n[k8s-ha-drill] %s\n' "$*"; }
 pass() { printf '[PASS] %s\n' "$*"; }
 die()  { printf '[FAIL] %s\n' "$*" >&2; exit 1; }
@@ -38,7 +40,7 @@ log "helm install (2 replicas, Redis rate limiting, migration hook)"
 helm install "$RELEASE" deploy/helm/aether-vault --wait --timeout 300s \
   --set fullnameOverride=av --set replicaCount=2 \
   --set image.repository="$repo" --set image.tag="$tag" --set image.pullPolicy=Never \
-  --set engine.role=server \
+  --set engine.role=server --set auth.apiToken="$DRILL_TOKEN" \
   --set database.url="postgresql+asyncpg://av_user:av_password@postgres:5432/aether_vault" \
   --set redis.url="redis://redis:6379/0" \
   --set rateLimit.backend=redis --set authSpike.backend=redis
@@ -48,6 +50,7 @@ kubectl get pods -l app.kubernetes.io/name=aether-vault
 pass "two replicas Running, migration hook done"
 
 log "write load through the Service"
+kubectl create secret generic av-load-token --from-literal=token="$DRILL_TOKEN"
 kubectl apply -f deploy/k8s-drill/load.yaml
 kubectl wait --for=condition=ready pod -l job-name=av-load --timeout=120s
 sleep 10

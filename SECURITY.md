@@ -94,6 +94,14 @@ free-tier feature (`av registry keygen`) — see the next section.
 Report problems with sign-in, sessions, the PIN lock, the owner key, payments or license keys privately, as above. A 4-digit PIN is not
 protection against someone who copies your files; see `development/threat-model.md` (T23-T31) for what is and is not covered.
 
+## How `master` is protected
+
+Every change reaches `master` through a pull request with all required checks green; the rules apply to administrators too
+(no bypass), history stays linear, force pushes and deletions are blocked, and review conversations must be resolved.
+Required approvals and code-owner review are **off** on purpose: this is a single-maintainer repository, and a required
+second reviewer would need a second account. Scorecard's Branch-Protection finding for those two items is dismissed for that
+reason; PR branches are deleted automatically after merge.
+
 ## Signed commits - the trust model, stated plainly
 
 `av registry keygen` generates an ed25519 keypair under `.av/keys/` (private key 0600);

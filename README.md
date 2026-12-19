@@ -50,9 +50,9 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 |---|---|---|
 | Commands / exit codes | <!--fact:cli.commands-->358<!--/fact--> / <!--fact:exit_codes.count-->15<!--/fact--> | [CLI reference](docs/reference/cli.md) |
 | Published JSON schemas | <!--fact:schemas.count-->16<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
-| Test files | <!--fact:tests.files-->333<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
-| Formal specs / theorems | <!--fact:formal.specs-->36<!--/fact--> / <!--fact:formal.theorems-->324<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
-| Fuzz targets | <!--fact:fuzz.targets-->18<!--/fact--> Python, plus C++ libFuzzer | [`fuzz/`](fuzz/) |
+| Test files | <!--fact:tests.files-->342<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
+| Formal specs / theorems | <!--fact:formal.specs-->37<!--/fact--> / <!--fact:formal.theorems-->340<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
+| Fuzz targets | <!--fact:fuzz.targets-->21<!--/fact--> Python, plus C++ libFuzzer | [`fuzz/`](fuzz/) |
 | Benchmarks | <!--fact:benchmarks.count-->9<!--/fact--> vs Git LFS, DVC, MLflow | [`BENCHMARKS.md`](development/BENCHMARKS.md) |
 <!-- AV:STATUS_END -->
 
@@ -314,7 +314,7 @@ graph TD
 | `python/av_server/` | FastAPI CAS registry (PostgreSQL + RedisBloom) | [README](python/av_server/README.md) |
 | `python/av_plugins/` | Lightning / Transformers / MLflow / PyTorch auto-commit callbacks | [README](python/av_plugins/README.md) |
 | `src/` | C++17 core (`aether_core`): hashing, safetensors split, CDC chunker | [README](src/README.md) |
-| `tests/` | 4,770-test suite across 333 files | [README](tests/README.md) |
+| `tests/` | 4,876-test suite across 342 files | [README](tests/README.md) |
 | `webui/` | Next.js dashboard incl. Weight Diff, Playwright E2E | [README](webui/README.md) |
 | `desktop/` | Tauri desktop app around the web UI, self-updating from GitHub Releases | [README](desktop/README.md) |
 | `benchmarks/` | Nine cross-tool benchmarks vs Git LFS / DVC / MLflow | [README](benchmarks/README.md) |
@@ -396,7 +396,7 @@ with AetherVaultCheckpointer("checkpoints/", tag="experiment-1", dataset_paths="
 
 ## Formal Verification
 
-- The pure decision logic is modeled in Lean 4 + Mathlib under [`formal/`](formal/README.md): <!--fact:formal.specs-->36<!--/fact--> specs, <!--fact:formal.theorems-->324<!--/fact--> theorems.
+- The pure decision logic is modeled in Lean 4 + Mathlib under [`formal/`](formal/README.md): <!--fact:formal.specs-->37<!--/fact--> specs, <!--fact:formal.theorems-->340<!--/fact--> theorems.
 - A function inventory classifies every top-level function as modeled or explained; generated cases run against the real Python and C++.
 - `av prove` builds the specs; `av test --formal` runs the differential, drift, no-`sorry` and inventory tests without Lean.
 - What covers what: [`development/verification.md`](development/verification.md).
@@ -405,7 +405,7 @@ with AetherVaultCheckpointer("checkpoints/", tag="experiment-1", dataset_paths="
 
 ## Test Suite
 
-The full suite (`av test` or `pytest tests/ -q`) runs 4,770 tests across 333 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
+The full suite (`av test` or `pytest tests/ -q`) runs 4,876 tests across 342 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
 
 | Test type | What it checks | Run | In CI |
 |---|---|---|---|
@@ -470,7 +470,7 @@ Generated from the live CLI: [`docs/reference/cli.md`](docs/reference/cli.md). A
 
 | Area | Commands | Guide |
 |---|---|---|
-| Repository | `init` `status` `config` `add` `file` `unstage` `rm` `restore` `stash` `ls-files` `ls-tree` | [concepts](docs/guide/concepts.md) |
+| Repository | `init` `status` `config` `add` `file` `unstage` `rm` `restore` `stash` `ls-files` `ls-tree` | [concepts](docs/guide/concepts.md) · optional [compression](docs/guide/storage.md) (`--compress`) |
 | History | `commit` `log` `show` `diff` `branch` `checkout` `merge` `revert` `reset` `reflog` `tag` | [branching](docs/guide/branching-and-merging.md) |
 | Sync | `push` `pull` `fetch` `clone` `remote` `gc` | [remotes and sync](docs/guide/remotes-and-sync.md) |
 | Runs and lineage | `run` `env` `context` `handoff` `watch` `list-meta` `graph` | [runs](docs/guide/runs-and-lineage.md) |
@@ -723,7 +723,7 @@ Evidence for auditors (Enterprise). Evidence, not a certification.
 av config [OPTIONS] [VALUE]
 ```
 
-Set the LFS threshold in MB, the remote registry URL, and/or the project name.
+Set the LFS threshold in MB, the remote registry URL, the project name and/or object compression.
 
 #### `av context`
 
@@ -851,7 +851,7 @@ Global per-project kill-switch: freeze to stop all writes except rollback.
 av gc [OPTIONS]
 ```
 
-Trigger garbage collection on the remote CAS server.
+Trigger garbage collection on the remote CAS server (or, with --compress/--decompress, repack the local store).
 
 #### `av graph`
 

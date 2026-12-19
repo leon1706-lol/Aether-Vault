@@ -304,6 +304,14 @@ Legacy tolerance exists on the read side only: older commits shaped `{"code": {.
 
 **V1.12.0 — validated, verified, atomic restore (Probleme #257–#260).** `_materialize_tree()` first runs `pathsafe.validate_tree_paths()` over the whole target tree; an unsafe path (`..`, absolute, drive-qualified, a Windows device name, a link in a parent) raises `UnsafePathError` (`unsafe_path`, exit 15) before the first byte is written, and the registry applies the same `av_server/relpath.py` rule at push. `materialize_file()` then streams every whole-file, layer and chunk piece through sha256 into `.av-restore-<hex>` beside the destination, refetches a corrupt piece once, and `os.replace`s into place only when every piece and the whole file matched, so a failed or killed restore leaves the previous file intact.
 
+## Object Compression Contract (v1.13.0)
+
+Objects of 1 MiB or more are stored compressed in the local `.av/objects/<hh>/<rest>` file; the object id stays the sha256 of the **raw** bytes, so commit hashes, `.avh`, dedup and signatures do not change. `python/av_server/objcodec.py` defines the `avz1` form: `AVZ\x01`, a codec byte (0 stored, 1 zstd), a stride byte (1, 2 or 4) and the raw length (8 bytes, little endian), then zstd frames of 4 MiB blocks whose bytes are first regrouped by stride (a bf16 or fp32 weight file compresses about 1.4x and 1.17x; random bytes stay raw). A reader sniffs the magic, so one path serves both forms; a raw file that merely begins with the magic is kept behind a stored header, and `av gc --decompress` never unwraps it.
+
+`commit_staged()` → `_finalize_commit()` compresses the objects of the tree it writes (`objstore.compress_tree_objects`); every reader goes through `objstore.iter_object` / `casobj.read_object`, which also verify the id. `AV_COMPRESS=0` or `compress: off` in `.av/config` stops new compression, `av gc --compress|--decompress` converts what exists.
+
+**Wire.** The registry stores and serves raw bytes. `GET /api/health` lists `object_encodings: ["avz1"]`; a client that sees it uploads the compressed file with `X-AV-Object-Encoding: avz1`, and the registry decodes while it verifies the id (unknown encoding 415, malformed body 400, declared raw size over the upload limit 413, plan quota enforced on the raw size). Downloads stay raw and the client compresses them after fetch. An old client or an old registry simply never uses the header.
+
 ## Garbage Collection Contract
 
 Registry-side GC is mark-and-sweep over Merkle trees, triggered by `POST /api/admin/gc` — normally via `av gc` — and implemented in `python/av_server/server.py::run_garbage_collection()`.
@@ -1432,6 +1440,10 @@ signature/replay validation — never policy.
   replay protection off of — a Redis-backed assertion-ID dedup (`SET NX`, the atomic
   test-and-set that makes it a real guard, not a check-then-set race) is this module's own
   addition on top.
+- **Single logout** (`GET …/sls`, redirect binding): an IdP's LogoutRequest needs no credential and is accepted only
+  with a valid RSA-SHA256/384/512 signature from the provider's metadata certificates over the query string as sent, this
+  SP's URL as `Destination`, an `IssueInstant` within five minutes and an unused ID; it revokes only that provider's
+  users and answers with an unsigned LogoutResponse. Without `SAMLRequest` the route needs a `user:write` credential.
 - **JIT provisioning** is opt-in PER PROVIDER: off means an unknown (provider_id, subject)
   pair is rejected outright (`SsoProvisioningError("jit_disabled", ...)`) rather than
   silently creating a user — exactly the fail-closed default an enterprise buyer expects.

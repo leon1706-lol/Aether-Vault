@@ -221,6 +221,23 @@
         "compute_status() (2000 files)": 27.66,
         "log() (150 commits)": 384.07
       }
+    },
+    {
+      "date": "2026-12-19",
+      "version": "1.13.0",
+      "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+      "python": "3.12.16",
+      "probes": {
+        "Index.save() (500 entries)": 4.71,
+        "Index.load() (500 entries)": 0.31,
+        "load_config()": 3.62,
+        "iter_working_files() (2000 files)": 2.89,
+        "Storage stats (1000 objs)": 10.76,
+        "semdiff.diff_trees() (500 entries)": 1.43,
+        "commit_staged() (300 entries)": 21.48,
+        "compute_status() (2000 files)": 47.17,
+        "log() (150 commits)": 3.37
+      }
     }
   ]
 }

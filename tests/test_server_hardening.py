@@ -26,8 +26,10 @@ def test_relay_state_on_origin_is_kept(state):
 
 
 @pytest.mark.parametrize("state, expected", [
-    ("/dashboard?x=1", f"{WEB}/dashboard?x=1"),
-    ("http://localhost:3000/runs", f"{WEB}/runs"),
+    ("/account?x=1", f"{WEB}/account"),
+    ("/run/abc?x=1", f"{WEB}/run"),
+    ("/dashboard?x=1", f"{WEB}/"),
+    ("http://localhost:3000/admin", f"{WEB}/admin"),
     ("http://localhost:3000", f"{WEB}/"),
     ("https://evil.example/x", f"{WEB}/"),
     ("//evil.example", f"{WEB}/"),

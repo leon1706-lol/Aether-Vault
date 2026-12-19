@@ -243,8 +243,10 @@ def test_global_options_before_subcommand_take_the_daemon_path(live_daemon, nati
 
 def test_not_allowlisted_command_never_attempts_the_daemon(native_repo):
     env = _clean_env()
+    # `--help`: a bare `login` would start a device flow against whatever registry runs on this machine and outlive the
+    # timeout (the Python child keeps the pipes open).
     result = subprocess.run(
-        [LAUNCHER, "login"], cwd=str(native_repo),
+        [LAUNCHER, "login", "--help"], cwd=str(native_repo),
         capture_output=True, text=True, env=env, timeout=20,
     )
     assert "fallback: not_eligible" in result.stderr

@@ -43,6 +43,7 @@ from . import plan_state
 from . import trials
 from . import usage
 from . import netguard
+from . import objcodec
 from . import pricing
 from . import authz as authz_module
 from .refnames import validate_ref_name as _validate_ref_name
@@ -244,12 +245,13 @@ _DOC_PATHS = {"/docs", "/openapi.json", "/redoc"}
 # The cloud edition serves no interactive docs.
 _AUTH_EXEMPT_PATHS = {"/api/health", "/api/ready", "/api/pricing"} | (set() if edition.is_cloud() else _DOC_PATHS)
 # Login-flow routes a caller reaches BEFORE holding any credential; each authenticates the
-# request itself (state cookie, signed assertion, device code). SAML SLS stays protected: it
-# revokes sessions by NameID and does not verify the IdP's signature.
+# request itself (state cookie, signed assertion, device code). SAML SLS is open only for a GET carrying a
+# SAMLRequest, which the handler accepts on the IdP's signature alone; naming a NameID still needs a credential.
 _AUTH_EXEMPT_LOGIN = re.compile(
     r"^/api/(?:auth/(?:handoff/(?:redeem|refresh)|oidc/[^/]+/(?:login|callback)|device/(?:code|verify|token)|saml/[^/]+/(?:metadata|acs))"
     r"|account/(?:options|signup|login|refresh|verify-email|confirm|password/(?:forgot|reset)|sso-options"
     r"|device/(?:code|token)|oauth/(?:exchange|[a-z]+/(?:start|callback)))|billing/webhook/[a-z]+|account/(?:owner-login|owner-reset/(?:request|finish))|public/[A-Za-z0-9_-]+(?:/badge\.svg|/report)?)$")
+_SAML_LOGOUT = re.compile(r"^/api/auth/saml/[^/]+/sls$")
 
 
 @functools.lru_cache(maxsize=1)
@@ -367,7 +369,8 @@ async def _deny_401(request: Request) -> JSONResponse:
 
 
 async def require_token(request: Request, call_next):
-    if request.url.path in _AUTH_EXEMPT_PATHS or _AUTH_EXEMPT_LOGIN.match(request.url.path):
+    if request.url.path in _AUTH_EXEMPT_PATHS or _AUTH_EXEMPT_LOGIN.match(request.url.path) or (
+            request.method == "GET" and "SAMLRequest" in request.query_params and _SAML_LOGOUT.match(request.url.path)):
         return await call_next(request)
 
     scheme, _, supplied = request.headers.get("authorization", "").partition(" ")
@@ -716,6 +719,49 @@ class _UploadTooLarge(Exception):
     pass
 
 
+async def _spool_encoded(stream) -> tuple[Any, int]:
+    """Writes an avz1 request body to a temporary file (bounded by whatever limiter wraps `stream`) and returns it with
+    the raw length its header declares. Decoding from a file keeps memory flat whatever the compression ratio."""
+    import tempfile
+
+    spool = tempfile.TemporaryFile(dir=storage.base_path)
+    buf = bytearray()
+    try:
+        async for chunk in stream:
+            buf.extend(chunk)
+            if len(buf) >= 4 * 1024 * 1024:
+                await asyncio.to_thread(spool.write, bytes(buf))
+                buf.clear()
+        if buf:
+            await asyncio.to_thread(spool.write, bytes(buf))
+        spool.seek(0)
+        try:
+            raw_len = objcodec.parse_header(spool.read(objcodec.HEADER_LEN))[2]
+        except objcodec.CodecError as exc:
+            raise ValueError(str(exc)) from None
+        spool.seek(0)
+        return spool, raw_len
+    except BaseException:
+        spool.close()
+        raise
+
+
+async def _decoded_stream(spool, max_raw: int | None):
+    """The raw bytes of an avz1 spool, block by block, off the event loop; closes the spool when done."""
+    gen = objcodec.iter_decoded(spool, max_raw)
+    done = object()
+    try:
+        while True:
+            block = await asyncio.to_thread(next, gen, done)
+            if block is done:
+                return
+            yield block
+    except objcodec.CodecError as exc:
+        raise ValueError(str(exc)) from None
+    finally:
+        spool.close()
+
+
 async def _limited_stream(stream, max_bytes: int):
     """Re-yields `stream`'s chunks, raising `_UploadTooLarge` the moment the running
     total passes `max_bytes` -- the storage layer's `except Exception` cleanup then
@@ -932,7 +978,7 @@ def health_check() -> dict:
     NOT add any dependency check here — VaultClient.server_available() and every CI
     probe key off this staying reachable even when the server is otherwise unhealthy
     (e.g. an unwritable AV_DATA_DIR — see /api/ready for that check)."""
-    return {"status": "ok", "version": _installed_version()}
+    return {"status": "ok", "version": _installed_version(), "object_encodings": [objcodec.ENCODING]}
 
 
 @app.get("/api/ready")
@@ -1050,6 +1096,24 @@ async def upload_object(
         body = _limited_stream(request.stream(), MAX_UPLOAD_BYTES)
     else:
         body = request.stream()
+    encoding = request.headers.get("x-av-object-encoding")
+    if encoding:
+        if encoding != objcodec.ENCODING:
+            raise HTTPException(status_code=415, detail=f"unsupported object encoding: only {objcodec.ENCODING} is accepted")
+        try:
+            spool, raw_len = await _spool_encoded(body)
+        except _UploadTooLarge:
+            raise HTTPException(status_code=413, detail=f"object exceeds AV_MAX_UPLOAD_BYTES ({MAX_UPLOAD_BYTES})")
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+        # The decoded size is what is stored, so the size limits apply to it, before anything is written.
+        if (MAX_UPLOAD_BYTES > 0 and raw_len > MAX_UPLOAD_BYTES) or (
+                limit is not None and await usage.used(db, quota_tenant) + raw_len > limit):
+            spool.close()
+            if limit is not None and not (MAX_UPLOAD_BYTES > 0 and raw_len > MAX_UPLOAD_BYTES):
+                raise _storage_full()
+            raise HTTPException(status_code=413, detail=f"object exceeds AV_MAX_UPLOAD_BYTES ({MAX_UPLOAD_BYTES})")
+        body = _decoded_stream(spool, MAX_UPLOAD_BYTES if MAX_UPLOAD_BYTES > 0 else None)
 
     try:
         path = await storage.store_object(hash, body, cas_tenant_id)
@@ -1067,6 +1131,8 @@ async def upload_object(
         await db.commit()
         if bucket is not None:
             path.unlink(missing_ok=True)
+        elif os.getenv("AV_SERVER_COMPRESS", "").strip().lower() in ("1", "on", "true", "yes"):
+            await asyncio.to_thread(objcodec.compress_file, path)  # quota and DB keep the raw size
         await cache.add_hash(hash, cas_tenant_id)
         return Response(status_code=201)
     except HTTPException:
@@ -1113,10 +1179,49 @@ async def download_object(hash: str, request: Request) -> Response:
     # this one can never go stale. Starlette's FileResponse sets Content-Length, honors
     # `Range` requests (206 Partial Content, via os.stat + sendfile where available), and
     # handles `If-None-Match`/conditional requests against the ETag automatically.
-    return _LargeChunkFileResponse(
-        obj_path, media_type="application/octet-stream",
-        headers={"Cache-Control": "private, max-age=31536000, immutable", "ETag": f'"{hash}"'},
-    )
+    headers = {"Cache-Control": "private, max-age=31536000, immutable", "ETag": f'"{hash}"',
+               "Vary": "X-AV-Accept-Object-Encoding"}
+    wants_encoded = request.headers.get("x-av-accept-object-encoding") == objcodec.ENCODING
+    encoded = await asyncio.to_thread(objcodec.is_encoded, obj_path)
+    if wants_encoded:
+        headers["ETag"] = f'"{hash}-{objcodec.ENCODING}"'
+        packed = obj_path if encoded else await asyncio.to_thread(_pack_for_download, obj_path)
+        if packed is not None:
+            headers["X-AV-Object-Encoding"] = objcodec.ENCODING
+            if encoded:
+                return _LargeChunkFileResponse(packed, media_type="application/octet-stream", headers=headers)
+            return StreamingResponse(_drain(packed), media_type="application/octet-stream", headers=headers)
+        headers["ETag"] = f'"{hash}"'
+    if encoded:
+        headers["Content-Length"] = str(objcodec.decoded_size(obj_path))
+        return StreamingResponse(objcodec.iter_object(obj_path), media_type="application/octet-stream", headers=headers)
+    return _LargeChunkFileResponse(obj_path, media_type="application/octet-stream", headers=headers)
+
+
+def _pack_for_download(path: Path):
+    """A raw object's avz1 form in a temporary file, or None when compressing would not pay off."""
+    import tempfile
+
+    size = path.stat().st_size
+    if size < objcodec.MIN_SIZE:
+        return None
+    with open(path, "rb") as src:
+        stride = objcodec.pick_stride(src.read(objcodec.SAMPLE))
+        if stride is None:
+            return None
+        src.seek(0)
+        packed = tempfile.TemporaryFile(dir=storage.base_path)
+        if objcodec.encode_stream(src, size, packed, stride) >= size:
+            packed.close()
+            return None
+    packed.seek(0)
+    return packed
+
+
+def _drain(handle):
+    with handle:
+        while block := handle.read(1024 * 1024):
+            yield block
 
 
 @app.head("/api/objects/{hash}")
@@ -1763,11 +1868,8 @@ async def download_objects_batch(hashes: List[str], request: Request) -> Streami
                     yield h.encode("ascii") + size.to_bytes(8, "big")
                     yield from client.open(h)
                 continue
-            with open(path, "rb") as f:
-                size = os.fstat(f.fileno()).st_size
-                yield h.encode("ascii") + size.to_bytes(8, "big")
-                while chunk := f.read(1024 * 1024):
-                    yield chunk
+            yield h.encode("ascii") + storage.raw_size(path).to_bytes(8, "big")
+            yield from objcodec.iter_object(path)
 
     return StreamingResponse(frames(), media_type="application/x-av-object-stream")
 
@@ -3087,8 +3189,8 @@ async def _read_cas_text(db: AsyncSession, object_id: str | None, tenant_id: str
     path = storage.get_object_path(object_id, tenant_id) if object_id else None
     if path:
         try:
-            return Path(path).read_text(encoding="utf-8", errors="replace")
-        except OSError:
+            return b"".join(objcodec.iter_object(Path(path))).decode("utf-8", errors="replace")
+        except (OSError, objcodec.CodecError):
             return None
     data = await own_storage.read_bytes(db, tenant_id or DEFAULT_TENANT_ID, object_id) if object_id else None
     return None if data is None else data.decode("utf-8", errors="replace")

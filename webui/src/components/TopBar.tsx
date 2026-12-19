@@ -1,7 +1,8 @@
 "use client";
 
 import type { HealthResponse } from "@/lib/api";
-import { apiBase, isDesktop } from "@/lib/config";
+import { apiBase, isDesktop, serverApiBase } from "@/lib/config";
+import { useClientValue } from "@/hooks/useClientValue";
 import { AccountSwitcher } from "@/components/AccountSwitcher";
 
 interface Props {
@@ -15,7 +16,8 @@ interface Props {
 
 export function TopBar({ health, loading, onRefresh, projectName, onClearProject, title = "Dashboard" }: Props) {
   const isOnline = health?.status === "ok";
-  const apiUrl = apiBase();
+  const apiUrl = useClientValue(apiBase, serverApiBase());
+  const desktop = useClientValue(isDesktop, false);
 
   return (
     <div className="top-bar">
@@ -40,7 +42,7 @@ export function TopBar({ health, loading, onRefresh, projectName, onClearProject
           {apiUrl}
         </a>
 
-        {isDesktop() && <a className="btn btn-ghost" href="/commands">Commands</a>}
+        {desktop && <a className="btn btn-ghost" href="/commands">Commands</a>}
         <a className="btn btn-ghost" href="/account">Account</a>
         <AccountSwitcher />
 

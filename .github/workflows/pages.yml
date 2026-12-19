@@ -68,11 +68,13 @@ jobs:
           if [ -f coverage-artifacts/coverage-xml/coverage.json ]; then
             mkdir -p site/coverage
             cp -r coverage-artifacts/coverage-xml/htmlcov/. site/coverage/
-            python scripts/coverage_badge.py coverage-artifacts/coverage-xml/coverage.json --badge site/badges/coverage.json
           fi
-          if [ -f coverage-artifacts/junit-xml/junit.xml ]; then
-            python scripts/test_badge.py coverage-artifacts/junit-xml/junit.xml --badge site/badges/tests.json
-          fi
+          mkdir -p site/badges
+          for badge in coverage-artifacts/coverage-xml/badges/coverage.json coverage-artifacts/junit-xml/badges/tests.json; do
+            if [ -f "$badge" ] && jq -e '.schemaVersion == 1 and (.message | type == "string")' "$badge" > /dev/null; then
+              cp "$badge" site/badges/
+            fi
+          done
           if [ -d coverage-artifacts/webui-coverage/lcov-report ]; then
             mkdir -p site/coverage-webui && cp -r coverage-artifacts/webui-coverage/lcov-report/. site/coverage-webui/
           fi

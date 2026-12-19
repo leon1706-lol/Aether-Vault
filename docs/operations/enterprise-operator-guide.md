@@ -177,6 +177,9 @@ upstream loses that role's permissions on their next login, automatically. Clien
 are Fernet-encrypted at rest under `AV_SECRET_KEY` — provider creation is refused with a
 clear error if that env var is unset, never stored in plaintext.
 
+For SAML single logout, give the IdP the metadata's logout URL (redirect binding) and let it sign its LogoutRequest with
+RSA-SHA256. A signed request ends that user's sessions here at once.
+
 Once a provider exists, any user logs in with:
 
 ```bash

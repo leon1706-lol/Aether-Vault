@@ -173,12 +173,19 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
-      # The Pages workflow reads junit.xml here; the coverage job below publishes coverage.json and htmlcov/.
+      # The Pages workflow publishes the ready-made badge from here and runs no repository code on downloaded files.
+      - name: Make the test badge
+        if: always() && matrix.python-version == '3.14' && hashFiles('junit.xml') != ''
+        shell: bash
+        run: python scripts/test_badge.py junit.xml --badge badges/tests.json
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always() && matrix.python-version == '3.14'
         with:
           name: junit-xml
-          path: junit.xml
+          path: |
+            junit.xml
+            badges/
           retention-days: 30
 
   # Flake quarantine policy — runs only the registered flakes (tests/FLAKES.md),
@@ -576,7 +583,8 @@ jobs:
           tofu init -backend=false -input=false
           tofu validate
 
-  # OIDC login + device flow against a REAL identity provider (Keycloak), not the stubbed one the unit tests use.
+  # OIDC and SAML login, device flow and SCIM provisioning against a REAL identity provider (Keycloak) and a real server
+  # process, not the stubbed ones the unit tests use.
   live-idp:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -619,6 +627,9 @@ jobs:
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
           pip install --no-deps --no-build-isolation -e .
 
+      - name: Install xmlsec1 (pysaml2 verifies assertion signatures with it)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xmlsec1
+
       - name: Start Keycloak with the av realm
         run: docker compose -f docker-compose.keycloak.yml up -d --wait
 
@@ -628,6 +639,46 @@ jobs:
       - name: Keycloak logs on failure
         if: failure()
         run: docker compose -f docker-compose.keycloak.yml logs --tail=200 || true
+
+  # AV-02 on a real cluster: a `network: none` sandbox pod must not reach an in-cluster service (kind + Calico enforce
+  # NetworkPolicy; the default kind CNI does not), and a `bridge` pod must.
+  sandbox-k8s-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Aether-Vault
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
+          pip install --no-deps --no-build-isolation -e .
+
+      - name: Create a kind cluster without the default CNI
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with:
+          version: v0.24.0
+          cluster_name: av-sandbox
+          config: tests/live_k8s/kind-calico.yaml
+          wait: 0s
+
+      - name: Install Calico and wait for the nodes
+        run: |
+          kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.30.3/manifests/calico.yaml
+          kubectl -n kube-system rollout status daemonset/calico-node --timeout=300s
+          kubectl wait --for=condition=Ready nodes --all --timeout=300s
+
+      - name: Run the live Kubernetes sandbox tests
+        env:
+          AV_LIVE_K8S: "1"
+        run: pytest tests/live_k8s -m live_k8s -v --cov=python --cov-fail-under=0
+
+      - name: Cluster state on failure
+        if: failure()
+        run: kubectl get pods,networkpolicy -A || true
 
   # Hosted identity providers (Okta, Microsoft Entra ID). Runs only when a tenant's secrets are configured; without
   # them the job passes with a warning instead of failing, so a fork or a fresh clone stays green.
@@ -730,10 +781,21 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
+      # The installers are downloaded from third-party hosts that time out now and then: each package gets three tries.
       - name: Install PostgreSQL 15 and Memurai via Chocolatey
+        shell: pwsh
         run: |
-          choco install postgresql15 --params '/Password:av_password /Port:5432' -y --no-progress
-          choco install memurai-developer -y --no-progress
+          function Install-WithRetry([string[]]$ChocoArgs) {
+            foreach ($attempt in 1..3) {
+              & choco install @ChocoArgs -y --no-progress
+              if ($LASTEXITCODE -eq 0) { return }
+              Write-Host "choco install $($ChocoArgs[0]) failed (attempt $attempt); retrying"
+              Start-Sleep -Seconds (15 * $attempt)
+            }
+            throw "choco install $($ChocoArgs[0]) failed three times"
+          }
+          Install-WithRetry @('postgresql15', '--params', '/Password:av_password /Port:5432')
+          Install-WithRetry @('memurai-developer')
 
       - name: Create the test database
         shell: pwsh
@@ -1556,6 +1618,7 @@ jobs:
           python scripts/coverage_lines_gate.py coverage.json
           python -m coverage html -d htmlcov
           python -m coverage xml -o coverage.xml
+          python scripts/coverage_badge.py coverage.json --badge badges/coverage.json
           {
             echo "### Combined coverage"
             echo '```'
@@ -1571,6 +1634,7 @@ jobs:
             coverage.json
             coverage.xml
             htmlcov/
+            badges/
           retention-days: 30
 
   # Builds aether_core and the native launcher with gcov instrumentation and runs the native-code tests. The core, hashing

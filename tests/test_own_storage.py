@@ -348,3 +348,12 @@ def test_the_real_client_keeps_bytes_whole(tmp_path, kind, make):
     for call in (lambda: broken.put(sha256, tmp_path / "f"), lambda: list(broken.list())):
         with pytest.raises(backends.BackendError):
             call()
+
+
+def test_failure_reasons_are_fixed_strings_never_the_exception_text():
+    from python.av_server import backends, own_storage
+
+    assert own_storage.failure_reason(own_storage.ColdStorageRestoreStarted()) == "it is in cold storage; a restore was started"
+    assert own_storage.failure_reason(backends.BackendError("AccessDenied arn:aws:secret")) == "storage backend error"
+    assert own_storage.failure_reason(own_storage.HashMismatch("the new copy does not match its hash")) == "a copy does not match its hash; nothing was removed"
+    assert own_storage.failure_reason(OSError("/srv/data/leak")) == "i/o error"

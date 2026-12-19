@@ -29,6 +29,11 @@ SEEDS = {
     "ref_name": ["main", "a/b/../c", "x.lock", "\x00bad"],
     "rev_parse": ["main~3", "HEAD^2", "~1", "a~b^"],
     "safetensors_header": [struct.pack("<Q", 2) + b"{}", b"short", struct.pack("<Q", 5) + b"{bad}", struct.pack("<Q", 40) + b'{"a":{"dtype":"F32","shape":[1],"data_offsets":[0,4]}}'[:40]],
+    "objcodec_decode": [bytes.fromhex("41565a01010100000000000000") , b"AVZ\x01\x00\x01" + (5).to_bytes(8, "little") + b"hello",
+                        b"AVZ\x01\x01\x02" + (4).to_bytes(8, "little") + b"\x28\xb5\x2f\xfd\x00", b"AVZ"],
+    "tree_validate": [json.dumps({"a/b.txt": {"hash": H, "size": 3, "type": "code"}}), json.dumps({"../x": {"hash": H}}), "{}",
+                      json.dumps({"a": H, "a/b": H})],
+    "read_object": [json.dumps({"k": "v"}), json.dumps({"signature": {"sig": "x"}, "k": 1}), "[]", b"\xff\xfe"],
 }
 
 for name, seeds in SEEDS.items():

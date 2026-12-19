@@ -12,14 +12,30 @@ from . import main as _root
 
 
 @click.command()
-def gc() -> None:
-    """Trigger garbage collection on the remote CAS server."""
+@click.option("--compress", "compress", is_flag=True, default=False,
+              help="Instead of the remote run: store this repo's large objects compressed (lossless; ids unchanged).")
+@click.option("--decompress", "decompress", is_flag=True, default=False,
+              help="Instead of the remote run: store every object of this repo as raw bytes again.")
+def gc(compress: bool, decompress: bool) -> None:
+    """Trigger garbage collection on the remote CAS server (or, with --compress/--decompress, repack the local store)."""
     from .client import VaultClient
 
     repo_root = ensure_repo()
+    json_mode = current_output_mode() == "json"
+    if compress and decompress:
+        fail(None, "validation", "Pass either --compress or --decompress, not both.")
+    if compress or decompress:
+        from . import objstore
+
+        stats = objstore.compress_all(repo_root, decompress=decompress)
+        if json_mode:
+            emit_json(None, "gc", data={"ran": True, "local": True, "mode": "decompress" if decompress else "compress", **stats})
+            return
+        click.secho(f"[OK] {stats['converted']} object(s) rewritten, {stats['skipped']} left as they were", fg="green")
+        click.echo(f"  Store size: {stats['bytes_before']:,} -> {stats['bytes_after']:,} bytes")
+        return
     cfg = load_config(repo_root)
     client = VaultClient(cfg.get("remote_url", "http://localhost:8000"), cfg.get("remote_api_token"))
-    json_mode = current_output_mode() == "json"
 
     if not client.server_available():
         if json_mode:

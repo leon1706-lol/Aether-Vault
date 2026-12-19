@@ -24,7 +24,7 @@ def _user_code() -> str:
 async def create(provider_id: str, ttl_secs: int) -> dict:
     device_code = secrets.token_urlsafe(32)
     user_code = _user_code()
-    record = {"provider_id": provider_id, "status": "pending", "session_token": None}
+    record = {"provider_id": provider_id, "user_code": user_code, "status": "pending", "session_token": None}
     client = cache._client
     await client.set(f"{_KEY_PREFIX}code:{device_code}", json.dumps(record), ex=ttl_secs)
     await client.set(f"{_KEY_PREFIX}usercode:{user_code}", device_code, ex=ttl_secs)

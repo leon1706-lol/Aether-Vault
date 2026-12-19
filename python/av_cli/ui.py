@@ -21,9 +21,8 @@ _missing_deps: list[str] = []
 # so presence is checked here and the import itself is deferred to `_questionary()`.
 if importlib.util.find_spec("questionary") is None:
     _missing_deps.append("questionary")
-try:
-    from rich.console import Console
-except ImportError:
+# rich costs ~25 ms to import, so it loads on first use; presence is all that is checked here.
+if importlib.util.find_spec("rich") is None:
     _missing_deps.append("rich")
 
 if _missing_deps:
@@ -34,7 +33,22 @@ if _missing_deps:
         "  pip install -e .                     (if installed from source)"
     )
 
-console = Console()
+
+
+class _LazyConsole:
+    """A rich Console that is built the first time something draws with it."""
+
+    _real = None
+
+    def __getattr__(self, name: str):
+        if self._real is None:
+            from rich.console import Console
+
+            type(self)._real = Console()
+        return getattr(self._real, name)
+
+
+console = _LazyConsole()
 
 _STATUS_STYLE = {
     "info": ("cyan", "[INFO]"),

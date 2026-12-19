@@ -9,6 +9,11 @@ declare global {
   }
 }
 
+/** What the server render uses: no browser state, so it never differs from the first client render. */
+export function serverApiBase(): string {
+  return process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_URL;
+}
+
 export function apiBase(): string {
   if (typeof window !== "undefined") {
     const injected = window.__AV_CONFIG__?.apiUrl;
@@ -16,7 +21,7 @@ export function apiBase(): string {
     const saved = window.localStorage.getItem(API_URL_STORAGE_KEY);
     if (saved) return saved.replace(/\/+$/, "");
   }
-  return process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_URL;
+  return serverApiBase();
 }
 
 export function setApiBase(url: string): void {

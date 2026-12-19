@@ -341,9 +341,10 @@ async def device_verify(user_code: str = Query(...)):
     if pending is None:
         raise HTTPException(status_code=404, detail="Unknown or expired user_code")
     provider_id = str(pending["provider_id"])
-    if not _PROVIDER_ID.fullmatch(provider_id) or not _USER_CODE.fullmatch(user_code):
+    stored_code = str(pending.get("user_code", ""))  # the redirect is built from the stored record, not the query
+    if not _PROVIDER_ID.fullmatch(provider_id) or not _USER_CODE.fullmatch(stored_code):
         raise HTTPException(status_code=404, detail="Unknown or expired user_code")
-    return RedirectResponse(f"/api/auth/oidc/{provider_id}/login?device_user_code={quote(user_code)}")
+    return RedirectResponse(f"/api/auth/oidc/{provider_id}/login?device_user_code={quote(stored_code)}")
 
 
 @router.post("/api/auth/device/token")

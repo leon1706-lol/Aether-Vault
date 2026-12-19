@@ -47,8 +47,9 @@ dependencies = [
     "questionary>=2.0.0",
     "prompt_toolkit>=3.0.0",
     "packaging>=23.0",
-    "cryptography>=42.0.0",
+    "cryptography>=49.0.0",
     "httpx>=0.24.0",
+    "zstandard>=0.23",
 ]
 
 [project.optional-dependencies]
@@ -59,7 +60,7 @@ mlflow = ["mlflow>=2.0.0"]
 # hook to piggyback on, so this is torch itself rather than a framework that pulls it in.
 pytorch = ["torch>=2.0"]
 # v1.2.2 signed commits: ed25519 keygen/auto-sign/verify (av registry keygen, av verify).
-sign = ["cryptography>=42.0.0"]
+sign = ["cryptography>=49.0.0"]
 # `av ask` with Claude; the user brings their own key or sign-in.
 ask = ["anthropic>=0.80"]
 # The registry's own-storage backends (a workspace's own bucket).
@@ -169,6 +170,7 @@ markers = [
     "flaky: known-flaky test tracked in tests/FLAKES.md with an expiry date (not a blanket retry-forever escape hatch)",
     "serial: must not share the box with other tests (daemon, timing gates, live stack); `av test --workers` runs these alone after the parallel pass",
     "live_idp: needs a real OIDC provider (docker-compose.keycloak.yml); skipped unless AV_LIVE_IDP_URL is set",
+    "live_k8s: needs a kind cluster with Calico (see the sandbox-k8s-live job); skipped unless AV_LIVE_K8S=1",
 ]
 
 # v1.3.4 (todo.md item 13, W2b): coverage gate with a real, measured minimum — see
@@ -247,7 +249,7 @@ exclude_lines = [
 ]
 # Lines and branches together, measured on the combined Linux, Windows and macOS data. Raise it, never lower it.
 precision = 1
-fail_under = 99.3
+fail_under = 99.5
 
 [tool.setuptools]
 include-package-data = true

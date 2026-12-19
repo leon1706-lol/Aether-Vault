@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { api, restoreSession, signOut } from "@/lib/session";
 import { isDesktop } from "@/lib/config";
+import { useClientValue } from "@/hooks/useClientValue";
 import { SignInForm } from "@/components/SignInForm";
 import { BackendPanel } from "@/components/BackendPanel";
 import { CloudSyncPanel } from "@/components/CloudSyncPanel";
@@ -51,11 +52,12 @@ const gb = (bytes: number) => `${(bytes / 1e9).toFixed(2)} GB`;
 const WAITLIST_URL = "https://github.com/leon1706-lol/Aether-Vault/discussions/categories/waitlist";
 
 function CloudWaitlist() {
+  const desktop = useClientValue(isDesktop, false);
   return (
     <p className="muted">
       The hosted cloud is not open yet.{" "}
       <a href={WAITLIST_URL} target="_blank" rel="noopener noreferrer">Join the waitlist</a>
-      {isDesktop() && <> ({WAITLIST_URL})</>}
+      {desktop && <> ({WAITLIST_URL})</>}
     </p>
   );
 }
@@ -392,6 +394,7 @@ function Ticket({ id }: { id: string }) {
 }
 
 function Account({ go }: { go: (url: string) => void }) {
+  const desktop = useClientValue(isDesktop, false);
   const params = useSearchParams();
   const me = useLoad(async () => {
     await restoreSession();
@@ -461,7 +464,7 @@ function Account({ go }: { go: (url: string) => void }) {
           <SupportSection ticket={params.get("ticket")} />
         </>
       )}
-      {isDesktop() && (
+      {desktop && (
         <>
           <Section title="Cloud sync">
             <CloudSyncPanel />

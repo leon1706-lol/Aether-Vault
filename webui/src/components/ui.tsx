@@ -2,19 +2,27 @@
 
 // Small building blocks shared by the account, admin and command screens.
 import { useCallback, useEffect, useState } from "react";
+import { needsConnect } from "@/lib/config";
+import { useClientValue } from "@/hooks/useClientValue";
 
 export function Page({ title, children }: { title: string; children: React.ReactNode }) {
+  // Before the first connection every link would only bounce back to the connect screen.
+  const connectFirst = useClientValue(needsConnect, false);
   return (
     <main className="screen">
       <header className="screen-head">
         <h1>{title}</h1>
-        <nav>
-          {/* Plain links: the desktop shell serves a static export, where client-side route changes can silently fail. */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/">Dashboard</a>
-          <a href="/commands">Commands</a>
-          <a href="/account">Account</a>
-        </nav>
+        {connectFirst ? (
+          <p className="muted">Connect to a registry first; the other screens open after that.</p>
+        ) : (
+          <nav>
+            {/* Plain links: the desktop shell serves a static export, where client-side route changes can silently fail. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a href="/">Dashboard</a>
+            <a href="/commands">Commands</a>
+            <a href="/account">Account</a>
+          </nav>
+        )}
       </header>
       {children}
     </main>
