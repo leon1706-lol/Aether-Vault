@@ -2,7 +2,7 @@ name: Pages
 
 # The product site (website/ via scripts/build_site.py), the documentation under /docs, the HTML coverage reports and the
 # test/coverage badges, published to GitHub Pages on every push to master and again when a release is published, so the
-# docs never wait for the test suite (https://aether-vault.app/). When the Tests workflow finishes, the site is rebuilt with
+# docs never wait for the test suite (https://leon1706-lol.github.io/Aether-Vault/). When the Tests workflow finishes, the site is rebuilt with
 # its coverage reports and badges, whatever its result. Never deploys from a pull request or a branch other than master.
 on:
   push:

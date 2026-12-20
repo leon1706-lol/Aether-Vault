@@ -13,6 +13,26 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 280. The registry token in `.av/config` was readable by other users
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-20)
+
+**Problem:** `av clone` and `av auth set-token` store the token in `.av/config`, which was written with default permissions, although code-scanning alert #28 had been dismissed saying it was 0600.
+**Fix:** Python and native writers create the file owner-only, and an older readable one is tightened when read (POSIX; on Windows the folder's ACL applies).
+**Verification:** `tests/lite/test_git_habits.py::test_the_config_file_is_private` on the Linux CI leg.
+
+---
+
+### 279. The native `commit` left no line in the action log
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-20)
+
+**Problem:** Commits made by the launcher were missing from `.av/actions.jsonl`, which agents are told records every mutating command.
+**Fix:** The launcher appends the same entry the Python path writes, honouring `AV_ACTION_LOG=0`.
+**Verification:** `tests/lite/test_native_remote.py::test_push_is_the_same_both_ways`.
+
+---
+
 ### 278. A merge step or a file/folder swap could destroy or half-switch files
 
 **Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-19)

@@ -6,15 +6,18 @@
 #include "ignore_rules.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <mutex>
 #include <random>
 #include <regex>
 #include <set>
+#include <thread>
 #include <chrono>
 #include <cmath>
 
@@ -343,7 +346,7 @@ struct Repository {
     bool allow_insecure = false;
 };
 
-Repository open_repository() {
+Repository open_repository(bool journal_allowed = false) {
     Repository repo;
     fs::path current = find_root();
     repo.root = current;
@@ -360,7 +363,8 @@ Repository open_repository() {
     repo.allow_insecure = c.value("allow_insecure_auth", false);
     if (repo.project.empty() || repo.url.empty()) fall_back("no remote or no project id");
     std::error_code ignored;
-    if (fs::file_size(current / ".av" / "journal", ignored) > 0 && !ignored) fall_back("the journal holds commits");
+    if (!journal_allowed && fs::file_size(current / ".av" / "journal", ignored) > 0 && !ignored)
+        fall_back("the journal holds commits");
     return repo;
 }
 
@@ -561,7 +565,7 @@ Outcome clone(const Args &args, const std::string &version) {
     Json config = {{"format", 1}, {"lfs_threshold_mb", 50}, {"remote_url", url}, {"project_id", pid},  // GCOVR_EXCL_LINE unwinding code
                    {"project_name", name}, {"login_mode", "local"}};
     if (!token.empty()) config["remote_api_token"] = token;
-    write_atomically(root / ".av" / "config", platform_text(pyjson::dump(config, Style::Indent2)), true);
+    write_atomically(root / ".av" / "config", platform_text(pyjson::dump(config, Style::Indent2)), true, true);
     write_atomically(root / ".av" / "HEAD", platform_text("ref: refs/heads/main\n"), true);
     if (branch != "main") write_atomically(root / ".av" / "HEAD", platform_text("ref: refs/heads/" + branch + "\n"), true);
     repo::write_ref(root, "refs/heads/" + branch, tip, "clone: " + tip.substr(0, 7), true);
@@ -811,6 +815,20 @@ void update_registry(const fs::path &root, const std::vector<std::string> &tags,
     write_atomically(path, platform_text(pyjson::dump(registry, Style::Indent2)), true);
 }
 
+// actionlog.record(): one line in `.av/actions.jsonl` for the commit, unless AV_ACTION_LOG=0.
+void record_action(const fs::path &root, const std::string &hash) {
+    if (env("AV_ACTION_LOG") == "0") return;
+    std::string actor = env("AV_AUTHOR");
+    Json entry = {{"ts", commit_timestamp()},
+                  {"actor", actor.empty() ? "anonymous" : actor},
+                  {"action", "commit"},
+                  {"details", {{"surface", "commit"}, {"exit_code", 0}, {"args", Json::array({hash})}}},
+                  {"command", nullptr}};
+    // A log that cannot be written never fails the commit it describes.
+    repo::write_and_close(root / ".av" / "actions.jsonl",
+                          platform_text(pyjson::dump(entry, Style::Spaced) + "\n"), true, false);
+}
+
 Outcome commit(const Args &args, const std::string &version) {
     std::optional<std::string> message;
     std::vector<std::string> tags;
@@ -890,6 +908,7 @@ Outcome commit(const Args &args, const std::string &version) {
     if (!staged) fall_back("nothing is staged");
 
     std::string author = env("AV_AUTHOR");
+    if (author.empty()) author = config.value("author", std::string());
     Json data = {{"parents", parent.empty() ? Json::array() : Json::array({parent})},
                  {"author", author.empty() ? "anonymous" : author},
                  {"timestamp", commit_timestamp()},
@@ -924,7 +943,195 @@ Outcome commit(const Args &args, const std::string &version) {
     for (auto &item : entries.items()) item.value()["staged"] = false;
     Json cleared = {{"entries", entries}};  // already in path order, as Python writes it
     write_atomically(root / ".av" / "index", pyjson::dump(cleared, Style::Compact), false);
+    record_action(root, hash);
     return answer_commit(args, version, hash, *message, tags, metrics, !url.empty());
+}
+
+// -- push --------------------------------------------------------------------------------------------------------
+
+constexpr long long kLargestUpload = 64 * 1024 * 1024;  // Python streams anything larger from disk
+
+void sync_file(const fs::path &path) {
+    if (!fs::exists(path)) return;
+#ifdef _WIN32
+    HANDLE file = CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING,
+                              FILE_ATTRIBUTE_NORMAL, nullptr);
+    bool ok = file != INVALID_HANDLE_VALUE && FlushFileBuffers(file);
+    if (file != INVALID_HANDLE_VALUE) CloseHandle(file);
+#else
+    int fd = ::open(path.c_str(), O_RDONLY);
+    bool ok = fd >= 0 && ::fsync(fd) == 0;
+    if (fd >= 0) ::close(fd);
+#endif
+    if (!ok) fall_back("a journalled file cannot be flushed");  // GCOVR_EXCL_LINE an OS fault
+}
+
+// journal.checkpoint(): refs and queue may only change once what the journal describes is durable.
+void checkpoint_journal(const fs::path &root) {
+    fs::path av = root / ".av";
+    std::optional<std::string> data = read_file(av / "journal");
+    if (!data || data->empty()) return;
+    require_applied_journal(root);
+    std::set<fs::path> files = {av / "index", av / "pending_push"};
+    for (std::size_t at = 0; at < data->size();) {
+        std::uint32_t length = 0;
+        for (int i = 3; i >= 0; --i) length = (length << 8) | (unsigned char)(*data)[at + (std::size_t)i];
+        Json record = Json::parse(data->substr(at + 36, length));
+        const std::string hash = record.at("commit").at("hash").get<std::string>();
+        const std::string ref = record.at("ref").get<std::string>();
+        if (!files::is_object_id(hash) || ref.rfind("refs/heads/", 0) != 0 ||
+            !files::rel_path_problem(ref, false).empty())
+            fall_back("an unusual journal record");  // GCOVR_EXCL_LINE a forged journal fails the applied check first
+        files.insert(av / "commits" / (hash + ".json"));
+        files.insert(av / fs::u8path(ref));
+        at += 36 + length;
+    }
+    for (const fs::path &file : files) sync_file(file);
+    std::ofstream(av / "journal", std::ios::binary | std::ios::trunc).close();
+    sync_file(av / "journal");
+}
+
+// The objects a commit's tree names and this store holds (upload_commit_objects).
+void collect_objects(const fs::path &repo, const Json &commit, std::set<std::string> &wanted) {
+    for (const auto &[path, entry] : read_tree(commit)) {
+        std::vector<std::string> parts;
+        for (const Json &p : entry.layers) parts.push_back(p.at("hash").get<std::string>());
+        for (const Json &p : entry.chunks) parts.push_back(p.at("hash").get<std::string>());
+        if (parts.empty()) parts.push_back(entry.hash);
+        for (const std::string &hash : parts)
+            if (have_object(repo, hash)) wanted.insert(hash);
+    }
+}
+
+void upload(const Registry &registry, const fs::path &repo, const std::vector<std::string> &hashes) {
+    std::atomic<std::size_t> next{0};
+    std::mutex mutex;
+    std::string failure;
+    auto work = [&]() {
+        try {
+            net::Client client(registry.url, registry.headers, registry.timeout);
+            for (std::size_t i; (i = next++) < hashes.size();) {
+                const std::string &hash = hashes[i];
+                fs::path file = repo / ".av" / "objects" / hash.substr(0, 2) / hash.substr(2);
+                if ((long long)fs::file_size(file) > kLargestUpload) throw std::runtime_error("a large object");
+                std::optional<std::string> bytes = read_file(file);
+                if (!bytes || bytes->rfind(std::string("AVZ\x01", 4), 0) == 0)
+                    throw std::runtime_error("a compressed or unreadable object");
+                net::Response sent = client.request("POST", "/api/objects/" + hash, *bytes,
+                                                    {{"Content-Type", "application/octet-stream"}});
+                if (sent.status != 201) throw std::runtime_error("an upload answered " + std::to_string(sent.status));
+            }
+        } catch (const std::exception &error) {
+            std::lock_guard<std::mutex> guard(mutex);
+            failure = error.what();
+            next = hashes.size();
+        }
+    };
+    std::vector<std::thread> threads;
+    for (std::size_t i = 1; i < std::min<std::size_t>(8, hashes.size()); ++i) threads.emplace_back(work);
+    if (!hashes.empty()) work();
+    for (std::thread &thread : threads) thread.join();
+    if (!failure.empty()) fall_back(failure);
+}
+
+Outcome push_answer(const Args &args, const std::string &version, long long drained, bool probed,
+                    const std::string &text) {
+    Json data = {{"drained", drained},  {"still_queued", 0},  {"reachable", probed ? Json(true) : Json(nullptr)},
+                 {"tags_pushed", 0},    {"tags_queued", 0},   {"tag_conflicts", Json::array()},
+                 {"remote", "origin"}};
+    return answer(args, version, data, text);
+}
+
+// `av push` of queued commits to the default registry. Any other answer than success is left to Python, which may
+// repeat every request: stored objects and commits are accepted again.
+Outcome push(const Args &args, const std::string &version) {
+    if (!args.rest.empty() && args.rest != std::vector<std::string>{"origin"}) fall_back("an option");
+    if (!env("AV_RUN_ID").empty()) fall_back("AV_RUN_ID is set");
+    Repository repo = open_repository(true);
+    const fs::path av = repo.root / ".av";
+    if (repo.config.contains("remotes") && repo.config["remotes"].contains("cloud") &&
+        repo.config["remotes"]["cloud"].value("sync", false))
+        fall_back("cloud sync is on");
+    for (const char *name : {"pending_tags", "env_snapshot.json"})
+        if (fs::exists(av / name)) fall_back(std::string(name) + " exists");
+    if (!repo.token.empty() && !repo.allow_insecure && !net::may_send_credentials(net::parse_url(repo.url)))
+        fall_back("no token over plain http");
+
+    std::optional<repo::FileLock> lock;
+    lock.emplace(av / "lock", 0);
+    require_applied_journal(repo.root);
+    std::optional<std::string> text = read_file(av / "pending_push");
+    Json queue = text ? Json::parse(*text) : Json::array();
+    if (!queue.is_array()) fall_back("a damaged push queue");
+    if (queue.empty())
+        return push_answer(args, version, 0, false,
+                           coloured("Nothing pending \xE2\x80\x94 all commits are synced.", "32"));
+    lock.reset();  // the network is not waited for under the repository lock
+
+    std::vector<Json> entries, commits;
+    std::set<std::string> objects;
+    for (const Json &entry : queue) {
+        if (entry.contains("remote") && entry["remote"] != "origin") fall_back("a commit queued for another remote");
+        const std::string hash = entry.at("commit_hash").get<std::string>();
+        if (!files::is_object_id(hash)) fall_back("an unusual queue entry");
+        std::optional<std::string> stored = read_file(av / "commits" / (hash + ".json"));
+        if (!stored) fall_back("a queued commit file is missing");
+        entries.push_back(entry);
+        commits.push_back(Json::parse(*stored));
+        collect_objects(repo.root, commits.back(), objects);
+    }
+
+    Registry registry(repo.url, repo.token, repo.allow_insecure);
+    const net::Headers json = {{"Content-Type", "application/json"}};
+    if (!objects.empty()) {
+        Json wanted = Json(std::vector<std::string>(objects.begin(), objects.end()));
+        net::Response checked = registry.client->request("POST", "/api/sync/batch-objects",
+                                                         pyjson::dump(wanted, Style::Compact), json);
+        if (checked.status != 200) fall_back("the object check answered " + std::to_string(checked.status));
+        const Json answered = parse_untrusted(checked.body);
+        for (const Json &found : answered.at("found")) objects.erase(found.get<std::string>());
+        upload(registry, repo.root, std::vector<std::string>(objects.begin(), objects.end()));
+    }
+    std::set<std::string> delivered;
+    for (std::size_t i = 0; i < entries.size(); ++i) {
+        net::Response stored = registry.client->request("POST", "/api/commits",
+                                                        pyjson::dump(commits[i], Style::Compact), json);
+        // A plain-text 409 is this same commit, already stored; a JSON one is a different commit under its hash.
+        bool already = stored.status == 409 && stored.body.rfind("{", 0) != 0;
+        if (stored.status != 201 && !already) fall_back("the commit answered " + std::to_string(stored.status));
+        const Json ref = entries[i].value("ref_name", Json());
+        if (ref.is_string() && !ref.get<std::string>().empty()) {
+            const std::string name = ref.get<std::string>();
+            if (name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-/") !=
+                    std::string::npos ||
+                name.find("..") != std::string::npos)
+                fall_back("an unusual ref name");
+            Json body = {{"commit_hash", entries[i]["commit_hash"]}};
+            const Json parents = commits[i].value("parents", Json::array());
+            if (!parents.empty()) body["expected_hash"] = parents[0];
+            net::Response moved = registry.client->request("PUT", "/api/refs/" + name,
+                                                           pyjson::dump(body, Style::Compact), json);
+            if (moved.status != 200) fall_back("the ref answered " + std::to_string(moved.status));
+        }
+        delivered.insert(entries[i]["commit_hash"].get<std::string>());
+    }
+
+    // remove_pending_push(): what another process queued meanwhile stays.
+    lock.emplace(av / "lock", 10000);
+    checkpoint_journal(repo.root);
+    repo::FileLock queue_lock(av / "queue.lock", 10000);
+    Json remaining = Json::array();
+    std::optional<std::string> now = read_file(av / "pending_push");
+    for (const Json &entry : now ? Json::parse(*now) : Json::array())
+        if (!delivered.count(entry.value("commit_hash", std::string())) ||
+            entry.value("remote", std::string("origin")) != "origin")
+            remaining.push_back(entry);
+    if (remaining.empty())
+        fs::remove(av / "pending_push");
+    else
+        write_atomically(av / "pending_push", pyjson::dump(remaining, Style::Compact), true);
+    return push_answer(args, version, (long long)delivered.size(), true,
+                       coloured("[OK] Pushed " + std::to_string(delivered.size()) + " commit(s) to origin", "32"));
 }
 
 // -- status -------------------------------------------------------------------------------------------------------
@@ -1069,7 +1276,7 @@ std::optional<Outcome> run(const std::vector<std::string> &argv, const std::stri
         i = 2;
     }
     // GCOVR_EXCL_START the launcher only calls this with one of these names present
-    const std::set<std::string> native = {"fetch", "clone", "pull", "commit", "status"};
+    const std::set<std::string> native = {"fetch", "clone", "pull", "commit", "status", "push"};
     if (i >= argv.size() || !native.count(argv[i])) {
         why = "not_a_native_command";
         return std::nullopt;
@@ -1086,6 +1293,7 @@ std::optional<Outcome> run(const std::vector<std::string> &argv, const std::stri
         require_plain_environment();
         if (args.command == "fetch") return fetch(args, version);
         if (args.command == "clone") return clone(args, version);
+        if (args.command == "push") return push(args, version);
         return pull(args, version);
     } catch (const ignore::Unsupported &unsupported) {
         why = unsupported.why;

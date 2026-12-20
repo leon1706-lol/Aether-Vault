@@ -66,3 +66,11 @@ No unsaved work was destroyed.
 |---|---|---|
 | Major | `stash pop` replaced a newer committed version without saying so | Fixed: refused without `--force` |
 | Minor | `rm --cached` drops a version that was only added; unrelated edits block a merge; no conflict markers | Left open |
+
+# Follow-up (2026-12-20)
+
+The items left open above are fixed: `switch`, `checkout -b`, `commit -a`, `restore` without `--source`,
+`merge --markers`, `stash -u` and stashed deletions, `rm --cached` keeping an added version, and merges that leave
+unrelated edits alone. `push NAME` works, the dry run says what it kept, and `av config --author` replaces `anonymous`.
+Not re-run with participants. Still the owner's: the licence drafts. By design: no copy to a folder or bucket without a
+registry.

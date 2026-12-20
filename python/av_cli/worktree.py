@@ -37,6 +37,16 @@ def remove_tracked(repo_root: Path, paths, *, cached: bool = False, force: bool 
             if not matches:
                 raise WorktreeError(f"Path '{raw}' is not tracked.")
             selected |= matches
+        if cached and not force:
+            # --cached keeps the file, so only an added version that the file no longer holds would be lost.
+            gone = sorted(rel for rel in _only_staged(repo_root, idx, selected)
+                          if not (repo_root / rel).is_file()
+                          or core.hash_file_safe(str(repo_root / rel)) != idx.entries[rel]["hash"])
+            if gone:
+                raise WorktreeError(
+                    f"The added version of {', '.join(gone[:5])} is in no commit and differs from the file. Commit it "
+                    "first, or use --force to drop it. Nothing was removed.",
+                    {"dirty_paths": gone[:20], "dirty_count": len(gone)})
         if not (cached or force) and (lost := sorted(
                 {*_unrecorded(repo_root, {rel: {} for rel in selected}), *_only_staged(repo_root, idx, selected)})):
             raise WorktreeError(
@@ -253,8 +263,55 @@ def list_branches(repo_root: Path) -> list[dict]:
     return [{"name": p.name, "current": p.name == current} for p in sorted(heads.iterdir(), key=lambda p: p.name)]
 
 
-def create_branch(repo_root: Path, name: str) -> str | None:
-    """Creates branch `name` at HEAD; returns the commit it starts at (None before the first commit)."""
+def attach(repo_root: Path, name: str) -> None:
+    """Points HEAD at branch `name`, which starts where HEAD already is."""
+    from . import refs
+
+    with RepoLock(repo_root):
+        if (repo_root / ".av" / "last_conflict.json").exists() or (repo_root / ".av" / "merge_state.json").exists():
+            from . import mergeflow
+
+            if mergeflow.in_progress(repo_root):
+                (repo_root / ".av" / "refs" / "heads" / name).unlink(missing_ok=True)
+                raise WorktreeError("A merge is in progress: `av merge --continue` or `av merge --abort` first.")
+        refs.set_head(repo_root, f"ref: refs/heads/{name}", f"checkout: moving to {name}")
+
+
+def branch_from(repo_root: Path, name: str, start: str, *, force: bool, checkout_to) -> dict:
+    """Creates `name` at `start` and checks it out; a refused checkout leaves no branch behind."""
+    from .refs import RevisionError
+
+    try:
+        commit_hash = core.resolve_rev(repo_root, start)
+    except RevisionError as exc:
+        raise WorktreeError(f"Commit '{start}' not found." if exc.reason != "ambiguous_revision" else str(exc)) from None
+    if not (repo_root / ".av" / "commits" / f"{commit_hash}.json").exists():
+        raise WorktreeError(f"Commit '{start}' not found.")
+    create_branch(repo_root, name, commit_hash)
+    try:
+        return checkout_to(repo_root, name, force)
+    except BaseException:
+        delete_branch(repo_root, name, force=True)
+        raise
+
+
+def stage_tracked(repo_root: Path, idx) -> None:
+    """`av commit -a`: stages every changed or deleted tracked file."""
+    from . import attributes
+
+    threshold = core.load_config(repo_root).get("lfs_threshold_mb", 50) * 1024 * 1024
+    rules = attributes.load_attributes(repo_root)
+    _, modified, deleted, _ = core.compute_status(repo_root, idx)
+    for rel in sorted(modified):
+        core.stage_one_file(repo_root, idx, threshold, repo_root / rel, rel, attributes.flags_for(rules, rel))
+    for rel in sorted(deleted):
+        idx.stage_removal(rel)
+        core.remove_file_and_pointer(repo_root, rel)
+    idx.save()
+
+
+def create_branch(repo_root: Path, name: str, start: str | None = None) -> str | None:
+    """Creates branch `name` at `start` or HEAD; returns the commit it starts at (None before the first commit)."""
     from . import refs
 
     head_path = repo_root / ".av" / "HEAD"
@@ -267,6 +324,7 @@ def create_branch(repo_root: Path, name: str) -> str | None:
                 commit_hash = ref_path.read_text().strip()
         else:
             commit_hash = head
+    commit_hash = start or commit_hash
     try:
         refs.validate_ref_name(name)
     except ValueError as exc:

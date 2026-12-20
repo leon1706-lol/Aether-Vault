@@ -76,6 +76,7 @@ from .fsutil import (
     replaying,
     atomic_write_json_compact,
     atomic_write_text,
+    make_private,
     find_commit_file,
     read_text_with_retry,
 )
@@ -707,6 +708,9 @@ def load_config(repo_root: Path) -> dict:
     if config_path.exists():
         try:
             st = config_path.stat()
+            if st.st_mode & 0o077 and os.name != "nt":
+                make_private(config_path)  # written by an older av; it may hold the registry token
+                st = config_path.stat()
             cache_key = str(config_path)
             cached = _config_cache.get(cache_key)
             if cached is not None and cached[0] == st.st_mtime_ns and cached[1] == st.st_size:
@@ -742,7 +746,7 @@ def load_config(repo_root: Path) -> dict:
 def save_config(repo_root: Path, config: dict) -> None:
     config_path = repo_root / ".av" / "config"
     config_path.parent.mkdir(parents=True, exist_ok=True)
-    atomic_write_text(config_path, json.dumps(config, indent=2))
+    atomic_write_text(config_path, json.dumps(config, indent=2), private=True)
     # Refresh the cache with exactly what was just written, so a load_config() call right
     # after a save_config() call (a very common pattern: `cfg = load_config(...);
     # cfg["x"] = y; save_config(repo_root, cfg)`) sees the new value immediately rather than
@@ -770,7 +774,7 @@ def _main_only_command(path: str) -> click.Command:
     def refuse(**_kwargs) -> None:
         fail(None, "edition_required", editions.requirement_message(), command=path)
 
-    return click.Command(path.split()[-1], callback=refuse, add_help_option=False, help="Needs AV Main. What it does: https://aether-vault.app/docs/reference/editions/",
+    return click.Command(path.split()[-1], callback=refuse, add_help_option=False, help="Needs AV Main. What it does: https://leon1706-lol.github.io/Aether-Vault/docs/reference/editions/",
                          params=[click.Argument(["args"], nargs=-1, type=click.UNPROCESSED)],
                          context_settings={"ignore_unknown_options": True, "allow_extra_args": True})
 
@@ -943,6 +947,11 @@ class _AuthRetryGroup(click.Group):
             # The info line above already told the human what happened; exit 12 (not 0)
             # because THIS invocation still did nothing — the caller must re-run it.
             sys.exit(EXIT_AUTH_FAILED)
+
+
+def commit_author(cfg: dict) -> str:
+    """AV_AUTHOR, else the name set with `av config --author`, else "anonymous"."""
+    return os.environ.get("AV_AUTHOR") or cfg.get("author") or "anonymous"
 
 
 def load_registry(repo_root: Path) -> dict:
@@ -1921,7 +1930,7 @@ def _compute_stage_result(
     }
 
 
-def apply_stage_result(idx: Index, result: dict) -> None:
+def apply_stage_result(idx: Index, result: dict, quiet: bool = False) -> None:
     """Applies one `_compute_stage_result()` result to the index and prints its message --
     the only part of staging that touches shared state, so callers (sequential or the
     parallel `add` in cmd_staging.py) always run this on the main thread, one result at a
@@ -1934,7 +1943,7 @@ def apply_stage_result(idx: Index, result: dict) -> None:
         idx.entries[result["rel_path"]]["layers"] = result["layers"]
     if result["chunks"]:
         idx.entries[result["rel_path"]]["chunks"] = result["chunks"]
-    if current_output_mode() != "json":
+    if not quiet and current_output_mode() != "json":
         click.secho(result["message"], fg="green")
 
 
@@ -1945,6 +1954,7 @@ def stage_one_file(
     fpath: Path,
     rel_path: str,
     attr_flags: set | None = None,
+    quiet: bool = False,
 ) -> bool:
     """Hashes and stores a single file's current content and records it in the index.
     Returns whether anything actually changed. Thin sequential wrapper around
@@ -1957,7 +1967,7 @@ def stage_one_file(
     )
     if result is None:
         return False
-    apply_stage_result(idx, result)
+    apply_stage_result(idx, result, quiet)
     return True
 
 
@@ -2433,7 +2443,7 @@ def _commit_staged_locked(
 
     commit_data: dict = {
         "parents": parents,
-        "author": os.environ.get("AV_AUTHOR", "anonymous"),
+        "author": commit_author(load_config(repo_root)),
         "timestamp": _dt.datetime.now(_dt.timezone.utc).isoformat(),
         "message": message,
         "tree": tree,
@@ -2746,7 +2756,20 @@ def _clear_the_way(repo_root: Path, old_paths, tree: dict) -> None:
         remove_file_and_pointer(repo_root, rel_path)
 
 
-def _materialize_tree(repo_root: Path, client: "VaultClient", tree: dict, idx: Index, verify: bool = False) -> None:
+def merge_blockers(repo_root: Path, idx: Index, ours: dict, result: dict, theirs: dict,
+                   extra: set[str] | None = None) -> tuple[list[str], set[str]]:
+    """(paths that stop a merge from `ours` to `result`, locally changed paths it leaves alone). As in Git, only a
+    staged change or an edit to a file the merge itself changes is in the way."""
+    changed = {p for p in {*ours, *result} if (ours.get(p) or {}).get("hash") != (result.get(p) or {}).get("hash")}
+    changed |= extra or set()
+    dirty = set(_collect_dirty_paths(repo_root, idx, theirs))
+    staged = {rel for rel, entry in idx.entries.items() if entry.get("staged")} | set(idx.removed)
+    blocked = staged | (dirty & changed)
+    return sorted(blocked), dirty - blocked
+
+
+def _materialize_tree(repo_root: Path, client: "VaultClient", tree: dict, idx: Index, verify: bool = False,
+                      keep: set[str] | None = None) -> None:
     """Makes the index and the working tree match a flat commit tree. The one shared
     restore path behind `checkout`, `av clone`, and `av pull`: replaces idx.entries,
     deletes working files the tree no longer contains, then re-stats every entry and
@@ -2802,6 +2825,9 @@ def _materialize_tree(repo_root: Path, client: "VaultClient", tree: dict, idx: I
     else:
         # The preflight above made every object local (one batched round trip), so nothing below downloads.
         for rel_path, info in tree.items():
+            if keep and rel_path in keep and rel_path in old_entries:
+                idx.entries[rel_path] = old_entries[rel_path]  # the local edit stays, and still reads as one
+                continue
             h = info["hash"]
             size = info.get("size", 0)
             file_type = info.get("type", "file")
@@ -2831,7 +2857,7 @@ def _materialize_tree(repo_root: Path, client: "VaultClient", tree: dict, idx: I
     # flag, so `av status` reports a clean tree right after checkout.
     for rel_path, entry in idx.entries.items():
         fpath = repo_root / rel_path
-        if fpath.exists():
+        if fpath.exists() and not (keep and rel_path in keep):
             m = get_file_meta_safe(str(fpath))
             entry["size"] = m["size"]
             entry["mtime_ns"] = m["mtime_ns"]

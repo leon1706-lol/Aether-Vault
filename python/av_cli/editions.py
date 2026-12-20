@@ -17,7 +17,7 @@ CONFIG_KEY = "edition"
 LITE_COMMANDS = frozenset("""
     account add auth billing branch capabilities checkout clone cloud commit completion config daemon diff doctor
     edition fetch file fsck gc hardware help init list-meta log login logout ls-files ls-tree merge pull push reflog
-    remote reset restore revert rm show stash stats status tag trial unstage update upgrade verify whoami
+    remote reset restore revert rm show stash stats status switch tag trial unstage update upgrade verify whoami
 """.split())
 
 # Every other top-level command. Listed so that a new command cannot be added without choosing its edition.

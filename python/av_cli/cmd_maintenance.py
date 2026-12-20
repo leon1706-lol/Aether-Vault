@@ -45,6 +45,7 @@ def gc(compress: bool, decompress: bool, local: bool, dry_run: bool, grace: str)
         verb = "Would delete" if dry_run else "Deleted"
         click.secho(f"[OK] {verb} {stats['objects_removed']} unreferenced object(s) and "
                     f"{stats['temp_files_removed']} leftover file(s), {stats['bytes_freed']:,} bytes", fg="green")
+        click.echo(f"  Kept {stats['kept_referenced']} object(s) that commits, the index, stashes or queues still name.")
         if stats["kept_within_grace"]:
             click.echo(f"  Kept {stats['kept_within_grace']} newer than --grace {grace}.")
         return

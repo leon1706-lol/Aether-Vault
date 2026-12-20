@@ -13,6 +13,8 @@ from .core import (
     _finalize_commit,
     _init_repo_structure,
     _materialize_tree,
+    merge_blockers,
+    commit_author,
     require_remote,
 )
 
@@ -311,8 +313,10 @@ def pull(force: bool, remote_name: str | None) -> None:
     idx = Index(repo_root)
     tip_data = sync.load_local_commit(repo_root, remote_tip)
     tree = tip_data.get("tree", {}) if tip_data else {}
+    keep: set[str] = set()
     if not force:
-        dirty = _collect_dirty_paths(repo_root, idx, tree)  # with the tree: untracked files it would replace too
+        before = (sync.load_local_commit(repo_root, local_tip) or {}).get("tree", {}) if local_tip else {}
+        dirty, keep = merge_blockers(repo_root, idx, before, tree, tree)
         if dirty:
             if not output_is_json(ctx):
                 click.secho(
@@ -328,7 +332,7 @@ def pull(force: bool, remote_name: str | None) -> None:
                  quiet_text=True)
 
     sync.ensure_objects_local(repo_root, client, tree)
-    _materialize_tree(repo_root, client, tree, idx)
+    _materialize_tree(repo_root, client, tree, idx, keep=keep)
     from . import refs as _refs
 
     _refs.write_ref(repo_root, f"refs/heads/{branch}", remote_tip, "pull: fast-forward")
@@ -369,13 +373,16 @@ def pull(force: bool, remote_name: str | None) -> None:
               help="Create the merge commit once every conflict is resolved.")
 @click.option("--abort", "abort_merge", is_flag=True, default=False,
               help="Forget the conflicting merge and restore this branch's files.")
+@click.option("--markers", is_flag=True, default=False,
+              help="On conflict, write both versions into each conflicting text file between <<<<<<< and >>>>>>>.")
 def merge(target: str | None, message: str | None, policy_ours: bool, policy_theirs: bool,
           no_ff: bool, force: bool, conflict_report_path: str | None, resolve_path: str | None,
-          continue_merge: bool, abort_merge: bool) -> None:
+          continue_merge: bool, abort_merge: bool, markers: bool) -> None:
     """Merge another branch or commit into the current branch. Tree-level three-way merge
     against the nearest common ancestor: per file, whichever side changed wins; if BOTH
     sides changed the same file differently, the merge aborts cleanly and lists the
-    conflicts for --ours/--theirs to resolve."""
+    conflicts for --ours/--theirs to resolve. --markers writes both versions into the
+    text files instead, to be edited, added with `av add` and finished with --continue."""
     from .client import VaultClient
     from . import sync
     from .merge import find_merge_base, three_way_tree_merge, tree_is_flat, summarize_changes
@@ -385,10 +392,10 @@ def merge(target: str | None, message: str | None, policy_ours: bool, policy_the
     cfg = load_config(repo_root)
     idx = Index(repo_root)
 
-    if resolve_path or continue_merge or abort_merge:
+    if resolve_path or continue_merge or abort_merge or (markers and not target):
         _merge_step(ctx, repo_root, cfg, target=target, message=message, resolve_path=resolve_path,
                     continue_merge=continue_merge, abort_merge=abort_merge, ours=policy_ours, theirs=policy_theirs,
-                    force=force)
+                    force=force, markers=markers)
         return
     if not target:
         fail(ctx, "validation", "Name the branch or commit to merge.")
@@ -463,13 +470,21 @@ def merge(target: str | None, message: str | None, policy_ours: bool, policy_the
         click.secho("Already up to date.")
         return
 
-    dirty = _collect_dirty_paths(repo_root, idx, (load(theirs) or {}).get("tree"))
+    ours_tree = (load(ours) or {}).get("tree", {})
+    theirs_tree = (load(theirs) or {}).get("tree", {})
+    base_tree = (load(base) or {}).get("tree", {}) if base else {}
+    if not all(tree_is_flat(t) for t in (base_tree, ours_tree, theirs_tree)):
+        fail(ctx, "validation",
+             "Merge targets a legacy-format commit ({code/artifacts} tree); "
+             "only unified flat-tree commits (post-PR #8) can be merged.")
+
     fast_forward = base == ours
+    merged, conflicts = three_way_tree_merge(base_tree, ours_tree, theirs_tree)
+    dirty, keep = merge_blockers(repo_root, idx, ours_tree, theirs_tree if fast_forward and not no_ff else merged,
+                                 theirs_tree, set(conflicts))
     if fast_forward and not no_ff and not dirty:
-        tip_data = load(theirs) or {}
-        tree = tip_data.get("tree", {})
-        sync.ensure_objects_local(repo_root, client, tree)
-        _materialize_tree(repo_root, client, tree, idx)
+        sync.ensure_objects_local(repo_root, client, theirs_tree)
+        _materialize_tree(repo_root, client, theirs_tree, idx, keep=keep)
         from . import refs as _refs
 
         _refs.write_ref(repo_root, f"refs/heads/{branch}", theirs, f"merge {target}: fast-forward")
@@ -496,17 +511,6 @@ def merge(target: str | None, message: str | None, policy_ours: bool, policy_the
              data={"dirty": dirty[:20], "remediation": ["av commit -m ...", "av stash"]},
              quiet_text=True)
 
-    base_tree = (load(base) or {}).get("tree", {}) if base else {}
-    ours_tree = (load(ours) or {}).get("tree", {})
-    theirs_data = load(theirs) or {}
-    theirs_tree = theirs_data.get("tree", {})
-
-    if not all(tree_is_flat(t) for t in (base_tree, ours_tree, theirs_tree)):
-        fail(ctx, "validation",
-             "Merge targets a legacy-format commit ({code/artifacts} tree); "
-             "only unified flat-tree commits (post-PR #8) can be merged.")
-
-    merged, conflicts = three_way_tree_merge(base_tree, ours_tree, theirs_tree)
     if conflicts and not (policy_ours or policy_theirs):
         # Run attribution on the conflict path too, matching pull's divergence message --
         # reuses _tip_run_id so an agent sees WHICH runs collided, not just which files.
@@ -520,7 +524,7 @@ def merge(target: str | None, message: str | None, policy_ours: bool, policy_the
         if not output_is_json(ctx):
             click.secho(
                 f"Merge conflicts in {len(conflicts)} file(s) — both branches changed them "
-                "differently. Nothing was modified. Resolve with:",
+                "differently. Resolve with:",
                 fg="red",
             )
             for p in conflicts[:20]:
@@ -529,6 +533,7 @@ def merge(target: str | None, message: str | None, policy_ours: bool, policy_the
                 click.echo(f"  … and {len(conflicts) - 20} more")
             click.secho(
                 '  av merge --resolve PATH --ours|--theirs   one file at a time, then av merge --continue\n'
+                '  av merge --markers           write both versions into the text files and edit them\n'
                 '  av merge <target> --ours     keep this branch\'s versions\n'
                 '  av merge <target> --theirs   take the target\'s versions',
                 fg="yellow",
@@ -556,18 +561,27 @@ def merge(target: str | None, message: str | None, policy_ours: bool, policy_the
         if conflict_report_path:
             Path(conflict_report_path).write_text(json.dumps(report, indent=2), encoding="utf-8")
             report_paths.append(str(conflict_report_path))
+        marked = None
+        if markers:
+            from . import mergeflow
+
+            marked = mergeflow.write_markers(repo_root, client)
         if not output_is_json(ctx):
             click.secho(f"  Conflict report written: {default_report_path}", fg="cyan")
+            if marked:
+                _say_marked(marked)
 
+        changed = (f"Conflict markers were written to {len(marked['marked'])} file(s)." if marked and marked["marked"]
+                   else "Nothing was modified.")
         fail(ctx, "merge_conflict",
-             f"Merge conflicts in {len(conflicts)} file(s) — both branches changed them "
-             "differently. Nothing was modified.",
+             f"Merge conflicts in {len(conflicts)} file(s) — both branches changed them differently. {changed}",
              data={
                  "conflicts": conflicts[:20], "conflict_count": len(conflicts),
                  "ours": ours, "theirs": theirs,
                  "ours_run_id": ours_run, "theirs_run_id": theirs_run,
                  "remediation": remediation,
                  "report_paths": report_paths,
+                 **({"markers": marked} if marked else {}),
              }, quiet_text=True)
 
     policy_side = ours_tree if policy_ours else theirs_tree
@@ -586,7 +600,7 @@ def merge(target: str | None, message: str | None, policy_ours: bool, policy_the
     # from disk twice more -- nothing in this function writes to it between that load and
     # here, and `_materialize_tree` replaces `idx.entries` wholesale anyway, so a fresh
     # re-read would just discard what it loads.
-    _materialize_tree(repo_root, client, merged, idx)
+    _materialize_tree(repo_root, client, merged, idx, keep=keep)
 
     finalize_result: dict = {}
     merge_hash = _write_merge_commit(ctx, repo_root, cfg, client, idx, merged, ours=ours, theirs=theirs,
@@ -621,11 +635,15 @@ def _write_merge_commit(ctx, repo_root, cfg, client, idx, merged: dict, *, ours:
     head_path = repo_root / ".av" / "HEAD"
     branch = head_path.read_text().strip().split("refs/heads/", 1)[1]
     sync.ensure_objects_local(repo_root, client, merged)
-    # `_materialize_tree` replaces idx.entries wholesale, so the already-loaded index is reused.
-    _materialize_tree(repo_root, client, merged, idx)
+    # `_materialize_tree` replaces idx.entries wholesale, so the already-loaded index is reused. Local edits to
+    # files the merge leaves as they were stay.
+    before = (sync.load_local_commit(repo_root, ours) or {}).get("tree", {})
+    keep = {p for p in _collect_dirty_paths(repo_root, idx)
+            if (before.get(p) or {}).get("hash") == (merged.get(p) or {}).get("hash")}
+    _materialize_tree(repo_root, client, merged, idx, keep=keep)
     commit_data = {
         "parents": [ours, theirs],
-        "author": os.environ.get("AV_AUTHOR", "anonymous"),
+        "author": commit_author(cfg),
         "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "message": message,
         "tree": merged,
@@ -643,17 +661,33 @@ def _write_merge_commit(ctx, repo_root, cfg, client, idx, merged: dict, *, ours:
     )
 
 
+def _say_marked(result: dict) -> None:
+    for path in result["marked"]:
+        click.echo(f"  marked     {path}")
+    for path in result["not_marked"]:
+        click.echo(f"  not marked {path} (not a text file on both sides: use --resolve PATH --ours|--theirs)")
+    if result["marked"]:
+        click.secho("Edit the marked files, `av add` them, then `av merge --continue`.", fg="yellow")
+
+
 def _merge_step(ctx, repo_root, cfg, *, target, message, resolve_path, continue_merge, abort_merge, ours, theirs,
-                force):
-    """`--resolve`, `--continue` and `--abort` of a conflicting merge."""
+                force, markers):
+    """`--resolve`, `--continue`, `--abort` and `--markers` of a conflicting merge."""
     from . import mergeflow
     from .client import VaultClient
 
-    if sum(map(bool, (resolve_path, continue_merge, abort_merge))) != 1 or target:
-        fail(ctx, "validation", "Use exactly one of --resolve PATH, --continue or --abort, without a branch.")
+    if sum(map(bool, (resolve_path, continue_merge, abort_merge, markers))) != 1 or target:
+        fail(ctx, "validation", "Use exactly one of --resolve PATH, --continue, --abort or --markers, without a branch.")
     if resolve_path and ours == theirs:
         fail(ctx, "validation", "--resolve needs exactly one of --ours or --theirs.")
     client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
+    if markers:
+        result = mergeflow.write_markers(repo_root, client, force=force)
+        if output_is_json(ctx):
+            emit_json(ctx, "merge", data=result)
+            return
+        _say_marked(result)
+        return
     if abort_merge:
         result = mergeflow.abort(repo_root, client, force=force)
         if output_is_json(ctx):

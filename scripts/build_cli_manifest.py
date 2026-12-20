@@ -18,7 +18,7 @@ PARITY = ROOT / "docs" / "reference" / "desktop-parity.md"
 #: Section of the Commands screen -> the top-level commands shown there.
 SECTIONS: dict[str, tuple[str, ...]] = {
     "Work": ("init", "clone", "status", "add", "unstage", "rm", "commit", "push", "pull", "fetch", "diff", "log",
-             "show", "checkout", "restore", "reset", "revert", "merge", "branch", "tag", "stash", "reflog", "graph",
+             "show", "checkout", "switch", "restore", "reset", "revert", "merge", "branch", "tag", "stash", "reflog", "graph",
              "verify", "ls-files", "ls-tree", "file", "list-meta", "gc", "remote", "config", "stats", "doctor", "update",
              "fsck", "edition", "capabilities", "upgrade", "hardware"),
     "Runs": ("run", "compare", "sweep", "lineage", "search", "replay", "replay-actions", "env", "repro", "context",

@@ -2715,8 +2715,17 @@
      "name": "target",
      "kind": "argument",
      "type": "text",
-     "required": true,
+     "required": false,
      "multiple": false
+    },
+    {
+     "name": "new_branch",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "-b",
+     "help": "Create branch NAME (at TARGET, if given) and switch to it."
     },
     {
      "name": "force",
@@ -2989,6 +2998,15 @@
      "multiple": false,
      "flag": "--message",
      "help": "Commit message."
+    },
+    {
+     "name": "stage_all",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--all",
+     "help": "Stage every changed or deleted tracked file first (new files still need `av add`)."
     },
     {
      "name": "tags",
@@ -3279,6 +3297,15 @@
       "on",
       "off"
      ]
+    },
+    {
+     "name": "author",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--author",
+     "help": "Name recorded as the author of commits in this repo (AV_AUTHOR overrides it; default: anonymous)."
     }
    ],
    "destructive": false,
@@ -6488,6 +6515,15 @@
      "multiple": false,
      "flag": "--abort",
      "help": "Forget the conflicting merge and restore this branch's files."
+    },
+    {
+     "name": "markers",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--markers",
+     "help": "On conflict, write both versions into each conflicting text file between <<<<<<< and >>>>>>>."
     }
    ],
    "destructive": false,
@@ -8244,6 +8280,13 @@
      "help": "Compress large objects this command stores or sends (default: AV_COMPRESS, then `av config --compression`, then off)."
     },
     {
+     "name": "remote_arg",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": false
+    },
+    {
      "name": "remote_name",
      "kind": "option",
      "type": "text",
@@ -9606,7 +9649,7 @@
      "name": "source",
      "kind": "option",
      "type": "text",
-     "required": true,
+     "required": false,
      "multiple": false,
      "flag": "--source",
      "help": "Where to restore from: a commit hash (or unique prefix), a tag, a branch, HEAD or HEAD~1."
@@ -10932,7 +10975,7 @@
    "path": [
     "stash"
    ],
-   "help": "Temporarily shelve uncommitted changes (staged + modified tracked files).",
+   "help": "Temporarily shelve uncommitted changes: staged, modified and deleted tracked files.",
    "params": [
     {
      "name": "message",
@@ -10942,6 +10985,15 @@
      "multiple": false,
      "flag": "--message",
      "help": "Optional label for this stash."
+    },
+    {
+     "name": "include_untracked",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--include-untracked",
+     "help": "Also shelve untracked files."
     }
    ],
    "destructive": false,
@@ -11059,6 +11111,15 @@
      "multiple": false,
      "flag": "--message",
      "help": "Optional label for this stash."
+    },
+    {
+     "name": "include_untracked",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--include-untracked",
+     "help": "Also shelve untracked files."
     }
    ],
    "destructive": false,
@@ -11860,6 +11921,53 @@
    "section": "Runs",
    "exempt": null,
    "edition": "main"
+  },
+  {
+   "path": [
+    "switch"
+   ],
+   "help": "Switch to the branch NAME, or create one with -c.",
+   "params": [
+    {
+     "name": "compress",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--compress",
+     "help": "Compress large objects this command stores or sends (default: AV_COMPRESS, then `av config --compression`, then off)."
+    },
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": false
+    },
+    {
+     "name": "new_branch",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--create",
+     "help": "Create branch NEW and switch to it; NAME, if given, is where it starts."
+    },
+    {
+     "name": "force",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--force",
+     "help": "Discard uncommitted local changes instead of aborting."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Work",
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [

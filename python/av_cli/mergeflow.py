@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from . import core
@@ -62,9 +63,9 @@ def load_state(repo_root: Path) -> dict:
     return state
 
 
-def _dirty_besides(repo_root: Path, resolved, theirs_tree: dict) -> list[str]:
-    idx = Index(repo_root)
-    found = core._collect_dirty_paths(repo_root, idx, theirs_tree)  # untracked files the merge would replace too
+def _dirty_besides(repo_root: Path, resolved, ours_tree: dict, merged: dict, theirs_tree: dict) -> list[str]:
+    """Local changes in the way, leaving out the conflicting files (and what was chosen for them)."""
+    found, _ = core.merge_blockers(repo_root, Index(repo_root), ours_tree, merged, theirs_tree)
     return [p for p in found if p not in resolved]
 
 
@@ -92,11 +93,14 @@ def _by_hand(idx: Index, conflicts) -> dict[str, dict | None]:
     return found
 
 
-def _refuse_to_lose(repo_root: Path, about_to_write: dict[str, dict | None], force: bool, hint: str) -> None:
-    """Raises when a file this step would overwrite holds content that is in no commit."""
+def _refuse_to_lose(repo_root: Path, about_to_write: dict[str, dict | None], force: bool, hint: str,
+                    marked: dict[str, str] | None = None) -> None:
+    """Raises when a file this step would overwrite holds content that is in no commit. `marked` names the files
+    av itself wrote conflict markers into: unedited, they hold nothing of the user's."""
     from .worktree import _unrecorded
 
     lost = [] if force else _unrecorded(repo_root, {rel: entry or {} for rel, entry in about_to_write.items()})
+    lost = [rel for rel in lost if core.hash_file_safe(str(repo_root / rel)) != (marked or {}).get(rel)]
     if lost:
         raise MergeFlowError(f"{', '.join(lost[:5])}: edits that are in no commit would be lost. {hint} "
                              "--force overwrites them. Nothing was written.")
@@ -110,24 +114,86 @@ def _put(repo_root: Path, client, rel_path: str, entry: dict | None) -> None:
                           entry.get("chunks", []), verify=True)
 
 
+def _stored_text(repo_root: Path, digest: str) -> str | None:
+    from av_server import objcodec
+
+    from .markers import LIMIT, as_text
+
+    data = bytearray()
+    for block in objcodec.iter_object(repo_root / ".av" / "objects" / digest[:2] / digest[2:]):
+        data += block
+        if len(data) > LIMIT:
+            return None
+    return as_text(bytes(data))
+
+
+def _marked(repo_root: Path, digest: str) -> bool:
+    from .markers import has_markers
+
+    try:
+        return has_markers(_stored_text(repo_root, digest) or "")
+    except OSError:
+        return False
+
+
+def write_markers(repo_root: Path, client, *, force: bool = False) -> dict:
+    """Writes both sides into each conflicting text file, between conflict markers. The user edits and `av add`s them."""
+    from . import sync
+    from .markers import merge_text
+
+    with RepoLock(repo_root):
+        state = load_state(repo_root)
+        ours_tree, theirs_tree, _, conflicts = _sides(repo_root, state["ours"], state["theirs"])
+        base = find_merge_base(lambda h: load_local_commit(repo_root, h), state["ours"], state["theirs"])
+        base_tree = (load_local_commit(repo_root, base) or {}).get("tree", {}) if base else {}
+        texts: dict[str, str] = {}
+        skipped = []
+        for rel in conflicts:
+            if rel in state["resolutions"]:
+                continue
+            sides = [tree.get(rel) for tree in (base_tree, ours_tree, theirs_tree)]
+            # An id from someone else's commit names a file under objects/: anything but a hash is never opened.
+            if not (sides[1] and sides[2]) or any(
+                    s and (s.get("layers") or s.get("chunks") or not re.fullmatch("[0-9a-f]{64}", str(s.get("hash"))))
+                    for s in sides):
+                skipped.append(rel)
+                continue
+            for entry in filter(None, sides):
+                sync.ensure_objects_local(repo_root, client, {rel: entry})
+            base_text, ours_text, theirs_text = (_stored_text(repo_root, s["hash"]) if s else "" for s in sides)
+            if None in (base_text, ours_text, theirs_text):
+                skipped.append(rel)
+                continue
+            texts[rel] = merge_text(base_text, ours_text, theirs_text, f"ours ({state['branch']})",
+                                    f"theirs ({state['target']})")
+        _refuse_to_lose(repo_root, {rel: ours_tree[rel] for rel in texts}, force, "`av add` your edits first.",
+                        state.get("markers"))
+        for rel, text in texts.items():
+            core.ensure_parent_dirs(repo_root, rel).write_bytes(text.encode("utf-8"))
+            state.setdefault("markers", {})[rel] = core.hash_file_safe(str(repo_root / rel))
+        atomic_write_json(_state_path(repo_root), state)
+    return {"marked": sorted(texts), "not_marked": sorted(skipped)}
+
+
 def resolve(repo_root: Path, client, path: str, side: str, *, force: bool = False) -> dict:
     """Writes `side`'s version of one conflicting file into the working tree and records the choice."""
     from . import sync
 
     with RepoLock(repo_root):
         state = load_state(repo_root)
-        ours_tree, theirs_tree, _, conflicts = _sides(repo_root, state["ours"], state["theirs"])
+        ours_tree, theirs_tree, merged, conflicts = _sides(repo_root, state["ours"], state["theirs"])
         rel = path.replace("\\", "/")
         if rel not in conflicts:
             absolute = Path(path).resolve()
             rel = absolute.relative_to(repo_root).as_posix() if absolute.is_relative_to(repo_root) else rel
         if rel not in conflicts:
             raise MergeFlowError(f"'{path}' is not one of the conflicting files: {', '.join(conflicts)}")
-        dirty = _dirty_besides(repo_root, set(state["resolutions"]) | set(conflicts), theirs_tree)
+        dirty = _dirty_besides(repo_root, set(state["resolutions"]) | set(conflicts), ours_tree, merged, theirs_tree)
         if dirty:
             raise MergeFlowError(f"Commit or stash your other changes first: {', '.join(dirty[:5])}")
         entry = (ours_tree if side == "ours" else theirs_tree).get(rel)
-        _refuse_to_lose(repo_root, {rel: entry}, force, "To keep your own version, `av add` it and continue.")
+        _refuse_to_lose(repo_root, {rel: entry}, force, "To keep your own version, `av add` it and continue.",
+                        state.get("markers"))
         if entry is not None:
             sync.ensure_objects_local(repo_root, client, {rel: entry})
         _unstage(repo_root, rel)  # an earlier `av add` would otherwise outrank this choice
@@ -161,13 +227,16 @@ def resolved_tree(repo_root: Path, *, force: bool = False) -> tuple[dict, dict]:
     if remaining:
         raise MergeFlowError(f"Still conflicting: {', '.join(remaining)}. "
                              "Use `av merge --resolve PATH --ours` or `--theirs`, or edit the file and `av add` it.")
-    dirty = _dirty_besides(repo_root, set(conflicts), theirs_tree)
+    dirty = _dirty_besides(repo_root, set(conflicts), ours_tree, merged, theirs_tree)
     if dirty:
         raise MergeFlowError(f"Commit or stash your other changes first: {', '.join(dirty[:5])}")
     chosen = {rel: (ours_tree if side == "ours" else theirs_tree).get(rel)
               for rel, side in state["resolutions"].items()}
     chosen.update(by_hand)
-    _refuse_to_lose(repo_root, chosen, force, "`av add` the file to merge your edited version.")
+    _refuse_to_lose(repo_root, chosen, force, "`av add` the file to merge your edited version.", state.get("markers"))
+    if not force and (marked := [rel for rel, entry in by_hand.items() if entry and _marked(repo_root, entry["hash"])]):
+        raise MergeFlowError(f"{', '.join(marked[:5])}: conflict markers are still in the file. Edit it, `av add` it "
+                             "again, then continue (--force commits it as it is).")
     state["resolutions"].update(dict.fromkeys(by_hand, "hand"))
     for rel, entry in chosen.items():
         if entry is None:
@@ -207,9 +276,10 @@ def abort(repo_root: Path, client, *, force: bool = False) -> dict:
             try:
                 state = json.loads(path.read_text(encoding="utf-8"))
                 ours_tree = (load_local_commit(repo_root, state["ours"]) or {}).get("tree", {})
-                _refuse_to_lose(repo_root, {rel: ours_tree.get(rel) for rel in state["resolutions"]}, force,
-                                "Copy them elsewhere first, or")
-                for rel in state["resolutions"]:
+                touched = {*state["resolutions"], *state.get("markers", {})}
+                _refuse_to_lose(repo_root, {rel: ours_tree.get(rel) for rel in touched}, force,
+                                "Copy them elsewhere first, or", state.get("markers"))
+                for rel in sorted(touched):
                     if ours_tree.get(rel) is not None:
                         sync.ensure_objects_local(repo_root, client, {rel: ours_tree[rel]})
                     _put(repo_root, client, rel, ours_tree.get(rel))

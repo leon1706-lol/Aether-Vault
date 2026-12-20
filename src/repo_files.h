@@ -72,8 +72,11 @@ inline std::string platform_text(const std::string &text) {
 }
 
 // Writes `bytes` in one call chain and, on request, flushes them to the disk.
-inline bool write_and_close(const fs::path &path, const std::string &bytes, bool append, bool durable) {
+// `owner_only` creates the file unreadable for others (POSIX; on Windows the folder's ACL decides).
+inline bool write_and_close(const fs::path &path, const std::string &bytes, bool append, bool durable,
+                            bool owner_only = false) {
 #ifdef _WIN32
+    (void)owner_only;
     HANDLE file = CreateFileW(path.c_str(), append ? FILE_APPEND_DATA : GENERIC_WRITE, FILE_SHARE_READ, nullptr,
                               append ? OPEN_ALWAYS : CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (file == INVALID_HANDLE_VALUE) return false;
@@ -83,7 +86,7 @@ inline bool write_and_close(const fs::path &path, const std::string &bytes, bool
     CloseHandle(file);
     return ok;
 #else
-    int fd = ::open(path.c_str(), O_WRONLY | O_CREAT | (append ? O_APPEND : O_EXCL), 0644);
+    int fd = ::open(path.c_str(), O_WRONLY | O_CREAT | (append ? O_APPEND : O_EXCL), owner_only ? 0600 : 0644);
     if (fd < 0) return false;
     std::size_t done = 0;
     while (done < bytes.size()) {
@@ -97,11 +100,11 @@ inline bool write_and_close(const fs::path &path, const std::string &bytes, bool
 #endif
 }
 
-inline void write_atomically(const fs::path &path, const std::string &bytes, bool durable) {
+inline void write_atomically(const fs::path &path, const std::string &bytes, bool durable, bool owner_only = false) {
     fs::create_directories(path.parent_path());
     fs::path temporary = path;
     temporary += ".tmp." + random_hex(4);
-    bool ok = write_and_close(temporary, bytes, false, durable);
+    bool ok = write_and_close(temporary, bytes, false, durable, owner_only);
 #ifdef _WIN32
     for (int attempt = 0; ok && attempt < 40; ++attempt) {
         if (MoveFileExW(temporary.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING)) return;

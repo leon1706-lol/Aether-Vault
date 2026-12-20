@@ -46,13 +46,13 @@
   <img src="https://img.shields.io/badge/Material%20for%20MkDocs-4B5563?style=flat-square&labelColor=1A1A1A&logo=materialformkdocs&logoColor=white" alt="Material for MkDocs">
 </p>
 
-Aether-Vault is not git for big files. It is version control purpose-built for machine-learning work: **code + weights + datasets** in one atomic commit that checks out identically on any machine. It comes in two editions that share one engine and one repository format: **AV Lite** (`pip install aether-vault-lite`) is the local-first edition, with versioning, deduplication, layer splitting, history, restore, integrity checks and a remote client, and needs no server, account or background service; **AV Main** (`pip install aether-vault`) adds the registry server, research tools, runs, policies and enterprise administration. A repository made with AV Lite opens in AV Main without conversion. Throughput comes from a **C++17 core** that hashes multi-gigabyte files in parallel and splits safetensors into per-layer shards. Storage is **deduplicated by construction** — identical layers across fine-tune epochs and identical chunks across saves store once, locally and on the registry alike. In AV Main, the **FastAPI registry** serves any number of independent projects from a single Dockerized engine, backed by **PostgreSQL** Merkle trees and **RedisBloom** O(1) existence checks. Agents are first-class operators: stable **JSON envelopes**, a single-writer **Python SDK**, resumable **event streams**, and **.avh v2 context memory** so the next agent inherits intent without API calls. Start at [AGENTS.md](AGENTS.md). The pure decision logic (merge, policy and review gates, authorization, ignore rules, chunking, the audit chain and more) is specified in **Lean 4** and checked against the real Python and C++ on every test run; the documentation site is at <https://leon1706-lol.github.io/Aether-Vault/>.
+Aether-Vault is not git for big files. It is version control purpose-built for machine-learning work: **code + weights + datasets** in one atomic commit that checks out identically on any machine. It comes in two editions that share one engine and one repository format: **AV Lite** (`pip install aether-vault-lite`) is the local-first edition, with versioning, deduplication, layer splitting, history, restore, integrity checks and a remote client, and needs no server, account or background service; **AV Main** (`pip install aether-vault`) adds the registry server, research tools, runs, policies and enterprise administration. A repository made with AV Lite opens in AV Main without conversion. Throughput comes from a **C++17 core** that hashes multi-gigabyte files in parallel and splits safetensors into per-layer shards. Storage is **deduplicated by construction** — identical layers across fine-tune epochs and identical chunks across saves store once, locally and on the registry alike. In AV Main, the **FastAPI registry** serves any number of independent projects from a single Dockerized engine, backed by **PostgreSQL** Merkle trees and **RedisBloom** O(1) existence checks. Agents are first-class operators: stable **JSON envelopes**, a single-writer **Python SDK**, resumable **event streams**, and **.avh v2 context memory** so the next agent inherits intent without API calls. Start at [AGENTS.md](AGENTS.md). The pure decision logic (merge, policy and review gates, authorization, ignore rules, chunking, the audit chain and more) is specified in **Lean 4** and checked against the real Python and C++ on every test run; the website is at <https://leon1706-lol.github.io/Aether-Vault/> and the documentation under [/docs/](https://leon1706-lol.github.io/Aether-Vault/docs/).
 
 <!-- AV:STATUS_START -->
 | At a glance | Count | Where to look |
 |---|---|---|
-| Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->49<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
-| Commands / exit codes | <!--fact:cli.commands-->363<!--/fact--> / <!--fact:exit_codes.count-->18<!--/fact--> | [CLI reference](docs/reference/cli.md) |
+| Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->50<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
+| Commands / exit codes | <!--fact:cli.commands-->364<!--/fact--> / <!--fact:exit_codes.count-->18<!--/fact--> | [CLI reference](docs/reference/cli.md) |
 | Published JSON schemas | <!--fact:schemas.count-->16<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
 | Test files | <!--fact:tests.files-->343<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
 | Formal specs / theorems | <!--fact:formal.specs-->37<!--/fact--> / <!--fact:formal.theorems-->340<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
@@ -196,6 +196,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
     - [`av support`](#av-support)
     - [`av support-bundle`](#av-support-bundle)
     - [`av sweep`](#av-sweep)
+    - [`av switch`](#av-switch)
     - [`av tag`](#av-tag)
     - [`av task`](#av-task)
     - [`av test`](#av-test)
@@ -302,7 +303,7 @@ av push                                           # drain to the registry (queue
 
 - `av init` without flags lets you pick Local or Enterprise and opens an interactive shell.
 - Every command also works as a one-off outside the shell.
-- Full walkthrough: [`docs/getting-started/first-repo.md`](docs/getting-started/first-repo.md). Everything else is on the [documentation site](https://leon1706-lol.github.io/Aether-Vault/).
+- Full walkthrough: [`docs/getting-started/first-repo.md`](docs/getting-started/first-repo.md). Everything else is on the [documentation site](https://leon1706-lol.github.io/Aether-Vault/docs/).
 
 ## Pricing
 
@@ -363,7 +364,7 @@ graph TD
 | `packaging/aether-vault/` | The `aether-vault` package: AV Main's dependencies and the `av_main` marker | [README](packaging/aether-vault/README.md) |
 | `docs/lite/` | AV Lite guide | [index](docs/lite/index.md) |
 | `src/` | C++17 core (`aether_core`): hashing, safetensors split, CDC chunker | [README](src/README.md) |
-| `tests/` | 5,381-test suite across 343 files | [README](tests/README.md) |
+| `tests/` | 5,407-test suite across 343 files | [README](tests/README.md) |
 | `webui/` | Next.js dashboard incl. Weight Diff, Playwright E2E | [README](webui/README.md) |
 | `desktop/` | Tauri desktop app around the web UI, self-updating from GitHub Releases | [README](desktop/README.md) |
 | `benchmarks/` | Nine cross-tool benchmarks vs Git LFS / DVC / MLflow | [README](benchmarks/README.md) |
@@ -381,7 +382,7 @@ graph TD
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Dev setup, conventions, community standards |
 | [`SECURITY.md`](SECURITY.md) · [`VERSIONING.md`](VERSIONING.md) · [`LICENSE`](LICENSE) | Reporting and trust chain · SemVer per surface · PolyForm Noncommercial 1.0.0 |
 
-The MkDocs site at <https://leon1706-lol.github.io/Aether-Vault/> is built from [`docs/`](docs/README.md) on every green `master` run. Preview locally with `python scripts/build_docs.py && mkdocs serve`.
+The MkDocs site at <https://leon1706-lol.github.io/Aether-Vault/docs/> is built from [`docs/`](docs/README.md) on every green `master` run. Preview locally with `python scripts/build_docs.py && mkdocs serve`.
 
 ---
 
@@ -454,7 +455,7 @@ with AetherVaultCheckpointer("checkpoints/", tag="experiment-1", dataset_paths="
 
 ## Test Suite
 
-The full suite (`av test` or `pytest tests/ -q`) runs 5,381 tests across 343 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
+The full suite (`av test` or `pytest tests/ -q`) runs 5,407 tests across 343 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
 
 | Test type | What it checks | Run | In CI |
 |---|---|---|---|
@@ -520,7 +521,7 @@ Generated from the live CLI: [`docs/reference/cli.md`](docs/reference/cli.md). A
 | Area | Commands | Guide |
 |---|---|---|
 | Repository | `init` `status` `config` `add` `file` `unstage` `rm` `restore` `stash` `ls-files` `ls-tree` | [concepts](docs/guide/concepts.md) · optional [compression](docs/guide/storage.md) (`--compress`) |
-| History | `commit` `log` `show` `diff` `branch` `checkout` `merge` `revert` `reset` `reflog` `tag` | [branching](docs/guide/branching-and-merging.md) |
+| History | `commit` `log` `show` `diff` `branch` `switch` `checkout` `stash` `merge` `revert` `reset` `reflog` `tag` | [branching](docs/guide/branching-and-merging.md) |
 | Sync | `push` `pull` `fetch` `clone` `remote` `gc` | [remotes and sync](docs/guide/remotes-and-sync.md) |
 | Runs and lineage | `run` `env` `context` `handoff` `watch` `list-meta` `graph` | [runs](docs/guide/runs-and-lineage.md) |
 | Policy and trust | `policy` `promote` `registry` `audit` `webhooks` `auth` `verify` | [policies](docs/guide/policies-and-promotion.md) |
@@ -697,7 +698,7 @@ Model and data cards generated from the vault's own records.
 #### `av checkout`
 
 ```text
-av checkout [OPTIONS] TARGET
+av checkout [OPTIONS] [TARGET]
 ```
 
 Checkout a branch or a specific commit hash.
@@ -1128,7 +1129,7 @@ Mathematics research: Lean 4 projects and symbolic equivalence.
 av merge [OPTIONS] [TARGET]
 ```
 
-Merge another branch or commit into the current branch. Tree-level three-way merge against the nearest common ancestor: per file, whichever side changed wins; if BOTH sides changed the same file differently, the merge aborts cleanly and lists the conflicts for --ours/--theirs to resolve.
+Merge another branch or commit into the current branch. Tree-level three-way merge against the nearest common ancestor: per file, whichever side changed wins; if BOTH sides changed the same file differently, the merge aborts cleanly and lists the conflicts for --ours/--theirs to resolve. --markers writes both versions into the text files instead, to be edited, added with `av add` and finished with --continue.
 
 #### `av migrate`
 
@@ -1249,7 +1250,7 @@ Fetch the current branch from the registry and fast-forward onto it.
 #### `av push`
 
 ```text
-av push [OPTIONS]
+av push [OPTIONS] [REMOTE]
 ```
 
 Retry pushing locally committed but not-yet-synced commits (and tags) to the registry.
@@ -1443,7 +1444,7 @@ Show a commit (branch, tag, HEAD~N or hash): header, metrics, signature, and wha
 av stash [OPTIONS] [COMMAND] [ARGS]...
 ```
 
-Temporarily shelve uncommitted changes (staged + modified tracked files).
+Temporarily shelve uncommitted changes: staged, modified and deleted tracked files.
 
 - **`apply`:** Apply the most recent (or a given) stash, keeping it for reuse.
 - **`drop`:** Delete a stash without applying it.
@@ -1528,6 +1529,14 @@ Hyper-parameter sweeps: grid or seeded random search over child runs.
 - **`list`:** List this repo's sweeps.
 - **`run`:** Run the pending trials as child runs; resumable after an interruption.
 - **`show`:** One sweep with every trial's parameters and metrics.
+
+#### `av switch`
+
+```text
+av switch [OPTIONS] [NAME]
+```
+
+Switch to the branch NAME, or create one with -c.
 
 #### `av tag`
 

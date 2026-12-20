@@ -6,6 +6,9 @@ Notable changes per release, newest first. Problems found along the way are logg
 AV Lite, a local-first edition on the same engine and repository format, plus native commit, clone, pull and fetch.
 
 ### Added
+- **The Git habits participants reached for.** `av switch`, `av checkout -b`, `av commit -a`, `av push origin`, `av restore FILE` without `--source`, `av stash -u`, and `av config --author`.
+- **Conflict markers on request.** `av merge --markers` writes both versions into conflicting text files with a three-way line merge; a conflicting merge without it still changes nothing.
+- **Native `av push`.** Queued commits are sent by the launcher without starting Python; any answer other than success hands over to Python.
 - **AV Lite.** `pip install aether-vault-lite` installs local versioning and a remote client with no server, account or background service; `pip install aether-vault` adds AV Main. `av edition --set lite|main|auto`, `av capabilities` and `av upgrade check/apply` move between them without converting anything.
 - **Local integrity and housekeeping.** `av fsck` and `av gc --local`.
 - **Merge conflicts can be resolved** with `av merge --resolve PATH --ours|--theirs`, `--continue` and `--abort`.
@@ -13,7 +16,7 @@ AV Lite, a local-first edition on the same engine and repository format, plus na
 - **Resumable, verified transfers.** Downloads continue from a `.part` file, and pulled commits are checked against their hashes (migration 0025).
 - **Native commit, clone, pull and fetch.** The launcher does the ordinary case in C++ with the OS TLS library and hands anything else to Python; `AV_NO_NATIVE_NET=1` turns it off.
 - **Commit journal.** A commit is durable after one fsync instead of three or four.
-- **Lite desktop workflow and website.** A Repository screen covers the local workflow, and aether-vault.app has an AV Lite page and three install options.
+- **Lite desktop workflow and website.** A Repository screen covers the local workflow, and the website has an AV Lite page and three install options.
 - **`av restore --force`** (and `force=True` in the SDK, a checkbox in the desktop app).
 - **Native `status` without a daemon** (AV Lite, or the daemon turned off): about 30 ms for 1,000 files instead of 130 ms.
 - **`av diff --working`** compares your files as they are now with the last commit, added or not.
@@ -21,12 +24,17 @@ AV Lite, a local-first edition on the same engine and repository format, plus na
 - **SDK.** `Repo` gained init, restore, checkout, branches, verify, local GC and compare.
 
 ### Changed
+- **Merge and pull keep unrelated edits.** Only a staged change, or an edit to a file the merge changes, is in the way.
+- **Stash keeps deletions**, and `av rm --cached` refuses to drop an added version that the file no longer holds.
+- **The website address is GitHub Pages** until a domain is bought.
 - **Two packages.** Upgrading from 1.13 or older needs `pip uninstall -y aether-vault` first; if the install is already broken, `pip install --force-reinstall --no-deps aether-vault-lite` repairs it.
 - **No token over plain http** to another machine unless the remote is set with `--allow-insecure-auth`.
 - **Exit codes** 25 `format_unsupported`, 26 `integrity_failed`, 27 `edition_required`.
 - **Benchmark gate** compares base and candidate on the same runner instead of a stored baseline from another one.
 
 ### Fixed
+- **Native commits are in the action log** again, and `.av/config`, which can hold the registry token, is readable by its owner only.
+- **Faster cold start:** `av` no longer imports modules most commands never use.
 - **Three more ways to lose uncommitted text are closed**: `merge`/`pull` no longer replace untracked files, `rm` needs `--force` for content in no commit, and `stash` keeps edits made after `add` (`status` now lists such a file as staged and modified).
 - **A conflicting merge keeps your edits**: `--resolve`/`--continue`/`--abort` need `--force` to overwrite text in no commit, `av add` resolves a file by hand, `status` shows the merge and `stash` waits for it.
 - **A version that was added and then edited again** survives `stash pop` and `rm`; `commit` and `checkout` wait for an open merge.

@@ -64,9 +64,8 @@ modified model.safetensors  64000949 -> 64000949 bytes, 6400000 stored, 90% reus
 ## 5. Try a branch
 
 ```bash
-av branch experiment
-av checkout experiment
-av checkout main
+av switch -c experiment
+av switch main
 ```
 
 A branch lets you try something without touching your main line.
@@ -82,7 +81,8 @@ av status
 it. A change that is in no commit is never overwritten unless you add `--force`. `--source` also takes `HEAD` (the
 commit you are on) or `HEAD~1` (the one before it).
 
-To put unfinished work aside first, run `av stash`, and bring it back with `av stash pop`. To copy the whole
+To put unfinished work aside first, run `av stash`, and bring it back with `av stash pop`. Add `-u` to take new files
+along. `av restore train.py` puts back the last committed version of a file. To copy the whole
 repository to another folder or disk, copy the folder including `.av` and keep the file times (`cp -a`, or your file
 manager).
 

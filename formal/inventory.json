@@ -185,6 +185,7 @@
    "canonical_env_bytes": "excluded:tested",
    "capture_code_pointer": "excluded:io",
    "check_format": "excluded:io",
+   "commit_author": "excluded:io",
    "commit_scoped_paths": "excluded:io",
    "commit_staged": "excluded:io",
    "compare_meta_safe": "excluded:tested",
@@ -215,6 +216,7 @@
    "load_pending_push": "excluded:io",
    "load_registry": "excluded:io",
    "materialize_file": "excluded:io",
+   "merge_blockers": "excluded:io",
    "native_threads_cap": "spec:StageWorkers",
    "output_is_json": "excluded:tested",
    "parse_metric_args": "excluded:tested",
@@ -444,6 +446,7 @@
    "find_commit_file": "excluded:io",
    "get_version": "excluded:tested",
    "long_path": "excluded:io",
+   "make_private": "excluded:io",
    "read_text_with_retry": "excluded:io",
    "replaying": "excluded:tested"
   },
@@ -675,6 +678,14 @@
    "cli": "excluded:io",
    "run": "excluded:tested"
   },
+  "av_cli.markers": {
+   "_apply": "excluded:tested",
+   "_changes": "excluded:tested",
+   "_closed": "excluded:tested",
+   "as_text": "excluded:tested",
+   "has_markers": "excluded:tested",
+   "merge_text": "excluded:tested"
+  },
   "av_cli.merge": {
    "find_merge_base": "spec:MergeBase",
    "summarize_changes": "spec:Merge",
@@ -685,18 +696,21 @@
    "_by_hand": "excluded:tested",
    "_dirty_besides": "excluded:io",
    "_head_tip": "excluded:io",
+   "_marked": "excluded:io",
    "_note_unchanged": "excluded:io",
    "_put": "excluded:io",
    "_refuse_to_lose": "excluded:io",
    "_sides": "excluded:io",
    "_state_path": "excluded:io",
+   "_stored_text": "excluded:io",
    "_unstage": "excluded:io",
    "abort": "excluded:io",
    "clear": "excluded:io",
    "in_progress": "excluded:io",
    "load_state": "excluded:io",
    "resolve": "excluded:io",
-   "resolved_tree": "excluded:io"
+   "resolved_tree": "excluded:io",
+   "write_markers": "excluded:io"
   },
   "av_cli.objstore": {
    "_pieces": "excluded:tested",
@@ -1079,12 +1093,15 @@
    "_refresh_restored_entries": "excluded:io",
    "_relative": "excluded:io",
    "_unrecorded": "excluded:io",
+   "attach": "excluded:io",
+   "branch_from": "excluded:io",
    "checkout": "excluded:io",
    "create_branch": "excluded:io",
    "delete_branch": "excluded:io",
    "list_branches": "excluded:io",
    "remove_tracked": "excluded:io",
    "restore": "excluded:io",
+   "stage_tracked": "excluded:io",
    "unstage": "excluded:io"
   },
   "av_plugins._shared": {
