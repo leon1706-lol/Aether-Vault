@@ -169,6 +169,17 @@ const accounts = [
   { name: "safe", kind: "server", url: "http://s", active: false, pin: true, locked: true, signed_in: true },
 ];
 
+describe("command palette backdrop", () => {
+  it("closes on a press outside the box, not inside it", () => {
+    render(<CommandPalette />);
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    fireEvent.mouseDown(screen.getByLabelText("Search commands"));
+    const dialog = screen.getByRole("dialog", { name: "Command palette" });
+    fireEvent.mouseDown(dialog);
+    expect(screen.queryByRole("dialog", { name: "Command palette" })).toBeNull();
+  });
+});
+
 describe("account switcher", () => {
   it("is absent in a browser", () => {
     const { container } = render(<AccountSwitcher />);

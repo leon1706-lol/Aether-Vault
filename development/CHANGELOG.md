@@ -46,6 +46,8 @@ AV Lite, a local-first edition on the same engine and repository format, plus na
 ### Fixed
 - **Creating a repository from the app** failed in AV Main, because `av init` in JSON mode needs `--mode` and `--no-repl` too.
 - **The header follows the current vault** after creating, cloning, switching or changing branch, without a reload.
+- **The website never pairs a new page with an old stylesheet**, which showed the menu button as a white box.
+- **A click on the background closes the app's search window.**
 - **The changelog page fits a phone** instead of scrolling sideways.
 - **Native commits are in the action log** again, and `.av/config`, which can hold the registry token, is readable by its owner only.
 - **The layer drift chart** no longer cuts off its "unchanged" label.

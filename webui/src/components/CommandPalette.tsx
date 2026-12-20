@@ -104,7 +104,9 @@ export function CommandPalette({ go = (url: string) => window.location.assign(ur
   };
 
   return (
-    <div className="overlay" role="dialog" aria-label="Command palette">
+    <div className="overlay" role="dialog" aria-label="Command palette"
+      // Only a press that starts on the backdrop closes it; dragging a selection out of the box does not.
+      onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}>
       <form
         className="card palette"
         onSubmit={(e) => {

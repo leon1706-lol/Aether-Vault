@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 288. A saved stylesheet could meet the new website
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-20)
+
+**Problem:** The stylesheet and script addresses never changed, so a browser with old copies showed the new menu button as an empty white box beside the name.
+**Fix:** Their addresses carry a fingerprint of the file, as the icons already did.
+**Verification:** Reproduced by loading the new page with the old stylesheet; a test checks every page's addresses.
+
+---
+
 ### 287. The app header kept the old vault or branch
 
 **Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-20)

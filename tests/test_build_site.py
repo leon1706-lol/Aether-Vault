@@ -338,6 +338,14 @@ def test_homepage_has_the_lite_section_and_faq(built):
     assert "<summary>Can I move from AV Lite to AV Main later?</summary>" in page and "no usage limits" in page
 
 
+def test_stylesheet_and_scripts_get_a_new_address_when_they_change(built):
+    """A saved old stylesheet showed the new menu button as an empty white box."""
+    for name, page in built.items():
+        assert f'href="assets/site.css?v={site.asset_mark("site.css")}"' in page, name
+        assert f'src="assets/site.js?v={site.asset_mark("site.js")}"' in page, name
+    assert f'src="assets/pricing.js?v={site.asset_mark("pricing.js")}"' in built["pricing.html"]
+
+
 def test_no_card_grid_ends_in_empty_boxes(built):
     grids = re.findall(r'<div class="grid"[^>]*>(.*?)\n  </div>', built["index.html"], re.S)
     assert len(grids) == 2 and all(g.count('class="card') % 4 == 0 for g in grids)

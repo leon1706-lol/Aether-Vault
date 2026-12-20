@@ -407,9 +407,10 @@ def page(template: str, **values: str) -> str:
     return out
 
 
-def logo_mark() -> str:
-    """Added to icon addresses: browsers keep a saved icon until its address changes."""
-    return hashlib.sha256((ROOT / "website" / "assets" / "logo.png").read_bytes()).hexdigest()[:8]
+def asset_mark(name: str) -> str:
+    """Added to asset addresses: browsers keep a saved copy until its address changes, so a new page could meet an
+    old stylesheet or script."""
+    return hashlib.sha256((ROOT / "website" / "assets" / name).read_bytes()).hexdigest()[:8]
 
 
 def build(out: Path, root: Path = ROOT, version: str | None = None) -> list[str]:
@@ -426,7 +427,8 @@ def build(out: Path, root: Path = ROOT, version: str | None = None) -> list[str]
     site_url = config["site_url"].rstrip("/") + "/"
     rate = catalog["vat_basis_points"][config["vat_example"]["country"]]
     live = config["cloud_live"]
-    common = {"mark": logo_mark(), "version": html.escape(version), "repo": REPO_URL, "site_url": html.escape(site_url),
+    common = {"mark": asset_mark("logo.png"), "css_mark": asset_mark("site.css"), "js_mark": asset_mark("site.js"),
+              "version": html.escape(version), "repo": REPO_URL, "site_url": html.escape(site_url),
               "download": DOWNLOAD, "nav_action": "Download" if config["downloads_live"] else "Install"}
     # The waitlist is offered in the header, the footer and the teams section until the cloud is live.
     waitlist = html.escape(config["waitlist_url"])
@@ -457,8 +459,7 @@ def build(out: Path, root: Path = ROOT, version: str | None = None) -> list[str]
             plans_json=json.dumps({"plans": catalog["plans"], "vat": {
                 "name": config["vat_example"]["name"], "basis_points": rate}}).replace("<", "\\u003c"),
             **{group: "".join(render_plan(i, catalog, config, rate) for i in ids) for group, ids in GROUPS.items()},
-        )).replace('<script src="assets/site.js" defer></script>',
-                   '<script src="assets/site.js" defer></script>\n<script src="assets/pricing.js" defer></script>'),
+        )).replace("</body>", f'<script src="assets/pricing.js?v={asset_mark("pricing.js")}" defer></script>\n</body>'),
         "changelog.html": wrap("changelog", "Changelog — Aether-Vault", page(
             read(templates / "changelog.html"), entries="".join(render_release(r, i == 0) for i, r in enumerate(releases)), **common)),
         "problems.html": wrap("problems", "Problems — Aether-Vault", page(
