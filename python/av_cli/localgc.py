@@ -65,7 +65,9 @@ def collect(repo_root: Path, *, grace_seconds: float, dry_run: bool = False) -> 
     removed, temp_files, freed, kept_young = 0, 0, 0, 0
     with RepoLock(repo_root):
         keep = reachable(repo_root)
-        candidates = [(path, False) for digest, path in stored_objects(repo_root) if digest not in keep]
+        stored = list(stored_objects(repo_root))
+        candidates = [(path, False) for digest, path in stored if digest not in keep]
+        referenced = len(stored) - len(candidates)
         candidates += [(path, True) for path in _leftovers(repo_root)]
         for path, is_temp in candidates:
             try:
@@ -81,4 +83,4 @@ def collect(repo_root: Path, *, grace_seconds: float, dry_run: bool = False) -> 
             temp_files += is_temp
             removed += not is_temp
     return {"dry_run": dry_run, "objects_removed": removed, "temp_files_removed": temp_files,
-            "bytes_freed": freed, "kept_within_grace": kept_young}
+            "bytes_freed": freed, "kept_within_grace": kept_young, "kept_referenced": referenced}

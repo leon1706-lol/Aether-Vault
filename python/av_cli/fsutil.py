@@ -83,7 +83,13 @@ def replaying():
         _apply.depth -= 1
 
 
-def atomic_write_text(path: Path, text: str, *, durable: bool = True) -> None:
+def make_private(path: Path) -> None:
+    """Owner-only permissions for a file that holds a token. On Windows the profile's ACL already does this."""
+    with contextlib.suppress(OSError):
+        os.chmod(path, 0o600)
+
+
+def atomic_write_text(path: Path, text: str, *, durable: bool = True, private: bool = False) -> None:
     """Write text to `path` atomically (write to a temp file in the same dir, then replace).
 
     Prevents a crash mid-write from leaving a truncated/corrupt file: readers always see
@@ -97,10 +103,10 @@ def atomic_write_text(path: Path, text: str, *, durable: bool = True) -> None:
     ~8 s for 500 commits) -- never for a local commit, whose fsync is the durability
     guarantee the whole product promises.
     """
-    atomic_write_chunks(path, (text,), durable=durable)
+    atomic_write_chunks(path, (text,), durable=durable, private=private)
 
 
-def atomic_write_chunks(path: Path, chunks, *, durable: bool = True) -> None:
+def atomic_write_chunks(path: Path, chunks, *, durable: bool = True, private: bool = False) -> None:
     """`atomic_write_text` over an iterable of text fragments, written as they are produced
     -- the whole document never has to exist as one string in memory (V1.6.3: `.av/index`
     streams its entries this way instead of building a multi-MB JSON string first). Same
@@ -112,7 +118,9 @@ def atomic_write_chunks(path: Path, chunks, *, durable: bool = True) -> None:
     # being verbose.
     tmp = path.with_name(f"{path.name}.tmp.{uuid.uuid4().hex[:8]}")
     try:
-        with open(tmp, "w", encoding="utf-8") as f:
+        # A private file is never readable by others, not even between being created and being renamed.
+        handle = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600 if private else 0o666)
+        with open(handle, "w", encoding="utf-8") as f:
             for chunk in chunks:
                 f.write(chunk)
             if durable and not applying():

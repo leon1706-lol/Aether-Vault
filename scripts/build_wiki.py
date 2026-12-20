@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_site  # noqa: E402  (shares the CHANGELOG / Probleme parsers with the site)
 
-SITE = "https://aether-vault.app"
+SITE = "https://leon1706-lol.github.io/Aether-Vault"
 REPO_BLOB = "https://github.com/leon1706-lol/Aether-Vault/blob/master"
 
 # wiki page -> (title, repo-relative source). Pages with no source are generated below.

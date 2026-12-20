@@ -17,6 +17,8 @@ from .pathsafe import validate_tree_paths
 
 @click.command()
 @click.option("-m", "--message", required=True, help="Commit message.")
+@click.option("-a", "--all", "stage_all", is_flag=True, default=False,
+              help="Stage every changed or deleted tracked file first (new files still need `av add`).")
 @click.option("--tag", "tags", multiple=True, help="Free-form tag label (repeatable).")
 @click.option(
     "--metric",
@@ -36,6 +38,7 @@ def commit(
     no_upload: bool,
     metric_sharpe: float | None,
     metric_drawdown: float | None,
+    stage_all: bool,
 ) -> None:
     """Record staged changes to the repository with optional tags and metrics."""
     # V1.6.0 (Probleme.md): this used to build a VaultClient here unconditionally -- dead
@@ -49,6 +52,8 @@ def commit(
     idx = Index(repo_root)
     load_config(repo_root)
 
+    if stage_all:
+        worktree.stage_tracked(repo_root, idx)
     staged = idx.get_staged_entries()
     if not staged and not idx.removed:
         # Exit 11 (nothing_to_commit) via fail(), matching the exit-code registry and
@@ -180,39 +185,93 @@ def _delete_remote_branch(repo_root, action: str | None, name: str | None, on_se
 
 @click.command()
 @compression_option
-@click.argument("target")
+@click.argument("target", required=False)
+@click.option("-b", "new_branch", metavar="NAME", help="Create branch NAME (at TARGET, if given) and switch to it.")
 @click.option("--force", "-f", is_flag=True, default=False,
               help="Discard uncommitted local changes instead of aborting.")
-def checkout(target: str, force: bool) -> None:
+def checkout(target: str | None, new_branch: str | None, force: bool) -> None:
     """Checkout a branch or a specific commit hash."""
-    from .client import VaultClient
-
-    repo_root = ensure_repo()
-    cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
-    json_mode = current_output_mode() == "json"
-
-    try:
-        result = worktree.checkout(repo_root, client, target, force=force)
-    except worktree.WorktreeError as exc:
-        dirty = getattr(exc, "dirty", None)
-        if dirty and not json_mode:
-            click.secho("Error: You have uncommitted changes that would be overwritten by checkout:", fg="red")
-            for d in dirty[:20]:
-                click.echo(f"  {d}")
-            if len(dirty) > 20:
-                click.echo(f"  … and {len(dirty) - 20} more")
-            click.secho("Commit them, or re-run with --force to discard.", fg="yellow")
-        fail(None, "validation", exc.message, command="checkout", data=exc.data, quiet_text=bool(dirty))
-
-    if json_mode:
-        emit_json(None, "checkout", data=result)
+    if new_branch:
+        _switch_new(new_branch, target, force, "checkout")
         return
-    click.secho(f"Checked out '{target}'", fg="green")
+    if not target:
+        raise click.UsageError("Missing argument 'TARGET'.")
+    _switch_to(target, force, "checkout")
 
 
 @click.command()
-@click.option("--source", required=True,
+@compression_option
+@click.argument("name", required=False)
+@click.option("-c", "--create", "new_branch", metavar="NEW",
+              help="Create branch NEW and switch to it; NAME, if given, is where it starts.")
+@click.option("--force", "-f", is_flag=True, default=False,
+              help="Discard uncommitted local changes instead of aborting.")
+def switch(name: str | None, new_branch: str | None, force: bool) -> None:
+    """Switch to the branch NAME, or create one with -c."""
+    if new_branch:
+        _switch_new(new_branch, name, force, "switch")
+        return
+    if not name:
+        raise click.UsageError("Missing argument 'NAME'.")
+    repo_root = ensure_repo()
+    if not (repo_root / ".av" / "refs" / "heads" / name).exists():
+        fail(None, "validation", f"No branch '{name}'. `av switch -c {name}` creates it; "
+             f"`av checkout {name}` goes to a tag or commit.", command="switch")
+    _switch_to(name, force, "switch")
+
+
+def _switch_new(name: str, start: str | None, force: bool, command: str) -> None:
+    repo_root = ensure_repo()
+    try:
+        if start is None:
+            commit_hash = worktree.create_branch(repo_root, name)
+            worktree.attach(repo_root, name)  # same commit, so local changes simply come along
+            result = {"target": name, "commit_hash": commit_hash, "branch": name, "created": True}
+        else:
+            result = {**worktree.branch_from(repo_root, name, start, force=force, checkout_to=_checkout),
+                      "created": True}
+    except worktree.WorktreeError as exc:
+        _refused_switch(exc, command)
+    if current_output_mode() == "json":
+        emit_json(None, command, data=result)
+        return
+    click.secho(f"Switched to a new branch '{name}'", fg="green")
+
+
+def _checkout(repo_root, target: str, force: bool) -> dict:
+    from .client import VaultClient
+
+    cfg = load_config(repo_root)
+    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
+    return worktree.checkout(repo_root, client, target, force=force)
+
+
+def _refused_switch(exc, command: str) -> None:
+    dirty = getattr(exc, "dirty", None)
+    if dirty and current_output_mode() != "json":
+        click.secho(f"Error: You have uncommitted changes that would be overwritten by {command}:", fg="red")
+        for d in dirty[:20]:
+            click.echo(f"  {d}")
+        if len(dirty) > 20:
+            click.echo(f"  … and {len(dirty) - 20} more")
+        click.secho("Commit or `av stash` them, or re-run with --force to discard.", fg="yellow")
+    fail(None, "validation", exc.message, command=command, data=exc.data, quiet_text=bool(dirty))
+
+
+def _switch_to(target: str, force: bool, command: str) -> None:
+    repo_root = ensure_repo()
+    try:
+        result = _checkout(repo_root, target, force)
+    except worktree.WorktreeError as exc:
+        _refused_switch(exc, command)
+    if current_output_mode() == "json":
+        emit_json(None, command, data=result)
+        return
+    click.secho(f"{'Checked out' if command == 'checkout' else 'Switched to'} '{target}'", fg="green")
+
+
+@click.command()
+@click.option("--source", default="HEAD", show_default=True,
               help="Where to restore from: a commit hash (or unique prefix), a tag, a branch, HEAD or HEAD~1.")
 @click.option("--force", is_flag=True, default=False, help="Overwrite changes that are in no commit (they are lost).")
 @click.argument("paths", nargs=-1, required=True)
@@ -334,7 +393,7 @@ def _changed_since_stash(repo_root, entries) -> list[str]:
     changed = []
     for entry in entries:
         path = repo_root / entry["rel_path"]
-        if entry.get("base") and path.is_file() and hash_file_safe(str(path)) not in (entry["base"], entry["hash"]):
+        if entry.get("base") and path.is_file() and hash_file_safe(str(path)) not in (entry["base"], entry.get("hash")):
             changed.append(entry["rel_path"])
     return changed
 
@@ -348,7 +407,7 @@ def _refuse_during_merge(repo_root) -> None:
                  command="stash")
 
 
-def _stash_push(message: str | None) -> None:
+def _stash_push(message: str | None, include_untracked: bool = False) -> None:
     from .client import VaultClient
 
     repo_root = ensure_repo()
@@ -359,18 +418,16 @@ def _stash_push(message: str | None) -> None:
     threshold_bytes = cfg.get("lfs_threshold_mb", 50) * 1024 * 1024
     json_mode = current_output_mode() == "json"
 
-    staged, modified, deleted, _untracked = compute_status(repo_root, idx)
-    if deleted and not json_mode:
-        click.secho(
-            f"Skipping {len(deleted)} deleted file(s) — not yet supported by `av stash`.",
-            fg="yellow",
-        )
+    staged, modified, deleted, untracked = compute_status(repo_root, idx)
+    removed = list(idx.removed)  # `av rm`: a staged deletion
+    # Pointer files are av's own bookkeeping next to an artifact, never something to shelve.
+    new_files = sorted(p for p in untracked if p not in removed and not p.endswith(".av-pointer")) \
+        if include_untracked else []
 
     dirty_paths = staged + [rel for rel in modified if rel not in staged]
-    if not dirty_paths:
+    if not (dirty_paths or deleted or removed or new_files):
         if json_mode:
-            emit_json(None, "stash", data={"stashed": False, "reason": "nothing_to_stash",
-                                           "skipped_deleted": deleted})
+            emit_json(None, "stash", data={"stashed": False, "reason": "nothing_to_stash", "skipped_deleted": []})
             return
         click.secho("No local changes to stash", fg="yellow")
         return
@@ -390,7 +447,7 @@ def _stash_push(message: str | None) -> None:
             # exactly the way `av add` would — so reverting the working copy below doesn't
             # lose it.
             stage_one_file(repo_root, idx, threshold_bytes, repo_root / rel_path, rel_path,
-                           attributes.flags_for(attr_rules, rel_path))
+                           attributes.flags_for(attr_rules, rel_path), quiet=True)
 
         entry = idx.entries[rel_path]
         stash_entries.append({
@@ -443,6 +500,48 @@ def _stash_push(message: str | None) -> None:
             remove_file_and_pointer(repo_root, rel_path)
             del idx.entries[rel_path]
 
+    def bring_back(rel_path: str) -> None:
+        """HEAD's version into the file and the index."""
+        head_data = head_tree[rel_path]
+        materialize_file(repo_root, client, rel_path, head_data["hash"],
+                         head_data.get("layers", []), head_data.get("chunks", []))
+        meta = get_file_meta_safe(str(repo_root / rel_path))
+        entry = {"hash": head_data["hash"], "size": meta["size"], "mtime_ns": meta["mtime_ns"],
+                 "type": head_data["type"], "staged": False,
+                 "pointer": rel_path + ".av-pointer" if head_data["type"] == "artifact" else None}
+        entry.update({k: head_data[k] for k in ("layers", "chunks") if head_data.get(k)})
+        idx.entries[rel_path] = entry
+
+    def capture(rel_path: str) -> dict:
+        stage_one_file(repo_root, idx, threshold_bytes, repo_root / rel_path, rel_path,
+                       attributes.flags_for(attr_rules, rel_path), quiet=True)
+        entry = idx.entries[rel_path]
+        return {k: entry.get(k) for k in ("hash", "size", "type", "pointer", "layers", "chunks")}
+
+    for rel_path in deleted:  # deleted from disk, not staged
+        if rel_path not in head_tree or rel_path in dirty_paths:
+            continue
+        stash_entries.append({"rel_path": rel_path, "deleted": True, "was_staged": False,
+                              "base": head_tree[rel_path]["hash"]})
+        bring_back(rel_path)
+    for rel_path in removed:
+        if rel_path not in head_tree:
+            continue
+        record = {"rel_path": rel_path, "deleted": True, "was_staged": True, "base": head_tree[rel_path]["hash"]}
+        on_disk = repo_root / rel_path
+        if on_disk.is_file() and hash_file_safe(str(on_disk)) != record["base"]:  # `rm --cached`, then edited
+            record["kept"] = capture(rel_path)
+        elif on_disk.is_file():
+            record["on_disk"] = True
+        if rel_path in idx.removed:  # capturing the file already tracked it again
+            idx.removed.remove(rel_path)
+        stash_entries.append(record)
+        bring_back(rel_path)
+    for rel_path in new_files:
+        stash_entries.append({"rel_path": rel_path, "untracked": True, "was_staged": False, **capture(rel_path)})
+        remove_file_and_pointer(repo_root, rel_path)
+        del idx.entries[rel_path]
+
     idx.save()
 
     stash_dir = _stash_dir(repo_root)
@@ -469,10 +568,21 @@ def _stash_push(message: str | None) -> None:
     if json_mode:
         emit_json(None, "stash", data={"stashed": True, "id": stash_id,
                                        "file_count": len(stash_entries),
-                                       "skipped_deleted": deleted})
+                                       "skipped_deleted": []})
         return
     label = f": {message}" if message else ""
     click.secho(f"Saved working directory state: stash@{{0}}{label}", fg="green")
+
+
+def _apply_deletion(repo_root, client, idx, entry: dict) -> None:
+    """Deletes the file again; `av rm` is staged again, and a `rm --cached` file comes back as it was."""
+    rel_path = entry["rel_path"]
+    if kept := entry.get("kept"):
+        materialize_file(repo_root, client, rel_path, kept["hash"], kept.get("layers") or [], kept.get("chunks") or [])
+    elif not entry.get("on_disk"):
+        remove_file_and_pointer(repo_root, rel_path)
+    if entry["was_staged"] and rel_path in idx.entries:
+        idx.stage_removal(rel_path)
 
 
 def _stash_apply_or_pop(stash_id: str | None, delete_after: bool, force: bool = False) -> None:
@@ -500,7 +610,7 @@ def _stash_apply_or_pop(stash_id: str | None, delete_after: bool, force: bool = 
     head_tree = resolve_head_tree(repo_root)  # only needed for was_staged=False entries below
 
     validate_tree_paths(entry["rel_path"] for entry in record["entries"])
-    stashed = {entry["rel_path"]: {"hash": entry["hash"]} for entry in record["entries"]}
+    stashed = {entry["rel_path"]: {"hash": entry.get("hash")} for entry in record["entries"]}
     if not force and (lost := worktree._unrecorded(repo_root, stashed)):
         fail(None, "validation",
              f"{len(lost)} file(s) have changes that are in no commit and would be lost: {', '.join(lost[:5])}. "
@@ -513,9 +623,14 @@ def _stash_apply_or_pop(stash_id: str | None, delete_after: bool, force: bool = 
              command="stash pop" if delete_after else "stash apply", data={"dirty_paths": newer[:20]})
     for entry in record["entries"]:
         rel_path = entry["rel_path"]
+        if entry.get("deleted"):
+            _apply_deletion(repo_root, client, idx, entry)
+            continue
         layers = entry.get("layers", [])
         chunks = entry.get("chunks", [])
         materialize_file(repo_root, client, rel_path, entry["hash"], layers, chunks)
+        if entry.get("untracked"):
+            continue
 
         if entry["was_staged"]:
             # Was staged before the stash: restore it staged again, with the real (dirty)
@@ -563,23 +678,24 @@ def _stash_apply_or_pop(stash_id: str | None, delete_after: bool, force: bool = 
 
 @click.group(invoke_without_command=True, name="stash")
 @click.option("-m", "--message", default=None, help="Optional label for this stash.")
+@click.option("-u", "--include-untracked", is_flag=True, default=False, help="Also shelve untracked files.")
 @click.pass_context
-def stash(ctx: click.Context, message: str | None) -> None:
-    """Temporarily shelve uncommitted changes (staged + modified tracked files).
+def stash(ctx: click.Context, message: str | None, include_untracked: bool) -> None:
+    """Temporarily shelve uncommitted changes: staged, modified and deleted tracked files.
 
-    Reverts the working tree to match HEAD — same scope as `git stash`: staged and modified
-    tracked files, not untracked or deleted ones — so `checkout`/`branch` can proceed without
-    --force. `av stash pop` brings your latest file contents back, staged or not.
+    Reverts the working tree to match HEAD, as `git stash` does, so `checkout`/`switch` can proceed
+    without --force. Untracked files stay unless -u is given. `av stash pop` brings everything back.
     """
     if ctx.invoked_subcommand is None:
-        _stash_push(message)
+        _stash_push(message, include_untracked)
 
 
 @stash.command("push")
 @click.option("-m", "--message", default=None, help="Optional label for this stash.")
-def stash_push_cmd(message: str | None) -> None:
+@click.option("-u", "--include-untracked", is_flag=True, default=False, help="Also shelve untracked files.")
+def stash_push_cmd(message: str | None, include_untracked: bool) -> None:
     """Shelve uncommitted changes (same as bare `av stash`)."""
-    _stash_push(message)
+    _stash_push(message, include_untracked)
 
 
 @stash.command("list")
@@ -686,15 +802,20 @@ def _cloud_sync_on(repo_root) -> bool:
 
 @click.command()
 @compression_option
+@click.argument("remote_arg", required=False, metavar="[REMOTE]")
 @click.option("--remote", "remote_name", default=None, metavar="NAME",
               help="Registry to push to: a name from `av remote list` (default: origin).")
 @click.option("--tags", "all_tags", is_flag=True, default=False,
               help="Also (re)queue every local tag for this push, not only the pending ones.")
-def push(remote_name: str | None, all_tags: bool) -> None:
+def push(remote_name: str | None, all_tags: bool, remote_arg: str | None) -> None:
     """Retry pushing locally committed but not-yet-synced commits (and tags) to the registry."""
     from . import sync
 
     repo_root = ensure_repo()
+    if remote_arg:
+        if remote_name and remote_name != remote_arg:
+            fail(None, "validation", "Name the registry once: `av push NAME`.", command="push")
+        remote_name = remote_arg
     data = sync.push_queued(repo_root, remote=remote_name, all_tags=all_tags, flush=flush_pending_push)
     remote = data["remote"]
     if remote_name is None and _cloud_sync_on(repo_root):

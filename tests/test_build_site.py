@@ -1,4 +1,4 @@
-"""scripts/build_site.py: the aether-vault.app pages are generated from CHANGELOG, Probleme and the README benchmark table."""
+"""scripts/build_site.py: the website pages are generated from CHANGELOG, Probleme and the README benchmark table."""
 from __future__ import annotations
 
 import importlib.util

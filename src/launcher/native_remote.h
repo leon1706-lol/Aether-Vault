@@ -1,4 +1,4 @@
-// `av commit`, `av clone`, `av pull` and `av fetch` in the native launcher, without starting Python.
+// `av commit`, `av push`, `av clone`, `av pull` and `av fetch` in the native launcher, without starting Python.
 #pragma once
 
 #include <optional>

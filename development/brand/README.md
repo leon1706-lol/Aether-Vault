@@ -5,7 +5,7 @@
 | Derived file | Used by |
 |---|---|
 | `development/logo.png` | README |
-| `website/assets/logo.png` | aether-vault.app |
+| `website/assets/logo.png` | Website (GitHub Pages) |
 | `docs/assets/logo.png` | the mkdocs site (logo and favicon) |
 | `webui/public/logo.png` | the web UI sidebar and the desktop app |
 | `webui/src/app/icon.png` | the web UI favicon |

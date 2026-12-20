@@ -20,7 +20,10 @@ from .objstore import repo_compresses  # noqa: E402
 @click.option("--compression", type=click.Choice(["on", "off"]), default=None,
               help="Compress large objects in this repo's local store on commit and fetch (default: off). "
                    "Existing objects are converted with `av gc --compress` / `--decompress`.")
-def config(value: int | None, remote_url: str | None, project_name: str | None, compression: str | None) -> None:
+@click.option("--author", default=None,
+              help="Name recorded as the author of commits in this repo (AV_AUTHOR overrides it; default: anonymous).")
+def config(value: int | None, remote_url: str | None, project_name: str | None, compression: str | None,
+           author: str | None) -> None:
     """Set the LFS threshold in MB, the remote registry URL, the project name and/or object compression.
 
     Run with no arguments to print the current configuration.
@@ -29,7 +32,7 @@ def config(value: int | None, remote_url: str | None, project_name: str | None, 
     cfg = load_config(repo_root)
     json_mode = current_output_mode() == "json"
 
-    if value is None and remote_url is None and project_name is None and compression is None:
+    if value is None and remote_url is None and project_name is None and compression is None and author is None:
         if json_mode:
             emit_json(None, "config", data={
                 "lfs_threshold_mb": cfg.get("lfs_threshold_mb"),
@@ -37,6 +40,7 @@ def config(value: int | None, remote_url: str | None, project_name: str | None, 
                 "project_name": cfg.get("project_name"),
                 "project_id": cfg.get("project_id"),
                 "compression": "on" if repo_compresses(cfg) else "off",
+                "author": cfg.get("author"),
             })
             return
         click.echo(f"LFS threshold : {cfg.get('lfs_threshold_mb')} MB")
@@ -44,6 +48,7 @@ def config(value: int | None, remote_url: str | None, project_name: str | None, 
         click.echo(f"Project name  : {cfg.get('project_name')}")
         click.echo(f"Project ID    : {cfg.get('project_id')}")
         click.echo(f"Compression   : {'on' if repo_compresses(cfg) else 'off'}")
+        click.echo(f"Author        : {cfg.get('author') or 'anonymous'}")
         return
 
     changed = {}
@@ -71,6 +76,12 @@ def config(value: int | None, remote_url: str | None, project_name: str | None, 
             click.secho(f"Turned object compression {compression}", fg="green")
             convert = "--compress" if compression == "on" else "--decompress"
             click.echo(f"Objects already in the store are unchanged; convert them with `av gc {convert}`.")
+
+    if author is not None:
+        cfg["author"] = author.strip()
+        changed["author"] = cfg["author"]
+        if not json_mode:
+            click.secho(f"Configured author to {cfg['author'] or 'anonymous'}", fg="green")
 
     save_config(repo_root, cfg)
     if first_remote:

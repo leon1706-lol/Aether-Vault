@@ -21,7 +21,7 @@
   "documentation_basics_status": "Met",
   "documentation_basics_justification": "The documentation site covers install, first repo, concepts and guides: https://leon1706-lol.github.io/Aether-Vault/",
   "documentation_interface_status": "Met",
-  "documentation_interface_justification": "Generated CLI, HTTP API, SDK, JSON-schema and exit-code reference: https://leon1706-lol.github.io/Aether-Vault/reference/cli/",
+  "documentation_interface_justification": "Generated CLI, HTTP API, SDK, JSON-schema and exit-code reference: https://leon1706-lol.github.io/Aether-Vault/docs/reference/cli/",
   "sites_https_status": "Met",
   "sites_https_justification": "Project site https://leon1706-lol.github.io/Aether-Vault/, repository, PyPI and GHCR are all served over HTTPS.",
   "discussion_status": "Met",

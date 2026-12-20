@@ -1,16 +1,6 @@
-import datetime
-import fnmatch
-import hashlib
 import importlib
-import json
-import logging
 import os
-import re
-import shutil
-import subprocess
 import sys
-import tempfile
-import uuid
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -53,6 +43,11 @@ def _get_aether_core():
     return _aether_core
 
 
+#: Stdlib modules callers reach as `main.<name>`: imported on first use, so no command pays for them at start-up.
+_LAZY_STDLIB = frozenset({"datetime", "fnmatch", "hashlib", "json", "logging", "re", "shutil", "subprocess",
+                          "tempfile", "uuid"})
+
+
 def __getattr__(name: str):
     # PEP 562 module __getattr__: keeps `av_cli.main.VaultClient` resolvable (tests and
     # other callers monkeypatch it via this attribute) without paying for `import requests`
@@ -70,6 +65,8 @@ def __getattr__(name: str):
         from . import cmd_devtools
 
         return getattr(cmd_devtools, name)
+    if name in _LAZY_STDLIB:
+        return importlib.import_module(name)
     raise AttributeError(name)
 
 
@@ -178,9 +175,9 @@ def _load_staging(group: click.Group) -> None:
 
 
 def _load_history(group: click.Group) -> None:
-    from .cmd_history import branch, checkout, commit, list_meta, log, push, restore, stash
+    from .cmd_history import branch, checkout, commit, list_meta, log, push, restore, stash, switch
 
-    for cmd in (commit, branch, checkout, restore, log, stash, list_meta, push):
+    for cmd in (commit, branch, checkout, switch, restore, log, stash, list_meta, push):
         group.add_command(cmd)
 
 
@@ -650,7 +647,7 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("account", "billing", "cloud", "device", "trial"), _load_accounts),
     (("init", "update"), _load_repo),
     (("config", "add", "file", "rm", "unstage", "status"), _load_staging),
-    (("commit", "branch", "checkout", "restore", "log", "stash", "list-meta", "push"), _load_history),
+    (("commit", "branch", "checkout", "switch", "restore", "log", "stash", "list-meta", "push"), _load_history),
     (("edition",), _load_edition),
     (("capabilities",), _load_capabilities),
     (("upgrade",), _load_upgrade),

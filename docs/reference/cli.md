@@ -1346,13 +1346,14 @@ Options:
 Edition: AV Lite
 
 ```text
-Usage: av checkout [OPTIONS] TARGET
+Usage: av checkout [OPTIONS] [TARGET]
 
   Checkout a branch or a specific commit hash.
 
 Options:
   --compress / --no-compress  Compress large objects this command stores or sends (default:
                               AV_COMPRESS, then `av config --compression`, then off).
+  -b NAME                     Create branch NAME (at TARGET, if given) and switch to it.
   -f, --force                 Discard uncommitted local changes instead of aborting.
   --help                      Show this message and exit.
 ```
@@ -1536,6 +1537,8 @@ Usage: av commit [OPTIONS]
 
 Options:
   -m, --message TEXT          Commit message.  [required]
+  -a, --all                   Stage every changed or deleted tracked file first (new files still
+                              need `av add`).
   --tag TEXT                  Free-form tag label (repeatable).
   --metric TEXT               Metric in key=value format (repeatable). E.g. --metric sharpe=2.45
   --no-upload                 Skip the registry entirely: persist locally and queue for `av push`.
@@ -1671,6 +1674,8 @@ Options:
   --compression [on|off]  Compress large objects in this repo's local store on commit and fetch
                           (default: off). Existing objects are converted with `av gc --compress` /
                           `--decompress`.
+  --author TEXT           Name recorded as the author of commits in this repo (AV_AUTHOR overrides
+                          it; default: anonymous).
   --help                  Show this message and exit.
 ```
 
@@ -3425,6 +3430,8 @@ Usage: av merge [OPTIONS] [TARGET]
   Merge another branch or commit into the current branch. Tree-level three-way merge against the
   nearest common ancestor: per file, whichever side changed wins; if BOTH sides changed the same
   file differently, the merge aborts cleanly and lists the conflicts for --ours/--theirs to resolve.
+  --markers writes both versions into the text files instead, to be edited, added with `av add` and
+  finished with --continue.
 
 Options:
   --compress / --no-compress  Compress large objects this command stores or sends (default:
@@ -3440,6 +3447,8 @@ Options:
   --resolve PATH              After a conflict: take one side of PATH (with --ours or --theirs).
   --continue                  Create the merge commit once every conflict is resolved.
   --abort                     Forget the conflicting merge and restore this branch's files.
+  --markers                   On conflict, write both versions into each conflicting text file
+                              between <<<<<<< and >>>>>>>.
   --help                      Show this message and exit.
 ```
 
@@ -4346,7 +4355,7 @@ Options:
 Edition: AV Lite
 
 ```text
-Usage: av push [OPTIONS]
+Usage: av push [OPTIONS] [REMOTE]
 
   Retry pushing locally committed but not-yet-synced commits (and tags) to the registry.
 
@@ -4969,7 +4978,7 @@ Usage: av restore [OPTIONS] PATHS...
 
 Options:
   --source TEXT  Where to restore from: a commit hash (or unique prefix), a tag, a branch, HEAD or
-                 HEAD~1.  [required]
+                 HEAD~1.  [default: HEAD]
   --force        Overwrite changes that are in no commit (they are lost).
   --help         Show this message and exit.
 ```
@@ -5704,15 +5713,15 @@ Edition: AV Lite
 ```text
 Usage: av stash [OPTIONS] [COMMAND] [ARGS]...
 
-  Temporarily shelve uncommitted changes (staged + modified tracked files).
+  Temporarily shelve uncommitted changes: staged, modified and deleted tracked files.
 
-  Reverts the working tree to match HEAD — same scope as `git stash`: staged and modified tracked
-  files, not untracked or deleted ones — so `checkout`/`branch` can proceed without --force. `av
-  stash pop` brings your latest file contents back, staged or not.
+  Reverts the working tree to match HEAD, as `git stash` does, so `checkout`/`switch` can proceed
+  without --force. Untracked files stay unless -u is given. `av stash pop` brings everything back.
 
 Options:
-  -m, --message TEXT  Optional label for this stash.
-  --help              Show this message and exit.
+  -m, --message TEXT       Optional label for this stash.
+  -u, --include-untracked  Also shelve untracked files.
+  --help                   Show this message and exit.
 
 Commands:
   apply  Apply the most recent (or a given) stash, keeping it for reuse.
@@ -5786,8 +5795,9 @@ Usage: av stash push [OPTIONS]
   Shelve uncommitted changes (same as bare `av stash`).
 
 Options:
-  -m, --message TEXT  Optional label for this stash.
-  --help              Show this message and exit.
+  -m, --message TEXT       Optional label for this stash.
+  -u, --include-untracked  Also shelve untracked files.
+  --help                   Show this message and exit.
 ```
 
 ## `av stats`
@@ -6253,6 +6263,24 @@ Usage: av sweep show [OPTIONS] SWEEP_ID
 
 Options:
   --help  Show this message and exit.
+```
+
+## `av switch`
+
+Edition: AV Lite
+
+```text
+Usage: av switch [OPTIONS] [NAME]
+
+  Switch to the branch NAME, or create one with -c.
+
+Options:
+  --compress / --no-compress  Compress large objects this command stores or sends (default:
+                              AV_COMPRESS, then `av config --compression`, then off).
+  -c, --create NEW            Create branch NEW and switch to it; NAME, if given, is where it
+                              starts.
+  -f, --force                 Discard uncommitted local changes instead of aborting.
+  --help                      Show this message and exit.
 ```
 
 ## `av tag`

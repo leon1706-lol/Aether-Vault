@@ -264,3 +264,55 @@ def test_the_sdk_fetch_uses_the_same_downloader(env, registry, tmp_path, monkeyp
     key = lambda item: (item["path"], item["hash"])  # noqa: E731 - batch and single downloads report in other orders
     assert sorted(first["fetched"], key=key) == sorted(second["fetched"], key=key)
     assert (first["bytes"], first["already_local"]) == (second["bytes"], second["already_local"])
+
+
+def commit_locally(env, source, name, i):
+    (source / f"pushed-{i}.dat").write_bytes(f"{name} pushed {i}\n".encode())
+    run(env, source, "add", ".", native=False)
+    run(env, source, "commit", "--no-upload", "-m", f"push {i}")
+
+
+def test_push_is_the_same_both_ways(env, registry, tmp_path, output):
+    answers = {}
+    for native in (True, False):
+        work = tmp_path / str(native)
+        work.mkdir()
+        source, name = make_source(env, work, registry.url)
+        run(env, source, *output, "push", native=native)  # nothing pending
+        commit_locally(env, source, name, 1)  # the native commit leaves a journal behind
+        commit_locally(env, source, name, 2)
+        out, trace = run(env, source, *output, "push", native=native)
+        assert took_native(trace, "push") is native, trace
+        answers[native] = out
+        assert not (source / ".av" / "pending_push").exists()
+        run(env, tmp_path, "clone", name, f"copy-{native}", "--remote-url", registry.url, native=False)
+        assert (tmp_path / f"copy-{native}" / "pushed-2.dat").read_text() == f"{name} pushed 2\n"
+    same_answer(answers[True], answers[False], output)
+    assert (tmp_path / "True" / "source" / ".av" / "journal").stat().st_size == 0
+    actions = (tmp_path / "True" / "source" / ".av" / "actions.jsonl").read_text().splitlines()
+    assert json.loads(actions[-1])["action"] == "commit"
+
+
+def test_push_hands_over_what_it_does_not_handle(env, registry, tmp_path):
+    source, name = make_source(env, tmp_path, registry.url)
+    commit_locally(env, source, name, 1)
+    queue = source / ".av" / "pending_push"
+    queued = json.loads(queue.read_text())
+
+    def handed_over(reason, *args):
+        _, trace = run(env, source, "push", *args, code=None)
+        assert f"handed to Python: {reason}" in trace, trace
+        queue.write_text(json.dumps(queued))
+
+    handed_over("an option", "--tags")
+    (source / ".av" / "pending_tags").write_text("[]")
+    handed_over("pending_tags exists")
+    (source / ".av" / "pending_tags").unlink()
+    queue.write_text(json.dumps([{**queued[0], "remote": "other"}]))
+    handed_over("a commit queued for another remote")
+    queue.write_text(json.dumps([{"commit_hash": "0" * 64, "ref_name": None}]))
+    handed_over("a queued commit file is missing")
+    queue.write_text(json.dumps([{**queued[0], "ref_name": "a b"}]))
+    handed_over("an unusual ref name")
+    _, trace = run(env, source, "push", code=None)  # a lost ref race is Python's to explain
+    assert "handed to Python" not in trace or "answered" in trace

@@ -179,7 +179,7 @@ repository replays a journal that is not fully applied; a torn last record is ig
 `src/commit_writer.cpp`, called by `_finalize_commit()` through `aether_core` (Python body kept for builds without it)
 and by the native `av commit`, so there is still one writer.
 
-**Native commands (v1.14.0).** `src/launcher/native_remote.cpp` runs `commit`, `clone`, `pull` and `fetch` in the launcher
+**Native commands (v1.14.0).** `src/launcher/native_remote.cpp` runs `commit`, `push`, `clone`, `pull` and `fetch` in the launcher
 for the ordinary successful case only; anything else (options it doesn't take, local changes, divergence, merges, tags
 to receive, stored accounts, proxies, compression, any server or TLS error) is handed to Python with the same argv before
 the repository is touched. Everything received is verified against its hash. `AV_NO_NATIVE_NET=1` forces Python.

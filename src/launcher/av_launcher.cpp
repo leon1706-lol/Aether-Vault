@@ -1002,7 +1002,7 @@ int run(const std::vector<std::string> &argv) {
                     std::find(argv.begin(), argv.end(), "-h") != argv.end();
     std::optional<std::string> sub = first_subcommand(argv);
 
-    // commit, fetch, clone and pull run right here when they are the plain case; `why` says what Python must handle
+    // commit, push, fetch, clone and pull run right here when they are the plain case; `why` says what Python must handle
     // instead. `status` does too, but only when no daemon is going to answer it (below).
     auto run_native = [&]() -> std::optional<int> {
         std::string why;
@@ -1024,7 +1024,7 @@ int run(const std::vector<std::string> &argv) {
                              return arg.rfind("--remote-url", 0) == 0;
                          }) && lite_install(exe_path);
     if (!has_help && sub && !unnamed_clone &&
-        (*sub == "fetch" || *sub == "clone" || *sub == "pull" || *sub == "commit")) {
+        (*sub == "fetch" || *sub == "clone" || *sub == "pull" || *sub == "commit" || *sub == "push")) {
         if (std::optional<int> code = run_native()) return *code;
     }
     const bool plain_status = !has_help && sub && *sub == "status";

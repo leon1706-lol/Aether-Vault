@@ -57,9 +57,10 @@ AV Lite and AV Main share one engine and one repository format. They differ in w
 | `av revert` | Undo one commit by recording a NEW commit that inverts its changes (history is kept). |
 | `av rm` | Stop tracking PATHS and delete them; the next commit records the deletion. |
 | `av show` | Show a commit (branch, tag, HEAD~N or hash): header, metrics, signature, and what it... |
-| `av stash` | Temporarily shelve uncommitted changes (staged + modified tracked files). |
+| `av stash` | Temporarily shelve uncommitted changes: staged, modified and deleted tracked files. |
 | `av stats` | Numbers measured from this repository. |
 | `av status` | Show the working tree status. |
+| `av switch` | Switch to the branch NAME, or create one with -c. |
 | `av tag` | Create, list, show and delete tags. |
 | `av trial` | The free Team trial. |
 | `av unstage` | Unstage files staged by `av add`, without touching the working tree. |

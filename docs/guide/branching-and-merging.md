@@ -1,12 +1,13 @@
 # Branching and merging
 
 ```bash
-av branch experiment            # create
-av checkout experiment          # switch (or a commit hash for a detached HEAD)
-av commit -m "try lr 1e-4"
-av checkout main
+av switch -c experiment         # create and switch (also: av checkout -b experiment)
+av commit -a -m "try lr 1e-4"   # -a takes every changed or deleted tracked file
+av switch main                  # `av checkout <hash>` goes to a commit (detached HEAD)
 av merge experiment             # three-way merge of the flat trees
 ```
+
+Edits you have not committed do not block a merge or pull unless it changes the same file. A staged change does.
 
 ## Merge semantics
 
@@ -50,7 +51,17 @@ av merge --continue                       # commits the merge
 av merge --abort                          # or go back to before the merge
 ```
 
-To combine both versions by hand, edit the file and `av add` it: the added version is the resolution. `av status` shows
+To combine two versions of a text file by hand, ask for conflict markers, edit, and `av add` the result:
+
+```bash
+av merge --markers              # or `av merge experiment --markers` straight away
+av add train.py
+av merge --continue
+```
+
+Only the regions both sides changed are marked; without `--markers` a conflicting merge changes no file. Binary files
+and large files get no markers: pick a side with `--resolve`. Editing a file and running `av add` works without markers
+too: the added version is the resolution. `av status` shows
 what is still conflicting. `--resolve`, `--continue` and `--abort` refuse to overwrite an edit that is in no commit
 (`--force` overwrites it), and `av stash` waits until the merge is finished.
 
