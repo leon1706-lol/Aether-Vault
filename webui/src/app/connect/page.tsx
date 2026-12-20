@@ -100,7 +100,7 @@ export default function ConnectPage() {
 
   if (account) {
     return (
-      <Page title="Protect this account">
+      <Page title="Protect this account" nav="settings">
         <Section title={`PIN for ${account}`}>
           <p className="muted">
             Four digits lock the account on this computer. They protect against casual use, not against someone who
@@ -130,7 +130,7 @@ export default function ConnectPage() {
   );
 
   return (
-    <Page title="Connect">
+    <Page title="Connect" nav="settings">
       <div className="tab-bar" role="tablist">
         {modes.map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={mode === id}

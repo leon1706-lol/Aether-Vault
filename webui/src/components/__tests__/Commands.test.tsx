@@ -128,11 +128,14 @@ describe("generated command form", () => {
 });
 
 describe("command palette", () => {
-  it("opens with Ctrl+K in the desktop app only, searches and goes there", async () => {
+  it("opens with Ctrl+K, offers commands in the desktop app only, searches and goes there", async () => {
     const go = vi.fn();
     render(<CommandPalette go={go} />);
     const press = (key: string, ctrlKey = false) => fireEvent.keyDown(window, { key, ctrlKey });
-    press("k", true);
+    press("k", true); // a browser finds screens, but no commands
+    await userEvent.type(screen.getByLabelText("Search commands"), "trash list");
+    expect(screen.getByText("Nothing matches.")).toBeInTheDocument();
+    press("Escape");
     expect(screen.queryByRole("dialog")).toBeNull();
     desktop({});
     press("x");
@@ -165,6 +168,17 @@ const accounts = [
   { name: "home", kind: "private", url: null, active: false, pin: false, locked: false, signed_in: false },
   { name: "safe", kind: "server", url: "http://s", active: false, pin: true, locked: true, signed_in: true },
 ];
+
+describe("command palette backdrop", () => {
+  it("closes on a press outside the box, not inside it", () => {
+    render(<CommandPalette />);
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    fireEvent.mouseDown(screen.getByLabelText("Search commands"));
+    const dialog = screen.getByRole("dialog", { name: "Command palette" });
+    fireEvent.mouseDown(dialog);
+    expect(screen.queryByRole("dialog", { name: "Command palette" })).toBeNull();
+  });
+});
 
 describe("account switcher", () => {
   it("is absent in a browser", () => {

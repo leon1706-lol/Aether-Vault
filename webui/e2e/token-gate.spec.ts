@@ -12,13 +12,13 @@ const OWNER_TOKEN = "owner-browser-secret";
 // failure into a self-diagnosing one (status codes are what the CORS/#75 bug class hid).
 test.beforeEach(async ({ page }, testInfo) => {
   page.on("response", (r) => {
-    if (r.url().includes(":8000")) {
+    if (r.url().startsWith(API)) {
       console.log(`[net] ${testInfo.title} :: ${r.status()} ${r.request().method()} ${r.url()}`);
     }
   });
 });
 
-const API = "http://localhost:8000";
+const API = process.env.AV_E2E_API ?? "http://localhost:8000";
 
 async function handoffCode(request: import("@playwright/test").APIRequestContext): Promise<string> {
   const res = await request.post(`${API}/api/auth/handoff`, { headers: { Authorization: `Bearer ${OWNER_TOKEN}` } });
@@ -45,7 +45,7 @@ test("#handoff= code: redeemed, stripped from the URL, session kept in memory, d
   const refresh = cookies.find((c) => c.name === "av_handoff");
   expect(refresh?.httpOnly).toBe(true);
   expect(await page.evaluate(() => document.cookie)).not.toContain("av_handoff");
-  await expect(page.getByText("ML Registry Dashboard")).toBeVisible();
+  await expect(page.locator("#nav-dashboard")).toBeVisible();
 });
 
 test("second visit stays unlocked through the refresh cookie, with no token in the URL", async ({ page, request }) => {

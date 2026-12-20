@@ -32,6 +32,8 @@ const stub = (name: string) => function Stub(props: Record<string, unknown>) {
 };
 
 vi.mock("@/components/Sidebar", () => ({
+  SIDEBAR_STORAGE_KEY: "av.sidebar",
+  sidebarState: () => ({ compact: false, closed: [] }),
   Sidebar: ({ onSelect }: { onSelect: (id: string) => void }) => (
     <nav>
       {["dashboard", "commits", "branches", "metrics", "storage", "weight-diff", "projects", "runs", "improver", "regression", "bogus"].map((id) => (
@@ -50,7 +52,7 @@ vi.mock("@/components/TopBar", () => ({
     </header>
   ),
 }));
-for (const name of ["StatsRow", "CommitGraph", "CommitList", "BranchList", "MetricsChart", "WeightDiffPanel", "ProjectsPanel", "RunsPanel", "CommitsPanel", "BranchesPanel", "MetricsPanel", "StoragePanel", "ImproverPanel", "RegressionPanel"]) {
+for (const name of ["OverviewPanel", "VaultsPanel", "ModelsPanel", "LineagePanel", "WeightDiffPanel", "RunsPanel", "CommitsPanel", "BranchesPanel", "MetricsScreen", "StoragePanel", "ImproverPanel", "RegressionPanel"]) {
   vi.doMock(`@/components/${name}`, () => ({ [name]: stub(name) }));
 }
 
@@ -71,11 +73,11 @@ describe("DashboardPage", () => {
   it("starts on the dashboard tab and switches tabs, syncing the URL", async () => {
     const user = userEvent.setup();
     await load();
-    expect(await screen.findByTestId("StatsRow")).toBeInTheDocument();
-    expect(screen.getByTestId("title")).toHaveTextContent("Dashboard");
+    expect(await screen.findByTestId("OverviewPanel")).toBeInTheDocument();
+    expect(screen.getByTestId("title")).toHaveTextContent("Overview");
     const tabs: Record<string, string> = {
-      commits: "CommitsPanel", branches: "BranchesPanel", metrics: "MetricsPanel", storage: "StoragePanel",
-      "weight-diff": "WeightDiffPanel", projects: "ProjectsPanel", runs: "RunsPanel", improver: "ImproverPanel", regression: "RegressionPanel",
+      commits: "CommitsPanel", branches: "BranchesPanel", metrics: "MetricsScreen", storage: "StoragePanel",
+      "weight-diff": "WeightDiffPanel", projects: "VaultsPanel", runs: "RunsPanel", improver: "ImproverPanel", regression: "RegressionPanel",
     };
     for (const [tab, panel] of Object.entries(tabs)) {
       await user.click(screen.getByRole("button", { name: `tab-${tab}` }));
@@ -95,7 +97,7 @@ describe("DashboardPage", () => {
     expect(await screen.findByText(/RunsPanel.*run=r1/)).toBeInTheDocument();
     window.history.replaceState(null, "", "/?tab=nope");
     await load();
-    expect((await screen.findAllByTestId("StatsRow")).length).toBeGreaterThan(0);
+    expect((await screen.findAllByTestId("OverviewPanel")).length).toBeGreaterThan(0);
   });
 
   it("drops run and weight-diff params when leaving their tabs", async () => {
@@ -117,7 +119,7 @@ describe("DashboardPage", () => {
     await waitFor(() => expect(screen.getByTestId("project")).toHaveTextContent("My Project"));
     expect(JSON.parse(window.localStorage.getItem("aether-vault:selected-project") as string).project_id).toBe("pid");
     expect(dashboard.calls.at(-1)).toBe("pid");
-    expect(screen.getByTestId("title")).toHaveTextContent("Dashboard");
+    expect(screen.getByTestId("title")).toHaveTextContent("Overview");
     await user.click(screen.getByRole("button", { name: "clear-project" }));
     expect(screen.getByTestId("project")).toHaveTextContent("none");
     expect(window.localStorage.getItem("aether-vault:selected-project")).toBeNull();

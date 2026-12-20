@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { COMMANDS, REPO_STORAGE_KEY, SECTIONS, commandName, findCommand, runArgv, searchCommands, type Result } from "@/lib/cli";
+import { announceVault } from "@/lib/recent";
 import { isDesktop, isLite } from "@/lib/config";
 import { useClientValue } from "@/hooks/useClientValue";
 import { pickFolder } from "@/lib/tauri";
@@ -36,7 +37,7 @@ function Commands() {
 
   if (!desktop) {
     return (
-      <Page title="Commands">
+      <Page title="Commands" nav={section === "Policies" && !search ? "policies" : "commands"}>
         <EmptyState title="The command screen is part of the desktop app" hint="In a browser, use the av command line tool." />
       </Page>
     );
@@ -45,6 +46,7 @@ function Commands() {
   function choose(folder: string) {
     setRepo(folder);
     window.localStorage.setItem(REPO_STORAGE_KEY, folder);
+    announceVault();
   }
 
   // AV Lite lists only what it has: no tabs, buttons or entries for AV Main.
@@ -60,7 +62,7 @@ function Commands() {
   const command = findCommand(selected);
 
   return (
-    <Page title="Commands">
+    <Page title="Commands" nav={section === "Policies" && !search ? "policies" : "commands"}>
       <Section title="Repository">
         <div className="button-row">
           <input aria-label="Repository folder" value={repo} placeholder="Folder of the repository"
@@ -127,11 +129,11 @@ function Commands() {
             ))}
           </ul>
         </div>
-        <Section title={command ? `av ${commandName(command)}` : "Choose a command"}>
-          {command ? <CommandForm key={commandName(command)} command={command} repo={repo} /> : (
+        {command ? <CommandForm key={commandName(command)} command={command} repo={repo} /> : (
+          <Section title="Choose a command">
             <p className="muted">Pick one from the list, or press Ctrl+K anywhere.</p>
-          )}
-        </Section>
+          </Section>
+        )}
       </div>
     </Page>
   );

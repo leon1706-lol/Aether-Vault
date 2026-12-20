@@ -5,7 +5,7 @@ import { CommandPalette } from "@/components/CommandPalette";
 import { EditionGate } from "@/components/EditionGate";
 
 export const metadata: Metadata = {
-  title: "Aether-Vault Dashboard",
+  title: "Aether-Vault",
   description:
     "High-performance ML model versioning dashboard — visualize commits, branches, and experiment metrics.",
 };

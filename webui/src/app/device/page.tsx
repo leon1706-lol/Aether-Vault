@@ -16,7 +16,7 @@ function Device() {
   const known = signedIn || restored.data === true;
 
   return (
-    <Page title="Connect a device">
+    <Page title="Connect a device" bare>
       {!known ? (
         <Section title="Sign in to confirm">
           <SignInForm onDone={() => setSignedIn(true)} />

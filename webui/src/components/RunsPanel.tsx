@@ -13,10 +13,12 @@ import {
 import { usePolling } from "@/hooks/usePolling";
 import { commitMetricsRows, metricColumns } from "@/lib/runDetail";
 import { MetricsChart } from "@/components/MetricsChart";
+import { DataTable } from "@/components/ui";
+import { CompareRunsActions, RunActions, RunControls } from "@/components/LocalWorkflows";
 
 const POLICY_BADGE_COLOR: Record<"allow" | "deny", string> = {
-  allow: "#e3e7e8",
-  deny: "#f08a80",
+  allow: "var(--ok)",
+  deny: "var(--err)",
 };
 
 interface Props {
@@ -32,9 +34,9 @@ interface Props {
 
 const STATUS_COLORS: Record<Run["status"], string> = {
   created: "var(--text-muted)",
-  running: "#e3e7e8",
-  completed: "#e3e7e8",
-  failed: "#f08a80",
+  running: "var(--warn)",
+  completed: "var(--ok)",
+  failed: "var(--err)",
 };
 
 // Runs tab: clicking a row opens a dedicated detail panel — lineage, linked commits, a
@@ -50,6 +52,7 @@ export function RunsPanel({
   const lastEventId = useRef(0);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [marked, setMarked] = useState<string[]>([]);
   const openedFromDeepLink = useRef(false);
 
   const load = useCallback(async () => {
@@ -111,8 +114,13 @@ export function RunsPanel({
     else selectRun(runId);
   }
 
+  const mark = (id: string) => setMarked((old) => (old.includes(id) ? old.filter((i) => i !== id) : [...old, id]));
+  const metricsOf = (r: Run) => Object.entries(r.metrics_summary || {}).slice(0, 4);
+
   return (
-    <div style={{ display: "grid", gap: 16 }}>
+    <div className="screen">
+      <RunControls projectId={projectId} onDone={load} />
+      <div className={`split${selectedId ? " open" : ""}`}>
       <div className="card">
         <div className="section-header">
           <span className="card-title">
@@ -121,7 +129,7 @@ export function RunsPanel({
               <span
                 title="New activity on the registry"
                 style={{ marginLeft: 8, display: "inline-block", width: 8, height: 8,
-                         borderRadius: 9999, background: "#e3e7e8" }}
+                         borderRadius: 9999, background: "var(--accent-orange)" }}
               />
             )}
           </span>
@@ -138,57 +146,40 @@ export function RunsPanel({
         )}
 
         {runs && runs.length > 0 && (
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
-            <thead>
-              <tr style={{ color: "var(--text-muted)", textAlign: "left" }}>
-                <th style={{ padding: "6px 8px" }}></th>
-                <th style={{ padding: "6px 8px" }}>Status</th>
-                <th style={{ padding: "6px 8px" }}>Run</th>
-                <th style={{ padding: "6px 8px" }}>Name</th>
-                <th style={{ padding: "6px 8px" }}>By</th>
-                <th style={{ padding: "6px 8px" }}>Metrics</th>
-              </tr>
-            </thead>
-            <tbody>
-              {runs.map((r) => (
-                <tr
-                  key={r.id}
-                  data-testid={`run-row-${r.id.slice(0, 8)}`}
-                  onClick={() => toggleRow(r.id)}
-                  style={{
-                    borderTop: "1px solid var(--border)", cursor: "pointer",
-                    background: selectedId === r.id ? "var(--bg-elev, rgba(255,255,255,0.04))" : undefined,
-                  }}
-                  title="Click to open run detail"
-                >
-                  <td style={{ padding: "6px 8px", color: "var(--text-muted)", width: 20 }}>
-                    {selectedId === r.id ? "▾" : "▸"}
-                  </td>
-                  <td style={{ padding: "6px 8px", color: STATUS_COLORS[r.status] ?? "inherit" }}>
-                    ● {r.status}
-                  </td>
-                  <td style={{ padding: "6px 8px", fontFamily: "monospace" }}>{r.id.slice(0, 8)}</td>
-                  <td style={{ padding: "6px 8px" }}>{r.name ?? "—"}</td>
-                  <td style={{ padding: "6px 8px", color: "var(--text-muted)" }}>
-                    {r.created_by ?? r.created_at?.slice(0, 16)?.replace("T", " ") ?? ""}
-                  </td>
-                  <td style={{ padding: "6px 8px" }}>
-                    {Object.entries(r.metrics_summary || {}).slice(0, 4).map(([k, v]) => (
-                      <span key={k} style={{ marginRight: 10 }}>
-                        {k}=<strong>{String(v)}</strong>
-                      </span>
-                    ))}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <DataTable<Run>
+            label="Runs"
+            filter="Search runs"
+            rows={runs}
+            rowKey={(r) => r.id}
+            testId={(r) => `run-row-${r.id.slice(0, 8)}`}
+            selected={selectedId}
+            onSelect={(r) => toggleRow(r.id)}
+            columns={[
+              { key: "mark", label: "Compare", value: (r) => (marked.includes(r.id) ? 1 : 0), render: (r) => (
+                <input type="checkbox" aria-label={`Select run ${r.id.slice(0, 8)}`} checked={marked.includes(r.id)}
+                  onClick={(e) => e.stopPropagation()} onChange={() => mark(r.id)} />
+              ) },
+              { key: "status", label: "Status", value: (r) => r.status, render: (r) => (
+                <span style={{ color: STATUS_COLORS[r.status] ?? "inherit" }}>● {r.status}</span>
+              ) },
+              { key: "id", label: "Run", value: (r) => r.id.slice(0, 8), render: (r) => <code>{r.id.slice(0, 8)}</code> },
+              { key: "name", label: "Name", value: (r) => r.name ?? "—" },
+              { key: "by", label: "By", value: (r) => r.created_by ?? "—" },
+              { key: "created", label: "Created", value: (r) => r.created_at?.slice(0, 16).replace("T", " ") ?? "—" },
+              { key: "metrics", label: "Metrics", value: (r) => metricsOf(r).map(([k, v]) => `${k}=${v}`).join(" "), render: (r) => (
+                <>{metricsOf(r).map(([k, v]) => <span key={k} style={{ marginRight: 10 }}>{k}=<strong>{String(v)}</strong></span>)}</>
+              ) },
+              { key: "project", label: "Project", value: (r) => r.project_id?.slice(0, 8) ?? "—" },
+            ]}
+          />
         )}
+        {marked.length > 0 && <CompareRunsActions runIds={marked} projectId={projectId} />}
       </div>
 
       {selectedId && (
         <RunDetailPanel runId={selectedId} onClose={closeDetail} onCompareWeights={onCompareWeights} />
       )}
+      </div>
     </div>
   );
 }
@@ -309,6 +300,8 @@ function RunDetailPanel({
       )}
       {!loading && !error && summary && (
         <div style={{ display: "grid", gap: 14 }}>
+          <RunActions key={runId} runId={runId} projectId={summary.run.project_id} />
+
           {/* Lineage chain (server-walked, self → root) */}
           <div>
             <div style={{ fontWeight: 600, marginBottom: 4 }}>Lineage</div>

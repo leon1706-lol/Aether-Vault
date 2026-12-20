@@ -13,30 +13,30 @@
     <div><strong>{{hashing}}</strong><span>faster hashing than Git LFS</span></div>
     <div><strong>{{storage}}</strong><span>smaller than Git LFS over six fine-tunes</span></div>
     <div><strong>{{clone}}</strong><span>faster cold clone than DVC</span></div>
-    <div><strong>NC</strong><span>PolyForm Noncommercial license</span></div>
+    <div><strong>Offline</strong><span>commit now, push when the network is back</span></div>
   </div>
 </div></section>
 
 <section id="product"><div class="wrap">
-  <div class="center"><p class="eyebrow">The desktop app</p><h2 class="reveal">See every run, version and weight.</h2>
-  <p class="muted sub">Screens from the Aether-Vault app, showing a demo project.</p></div>
+  <div class="center"><p class="eyebrow">The desktop app</p><h2 class="reveal">Open a vault. Everything is there.</h2>
+  <p class="muted sub">Runs, lineage, metrics and reviews in one window, for Windows, macOS and Linux. Shown with a demo project.</p></div>
   <div class="tabs" role="tablist" aria-label="App screens">
-    <button type="button" role="tab" id="tab-lineage" aria-controls="panel-lineage" aria-selected="true">Lineage dashboard</button>
-    <button type="button" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false">Repository history</button>
+    <button type="button" role="tab" id="tab-lineage" aria-controls="panel-lineage" aria-selected="true">Overview</button>
+    <button type="button" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false">Vaults</button>
     <button type="button" role="tab" id="tab-weights" aria-controls="panel-weights" aria-selected="false">Weight diff</button>
   </div>
   <div class="shot-wrap"><div class="shot-glow"></div>
   <div class="shot"><div class="chrome"><i></i><i></i><i></i><span>Aether-Vault — vision-encoder</span></div>
     <figure class="panel" id="panel-lineage" role="tabpanel" aria-labelledby="tab-lineage">
-      <img src="assets/app/dashboard.webp" width="1600" height="1000" loading="lazy" alt="The app dashboard with commit counts, an experiment graph with a merged branch and metric charts">
-      <figcaption>Every commit on one graph, with branches, merges and the metrics that came with them.</figcaption>
+      <img src="assets/app/dashboard.webp" width="1600" height="1000" loading="lazy" alt="The app overview with the current vault, its next step, key figures, the experiment graph and branches">
+      <figcaption>The current vault, what to do next, and every commit on one graph.</figcaption>
     </figure>
     <figure class="panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history">
-      <img src="assets/app/repository.webp" width="1600" height="1000" loading="lazy" alt="The commit list with authors, run tags, validation loss and accuracy">
-      <figcaption>Search history by message, author or tag, and see which run produced what.</figcaption>
+      <img src="assets/app/repository.webp" width="1600" height="1000" loading="lazy" alt="The Vaults screen listing local folders with their branch and pending changes, and registry projects">
+      <figcaption>Local folders and registry projects side by side: create, open or clone.</figcaption>
     </figure>
     <figure class="panel" id="panel-weights" role="tabpanel" aria-labelledby="tab-weights">
-      <img src="assets/app/weights.webp" width="1600" height="1000" loading="lazy" alt="Two checkpoints compared: 3 of 14 layers changed, shown as a layer drift chart">
+      <img src="assets/app/weights.webp" width="1600" height="1000" loading="lazy" alt="Two checkpoints compared: 8 of 24 layers changed, shown as a layer drift chart">
       <figcaption>Drop two checkpoints in and see which layers moved.</figcaption>
     </figure>
   </div></div>
@@ -83,43 +83,19 @@
   <div class="feature reveal"><div class="text"><p class="eyebrow">04 · Reproducibility</p><h3>Replay any run, bit for bit.</h3><p class="muted">Environment snapshots, code provenance and a replay recipe travel with every commit.</p>
     <ul><li>Git remote, sha and dirty state captured</li><li>CUDA, GPU and package versions recorded</li><li><code>av handoff</code> writes a replay file</li><li>Signed commits, verifiable anywhere</li></ul></div>
     <div class="art" data-title="ci — replay"><b>$ av replay --execute --target venv .env-replay</b><br><span>environment rebuilt · recipe finished</span></div></div>
-  <div class="feature reveal"><div class="text"><p class="eyebrow">05 · Web UI and desktop</p><h3>Your runs, one click away.</h3><p class="muted">A dashboard for runs, lineage, metrics and the improver, as a web app or a self-updating desktop app.</p>
-    <ul><li>Windows, macOS and Linux installers</li><li>Point it at any registry</li><li>Updates itself from GitHub Releases</li><li>Deep links to any run</li></ul></div>
-    <div class="art" data-title="desktop — connection"><b>Registry URL</b> https://registry.example.com<br><b>Status</b> <span>connected</span></div></div>
-  <div class="feature reveal"><div class="text"><p class="eyebrow">06 · Offline</p><h3>Pushes wait for the network, not you.</h3><p class="muted">A failed push is queued, never lost.</p>
-    <ul><li>Commits always succeed locally</li><li><code>av push</code> drains the queue</li><li>Exit 13 means safely queued</li><li>Resumable object transfer</li></ul></div>
-    <div class="art" data-title="laptop — offline"><b>$ av commit -m "epoch 13"</b><br><span>registry unreachable · queued for av push</span></div></div>
-</div></section>
-
-<section><div class="wrap">
-  <p class="eyebrow">Toolkit</p><h2 class="reveal">More built in. No plugins required.</h2>
-  <div class="grid" data-stagger>
-    <div class="card"><h4>Semantic diff</h4><p>See which layers changed, not which bytes.</p></div>
-    <div class="card"><h4>Signed commits</h4><p>ed25519 over the canonical payload.</p></div>
-    <div class="card"><h4>Webhooks</h4><p>HMAC-signed with a dead-letter ledger.</p></div>
-    <div class="card"><h4>Audit log</h4><p>Hash-chained, exportable, verifiable.</p></div>
-    <div class="card"><h4>Policy gates</h4><p>Promotions deny on a metric regression.</p></div>
-    <div class="card"><h4>Canaries</h4><p>Check a candidate before it ships.</p></div>
-    <div class="card"><h4>Budgets</h4><p>Stop a loop when it spends too much.</p></div>
-    <div class="card"><h4>Sandbox</h4><p>Run improver code with limits.</p></div>
-    <div class="card"><h4>Research heads</h4><p>Aero, physics, math and quant verbs.</p></div>
-    <div class="card"><h4>SSO and SCIM</h4><p>OIDC, SAML and provisioning.</p></div>
-    <div class="card"><h4>Daemon</h4><p>A warm process that makes commands instant.</p></div>
-    <div class="card"><h4>Formal proofs</h4><p>Core logic specified in Lean 4.</p></div>
-  </div>
 </div></section>
 
 <section id="teams"><div class="wrap">
-  <p class="eyebrow">Teams</p><h2 class="reveal">From one laptop to a whole company.</h2>
+  <p class="eyebrow">Built in</p><h2 class="reveal">From one laptop to a whole company.</h2>
   <div class="grid" data-stagger>
-    <div class="card"><h4>Accounts and teams</h4><p>Several accounts on one PC, each with a PIN. <code>av account create ann</code></p></div>
-    <div class="card"><h4>Desktop app</h4><p>Commit, review, manage users and billing without a terminal.</p></div>
-    <div class="card"><h4>Cloud sync, optional</h4><p>Off until you switch it on. <code>av cloud on</code></p></div>
+    <div class="card"><h4>Semantic diff</h4><p>See which layers changed, not which bytes.</p></div>
+    <div class="card"><h4>Gates and reviews</h4><p>Promotions deny on a metric regression, and reviewers approve or reject. <code>av policy set</code></p></div>
+    <div class="card"><h4>Signed and audited</h4><p>ed25519 commits, a hash-chained audit log and a signed evidence pack. <code>av compliance export</code></p></div>
     <div class="card"><h4>Ask your history</h4><p>Your own Claude or local model, with cited commits checked. <code>av ask "what broke?"</code></p></div>
-    <div class="card"><h4>Own storage</h4><p>Keep file data in your S3 or Azure bucket. <code>av storage connect s3</code></p></div>
-    <div class="card"><h4>Audit evidence</h4><p>A signed pack of audit chain, lineage and approvals. <code>av compliance export</code></p></div>
+    <div class="card"><h4>Accounts and teams</h4><p>Several accounts on one PC, each with a PIN. <code>av account create ann</code></p></div>
     <div class="card"><h4>Roles and sign-in</h4><p>Roles, scoped tokens, SSO and SCIM for larger teams. <code>av login</code></p></div>
-    <div class="card"><h4>Review before promotion</h4><p>Branch policies can block a change, and reviewers approve or reject. <code>av policy set</code></p></div>
+    <div class="card"><h4>Cloud and own storage</h4><p>Sync is off until you switch it on; file data can stay in your S3 or Azure bucket. <code>av cloud on</code></p></div>
+    <div class="card"><h4>Research heads</h4><p>Aero, physics, math and quant verbs, with webhooks and a sandbox for agents.</p></div>
   </div>
   <p><a class="btn" href="pricing.html">See plans and prices</a>{{waitlist_button}}</p>
 </div></section>

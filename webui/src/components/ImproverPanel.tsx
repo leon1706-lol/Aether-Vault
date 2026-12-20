@@ -7,23 +7,26 @@ import {
   type ChangeSet,
   type ImproverVersion,
 } from "@/lib/api";
+import { useLocalVault, vaultBlock } from "@/hooks/useLocalVault";
+import { ResultView } from "@/components/CommandForm";
+import { useRepo, type Repo } from "@/components/repo/useRepo";
 
 interface Props {
   projectId: string | null;
 }
 
 const RISK_COLORS: Record<string, string> = {
-  low: "#e3e7e8",
-  medium: "#f0b183",
-  high: "#f08a80",
+  low: "var(--ok)",
+  medium: "var(--warn)",
+  high: "var(--err)",
 };
 
 const STATUS_COLORS: Record<ChangeSet["status"], string> = {
   proposed: "var(--text-muted)",
-  approved: "#e3e7e8",
-  applied: "#e3e7e8",
-  rejected: "#f08a80",
-  rolled_back: "#f0b183",
+  approved: "var(--accent-orange)",
+  applied: "var(--ok)",
+  rejected: "var(--err)",
+  rolled_back: "var(--warn)",
 };
 
 // v1.3.1 (RSI R6, WP-38): improver lineage + pending self-edits, the WebUI counterpart
@@ -34,10 +37,13 @@ export function ImproverPanel({ projectId }: Props) {
   const [changeSets, setChangeSets] = useState<ChangeSet[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
+  const vault = useLocalVault();
+  const { run, result, busy } = useRepo(vault.repo, () => setRound((n) => n + 1));
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
+    if (!round) setLoading(true);
     Promise.all([
       fetchImproverVersions({ projectId, limit: 50 }),
       fetchChangeSets({ projectId, limit: 100 }),
@@ -57,12 +63,20 @@ export function ImproverPanel({ projectId }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [projectId]);
+  }, [projectId, round]);
 
   const byId = new Map(improvers.map((i) => [i.id, i]));
   const pending = changeSets.filter(
     (cs) => cs.status === "proposed" || cs.status === "approved"
   );
+  const settled = (["applied", "rejected", "rolled_back"] as const).map(
+    (status) => [status, changeSets.filter((cs) => cs.status === status)] as const
+  );
+  // Reviewing and applying change the open folder's project, so it has to be the self-edit's project.
+  const actions = (cs: ChangeSet) =>
+    vault.desktop && !vault.lite ? (
+      <RowActions change={cs} run={run} busy={busy} blocked={vaultBlock(vault, cs.project_id)} />
+    ) : null;
 
   return (
     <div className="grid-2">
@@ -136,34 +150,66 @@ export function ImproverPanel({ projectId }: Props) {
           </div>
         ) : (
           <div className="checkpoint-list">
-            {pending.map((cs) => (
-              <div key={cs.id} className="checkpoint-row" style={{ padding: "10px 8px" }}>
-                <span
-                  className="checkpoint-iter"
-                  title={cs.risk ?? "unknown risk"}
-                  style={{ color: cs.risk ? RISK_COLORS[cs.risk] : undefined }}
-                >
-                  {(cs.risk ?? "?").toUpperCase()}
-                </span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 13, color: "var(--text-primary)" }}>
-                    {cs.id.slice(0, 8)}
-                    {cs.improver_id ? ` → improver ${cs.improver_id.slice(0, 8)}` : ""}
-                  </div>
-                  <div style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
-                    {cs.created_by || "unknown"} ·{" "}
-                    {cs.created_at ? new Date(cs.created_at).toLocaleString() : "—"}
-                  </div>
-                </div>
-                <span style={{ fontSize: 11.5, fontWeight: 600, color: STATUS_COLORS[cs.status] }}>
-                  {cs.status}
-                </span>
-              </div>
-            ))}
+            {pending.map((cs) => <Change key={cs.id} change={cs} actions={actions(cs)} />)}
           </div>
         )}
+        {result && <ResultView result={result} />}
+        {!loading && !error && settled.filter(([, list]) => list.length).map(([status, list]) => (
+          <details key={status}>
+            <summary>{status.replace("_", " ")} ({list.length})</summary>
+            <div className="checkpoint-list">
+              {list.map((cs) => <Change key={cs.id} change={cs} actions={status === "applied" ? actions(cs) : null} />)}
+            </div>
+          </details>
+        ))}
       </div>
     </div>
+  );
+}
+
+function Change({ change: cs, actions }: { change: ChangeSet; actions: React.ReactNode }) {
+  return (
+    <div className="checkpoint-row" style={{ padding: "10px 8px", flexWrap: "wrap" }}>
+      <span className="checkpoint-iter" title={cs.risk ?? "unknown risk"} style={{ color: cs.risk ? RISK_COLORS[cs.risk] : undefined }}>
+        {(cs.risk ?? "?").toUpperCase()}
+      </span>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 13, color: "var(--text-primary)" }}>
+          {cs.id.slice(0, 8)}
+          {cs.improver_id ? ` → improver ${cs.improver_id.slice(0, 8)}` : ""}
+        </div>
+        <div style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
+          {cs.created_by || "unknown"} · {cs.created_at ? new Date(cs.created_at).toLocaleString() : "—"}
+        </div>
+      </div>
+      <span style={{ fontSize: 11.5, fontWeight: 600, color: STATUS_COLORS[cs.status] }}>{cs.status}</span>
+      {actions}
+    </div>
+  );
+}
+
+function RowActions({ change: cs, run, busy, blocked }: {
+  change: ChangeSet;
+  run: Repo["run"];
+  busy: boolean;
+  blocked: string | null;
+}) {
+  const short = cs.id.slice(0, 8);
+  const choices: [string, string[]][] =
+    cs.status === "proposed"
+      ? [["Approve", ["improver", "review", "--approve", "--", cs.id]], ["Reject", ["improver", "review", "--reject", "--", cs.id]]]
+      : cs.status === "approved"
+        ? [["Apply", ["improver", "apply", "--", cs.id]]]
+        : [["Roll back", ["improver", "rollback", ...(cs.improver_id ? [`--to=${cs.improver_id}`] : [])]]];
+  return (
+    <span className="button-row">
+      {choices.map(([label, argv]) => (
+        <button key={label} type="button" className="btn btn-ghost" disabled={busy || !!blocked} title={blocked ?? undefined}
+          aria-label={`${label} ${short}`} onClick={() => run(argv)}>
+          {label}
+        </button>
+      ))}
+    </span>
   );
 }
 

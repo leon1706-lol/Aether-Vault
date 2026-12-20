@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { runArgv, type Result } from "@/lib/cli";
+import { announceVault } from "@/lib/recent";
 
 /** Runs `av` in one folder, keeps the last answer and tells the screen to reload after anything that changed it. */
 export function useRepo(repo: string, changed: () => void) {
@@ -14,6 +15,7 @@ export function useRepo(repo: string, changed: () => void) {
       setResult(answer);
       setBusy(false);
       changed();
+      announceVault();
       return answer;
     },
     [repo, changed]

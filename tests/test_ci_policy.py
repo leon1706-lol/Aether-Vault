@@ -77,6 +77,16 @@ class TestNoBotOrAutoMergeInWorkflows:
         )
 
 
+def test_the_release_install_check_runs_only_lite_commands():
+    # It installs the Lite wheel alone, and only a tag runs it: a Main command there fails the release.
+    from av_cli import editions
+
+    text = (WORKFLOWS_DIR / "release.yml").read_text(encoding="utf-8")
+    job = text[text.index("  verify-install:"):text.index("  verify-main-and-upgrade:")]
+    used = set(re.findall(r'^\s*(?:\(?&\s*\$av|"\$AV")\s+([a-z][a-z-]*)', job, re.MULTILINE))
+    assert used >= {"init", "add", "commit", "log"} and not used & set(editions.MAIN_COMMANDS), sorted(used)
+
+
 def test_at_least_one_workflow_file_exists():
     # A guard against this whole test module silently asserting nothing (an empty
     # parametrize list passes trivially) if .github/workflows/ ever went missing.

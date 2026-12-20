@@ -10,7 +10,7 @@ vi.mock("@/components/TokenGate", () => ({
 
 describe("RootLayout", () => {
   it("declares page metadata", () => {
-    expect(metadata.title).toBe("Aether-Vault Dashboard");
+    expect(metadata.title).toBe("Aether-Vault");
     expect(String(metadata.description)).toContain("model versioning");
   });
 

@@ -27,6 +27,20 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
+  // the menu button on narrow screens
+  var toggle = document.querySelector(".nav-toggle");
+  if (nav && toggle) {
+    var menu = function (open) {
+      nav.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+    };
+    toggle.addEventListener("click", function () { menu(!nav.classList.contains("open")); });
+    nav.querySelectorAll("nav a").forEach(function (a) { a.addEventListener("click", function () { menu(false); }); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && nav.classList.contains("open")) { menu(false); toggle.focus(); }
+    });
+  }
+
   // hero typewriter: 55ms per character, hold 1.6s, delete at 30ms
   var target = document.querySelector("[data-typewriter]");
   if (target && !reduced) {

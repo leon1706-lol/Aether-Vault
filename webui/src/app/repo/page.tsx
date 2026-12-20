@@ -1,11 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { REFRESH_EVENT } from "@/components/AppShell";
 import { REPO_STORAGE_KEY, runArgv, type Result } from "@/lib/cli";
+import { recentRepos, rememberRepo } from "@/lib/recent";
 import { isDesktop, isLite } from "@/lib/config";
 import { useClientValue } from "@/hooks/useClientValue";
 import { pickFolder } from "@/lib/tauri";
-import { Page, Section } from "@/components/ui";
+import { Page, Section, SubNav } from "@/components/ui";
 import { EmptyState } from "@/components/States";
 import { ResultView } from "@/components/CommandForm";
 import { MainUpgrade } from "@/components/repo/MainUpgrade";
@@ -16,7 +18,14 @@ import { Branches, type Branch } from "@/components/repo/Branches";
 import { Sync, type Remote } from "@/components/repo/Sync";
 import { Maintenance } from "@/components/repo/Maintenance";
 
-const RECENT_STORAGE_KEY = "av.recentRepos";
+const VIEWS = [
+  ["changes", "Changes"],
+  ["history", "History"],
+  ["branches", "Branches"],
+  ["sync", "Sync"],
+  ["maintenance", "Maintenance"],
+] as const;
+type View = (typeof VIEWS)[number][0];
 
 interface Loaded {
   status: Status;
@@ -24,15 +33,6 @@ interface Loaded {
   branches: Branch[];
   tags: string[];
   remotes: Remote[];
-}
-
-function recent(): string[] {
-  try {
-    const list = JSON.parse(window.localStorage.getItem(RECENT_STORAGE_KEY) ?? "[]");
-    return Array.isArray(list) ? list : [];
-  } catch {
-    return [];
-  }
 }
 
 /** The list under `key` of an answer, or none when the command failed. */
@@ -56,6 +56,9 @@ async function load(repo: string, limit: number): Promise<{ loaded?: Loaded; fai
 }
 
 /** One local folder, the whole everyday workflow, no terminal. */
+// AV Lite's sidebar entries for these views lead here, so they are the ones to mark.
+const LITE_NAV: Partial<Record<View, string>> = { history: "commits", branches: "branches", maintenance: "storage" };
+
 export default function RepositoryPage() {
   const desktop = useClientValue(isDesktop, false);
   const lite = useClientValue(isLite, false);
@@ -65,16 +68,14 @@ export default function RepositoryPage() {
   const [state, setState] = useState<Awaited<ReturnType<typeof load>>>({});
   const [limit, setLimit] = useState(PAGE);
   const [round, setRound] = useState(0);
+  const [view, setView] = useState<View>("changes");
   const changed = useCallback(() => setRound((n) => n + 1), []);
   const { run, result, busy } = useRepo(repo, changed);
 
   const open = useCallback((path: string) => {
     const chosen = path.trim();
     if (!chosen) return;
-    const list = [chosen, ...recent().filter((f) => f !== chosen)].slice(0, 10);
-    window.localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(list));
-    window.localStorage.setItem(REPO_STORAGE_KEY, chosen);
-    setFolders(list);
+    setFolders(rememberRepo(chosen));
     setFolder(chosen);
     setState({});
     setRepo(chosen);
@@ -82,10 +83,32 @@ export default function RepositoryPage() {
   }, [changed]);
 
   useEffect(() => {
-    setFolders(recent());
+    setFolders(recentRepos());
+    const asked = new URLSearchParams(window.location.search).get("view");
+    const found = VIEWS.find(([id]) => id === asked);
+    if (found) setView(found[0]);
     const last = window.localStorage.getItem(REPO_STORAGE_KEY);
     if (last && isDesktop()) open(last);
   }, [open]);
+
+  // Files change outside the app: read the folder again on Refresh and on coming back to the window.
+  useEffect(() => {
+    const reread = (event: Event) => {
+      event.preventDefault();
+      changed();
+    };
+    window.addEventListener(REFRESH_EVENT, reread);
+    window.addEventListener("focus", changed);
+    return () => {
+      window.removeEventListener(REFRESH_EVENT, reread);
+      window.removeEventListener("focus", changed);
+    };
+  }, [changed]);
+
+  function select(next: View) {
+    setView(next);
+    window.history.replaceState(null, "", `?view=${next}`);
+  }
 
   useEffect(() => {
     if (!repo) return;
@@ -98,7 +121,7 @@ export default function RepositoryPage() {
 
   if (!desktop) {
     return (
-      <Page title="Repository">
+      <Page title="Repository" nav="repository">
         <EmptyState title="The repository screen is part of the desktop app" hint="In a browser, use the av command line tool." />
       </Page>
     );
@@ -108,7 +131,7 @@ export default function RepositoryPage() {
   const dirty = !!loaded && [loaded.status.staged, loaded.status.modified, loaded.status.deleted, loaded.status.removed].some((l) => l.length > 0);
 
   return (
-    <Page title="Repository">
+    <Page title="Repository" nav={(lite && LITE_NAV[view]) || "repository"} description="One local folder: changes, history, branches, remotes and upkeep.">
       <Section title="Folder">
         <div className="button-row">
           <input aria-label="Repository folder" value={folder} placeholder="Folder of the repository"
@@ -133,7 +156,7 @@ export default function RepositoryPage() {
           {failed.code === 10 ? (
             <>
               <p>There is no Aether Vault repository here yet.</p>
-              <button type="button" className="btn btn-primary" disabled={busy} onClick={() => run(["init", "--yes"])}>
+              <button type="button" className="btn btn-primary" disabled={busy} onClick={() => run(["init", "--mode=local", "--yes", "--no-repl"])}>
                 Initialize repository here
               </button>
             </>
@@ -143,12 +166,18 @@ export default function RepositoryPage() {
       {loaded && (
         <>
           <p className="muted">On branch <strong>{loaded.status.branch}</strong>{busy && " · working…"}</p>
+          <SubNav label="Repository views" views={VIEWS} value={view} onChange={select} />
           {result && <ResultView result={result} />}
-          <Changes repo={repo} run={run} status={loaded.status} />
-          <History repo={repo} run={run} commits={loaded.commits} more={() => setLimit((n) => n + PAGE)} />
-          <Branches run={run} branches={loaded.branches} tags={loaded.tags} dirty={dirty} />
-          <Sync run={run} remotes={loaded.remotes} queued={loaded.status.queued} />
-          <Maintenance repo={repo} run={run} />
+          {/* Every view stays mounted, so typed text and an open merge survive switching. */}
+          <div hidden={view !== "changes"}><Changes repo={repo} run={run} status={loaded.status} busy={busy} /></div>
+          <div hidden={view !== "history"}>
+            <History repo={repo} run={run} commits={loaded.commits} more={() => setLimit((n) => n + PAGE)} />
+          </div>
+          <div hidden={view !== "branches"}>
+            <Branches run={run} branches={loaded.branches} tags={loaded.tags} dirty={dirty} />
+          </div>
+          <div hidden={view !== "sync"}><Sync run={run} remotes={loaded.remotes} queued={loaded.status.queued} /></div>
+          <div hidden={view !== "maintenance"}><Maintenance repo={repo} run={run} /></div>
         </>
       )}
       {lite && <MainUpgrade />}

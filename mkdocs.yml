@@ -9,8 +9,8 @@ strict: true
 
 theme:
   name: material
-  logo: assets/logo.png
-  favicon: assets/favicon.svg
+  logo: assets/logo.png?v=1f78f0f8
+  favicon: assets/favicon.svg?v=1f78f0f8
   features:
     - navigation.sections
     - navigation.top

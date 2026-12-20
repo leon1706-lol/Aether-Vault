@@ -65,7 +65,7 @@ def test_lowmem_runs_refuse_extra_steps(monkeypatch):
 def test_lowmem_run_reports_through_the_envelope(tmp_path, monkeypatch, capsys):
     from python.av_cli import lowmem_tests
 
-    summary = types.SimpleNamespace(passed=3, failed=0, errors=0, ok=True)
+    summary = types.SimpleNamespace(passed=3, failed=0, errors=0, ok=True, resumed=0)
     monkeypatch.setattr(lowmem_tests, "run_lowmem", lambda *a, **k: (k["echo"]("a line"), summary)[1])
     monkeypatch.setattr(lowmem_tests, "summary_to_dict", lambda s: {"passed": 3})
     with pytest.raises(SystemExit) as stop:
@@ -73,6 +73,20 @@ def test_lowmem_run_reports_through_the_envelope(tmp_path, monkeypatch, capsys):
     assert stop.value.code == 0
     envelope = json.loads(capsys.readouterr().out)
     assert envelope["data"]["log"] == "a line" and envelope["data"]["lowmem"]["min_free_mb"] == 100
+
+
+@pytest.mark.parametrize("resumed, synced", [(0, [(3, 0)]), (2, [])])
+def test_lowmem_syncs_readme_counts_only_after_a_fresh_run(tmp_path, monkeypatch, capsys, resumed, synced):
+    from python.av_cli import lowmem_tests
+
+    summary = types.SimpleNamespace(passed=3, failed=0, errors=0, ok=True, resumed=resumed)
+    monkeypatch.setattr(lowmem_tests, "run_lowmem", lambda *a, **k: summary)
+    calls = []
+    monkeypatch.setattr(main, "_update_readme_test_badge", lambda *counts: calls.append(counts))
+    with pytest.raises(SystemExit):
+        cmd_devtools._run_lowmem_suite(tmp_path, None, 100, False, False, False)
+    assert calls == synced
+    assert ("left unchanged" in capsys.readouterr().out) is bool(resumed)
 
 
 def test_child_benchmark_process_outcomes(tmp_path, monkeypatch):

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { createRef, shortHash, type Commit, type Ref } from "@/lib/api";
 import { commitsAhead, indexByHash, reachableFromTip } from "@/lib/branchGraph";
+import { DetailPanel } from "@/components/ui";
 
 interface Props {
   refs: Ref;
@@ -76,7 +77,14 @@ export function BranchesPanel({ refs, commits, loading, projectId, error }: Prop
     }
   }
 
+  const history = expanded
+    ? commits
+        .filter((c) => reachableFromTip(refs[expanded], commitByHash).hashes.has(c.hash))
+        .sort((a, b) => (b.timestamp ? Date.parse(b.timestamp) : 0) - (a.timestamp ? Date.parse(a.timestamp) : 0))
+    : [];
+
   return (
+    <div className={`split${expanded ? " open" : ""}`}>
     <div className="card section fade-in fade-in-1">
       <div className="section-header">
         <span className="card-title">Branches</span>
@@ -88,7 +96,6 @@ export function BranchesPanel({ refs, commits, loading, projectId, error }: Prop
         const slashIdx = name.indexOf("/");
         const branchName = slashIdx === -1 ? name : name.slice(slashIdx + 1);
         const displayName = tip?.project_name ? `${tip.project_name} / ${branchName}` : branchName;
-        const isExpanded = expanded === name;
 
         const baseRefName = baseRefNameFor(name, refs);
         const ahead =
@@ -96,20 +103,15 @@ export function BranchesPanel({ refs, commits, loading, projectId, error }: Prop
             ? commitsAhead(tipHash, refs[baseRefName], commitByHash)
             : null;
 
-        const { hashes: branchHashes } = reachableFromTip(tipHash, commitByHash);
-        const branchCommits = commits
-          .filter((c) => branchHashes.has(c.hash))
-          .sort((a, b) => {
-            const ta = a.timestamp ? new Date(a.timestamp).getTime() : 0;
-            const tb = b.timestamp ? new Date(b.timestamp).getTime() : 0;
-            return tb - ta;
-          });
-
         return (
           <div key={name} className="branch-item" style={{ flexDirection: "column", alignItems: "stretch" }}>
             <div
               style={{ display: "flex", alignItems: "center", justifyContent: "space-between", cursor: "pointer" }}
-              onClick={() => setExpanded(isExpanded ? null : name)}
+              role="button"
+              tabIndex={0}
+              aria-expanded={expanded === name}
+              onClick={() => setExpanded(expanded === name ? null : name)}
+              onKeyDown={(e) => e.key === "Enter" && setExpanded(expanded === name ? null : name)}
             >
               <div>
                 <div className="branch-name">{displayName}</div>
@@ -149,29 +151,6 @@ export function BranchesPanel({ refs, commits, loading, projectId, error }: Prop
               </div>
             </div>
 
-            {isExpanded && (
-              <div style={{ marginTop: 10, paddingLeft: 4 }}>
-                {branchCommits.length === 0 ? (
-                  <div className="empty-state" style={{ padding: "12px 0" }}>
-                    No commits reachable in the loaded history window.
-                  </div>
-                ) : (
-                  <div className="commit-list">
-                    {branchCommits.map((c) => (
-                      <div key={c.hash} className="commit-item">
-                        <div className="commit-body">
-                          <div className="commit-message" title={c.message}>{c.message}</div>
-                          <div className="commit-meta">
-                            <span className="commit-hash">{shortHash(c.hash)}</span>
-                            <span className="commit-author">{c.author}</span>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
           </div>
         );
       })}
@@ -215,6 +194,28 @@ export function BranchesPanel({ refs, commits, loading, projectId, error }: Prop
       <div className="diff-truncate-notice" style={{ marginTop: 14 }}>
         Branch delete isn&apos;t available yet — the server has no DELETE endpoint for refs.
       </div>
+    </div>
+    {expanded && (
+      <DetailPanel title={expanded.slice(expanded.indexOf("/") + 1)} onClose={() => setExpanded(null)}>
+        {history.length === 0 ? (
+          <div className="empty-state">No commits reachable in the loaded history window.</div>
+        ) : (
+          <div className="commit-list">
+            {history.map((c) => (
+              <div key={c.hash} className="commit-item">
+                <div className="commit-body">
+                  <div className="commit-message" title={c.message}>{c.message}</div>
+                  <div className="commit-meta">
+                    <a className="commit-hash" href={`/?tab=commits&v=${c.hash}`}>{shortHash(c.hash)}</a>
+                    <span className="commit-author">{c.author}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </DetailPanel>
+    )}
     </div>
   );
 }

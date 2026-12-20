@@ -13,9 +13,12 @@ export interface Branch {
 export function Branches({ run, branches, tags, dirty }: { run: Repo["run"]; branches: Branch[]; tags: string[]; dirty: boolean }) {
   const [name, setName] = useState("");
   const [conflicts, setConflicts] = useState<string[] | null>(null);
+  const [message, setMessage] = useState("");
+  const [markers, setMarkers] = useState(false);
 
   async function merge(branch: string) {
-    const answer = await run(["merge", branch]);
+    const note = message.trim() ? [`--message=${message.trim()}`] : [];
+    const answer = await run(["merge", branch, ...note, ...(markers ? ["--markers"] : [])]);
     const found = (answer.detail as { conflicts?: string[] } | undefined)?.conflicts;
     setConflicts(found?.length ? found : null);
   }
@@ -56,6 +59,12 @@ export function Branches({ run, branches, tags, dirty }: { run: Repo["run"]; bra
           </li>
         ))}
       </ul>
+      <div className="button-row">
+        <input aria-label="Merge message" placeholder="Merge message (optional)" value={message} onChange={(e) => setMessage(e.target.value)} />
+        <label>
+          <input type="checkbox" checked={markers} onChange={(e) => setMarkers(e.target.checked)} /> Write conflict markers into text files
+        </label>
+      </div>
       {conflicts && (
         <div aria-label="Merge conflicts" className="diff-warning">
           <p>Both branches changed these files. Pick a side for each; both versions stay in history.</p>

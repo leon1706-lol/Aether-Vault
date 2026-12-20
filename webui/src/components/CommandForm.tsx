@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { buildArgv, commandName, missingRequired, runArgv, type Command, type Result, type Values } from "@/lib/cli";
-import { DataView } from "@/components/ui";
+import { DataView, Section } from "@/components/ui";
 import { InstallPanel } from "@/components/InstallPanel";
 
 export function ResultView({ result }: { result: Result }) {
@@ -28,7 +28,7 @@ export function ResultView({ result }: { result: Result }) {
   );
 }
 
-/** The form of one command, generated from the manifest. */
+/** The form of one command, generated from the manifest, and its output as a panel of its own. */
 export function CommandForm({ command, repo }: { command: Command; repo: string }) {
   const [values, setValues] = useState<Values>({});
   const [result, setResult] = useState<Result | null>(null);
@@ -46,6 +46,8 @@ export function CommandForm({ command, repo }: { command: Command; repo: string 
   const set = (name: string, value: string | boolean) => setValues((old) => ({ ...old, [name]: value }));
 
   return (
+    <>
+    <Section title={`av ${commandName(command)}`}>
     <form onSubmit={run} className="command-form" aria-label={commandName(command)}>
       <p className="muted">{command.help}</p>
       {command.params.map((param) => {
@@ -85,7 +87,11 @@ export function CommandForm({ command, repo }: { command: Command; repo: string 
       <button type="submit" className="btn btn-primary" disabled={busy || missing.length > 0}>
         {busy ? "Running…" : command.destructive ? "Run (asks first)" : "Run"}
       </button>
-      {result && <ResultView result={result} />}
     </form>
+    </Section>
+    <Section title="Output">
+      {result ? <ResultView result={result} /> : <p className="muted">{busy ? "Running…" : "What the command answers appears here."}</p>}
+    </Section>
+    </>
   );
 }

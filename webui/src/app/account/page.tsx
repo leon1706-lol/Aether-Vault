@@ -1,9 +1,11 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { api, restoreSession, signOut } from "@/lib/session";
-import { isDesktop } from "@/lib/config";
+import { apiBase, isDesktop, isLite, serverApiBase } from "@/lib/config";
+import { ShortcutList } from "@/components/AppShell";
+import { MainUpgrade } from "@/components/repo/MainUpgrade";
 import { useClientValue } from "@/hooks/useClientValue";
 import { SignInForm } from "@/components/SignInForm";
 import { BackendPanel } from "@/components/BackendPanel";
@@ -402,9 +404,29 @@ function Account({ go }: { go: (url: string) => void }) {
   });
   const action = useAction();
   const checkout = params.get("checkout");
+  const asked = params.get("section");
+  const lite = useClientValue(isLite, false);
+  const server = useClientValue(apiBase, serverApiBase());
+  const signedIn = !!me.data;
+  useEffect(() => {
+    if (asked) document.getElementById(asked)?.scrollIntoView?.();
+  }, [asked, signedIn, lite]);
+
+  const sections: [string, string][] = [
+    ...(!lite && signedIn
+      ? ([["profile", "Profile"], ["plan", "Plan & billing"], ["security", "Security"], ["tokens", "API tokens"],
+          ["license", "License"], ["support", "Support"]] as [string, string][])
+      : []),
+    ...(lite ? [] : ([["connection", "Connection"]] as [string, string][])),
+    ...(desktop && !lite ? ([["backend", "Backend"], ["cloud", "Cloud sync"]] as [string, string][]) : []),
+    ["interface", "Interface"],
+  ];
 
   return (
-    <Page title="Account">
+    <Page title="Account & Settings" nav={asked === "interface" || lite ? "settings" : "account"}>
+      <nav className="tab-bar" aria-label="Settings sections">
+        {sections.map(([id, name]) => <a key={id} className="tab-btn" href={`#${id}`}>{name}</a>)}
+      </nav>
       {checkout && (
         <p role="status" className="note">
           {checkout === "done"
@@ -412,7 +434,7 @@ function Account({ go }: { go: (url: string) => void }) {
             : "Checkout was cancelled; nothing changed."}
         </p>
       )}
-      {!me.data ? (
+      {lite ? null : !me.data ? (
         <Section title="Sign in">
           {me.error && <p className="muted">{me.error}</p>}
           <SignInForm onDone={me.reload} />
@@ -421,6 +443,7 @@ function Account({ go }: { go: (url: string) => void }) {
         </Section>
       ) : (
         <>
+          <div id="profile">
           <Section title="You">
             <DataView
               data={{
@@ -457,23 +480,43 @@ function Account({ go }: { go: (url: string) => void }) {
             </div>
             {action.status}
           </Section>
-          <PlanSection go={go} />
-          <SecuritySection />
-          <TokensSection />
-          <LicenseSection />
-          <SupportSection ticket={params.get("ticket")} />
+          </div>
+          <div id="plan" className="stack"><PlanSection go={go} /></div>
+          <div id="security"><SecuritySection /></div>
+          <div id="tokens"><TokensSection /></div>
+          <div id="license"><LicenseSection /></div>
+          <div id="support"><SupportSection ticket={params.get("ticket")} /></div>
         </>
       )}
-      {desktop && (
+      {!lite && (
+        <div id="connection">
+          <Section title="Connection">
+            <p>Registry: <code>{server}</code></p>
+            <a href="/connect">Change or test the connection</a>
+          </Section>
+        </div>
+      )}
+      {desktop && !lite && (
         <>
-          <Section title="Cloud sync">
-            <CloudSyncPanel />
-          </Section>
-          <Section title="Backend">
-            <BackendPanel />
-          </Section>
+          <div id="backend">
+            <Section title="Backend">
+              <BackendPanel />
+            </Section>
+          </div>
+          <div id="cloud">
+            <Section title="Cloud sync">
+              <CloudSyncPanel />
+            </Section>
+          </div>
         </>
       )}
+      <div id="interface">
+        <Section title="Interface">
+          <p className="muted">Keyboard shortcuts</p>
+          <ShortcutList />
+          {lite && <MainUpgrade />}
+        </Section>
+      </div>
     </Page>
   );
 }

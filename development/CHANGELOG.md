@@ -6,6 +6,10 @@ Notable changes per release, newest first. Problems found along the way are logg
 AV Lite, a local-first edition on the same engine and repository format, plus native commit, clone, pull and fetch.
 
 ### Added
+- **Vault-first app.** One sidebar and search across every screen of the web UI and desktop app, with new Vaults, Models & Checkpoints and Lineage screens. Old links keep working.
+- **Benchmark reports in the app.** Metrics & Benchmarks opens the file `av benchmark --save-json` writes and marks what got worse against an earlier one.
+- **A menu on phones.** Below 760px the website's links fold behind a button instead of disappearing.
+- **Stash, undo, clone, runs, promotion and reviews in the app.** The common commands have screens of their own instead of only generic forms, and repair shows a dry run first.
 - **The Git habits participants reached for.** `av switch`, `av checkout -b`, `av commit -a`, `av push origin`, `av restore FILE` without `--source`, `av stash -u`, and `av config --author`.
 - **Conflict markers on request.** `av merge --markers` writes both versions into conflicting text files with a three-way line merge; a conflicting merge without it still changes nothing.
 - **Native `av push`.** Queued commits are sent by the launcher without starting Python; any answer other than success hands over to Python.
@@ -24,12 +28,15 @@ AV Lite, a local-first edition on the same engine and repository format, plus na
 - **SDK.** `Repo` gained init, restore, checkout, branches, verify, local GC and compare.
 
 ### Changed
+- **A calmer top bar and homepage.** The connection is a dot that opens to the address; the homepage merges two card sections, drops two repeated features and replaces the license figure.
+- **The app starts on Overview** in AV Lite too, and success, warning and error are green, amber and red again.
 - **Merge and pull keep unrelated edits.** Only a staged change, or an edit to a file the merge changes, is in the way.
 - **Stash keeps deletions**, and `av rm --cached` refuses to drop an added version that the file no longer holds.
 - **The website address is GitHub Pages** until a domain is bought.
 - **A roomier homepage** with screens of the real desktop app, one terminal window style with highlighting and copy buttons, and small hover, press and reveal effects; reduced-motion settings turn the movement off.
 - **The web and desktop app look like the website:** black, white and orange, the same fonts and buttons, and tidier Repository and Commands screens.
 - **A new logo** replaces the old one on the website, docs, app, installers and README, with its wordmark and exact colours.
+- **The slogan sits under the website's wordmark**, and a banner for the repository's social preview is in `development/brand/`.
 - **Shorter AV Lite page.** Its questions are in the main FAQ and installing is left to the homepage; the navigation says Home instead of the unclickable Products label and AV Main, and no homepage card grid ends in empty boxes.
 - **Two packages.** Upgrading from 1.13 or older needs `pip uninstall -y aether-vault` first; if the install is already broken, `pip install --force-reinstall --no-deps aether-vault-lite` repairs it.
 - **No token over plain http** to another machine unless the remote is set with `--allow-insecure-auth`.
@@ -37,8 +44,15 @@ AV Lite, a local-first edition on the same engine and repository format, plus na
 - **Benchmark gate** compares base and candidate on the same runner instead of a stored baseline from another one.
 
 ### Fixed
+- **Creating a repository from the app** failed in AV Main, because `av init` in JSON mode needs `--mode` and `--no-repl` too.
+- **The header follows the current vault** after creating, cloning, switching or changing branch, without a reload.
+- **The website never pairs a new page with an old stylesheet**, which showed the menu button as a white box.
+- **A click on the background closes the app's search window.**
+- **The changelog page fits a phone** instead of scrolling sideways.
 - **Native commits are in the action log** again, and `.av/config`, which can hold the registry token, is readable by its owner only.
 - **The layer drift chart** no longer cuts off its "unchanged" label.
+- **A new logo shows up at once:** icon addresses carry its fingerprint, so browsers drop their saved copy.
+- **A resumed `av test --lowmem`** no longer writes partial test counts into the READMEs.
 - **The app ships its fonts** instead of asking Google for them, which its own content security policy blocked.
 - **Faster cold start:** `av` no longer imports modules most commands never use, and a multi-file `add` needs neither `logging` nor `concurrent.futures`.
 - **`av init` no longer crashes** when the terminal claims to be interactive but has no console to draw a prompt on.

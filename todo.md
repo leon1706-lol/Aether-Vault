@@ -9,16 +9,27 @@ are for — see `AGENTS.md`).
 
 -----
 
-## Phase 84 (V1.13.0): left before it counts as done
+## Still to watch before this phase passes (v1.14.0, as of 2026-12-20)
 
-Pull request #53:
+In this order. The first release run stopped at its install check and published nothing.
+The vault-first desktop app (`V1.14.0.10`) is part of pull request #64.
 
-- [ ] All required checks green, and the new `sandbox-k8s-live` job. Make it required after two green runs.
-- [ ] Merge to `master`, then confirm the code-scanning alert list is empty (the Scorecard alerts close only after merge).
-- [ ] Benchmarks: `commit`, clone + pull and whole-checkpoint fetch (CLI and Python API) are still BAD; `init` is BAD on the CI runner.
+- [ ] Pull request #64 (release fix and the last local changes): all checks green, `CodeQL` no longer "neutral", then merge.
+- [ ] Every workflow on the new `master` commit is green.
+- [ ] Old release run 50623952627: its Docker image build has finished, so it cannot overwrite the new images.
+- [ ] Delete the `v1.14.0` tag on GitHub and push it again on the new `master` commit (needs your yes).
+- [ ] Release run: all three install checks, the AV Main upgrade check, PyPI (`aether-vault` and `aether-vault-lite`
+  show 1.14.0), the GitHub release, desktop installers for Windows, macOS and Linux, Docker images, wiki and the
+  rollback drill. The steps after the install check have never run for this version.
+- [ ] The website and docs show the new logo and slogan after the deploy.
+- [ ] Update the local `av`, the registry engine and the desktop app; check that Aether-Quant still works (its own
+  environment pins `av` 1.7.1). A database backup from before the update: `C:\Users\Administrator\aether-vault-backup-2026-12-20.dump`.
+- [ ] Code-scanning alert #122 is closed (dismiss with the reason: the token file is readable by its owner only).
 
 ## Needs you
 
+- [ ] **Upload the banner as the repository's social preview** (next phase): after the next push, go to GitHub → Settings →
+  General → Social preview and upload `development/brand/banner.png`. A push cannot set it.
 - [ ] **Have a lawyer check the license drafts** (the small-company exception on top of PolyForm Noncommercial and the commercial
   license text), together with the terms, privacy, withdrawal and data processing drafts, before anything is sold.
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import hashlib
 import re
 import runpy
 import shutil
@@ -337,9 +338,17 @@ def test_homepage_has_the_lite_section_and_faq(built):
     assert "<summary>Can I move from AV Lite to AV Main later?</summary>" in page and "no usage limits" in page
 
 
+def test_stylesheet_and_scripts_get_a_new_address_when_they_change(built):
+    """A saved old stylesheet showed the new menu button as an empty white box."""
+    for name, page in built.items():
+        assert f'href="assets/site.css?v={site.asset_mark("site.css")}"' in page, name
+        assert f'src="assets/site.js?v={site.asset_mark("site.js")}"' in page, name
+    assert f'src="assets/pricing.js?v={site.asset_mark("pricing.js")}"' in built["pricing.html"]
+
+
 def test_no_card_grid_ends_in_empty_boxes(built):
     grids = re.findall(r'<div class="grid"[^>]*>(.*?)\n  </div>', built["index.html"], re.S)
-    assert len(grids) == 3 and all(g.count('class="card') % 4 == 0 for g in grids)
+    assert len(grids) == 2 and all(g.count('class="card') % 4 == 0 for g in grids)
 
 
 def test_homepage_shows_the_app_and_every_screenshot_exists(built):
@@ -347,6 +356,15 @@ def test_homepage_shows_the_app_and_every_screenshot_exists(built):
     images = re.findall(r'<img src="(assets/app/[^"]+)"', page)
     assert len(images) == 3 and all((ROOT / "website" / path).is_file() for path in images)
     assert re.findall(r'aria-controls="(panel-[a-z]+)"', page) == re.findall(r'<figure class="panel" id="([^"]+)"', page)
+
+
+def test_icon_addresses_change_with_the_logo(built):
+    mark = hashlib.sha256((ROOT / "website" / "assets" / "logo.png").read_bytes()).hexdigest()[:8]
+    for name in ("favicon.ico", "favicon.svg", "apple-touch-icon.png", "logo.png"):
+        assert f'assets/{name}?v={mark}"' in built["index.html"]
+    mkdocs = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+    assert f"logo: assets/logo.png?v={mark}" in mkdocs and f"favicon: assets/favicon.svg?v={mark}" in mkdocs, (
+        f"the logo changed: set ?v={mark} on theme.logo and theme.favicon in mkdocs.yml")
 
 
 def test_edition_table_is_separate_from_plans_and_matches_editions(built):

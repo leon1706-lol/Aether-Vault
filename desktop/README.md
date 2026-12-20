@@ -47,5 +47,5 @@ choose **More info > Run anyway**. On macOS, right-click the app and choose **Op
 
 ## AV Lite mode
 
-At start the app asks `av edition`. In AV Lite it opens the Repository screen, starts no containers and lists only
+At start the app asks `av edition`. In AV Lite it opens the Overview, starts no containers and lists only
 Lite commands. It does not bundle `av`: install `aether-vault-lite` or `aether-vault` with pip.

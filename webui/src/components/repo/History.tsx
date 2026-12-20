@@ -18,14 +18,30 @@ export interface Commit {
 
 export const PAGE = 20;
 
-/** The log, one commit's details, any two commits compared, tagging and restoring. */
+interface Position {
+  old: string | null;
+  new: string;
+  action: string;
+  time: string;
+}
+
+const MODES = {
+  "--soft": "Keep everything staged: only the branch moves back.",
+  "--mixed": "Keep your files as they are, with nothing staged.",
+  "--hard": "Make the files match that commit too. Uncommitted work is lost.",
+};
+
+/** The log, one commit's details, any two commits compared, tagging, restoring and undoing. */
 export function History({ repo, run, commits, more }: { repo: string; run: Repo["run"]; commits: Commit[]; more: () => void }) {
   const [shown, setShown] = useState<unknown>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [diff, setDiff] = useState<unknown>(null);
   const [tag, setTag] = useState("");
+  const [note, setNote] = useState("");
   const [file, setFile] = useState("");
   const [discard, setDiscard] = useState(false);
+  const [mode, setMode] = useState<keyof typeof MODES>("--mixed");
+  const [positions, setPositions] = useState<Position[] | null>(null);
 
   const toggle = (hash: string) =>
     setPicked((old) => (old.includes(hash) ? old.filter((h) => h !== hash) : [...old, hash].slice(-2)));
@@ -69,7 +85,8 @@ export function History({ repo, run, commits, more }: { repo: string; run: Repo[
       <DiffView data={diff} />
       <div className="button-row">
         <input aria-label="Tag name" placeholder="Tag name, e.g. best" value={tag} onChange={(e) => setTag(e.target.value)} />
-        <button type="button" className="btn btn-ghost" disabled={!one || !tag.trim()} onClick={() => run(["tag", "create", tag.trim(), one])}>
+        <input aria-label="Tag message" placeholder="Message (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
+        <button type="button" className="btn btn-ghost" disabled={!one || !tag.trim()} onClick={() => run(["tag", "create", tag.trim(), one, ...(note.trim() ? [`--message=${note.trim()}`] : [])])}>
           Tag the selected commit
         </button>
       </div>
@@ -83,6 +100,46 @@ export function History({ repo, run, commits, more }: { repo: string; run: Repo[
           Restore from the selected commit
         </button>
       </div>
+
+      <h3>Undo</h3>
+      <div className="button-row">
+        <button type="button" className="btn btn-ghost" disabled={!one} onClick={() => run(["revert", one])}>
+          Undo the selected commit
+        </button>
+        <small className="muted">Records a new commit that takes its changes back; history stays.</small>
+      </div>
+      <div className="button-row">
+        <select aria-label="Reset mode" value={mode} onChange={(e) => setMode(e.target.value as keyof typeof MODES)}>
+          <option value="--soft">Soft</option>
+          <option value="--mixed">Mixed</option>
+          <option value="--hard">Hard</option>
+        </select>
+        <button type="button" className="btn btn-ghost" disabled={!one} onClick={() => run(["reset", one, mode])}>
+          Move the branch to the selected commit
+        </button>
+        <small className="muted">{MODES[mode]}</small>
+      </div>
+      <div className="button-row">
+        <button type="button" className="btn btn-ghost"
+          onClick={async () => setPositions(((await runArgv(["reflog", "--limit=30"], repo)).data as { entries?: Position[] } | null)?.entries ?? [])}>
+          Show earlier positions
+        </button>
+        <small className="muted">Where the branch has been, to get back after a reset.</small>
+      </div>
+      {positions && (
+        <ul aria-label="Earlier positions">
+          {!positions.length && <li className="muted">Nothing recorded yet.</li>}
+          {positions.map((p, i) => (
+            <li key={`${p.time}-${i}`}>
+              <span><code>{p.new.slice(0, 8)}</code> {p.action} <small className="muted">{p.time.slice(0, 16).replace("T", " ")}</small></span>
+              <button type="button" className="btn btn-ghost" aria-label={`Go back to ${p.new.slice(0, 8)}`}
+                onClick={() => run(["reset", p.new, mode])}>
+                Go back here
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </Section>
   );
 }

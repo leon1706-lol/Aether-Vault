@@ -13,6 +13,76 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 288. A saved stylesheet could meet the new website
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-20)
+
+**Problem:** The stylesheet and script addresses never changed, so a browser with old copies showed the new menu button as an empty white box beside the name.
+**Fix:** Their addresses carry a fingerprint of the file, as the icons already did.
+**Verification:** Reproduced by loading the new page with the old stylesheet; a test checks every page's addresses.
+
+---
+
+### 287. The app header kept the old vault or branch
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-20)
+
+**Problem:** The top bar read the current folder and branch only when a screen loaded, so creating or cloning a vault left it on the old one.
+**Fix:** Changing the folder, and every command run on it, now tells the header to read it again.
+**Verification:** Unit tests that create, clone, switch and remove a vault with the header on screen.
+
+---
+
+### 286. The website had no navigation on phones
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-20)
+
+**Problem:** Below 760px the header links were hidden with nothing in their place, and the changelog page was wider than the screen.
+**Fix:** A menu button that works with the keyboard (the links stay visible without scripting), and a changelog column that may shrink.
+**Verification:** Every page at 360 and 390px in a real browser: no sideways scroll, all links reachable.
+
+---
+
+### 285. The app could not create a repository in AV Main
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-20)
+
+**Problem:** The app ran `av init --yes`, but in JSON mode AV Main also requires `--mode` and `--no-repl`; the tests' fake bridge accepted it.
+**Fix:** The app runs `av init --mode=local --yes --no-repl`.
+**Verification:** Real CLI run in a scratch repository, plus the Repository and Vaults unit tests.
+
+---
+
+### 284. The release install check ran an AV Main command on AV Lite
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-20)
+
+**Problem:** `release.yml` installs the Lite wheel and ran `av registry --help`, so the first v1.14.0 release stopped before publishing anything.
+**Fix:** The step now expects Lite to refuse that command.
+**Verification:** `tests/test_ci_policy.py::test_the_release_install_check_runs_only_lite_commands`.
+
+---
+
+### 283. Browsers kept showing the old logo after it changed
+
+**Severity:** 2/10 · **Status:** 🟢 `fixed` (2026-12-20)
+
+**Problem:** The site and docs served the new icons under the old addresses, so browsers kept their saved copies, most visibly on the tab.
+**Fix:** Icon and logo addresses carry a fingerprint of the logo.
+**Verification:** `tests/test_build_site.py::test_icon_addresses_change_with_the_logo`.
+
+---
+
+### 282. A resumed `av test --lowmem` shrank the README test counts
+
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-20)
+
+**Problem:** A run that resumed earlier results counted only the files it re-ran and wrote that total (797 instead of 5,414) into both READMEs.
+**Fix:** The counts are written only after a run that resumed nothing.
+**Verification:** `tests/test_devtools_support_gap_paths.py::test_lowmem_syncs_readme_counts_only_after_a_fresh_run`.
+
+---
+
 ### 281. `av init` crashed where a prompt could not be drawn
 
 **Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-20)

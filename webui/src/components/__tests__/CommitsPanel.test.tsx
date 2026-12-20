@@ -193,8 +193,8 @@ describe("CommitsPanel more flows", () => {
     render(<CommitsPanel refs={{}} />);
     await user.click(await screen.findByText("child"));
     for (const status of ["added", "removed", "changed", "unchanged"]) expect(await screen.findByText(status)).toBeInTheDocument();
-    await user.click(screen.getByText("child"));
-    await user.click(screen.getByText("child"));
+    await user.click(screen.getByRole("button", { name: /child/ })); // the row closes the panel and opens it again
+    await user.click(screen.getByRole("button", { name: /child/ }));
     expect(fetchCommit).toHaveBeenCalledTimes(2);
     await user.click(screen.getByText("lonely"));
     expect(await screen.findByText("No tracked files.")).toBeInTheDocument();
