@@ -87,6 +87,13 @@ def test_the_release_install_check_runs_only_lite_commands():
     assert used >= {"init", "add", "commit", "log"} and not used & set(editions.MAIN_COMMANDS), sorted(used)
 
 
+def test_the_release_wiki_job_installs_what_the_wiki_script_imports():
+    text = (WORKFLOWS_DIR / "release.yml").read_text(encoding="utf-8")
+    job = text.split("name: Publish the wiki", 1)[1].split("\n  build-and-push-docker:", 1)[0]
+    install = job.index("pip install --require-hashes -r requirements/ci/runtime.txt")
+    assert install < job.index("scripts/build_wiki.py")
+
+
 def test_at_least_one_workflow_file_exists():
     # A guard against this whole test module silently asserting nothing (an empty
     # parametrize list passes trivially) if .github/workflows/ ever went missing.

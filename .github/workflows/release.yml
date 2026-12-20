@@ -520,6 +520,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      # build_wiki shares the website's parsers, which import av_cli and so click
+      - run: python -m pip install --require-hashes -r requirements/ci/runtime.txt
+
       - name: Generate and push the wiki
         env:
           WIKI_TOKEN: ${{ secrets.WIKI_TOKEN }}

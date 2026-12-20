@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 289. The release could not build the wiki
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-20)
+
+**Problem:** The release's wiki job installed nothing, but `build_wiki.py` has needed `click` since AV Lite; the v1.14.0 run failed there.
+**Fix:** The job installs the pinned runtime requirements; the v1.14.0 wiki was built and pushed by hand.
+**Verification:** The wiki built in a clean environment with only those requirements; a CI policy test checks the step.
+
+---
+
 ### 288. A saved stylesheet could meet the new website
 
 **Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-20)
