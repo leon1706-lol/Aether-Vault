@@ -225,7 +225,7 @@ jobs:
           "$AV" --version
           "$PYBIN" -c "import av_cli, av_server, aether_core"
           "$AV" diff --help > /dev/null
-          "$AV" registry --help > /dev/null
+          if "$AV" registry --help > /dev/null 2>&1; then echo "AV Lite ran an AV Main command" >&2; exit 1; fi
           "$AV" init --yes --no-repl
           echo "release-verify" > f.txt
           "$AV" add f.txt

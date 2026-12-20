@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 284. The release install check ran an AV Main command on AV Lite
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-20)
+
+**Problem:** `release.yml` installs the Lite wheel and ran `av registry --help`, so the first v1.14.0 release stopped before publishing anything.
+**Fix:** The step now expects Lite to refuse that command.
+**Verification:** `tests/test_ci_policy.py::test_the_release_install_check_runs_only_lite_commands`.
+
+---
+
 ### 281. `av init` crashed where a prompt could not be drawn
 
 **Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-20)
