@@ -238,6 +238,23 @@
         "compute_status() (2000 files)": 47.17,
         "log() (150 commits)": 3.37
       }
+    },
+    {
+      "date": "2026-12-20",
+      "version": "1.14.0",
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.14.10",
+      "probes": {
+        "Index.save() (500 entries)": 3.6,
+        "Index.load() (500 entries)": 3.8,
+        "load_config()": 4.31,
+        "iter_working_files() (2000 files)": 2.66,
+        "Storage stats (1000 objs)": 17.01,
+        "semdiff.diff_trees() (500 entries)": 1.15,
+        "commit_staged() (300 entries)": 20.57,
+        "compute_status() (2000 files)": 298.44,
+        "log() (150 commits)": 365.39
+      }
     }
   ]
 }
