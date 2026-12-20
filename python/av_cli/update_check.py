@@ -208,7 +208,8 @@ def start_background_update() -> bool:
     cfg["auto_update_ran_ts"] = now
     save_user_config(cfg)
 
-    detach = ({"creationflags": 0x00000008 | 0x00000200 | 0x08000000} if os.name == "nt"
+    # Hidden console, not DETACHED_PROCESS: pip and docker would each open a window of their own.
+    detach = ({"creationflags": 0x00000200 | 0x08000000} if os.name == "nt"
               else {"start_new_session": True})
     with open(USER_CONFIG_DIR / AUTO_UPDATE_LOG, "a", encoding="utf-8") as log:
         # The user's own settings folder as cwd: `python -m` must not import a module lying in a repository.
