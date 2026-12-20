@@ -33,23 +33,4 @@
 <p>The two editions differ in what is installed, never in the repositories they create.</p>
 {{edition_table}}
 <p><a href="docs/reference/editions/">{{main_only}} commands need AV Main</a>.</p>
-
-<h2>How do I install it?</h2>
-{{install_cards}}
-{{desktop}}
-
-<h2>Does it work offline?</h2>
-<p>Yes. Commits are local and always work. A push that cannot reach its remote is queued and sent by the next <code>av push</code>.</p>
-
-<h2>Can I use a remote?</h2>
-<p>Yes. <code>av remote add origin URL</code>, then push, pull, fetch or clone, against a hosted or a self-hosted registry. Hosting a registry needs AV Main.</p>
-
-<h2>Can I later upgrade?</h2>
-<p>Yes. <code>av edition --set main</code> installs AV Main after you confirm, and <code>av upgrade check</code> reports what a repository needs. It keeps the same <code>.av</code> directory, history, branches, tags and identity. <a href="docs/lite/upgrade-to-main/">Upgrade guide</a>.</p>
-
-<h2>What does it cost?</h2>
-<p>AV Lite has no software paywall and no usage limits. Hosted plans are optional and follow the <a href="pricing.html">pricing page</a>. {{trial_note}}</p>
-
-<h2>What license applies?</h2>
-<p id="license">PolyForm Noncommercial 1.0.0, the same as AV Main: free for noncommercial use; companies should read the licensing terms first. See <a href="{{repo}}/blob/master/LICENSING.md">how the licensing works</a>.</p>
 </div></main>

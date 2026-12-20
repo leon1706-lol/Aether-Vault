@@ -147,7 +147,15 @@ def select_protection_mode() -> str:
     Returns "anonymous" or "protected"."""
     questionary = _questionary()
     anon_choice = questionary.Choice("Anonymous — no access token, anyone reachable can use it", value="anonymous")
-    choice = questionary.select(
+    try:
+        choice = _ask_protection(questionary, anon_choice)
+    except Exception:  # isatty() can be true with no console to draw on (Windows NUL, some terminals)
+        choice = None
+    return choice or "anonymous"
+
+
+def _ask_protection(questionary, anon_choice):
+    return questionary.select(
         "Run this registry anonymously, or protect it with an access token?",
         choices=[
             anon_choice,
@@ -156,9 +164,6 @@ def select_protection_mode() -> str:
         default=anon_choice,
         instruction="",
     ).ask()
-    if choice is None:
-        return "anonymous"
-    return choice
 
 
 def select_token_source() -> str:

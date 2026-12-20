@@ -46,7 +46,6 @@ import functools
 import hashlib
 import fnmatch
 import json
-import logging
 import os
 import re as _re
 import sys
@@ -119,7 +118,29 @@ from .pointer import create_pointer, get_pointer_path, is_pointer_file, parse_po
 # Logging
 # ---------------------------------------------------------------------------
 
-logger = logging.getLogger("av")
+_log_level: str | None = None  # asked for by setup_logging, not applied yet
+
+
+def _av_logger():
+    """`logging.getLogger("av")`, with `logging` imported and set up on first use: most commands log nothing."""
+    global _log_level
+    import logging
+    level, _log_level = _log_level, None
+    if level == "DEBUG":
+        logging.basicConfig(level=logging.DEBUG, format="%(levelname)s: %(message)s")
+    elif level == "INFO":
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+    if level:
+        logging.getLogger("av").setLevel(level)
+    return logging.getLogger("av")
+
+
+class _LazyLogger:
+    def __getattr__(self, name: str):
+        return getattr(_av_logger(), name)
+
+
+logger = _LazyLogger()
 
 
 _aether_core = None
@@ -305,15 +326,10 @@ def release_native_pool() -> None:
 
 
 def setup_logging(verbose: bool, silent: bool) -> None:
-    if silent:
-        logger.setLevel(logging.CRITICAL)
-        return
-    if verbose:
-        logging.basicConfig(level=logging.DEBUG, format="%(levelname)s: %(message)s")
-        logger.setLevel(logging.DEBUG)
-    else:
-        logging.basicConfig(level=logging.INFO, format="%(message)s")
-        logger.setLevel(logging.INFO)
+    global _log_level
+    _log_level = "CRITICAL" if silent else "DEBUG" if verbose else "INFO"
+    if verbose or "logging" in sys.modules:
+        _av_logger()
 
 
 # ---------------------------------------------------------------------------

@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 281. `av init` crashed where a prompt could not be drawn
+
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-20)
+
+**Problem:** On Windows `isatty()` is true for `NUL` and some terminals, so `av init` started the protection prompt and failed with `NoConsoleScreenBufferError`.
+**Fix:** A prompt that cannot be drawn counts as non-interactive and chooses Anonymous.
+**Verification:** `tests/test_cold_start.py::test_a_prompt_that_cannot_be_drawn_means_anonymous`.
+
+---
+
 ### 280. The registry token in `.av/config` was readable by other users
 
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-20)

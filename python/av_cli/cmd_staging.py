@@ -13,6 +13,45 @@ from .objstore import repo_compresses  # noqa: E402
 
 
 
+def _ordered_map(fn, items: list, workers: int):
+    """`fn(item)` on `workers` threads, yielded in input order as each is ready; the first failing item (in
+    that order) raises. `concurrent.futures` would cost every cold `add` its import of `logging`."""
+    import threading
+
+    done: dict = {}
+    ready = threading.Condition()
+    todo = iter(enumerate(items))
+
+    def work():
+        while True:
+            with ready:
+                number, item = next(todo, (None, None))
+            if number is None:
+                return
+            try:
+                outcome = (fn(item), None)
+            except BaseException as exc:  # handed to the caller's thread
+                outcome = (None, exc)
+            with ready:
+                done[number] = outcome
+                ready.notify_all()
+
+    threads = [threading.Thread(target=work) for _ in range(min(workers, len(items)))]
+    for thread in threads:
+        thread.start()
+    try:
+        for number in range(len(items)):
+            with ready:
+                ready.wait_for(lambda number=number: number in done)
+                value, error = done.pop(number)
+            if error is not None:
+                raise error
+            yield value
+    finally:
+        for thread in threads:
+            thread.join()
+
+
 @click.command()
 @click.argument("value", type=int, required=False, default=None)
 @click.option("--remote-url", default=None, help="Set the remote registry URL for this repo.")
@@ -177,28 +216,18 @@ def add(paths: tuple, threads: int | None) -> None:
         for rel_path, fpath, file_type, existing, flags in work:
             _apply(_compute_stage_result(repo_root, threshold_bytes, fpath, rel_path, file_type, existing, flags))
     else:
-        # ThreadPoolExecutor.map returns results in INPUT order regardless of completion
+        # _ordered_map returns results in INPUT order regardless of completion
         # order -- exactly what makes the apply loop deterministic across thread counts
         # and runs. Workers only do _compute_stage_result's pure per-file work
         # (hash/split/chunk/CAS-write); nothing here touches `idx` or prints except the
-        # serial `_apply` on this thread. Results are consumed as `map` yields them
-        # (V1.6.3) rather than collected into a list first, so at most the in-flight
-        # results' layers/chunks lists are alive at once, not every file's. Imported
-        # locally (V1.6.0, WS2.1): core.py no longer re-exports this via `import *`, and
-        # a module-level import here would cost every `status`/no-op-`add` invocation of
-        # this same file the real weight `concurrent.futures.__init__` pulls in (it
-        # imports both `.thread` and `.process`, the latter dragging in
-        # `multiprocessing`) for a code path only a genuinely multi-file threaded `add`
-        # ever reaches.
-        from concurrent.futures import ThreadPoolExecutor
-        with ThreadPoolExecutor(max_workers=pool_size) as pool:
-            for result in pool.map(
-                lambda item: _compute_stage_result(
-                    repo_root, threshold_bytes, item[1], item[0], item[2], item[3], item[4]
-                ),
-                work,
-            ):
-                _apply(result)
+        # serial `_apply` on this thread.
+        for result in _ordered_map(
+            lambda item: _compute_stage_result(
+                repo_root, threshold_bytes, item[1], item[0], item[2], item[3], item[4]
+            ),
+            work, pool_size,
+        ):
+            _apply(result)
         if os.environ.get("AV_DAEMON_SERVING") == "1":
             # Under the daemon the process outlives this command: don't leave the C++
             # pool's idle worker threads (and their stacks) around until the idle trim.

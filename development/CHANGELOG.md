@@ -27,6 +27,7 @@ AV Lite, a local-first edition on the same engine and repository format, plus na
 - **Merge and pull keep unrelated edits.** Only a staged change, or an edit to a file the merge changes, is in the way.
 - **Stash keeps deletions**, and `av rm --cached` refuses to drop an added version that the file no longer holds.
 - **The website address is GitHub Pages** until a domain is bought.
+- **Shorter AV Lite page.** Its questions are in the main FAQ and installing is left to the homepage; the navigation says Home instead of the unclickable Products label and AV Main, and no homepage card grid ends in empty boxes.
 - **Two packages.** Upgrading from 1.13 or older needs `pip uninstall -y aether-vault` first; if the install is already broken, `pip install --force-reinstall --no-deps aether-vault-lite` repairs it.
 - **No token over plain http** to another machine unless the remote is set with `--allow-insecure-auth`.
 - **Exit codes** 25 `format_unsupported`, 26 `integrity_failed`, 27 `edition_required`.
@@ -34,7 +35,8 @@ AV Lite, a local-first edition on the same engine and repository format, plus na
 
 ### Fixed
 - **Native commits are in the action log** again, and `.av/config`, which can hold the registry token, is readable by its owner only.
-- **Faster cold start:** `av` no longer imports modules most commands never use.
+- **Faster cold start:** `av` no longer imports modules most commands never use, and a multi-file `add` needs neither `logging` nor `concurrent.futures`.
+- **`av init` no longer crashes** when the terminal claims to be interactive but has no console to draw a prompt on.
 - **Three more ways to lose uncommitted text are closed**: `merge`/`pull` no longer replace untracked files, `rm` needs `--force` for content in no commit, and `stash` keeps edits made after `add` (`status` now lists such a file as staged and modified).
 - **A conflicting merge keeps your edits**: `--resolve`/`--continue`/`--abort` need `--force` to overwrite text in no commit, `av add` resolves a file by hand, `status` shows the merge and `stash` waits for it.
 - **A version that was added and then edited again** survives `stash pop` and `rm`; `commit` and `checkout` wait for an open merge.
