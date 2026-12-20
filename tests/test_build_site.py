@@ -288,9 +288,7 @@ def test_hero_has_one_fixed_link_per_os_and_only_windows_is_visible_without_scri
 
 # --- AV Lite (v1.14.0) -------------------------------------------------------------------------------------------
 
-LITE_HEADINGS = ["What is AV Lite?", "Who is it for?", "What can I do with it?", "How is it different from AV Main?",
-                 "How do I install it?", "Does it work offline?", "Can I use a remote?", "Can I later upgrade?",
-                 "What does it cost?", "What license applies?"]
+LITE_HEADINGS = ["What is AV Lite?", "Who is it for?", "What can I do with it?", "How is it different from AV Main?"]
 
 
 @pytest.fixture(scope="module")
@@ -312,19 +310,21 @@ def test_download_section_offers_the_three_packages_lite_first(live):
     assert 'data-copy="pip install aether-vault-lite"' in hero and 'href="#download"' in hero
 
 
-def test_lite_page_answers_the_ten_questions_in_order(built):
+def test_lite_page_is_a_short_overview(built):
     page = built["lite.html"]
     assert re.findall(r"<h2[^>]*>(.*?)</h2>", page) == LITE_HEADINGS
     assert 'data-copy="pip install aether-vault-lite"' in page and 'href="#compare"' in page
+    main = page.split("<footer>")[0]
+    assert 'class="cols' not in main and "Upgrading from 1.13" not in main  # installing is the homepage's section
     assert not re.search(r"sign ?up|create an account", page, re.I)
     assert 'content="AV Lite: local-first artifact version control' in page
 
 
-def test_products_navigation_and_footer_on_every_page(built):
+def test_navigation_and_footer_on_every_page(built):
     for name, page in built.items():
         nav, footer = page.split("<footer>")
-        assert 'href="lite.html">AV Lite</a>' in nav and ">AV Main</a>" in nav, name
-        assert 'href="lite.html">AV Lite</a>' in footer and ">AV Main</a>" in footer, name
+        for part in (nav, footer):
+            assert 'href="index.html">Home</a><a href="lite.html">AV Lite</a>' in part, name
 
 
 def test_homepage_has_the_lite_section_and_faq(built):
@@ -333,6 +333,13 @@ def test_homepage_has_the_lite_section_and_faq(built):
     assert "Start small. Keep everything." in page
     assert "<summary>What is AV Lite?</summary>" in page and "<summary>Lite or Main?</summary>" in page
     assert "Not with AV Lite unless you add a remote." in page
+    assert "<summary>Can I use a remote?</summary>" in page
+    assert "<summary>Can I move from AV Lite to AV Main later?</summary>" in page and "no usage limits" in page
+
+
+def test_no_card_grid_ends_in_empty_boxes(built):
+    grids = re.findall(r'<div class="grid"[^>]*>(.*?)\n  </div>', built["index.html"], re.S)
+    assert len(grids) == 3 and all(g.count('class="card') % 4 == 0 for g in grids)
 
 
 def test_edition_table_is_separate_from_plans_and_matches_editions(built):

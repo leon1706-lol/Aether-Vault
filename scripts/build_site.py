@@ -441,10 +441,9 @@ def build(out: Path, root: Path = ROOT, version: str | None = None) -> list[str]
             clone=figures.get("clone", "—"), bench=render_bench(rows), hero_actions=hero,
             download_section=download_section, trial_note=trial_note(catalog), cloud_answer=cloud_answer, **common)),
         "lite.html": wrap("lite", "AV Lite — Aether-Vault", page(
-            read(templates / "lite.html"), install_cards=install_cards(), edition_table=edition_table(),
+            read(templates / "lite.html"), edition_table=edition_table(),
             lite_command=copy_button(INSTALL["options"][0]["command"], primary=True),
-            main_only=str(len(editions.MAIN_COMMANDS)), trial_note=trial_note(catalog) if live else status_note,
-            desktop=(desktop_columns() + _USES_CLI) if config["downloads_live"] else "", **common), LITE_DESCRIPTION),
+            main_only=str(len(editions.MAIN_COMMANDS)), **common), LITE_DESCRIPTION),
         "pricing.html": wrap("pricing", "Pricing — Aether-Vault", page(
             read(templates / "pricing.html"), status_note=status_note, trial_note=trial_note(catalog),
             overage=money(catalog["plans"]["pro"]["overage_cents_per_gb"]), edition_table=edition_table(),

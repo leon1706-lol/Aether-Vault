@@ -1,4 +1,5 @@
 """core.py helpers: native-core loading, thread/buffer settings, config and ignore files, the auth prompt, remotes and git provenance."""
+import logging
 import json
 import os
 import subprocess
@@ -50,7 +51,7 @@ def test_release_pool_logging_and_stage_buffer_settings(monkeypatch):
     core.release_native_pool()
     assert released == [1]
     core.setup_logging(verbose=False, silent=True)
-    assert core.logger.level == core.logging.CRITICAL
+    assert core.logger.level == logging.CRITICAL
     func = core._stage_buffer_cap_bytes
     monkeypatch.setenv("AV_STAGE_BUFFER_MB", "-5")
     default = func()

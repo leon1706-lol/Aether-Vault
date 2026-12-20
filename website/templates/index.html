@@ -38,6 +38,7 @@
     <div class="card"><h4>Same engine</h4><p>The same storage, deduplication, chunking and layer splitting as AV Main.</p></div>
     <div class="card"><h4>Works offline</h4><p>No server, no account, no background service.</p></div>
     <div class="card"><h4>Upgrade in place</h4><p>AV Main opens the same repository; nothing is converted.</p></div>
+    <div class="card"><h4>Verifiable history</h4><p>Restore is atomic, and every stored object can be checked. <code>av fsck</code></p></div>
   </div>
   <div class="feature" style="grid-template-columns:1fr"><div class="art"><b>$ pip install aether-vault-lite</b><br>
 <b>$ av init</b><br>
@@ -97,6 +98,8 @@
     <div class="card"><h4>Ask your history</h4><p>Your own Claude or local model, with cited commits checked. <code>av ask "what broke?"</code></p></div>
     <div class="card"><h4>Own storage</h4><p>Keep file data in your S3 or Azure bucket. <code>av storage connect s3</code></p></div>
     <div class="card"><h4>Audit evidence</h4><p>A signed pack of audit chain, lineage and approvals. <code>av compliance export</code></p></div>
+    <div class="card"><h4>Roles and sign-in</h4><p>Roles, scoped tokens, SSO and SCIM for larger teams. <code>av login</code></p></div>
+    <div class="card"><h4>Review before promotion</h4><p>Branch policies can block a change, and reviewers approve or reject. <code>av policy set</code></p></div>
   </div>
   <p><a class="btn" href="pricing.html">See plans and prices</a>{{waitlist_button}}</p>
 </div></section>
@@ -114,7 +117,9 @@
   <h2 class="reveal faq-title">FAQ</h2>
   <details><summary>What is AV Lite?</summary><p class="answer">The local-first edition of Aether Vault: versioning, deduplication, restore, integrity checks and a remote client, with no server, database or account. It uses the same repository format as AV Main, so it is a way in, not a trial.</p></details>
   <details><summary>Lite or Main?</summary><p class="answer">AV Lite is the local repository plus the remote client. AV Main adds the registry server, research tools, runs, policies and enterprise administration. The repository is the same either way. <a href="lite.html#compare">Compare them</a>.</p></details>
-  <details><summary>Is it free?</summary><p class="answer">AV Lite and AV Main use the same license: free for noncommercial use under PolyForm Noncommercial 1.0.0, and for companies of up to 3 people. Larger commercial use needs a license, which every paid plan includes; see <a href="pricing.html">pricing</a>.</p></details>
+  <details><summary>Can I use a remote?</summary><p class="answer">Yes, with AV Lite too: <code>av remote add origin URL</code>, then push, pull, fetch or clone, against a hosted or a self-hosted registry. Hosting a registry needs AV Main.</p></details>
+  <details><summary>Can I move from AV Lite to AV Main later?</summary><p class="answer">Yes. <code>av edition --set main</code> installs AV Main after you confirm, and <code>av upgrade check</code> reports what a repository needs. The <code>.av</code> directory, history, branches and tags stay as they are. <a href="docs/lite/upgrade-to-main/">Upgrade guide</a>.</p></details>
+  <details><summary>Is it free?</summary><p class="answer">AV Lite and AV Main use the same license: free for noncommercial use under PolyForm Noncommercial 1.0.0, and for companies of up to 3 people. Larger commercial use needs a license, which every paid plan includes; see <a href="pricing.html">pricing</a>. AV Lite has no software paywall and no usage limits, and hosted plans are optional. <a href="{{repo}}/blob/master/LICENSING.md">How the licensing works</a>.</p></details>
   <details><summary>Which plans are there?</summary><p class="answer">Private and Cooperation (self-hosted, up to 3 people) are free. Pro, Team, Enterprise and Enterprise+ add the cloud, more people and support. Prices are on the <a href="pricing.html">pricing page</a>.</p></details>
   <details><summary>How does the trial work?</summary><p class="answer">{{trial_note}} Start it with <code>av trial start</code>. When it ends the cloud workspace is read-only; your local repository keeps working.</p></details>
   <details><summary>Is there a cloud?</summary><p class="answer">{{cloud_answer}}</p></details>

@@ -148,6 +148,7 @@
   "av_cli.core": {
    "_assemble_natively": "excluded:io",
    "_atomic_publish_object": "excluded:io",
+   "_av_logger": "excluded:io",
    "_clear_the_way": "excluded:io",
    "_collect_dirty_paths": "excluded:io",
    "_commit_staged_locked": "excluded:io",
@@ -1067,6 +1068,7 @@
    "refusal": "excluded:tested"
   },
   "av_cli.ui": {
+   "_ask_protection": "excluded:io",
    "_questionary": "excluded:tested",
    "_render_logo_art": "excluded:presentation",
    "is_interactive": "excluded:io",
