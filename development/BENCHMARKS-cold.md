@@ -7,7 +7,7 @@ calls to each tool — never fabricated. A tool that genuinely can't run a given
 (not installed, or the benchmark's primitive doesn't map onto it) is shown as such, not
 guessed at.
 
-**Captured:** 2026-12-20, on Linux. Aether-Vault @ `0da0936`, git-lfs 3.8.1, dvc 3.67.1, mlflow 3.18.1, Python 3.12.16.
+**Captured:** 2026-12-20, on Linux. Aether-Vault @ `832c529`, git-lfs 3.8.1, dvc 3.67.1, mlflow 3.18.1, Python 3.12.16.
 **av daemon:** off (AV_NO_DAEMON set). **Timing:** each number is the median of 5 runs.
 **Memory:** an `av peak RSS` column, where present, is the peak resident set of the timed
 `av` process tree (Windows: the kernel's exact PeakWorkingSet; POSIX: sampled every 20 ms),
@@ -45,7 +45,7 @@ to track regressions across captures rather than eyeballing two snapshots of thi
 |---|---|---|---|
 | 1 | Hashing Throughput at Scale | speed | PASS |
 | 2 | Safetensors Layer-Dedup Storage Savings | speed | PASS |
-| 3 | Commit + Push Latency, End-to-End | speed | FAIL |
+| 3 | Commit + Push Latency, End-to-End | speed | PASS |
 | 4 | No-Op status/add Speed at Scale | speed | PASS |
 | 5 | Cold Clone / First Pull Time | speed | PASS |
 | 6 | Partial-Checkpoint Fetch (Layer-Level Pull) | mixed | PASS |
@@ -53,7 +53,7 @@ to track regressions across captures rather than eyeballing two snapshots of thi
 
 Internal-only (excluded from the claim): Concurrent Multi-User Push Throughput, Garbage Collection Throughput.
 
-**Faster in every published domain: NO**
+**Faster in every published domain: YES**
 
 ## Methodology notes (resolved open questions)
 
@@ -119,10 +119,10 @@ SHA-256 (or each tool's equivalent content hash) over a single file at increasin
 
 | Operation | av | git-lfs | dvc | mlflow | Verdict |
 |---|---:|---:|---:|---:|---|
-| hash 10MB file | 7.1 ms | 34.7 ms | 619.5 ms | N/A (no exposed file-hashing primitive) | GOOD |
-| hash 50MB file | 35.3 ms | 76.4 ms | 665.3 ms | N/A (no exposed file-hashing primitive) | GOOD |
-| hash 100MB file | 70.7 ms | 128.1 ms | 769.3 ms | N/A (no exposed file-hashing primitive) | GOOD |
-| hash 200MB file | 140.8 ms | 241.9 ms | 1,973.5 ms | N/A (no exposed file-hashing primitive) | GOOD |
+| hash 10MB file | 8.3 ms | 38.4 ms | 736.5 ms | N/A (no exposed file-hashing primitive) | GOOD |
+| hash 50MB file | 42.2 ms | 95.4 ms | 798.3 ms | N/A (no exposed file-hashing primitive) | GOOD |
+| hash 100MB file | 83.4 ms | 160.1 ms | 900.2 ms | N/A (no exposed file-hashing primitive) | GOOD |
+| hash 200MB file | 167.6 ms | 293.0 ms | 2,155.5 ms | N/A (no exposed file-hashing primitive) | GOOD |
 
 ## Safetensors Layer-Dedup Storage Savings
 
@@ -138,10 +138,10 @@ init/add/commit/push on the same 60-file mixed fixture, across all four tools.
 
 | Operation | av | git-lfs | dvc | mlflow | Verdict | av peak RSS |
 |---|---:|---:|---:|---:|---|---:|
-| init | 69.7 ms | 59.0 ms | 460.5 ms | 680.6 ms | OK | — |
-| add (60 files) | 97.7 ms | 61.7 ms | 659.3 ms | N/A (no separate add step — log_artifacts() copies files inside the run) | BAD | — |
-| commit | 3.6 ms | 87.4 ms | 6.2 ms | 29.0 ms | GOOD | — |
-| push | 158.1 ms | 65.3 ms | 488.7 ms | N/A (no separate push step — log_artifacts() writes directly to the store) | BAD | 33 MB |
+| init | 75.2 ms | 77.1 ms | 561.5 ms | 763.4 ms | OK | — |
+| add (60 files) | 107.5 ms | 74.9 ms | 820.5 ms | N/A (no separate add step — log_artifacts() copies files inside the run) | OK | — |
+| commit | 4.6 ms | 108.5 ms | 8.5 ms | 35.5 ms | GOOD | — |
+| push | 37.1 ms | 84.4 ms | 564.7 ms | N/A (no separate push step — log_artifacts() writes directly to the store) | GOOD | 6 MB |
 
 ## No-Op status/add Speed at Scale
 
@@ -149,8 +149,8 @@ Re-running the staging step, and a plain `status`, a second time with nothing ch
 
 | Operation | av | git-lfs | dvc | mlflow | Verdict | av peak RSS |
 |---|---:|---:|---:|---:|---|---:|
-| re-add unchanged (60 files) | 73.6 ms | 61.1 ms | 661.9 ms | N/A (no incremental staging/status primitive) | OK | 23 MB |
-| status (clean tree, 60 files) | 10.7 ms | 61.5 ms | 450.0 ms | N/A (no incremental staging/status primitive) | GOOD | — |
+| re-add unchanged (60 files) | 78.3 ms | 72.8 ms | 744.8 ms | N/A (no incremental staging/status primitive) | OK | 22 MB |
+| status (clean tree, 60 files) | 11.7 ms | 71.7 ms | 507.7 ms | N/A (no incremental staging/status primitive) | GOOD | — |
 
 ## Cold Clone / First Pull Time
 
@@ -158,7 +158,7 @@ Fresh, empty-directory checkout of a project someone else already pushed.
 
 | Operation | av | git-lfs | dvc | mlflow | Verdict | av peak RSS |
 |---|---:|---:|---:|---:|---|---:|
-| clone + pull (fresh checkout) | 74.5 ms | 110.2 ms | 579.9 ms | N/A (no project-level clone/pull concept) | OK | 7 MB |
+| clone + pull (fresh checkout) | 71.7 ms | 120.3 ms | 656.1 ms | N/A (no project-level clone/pull concept) | GOOD | 7 MB |
 
 ## Partial-Checkpoint Fetch (Layer-Level Pull)
 
@@ -166,9 +166,9 @@ Fetching one 5MB layer of a 20MB checkpoint vs the whole thing, from a real remo
 
 | Operation | av | git-lfs | dvc | mlflow | Verdict |
 |---|---:|---:|---:|---:|---|
-| fetch single layer | 142.1 ms | N/A (no sub-file granularity — always fetches the whole file) | N/A (no sub-file granularity — always fetches the whole file) | N/A (no sub-file granularity — always fetches the whole file) | OK |
-| fetch whole checkpoint | 31.9 ms | 23.0 ms | 521.1 ms | 1,537.6 ms | OK |
-| fetch whole checkpoint (Python API) | 28.6 ms | N/A (no in-process Python API: its fetch is a command-line pull) | N/A (no in-process Python API: its fetch is a command-line pull) | 25.3 ms | OK |
+| fetch single layer | 154.5 ms | N/A (no sub-file granularity — always fetches the whole file) | N/A (no sub-file granularity — always fetches the whole file) | N/A (no sub-file granularity — always fetches the whole file) | OK |
+| fetch whole checkpoint | 34.3 ms | 28.1 ms | 577.4 ms | 1,812.6 ms | OK |
+| fetch whole checkpoint (Python API) | 31.5 ms | N/A (no in-process Python API: its fetch is a command-line pull) | N/A (no in-process Python API: its fetch is a command-line pull) | 31.3 ms | OK |
 
 ## Storage Footprint Over N Versions
 
@@ -189,7 +189,7 @@ Cumulative on-disk storage after each of 6 fine-tune commits (same scenario as t
 
 | Operation | av | git-lfs | dvc | mlflow | Verdict |
 |---|---:|---:|---:|---:|---|
-| 8 concurrent pushes | 47.5 ms | N/A (no comparable concurrent-server primitive (see BENCHMARKS.md methodology)) | N/A (no comparable concurrent-server primitive (see BENCHMARKS.md methodology)) | N/A (no comparable concurrent-server primitive (see BENCHMARKS.md methodology)) | OK |
+| 8 concurrent pushes | 49.3 ms | N/A (no comparable concurrent-server primitive (see BENCHMARKS.md methodology)) | N/A (no comparable concurrent-server primitive (see BENCHMARKS.md methodology)) | N/A (no comparable concurrent-server primitive (see BENCHMARKS.md methodology)) | OK |
 
 ## Garbage Collection Throughput
 
@@ -197,4 +197,4 @@ Time to run `av gc` on the remote CAS server after committing and pushing 20 sma
 
 | Operation | av | git-lfs | dvc | mlflow | Verdict | av peak RSS |
 |---|---:|---:|---:|---:|---|---:|
-| gc after 20 objects | 170.0 ms | N/A (no comparable server-side garbage-collection primitive (see BENCHMARKS.md methodology)) | N/A (no comparable server-side garbage-collection primitive (see BENCHMARKS.md methodology)) | N/A (no comparable server-side garbage-collection primitive (see BENCHMARKS.md methodology)) | OK | 32 MB |
+| gc after 20 objects | 178.1 ms | N/A (no comparable server-side garbage-collection primitive (see BENCHMARKS.md methodology)) | N/A (no comparable server-side garbage-collection primitive (see BENCHMARKS.md methodology)) | N/A (no comparable server-side garbage-collection primitive (see BENCHMARKS.md methodology)) | OK | 32 MB |
