@@ -247,3 +247,5 @@ details[open]>summary::after{transform:rotate(45deg);color:var(--accent)}
 .wordmark svg{width:.78em;height:.73em;margin-right:.14em;vertical-align:baseline}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .tagline{font:500 11px var(--font-mono);letter-spacing:.22em;text-transform:uppercase}
+.lockup{display:flex;flex-direction:column;gap:2px;line-height:1.15}
+.slogan{font:500 8.5px var(--font-mono);letter-spacing:.17em;text-transform:uppercase;color:var(--muted-fg);white-space:nowrap}

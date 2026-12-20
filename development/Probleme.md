@@ -23,6 +23,26 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 283. Browsers kept showing the old logo after it changed
+
+**Severity:** 2/10 · **Status:** 🟢 `fixed` (2026-12-20)
+
+**Problem:** The site and docs served the new icons under the old addresses, so browsers kept their saved copies, most visibly on the tab.
+**Fix:** Icon and logo addresses carry a fingerprint of the logo.
+**Verification:** `tests/test_build_site.py::test_icon_addresses_change_with_the_logo`.
+
+---
+
+### 282. A resumed `av test --lowmem` shrank the README test counts
+
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-20)
+
+**Problem:** A run that resumed earlier results counted only the files it re-ran and wrote that total (797 instead of 5,414) into both READMEs.
+**Fix:** The counts are written only after a run that resumed nothing.
+**Verification:** `tests/test_devtools_support_gap_paths.py::test_lowmem_syncs_readme_counts_only_after_a_fresh_run`.
+
+---
+
 ### 281. `av init` crashed where a prompt could not be drawn
 
 **Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-20)

@@ -480,7 +480,11 @@ def _run_lowmem_suite(tests_dir: Path, test_filter: str | None, min_free_mb: int
         click.secho("=== Python test suite (low-memory mode: one subprocess per file) ===", bold=True, fg="cyan")
     summary = lowmem_tests.run_lowmem(tests_dir, min_free_mb=min_free_mb, k_expr=test_filter, echo=echo)
     if test_filter is None:
-        _root._update_readme_test_badge(summary.passed, summary.failed + summary.errors)
+        # A resumed run only counted the files it re-ran; writing that total would shrink the README counts.
+        if not summary.resumed:
+            _root._update_readme_test_badge(summary.passed, summary.failed + summary.errors)
+        elif not json_mode:
+            click.secho("README test counts left unchanged: this run resumed an earlier one.", fg="yellow")
     exit_code = 0 if summary.ok else 1
     if json_mode:
         emit_json(None, "test", data={

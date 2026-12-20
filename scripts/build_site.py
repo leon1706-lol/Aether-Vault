@@ -8,6 +8,7 @@ The MkDocs site is built separately into `<out>/docs`."""
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -406,6 +407,11 @@ def page(template: str, **values: str) -> str:
     return out
 
 
+def logo_mark() -> str:
+    """Added to icon addresses: browsers keep a saved icon until its address changes."""
+    return hashlib.sha256((ROOT / "website" / "assets" / "logo.png").read_bytes()).hexdigest()[:8]
+
+
 def build(out: Path, root: Path = ROOT, version: str | None = None) -> list[str]:
     """Writes the site into `out`; returns the relative paths written."""
     templates = root / "website" / "templates"
@@ -420,7 +426,7 @@ def build(out: Path, root: Path = ROOT, version: str | None = None) -> list[str]
     site_url = config["site_url"].rstrip("/") + "/"
     rate = catalog["vat_basis_points"][config["vat_example"]["country"]]
     live = config["cloud_live"]
-    common = {"version": html.escape(version), "repo": REPO_URL, "site_url": html.escape(site_url),
+    common = {"mark": logo_mark(), "version": html.escape(version), "repo": REPO_URL, "site_url": html.escape(site_url),
               "download": DOWNLOAD, "nav_action": "Download" if config["downloads_live"] else "Install"}
     # The waitlist is offered in the header, the footer and the teams section until the cloud is live.
     waitlist = html.escape(config["waitlist_url"])
