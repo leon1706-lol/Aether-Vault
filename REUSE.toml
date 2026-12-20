@@ -10,7 +10,7 @@ SPDX-FileCopyrightText = "Leon Schwarzkopf (Aether Vault)"
 SPDX-License-Identifier = "LicenseRef-PolyForm-Noncommercial-1.0.0"
 
 [[annotations]]
-path = "website/assets/fonts/**"
+path = ["website/assets/fonts/**", "webui/src/app/fonts/**"]
 precedence = "override"
 SPDX-FileCopyrightText = "The Inter Project Authors; The Geist Project Authors"
 SPDX-License-Identifier = "OFL-1.1"

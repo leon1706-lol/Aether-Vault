@@ -54,8 +54,84 @@
     btn.addEventListener("click", function () {
       var original = btn.textContent;
       var text = btn.getAttribute("data-copy");
-      var done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = original; }, 1200); };
+      var done = function () {
+        btn.textContent = "Copied ✓";
+        btn.classList.add("copied");
+        setTimeout(function () { btn.textContent = original; btn.classList.remove("copied"); }, 1200);
+      };
       if (navigator.clipboard) navigator.clipboard.writeText(text).then(done); else done();
+    });
+  });
+
+  // product screens: one at a time; without scripting all of them stay on the page
+  var tabs = Array.prototype.slice.call(document.querySelectorAll("[role=tab]"));
+  var select = function (tab) {
+    tabs.forEach(function (other) {
+      var on = other === tab;
+      other.setAttribute("aria-selected", on ? "true" : "false");
+      other.tabIndex = on ? 0 : -1;
+      document.getElementById(other.getAttribute("aria-controls")).hidden = !on;
+    });
+  };
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener("click", function () { select(tab); });
+    tab.addEventListener("keydown", function (e) {
+      var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!step) return;
+      var next = tabs[(i + step + tabs.length) % tabs.length];
+      select(next);
+      next.focus();
+    });
+  });
+  if (tabs.length) select(tabs[0]);
+
+  // terminals: colour prompts, flags, strings, numbers and JSON keys; offer the commands to copy
+  var TOKENS = /(^\$ )|((?<![\w.-])--?[a-z][\w-]*)|("[^"]*"(?=\s*:))|("[^"]*")|((?<![\w.-])\+?\d+(?:\.\d+)?%?(?![\w-]))/g;
+  var KINDS = ["tk-prompt", "tk-flag", "tk-key", "tk-str", "tk-num"];
+  document.querySelectorAll(".art").forEach(function (art) {
+    var walker = document.createTreeWalker(art, NodeFilter.SHOW_TEXT), nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    var commands = [];
+    art.querySelectorAll("b").forEach(function (b) {
+      if (b.textContent.indexOf("$ ") === 0) commands.push(b.textContent.slice(2));
+    });
+    nodes.forEach(function (node) {
+      var text = node.textContent.replace(/^\n/, ""), last = 0, out = document.createDocumentFragment();
+      text.replace(TOKENS, function () {
+        var match = arguments[0], at = arguments[arguments.length - 2];
+        for (var k = 0; k < KINDS.length && arguments[k + 1] === undefined; k++);
+        out.appendChild(document.createTextNode(text.slice(last, at)));
+        var span = document.createElement("span");
+        span.className = KINDS[k];
+        span.textContent = match;
+        out.appendChild(span);
+        last = at + match.length;
+        return match;
+      });
+      out.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(out, node);
+    });
+    if (commands.length && navigator.clipboard) {
+      var copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "art-copy";
+      copy.textContent = "Copy";
+      copy.addEventListener("click", function () {
+        navigator.clipboard.writeText(commands.join("\n")).then(function () {
+          copy.textContent = "Copied ✓";
+          setTimeout(function () { copy.textContent = "Copy"; }, 1200);
+        });
+      });
+      art.insertBefore(copy, art.firstChild);
+    }
+  });
+
+  // cards: a soft orange light follows the pointer
+  document.querySelectorAll(".card").forEach(function (card) {
+    card.addEventListener("pointermove", function (e) {
+      var box = card.getBoundingClientRect();
+      card.style.setProperty("--mx", (e.clientX - box.left) + "px");
+      card.style.setProperty("--my", (e.clientY - box.top) + "px");
     });
   });
 

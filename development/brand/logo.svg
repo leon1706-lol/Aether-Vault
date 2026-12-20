@@ -1,16 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Aether-Vault">
-  <defs>
-    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#232b2e"/>
-      <stop offset="1" stop-color="#0b0e0f"/>
-    </linearGradient>
-    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffb066"/>
-      <stop offset="1" stop-color="#d9702b"/>
-    </linearGradient>
-  </defs>
-  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#tile)"/>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="#111111"/>
   <rect x="17.5" y="17.5" width="477" height="477" rx="110.5" fill="none" stroke="#ffffff" stroke-opacity=".10" stroke-width="3"/>
-  <path d="M118 388 L256 118 L394 388" fill="none" stroke="url(#copper)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M212 300 L256 346 L300 300" fill="none" stroke="#f4f6f6" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#e58a38" transform="translate(256 254) scale(.2622) translate(-752.5 -438)">
+    <path d="M535 91H822L933 264H720L371 785H66Z"/>
+    <path d="M849 368H1172L1439 785H1123Z"/>
+    <path d="M751 498L941 785H556Z"/>
+  </g>
 </svg>

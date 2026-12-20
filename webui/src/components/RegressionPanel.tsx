@@ -99,8 +99,8 @@ export function RegressionPanel({ projectId }: Props) {
                       style={{
                         width: `${changeSets.length ? (count / changeSets.length) * 100 : 0}%`,
                         height: "100%",
-                        background: status === "rejected" ? "#fc8181"
-                          : status === "applied" ? "#68d391" : "#4fd1c5",
+                        background: status === "rejected" ? "#f08a80"
+                          : status === "applied" ? "#e3e7e8" : "#e3e7e8",
                       }}
                     />
                   </div>
@@ -140,7 +140,7 @@ export function RegressionPanel({ projectId }: Props) {
             <div className="checkpoint-list">
               {anomalies.map((a) => (
                 <div key={a.id} className="checkpoint-row" style={{ padding: "10px 8px" }}>
-                  <span className="checkpoint-iter" style={{ color: "#f6ad55" }}>
+                  <span className="checkpoint-iter" style={{ color: "#f0b183" }}>
                     !
                   </span>
                   <div style={{ flex: 1, minWidth: 0 }}>

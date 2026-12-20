@@ -19,10 +19,10 @@ interface Props {
 // Visualizes *whether* each layer's hash changed across model depth, not a numeric
 // weight delta — a real drift would require downloading both full checkpoints.
 const STATUS_COLOR: Record<LayerStatus, string> = {
-  unchanged: "#68d391",
-  changed: "#fc8181",
-  added: "#ff7a1a",
-  removed: "#ffd166",
+  unchanged: "#3a4245",
+  changed: "#e58a38",
+  added: "#f0b183",
+  removed: "#f5f5f2",
 };
 
 const STATUS_LABEL: Record<LayerStatus, string> = {
@@ -74,32 +74,32 @@ export function LayerDriftChart({ layers }: Props) {
       )}
       <div className="chart-container" style={{ height: 220 }}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 4, right: 12, left: -8, bottom: 24 }}>
+          <BarChart data={data} margin={{ top: 4, right: 12, left: 12, bottom: 24 }}>
             <XAxis
               dataKey="idx"
               tick={false}
               axisLine={{ stroke: "rgba(255,255,255,0.08)" }}
               tickLine={false}
-              label={{ value: "Layer depth →", position: "bottom", offset: 6, fill: "#718096", fontSize: 11 }}
+              label={{ value: "Layer depth →", position: "bottom", offset: 6, fill: "#9ca8ab", fontSize: 11 }}
             />
             <YAxis
               domain={[0, 1]}
               ticks={[0, 1]}
               tickFormatter={formatYTick}
-              tick={{ fill: "#718096", fontSize: 11 }}
+              tick={{ fill: "#9ca8ab", fontSize: 11 }}
               axisLine={false}
               tickLine={false}
               width={68}
             />
             <Tooltip
               contentStyle={{
-                background: "#0b0f1e",
+                background: "#141414",
                 border: "1px solid rgba(255,255,255,0.1)",
                 borderRadius: 8,
                 fontSize: 12,
               }}
-              labelStyle={{ color: "#718096" }}
-              itemStyle={{ color: "#e2e8f0" }}
+              labelStyle={{ color: "#9ca8ab" }}
+              itemStyle={{ color: "#f5f5f2" }}
               formatter={formatDriftTooltip}
             />
             <Bar dataKey="value" isAnimationActive={false}>

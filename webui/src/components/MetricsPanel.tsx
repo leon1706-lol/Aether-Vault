@@ -22,7 +22,7 @@ interface Props {
   error?: string | null;
 }
 
-const METRIC_COLORS = ["#ff7a1a", "#ffb380", "#4fd1c5", "#ffd166", "#68d391", "#fc8181"];
+const METRIC_COLORS = ["#e58a38", "#f0b183", "#e3e7e8", "#9ca8ab", "#e3e7e8", "#f08a80"];
 
 export function MetricsPanel({ commits, refs, loading, error }: Props) {
   const allMetricKeys = useMemo(() => extractMetricKeys(commits), [commits]);
@@ -176,22 +176,22 @@ export function MetricsPanel({ commits, refs, loading, error }: Props) {
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
               <XAxis
                 dataKey="label"
-                tick={{ fill: "#718096", fontSize: 11, fontFamily: "'JetBrains Mono', monospace" }}
+                tick={{ fill: "#9ca8ab", fontSize: 11, fontFamily: "'JetBrains Mono', monospace" }}
                 axisLine={{ stroke: "rgba(255,255,255,0.08)" }}
                 tickLine={false}
               />
-              <YAxis tick={{ fill: "#718096", fontSize: 11 }} axisLine={false} tickLine={false} width={48} />
+              <YAxis tick={{ fill: "#9ca8ab", fontSize: 11 }} axisLine={false} tickLine={false} width={48} />
               <Tooltip
                 contentStyle={{
-                  background: "#0b0f1e",
+                  background: "#141414",
                   border: "1px solid rgba(255,255,255,0.1)",
                   borderRadius: 8,
                   fontSize: 12,
-                  color: "#e2e8f0",
+                  color: "#f5f5f2",
                 }}
-                labelStyle={{ color: "#ff7a1a", fontFamily: "JetBrains Mono", marginBottom: 4 }}
+                labelStyle={{ color: "#e58a38", fontFamily: "JetBrains Mono", marginBottom: 4 }}
               />
-              <Legend wrapperStyle={{ fontSize: 12, color: "#718096", paddingTop: 8 }} />
+              <Legend wrapperStyle={{ fontSize: 12, color: "#9ca8ab", paddingTop: 8 }} />
               {metricKeys.map((key) => {
                 const colorIdx = allMetricKeys.indexOf(key);
                 const color = METRIC_COLORS[colorIdx % METRIC_COLORS.length];
