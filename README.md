@@ -79,7 +79,6 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
 
 ## Known Limitations
 
-- **Upgrading from 1.13 or older** needs `pip uninstall aether-vault` first, once.
 - **The paid plans are not on sale yet.** Payments were only tested against a stand-in, never a provider's sandbox or live API.
 - **A 4-digit PIN protects against casual use**, not against someone who copies your files: there are only 10,000 combinations.
 - **License** — PolyForm Noncommercial, so the OpenSSF Best Practices "FLOSS license" criterion is deliberately unmet.

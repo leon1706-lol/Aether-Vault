@@ -78,7 +78,7 @@ export function CanaryPanel({ projectId, limit = 20 }: Props) {
                 title={`${r.passed ? "PASS" : "FAIL"} — improver ${r.improver_id.slice(0, 8)} — ${r.created_at ?? ""}`}
                 style={{
                   width: 10, height: 20, borderRadius: 2,
-                  background: r.passed ? "#68d391" : "#fc8181",
+                  background: r.passed ? "#e3e7e8" : "#f08a80",
                 }}
               />
             ))}
@@ -88,7 +88,7 @@ export function CanaryPanel({ projectId, limit = 20 }: Props) {
               <div key={r.id} className="checkpoint-row" style={{ padding: "10px 8px" }}>
                 <span
                   className="checkpoint-iter"
-                  style={{ color: r.passed ? "#68d391" : "#fc8181" }}
+                  style={{ color: r.passed ? "#e3e7e8" : "#f08a80" }}
                 >
                   {r.passed ? "PASS" : "FAIL"}
                 </span>

@@ -13,17 +13,17 @@ interface Props {
 }
 
 const RISK_COLORS: Record<string, string> = {
-  low: "#68d391",
-  medium: "#f6ad55",
-  high: "#fc8181",
+  low: "#e3e7e8",
+  medium: "#f0b183",
+  high: "#f08a80",
 };
 
 const STATUS_COLORS: Record<ChangeSet["status"], string> = {
   proposed: "var(--text-muted)",
-  approved: "#4fd1c5",
-  applied: "#68d391",
-  rejected: "#fc8181",
-  rolled_back: "#f6ad55",
+  approved: "#e3e7e8",
+  applied: "#e3e7e8",
+  rejected: "#f08a80",
+  rolled_back: "#f0b183",
 };
 
 // v1.3.1 (RSI R6, WP-38): improver lineage + pending self-edits, the WebUI counterpart

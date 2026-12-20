@@ -11,12 +11,12 @@ interface Props {
 
 // Colors for different branch lanes
 const LANE_COLORS = [
-  "#ff7a1a", // orange
-  "#ffb380", // orange-soft
-  "#4fd1c5", // teal
-  "#ffd166", // amber
-  "#68d391", // green
-  "#fc8181", // red
+  "#e58a38", // orange
+  "#f0b183", // orange-soft
+  "#e3e7e8", // teal
+  "#9ca8ab", // amber
+  "#e3e7e8", // green
+  "#f08a80", // red
 ];
 
 const NODE_R = 7;

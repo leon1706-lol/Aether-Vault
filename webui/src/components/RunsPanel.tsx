@@ -15,8 +15,8 @@ import { commitMetricsRows, metricColumns } from "@/lib/runDetail";
 import { MetricsChart } from "@/components/MetricsChart";
 
 const POLICY_BADGE_COLOR: Record<"allow" | "deny", string> = {
-  allow: "#68d391",
-  deny: "#fc8181",
+  allow: "#e3e7e8",
+  deny: "#f08a80",
 };
 
 interface Props {
@@ -32,9 +32,9 @@ interface Props {
 
 const STATUS_COLORS: Record<Run["status"], string> = {
   created: "var(--text-muted)",
-  running: "#4fd1c5",
-  completed: "#68d391",
-  failed: "#fc8181",
+  running: "#e3e7e8",
+  completed: "#e3e7e8",
+  failed: "#f08a80",
 };
 
 // Runs tab: clicking a row opens a dedicated detail panel — lineage, linked commits, a
@@ -121,7 +121,7 @@ export function RunsPanel({
               <span
                 title="New activity on the registry"
                 style={{ marginLeft: 8, display: "inline-block", width: 8, height: 8,
-                         borderRadius: 9999, background: "#4fd1c5" }}
+                         borderRadius: 9999, background: "#e3e7e8" }}
               />
             )}
           </span>

@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+// Imported, not linked by path: the file name carries a hash, so a new logo is never served from an old cache.
+import logo from "../../public/logo.png";
 import { apiBase, isDesktop } from "@/lib/config";
 import { invoke } from "@/lib/tauri";
 
@@ -137,7 +139,11 @@ export function Sidebar({ active, onSelect }: Props) {
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
-        <Image src="/logo.png" alt="Aether-Vault" width={96} height={96} priority />
+        <Image src={logo} alt="Aether-Vault" width={56} height={56} priority />
+        <span className="wordmark" aria-hidden="true">
+          <svg viewBox="0 0 10 10"><path fill="currentColor" d="M0 10 3.9 0h2.2L10 10H8.1L5 2 1.9 10Z" /></svg>
+          ETHER VAULT
+        </span>
         <p>ML Registry Dashboard</p>
       </div>
 

@@ -76,7 +76,7 @@ export function TokenGate({ children }: Props) {
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(5,8,16,0.85)",
+            background: "rgba(5,6,7,0.86)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",

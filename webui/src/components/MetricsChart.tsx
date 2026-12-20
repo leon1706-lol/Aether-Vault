@@ -20,12 +20,12 @@ interface Props {
 }
 
 const METRIC_COLORS: Record<number, string> = {
-  0: "#ff7a1a",
-  1: "#ffb380",
-  2: "#4fd1c5",
-  3: "#ffd166",
-  4: "#68d391",
-  5: "#fc8181",
+  0: "#e58a38",
+  1: "#f0b183",
+  2: "#e3e7e8",
+  3: "#9ca8ab",
+  4: "#e3e7e8",
+  5: "#f08a80",
 };
 
 export function extractMetricKeys(commits: Commit[]): string[] {
@@ -141,28 +141,28 @@ export function MetricsChart({ commits, loading, error }: Props) {
             />
             <XAxis
               dataKey="label"
-              tick={{ fill: "#718096", fontSize: 11, fontFamily: "'JetBrains Mono', monospace" }}
+              tick={{ fill: "#9ca8ab", fontSize: 11, fontFamily: "'JetBrains Mono', monospace" }}
               axisLine={{ stroke: "rgba(255,255,255,0.08)" }}
               tickLine={false}
             />
             <YAxis
-              tick={{ fill: "#718096", fontSize: 11 }}
+              tick={{ fill: "#9ca8ab", fontSize: 11 }}
               axisLine={false}
               tickLine={false}
               width={48}
             />
             <Tooltip
               contentStyle={{
-                background: "#0b0f1e",
+                background: "#141414",
                 border: "1px solid rgba(255,255,255,0.1)",
                 borderRadius: 8,
                 fontSize: 12,
-                color: "#e2e8f0",
+                color: "#f5f5f2",
               }}
-              labelStyle={{ color: "#ff7a1a", fontFamily: "JetBrains Mono", marginBottom: 4 }}
+              labelStyle={{ color: "#e58a38", fontFamily: "JetBrains Mono", marginBottom: 4 }}
             />
             <Legend
-              wrapperStyle={{ fontSize: 12, color: "#718096", paddingTop: 8 }}
+              wrapperStyle={{ fontSize: 12, color: "#9ca8ab", paddingTop: 8 }}
             />
             {metricKeys.map((key, i) => (
               <Line

@@ -27,6 +27,9 @@ AV Lite, a local-first edition on the same engine and repository format, plus na
 - **Merge and pull keep unrelated edits.** Only a staged change, or an edit to a file the merge changes, is in the way.
 - **Stash keeps deletions**, and `av rm --cached` refuses to drop an added version that the file no longer holds.
 - **The website address is GitHub Pages** until a domain is bought.
+- **A roomier homepage** with screens of the real desktop app, one terminal window style with highlighting and copy buttons, and small hover, press and reveal effects; reduced-motion settings turn the movement off.
+- **The web and desktop app look like the website:** black, white and orange, the same fonts and buttons, and tidier Repository and Commands screens.
+- **A new logo** replaces the old one on the website, docs, app, installers and README, with its wordmark and exact colours.
 - **Shorter AV Lite page.** Its questions are in the main FAQ and installing is left to the homepage; the navigation says Home instead of the unclickable Products label and AV Main, and no homepage card grid ends in empty boxes.
 - **Two packages.** Upgrading from 1.13 or older needs `pip uninstall -y aether-vault` first; if the install is already broken, `pip install --force-reinstall --no-deps aether-vault-lite` repairs it.
 - **No token over plain http** to another machine unless the remote is set with `--allow-insecure-auth`.
@@ -35,6 +38,8 @@ AV Lite, a local-first edition on the same engine and repository format, plus na
 
 ### Fixed
 - **Native commits are in the action log** again, and `.av/config`, which can hold the registry token, is readable by its owner only.
+- **The layer drift chart** no longer cuts off its "unchanged" label.
+- **The app ships its fonts** instead of asking Google for them, which its own content security policy blocked.
 - **Faster cold start:** `av` no longer imports modules most commands never use, and a multi-file `add` needs neither `logging` nor `concurrent.futures`.
 - **`av init` no longer crashes** when the terminal claims to be interactive but has no console to draw a prompt on.
 - **Three more ways to lose uncommitted text are closed**: `merge`/`pull` no longer replace untracked files, `rm` needs `--force` for content in no commit, and `stash` keeps edits made after `add` (`status` now lists such a file as staged and modified).

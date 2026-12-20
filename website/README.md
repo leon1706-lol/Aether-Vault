@@ -32,3 +32,5 @@ server's formula and both are tested against `tests/pricing_cases.json`.
 
 `templates/pricing.html` is filled from `python/av_server/plans.json`; `site.config.json` holds `cloud_live`, the contact address and the
 legal details. The build fails when `cloud_live` is true while a legal gap remains.
+
+`assets/app/` holds screenshots of the web UI with a demo project (1600 px wide WebP). Retake them when those screens change.

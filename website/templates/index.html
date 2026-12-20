@@ -17,19 +17,39 @@
   </div>
 </div></section>
 
-<section><div class="wrap"><div class="shot-wrap">
-  <div class="shot-glow"></div>
-  <div class="shot"><div class="chrome"><i></i><i></i><i></i></div>
-    <div class="feature" style="padding:2rem;margin:0"><div class="art" style="grid-column:1/-1;border:0">
-<b>$ av run start sweep-7</b>
-<b>$ av add checkpoints/</b>            <span>staged 14 files · 11 chunks reused</span>
-<b>$ av commit -m "epoch 12" --metric val_loss=0.31</b>
-<span>committed 9f2c41e · run:sweep-7 · dedup 63%</span>
-<b>$ av diff v2</b>
-<span>layers.14.attn changed · 3 of 220 tensors · +0.4 MB</span>
-<b>$ av promote cand-9 --into main</b>
-<span>policy val_loss &lt; baseline: ALLOW</span></div></div></div>
-</div></div></section>
+<section id="product"><div class="wrap">
+  <div class="center"><p class="eyebrow">The desktop app</p><h2 class="reveal">See every run, version and weight.</h2>
+  <p class="muted sub">Screens from the Aether-Vault app, showing a demo project.</p></div>
+  <div class="tabs" role="tablist" aria-label="App screens">
+    <button type="button" role="tab" id="tab-lineage" aria-controls="panel-lineage" aria-selected="true">Lineage dashboard</button>
+    <button type="button" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false">Repository history</button>
+    <button type="button" role="tab" id="tab-weights" aria-controls="panel-weights" aria-selected="false">Weight diff</button>
+  </div>
+  <div class="shot-wrap"><div class="shot-glow"></div>
+  <div class="shot"><div class="chrome"><i></i><i></i><i></i><span>Aether-Vault — vision-encoder</span></div>
+    <figure class="panel" id="panel-lineage" role="tabpanel" aria-labelledby="tab-lineage">
+      <img src="assets/app/dashboard.webp" width="1600" height="1000" loading="lazy" alt="The app dashboard with commit counts, an experiment graph with a merged branch and metric charts">
+      <figcaption>Every commit on one graph, with branches, merges and the metrics that came with them.</figcaption>
+    </figure>
+    <figure class="panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history">
+      <img src="assets/app/repository.webp" width="1600" height="1000" loading="lazy" alt="The commit list with authors, run tags, validation loss and accuracy">
+      <figcaption>Search history by message, author or tag, and see which run produced what.</figcaption>
+    </figure>
+    <figure class="panel" id="panel-weights" role="tabpanel" aria-labelledby="tab-weights">
+      <img src="assets/app/weights.webp" width="1600" height="1000" loading="lazy" alt="Two checkpoints compared: 3 of 14 layers changed, shown as a layer drift chart">
+      <figcaption>Drop two checkpoints in and see which layers moved.</figcaption>
+    </figure>
+  </div></div>
+</div></section>
+
+<section class="tight"><div class="wrap narrow">
+  <p class="eyebrow">The same history, from the terminal</p>
+  <div class="art reveal" data-title="train.sh — sweep-7"><b>$ av run start sweep-7</b><br>
+<b>$ av add checkpoints/</b><br><span>staged 14 files · 11 chunks reused</span><br>
+<b>$ av commit -m "epoch 12" --metric val_loss=0.31</b><br><span>committed 9f2c41e · run:sweep-7 · dedup 63%</span><br>
+<b>$ av diff v2</b><br><span>layers.14.attn changed · 3 of 220 tensors · +0.4 MB</span><br>
+<b>$ av promote cand-9 --into main</b><br><span>policy val_loss &lt; baseline: ALLOW</span></div>
+</div></section>
 
 <section id="lite"><div class="wrap">
   <p class="eyebrow">AV Lite</p><h2 class="reveal">Start small. Keep everything.</h2>
@@ -40,7 +60,7 @@
     <div class="card"><h4>Upgrade in place</h4><p>AV Main opens the same repository; nothing is converted.</p></div>
     <div class="card"><h4>Verifiable history</h4><p>Restore is atomic, and every stored object can be checked. <code>av fsck</code></p></div>
   </div>
-  <div class="feature" style="grid-template-columns:1fr"><div class="art"><b>$ pip install aether-vault-lite</b><br>
+  <div class="feature" style="grid-template-columns:1fr"><div class="art" data-title="quickstart — AV Lite"><b>$ pip install aether-vault-lite</b><br>
 <b>$ av init</b><br>
 <b>$ av add model.safetensors</b><br><span>Staged [ARTIFACT] model.safetensors (LFS, 11 layers)</span><br>
 <b>$ av commit -m "epoch 12" --metric val_loss=0.031</b><br><span>[6cd567d] epoch 12</span><br>
@@ -53,22 +73,22 @@
   <p class="eyebrow">Features</p><h2 class="reveal">Built for the loop, not the repository.</h2>
   <div class="feature reveal"><div class="text"><p class="eyebrow">01 · Storage</p><h3>Deduplicated down to the layer.</h3><p class="muted">Safetensors and GGUF are split into tensors and chunks, so a fine-tune stores only what moved.</p>
     <ul><li>Content-addressed, verified on every read</li><li>Fetch one layer instead of the whole checkpoint</li><li>Cold clone and partial pull built in</li><li>Garbage collection that never touches live data</li></ul></div>
-    <div class="art"><b>model-v1.safetensors</b>  4.2 GB  new<br><b>model-v2.safetensors</b>  4.2 GB  <span>+0.4 GB stored</span><br><b>model-v3.safetensors</b>  4.2 GB  <span>+0.3 GB stored</span></div></div>
+    <div class="art" data-title="storage — dedup"><b>model-v1.safetensors</b>  4.2 GB  new<br><b>model-v2.safetensors</b>  4.2 GB  <span>+0.4 GB stored</span><br><b>model-v3.safetensors</b>  4.2 GB  <span>+0.3 GB stored</span></div></div>
   <div class="feature reveal"><div class="text"><p class="eyebrow">02 · Agents</p><h3>Every command speaks JSON.</h3><p class="muted">Stable envelopes and exit codes, a Python SDK on the same commit path, and an idempotent daemon.</p>
     <ul><li><code>--output json</code> on every command</li><li>Exit codes 10–27 are a versioned contract</li><li><code>from av_sdk import Repo</code></li><li>Run lineage with zero integration: <code>AV_RUN_ID</code></li></ul></div>
-    <div class="art">{"ok": true, "data": {"commit": "9f2c41e"},<br>&nbsp;"error": null, "meta": {"command": "commit"}}</div></div>
+    <div class="art" data-title="agent — json envelope">{"ok": true, "data": {"commit": "9f2c41e"},<br>&nbsp;"error": null, "meta": {"command": "commit"}}</div></div>
   <div class="feature reveal"><div class="text"><p class="eyebrow">03 · RSI</p><h3>Self-improvement with brakes on.</h3><p class="muted">Autonomous loops propose; the registry decides. Promotion is gated, reviewed, budgeted and reversible.</p>
     <ul><li>Server-side promotion gate and policy packs</li><li>Canaries, freeze switch, incident rollback</li><li>Budgets that stop runs automatically</li><li>Every agent action recorded and replayable</li></ul></div>
-    <div class="art"><b>$ av freeze on</b><br><b>$ av incident rollback --all</b><br><span>improver, model ref and policy pack restored</span></div></div>
+    <div class="art" data-title="operator — brakes"><b>$ av freeze on</b><br><b>$ av incident rollback --all</b><br><span>improver, model ref and policy pack restored</span></div></div>
   <div class="feature reveal"><div class="text"><p class="eyebrow">04 · Reproducibility</p><h3>Replay any run, bit for bit.</h3><p class="muted">Environment snapshots, code provenance and a replay recipe travel with every commit.</p>
     <ul><li>Git remote, sha and dirty state captured</li><li>CUDA, GPU and package versions recorded</li><li><code>av handoff</code> writes a replay file</li><li>Signed commits, verifiable anywhere</li></ul></div>
-    <div class="art"><b>$ av replay --execute --target venv .env-replay</b><br><span>environment rebuilt · recipe finished</span></div></div>
+    <div class="art" data-title="ci — replay"><b>$ av replay --execute --target venv .env-replay</b><br><span>environment rebuilt · recipe finished</span></div></div>
   <div class="feature reveal"><div class="text"><p class="eyebrow">05 · Web UI and desktop</p><h3>Your runs, one click away.</h3><p class="muted">A dashboard for runs, lineage, metrics and the improver, as a web app or a self-updating desktop app.</p>
     <ul><li>Windows, macOS and Linux installers</li><li>Point it at any registry</li><li>Updates itself from GitHub Releases</li><li>Deep links to any run</li></ul></div>
-    <div class="art"><b>Registry URL</b> https://registry.example.com<br><b>Status</b> <span>connected</span></div></div>
+    <div class="art" data-title="desktop — connection"><b>Registry URL</b> https://registry.example.com<br><b>Status</b> <span>connected</span></div></div>
   <div class="feature reveal"><div class="text"><p class="eyebrow">06 · Offline</p><h3>Pushes wait for the network, not you.</h3><p class="muted">A failed push is queued, never lost.</p>
     <ul><li>Commits always succeed locally</li><li><code>av push</code> drains the queue</li><li>Exit 13 means safely queued</li><li>Resumable object transfer</li></ul></div>
-    <div class="art"><b>$ av commit -m "epoch 13"</b><br><span>registry unreachable · queued for av push</span></div></div>
+    <div class="art" data-title="laptop — offline"><b>$ av commit -m "epoch 13"</b><br><span>registry unreachable · queued for av push</span></div></div>
 </div></section>
 
 <section><div class="wrap">

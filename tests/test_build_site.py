@@ -342,6 +342,13 @@ def test_no_card_grid_ends_in_empty_boxes(built):
     assert len(grids) == 3 and all(g.count('class="card') % 4 == 0 for g in grids)
 
 
+def test_homepage_shows_the_app_and_every_screenshot_exists(built):
+    page = built["index.html"]
+    images = re.findall(r'<img src="(assets/app/[^"]+)"', page)
+    assert len(images) == 3 and all((ROOT / "website" / path).is_file() for path in images)
+    assert re.findall(r'aria-controls="(panel-[a-z]+)"', page) == re.findall(r'<figure class="panel" id="([^"]+)"', page)
+
+
 def test_edition_table_is_separate_from_plans_and_matches_editions(built):
     pricing = built["pricing.html"]
     assert pricing.index("<h2>Editions</h2>") < pricing.index('data-tab="individual"')
