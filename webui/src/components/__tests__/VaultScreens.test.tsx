@@ -339,7 +339,7 @@ describe("metrics and benchmarks", () => {
     await waitFor(() => expect(ran).toContain("compare runs -- run-one-000 run-two-000"));
   });
 
-  it("gives the benchmark command instead of numbers", async () => {
+  it("gives the command that writes a report", async () => {
     const write = vi.fn();
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: write } });
     registry({ "GET /api/runs": [500, {}] });
@@ -347,7 +347,7 @@ describe("metrics and benchmarks", () => {
     expect(screen.queryByRole("tab", { name: "Compare runs" })).toBeNull();
     await userEvent.click(screen.getByRole("tab", { name: "Benchmarks" }));
     await userEvent.click(screen.getByRole("button", { name: "Copy command" }));
-    expect(write).toHaveBeenCalledWith("av benchmark");
+    expect(write).toHaveBeenCalledWith("av benchmark --save-json results.json");
     expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
     const link = screen.getByRole("link", { name: "Read about the options" });
     expect(link).toHaveAttribute("href", BENCHMARK_DOCS);

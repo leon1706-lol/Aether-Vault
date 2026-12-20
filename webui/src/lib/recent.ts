@@ -7,6 +7,10 @@ export const PROJECT_STORAGE_KEY = "aether-vault:selected-project";
 /** When each folder was last opened, for the Vaults list. */
 export const OPENED_STORAGE_KEY = "av.openedRepos";
 
+/** Fired when the current folder, or what is in it, may have changed; the header reads it again. */
+export const VAULT_EVENT = "av:vault";
+export const announceVault = () => window.dispatchEvent(new Event(VAULT_EVENT));
+
 function read<T>(key: string, fallback: T, valid: (value: unknown) => boolean): T {
   try {
     const value = JSON.parse(window.localStorage.getItem(key) ?? "null");
@@ -27,6 +31,7 @@ export function rememberRepo(path: string): string[] {
   window.localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(list));
   window.localStorage.setItem(REPO_STORAGE_KEY, path);
   window.localStorage.setItem(OPENED_STORAGE_KEY, JSON.stringify({ ...openedAt(), [path]: new Date().toISOString() }));
+  announceVault();
   return list;
 }
 
@@ -35,6 +40,7 @@ export function forgetRepo(path: string): string[] {
   const list = recentRepos().filter((f) => f !== path);
   window.localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(list));
   if (window.localStorage.getItem(REPO_STORAGE_KEY) === path) window.localStorage.removeItem(REPO_STORAGE_KEY);
+  announceVault();
   return list;
 }
 

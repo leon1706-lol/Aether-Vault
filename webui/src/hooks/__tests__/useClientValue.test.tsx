@@ -33,7 +33,7 @@ describe("what differs between server and browser", () => {
     window.localStorage.setItem(API_URL_STORAGE_KEY, "http://saved.test:9000");
     desktop({});
     const html = renderToString(bar);
-    expect(html).toContain("http://localhost:8000");
+    expect(html).toContain('title="http://localhost:8000"');
     expect(html).not.toContain("saved.test");
     expect(html).toContain('href="/account"');
   });
@@ -42,7 +42,7 @@ describe("what differs between server and browser", () => {
     window.localStorage.setItem(API_URL_STORAGE_KEY, "http://saved.test:9000");
     desktop({});
     render(bar);
-    expect(screen.getByText("http://saved.test:9000")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /connection details/ })).toHaveAttribute("title", "http://saved.test:9000");
     expect(screen.queryByRole("link", { name: "Account" })).toBeNull();
   });
 });

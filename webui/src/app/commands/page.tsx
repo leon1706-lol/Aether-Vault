@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { COMMANDS, REPO_STORAGE_KEY, SECTIONS, commandName, findCommand, runArgv, searchCommands, type Result } from "@/lib/cli";
+import { announceVault } from "@/lib/recent";
 import { isDesktop, isLite } from "@/lib/config";
 import { useClientValue } from "@/hooks/useClientValue";
 import { pickFolder } from "@/lib/tauri";
@@ -45,6 +46,7 @@ function Commands() {
   function choose(folder: string) {
     setRepo(folder);
     window.localStorage.setItem(REPO_STORAGE_KEY, folder);
+    announceVault();
   }
 
   // AV Lite lists only what it has: no tabs, buttons or entries for AV Main.

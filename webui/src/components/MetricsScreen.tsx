@@ -5,6 +5,7 @@ import { fetchRuns, type Commit, type Ref, type Run } from "@/lib/api";
 import { isDesktop } from "@/lib/config";
 import { invoke } from "@/lib/tauri";
 import { useClientValue } from "@/hooks/useClientValue";
+import { BenchmarkReport } from "@/components/BenchmarkReport";
 import { MetricsPanel } from "@/components/MetricsPanel";
 import { CompareRunsActions } from "@/components/LocalWorkflows";
 import { SubNav } from "@/components/ui";
@@ -29,7 +30,12 @@ export function MetricsScreen({ projectId, ...metrics }: Props) {
       <SubNav label="Metrics views" views={desktop ? VIEWS : [VIEWS[0], VIEWS[2]]} value={view} onChange={setView} />
       {view === "metrics" && <MetricsPanel {...metrics} />}
       {view === "compare" && <Compare projectId={projectId} />}
-      {view === "benchmarks" && <Benchmarks />}
+      {view === "benchmarks" && (
+        <>
+          <BenchmarkReport />
+          <Benchmarks />
+        </>
+      )}
     </div>
   );
 }
@@ -66,17 +72,17 @@ function Compare({ projectId }: { projectId: string | null }) {
   );
 }
 
-/** `av benchmark` measures this computer and is not run through the app, so no numbers are shown here. */
+/** `av benchmark` measures this computer and is not run through the app; the report above reads what it saved. */
 function Benchmarks() {
   const [copied, setCopied] = useState(false);
   return (
     <div className="card screen-section">
-      <h2 className="card-title">Benchmarks</h2>
+      <h2 className="card-title">Measure this computer</h2>
       <p>Benchmarks measure hashing, staging and transfer speed on your own computer. Run them in a terminal:</p>
-      <pre className="command-line">av benchmark</pre>
+      <pre className="command-line">av benchmark --save-json results.json</pre>
       <div className="button-row">
         <button type="button" className="btn" onClick={() => {
-          void navigator.clipboard?.writeText("av benchmark");
+          void navigator.clipboard?.writeText("av benchmark --save-json results.json");
           setCopied(true);
         }}>
           {copied ? "Copied" : "Copy command"}

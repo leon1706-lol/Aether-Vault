@@ -117,7 +117,8 @@ describe("shell", () => {
     window.innerWidth = 1280;
     selectProject(project);
     render(<AppShell active="account" title="Account"><input aria-label="field" /></AppShell>);
-    expect(await screen.findByText(/v9\.9\.9/)).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "Server Online: connection details" }));
+    expect(screen.getByText(/v9\.9\.9/)).toBeInTheDocument();
     // A screen that reloads its own data cancels the event, and only the server is asked again.
     const own = vi.fn((e: Event) => e.preventDefault());
     window.addEventListener(REFRESH_EVENT, own);
@@ -158,7 +159,7 @@ describe("shell", () => {
   it("says the server is offline, and shows nothing around a bare screen", async () => {
     registry({ "GET /api/health": [503, {}] });
     const view = render(<AppShell active="" title="T">x</AppShell>);
-    expect(await screen.findByText("Server Offline")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Server Offline: connection details" })).toBeInTheDocument();
     view.unmount();
     const fetchMock = registry(health);
     render(<AppShell active="" title="T" bare>bare screen</AppShell>);

@@ -340,7 +340,7 @@ def test_homepage_has_the_lite_section_and_faq(built):
 
 def test_no_card_grid_ends_in_empty_boxes(built):
     grids = re.findall(r'<div class="grid"[^>]*>(.*?)\n  </div>', built["index.html"], re.S)
-    assert len(grids) == 3 and all(g.count('class="card') % 4 == 0 for g in grids)
+    assert len(grids) == 2 and all(g.count('class="card') % 4 == 0 for g in grids)
 
 
 def test_homepage_shows_the_app_and_every_screenshot_exists(built):

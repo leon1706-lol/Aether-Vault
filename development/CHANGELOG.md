@@ -7,6 +7,8 @@ AV Lite, a local-first edition on the same engine and repository format, plus na
 
 ### Added
 - **Vault-first app.** One sidebar and search across every screen of the web UI and desktop app, with new Vaults, Models & Checkpoints and Lineage screens. Old links keep working.
+- **Benchmark reports in the app.** Metrics & Benchmarks opens the file `av benchmark --save-json` writes and marks what got worse against an earlier one.
+- **A menu on phones.** Below 760px the website's links fold behind a button instead of disappearing.
 - **Stash, undo, clone, runs, promotion and reviews in the app.** The common commands have screens of their own instead of only generic forms, and repair shows a dry run first.
 - **The Git habits participants reached for.** `av switch`, `av checkout -b`, `av commit -a`, `av push origin`, `av restore FILE` without `--source`, `av stash -u`, and `av config --author`.
 - **Conflict markers on request.** `av merge --markers` writes both versions into conflicting text files with a three-way line merge; a conflicting merge without it still changes nothing.
@@ -26,6 +28,7 @@ AV Lite, a local-first edition on the same engine and repository format, plus na
 - **SDK.** `Repo` gained init, restore, checkout, branches, verify, local GC and compare.
 
 ### Changed
+- **A calmer top bar and homepage.** The connection is a dot that opens to the address; the homepage merges two card sections, drops two repeated features and replaces the license figure.
 - **The app starts on Overview** in AV Lite too, and success, warning and error are green, amber and red again.
 - **Merge and pull keep unrelated edits.** Only a staged change, or an edit to a file the merge changes, is in the way.
 - **Stash keeps deletions**, and `av rm --cached` refuses to drop an added version that the file no longer holds.
@@ -42,6 +45,8 @@ AV Lite, a local-first edition on the same engine and repository format, plus na
 
 ### Fixed
 - **Creating a repository from the app** failed in AV Main, because `av init` in JSON mode needs `--mode` and `--no-repl` too.
+- **The header follows the current vault** after creating, cloning, switching or changing branch, without a reload.
+- **The changelog page fits a phone** instead of scrolling sideways.
 - **Native commits are in the action log** again, and `.av/config`, which can hold the registry token, is readable by its owner only.
 - **The layer drift chart** no longer cuts off its "unchanged" label.
 - **A new logo shows up at once:** icon addresses carry its fingerprint, so browsers drop their saved copy.

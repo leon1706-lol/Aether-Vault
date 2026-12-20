@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { REPO_STORAGE_KEY, runArgv } from "@/lib/cli";
 import { isDesktop, isLite } from "@/lib/config";
-import { folderName } from "@/lib/recent";
+import { folderName, VAULT_EVENT } from "@/lib/recent";
 
 export interface LocalVault {
   desktop: boolean;
@@ -20,13 +20,22 @@ const EMPTY: LocalVault = { desktop: false, lite: false, repo: "", projectId: nu
 export function useLocalVault(): LocalVault {
   const [vault, setVault] = useState<LocalVault>(EMPTY);
 
+  const [round, setRound] = useState(0);
+
+  useEffect(() => {
+    const again = () => setRound((n) => n + 1);
+    window.addEventListener(VAULT_EVENT, again);
+    return () => window.removeEventListener(VAULT_EVENT, again);
+  }, []);
+
   useEffect(() => {
     if (!isDesktop()) return;
     let current = true;
     const repo = window.localStorage.getItem(REPO_STORAGE_KEY) ?? "";
     const base = { desktop: true, lite: isLite(), repo, projectId: null, branch: null };
-    setVault(base);
-    if (!repo) return;
+    // The same folder keeps what is already known while it is read again, so the header does not flicker.
+    setVault((old) => (old.repo === repo ? old : base));
+    if (!repo) return setVault(base);
     Promise.all([runArgv(["config"], repo), runArgv(["branch"], repo)]).then(([config, branches]) => {
       if (!current) return;
       const found = (branches.data as { branches?: { name: string; current: boolean }[] } | null)?.branches;
@@ -39,7 +48,7 @@ export function useLocalVault(): LocalVault {
     return () => {
       current = false;
     };
-  }, []);
+  }, [round]);
 
   return vault;
 }

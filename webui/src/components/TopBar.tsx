@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { Folder, Menu, RefreshCw, Search, Server } from "lucide-react";
 import type { HealthResponse } from "@/lib/api";
 import { apiBase, isDesktop, isLite, serverApiBase } from "@/lib/config";
@@ -50,11 +51,48 @@ function VaultSelector({ projectName, onClearProject }: Pick<Props, "projectName
   );
 }
 
+/** A dot and one word; the address and version open on click. */
+function Connection({ health, loading }: Pick<Props, "health" | "loading">) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const apiUrl = useClientValue(apiBase, serverApiBase());
+  const online = health?.status === "ok";
+  const state = loading ? "Connecting…" : online ? "Online" : "Offline";
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: Event) => {
+      if (event instanceof KeyboardEvent ? event.key === "Escape" : !box.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", close);
+    document.addEventListener("mousedown", close);
+    return () => {
+      document.removeEventListener("keydown", close);
+      document.removeEventListener("mousedown", close);
+    };
+  }, [open]);
+
+  return (
+    <div className="connection" ref={box}>
+      <button type="button" className={`status-badge ${online ? "online" : "offline"}`} aria-expanded={open}
+        aria-label={`Server ${state}: connection details`} title={apiUrl} onClick={() => setOpen((o) => !o)}>
+        <span className="status-dot" />
+        <span>{state}</span>
+      </button>
+      {open && (
+        <div className="connection-panel" role="group" aria-label="Connection details">
+          <strong>Server {state}{online && ` · v${health?.version ?? "?"}`}</strong>
+          <span className="server-url">{apiUrl}</span>
+          <a href="/connect">Change or test the connection</a>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function TopBar({
   health, loading, onRefresh, projectName, onClearProject, title = "Overview", active, onSearch, onMenu,
 }: Props) {
-  const isOnline = health?.status === "ok";
-  const apiUrl = useClientValue(apiBase, serverApiBase());
   const desktop = useClientValue(isDesktop, false);
   // AV Lite works on folders; there is no server whose state it could show.
   const lite = useClientValue(isLite, false);
@@ -79,14 +117,7 @@ export function TopBar({
           <kbd>Ctrl K</kbd>
         </button>
 
-        {!lite && (
-          <a className={`status-badge ${isOnline ? "online" : "offline"}`} href="/connect"
-            title={`${apiUrl} — click to change or test the connection`}>
-            <span className="status-dot" />
-            <span>{loading ? "Connecting…" : isOnline ? `Server Online · v${health?.version ?? "?"}` : "Server Offline"}</span>
-            <span className="server-url">{apiUrl}</span>
-          </a>
-        )}
+        {!lite && <Connection health={health} loading={loading} />}
 
         <button id="btn-refresh" type="button" className="icon-btn" onClick={onRefresh} title="Refresh (R)" aria-label="Refresh">
           <RefreshCw size={15} className={loading ? "spinning" : undefined} />

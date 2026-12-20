@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { TopBar } from "../TopBar";
@@ -25,14 +25,29 @@ describe("TopBar", () => {
 
   it("shows Server Offline when health is null and not loading", () => {
     render(<TopBar health={null} loading={false} onRefresh={vi.fn()} />);
-    expect(screen.getByText("Server Offline")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Server Offline: connection details" })).toHaveTextContent("Offline");
   });
 
-  it("shows Server Online with the version when health is ok", () => {
+  it("says Online in one word and reveals the address and version on click", () => {
     render(
       <TopBar health={{ status: "ok", version: "1.4.0" }} loading={false} onRefresh={vi.fn()} />
     );
+    const button = screen.getByRole("button", { name: "Server Online: connection details" });
+    expect(screen.queryByText("http://localhost:8000")).toBeNull();
+    fireEvent.click(button);
     expect(screen.getByText("Server Online · v1.4.0")).toBeInTheDocument();
+    expect(screen.getByText("http://localhost:8000")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Change or test the connection" })).toHaveAttribute("href", "/connect");
+
+    const panel = () => screen.queryByRole("group", { name: "Connection details" });
+    fireEvent.keyDown(document, { key: "a" });
+    fireEvent.mouseDown(screen.getByText("Server Online · v1.4.0"));
+    expect(panel()).not.toBeNull();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(panel()).toBeNull();
+    fireEvent.click(button);
+    fireEvent.mouseDown(document.body);
+    expect(panel()).toBeNull();
   });
 });
 
@@ -53,7 +68,7 @@ describe("TopBar in the desktop app", () => {
     window.__TAURI_INTERNALS__ = { invoke: async () => [] };
     window.localStorage.setItem("av.edition", "lite");
     render(<TopBar {...props} />);
-    expect(screen.queryByText("Server Offline")).toBeNull();
+    expect(screen.queryByRole("button", { name: /connection details/ })).toBeNull();
     window.localStorage.removeItem("av.edition");
     delete window.__TAURI_INTERNALS__;
   });

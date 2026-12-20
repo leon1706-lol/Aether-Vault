@@ -13,6 +13,26 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 287. The app header kept the old vault or branch
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-20)
+
+**Problem:** The top bar read the current folder and branch only when a screen loaded, so creating or cloning a vault left it on the old one.
+**Fix:** Changing the folder, and every command run on it, now tells the header to read it again.
+**Verification:** Unit tests that create, clone, switch and remove a vault with the header on screen.
+
+---
+
+### 286. The website had no navigation on phones
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-20)
+
+**Problem:** Below 760px the header links were hidden with nothing in their place, and the changelog page was wider than the screen.
+**Fix:** A menu button that works with the keyboard (the links stay visible without scripting), and a changelog column that may shrink.
+**Verification:** Every page at 360 and 390px in a real browser: no sideways scroll, all links reachable.
+
+---
+
 ### 285. The app could not create a repository in AV Main
 
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-20)

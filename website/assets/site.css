@@ -35,7 +35,22 @@ section.tight{padding-top:0;padding-bottom:2rem}
 .nav .brand img{height:28px;width:auto}
 .nav nav{display:flex;gap:1.25rem;margin-left:auto;font-size:14px;color:var(--muted-fg)}
 .nav nav a{text-decoration:none}.nav nav a:hover{color:var(--fg)}
-@media(max-width:760px){.nav nav a:not(.btn){display:none}}
+.nav-toggle{display:none}
+@media(max-width:760px){
+  .nav .bar{flex-wrap:wrap;gap:.75rem}
+  .nav nav{width:100%;margin:0;flex-direction:column;gap:0}
+  .nav nav a{padding:.65rem 0}
+  .nav nav .btn{justify-content:center;margin-top:.5rem}
+  /* without scripting the links stay on the page; with it they fold behind the button */
+  .js .nav-toggle{display:grid;gap:5px;place-content:center;margin-left:auto;width:44px;height:44px;border:1px solid var(--border);border-radius:.6rem;background:transparent;color:var(--fg);cursor:pointer}
+  .nav-toggle span{display:block;width:18px;height:2px;background:currentColor;transition:transform .2s,opacity .2s}
+  .nav-toggle[aria-expanded=true] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .nav-toggle[aria-expanded=true] span:nth-child(2){opacity:0}
+  .nav-toggle[aria-expanded=true] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .js .nav nav{display:none;max-height:calc(100dvh - 6rem);overflow:auto}
+  .js .nav.open nav{display:flex}
+  .nav.open .bar{border-radius:1rem;border-color:var(--border);background:var(--bg)}
+}
 
 .btn{display:inline-flex;align-items:center;gap:.5rem;height:40px;padding:0 20px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--fg);font:500 14px var(--font-sans);text-decoration:none;cursor:pointer;transition:background-color .2s,border-color .2s}
 .btn:hover{background:var(--muted)}
@@ -143,7 +158,7 @@ footer a{display:block;text-decoration:none;margin:.3rem 0}footer a:hover{color:
 .problem dl{margin:.8rem 0 0;display:grid;grid-template-columns:7rem 1fr;gap:.4rem 1rem;font-size:14px}
 .problem dt{color:var(--muted-fg);font:500 11px var(--font-mono);text-transform:uppercase;letter-spacing:.1em;padding-top:.2rem}
 .problem dd{margin:0}
-@media(max-width:700px){.entry{grid-template-columns:1fr;gap:.75rem}}
+@media(max-width:700px){.entry{grid-template-columns:minmax(0,1fr);gap:.75rem}.entry>div{min-width:0;overflow-wrap:anywhere}}
 
 /* motion */
 .js .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s cubic-bezier(.22,1,.36,1) var(--d,0s),transform .6s cubic-bezier(.22,1,.36,1) var(--d,0s)}

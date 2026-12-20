@@ -26,6 +26,10 @@ the top.
 Keys: `Ctrl+K` searches screens, vaults and commands, `Ctrl+Enter` commits, `R` refreshes, the arrow keys and `Enter` walk
 tables, `Esc` closes panels and `?` lists them all.
 
+The dot in the top bar says whether the registry answers; click it for the address, the version and the connection
+settings. **Metrics & Benchmarks → Benchmarks** opens the file written by `av benchmark --save-json results.json`, and can
+compare it with an earlier one.
+
 Beyond the command forms, these have screens of their own: stash, undo (`revert`), `reset` and `reflog` under Repository;
 `clone` on Vaults; starting, finishing and comparing runs; promoting a version after the policy check; reviewing and
 rolling back self-edits; canaries and the promotion freeze. They act on the open folder, and are off when that folder does
