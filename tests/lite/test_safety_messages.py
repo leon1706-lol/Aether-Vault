@@ -310,7 +310,7 @@ def test_a_touched_or_copied_file_is_not_modified(repo, av):
 
 
 def test_a_cache_that_cannot_be_written_is_not_an_error(repo, av, monkeypatch):
-    from av_cli import core as av_core
+    from python.av_cli import core as av_core
 
     note = repo / "note.txt"
     commit(av, note, "one", "first")

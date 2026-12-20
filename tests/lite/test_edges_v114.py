@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import click
+
 import pytest
 
 from python.av_cli import cmd_repo, core, editions, journal, statcache, sync, tags_sync, worktree
@@ -56,6 +58,26 @@ def test_native_fetch_failures_are_left_to_python(tmp_path, monkeypatch):
     for name in ("AV_NO_NATIVE_NET", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"):
         monkeypatch.delenv(name, raising=False)
     sync._fetch_natively(tmp_path, VaultClient("http://localhost:1", "t"), ["a" * 64])
+
+
+@pytest.mark.parametrize("name", ["AV_NO_NATIVE_NET", "HTTPS_PROXY"])
+def test_a_setting_the_native_downloader_does_not_honour_keeps_python(tmp_path, monkeypatch, name):
+    class Untouchable:
+        def download_objects(self, *args):
+            raise AssertionError("the native downloader ran")
+
+    monkeypatch.setattr(core, "_get_aether_core", lambda: Untouchable())
+    monkeypatch.setenv(name, "1")
+    sync._fetch_natively(tmp_path, VaultClient("http://localhost:1", "t"), ["a" * 64])
+
+
+def test_the_history_search_stops_once_every_staged_version_is_found(tmp_path):
+    commits = tmp_path / ".av" / "commits"
+    commits.mkdir(parents=True)
+    for name in ("one", "two"):
+        (commits / f"{name}.json").write_text('{"tree": {"f": {"hash": "h"}}}', encoding="utf-8")
+    idx = SimpleNamespace(entries={"f": {"hash": "h", "staged": True}})
+    assert worktree._only_staged(tmp_path, idx, ["f"]) == set()
 
 
 def test_without_the_extension_a_file_is_assembled_by_python(tmp_path, monkeypatch):
