@@ -1,5 +1,7 @@
 # Low-memory mode
 
+AV Lite runs no background daemon by default. On a small machine also run `av hardware profile --set lowmem`.
+
 Every memory-relevant path is bounded and has a knob. The measured envelope lives in
 [`development/MEMORY.md`](https://github.com/leon1706-lol/Aether-Vault/blob/master/development/MEMORY.md); `av doctor --resources` prints
 the live picture for your machine and recommends settings. On the 3.9 GB reference box, staging peaked at 160 MB, then 97 MB, then 33 MB

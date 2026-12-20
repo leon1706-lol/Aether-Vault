@@ -41,7 +41,7 @@ def test_diff_prints_models_chunks_datasets_and_notebooks(repo, monkeypatch):
     _stub_commits(monkeypatch)
 
     fake = {"files": {"changed": [{"path": "n.ipynb"}, {"path": "w.npz"}]}, "chunks": {"reused": 2, "new": 1},
-            "datasets": ["d.csv"],
+            "datasets": ["d.csv"], "totals": {"bytes_before": 0, "bytes_after": 0},
             "models": [{"path": "m.safetensors", "layers_changed": 1, "layers_total": 4, "pct": 0.25,
                         "largest_moved": [{"name": "l0", "size": 8}]}]}
     monkeypatch.setattr(semdiff, "diff_trees", lambda old, new: dict(fake))
@@ -60,7 +60,7 @@ def test_diff_prints_notebook_and_array_rows(repo, monkeypatch):
 
     monkeypatch.setattr(semdiff, "diff_trees", lambda old, new: {
         "files": {"changed": [{"path": "n.ipynb"}, {"path": "w.npz"}]}, "chunks": {"reused": 0, "new": 0},
-        "datasets": [], "models": []})
+        "datasets": [], "models": [], "totals": {"bytes_before": 0, "bytes_after": 0}})
     monkeypatch.setattr(semdiff, "human_summary", lambda sd: "summary")
     monkeypatch.setattr(cmd_diff, "_notebook_diff", lambda *a: {
         "path": "n.ipynb", "changed": 1, "added": 0, "removed": 0,

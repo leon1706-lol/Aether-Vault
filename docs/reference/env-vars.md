@@ -276,7 +276,9 @@ AV_DAEMON_TRIM_SECS  30  (default seconds; daemon-side, daemon.py, V1.6.1)
 AV_TEST_LAUNCHER  (unset = shutil.which("av-native"); test-only)
                Explicit path to a built native launcher exe, for `tests/test_launcher_native.py`
                (and anyone poking at it manually) when it isn't on PATH under the default name.
-AV_LAUNCHER_TRACE  (unset = silent; native launcher only, Windows exe)
+AV_NO_NATIVE_NET  (unset = native paths on)
+               Any value → `av commit`/`clone`/`pull`/`fetch` and `Repo.fetch()` use the Python path only.
+AV_LAUNCHER_TRACE  (unset = silent; native launcher only)
                1 → the native launcher prints one `[av-native] ...` line per decision point
                to stderr (which fallback reason fired, connect/send/recv outcomes). Never
                enabled by default; see src/launcher/README.md.

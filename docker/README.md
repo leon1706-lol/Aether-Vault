@@ -34,3 +34,7 @@ explicitly for exactly this reason.
 
 Orchestrator liveness (`/api/health`) vs. readiness (`/api/ready`) probe stanzas live in
 `development/infrastructure.md`.
+
+## Edition
+
+The engine image installs `aether-vault`, so it is AV Main.

@@ -119,6 +119,9 @@ Every failure — CLI exit code, JSON envelope `error.code`, and a matching
 | `tenant_denied` | 22 | `TenantDeniedError` | Your credential authenticated fine but doesn't own the target `project_id` — the server returned 403 (`AV_TENANCY_ENFORCE=1` deployments only; enforcement is off by default) |
 | `plan_required` | 23 | `PlanRequiredError` | The workspace is read-only (trial, subscription or license ended) or its plan has no room. Queued commits are kept; `av push` delivers them once the plan allows. |
 | `account_locked` | 24 | `AccountLockedError` | The account's PIN lock is on: run `av account unlock`. Local commits still save and queue (exit 0, `queued_reason: account_locked`). |
+| `format_unsupported` | 25 | `FormatUnsupportedError` | The repository was written by a newer av (`format` or `min_client` in `.av/config`). Read commands still work; upgrade av to write. |
+| `integrity_failed` | 26 | `IntegrityError` | Stored or received data does not match its hash (`av fsck`, a clone or pull from a registry). Nothing from it was stored. |
+| `edition_required` | 27 | `EditionRequiredError` | The command needs AV Main: `av edition --set main`. |
 | — | 0 | — | Success, **including a queued commit** — see below |
 | — | 2 | — | Click's own usage error (missing/bad CLI argument) — not part of this registry |
 

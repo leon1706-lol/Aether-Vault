@@ -1,5 +1,8 @@
 # Aerospace tutorial
 
+!!! info "AV Main"
+    This guide needs AV Main (`pip install aether-vault` or `av edition --set main`).
+
 `av aero` answers the small numeric questions that come up around a flow-simulation or surrogate project, and indexes
 the simulation cases themselves. Needs no extra for `isa` and `nondim`; `av aero sim` reads solver output.
 

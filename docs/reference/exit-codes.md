@@ -21,3 +21,6 @@
 | 22 | `tenant_denied` |
 | 23 | `plan_required` |
 | 24 | `account_locked` |
+| 25 | `format_unsupported` |
+| 26 | `integrity_failed` |
+| 27 | `edition_required` |

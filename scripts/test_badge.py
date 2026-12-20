@@ -1,6 +1,6 @@
 """The README's test badge, from CI's JUnit report.
 
-    python scripts/test_badge.py junit.xml                                  # print the summary line
+    python scripts/test_badge.py junit.xml [junit-serial.xml ...]           # print the summary line
     python scripts/test_badge.py junit.xml --badge site/badges/tests.json
 
 pages.yml publishes the badge beside the coverage badge after each green CI on main, so the count can't lag the suite. The badge
@@ -36,11 +36,12 @@ def badge(figures: dict[str, int], label: str = "tests") -> dict[str, object]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("junit_xml")
+    parser.add_argument("junit_xml", nargs="+")
     parser.add_argument("--badge", default=None, metavar="FILE")
     args = parser.parse_args(argv)
     try:
-        figures = counts(Path(args.junit_xml))
+        parts = [counts(Path(name)) for name in args.junit_xml]
+        figures = {key: sum(part[key] for part in parts) for key in parts[0]}
     except (OSError, ET.ParseError, ValueError) as error:
         print(f"no test figures: {error}", file=sys.stderr)
         return 1

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { TokenGate } from "@/components/TokenGate";
 import { CommandPalette } from "@/components/CommandPalette";
+import { EditionGate } from "@/components/EditionGate";
 
 export const metadata: Metadata = {
   title: "Aether-Vault Dashboard",
@@ -37,6 +38,7 @@ export default function RootLayout({
       <body>
         <TokenGate>{children}</TokenGate>
         <CommandPalette />
+        <EditionGate />
       </body>
     </html>
   );

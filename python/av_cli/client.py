@@ -9,7 +9,8 @@ import click
 import requests
 from pathlib import Path
 
-from . import hints
+from . import hints, transport
+from .exceptions import InsecureTransportError
 
 
 def _default_timeout() -> tuple[float, float]:
@@ -84,6 +85,11 @@ class RefRaceError(Exception):
         )
 
 
+class _Discard:
+    def write(self, _data) -> None:
+        pass
+
+
 class ObjectIntegrityError(Exception):
     """Raised internally by download_object() when the downloaded bytes' SHA-256 doesn't
     match the hash they were fetched by -- never propagated to a caller (download_object
@@ -129,6 +135,10 @@ class VaultClient:
         if self.locked:
             api_token = None
             self.session.request = self._refuse_while_locked  # type: ignore[method-assign]
+        self.insecure = transport.refusal(self.server_url) if api_token else None
+        if self.insecure:
+            api_token = None
+            self.session.request = self._refuse_insecure  # type: ignore[method-assign]
         if api_token:
             self.session.headers["Authorization"] = f"Bearer {api_token}"
         # Many commands call the session directly; an ended plan must read the same from all of them.
@@ -137,6 +147,9 @@ class VaultClient:
 
     def _refuse_while_locked(self, *args, **kwargs):
         raise AccountLockedError("This account is locked: run `av account unlock` first.")
+
+    def _refuse_insecure(self, *args, **kwargs):
+        raise InsecureTransportError(self.insecure)
 
     def _refuse_unplanned(self, resp: "requests.Response", **_kwargs) -> None:
         if resp.status_code == 403:
@@ -235,43 +248,53 @@ class VaultClient:
         return getattr(self, "_encodings", None) or frozenset()
 
     def download_object(self, sha256_hash: str, dest_path: Path, encoded: bool = False) -> bool:
-        """Downloads `sha256_hash` to `dest_path` via a temp-file + atomic rename, verifying
-        the received bytes' own SHA-256 against `sha256_hash` before publishing (V1.6.0,
-        Probleme.md: previously unverified -- a truncated transfer or a compromised/buggy
-        server could hand back wrong bytes under a name the caller would then trust as
-        content-addressed forever). Verification is streamed (hashlib updated per chunk
-        alongside the write), so it costs no extra pass over the data."""
+        """Downloads `sha256_hash` to `dest_path`: written to `.part` (resumed after an interruption), verified
+        against its own SHA-256, then renamed into place. Wrong bytes are never published."""
         url = f"{self.server_url}/api/objects/{sha256_hash}"
-        tmp_path = None
-        try:
+        dest_path.parent.mkdir(parents=True, exist_ok=True)
+        # An interrupted download stays as `.part` and is continued with a Range request next time.
+        part = dest_path.with_name(dest_path.name + ".part")
+        for attempt in (1, 2):
+            if part.is_symlink():  # from a received repository: writing would go through the link
+                part.unlink()
+            have = part.stat().st_size if part.is_file() else 0
             # `encoded` asks for the avz1 form (the store keeps it as is); an older registry ignores the header.
-            accept = {"headers": {"X-AV-Accept-Object-Encoding": "avz1"}} if encoded else {}
-            with self.session.get(url, stream=True, timeout=self._timeout, **accept) as resp:
-                self._raise_for_auth(resp)
-                if resp.status_code == 200:
-                    dest_path.parent.mkdir(parents=True, exist_ok=True)
-                    tmp_path = dest_path.with_name(dest_path.name + f".tmp.{uuid.uuid4().hex}")
-                    with open(tmp_path, 'wb') as f:
+            headers = {"X-AV-Accept-Object-Encoding": "avz1"} if encoded else {}
+            if have:
+                headers["Range"] = f"bytes={have}-"
+            try:
+                accept = {"headers": headers} if headers else {}
+                with self.session.get(url, stream=True, timeout=self._timeout, **accept) as resp:
+                    self._raise_for_auth(resp)
+                    if resp.status_code == 416 and have:
+                        part.unlink()
+                        continue
+                    if resp.status_code not in (200, 206):
+                        if resp.status_code == 503:
+                            self._say_restoring(sha256_hash, resp)
+                        return False
+                    resumed = resp.status_code == 206
+                    with open(part, "ab" if resumed else "wb") as f:
                         got = self._write_hashing(resp.iter_content(chunk_size=1024 * 1024), f)
-                    if encoded and resp.headers.get("X-AV-Object-Encoding") == "avz1":
-                        got = self._decoded_hash(tmp_path)
-                    if got != sha256_hash:
-                        raise ObjectIntegrityError(
-                            f"downloaded content for {sha256_hash[:12]}… hashes to "
-                            f"{got[:12]}… -- discarding, not publishing a "
-                            "corrupt/mismatched object"
-                        )
-                    tmp_path.replace(dest_path)
+                    packed = encoded and resp.headers.get("X-AV-Object-Encoding") == "avz1"
+                if packed:
+                    got = self._decoded_hash(part)
+                elif resumed:
+                    with open(part, "rb") as f:
+                        got = self._write_hashing(iter(lambda: f.read(1024 * 1024), b""), _Discard())
+                if got == sha256_hash:
+                    part.replace(dest_path)
                     return True
-                if resp.status_code == 503:
-                    self._say_restoring(sha256_hash, resp)
+                part.unlink(missing_ok=True)
+                if resumed and attempt == 1:
+                    continue  # the kept bytes were wrong: fetch the whole object once
+                raise ObjectIntegrityError(
+                    f"downloaded content for {sha256_hash[:12]}… hashes to {got[:12]}… -- discarding, not "
+                    "publishing a corrupt/mismatched object")
+            except (requests.exceptions.RequestException, ObjectIntegrityError) as e:
+                click.echo(f"Error downloading object: {e}", err=True)
                 return False
-        except (requests.exceptions.RequestException, ObjectIntegrityError) as e:
-            click.echo(f"Error downloading object: {e}", err=True)
-            return False
-        finally:
-            if tmp_path and tmp_path.exists():
-                tmp_path.unlink()
+        return False  # pragma: no cover - the second attempt always returns or raises
 
     @staticmethod
     def _write_hashing(chunks, sink) -> str:
@@ -538,6 +561,8 @@ class VaultClient:
     def server_available(self) -> bool:
         if self.locked:
             self._refuse_while_locked()
+        if self.insecure:
+            self._refuse_insecure()
         now = time.monotonic()
         cached = getattr(self, "_server_available_cache", None)
         if cached is not None:

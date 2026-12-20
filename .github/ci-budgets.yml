@@ -29,6 +29,9 @@ workflows:
     e2e-engine-smoke: 6           # observed 2min + margin
     preview-env: 12               # estimated
     package-build: 3              # observed <1min + margin
+    lite-install: 20              # estimated (builds both wheels, six matrix legs)
+    main-install: 12              # estimated
+    lite-upgrade: 20              # estimated
     smoke-wheel-linux: 3          # observed <1min + margin
     smoke-sdist-windows: 4        # observed 1min + margin
     webui-e2e: 6                  # observed 3min + margin
@@ -50,6 +53,7 @@ workflows:
     container-image: 12           # estimated
     webui-deps: 6                 # estimated
     gitleaks: 6                   # estimated (full-history scan, first run may differ)
+    bundled-openssl: 5            # estimated
 
   codeql.yml:
     analyze: 15                   # estimated, per matrix leg
@@ -69,6 +73,8 @@ workflows:
     gate: 10                      # estimated
     build-wheels: 35              # estimated (cp310-cp314 x 3 OS via cibuildwheel v4)
     build-sdist: 6                # estimated
+    build-meta: 5                 # estimated
+    verify-main-and-upgrade: 8    # estimated
     verify-install: 6             # estimated
     publish-pypi: 5               # estimated
     github-release: 6             # estimated
@@ -82,7 +88,7 @@ workflows:
     staging-smoke: 8              # estimated
 
   benchmarks.yml:
-    capture: 45                   # estimated (9 benchmarks x repeat=3, warm + cold capture, + DVC/MLflow subprocess overhead)
+    capture: 75                   # estimated (5 captures: base/candidate pairs + cold, plus building the base commit)
     gate: 10                      # estimated (download two artifacts, compare)
     propose: 10                   # estimated (download artifact + open a pull request)
 

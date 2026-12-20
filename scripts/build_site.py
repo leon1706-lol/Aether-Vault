@@ -17,7 +17,12 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "python"))
+from av_cli import editions  # noqa: E402
+
 WEBSITE = ROOT / "website"
+# Shared with the desktop app, so both show the same install commands.
+INSTALL = json.loads((ROOT / "webui" / "src" / "lib" / "installOptions.json").read_text(encoding="utf-8"))
 REPO = "leon1706-lol/Aether-Vault"
 REPO_URL = f"https://github.com/{REPO}"
 DOWNLOAD = f"{REPO_URL}/releases/latest/download/"
@@ -219,10 +224,12 @@ def storage_note(plan: dict) -> str:
 
 def plan_button(plan_id: str, paid: bool, config: dict) -> str:
     if not paid:
-        return '<a class="btn" href="index.html#download">Install</a>'
+        return ('<a class="btn" href="index.html#download">Install AV Lite</a>'
+                '<p class="muted">Server features (reviews, self-improvement, team accounts) need AV Main</p>')
     if config["cloud_live"]:
         command = "av billing upgrade " + plan_id if plan_id != "enterprise_plus" else "av support ticket create"
-        return f'<a class="btn primary" href="#" data-copy="{command}"><code>{command}</code></a>'
+        return (f'<a class="btn primary" href="#" data-copy="{command}"><code>{command}</code></a>'
+                '<p class="muted">Works with AV Lite and AV Main</p>')
     buttons = f'<a class="btn primary" href="{html.escape(config["waitlist_url"])}">Join the waitlist</a>'
     if config["contact_email"]:
         buttons += f'<a class="btn" href="mailto:{html.escape(config["contact_email"])}">Write to us</a>'
@@ -307,6 +314,11 @@ def fill_legal(text: str, legal: dict) -> tuple[str, list[str]]:
     return re.sub(r"\{\{legal:(\w+)\}\}", put, text), missing
 
 
+DESCRIPTION = ("Content-addressed version control for model checkpoints, datasets and training runs. "
+               "Start local with AV Lite, grow into AV Main. Works offline.")
+LITE_DESCRIPTION = ("AV Lite: local-first artifact version control for ML. No server, no account, same repository "
+                    "format as AV Main.")
+
 LEGAL_PAGES = {"imprint": "Imprint", "privacy": "Privacy", "terms": "Terms", "withdrawal": "Right of withdrawal",
                "cancel": "Cancel contracts", "dpa": "Data processing agreement"}
 
@@ -325,32 +337,66 @@ _OS_BUILDS = {
 }
 _ARROW = ('<svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
           'stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>')
-_PIP = '<a class="btn" href="#" data-copy="pip install aether-vault"><code>pip install aether-vault</code></a>'
-_CODEBAR = ('<div class="codebar"><code>pip install aether-vault</code>'
-            "<code>docker pull ghcr.io/leon1706-lol/aether-vault-engine:latest</code></div>")
+def copy_button(command: str, label: str = "", primary: bool = False) -> str:
+    text = html.escape(command)
+    return (f'<a class="btn{" primary" if primary else ""}" href="#" data-copy="{text}">'
+            f'{html.escape(label) + ": " if label else ""}<code>{text}</code></a>')
+
+
+def install_cards() -> str:
+    """The three ways to install `av`, AV Lite first."""
+    cards = "".join(
+        f'<div class="col{" recommended" if o["recommended"] else ""}"><h4>{html.escape(o["label"])}'
+        f'{" <span class=tag>Recommended</span>" if o["recommended"] else ""}</h4>'
+        f'{copy_button(o["command"], primary=o["recommended"])}<p class="muted">{html.escape(o["note"])}</p></div>'
+        for o in INSTALL["options"])
+    return (f'<div class="dl install" data-stagger>{cards}</div>'
+            f'<p class="muted">Python 3.10 to 3.14 on Windows, macOS and Linux. {html.escape(INSTALL["switchNote"])}</p>'
+            f'<details><summary>Upgrading from 1.13 or older?</summary><p class="answer">'
+            f'{html.escape(INSTALL["upgradeNote"])}</p></details>')
+
+
+def desktop_columns() -> str:
+    columns = "".join(
+        f'<div class="col"><h4>{name}</h4>' + "".join(
+            f'<a class="btn{" primary" if i == 0 else ""}" href="{DOWNLOAD}{file}">{label}</a>'
+            for i, (label, file) in enumerate(builds)) + "</div>" for name, builds in _OS_BUILDS.items())
+    return f'<div class="dl" data-stagger>{columns}</div>'
+
+
+_USES_CLI = ('<p class="muted">The app uses the <code>av</code> command from step 1. With AV Lite it opens your local '
+             'repositories; with AV Main it also shows the registry dashboard.</p>')
+_UNSIGNED = ('<p class="muted">SHA-256 checksums are attached to every release. The installers are not code-signed: '
+             "on Windows choose More info, then Run anyway; on macOS right-click the app and choose Open.</p>")
+_DOCKER = ('<div class="codebar"><code>docker pull ghcr.io/leon1706-lol/aether-vault-engine:latest</code>'
+           "<code>docker pull 12leon/aether-vault-engine:latest</code></div>")
 
 
 def download_parts(live: bool) -> tuple[str, str]:
-    """(hero buttons, download section). Without published installers only pip and Docker are offered."""
-    if not live:
-        hero = f"    {_PIP}"
-        body = ('<p class="eyebrow">Install</p><h2 class="reveal">One command.</h2>' + _CODEBAR
-                + '<p class="muted">Desktop installers are not published yet.</p>')
-    else:
-        links = "".join(
-            f'    <a class="btn primary" data-os-dl="{name}"{"" if name == "Windows" else " hidden"} '
-            f'href="{DOWNLOAD}{builds[0][1]}">Download for {name} {_ARROW}</a>\n'
-            for name, builds in _OS_BUILDS.items())
-        hero = f"{links}    {_PIP}"
-        columns = "".join(
-            f'<div class="col"><h4>{name}</h4>' + "".join(
-                f'<a class="btn{" primary" if i == 0 else ""}" href="{DOWNLOAD}{file}">{label}</a>'
-                for i, (label, file) in enumerate(builds)) + "</div>" for name, builds in _OS_BUILDS.items())
-        body = ('<p class="eyebrow">Download</p><h2 class="reveal">Pick a build. Run it.</h2>'
-                f'<div class="dl" data-stagger>{columns}</div>' + _CODEBAR
-                + '<p class="muted">SHA-256 checksums are attached to every release. The installers are not code-signed: '
-                "on Windows choose More info, then Run anyway; on macOS right-click the app and choose Open.</p>")
+    """(hero buttons, download section). `live` only decides whether desktop installers are offered."""
+    lite = INSTALL["options"][0]
+    everything = '<a href="#download">All install options</a>'
+    links = "".join(
+        f'    <a class="btn primary" data-os-dl="{name}"{"" if name == "Windows" else " hidden"} '
+        f'href="{DOWNLOAD}{builds[0][1]}">Download for {name} {_ARROW}</a>\n'
+        for name, builds in _OS_BUILDS.items()) if live else ""
+    hero = f"{links}    {copy_button(lite['command'], lite['label'], primary=not live)}\n    {everything}"
+    desktop = (desktop_columns() + _USES_CLI + _UNSIGNED) if live else \
+        '<p class="muted">Desktop installers are not published yet.</p>'
+    body = ('<p class="eyebrow">Install</p><h2 class="reveal">'
+            + ("Pick a build. Run it." if live else "One command.") + "</h2>"
+            "<h3>1. Install the <code>av</code> command</h3>" + install_cards()
+            + "<h3>2. Optional: the desktop app</h3>" + desktop
+            + "<h3>3. Optional, AV Main: run your own registry</h3>" + _DOCKER
+            + '<p class="muted">The registry is part of AV Main.</p>')
     return hero, f'<section id="download"><div class="wrap">\n  {body}\n</div></section>'
+
+
+def edition_table() -> str:
+    body = "".join(f"<tr><th scope=row>{html.escape(name)}</th><td>{lite}</td><td>{main}</td></tr>"
+                   for name, lite, main in editions.EDITION_TABLE)
+    return ('<div class="scroll"><table class="bench editions"><thead><tr><th></th><th scope=col>AV Lite</th>'
+            f'<th scope=col>AV Main</th></tr></thead><tbody>{body}</tbody></table></div>')
 
 
 def page(template: str, **values: str) -> str:
@@ -386,17 +432,22 @@ def build(out: Path, root: Path = ROOT, version: str | None = None) -> list[str]
                     "the waitlist</a>. Self-hosting works today.")
     status_note = "" if live else "The cloud is not open yet; paid plans start when it does."
 
-    def wrap(name: str, title: str, body: str) -> str:
-        return page(layout, title=html.escape(title), body=body, **common)
+    def wrap(name: str, title: str, body: str, description: str = DESCRIPTION) -> str:
+        return page(layout, title=html.escape(title), body=body, description=html.escape(description), **common)
 
     pages = {
         "index.html": wrap("index", "Aether-Vault — version control for ML artifacts", page(
             read(templates / "index.html"), hashing=figures.get("hashing", "—"), storage=figures.get("storage", "—"),
             clone=figures.get("clone", "—"), bench=render_bench(rows), hero_actions=hero,
             download_section=download_section, trial_note=trial_note(catalog), cloud_answer=cloud_answer, **common)),
+        "lite.html": wrap("lite", "AV Lite — Aether-Vault", page(
+            read(templates / "lite.html"), install_cards=install_cards(), edition_table=edition_table(),
+            lite_command=copy_button(INSTALL["options"][0]["command"], primary=True),
+            main_only=str(len(editions.MAIN_COMMANDS)), trial_note=trial_note(catalog) if live else status_note,
+            desktop=(desktop_columns() + _USES_CLI) if config["downloads_live"] else "", **common), LITE_DESCRIPTION),
         "pricing.html": wrap("pricing", "Pricing — Aether-Vault", page(
             read(templates / "pricing.html"), status_note=status_note, trial_note=trial_note(catalog),
-            overage=money(catalog["plans"]["pro"]["overage_cents_per_gb"]),
+            overage=money(catalog["plans"]["pro"]["overage_cents_per_gb"]), edition_table=edition_table(),
             compare=render_compare(catalog), programs=render_programs(catalog), services=render_services(catalog),
             plans_json=json.dumps({"plans": catalog["plans"], "vat": {
                 "name": config["vat_example"]["name"], "basis_points": rate}}).replace("<", "\\u003c"),

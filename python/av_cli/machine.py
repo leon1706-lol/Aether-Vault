@@ -530,10 +530,18 @@ def sha_backends() -> dict[str, Any]:
     return {"available": True, "active": core.hash_backend()}
 
 
+def tls_backend() -> str | None:
+    """What secures the native transfers over https (the OpenSSL build reports its version)."""
+    from .core import _get_aether_core
+
+    core = _get_aether_core()
+    return core.tls_backend() if core is not None and hasattr(core, "tls_backend") else None
+
+
 def default_probes() -> dict[str, Callable[..., Any]]:
     wsl = Path.home() / ".wslconfig"
     return {"cpu": cpu_facts, "gpu": gpu_facts, "torch": torch_facts, "docker": docker_facts, "ram_gb": total_ram_gb,
-            "sha": sha_backends,
+            "sha": sha_backends, "tls": tls_backend,
             "wslconfig": lambda: wsl.read_text(encoding="utf-8", errors="replace") if wsl.is_file() else None}
 
 
@@ -545,7 +553,7 @@ def detect_hardware(probes: Mapping[str, Callable[..., Any]] | None = None) -> d
     cpu, ram = probes["cpu"](), probes["ram_gb"]()
     return {"os": platform.platform(), "python": platform.python_version(), "cpu": cpu, "ram_gb": ram,
             "gpu": probes["gpu"](), "torch": probes["torch"](), "docker": probes["docker"](),
-            "wslconfig": probes["wslconfig"](), "sha": probes["sha"](),
+            "wslconfig": probes["wslconfig"](), "sha": probes["sha"](), "tls": probes["tls"](),
             "profile_active": perfprofile.active_profile_name()}
 
 
@@ -602,7 +610,8 @@ def render_hardware(hardware: Mapping[str, Any]) -> str:
              f"os:      {hardware['os']}  python {hardware['python']}",
              f"cpu:     {cpu['name']} ({cpu['physical']} cores, {cpu['logical']} threads)",
              f"ram:     {hardware['ram_gb']} GB", f"gpu:     {gpu_line}", f"torch:   {torch_line}",
-             f"docker:  {docker_line}", f"sha-256: {sha.get('active') if sha.get('available') else 'native core not loaded'}"]
+             f"docker:  {docker_line}", f"sha-256: {sha.get('active') if sha.get('available') else 'native core not loaded'}",
+             f"tls:     {hardware.get('tls') or 'native core not loaded'}"]
     return "\n".join(lines + [f"hint:    {h}" for h in hardware_hints(hardware)])
 
 

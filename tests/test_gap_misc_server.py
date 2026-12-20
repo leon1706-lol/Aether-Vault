@@ -93,6 +93,7 @@ def test_a_push_goes_to_the_cloud_too_and_a_lost_plan_is_said(home, monkeypatch)
     av("init", "--mode", "local", "--yes", "--no-repl")
     config = home / ".av" / "config"
     cfg = json.loads(config.read_text(encoding="utf-8"))
+    cfg["remote_url"] = "http://localhost:8000"
     cfg["remotes"] = {"cloud": {"url": "http://cloud.test", "sync": True}}
     config.write_text(json.dumps(cfg), encoding="utf-8")
     (home / "a.txt").write_text("a", encoding="utf-8")
@@ -110,7 +111,7 @@ def test_a_push_goes_to_the_cloud_too_and_a_lost_plan_is_said(home, monkeypatch)
     assert "queued for" in av("commit", "-m", "two")
     monkeypatch.setenv("AV_ACCESS_TOKEN", "handed-over")
     monkeypatch.setenv("AV_ACCESS_TOKEN_URL", "http://localhost:8000/")
-    assert core.resolve_remote(home, {})[1] == "handed-over"
+    assert core.resolve_remote(home, {"remote_url": "http://localhost:8000"})[1] == "handed-over"
 
 
 def test_the_environment_snapshot_joins_the_upload(home):

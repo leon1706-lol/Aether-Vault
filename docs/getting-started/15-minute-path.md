@@ -1,12 +1,15 @@
 # From zero to a pushed checkpoint in 15 minutes
 
+!!! note "Using AV Lite?"
+    Follow [Your first AV Lite repository](../lite/first-repository.md); every step there works without a server.
+
 Install, commit a model file, see what changed, and push to a registry. Every `av` command below is checked
 against the live CLI by `tests/test_docs_commands.py`.
 
 ## 1. Install (2 minutes)
 
 ```bash
-pip install aether-vault
+pip install aether-vault        # AV Main; this path uses a registry
 av --version
 ```
 

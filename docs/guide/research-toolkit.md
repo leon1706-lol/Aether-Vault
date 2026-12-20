@@ -1,5 +1,8 @@
 # Research toolkit (v1.8.0)
 
+!!! info "AV Main"
+    This guide needs AV Main (`pip install aether-vault` or `av edition --set main`).
+
 Numeric checks and records for ML research on models and datasets. General tools are top-level
 commands; anything specific to one domain lives under its head command (`av aero`, `av physics`,
 `av math`, `av quant`) with `--flags` for the extras. Every command supports `--output json`, and

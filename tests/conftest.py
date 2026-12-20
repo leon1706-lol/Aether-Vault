@@ -16,6 +16,8 @@ os.environ.setdefault("AV_DATA_DIR", tempfile.mkdtemp(prefix="av-test-data-"))
 os.environ["DATABASE_URL"] = os.environ.get(
     "AV_TEST_DATABASE_URL", "postgresql+asyncpg://av_user:av_password@localhost:5432/aether_vault_test")
 os.environ["REDIS_URL"] = os.environ.get("AV_TEST_REDIS_URL", "redis://localhost:6379/1")
+os.environ.setdefault("AV_DB_POOL_SIZE", "2")  # small on purpose: many servers share one test Postgres
+os.environ.setdefault("AV_DB_MAX_OVERFLOW", "3")
 # The app role too: a module that imports the server before test_server.py would otherwise leave
 # row-level security switched off for the whole run.
 _db = urlsplit(os.environ["DATABASE_URL"])

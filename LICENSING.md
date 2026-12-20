@@ -32,3 +32,8 @@ company details they name. This is tracked in `todo.md` as an owner item, not as
 
 **Where the licensing is stated.** This file, [`LICENSE`](LICENSE), `docs/legal/licensing.md`, `docs/about/license.md`, the pricing
 and FAQ pages of the website, and the `licenses` field of the PyPI metadata. A change to one is a change to all of them.
+
+## AV Lite
+
+AV Lite (`aether-vault-lite`) is under the same PolyForm Noncommercial 1.0.0 license as AV Main. It has no software
+paywall and no usage limits. Roadmap: evaluate a permissive license for the shared engine after the legal review.

@@ -20,6 +20,9 @@ EXIT_CODES = {
     "tenant_denied": 22,
     "plan_required": 23,
     "account_locked": 24,
+    "format_unsupported": 25,
+    "integrity_failed": 26,
+    "edition_required": 27,
 }
 
 
@@ -101,6 +104,18 @@ class AccountLockedError(SDKError):
     code = "account_locked"
 
 
+class FormatUnsupportedError(SDKError):
+    code = "format_unsupported"
+
+
+class IntegrityError(SDKError):
+    code = "integrity_failed"
+
+
+class EditionRequiredError(SDKError):
+    code = "edition_required"
+
+
 _CODE_TO_CLASS: dict[str, type[SDKError]] = {
     "not_a_repo": NotARepoError,
     "nothing_to_commit": NothingToCommitError,
@@ -117,6 +132,9 @@ _CODE_TO_CLASS: dict[str, type[SDKError]] = {
     "tenant_denied": TenantDeniedError,
     "plan_required": PlanRequiredError,
     "account_locked": AccountLockedError,
+    "format_unsupported": FormatUnsupportedError,
+    "integrity_failed": IntegrityError,
+    "edition_required": EditionRequiredError,
 }
 
 

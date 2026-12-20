@@ -665,6 +665,27 @@ store, `av gc --decompress` makes it readable). `GET /api/health` lists `object_
 SSO redirects now go to a fixed table of web UI routes, SCIM `204` answers carry no body, and mail templates are an
 allow-list. New env vars: `AV_COMPRESS`, `AV_SERVER_COMPRESS`.
 
+## v1.14.0 (MINOR, see development/CHANGELOG.md Phase 85)
+
+Additive: exit codes 25 `format_unsupported`, 26 `integrity_failed`, 27 `edition_required`; commands `edition`,
+`capabilities`, `upgrade`, `fsck`, `gc --local`, `merge --resolve/--continue/--abort`; `av diff [[A] B] [-- PATHS]` with
+`artifacts`, `storage` and `files.renamed`; commit rows gain `payload` (migration 0025); object downloads are resumed with
+`Range`. `av diff REF` now compares REF with its parent (it was ignored before). Tokens are no longer sent over plain
+http to another machine without `--allow-insecure-auth`. A repository may hold `.av/journal`.
+
+## Editions and packages
+
+Two distributions share every version number. `aether-vault-lite` holds all the code and only the local dependencies.
+`aether-vault` holds no code of its own beyond the `av_main` marker, pins `aether-vault-lite==` the same version, and adds
+the server dependencies and every optional extra (`[sign]` is in both; `[main]` is an alias of the plain install, `[all]`
+is every extra). Upgrading from 1.13 or older needs `pip uninstall -y aether-vault` once.
+
+## Repository format
+
+`.av/config` carries `format` (a missing key means 1) and optionally `min_client`. A newer `format` or `min_client` lets
+read commands work and refuses every write with `format_unsupported` (25). New metadata is additive: older data is never
+rewritten and unknown keys are kept. An unavoidable incompatible change would need an explicit, backed-up migration.
+
 ## Release pipeline
 
 - A release is one manual step: push a version tag, `git tag v0.1.0 && git push origin v0.1.0`. `.github/workflows/release.yml` runs only on `v*.*.*` tags, never on a plain push.

@@ -30,7 +30,7 @@ concurrency:
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     services:
       postgres:
         image: postgres:15-alpine@sha256:fe0737ba566a2c5b2a28f34433c0a423261900ec17b9bf7ad115e1aae7e57f1b
@@ -81,33 +81,56 @@ jobs:
         # that aren't already covered by the git-lfs step above.
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-bench.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
-      - name: Start aether-vault-server (bare-metal, for the live-registry benchmark rows)
+      # The regression gate compares against the base commit captured on this same runner, alternating base and
+      # candidate: a stored baseline from another machine made a slower runner fail every row.
+      - name: Install the base commit beside the candidate
         env:
-          DATABASE_URL: ${{ env.AV_TEST_DATABASE_URL }}
-          REDIS_URL: ${{ env.AV_TEST_REDIS_URL }}
-          AV_DATA_DIR: ${{ runner.temp }}/av-data
+          GH_TOKEN: ${{ github.token }}
         run: |
-          nohup python -m uvicorn av_server.server:app --host 0.0.0.0 --port 8000 &
-          for i in $(seq 1 30); do
-            curl -sf http://localhost:8000/api/health && break
-            sleep 1
-          done
-          curl -sf http://localhost:8000/api/health > /dev/null || {
-            echo "::error::aether-vault-server did not become healthy in 30s"
-            exit 1
-          }
+          git fetch --quiet origin master
+          base=$(git merge-base HEAD origin/master)
+          if [ "$base" = "$(git rev-parse HEAD)" ]; then
+            previous=$(gh run list --workflow benchmarks.yml --branch master --status success --limit 1 --json headSha --jq '.[0].headSha // empty')
+            if [ -n "$previous" ] && [ "$previous" != "$base" ]; then base="$previous"; else base=$(git rev-parse HEAD~1); fi
+          fi
+          echo "base commit: $base"
+          git worktree add --detach "$RUNNER_TEMP/base" "$base"
+          python -m venv "$RUNNER_TEMP/base-venv"
+          cd "$RUNNER_TEMP/base"
+          "$RUNNER_TEMP/base-venv/bin/pip" install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-bench.txt
+          packages=(-e .)
+          if [ -d packaging/aether-vault ]; then packages+=(-e packaging/aether-vault); fi
+          "$RUNNER_TEMP/base-venv/bin/pip" install --no-deps --no-build-isolation "${packages[@]}"
+
+      - name: Capture the base commit (first pair)
+        working-directory: ${{ runner.temp }}/base
+        run: |
+          bash "$GITHUB_WORKSPACE/scripts/ci_fresh_registry.sh" 1
+          "$RUNNER_TEMP/base-venv/bin/av" benchmark --repeat 5 --save-json "$GITHUB_WORKSPACE/bench-base-1.json"
+          "$RUNNER_TEMP/base-venv/bin/av" daemon stop || true
 
       - name: Capture warm benchmarks (product default — native launcher + auto-spawned daemon)
-        run: av benchmark --repeat 5 --markdown development/BENCHMARKS.md --save-json bench-warm.json
+        run: |
+          bash scripts/ci_fresh_registry.sh 2
+          av benchmark --repeat 5 --markdown development/BENCHMARKS.md --save-json bench-warm.json
+          av daemon stop || true
+
+      - name: Capture the base commit (second pair)
+        working-directory: ${{ runner.temp }}/base
+        run: |
+          bash "$GITHUB_WORKSPACE/scripts/ci_fresh_registry.sh" 3
+          "$RUNNER_TEMP/base-venv/bin/av" benchmark --repeat 5 --save-json "$GITHUB_WORKSPACE/bench-base-2.json"
+          "$RUNNER_TEMP/base-venv/bin/av" daemon stop || true
+
+      - name: Capture the confirming warm run
+        run: |
+          bash scripts/ci_fresh_registry.sh 4
+          av benchmark --repeat 5 --save-json bench-confirm.json
 
       - name: Capture cold benchmarks (--no-daemon)
         run: av benchmark --repeat 5 --no-daemon --markdown development/BENCHMARKS-cold.md --save-json bench-cold.json
-
-      # A second warm capture of the same commit feeds the regression gate (its own job below).
-      - name: Capture the confirming warm run
-        run: av benchmark --repeat 5 --save-json bench-confirm.json
 
       - name: Stop the daemon this run may have spawned
         if: always()
@@ -126,12 +149,13 @@ jobs:
             bench-warm.json
             bench-cold.json
             bench-confirm.json
+            bench-base-1.json
+            bench-base-2.json
           if-no-files-found: warn
           retention-days: 90
 
-  # Regression gate: compares this capture with the previous successful run's. A row fails only when it is >15% slower in
-  # BOTH captures (one slow run is noise). The first scheduled run has no previous capture and only reports. A separate
-  # job, so a failed gate still lets `propose` open the review PR with the tables.
+  # Regression gate: candidate against base, both captured above on one runner. A row fails only when it is >15% slower
+  # in BOTH pairs (one slow run is noise). A separate job, so a failed gate still lets `propose` open the review PR.
   gate:
     needs: capture
     runs-on: ubuntu-latest
@@ -144,14 +168,8 @@ jobs:
           name: benchmark-capture
           path: capture
 
-      - name: Regression gate against the previous capture
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          previous=$(gh run list --workflow benchmarks.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-          if [ -z "$previous" ]; then echo "no previous capture; nothing to compare"; exit 0; fi
-          gh run download "$previous" -n benchmark-capture -D previous
-          python3 scripts/bench_gate.py previous/bench-warm.json capture/bench-warm.json capture/bench-confirm.json
+      - name: Regression gate against the base commit
+        run: python3 scripts/bench_gate.py capture/bench-base-1.json capture/bench-warm.json capture/bench-base-2.json capture/bench-confirm.json
 
   # Opens a review PR with the captured tables. Separate job so the broad capture job keeps `contents: read` only.
   propose:

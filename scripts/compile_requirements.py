@@ -4,14 +4,14 @@
     python scripts/compile_requirements.py --check   # exit 1 when a lock file is missing or stale
 
 CI installs with `pip install --require-hashes -r requirements/ci/<profile>.txt` followed by
-`pip install --no-deps --no-build-isolation -e .`, so nothing resolves against an index at job
-time. Locks are universal (all platforms, Python >= 3.10). Dependabot's pip ecosystem refreshes
-pyproject.toml; rerun this script after any change there.
+`pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault`, so nothing resolves against an index at
+job time. Locks are universal (all platforms, Python >= 3.10). `requirements/lock/` holds the published locks of the
+two editions. Rerun this script after any change to pyproject.toml or packaging/aether-vault/deps.json.
 """
 from __future__ import annotations
 
 import argparse
-import re
+import json
 import shutil
 import subprocess
 import sys
@@ -20,11 +20,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "requirements" / "ci"
+LOCKS = ROOT / "requirements" / "lock"
+META_DEPS = ROOT / "packaging" / "aether-vault" / "deps.json"
 
-# profile -> (extras of pyproject.toml, extra requirements)
+# Profiles that resolve AV Lite alone (no Main dependencies).
+LITE_ONLY = ("lite", "lock-lite")
+
+# profile -> (extras of pyproject.toml or packaging/aether-vault/deps.json, extra requirements)
 PROFILES: dict[str, tuple[tuple[str, ...] | None, tuple[str, ...]]] = {
     "build": ((), ("setuptools>=70.1", "setuptools-scm>=8", "pybind11>=3.0.0", "wheel")),
     "runtime": ((), ()),
+    "lite": ((), ()),
+    "lite-test": ((), ("pytest>=7.4.0", "pytest-cov>=4.1.0", "hypothesis>=6.100")),
+    "lock-lite": ((), ()),
+    "lock-main": ((), ()),
     "docs": ((), (f"-r {(ROOT / 'requirements' / 'docs.txt').as_posix()}",)),
     "fuzz": ((), (f"-r {(ROOT / 'requirements' / 'fuzz.txt').as_posix()}",)),
     "dev": (("dev",), ()),
@@ -50,6 +59,7 @@ def source_digest(profile: str) -> str:
 
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8").replace("\r\n", "\n")
     blob = repr(PROFILES[profile]).replace(ROOT.as_posix(), "<root>") + pyproject.split("\n[tool.", 1)[0]  # build-system + project tables only
+    blob += META_DEPS.read_text(encoding="utf-8").replace("\r\n", "\n")
     for name in ("docs.txt", "fuzz.txt", "security-constraints.txt"):
         blob += (ROOT / "requirements" / name).read_text(encoding="utf-8").replace("\r\n", "\n")
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
@@ -65,23 +75,46 @@ PLATFORM_PROFILES = {
 }
 
 
-def _compile(profile: str, extras: tuple[str, ...], reqs: tuple[str, ...], dest: Path) -> None:
+def requirement_lines(profile: str) -> list[str]:
+    """What the profile installs, as plain requirement strings: the Lite base, plus the Main dependencies and extras."""
+    try:
+        import tomllib
+    except ImportError:  # pragma: no cover - Python 3.10 only; pytest brings tomli
+        import tomli as tomllib
+
+    extras, reqs = PROFILES[profile]
+    lines = list(reqs)
+    if not (extras or profile in ("runtime", "lite", "lock-lite", "lock-main")):
+        return lines
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    meta = json.loads(META_DEPS.read_text(encoding="utf-8"))
+    lines += project["dependencies"]
+    if profile not in LITE_ONLY:
+        lines += meta["main"]
+    for extra in extras:
+        if extra in project["optional-dependencies"]:
+            lines += project["optional-dependencies"][extra]
+        if extra in meta["extras"]:
+            lines += [dep for item in meta["extras"][extra]
+                      for dep in (meta["extras"][item[1:]] if item.startswith("@") else [item])]
+    return list(dict.fromkeys(lines))
+
+
+def lock_path(profile: str) -> Path:
+    return LOCKS / f"{profile[len('lock-'):]}.txt" if profile.startswith("lock-") else OUT / f"{profile}.txt"
+
+
+def _compile(profile: str, dest: Path) -> None:
     uv = shutil.which("uv")
     if uv is None:
         raise SystemExit("uv is required: pip install uv")
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "in.txt"
-        lines = list(reqs)
-        if extras or profile == "runtime":
-            name = f"aether-vault[{','.join(extras)}]" if extras else "aether-vault"
-            lines.append(f"{name} @ {ROOT.as_uri()}")
-        src.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        src.write_text("\n".join(requirement_lines(profile)) + "\n", encoding="utf-8")
         cmd = [uv, "pip", "compile", str(src), *(PLATFORM_PROFILES.get(profile) or ["--universal"]), "--generate-hashes", "--python-version", PYTHON_FLOOR.get(profile, "3.10"),
-               "--no-header", "--quiet", "-c", str(ROOT / "requirements" / "security-constraints.txt"), "-o", str(dest)]
+               "--no-header", "--no-annotate", "--quiet", "-c", str(ROOT / "requirements" / "security-constraints.txt"), "-o", str(dest)]
         subprocess.run(cmd, check=True, cwd=ROOT)
     text = dest.read_text(encoding="utf-8").replace("\r\n", "\n")
-    text = re.sub(r"^aether-vault @ .*\n(?:    # .*\n)*", "", text, flags=re.M)
-    text = re.sub(r"^# via aether-vault.*\n", "", text, flags=re.M)
     head = f"# Generated by scripts/compile_requirements.py ({profile}); do not edit.\n# source-digest: {source_digest(profile)}\n"
     dest.write_bytes((head + text).encode("utf-8"))
 
@@ -95,14 +128,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="fail when a lock file is missing or older than pyproject.toml")
     args = parser.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
+    LOCKS.mkdir(parents=True, exist_ok=True)
     if args.check:
-        stale = [p for p in PROFILES if f"source-digest: {source_digest(p)}" not in _read(OUT / f"{p}.txt")]
+        stale = [p for p in PROFILES if f"source-digest: {source_digest(p)}" not in _read(lock_path(p))]
         if stale:
             print("missing or stale (rerun scripts/compile_requirements.py): " + ", ".join(stale), file=sys.stderr)
             return 1
         return 0
-    for profile, (extras, reqs) in PROFILES.items():
-        _compile(profile, extras, reqs, OUT / f"{profile}.txt")
+    for profile in PROFILES:
+        _compile(profile, lock_path(profile))
         print(f"compiled {profile}")
     return 0
 

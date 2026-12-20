@@ -104,8 +104,10 @@ def remove(name: str) -> None:
         try:
             import requests
 
+            from . import transport
+
             token = accounts_store.credential_for(entry["url"], name)
-            if token:
+            if token and not transport.refusal(entry["url"]):
                 requests.post(f"{entry['url']}/api/account/logout", headers={"Authorization": f"Bearer {token}"}, timeout=10)
         except Exception:
             pass  # offline: the session ends on its own

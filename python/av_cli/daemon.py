@@ -220,6 +220,9 @@ class DaemonServer:
 
     def _execute(self, request: dict) -> dict:
         from .main import cli  # heavy import -- fine here, the daemon pays it once at startup
+        from . import editions
+
+        editions.main_installed.cache_clear()  # AV Main may have been installed while this process lived
 
         argv = request["argv"]
         cwd = request.get("cwd") or str(self.repo_root)

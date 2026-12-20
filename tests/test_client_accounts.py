@@ -18,7 +18,7 @@ from python.av_cli import account_api, accounts_store, fsutil  # noqa: E402,F401
 from python.av_cli.main import cli  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-URL = "http://registry.example"
+URL = "https://registry.example"
 
 
 @pytest.fixture
@@ -38,7 +38,7 @@ def test_tokens_are_encrypted_and_only_go_to_their_own_server(home):
     signed_in()
     assert "secret-token" not in (home / "accounts.json").read_text(encoding="utf-8")
     assert accounts_store.credential_for(URL + "/") == "secret-token"
-    assert accounts_store.credential_for("http://elsewhere.example") is None
+    assert accounts_store.credential_for("https://elsewhere.example") is None
     data = accounts_store.load()
     data["accounts"]["ann"]["tokens"] = base64.b64encode(b"x" * 40).decode()
     accounts_store.save(data)
@@ -206,6 +206,7 @@ def test_locked_and_ended_plan_commits_stay_queued_and_arrive_later(registry, tm
         av("add", name)
         return av("commit", "-m", name, code=code)
 
+    before = sql("SELECT count(*) FROM commits")[0][0]  # other tests share this database
     assert commit("one.txt")["ok"]
     av("account", "lock")
     assert commit("two.txt")["data"]["queued_reason"] == "account_locked"  # queued work exits 0, as always
@@ -221,7 +222,7 @@ def test_locked_and_ended_plan_commits_stay_queued_and_arrive_later(registry, tm
     assert refused["error"]["code"] == "plan_required" and "trial" in refused["error"]["message"]
     sql("DELETE FROM trials")
     assert av("push")["data"]["drained"] == 1
-    assert sql("SELECT count(*) FROM commits")[0][0] == 3
+    assert sql("SELECT count(*) FROM commits")[0][0] == before + 3
 
 
 def test_a_locked_account_refuses_every_request_with_its_own_code(home, tmp_path):

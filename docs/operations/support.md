@@ -1,5 +1,7 @@
 # Support
 
+Say which edition you use: include the output of `av edition` in every report.
+
 Where to get help, and what to gather before you ask.
 
 ## Community support (no SLA)

@@ -7,6 +7,7 @@ main.py (`_find_source_root`, `_update_readme_test_badge`) are accessed late-bou
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import _get_aether_core, _IGNORED_DIRS
+from . import transport
 from . import main as _root
 
 
@@ -16,14 +17,37 @@ from . import main as _root
               help="Instead of the remote run: store this repo's large objects compressed (lossless; ids unchanged).")
 @click.option("--decompress", "decompress", is_flag=True, default=False,
               help="Instead of the remote run: store every object of this repo as raw bytes again.")
-def gc(compress: bool, decompress: bool) -> None:
-    """Trigger garbage collection on the remote CAS server (or, with --compress/--decompress, repack the local store)."""
+@click.option("--local", "local", is_flag=True, default=False,
+              help="Instead of the remote run: delete local objects that nothing refers to.")
+@click.option("--dry-run", is_flag=True, default=False, help="With --local: only report what would be deleted.")
+@click.option("--grace", default="14d", show_default=True,
+              help="With --local: keep unreferenced objects younger than this (for example 14d, 12h, 0s).")
+def gc(compress: bool, decompress: bool, local: bool, dry_run: bool, grace: str) -> None:
+    """Delete unused data. --local cleans this repository (try --local --dry-run first: it deletes nothing);
+    without it, the remote registry's storage is collected (AV Main)."""
     from .client import VaultClient
 
     repo_root = ensure_repo()
     json_mode = current_output_mode() == "json"
     if compress and decompress:
         fail(None, "validation", "Pass either --compress or --decompress, not both.")
+    if local and (compress or decompress):
+        fail(None, "validation", "--local cannot be combined with --compress or --decompress.")
+    if dry_run and not local:
+        fail(None, "validation", "--dry-run belongs to --local.")
+    if local:
+        from . import localgc
+
+        stats = localgc.collect(repo_root, grace_seconds=_grace_seconds(grace), dry_run=dry_run)
+        if json_mode:
+            emit_json(None, "gc", data={"ran": True, "local": True, "mode": "gc", **stats})
+            return
+        verb = "Would delete" if dry_run else "Deleted"
+        click.secho(f"[OK] {verb} {stats['objects_removed']} unreferenced object(s) and "
+                    f"{stats['temp_files_removed']} leftover file(s), {stats['bytes_freed']:,} bytes", fg="green")
+        if stats["kept_within_grace"]:
+            click.echo(f"  Kept {stats['kept_within_grace']} newer than --grace {grace}.")
+        return
     if compress or decompress:
         from . import objstore
 
@@ -34,8 +58,12 @@ def gc(compress: bool, decompress: bool) -> None:
         click.secho(f"[OK] {stats['converted']} object(s) rewritten, {stats['skipped']} left as they were", fg="green")
         click.echo(f"  Store size: {stats['bytes_before']:,} -> {stats['bytes_after']:,} bytes")
         return
+    from .core import require_main
+
+    require_main("Remote registry garbage collection", "gc",
+                 "To clean up this computer's repository: av gc --local --dry-run")
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", "http://localhost:8000"), cfg.get("remote_api_token"))
+    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
 
     if not client.server_available():
         if json_mode:
@@ -60,6 +88,14 @@ def gc(compress: bool, decompress: bool) -> None:
             emit_json(None, "gc", data={"ran": False, "reason": "gc_request_failed"})
             return
         click.secho("GC request failed. Check server logs.", fg="red")
+
+
+def _grace_seconds(text: str) -> float:
+    units = {"s": 1, "m": 60, "h": 3600, "d": 86400}
+    number, unit = text[:-1], text[-1:]
+    if unit not in units or not number.isdigit():
+        fail(None, "validation", f"Invalid --grace {text!r}: use a number with s, m, h or d, for example 14d.")
+    return int(number) * units[unit]
 
 
 def _print_real_repo_speed_diagnostics(repo_root: Path) -> None:
@@ -96,6 +132,29 @@ def _loose_private_keys(keys_dir: Path) -> list[Path]:
     return sorted(p for p in keys_dir.rglob("*.pem") if p.stat().st_mode & 0o077)
 
 
+def _edition_checks(repo_root: Path, cfg: dict, ok, warn) -> None:
+    from . import editions, repoformat
+    from .cmd_edition import low_memory_hint, package_versions
+
+    info = editions.describe()
+    versions = package_versions()
+    ok(f"Edition: AV {info['edition'].title()} ({info['source']})")
+    problem = repoformat.problem(cfg)
+    if problem:
+        warn(problem)
+    else:
+        ok(f"Repository format {cfg.get('format', 1)} is readable and writable")
+    if versions.get("aether-vault") and not versions.get("aether-vault-lite"):
+        warn("`aether-vault` is installed without `aether-vault-lite` (an upgrade from 1.13 can leave this): "
+             "run `pip install --force-reinstall --no-deps aether-vault-lite`")
+    elif info["main_installed"] and versions.get("aether-vault") not in (None, versions.get("aether-vault-lite")):
+        warn(f"`aether-vault` {versions['aether-vault']} and `aether-vault-lite` {versions['aether-vault-lite']} "
+             "differ: run `pip install --upgrade aether-vault`")
+    hint = low_memory_hint()
+    if hint:
+        ok(hint)
+
+
 @click.command()
 @click.option("--fix", is_flag=True, default=False,
               help="Repair fixable issues: re-link pointers, clear tmp leftovers, clear/retry pending-push entries.")
@@ -113,7 +172,7 @@ def doctor(fix: bool, dry_run: bool, speed: bool, resources: bool) -> None:
 
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", "http://localhost:8000"), cfg.get("remote_api_token"))
+    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
     av_dir = repo_root / ".av"
 
     json_mode = current_output_mode() == "json"
@@ -202,7 +261,17 @@ def doctor(fix: bool, dry_run: bool, speed: bool, resources: bool) -> None:
         else:
             warn(f"Private key(s) readable or writable by others: {names} (`av doctor --fix` sets 0600)")
 
-    if not getattr(client, "locked", False) and client.server_available():
+    from .core import configured_remote
+
+    _edition_checks(repo_root, cfg, ok, warn)
+    for name, url in transport.insecure_remotes(cfg).items():
+        warn(f"Remote '{name}' may receive your token over plain http ({url})")
+    refused = getattr(client, "insecure", None)
+    if refused:
+        warn(refused)
+    if configured_remote(cfg) is None:
+        ok("No remote configured: everything stays local (`av remote add origin URL` adds one)")
+    elif not getattr(client, "locked", False) and not refused and client.server_available():
         ok(f"Remote server {cfg.get('remote_url')} reachable")
         narrowed = _project_bindings(client)
         if narrowed:
@@ -345,6 +414,7 @@ def doctor(fix: bool, dry_run: bool, speed: bool, resources: bool) -> None:
             verb = "Would clear" if preview else "Cleared"
             fixed(f"{verb} {len(unrecoverable_pending)} unrecoverable pending-push entry(ies) (commit object missing locally)")
             if not preview:
+                journal.checkpoint(repo_root)
                 save_pending_push(repo_root, recoverable_pending)
 
         if recoverable_pending:
@@ -353,7 +423,7 @@ def doctor(fix: bool, dry_run: bool, speed: bool, resources: bool) -> None:
                     fixed(f"Would retry pushing {len(recoverable_pending)} remaining pending commit(s) (server reachable)")
                 else:
                     warn(f"{len(recoverable_pending)} commit(s) pending push (.av/pending_push) — run `av push` once the server is back")
-            elif not getattr(client, "locked", False) and client.server_available():
+            elif not getattr(client, "locked", False) and not refused and client.server_available():
                 still_pending = flush_pending_push(repo_root, client)
                 pushed = len(recoverable_pending) - len(still_pending)
                 if pushed:

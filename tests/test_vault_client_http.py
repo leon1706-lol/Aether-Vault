@@ -47,7 +47,7 @@ class Session:
 
 
 def make(*replies):
-    c = VaultClient("http://srv/", "tok")
+    c = VaultClient("https://srv/", "tok")
     c.session = Session(*replies)
     return c
 
@@ -60,8 +60,8 @@ def test_timeout_override_and_headers(monkeypatch):
     assert client_mod._default_timeout() == (5.0, 7.5)
     monkeypatch.setenv("AV_HTTP_TIMEOUT", "abc")
     assert client_mod._default_timeout() == (5.0, 120.0)
-    assert VaultClient("http://x/", "t").session.headers["Authorization"] == "Bearer t"
-    assert "Authorization" not in VaultClient("http://x/").session.headers
+    assert VaultClient("https://x/", "t").session.headers["Authorization"] == "Bearer t"
+    assert "Authorization" not in VaultClient("https://x/").session.headers
 
 
 def test_context_manager_and_del_close():

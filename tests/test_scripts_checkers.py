@@ -186,6 +186,8 @@ def test_main_runs_lean_and_judges_the_output(monkeypatch, tmp_path, capsys, std
 def test_pytest_summary_parsing():
     assert fresh._parse_pytest_summary("== \x1b[32m10 passed\x1b[0m, 2 failed, 1 error in 3s") == (10, 13)
     assert fresh._parse_pytest_summary("5 passed in 1s") == (5, 5)
+    both = "90 passed, 3 skipped in 70.1s\nsome output\n== 10 passed, 1 failed in 9.0s (0:00:09) ==\n"
+    assert fresh._parse_pytest_summary(both) == (100, 101)
     assert fresh._parse_pytest_summary("nothing") is None
 
 

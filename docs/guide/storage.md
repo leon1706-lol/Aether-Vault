@@ -42,3 +42,11 @@ see the same bytes either way, and quotas count the raw size.
 
 `av gc` without flags asks the registry to delete objects that no commit refers to. See
 [the daemon](daemon.md) and [remotes and sync](remotes-and-sync.md) for how objects move between machines.
+
+## Checking and cleaning (AV Lite and AV Main)
+
+```bash
+av fsck                      # rehash every object, check commits, branches and tags
+av gc --local --dry-run      # what a cleanup would delete
+av gc --local                # delete objects nothing refers to (older than 14 days)
+```

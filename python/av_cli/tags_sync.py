@@ -78,6 +78,7 @@ def flush_pending_tags(repo_root: Path, client, cfg: dict, remote: str = ORIGIN)
     """Pushes queued tags of `remote`. Returns {"pushed", "queued", "conflicts"}; a
     registry that cannot be reached leaves everything queued."""
     from .core import load_pending_push
+    from .client import AuthenticationError
 
     entries = load_pending_tags(repo_root)
     mine = [e for e in entries if _remote_of(e) == remote]
@@ -90,12 +91,18 @@ def flush_pending_tags(repo_root: Path, client, cfg: dict, remote: str = ORIGIN)
     done: list[dict] = []
     for entry in mine:
         ref = f"{project}/tags/{entry['name']}"
-        if entry.get("delete"):
-            outcome = client.delete_tag(ref)
-        elif entry.get("target") in waiting:
-            continue
-        else:
-            outcome = client.put_tag(ref, entry["target"], tag_meta(repo_root, entry["name"]), bool(entry.get("force")))
+        try:
+            if entry.get("delete"):
+                outcome = client.delete_tag(ref)
+            elif entry.get("target") in waiting:
+                continue
+            else:
+                outcome = client.put_tag(ref, entry["target"], tag_meta(repo_root, entry["name"]),
+                                         bool(entry.get("force")))
+        except AuthenticationError as exc:
+            if getattr(exc, "av_code", None):  # plan, policy, lock: the caller says why
+                raise
+            break  # a rejected token: stays queued, like an unreachable registry
         if outcome in ("ok", "gone"):
             done.append(entry)
             result["pushed"] += 1

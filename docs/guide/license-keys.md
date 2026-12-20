@@ -1,5 +1,8 @@
 # License keys
 
+!!! info "AV Main"
+    This guide needs AV Main (`pip install aether-vault` or `av edition --set main`).
+
 A license key (`AVLIC1.…`) lets a company use its plan on its own server. It is signed and checked offline.
 
 ```bash

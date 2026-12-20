@@ -303,7 +303,7 @@ def test_health_reports_the_real_installed_version(db):
     from importlib.metadata import version as pkg_version
 
     resp = db.get("/api/health")
-    assert resp.json()["version"] == pkg_version("aether-vault")
+    assert resp.json()["version"] == pkg_version("aether-vault-lite")
 
 
 # ---------------------------------------------------------------------------
@@ -1060,7 +1060,7 @@ def test_alembic_brings_schema_to_head(db):
             await conn.close()
 
     version, tables = asyncio.run(_probe())
-    assert version == "0024"  # current migration head — bump alongside new revisions
+    assert version == "0025"  # current migration head — bump alongside new revisions
     assert {"objects", "trees", "commits", "refs", "alembic_version"} <= tables
     assert {"extra_parents"} <= _pg_columns("commits")
     assert {"chunks"} <= _pg_columns("trees")
@@ -1198,7 +1198,7 @@ def test_legacy_database_is_healed_and_stamped(db):
         finally:
             await conn.close()
 
-    assert asyncio.run(_version()) == "0024"  # stamps to CURRENT head, not a hardcoded rev
+    assert asyncio.run(_version()) == "0025"  # stamps to CURRENT head, not a hardcoded rev
 
 
 def test_migration_chain_downgrades_and_reupgrades_cleanly(db):
@@ -1240,7 +1240,7 @@ def test_migration_chain_downgrades_and_reupgrades_cleanly(db):
         command.upgrade(cfg, "head")
 
         version = asyncio.run(_version_after())
-        assert version == "0024"
+        assert version == "0025"
         tables_at_head = asyncio.run(_tables())
         assert {"objects", "trees", "commits", "refs", "runs", "webhooks",
                 "audit_log", "webhook_deliveries", "events",

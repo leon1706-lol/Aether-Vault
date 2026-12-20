@@ -61,7 +61,7 @@ def test_a_tracked_file_in_a_skipped_folder_is_only_cached_when_it_was_stated(re
     request = {"argv": ["status"], "cwd": str(repo), "env": {}, "isatty": {}}
     path = statcache.cache_file(str(repo), "status")
     statcache.save(repo, "status", looked_at(repo), request, "out", "", "1.0")
-    assert not path.exists()  # staged: status never stats it, and nothing lists its folder
+    assert path.exists()  # staged files are stated too, so a later edit is noticed
     CliRunner().invoke(cli, ["commit", "-m", "one", "--no-upload"])
     statcache.save(repo, "status", looked_at(repo), request, "out", "", "1.0")
     assert path.exists()

@@ -13,3 +13,5 @@ Small inputs for the research heads, used by the tutorials in `docs/guide/` and 
 | `policies/`, `rsi_loop/` | policy and improver examples | see their own files |
 
 `python examples/make_examples.py` regenerates the synthetic files byte for byte.
+
+`lite/` holds runnable AV Lite examples ([list](lite/README.md)); the other examples here need AV Main.

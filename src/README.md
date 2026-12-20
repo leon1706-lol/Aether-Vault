@@ -5,6 +5,14 @@ extension: canonical hashing, safetensors layer-splitting, and content-defined c
 all parallelized on a shared thread pool. Built by `setup.py`; everything above the
 pybind11 boundary lives in `python/`.
 
+- `materialize.{h,cpp}` - one file from the object store into the working tree: path rules, no links on the way, every
+  piece and the whole file verified, atomic rename.
+- `hash_ahead.h` - hashes the whole file on a second thread while staging hashes and writes each layer.
+- `commit_writer.{h,cpp}` - a commit's persist step: journal record (the only fsync), commit file, queue, ref, reflog.
+- `repo_files.h`, `py_json.h`, `inflate.h` - `.av` file operations and locks; `json.dumps`-identical text; zlib
+  decompression for commit payloads. All three must stay byte-compatible with Python (differential tests).
+- `net_http.{h,cpp}`, `net_fetch.{h,cpp}` - HTTP/1.1 over WinHTTP, Network.framework or OpenSSL, and the verified
+  parallel object download. A Linux build without OpenSSL headers has no native https and uses Python for it.
 - `core.cpp` - all bindings: `hash_file` (canonical), `hash_file_tree`
   (benchmark-only), `hash_bytes`, `hash_and_copy`, metadata helpers, `hash_backend`/
   `set_hash_backend`, `release_pool`, `split_and_hash_safetensors` (per-tensor layer split +

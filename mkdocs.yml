@@ -77,6 +77,14 @@ exclude_docs: |
 
 nav:
   - Home: index.md
+  - AV Lite:
+      - What it is: lite/index.md
+      - Install: lite/installation.md
+      - Your first repository: lite/first-repository.md
+      - Commands: lite/commands.md
+      - Remotes: lite/remotes.md
+      - Limitations: lite/limitations.md
+      - Upgrade to AV Main: lite/upgrade-to-main.md
   - Getting started:
       - Install: getting-started/install.md
       - 15-minute path: getting-started/15-minute-path.md
@@ -141,6 +149,7 @@ nav:
   - Reference:
       # AV:REFERENCE_NAV_START (scripts/build_docs.py)
       - CLI: reference/cli.md
+      - Editions: reference/editions.md
       - Exit codes: reference/exit-codes.md
       - JSON schemas: reference/json-schemas.md
       - HTTP API: reference/http-api.md

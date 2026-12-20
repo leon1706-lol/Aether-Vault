@@ -7,6 +7,8 @@ adds an object `.av/tags/<hash>.json` (tagger, time, message, target, optional s
 """
 from __future__ import annotations
 
+from . import journal
+
 import hashlib
 import json
 from datetime import datetime, timezone
@@ -111,6 +113,7 @@ def write_ref(repo_root: Path, ref: str, new: str, action: str) -> None:
     ref's own log and on HEAD's when HEAD follows it."""
     from .fsutil import atomic_write_text
 
+    journal.checkpoint(repo_root)
     path = repo_root / ".av" / ref
     old = _read(path) or None
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -126,6 +129,8 @@ def set_head(repo_root: Path, content: str, action: str) -> None:
     """Writes `.av/HEAD` (`ref: refs/heads/b` or a bare hash) and logs a HEAD move when the
     commit it resolves to changed."""
     from .fsutil import atomic_write_text
+
+    journal.checkpoint(repo_root)
 
     _, old = head_state(repo_root)
     atomic_write_text(repo_root / ".av" / "HEAD", content.rstrip("\n") + "\n")

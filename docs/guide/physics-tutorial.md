@@ -1,5 +1,8 @@
 # Physics tutorial
 
+!!! info "AV Main"
+    This guide needs AV Main (`pip install aether-vault` or `av edition --set main`).
+
 Three checks for a surrogate model or a simulation result: how close it is to a reference, whether it obeys its
 invariants, and whether its uncertainty is honest. The inputs below are in `examples/physics/` (synthetic: the exact
 solution of the 1-D heat equation, a noisy surrogate of it, and a 16-member ensemble).

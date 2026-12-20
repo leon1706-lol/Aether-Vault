@@ -21,7 +21,7 @@ def _client(repo_root):
     from .client import VaultClient
 
     cfg = load_config(repo_root)
-    return VaultClient(cfg.get("remote_url", "http://localhost:8000"), cfg.get("remote_api_token"))
+    return VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
 
 
 def _signature_status(commit: dict) -> str:
@@ -96,6 +96,9 @@ def show(rev: str, stat: bool, name_only: bool) -> None:
         if data["metrics"]:
             click.echo("Metrics: " + ", ".join(f"{k}={v}" for k, v in sorted(data["metrics"].items())) + "\n")
     click.echo(data["summary"])
+    for kind in ("added", "changed", "removed"):
+        for path in data["files"].get(kind, []):
+            click.echo(f"  {kind:<8} {path}")
 
 
 def _refuse_frozen(repo_root) -> None:
@@ -206,6 +209,8 @@ def move_branch_to(repo_root, rev: str, mode: str, yes: bool) -> tuple[str, str 
         fail(None, "validation", "--hard would discard uncommitted changes: re-run with --yes.")
     if mode == "hard":
         _materialize_tree(repo_root, _client(repo_root), tree, idx, verify=True)
+        (repo_root / ".av" / "merge_state.json").unlink(missing_ok=True)  # like Git: a hard reset ends a merge
+        (repo_root / ".av" / "last_conflict.json").unlink(missing_ok=True)
     elif mode == "mixed":
         _reset_index(repo_root, idx, tree)
     _refs.write_ref(repo_root, f"refs/heads/{branch}", new_hash, f"reset: moving to {rev}")

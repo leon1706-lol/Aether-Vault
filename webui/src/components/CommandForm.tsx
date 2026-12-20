@@ -3,15 +3,14 @@
 import { useState } from "react";
 import { buildArgv, commandName, missingRequired, runArgv, type Command, type Result, type Values } from "@/lib/cli";
 import { DataView } from "@/components/ui";
+import { InstallPanel } from "@/components/InstallPanel";
 
 export function ResultView({ result }: { result: Result }) {
   if (result.missing) {
     return (
       <div role="alert" className="diff-warning">
         <p>{result.error}</p>
-        <p>
-          Install it with <code>pip install aether-vault</code>, then start the app again.
-        </p>
+        <InstallPanel />
       </div>
     );
   }

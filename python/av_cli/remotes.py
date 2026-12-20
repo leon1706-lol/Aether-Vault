@@ -32,7 +32,7 @@ def check_url(url: str) -> str:
 def list_remotes(cfg: dict) -> dict[str, dict]:
     """{name: {"url": ...}} with `origin` first; origin is `remote_url` unless a `remotes`
     entry of that name overrides nothing (it cannot: `add origin` is refused)."""
-    out: dict[str, dict] = {ORIGIN: {"url": cfg.get("remote_url", "http://localhost:8000")}}
+    out: dict[str, dict] = {ORIGIN: {"url": cfg["remote_url"]}} if cfg.get("remote_url") else {}
     for name in sorted(cfg.get("remotes") or {}):
         out[name] = {"url": cfg["remotes"][name]["url"]}
     return out
@@ -46,6 +46,8 @@ def get_remote(cfg: dict, name: str) -> dict:
 
 
 def add_remote(cfg: dict, name: str, url: str) -> dict:
+    if name == ORIGIN and not cfg.get("remote_url"):
+        return {**cfg, "remote_url": check_url(url)}
     check_name(name)
     url = check_url(url)
     if name in list_remotes(cfg):
@@ -76,11 +78,17 @@ def rename_remote(cfg: dict, old: str, new: str) -> dict:
     return {**cfg, "remotes": remotes}
 
 
-def set_url(cfg: dict, name: str, url: str) -> dict:
+def set_url(cfg: dict, name: str, url: str, allow_insecure_auth: bool = False) -> dict:
+    """The opt-in belongs to the URL it was given for: a new URL without the flag drops it."""
     url = check_url(url)
     if name == ORIGIN:
-        return {**cfg, "remote_url": url}
+        out = {**cfg, "remote_url": url}
+        out.pop("allow_insecure_auth", None)
+        return {**out, "allow_insecure_auth": True} if allow_insecure_auth else out
     get_remote(cfg, name)
     remotes = dict(cfg.get("remotes") or {})
     remotes[name] = {**remotes[name], "url": url}
+    remotes[name].pop("allow_insecure_auth", None)
+    if allow_insecure_auth:
+        remotes[name]["allow_insecure_auth"] = True
     return {**cfg, "remotes": remotes}

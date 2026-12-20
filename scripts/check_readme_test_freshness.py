@@ -33,15 +33,17 @@ def _parse_pytest_summary(log_text: str) -> int | None:
     error, never skipped); ANSI escapes are stripped first since forced color output
     can put an escape code between a number and its "passed"/"failed" word."""
     cleaned = re.sub(r"\x1b\[[0-9;]*m", "", log_text)
-    passed_match = re.search(r"(\d+) passed", cleaned)
-    if not passed_match:
-        return None
-    failed_match = re.search(r"(\d+) failed", cleaned)
-    error_match = re.search(r"(\d+) error", cleaned)
-    passed = int(passed_match.group(1))
-    failed = (int(failed_match.group(1)) if failed_match else 0) + (
-        int(error_match.group(1)) if error_match else 0
-    )
+    # CI runs the parallel tests, then the serial ones: every closing summary line counts.
+    summaries = [line for line in cleaned.splitlines() if re.search(r"\d+ passed.* in [\d.]+s", line)]
+    passed = failed = 0
+    for text in summaries or [cleaned]:
+        passed_match = re.search(r"(\d+) passed", text)
+        if not passed_match:
+            return None
+        passed += int(passed_match.group(1))
+        for word in ("failed", "error"):
+            match = re.search(rf"(\d+) {word}", text)
+            failed += int(match.group(1)) if match else 0
     return passed, passed + failed
 
 

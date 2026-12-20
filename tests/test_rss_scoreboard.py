@@ -100,4 +100,4 @@ def test_real_status_cold_row_in_scratch_repo(tmp_path):
     assert rc == 0
     row = json.loads(out_json.read_text(encoding="utf-8"))["scenarios"]["status_cold"]
     assert row["runs"] == 1
-    assert row["peak_rss_mb"] is None or row["peak_rss_mb"] > 5
+    assert row["peak_rss_mb"] is None or row["peak_rss_mb"] > 1  # the native launcher answers `status` in about 2 MB

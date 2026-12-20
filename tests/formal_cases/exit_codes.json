@@ -126,6 +126,30 @@
   },
   {
    "input": {
+    "code": "format_unsupported"
+   },
+   "expected": {
+    "exit": 25
+   }
+  },
+  {
+   "input": {
+    "code": "integrity_failed"
+   },
+   "expected": {
+    "exit": 26
+   }
+  },
+  {
+   "input": {
+    "code": "edition_required"
+   },
+   "expected": {
+    "exit": 27
+   }
+  },
+  {
+   "input": {
     "code": "no_such_code"
    },
    "expected": {
@@ -149,5 +173,5 @@
    }
   }
  ],
- "spec_sha256": "829bdd49bdda33a9a9073b32df561419eb7b7d500d79ef75ee039b8f7c061ddd"
+ "spec_sha256": "ee06c7be218730339634208f01bde8fe178c6d24d930ac27adf64afc2a92d228"
 }

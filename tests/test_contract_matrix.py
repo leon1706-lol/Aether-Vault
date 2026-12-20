@@ -148,6 +148,9 @@ EXIT_CODE_REGISTRY = {
     "tenant_denied": 22,
     "plan_required": 23,
     "account_locked": 24,
+    "format_unsupported": 25,
+    "integrity_failed": 26,
+    "edition_required": 27,
 }
 
 # 13 (unreachable_queued) is real in the registry but `commit`/`push` deliberately exit 0

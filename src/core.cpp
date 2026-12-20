@@ -8,8 +8,15 @@
 #include <deque>
 #include "sha256.h"
 #include "thread_pool.h"
+#include "hash_ahead.h"
 #include "json.hpp"
 #include "cdc.h"
+#include "commit_writer.h"
+#include "materialize.h"
+#include "net_fetch.h"
+#include "net_http.h"
+#include "inflate.h"
+#include "py_json.h"
 
 using json = nlohmann::json;
 
@@ -931,7 +938,10 @@ std::vector<StagedPart> stage_safetensors_core_parts_only(const std::string& pat
     }
 
     const size_t READ_BUF = 1 * 1024 * 1024;
-    std::vector<char> buffer(READ_BUF);
+    // Two blocks in turn: one is being hashed for the whole file while the other is read into.
+    std::vector<char> blocks[2] = {std::vector<char>(READ_BUF), std::vector<char>(READ_BUF)};
+    unsigned turn = 0;
+    av::HashAhead whole(whole_sha, total_size > 32 * READ_BUF);
     static std::atomic<uint64_t> tmp_counter{0};
 
     // Reads exactly `gap_size` bytes forward from the file's current position, feeding only
@@ -941,10 +951,11 @@ std::vector<StagedPart> stage_safetensors_core_parts_only(const std::string& pat
         uint64_t remaining = gap_size;
         while (remaining > 0) {
             size_t to_read = static_cast<size_t>(std::min<uint64_t>(READ_BUF, remaining));
+            std::vector<char>& buffer = blocks[turn ^= 1];
             file.read(buffer.data(), static_cast<std::streamsize>(to_read));
             std::streamsize got = file.gcount();
             if (got <= 0) throw std::runtime_error("Truncated read (gap) in " + path);
-            whole_sha.update(reinterpret_cast<const uint8_t*>(buffer.data()), static_cast<size_t>(got));
+            whole.feed(reinterpret_cast<const uint8_t*>(buffer.data()), static_cast<size_t>(got));
             remaining -= static_cast<uint64_t>(got);
         }
     };
@@ -973,6 +984,7 @@ std::vector<StagedPart> stage_safetensors_core_parts_only(const std::string& pat
         uint64_t remaining = layer.size;
         while (remaining > 0) {
             size_t to_read = static_cast<size_t>(std::min<uint64_t>(READ_BUF, remaining));
+            std::vector<char>& buffer = blocks[turn ^= 1];
             file.read(buffer.data(), static_cast<std::streamsize>(to_read));
             std::streamsize got = file.gcount();
             if (got <= 0) {
@@ -987,7 +999,7 @@ std::vector<StagedPart> stage_safetensors_core_parts_only(const std::string& pat
                 throw std::runtime_error("Truncated read for layer '" + layer.name + "' in " + path);
                 // GCOVR_EXCL_STOP
             }
-            whole_sha.update(reinterpret_cast<const uint8_t*>(buffer.data()), static_cast<size_t>(got));
+            whole.feed(reinterpret_cast<const uint8_t*>(buffer.data()), static_cast<size_t>(got));
             layer_sha.update(reinterpret_cast<const uint8_t*>(buffer.data()), static_cast<size_t>(got));
             if (stream_to_disk) {
                 tmp_out.write(buffer.data(), got);
@@ -1059,6 +1071,7 @@ std::vector<StagedPart> stage_safetensors_core_parts_only(const std::string& pat
     }
     if (cursor < total_size) consume_gap(total_size - cursor);
 
+    whole.wait();
     *out_whole_hash = whole_sha.hexdigest();
     *out_bytes_written = bytes_written;
     return parts;
@@ -1108,6 +1121,53 @@ PYBIND11_MODULE(aether_core, m) {
     // side's own thread pools). split_and_hash_safetensors/chunk_and_hash_file build a
     // py::list and therefore do NOT get call_guard here -- see their *_core split above for
     // why, and how they release the GIL safely around only their pure-compute portion.
+    m.def("zlib_inflate",
+          [](const py::bytes &data, std::size_t max_output) {
+              return py::bytes(av::inflate::zlib_inflate(std::string(data), max_output));
+          },
+          py::arg("data"), py::arg("max_output"), "The native decompressor for commit payloads; raises on bad input.");  // GCOVR_EXCL_LINE gcov puts the unreachable unwinding code here
+    m.def("json_dumps",
+          [](const std::string &text, const std::string &style) {
+              using av::pyjson::Style;
+              return av::pyjson::dump(av::pyjson::Json::parse(text), style == "compact" ? Style::Compact
+                                                                     : style == "indent" ? Style::Indent2
+                                                                                         : Style::Spaced);
+          },
+          py::arg("text"), py::arg("style"), "How the native writers serialise: Python's json.dumps.");  // GCOVR_EXCL_LINE gcov puts the unreachable unwinding code here
+    m.def("tls_backend", &av::net::tls_backend, "What secures the native transfers over https.");
+    m.def("download_objects",
+          [](const std::string &url, const std::map<std::string, std::string> &headers, int timeout,
+             const std::string &objects_dir, const std::vector<std::string> &hashes,
+             const std::vector<std::string> &tiny) {
+              py::gil_scoped_release release;
+              av::net::download_objects(av::net::parse_url(url), {headers.begin(), headers.end()}, timeout,
+                                        objects_dir, hashes, {tiny.begin(), tiny.end()});
+          },
+          py::arg("url"), py::arg("headers"), py::arg("timeout"), py::arg("objects_dir"), py::arg("hashes"),  // GCOVR_EXCL_LINE gcov puts the unreachable unwinding code here
+          py::arg("tiny") = std::vector<std::string>{},
+          "Downloads and verifies objects over HTTP(S) into the store. Raises; finished objects stay.");
+    m.def("persist_commit",
+          [](const std::string &root, const std::string &hash, const std::string &compact, const std::string &pretty,
+             const std::string &ref, const std::string &action,
+             const std::vector<std::pair<std::string, std::string>> &queue) {
+              py::gil_scoped_release release;
+              av::commit::persist({root, hash, compact, pretty, ref, action, queue});
+          },
+          py::arg("root"), py::arg("hash"), py::arg("compact"), py::arg("pretty"), py::arg("ref"), py::arg("action"),  // GCOVR_EXCL_LINE unwinding code
+          py::arg("queue"), "The persist step of a commit; the caller holds the repository lock.");  // GCOVR_EXCL_LINE gcov puts the unreachable unwinding code here
+    m.def("rel_path_problem", &av::files::rel_path_problem, py::arg("rel"), py::arg("windows"),
+          "Why `rel` may not be a repository path, or an empty string (av_server/relpath.py's rules).");
+    m.def("assemble_file",
+          [](const std::string &objects_dir, const std::string &repo_root, const std::string &rel,
+             const std::string &file_hash, const std::vector<std::tuple<std::string, long long, long long>> &pieces) {
+              std::vector<av::files::Piece> parts;
+              parts.reserve(pieces.size());
+              for (const auto &p : pieces) parts.push_back({std::get<0>(p), std::get<1>(p), std::get<2>(p)});
+              py::gil_scoped_release release;
+              av::files::assemble(objects_dir, repo_root, rel, file_hash, parts);
+          },
+          py::arg("objects_dir"), py::arg("repo_root"), py::arg("rel"), py::arg("file_hash"), py::arg("pieces"),  // GCOVR_EXCL_LINE gcov puts the unreachable unwinding code here
+          "Writes one tracked file from the object store, verified, atomically. Raises without touching it.");
     m.def("hash_file", &hash_file_sequential, py::arg("path"), py::call_guard<py::gil_scoped_release>(), "Canonical whole-file SHA-256 (content-addressing object id)");
     m.def("hash_file_tree", &hash_file_parallel, py::arg("path"), py::arg("chunk_size") = 8388608, py::arg("num_threads") = 0, py::call_guard<py::gil_scoped_release>(), "Parallel chunked SHA-256 *tree* hash (NOT a canonical file hash)");
     m.def("hash_file_sequential", &hash_file_sequential, py::arg("path"), py::call_guard<py::gil_scoped_release>(), "Compute standard sequential SHA-256 hash of a file");

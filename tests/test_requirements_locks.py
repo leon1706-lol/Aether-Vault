@@ -23,11 +23,23 @@ def test_check_reports_stale_locks(monkeypatch, tmp_path, capsys):
 
 @pytest.mark.parametrize("profile", sorted(cr.PROFILES))
 def test_every_pin_carries_hashes(profile):
-    text = (cr.OUT / f"{profile}.txt").read_text(encoding="utf-8")
+    text = cr.lock_path(profile).read_text(encoding="utf-8")
     pins = re.findall(r"^[A-Za-z0-9_.\[\]-]+==\S+.*?\\\n(?:\s+--hash=sha256:[0-9a-f]{64}(?: \\)?\n)+", text, re.M)
     names = re.findall(r"^[A-Za-z0-9_.\[\]-]+==", text, re.M)
     assert names and len(pins) == len(names), f"{profile}: a pin without --hash"
-    assert "aether-vault @" not in text and "file://" not in text
+    assert not re.search(r"^aether-vault", text, re.M) and "file://" not in text
+
+
+def test_lite_locks_hold_no_main_dependency():
+    for profile in ("lite", "lock-lite"):
+        text = cr.lock_path(profile).read_text(encoding="utf-8")
+        assert not re.search(r"^(fastapi|uvicorn|sqlalchemy|asyncpg|alembic|redis|httpx)==", text, re.M), profile
+    assert re.search(r"^fastapi==", cr.lock_path("lock-main").read_text(encoding="utf-8"), re.M)
+
+
+def test_extra_aliases_expand():
+    assert "h5py>=3.10" in cr.requirement_lines("dev-sci") and "pytest>=7.4.0" in cr.requirement_lines("dev")
+    assert cr.requirement_lines("docs") == list(cr.PROFILES["docs"][1])
 
 
 def test_workflows_install_from_the_locks():

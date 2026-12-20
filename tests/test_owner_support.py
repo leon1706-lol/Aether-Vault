@@ -330,7 +330,7 @@ def wired(cloud, tmp_path, monkeypatch):  # noqa: F811
 
     def request(method, url, headers=None, json=None, timeout=None):
         cloud.fresh()
-        return cloud.request(method, url.removeprefix("http://testserver"), headers=headers, json=json)
+        return cloud.request(method, url.removeprefix("https://testserver"), headers=headers, json=json)
 
     monkeypatch.setattr(requests, "request", request)
     monkeypatch.setattr(requests, "post", lambda url, **kw: request("POST", url, **kw))
@@ -352,7 +352,7 @@ def test_owner_init_login_reset_and_support_from_the_command_line(wired, inbox, 
     made = av("owner", "init", "--email", "Boss@Example.org", "--direct", "--key-file", str(key_file))
     key = owner_key.read(key_file)
     assert len(key) == 24 and key not in json.dumps(made)
-    url = ["--url", "http://testserver", "--key-file", str(key_file)]
+    url = ["--url", "https://testserver", "--key-file", str(key_file)]
     two_step()
     av("owner", "login", "--email", "boss@example.org", *url)
     assert av("owner", "list")["data"]["staff"][0]["email"] == "boss@example.org"
@@ -399,7 +399,7 @@ def test_a_new_computer_on_the_command_line(wired, cloud, inbox, monkeypatch):  
 
     av("owner", "init", "--email", "boss@example.org", "--direct", "--key-file", str(wired / "k.txt"))
     monkeypatch.setattr(cmd_owner, "device_hashes", lambda: {"machine_hash": "e" * 64, "mac_hash": None})
-    login = ["owner", "login", "--email", "boss@example.org", "--url", "http://testserver", "--key-file",
+    login = ["owner", "login", "--email", "boss@example.org", "--url", "https://testserver", "--key-file",
              str(wired / "k.txt")]
     assert av(*login, code=21)["error"]["code"] == "login_required"
     deliver(cloud)

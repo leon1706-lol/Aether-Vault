@@ -36,7 +36,7 @@ jobs:
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Run full suite
         env:
@@ -65,7 +65,7 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET: "10.15"
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Cross-OS golden-hash fixtures (env snapshot + CDC chunking)
         env:
@@ -165,7 +165,7 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: "DR drill (Phase U: backup -> destroy -> restore)"
         shell: bash
@@ -212,7 +212,7 @@ jobs:
       - name: Install Aether-Vault (current code)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Old-binary-vs-new-schema compatibility drill
         env:

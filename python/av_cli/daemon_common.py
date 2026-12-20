@@ -247,6 +247,7 @@ def enabled_mode(repo_root: str | os.PathLike | None = None) -> str:
       - "auto_spawn" AV_DAEMON is explicitly truthy (1/true/yes).
       - "use_only"   (when `repo_root` is given) `.av/config`'s `"daemon":{"enabled":false}`
                      -- a per-repo opt-out, checked before the default below.
+      - "use_only"   in AV Lite: no background process unless one of the above opted in.
       - "auto_spawn" **the default since V1.6.0** (was "use_only" in V1.5.0): a daemon
                      auto-starts on first use per repo unless one of the opt-outs above
                      applies. `AV_NO_DAEMON=1` is the unconditional escape hatch; `av
@@ -268,4 +269,6 @@ def enabled_mode(repo_root: str | os.PathLike | None = None) -> str:
             return "use_only"
         if cfg_enabled is True:
             return "auto_spawn"
-    return "auto_spawn"
+    from . import editions
+
+    return "use_only" if editions.is_lite() else "auto_spawn"  # AV Lite starts no background process by itself

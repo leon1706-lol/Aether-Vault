@@ -334,7 +334,9 @@ AV_DAEMON_TRIM_SECS  30  (default seconds; daemon-side, daemon.py, V1.6.1)
 AV_TEST_LAUNCHER  (unset = shutil.which("av-native"); test-only)
                Explicit path to a built native launcher exe, for `tests/test_launcher_native.py`
                (and anyone poking at it manually) when it isn't on PATH under the default name.
-AV_LAUNCHER_TRACE  (unset = silent; native launcher only, Windows exe)
+AV_NO_NATIVE_NET  (unset = native paths on)
+               Any value → `av commit`/`clone`/`pull`/`fetch` and `Repo.fetch()` use the Python path only.
+AV_LAUNCHER_TRACE  (unset = silent; native launcher only)
                1 → the native launcher prints one `[av-native] ...` line per decision point
                to stderr (which fallback reason fired, connect/send/recv outcomes). Never
                enabled by default; see src/launcher/README.md.
@@ -662,6 +664,9 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 | Engine image smoke: role dispatch + dual healthchecks from ONE container; `/api/ready` degrading independently of `/api/health`, killing one subservice restarts only it; a real SIGTERM drain under concurrent load (20 in-flight uploads) all complete cleanly | `e2e-engine-smoke` |
 | PR preview environment: local image build + `scripts/release_smoke.sh`, results in the run summary | `preview-env` |
 | sdist+wheel build & twine check | `package-build` |
+| AV Lite from its wheel and lock on three OSes and two Pythons: no server package, `tests/lite`, footprint, uninstall keeps the repository | `lite-install` |
+| AV Main from a wheelhouse, plain and `[all]` | `main-install` |
+| A Lite repository upgraded to Main with real packages; records `av benchmark --lite` (not gating) | `lite-upgrade` |
 | Wheel install smoke (Linux venv) | `smoke-wheel-linux` |
 | Sdist compile-install smoke (Windows venv, MSVC path) | `smoke-sdist-windows` |
 | WebUI browser E2E: dashboard, weight-diff, token gate | `webui-e2e` |
@@ -717,6 +722,7 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 | `semgrep` `p/python` + `p/secrets` (fails on ERROR severity) | `semgrep` |
 | Trivy image scan of the built engine image (fails on HIGH/CRITICAL) | `container-image` |
 | `npm audit --omit=dev` (fails on high) | `webui-deps` |
+| The OpenSSL built into the Linux wheels is still the newest of its release line | `bundled-openssl` |
 | Full-history secret scan, SARIF to the Security tab | `gitleaks` |
 
 **`codeql.yml`** — push:master + PR + weekly cron:
@@ -745,7 +751,9 @@ from the release gate):
 | Release gate: stack-free suite, perf-history/BENCHMARKS freshness, CHANGELOG/VERSIONING sync, every required check green | `gate` |
 | Wheels, cp310–cp314 × 3 OS via cibuildwheel | `build-wheels` matrix |
 | sdist | `build-sdist` |
+| `aether-vault` (AV Main) sdist + wheel | `build-meta` |
 | Real install verification of the artifacts about to publish, 3 OS | `verify-install` matrix |
+| AV Main install on the Lite wheel + the 1.13 upgrade procedure and repair (`scripts/upgrade_drill.sh`) | `verify-main-and-upgrade` |
 | PyPI publish (OIDC trusted publishing) | `publish-pypi` |
 | GitHub Release + release-gate report + SBOM + provenance attestation attached | `github-release` |
 | Desktop installers (Windows, macOS universal, Linux) + `latest.json` attached to the release | `build-desktop` |
@@ -767,7 +775,7 @@ release gate for the same reason):
 | Surface | Job(s) |
 |---|---|
 | Cross-tool benchmark capture (Git LFS/DVC/MLflow) against a live bare-metal registry stack, warm + `--no-daemon` cold; uploads `development/BENCHMARKS{,-cold}.md` + JSON snapshots as artifacts, never commits | `capture` |
-| Fails when a row is >15% slower than the previous capture in both warm runs (`scripts/bench_gate.py`); runs apart from `capture` so a failing gate still lets `propose` open the PR | `gate` |
+| Fails when a row is >15% slower than the base commit in both base/candidate pairs captured on the same runner (`scripts/bench_gate.py`); runs apart from `capture` so a failing gate still lets `propose` open the PR | `gate` |
 | Opens a review pull request (`bench/update-<run>`) with the captured tables; never merges, never touches the default branch | `propose` |
 
 V1.6.1: added so the nine `av benchmark` rows still get run somewhere real on a schedule,
@@ -969,3 +977,7 @@ python -m uvicorn av_server.server:app --host 0.0.0.0 --port 8000
 ```
 
 **Caution:** full server/E2E coverage needs the compose stack. Bare-metal uvicorn against disposable local Postgres approximates it, but the real-wire tests, two-repo E2E flows, and Playwright suites all assume the dockerized topology — treat stack-free runs as a fast inner loop, not a substitute.
+
+## Editions (v1.14.0)
+
+- `AV_CLIENT_EDITION` (`lite|main|auto`): overrides the installed edition, for tests and CI. Not the server's `AV_EDITION`.

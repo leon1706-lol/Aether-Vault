@@ -1,21 +1,30 @@
 # Install
 
-## The CLI
+## Choose an edition
 
 ```bash
-pip install aether-vault
+pip install aether-vault-lite        # AV Lite: local versioning, no server
+pip install aether-vault             # AV Lite and AV Main: registry, research tools, enterprise
+pip install "aether-vault[all]"      # everything, with all integrations
 av --version
+av edition
 ```
+
+See [AV Lite](../lite/index.md) and the [edition reference](../reference/editions.md). Upgrading from 1.13 or older:
+run `pip uninstall -y aether-vault` once first. If `av` stopped working, run
+`pip install --force-reinstall --no-deps aether-vault-lite`.
 
 Python 3.10 or newer. Prebuilt wheels carry the C++ core; without one for your platform, pip builds it from source and needs a
 C++ toolchain and CMake.
 
-## Extras
+## Extras (on `aether-vault`)
 
 | Extra | Adds | For |
 |---|---|---|
+| `[main]` | nothing: the same as plain `aether-vault` | scripts that want to say it |
+| `[all]` | every integration below, plus SSO and cloud storage | one install with everything |
 | `[dev]` | pytest, hypothesis, ruff, mypy, build tools | developing Aether-Vault itself |
-| `[sign]` | `cryptography` | ed25519 commit signing (`av registry keygen`, `av verify`) |
+| `[sign]` | nothing: signing is included in both editions | older install commands |
 | `[watch]` | `watchdog` | event-driven `av watch` |
 | `[sci]` | numpy, h5py, scipy, pyarrow, meshio, astropy, pint | `av inspect`, `av units`, `av diff --content` |
 | `[aero]` `[physics]` `[math]` `[quant]` | one research head each | `av aero`, `av physics`, `av math`, `av quant` |
@@ -23,6 +32,8 @@ C++ toolchain and CMake.
 Every command fails cleanly with an install hint when its extra is missing.
 
 ## The registry (Docker)
+
+The registry is part of AV Main.
 
 ```bash
 docker pull ghcr.io/leon1706-lol/aether-vault-engine:latest

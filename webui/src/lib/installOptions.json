@@ -1,0 +1,27 @@
+{
+  "options": [
+    {
+      "id": "lite",
+      "label": "AV Lite",
+      "recommended": true,
+      "command": "pip install aether-vault-lite",
+      "note": "Local, offline, no server or account."
+    },
+    {
+      "id": "main",
+      "label": "AV Lite + AV Main",
+      "recommended": false,
+      "command": "pip install aether-vault",
+      "note": "Adds the registry server, research tools, runs, policies and enterprise."
+    },
+    {
+      "id": "all",
+      "label": "Everything",
+      "recommended": false,
+      "command": "pip install \"aether-vault[all]\"",
+      "note": "AV Main plus every integration: plugins, research heads, SSO, cloud storage."
+    }
+  ],
+  "upgradeNote": "Upgrading from 1.13 or older: run pip uninstall -y aether-vault first, then install. If av no longer starts, run pip install --force-reinstall --no-deps aether-vault-lite.",
+  "switchNote": "Started with AV Lite? av edition --set main adds AV Main later; nothing in your repositories changes."
+}

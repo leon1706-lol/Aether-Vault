@@ -19,9 +19,10 @@ PARITY = ROOT / "docs" / "reference" / "desktop-parity.md"
 SECTIONS: dict[str, tuple[str, ...]] = {
     "Work": ("init", "clone", "status", "add", "unstage", "rm", "commit", "push", "pull", "fetch", "diff", "log",
              "show", "checkout", "restore", "reset", "revert", "merge", "branch", "tag", "stash", "reflog", "graph",
-             "verify", "ls-files", "ls-tree", "file", "list-meta", "gc", "remote", "config", "stats", "doctor", "update"),
+             "verify", "ls-files", "ls-tree", "file", "list-meta", "gc", "remote", "config", "stats", "doctor", "update",
+             "fsck", "edition", "capabilities", "upgrade", "hardware"),
     "Runs": ("run", "compare", "sweep", "lineage", "search", "replay", "replay-actions", "env", "repro", "context",
-             "handoff", "hardware"),
+             "handoff"),
     "Policies": ("policy", "promote", "review", "critique", "freeze", "canary", "budget"),
     "Improvement loop": ("improver", "eval", "task", "plan", "strategy", "lessons", "blackboard", "sandbox",
                          "scheduler", "tools", "incident"),
@@ -92,6 +93,7 @@ def commands() -> list[dict]:
     import click
 
     sys.path.insert(0, str(ROOT / "python"))
+    from av_cli import editions
     from av_cli.main import cli
 
     found: list[dict] = []
@@ -107,7 +109,8 @@ def commands() -> list[dict]:
         found.append({"path": path, "help": command.get_short_help_str(200),
                       "params": [p for p in map(parameter, command.params) if p],
                       "destructive": bool(DESTRUCTIVE_WORDS & {path[-1], path[0]}),
-                      "bridge": why is None, "section": None if why else section(path), "exempt": why})
+                      "bridge": why is None, "section": None if why else section(path), "exempt": why,
+                      "edition": "lite" if editions.is_lite_command(*path[:2]) else "main"})
 
     walk(cli, [], click.Context(cli, info_name="av"))
     return sorted(found, key=lambda c: c["path"])

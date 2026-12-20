@@ -19,7 +19,8 @@ source in a dev install), and optionally **Docker Desktop** for the registry/web
 ```bash
 git clone https://github.com/leon1706-lol/Aether-Vault
 cd Aether-Vault
-pip install -e .[dev]          # compiles the C++ core, installs `av` + pytest
+pip install -e .[dev]          # compiles the C++ core, installs `av` + pytest (this is AV Lite)
+pip install --no-deps -e packaging/aether-vault   # makes the checkout AV Main
 
 pytest tests/ -q               # full suite (Docker-dependent tests skip cleanly without a
                                 # stack; current count tracked by README's own test badge,
@@ -73,6 +74,11 @@ Every feature/fix follows the checklist in
    `development/CHANGELOG.md` (next sequential Phase entry) → `development/Probleme.md`
    (only if a real bug was found) → handoff notes.
 4. **Full suite green + clean `git status`** before considering it done.
+
+## Editions
+
+Every new command is classified in `python/av_cli/editions.py` as AV Lite or AV Main; the build fails otherwise. A
+Lite command must not import a server or research library. `tests/lite/` runs against a Lite install in CI.
 
 ## Code conventions
 

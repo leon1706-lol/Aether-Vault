@@ -5,6 +5,7 @@ main.py (`_find_source_root`, `_update_readme_test_badge`) are accessed late-bou
 `_root.<name>` so test monkeypatching on the main namespace stays effective.
 """
 
+from . import worktree
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import current_output_mode, emit_json  # noqa: E402
 from .core import _compute_stage_result  # noqa: E402
@@ -51,6 +52,7 @@ def config(value: int | None, remote_url: str | None, project_name: str | None, 
         changed["lfs_threshold_mb"] = value
         if not json_mode:
             click.secho(f"Configured LFS threshold to {value} MB", fg="green")
+    first_remote = bool(remote_url) and not cfg.get("remote_url")
     if remote_url is not None:
         cfg["remote_url"] = remote_url
         changed["remote_url"] = remote_url
@@ -71,6 +73,10 @@ def config(value: int | None, remote_url: str | None, project_name: str | None, 
             click.echo(f"Objects already in the store are unchanged; convert them with `av gc {convert}`.")
 
     save_config(repo_root, cfg)
+    if first_remote:
+        from .sync import adopt_remote
+
+        adopt_remote(repo_root)
     if json_mode:
         emit_json(None, "config", data={"changed": changed})
 
@@ -203,36 +209,22 @@ def add(paths: tuple, threads: int | None) -> None:
 
 @click.command()
 @click.option("--cached", is_flag=True, default=False, help="Stop tracking only; keep the file on disk.")
+@click.option("--force", is_flag=True, help="Delete files even when their content is in no commit (it is lost).")
 @click.argument("paths", nargs=-1, required=True)
-def rm(paths: tuple, cached: bool) -> None:
+def rm(paths: tuple, cached: bool, force: bool) -> None:
     """Stop tracking PATHS and delete them; the next commit records the deletion.
 
     A file already gone from disk is accepted, so a pruned path can leave the tree. Directories
     remove every tracked path below them. Nothing changes unless every PATH matches.
     """
     repo_root = ensure_repo()
-    resolved_root = repo_root.resolve()
-    with RepoLock(repo_root):
-        idx = Index(repo_root)
-        selected: set[str] = set()
-        for raw in paths:
-            resolved = Path(raw).resolve()
-            if not resolved.is_relative_to(resolved_root):
-                fail(None, "validation", f"Path '{raw}' is outside the repository.", command="rm",
-                     data={"reason": "path_outside_repo"})
-            prefix = resolved.relative_to(resolved_root).as_posix()
-            matches = {rel for rel in idx.entries if prefix == "." or rel == prefix or rel.startswith(prefix + "/")}
-            if not matches:
-                fail(None, "validation", f"Path '{raw}' is not tracked.", command="rm")
-            selected |= matches
-        for rel_path in sorted(selected):
-            idx.stage_removal(rel_path)
-            if not cached:
-                remove_file_and_pointer(repo_root, rel_path)
-        idx.save()
+    try:
+        selected = worktree.remove_tracked(repo_root, paths, cached=cached, force=force)
+    except worktree.WorktreeError as exc:
+        fail(None, "validation", exc.message, command="rm", data=exc.data)
 
     if current_output_mode() == "json":
-        emit_json(None, "rm", data={"removed": sorted(selected), "count": len(selected), "cached": cached})
+        emit_json(None, "rm", data={"removed": selected, "count": len(selected), "cached": cached})
         return
     click.secho(f"Removed {len(selected)} file(s) from tracking; commit to record it.", fg="green")
 
@@ -313,68 +305,15 @@ def unstage(paths: tuple) -> None:
     restore --staged`, this only ever touches the index, never the working-tree files.
     """
     repo_root = ensure_repo()
-    repo_lock = RepoLock(repo_root).acquire()
-    click.get_current_context().call_on_close(repo_lock.release)
-    idx = Index(repo_root)
     json_mode = current_output_mode() == "json"
-
-    staged = idx.get_staged_entries()
-    if not staged:
+    rel_paths, reason = worktree.unstage(repo_root, paths)
+    if reason:
         if json_mode:
-            emit_json(None, "unstage", data={"unstaged": [], "reason": "nothing_staged"})
+            emit_json(None, "unstage", data={"unstaged": [], "reason": reason})
             return
-        click.secho("Nothing staged to unstage", fg="yellow")
+        click.secho("Nothing staged to unstage" if reason == "nothing_staged" else "None of the given paths are staged",
+                    fg="yellow")
         return
-
-    if paths:
-        rel_paths = []
-        for p in paths:
-            try:
-                rel = str(Path(p).resolve().relative_to(repo_root)).replace("\\", "/")
-            except ValueError:
-                continue
-            if rel in staged:
-                rel_paths.append(rel)
-        if not rel_paths:
-            if json_mode:
-                emit_json(None, "unstage", data={"unstaged": [], "reason": "none_matched"})
-                return
-            click.secho("None of the given paths are staged", fg="yellow")
-            return
-    else:
-        rel_paths = list(staged.keys())
-
-    head_tree = resolve_head_tree(repo_root)
-    for rel_path in rel_paths:
-        entry = idx.entries[rel_path]
-        head_data = head_tree.get(rel_path)
-        if head_data:
-            # Was already tracked before this staging — revert the index entry to HEAD's
-            # data (mtime_ns=0 deliberately never matches a real file's stat, so `av status`
-            # correctly reports it as "modified" again rather than silently looking clean).
-            new_entry = {
-                "hash": head_data["hash"],
-                "size": head_data["size"],
-                "mtime_ns": 0,
-                "type": head_data["type"],
-                "staged": False,
-                "pointer": rel_path + ".av-pointer" if head_data["type"] == "artifact" else None,
-            }
-            if head_data.get("layers"):
-                new_entry["layers"] = head_data["layers"]
-            idx.entries[rel_path] = new_entry
-        else:
-            # Never committed — unstaging makes it untracked again. The `.av-pointer` is pure
-            # bookkeeping `add()` created, not user data, so it's removed; the real working-tree
-            # file (if any) is never touched.
-            pointer = entry.get("pointer")
-            if pointer:
-                ptr_path = repo_root / pointer
-                if ptr_path.exists() and ptr_path.is_file():
-                    ptr_path.unlink()
-            del idx.entries[rel_path]
-
-    idx.save()
     if json_mode:
         emit_json(None, "unstage", data={"unstaged": rel_paths})
         return
@@ -398,6 +337,11 @@ def status() -> None:
 
     staged, modified, deleted, untracked = compute_status(repo_root, idx)
 
+    merging = None
+    if (repo_root / ".av" / "last_conflict.json").exists() or (repo_root / ".av" / "merge_state.json").exists():
+        from . import mergeflow
+
+        merging = mergeflow.in_progress(repo_root)
     if current_output_mode() == "json":
         emit_json(
             None,
@@ -409,16 +353,23 @@ def status() -> None:
                 "deleted": sorted(deleted),
                 "untracked": sorted(untracked),
                 "removed": sorted(idx.removed),
+                "queued": len(load_pending_push(repo_root)),
+                **({"merging": merging} if merging else {}),
             },
         )
         return
 
+    staged, modified, deleted, untracked = map(sorted, (staged, modified, deleted, untracked))
     click.secho(f"On branch {branch}\n", bold=True)
+    if merging:
+        rest = (f"still conflicting: {', '.join(merging['unresolved'])}." if merging["unresolved"]
+                else "every conflict is resolved.")
+        click.secho(f"Merging {merging['target']}: {rest} `av merge --continue` or `av merge --abort`.\n", fg="yellow")
 
     if staged or idx.removed:
         click.secho("Changes to be committed:", fg="green")
         for f in staged:
-            click.echo(f"  modified: {f}")
+            click.echo(f"  staged:   {f}")
         for f in sorted(idx.removed):
             click.echo(f"  removed:  {f}")
         click.echo("")
@@ -438,5 +389,5 @@ def status() -> None:
             click.echo(f"  {f}")
         click.echo("")
 
-    if not staged and not modified and not deleted and not untracked:
+    if not (staged or modified or deleted or untracked or idx.removed):
         click.secho("Nothing to commit, working tree clean", fg="green")

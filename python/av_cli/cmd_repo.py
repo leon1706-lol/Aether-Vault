@@ -6,7 +6,8 @@ main.py (`_find_source_root`, `_update_readme_test_badge`) are accessed late-bou
 """
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import _init_repo_structure
+from .core import _init_repo_structure, require_main
+from . import editions
 from . import main as _root
 from .cmd_auth import _generate_and_apply_token
 from . import __version__
@@ -17,6 +18,9 @@ import sys
 def _reconnect_existing_repo(repo_root: Path, cfg: dict) -> None:
     """Reconnect to an already-initialized repo's stored backend (no questions asked)."""
     login_mode = cfg.get("login_mode", "local")
+    if editions.is_lite():
+        return  # AV Lite starts no services
+
     if login_mode == "enterprise":
         from . import enterprise
 
@@ -78,7 +82,7 @@ def _handle_init_protection_choice(
     from .client import AuthenticationError, VaultClient  # pulls in `requests`: only this path needs it
 
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", "http://localhost:8000"), existing_token)
+    client = VaultClient(cfg.get("remote_url", ""), existing_token)
     unreachable = False
     if not client.server_available():
         unreachable = True
@@ -110,6 +114,18 @@ def _handle_init_protection_choice(
     return None
 
 
+def _lite_init_done(av_dir: Path, json_mode: bool) -> None:
+    """AV Lite init stops at `.av/`: no services, no prompts, no network. Says what to do next."""
+    steps = ["av add PATH", "av commit -m \"first snapshot\"", "av remote add origin URL   (optional, later)"]
+    if json_mode:
+        emit_json(None, "init", data={"initialized": True, "path": str(av_dir), "login_mode": "local",
+                                      "protection": None, "next_steps": steps})
+        return
+    click.echo("Next steps:")
+    for step in steps:
+        click.echo(f"  {step}")
+
+
 @click.command()
 @click.option(
     "--mode", "mode", type=click.Choice(["local", "enterprise"]), default=None,
@@ -137,9 +153,18 @@ def init(mode: str | None, yes: bool, no_repl: bool, protected_flag: bool, join_
     from . import ui
 
     json_mode = current_output_mode() == "json"
+    lite = editions.is_lite()
+    if lite:
+        if mode == "enterprise":
+            require_main("Enterprise sign-in (`--mode enterprise`)", "init")
+        if protected_flag:
+            require_main("Setting up a protected registry (`--protected`)", "init")
+        if join_token:
+            fail(None, "validation", "AV Lite has no registry yet at init: run `av remote add origin URL`, then "
+                                     "`av auth set-token TOKEN`.", command="init")
     # init's whole shape is an interactive wizard by design -- JSON mode requires the
     # fully-scripted invocation shape (--mode, --yes, --no-repl) instead of degrading silently.
-    if json_mode and (mode is None or not yes or not no_repl):
+    if json_mode and not lite and (mode is None or not yes or not no_repl):
         fail(None, "validation",
              "av init --output json requires --mode, --yes, and --no-repl — it never "
              "prompts or opens the REPL in JSON mode.", command="init")
@@ -175,6 +200,10 @@ def init(mode: str | None, yes: bool, no_repl: bool, protected_flag: bool, join_
                                      **({} if compress is None else {"compress": "on" if compress else "off"})})
     if not json_mode:
         click.secho(f"Initialized empty Aether-Vault repository in {av_dir}", fg="green")
+
+    if lite:
+        _lite_init_done(av_dir, json_mode)
+        return
 
     if login_mode == "enterprise":
         from . import enterprise
@@ -222,7 +251,7 @@ def init(mode: str | None, yes: bool, no_repl: bool, protected_flag: bool, join_
     result = update_check.check_for_update()
     if result is not None and result.is_outdated:
         click.secho(
-            f"\naether-vault {result.current} → {result.latest} available — run `av update`",
+            f"\n{update_check.package_name()} {result.current} → {result.latest} available — run `av update`",
             fg="yellow",
         )
 
@@ -315,7 +344,7 @@ def update(check_only: bool, list_versions_flag: bool, enable_auto_update: bool,
         for v in versions:
             marker = " (installed)" if v == __version__ else ""
             click.echo(f"{v}{marker}")
-        click.echo(f"\nRun `pip install {update_check.PACKAGE_NAME}==<version>` to switch.")
+        click.echo(f"\nRun `pip install {update_check.package_name()}==<version>` to switch.")
         return
 
     result = update_check.check_for_update(force=True)
@@ -329,11 +358,11 @@ def update(check_only: bool, list_versions_flag: bool, enable_auto_update: bool,
         if json_mode:
             emit_json(None, "update", data={"current": result.current, "is_outdated": False})
             return
-        click.secho(f"aether-vault {result.current} is up to date.", fg="green")
+        click.secho(f"{update_check.package_name()} {result.current} is up to date.", fg="green")
         return
 
     if not json_mode:
-        click.secho(f"aether-vault {result.current} → {result.latest} available.", fg="yellow")
+        click.secho(f"{update_check.package_name()} {result.current} → {result.latest} available.", fg="yellow")
     if check_only:
         if json_mode:
             emit_json(None, "update", data={"current": result.current, "latest": result.latest,
@@ -349,7 +378,7 @@ def update(check_only: bool, list_versions_flag: bool, enable_auto_update: bool,
     if yes or (not json_mode and click.confirm("Upgrade now?", default=True)):
         import subprocess
 
-        subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", update_check.PACKAGE_NAME])
+        subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", update_check.package_name()])
         if json_mode:
             emit_json(None, "update", data={"current": result.current, "latest": result.latest,
                                             "is_outdated": True, "upgraded": True})

@@ -93,3 +93,9 @@ shared logic lives in `core.py`, commands live one-feature-per `cmd_*.py`, and
 
 `accounts_store.py` and `account_api.py` (accounts, PIN, sessions), `cmd_account.py`, `cmd_cloud.py`, `cmd_trial.py`, `cmd_billing.py`,
 `cmd_license.py`, `cmd_owner.py`, `cmd_owner_price.py`, `device.py`. `statcache.py` records `status` / `add .` for the native launcher.
+
+## Editions (v1.14.0)
+
+`editions.py` is the only place that says what is AV Lite and what is AV Main: the CLI, daemon, SDK, desktop manifest
+and generated docs all read it. `repoformat.py` holds the repository format number and who uses each `.av/` entry,
+`journal.py` the one-fsync commit journal and `transport.py` the rule for credentials over plain http.

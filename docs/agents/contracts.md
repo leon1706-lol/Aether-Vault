@@ -73,6 +73,14 @@ Two exit codes matter to an unattended loop: `plan_required` (23) means a trial,
 reached, and `account_locked` (24) means the account's PIN lock is on. Neither loses work: `commit` still saves and queues
 (exit 0 with a `queued_reason`), and `av push` delivers once the cause is gone. Do not retry either in a loop; report it.
 
+## Editions, repository format and integrity (v1.14.0)
+
+Additive. Exit codes `format_unsupported` (25), `integrity_failed` (26) and `edition_required` (27). Agents can run AV Lite
+(`pip install aether-vault-lite`): the JSON envelopes and the SDK are the same, and a Main-only command answers
+`edition_required` instead of running. `av edition` returns `{edition, source, note, main_installed, packages,
+low_memory_hint}`; `av capabilities` returns `{edition, software, repository, remote, account}`; `av fsck` returns
+`{sound, corrupt, missing, unverifiable, remote_only, ...}` and repeats it in `error.data` when it fails.
+
 ## Object compression (v1.13.0)
 
 Additive. `GET /api/health` gains `object_encodings` (`["avz1"]`), an upload may carry `X-AV-Object-Encoding: avz1` (the body is the

@@ -22,6 +22,7 @@ export interface Command {
   destructive: boolean;
   bridge: boolean;
   section: string | null;
+  edition?: "lite" | "main";
 }
 
 export const SECTIONS: string[] = manifest.sections;
@@ -80,6 +81,8 @@ export interface Result {
   code: number | null;
   missing?: boolean;
   cancelled?: boolean;
+  /** `error.data` of a failed envelope: conflicting paths, corrupt objects and the like. */
+  detail?: unknown;
 }
 
 interface Raw {
@@ -106,7 +109,7 @@ export function parseResult(raw: Raw): Result {
     try {
       const envelope = JSON.parse(text);
       const error = envelope.error ? `${envelope.error.code}: ${envelope.error.message}` : null;
-      return { ok: envelope.ok === true, data: envelope.data, error, code: raw.code ?? null };
+      return { ok: envelope.ok === true, data: envelope.data, error, code: raw.code ?? null, detail: envelope.error?.data };
     } catch {
       // not an envelope on its own; try the last line
     }

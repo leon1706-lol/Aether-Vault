@@ -19,3 +19,7 @@ Related, outside this directory: [`../development/MEMORY.md`](../development/MEM
 
 `tests/test_docs_commands.py` parses every fenced `av ...` command on every page here and asserts the command and each flag exist in the
 live Click tree; `tests/test_docs_links.py` checks every relative link and anchor.
+
+## AV Lite
+
+`lite/` is the AV Lite guide: what it is, install, first repository, commands, remotes, limits and upgrade.

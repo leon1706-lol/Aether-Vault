@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 import uuid
 
-from sqlalchemy import BigInteger, Boolean, Column, Date, DateTime, Float, ForeignKey, Index, Integer, JSON, String, Text
+from sqlalchemy import BigInteger, Boolean, Column, Date, DateTime, Float, ForeignKey, Index, Integer, JSON, LargeBinary, String, Text
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import declarative_base
 
@@ -88,6 +88,8 @@ class DBCommit(Base):
     # Content id of the environment snapshot object this commit was made under --
     # persisted so cloned repos keep both the replay pointer and signature validity.
     env_snapshot_id = Column(Text, nullable=True)
+    # zlib of the exact bytes `hash` was computed over; rows from before 0025 have none.
+    payload = Column(LargeBinary, nullable=True)
     root_tree_hash = Column(String, nullable=False)
     tags = Column(ARRAY(String), default=list)
     metrics = Column(JSON, default=dict)

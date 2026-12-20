@@ -73,7 +73,7 @@ def test_status_text_sections(repo):
     (repo / "s.txt").write_text("s")
     av("add", "s.txt")
     text = av("status").output
-    assert "modified: s.txt" in text and "Changes not staged for commit:" in text and "modified: a.txt" in text
+    assert "staged:   s.txt" in text and "Changes not staged for commit:" in text and "modified: a.txt" in text
     assert "Deleted files:" in text and "deleted:  b.txt" in text and "Untracked files:" in text and "u.txt" in text
 
 

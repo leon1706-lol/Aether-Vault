@@ -37,11 +37,42 @@ _COVERAGE = os.environ.get("AV_COVERAGE", "") == "1" and not _IS_MSVC
 if _COVERAGE:
     _SAN_ARGS = ["--coverage", "-O0", "-g"]
 
+# TLS for the native transfers comes from the system: WinHTTP, Network.framework or OpenSSL. A Linux build without
+# the OpenSSL headers still works; its https transfers go through Python.
+_NET_COMPILE: list[str] = []
+_NET_LINK: list[str] = []
+_NET_LIBRARIES: list[str] = []
+if _IS_MSVC:
+    _NET_LIBRARIES = ["winhttp", "ws2_32"]
+elif sys.platform == "darwin":
+    _NET_COMPILE = ["-fblocks"]
+    _NET_LINK = ["-framework", "Network", "-framework", "Security"]
+else:
+    _NET_COMPILE = ["-pthread"]
+    _NET_LINK = ["-pthread"]
+    _openssl_root = os.environ.get("AV_OPENSSL_ROOT")
+    if _openssl_root:  # wheels: linked statically (scripts/build_openssl.sh)
+        _archives = [Path(_openssl_root) / "lib" / name for name in ("libssl.a", "libcrypto.a")]
+        if not all(a.is_file() for a in _archives):
+            raise SystemExit(f"AV_OPENSSL_ROOT={_openssl_root} has no static OpenSSL")
+        _NET_COMPILE += ["-DAV_WITH_OPENSSL", f"-I{_openssl_root}/include"]
+        # Linked in this order after the objects; hidden so they never meet Python's own OpenSSL.
+        _NET_LINK += [*map(str, _archives), "-ldl", "-Wl,--exclude-libs,ALL"]
+    elif os.environ.get("CIBUILDWHEEL"):
+        raise SystemExit("a Linux wheel needs AV_OPENSSL_ROOT")
+    elif Path("/usr/include/openssl/ssl.h").exists():
+        _NET_COMPILE.append("-DAV_WITH_OPENSSL")
+        _NET_LIBRARIES = ["ssl", "crypto"]
+
 ext_modules = [
     Pybind11Extension(
         "aether_core",
         [
             "src/core.cpp",
+            "src/materialize.cpp",
+            "src/commit_writer.cpp",
+            "src/net_http.cpp",
+            "src/net_fetch.cpp",
             "src/sha256.cpp",
             "src/sha256_backend.cpp",
             "src/sha256_shani.cpp",
@@ -58,8 +89,10 @@ ext_modules = [
         # need one when it lands, since AArch64 GCC/Clang lack a portable per-function
         # target-attribute equivalent to x86's -- tracked alongside that follow-up work.
         # -Wall -Wextra / /W3: warnings on, never -Werror (a new compiler must not break a user's install).
-        extra_compile_args=["/O2", "/W3"] if _IS_MSVC else ((_SAN_ARGS or ["-O3"]) + ["-Wall", "-Wextra"]),
-        extra_link_args=_SAN_ARGS,
+        extra_compile_args=(["/O2", "/W3"] if _IS_MSVC else ((_SAN_ARGS or ["-O3"]) + ["-Wall", "-Wextra"]))
+        + _NET_COMPILE,
+        extra_link_args=[*_SAN_ARGS, *_NET_LINK],
+        libraries=_NET_LIBRARIES,
     ),
 ]
 
@@ -136,10 +169,12 @@ class BuildExtWithLauncher(_pybind11_build_ext):
             "src/launcher/av_launcher.cpp",
             "src/sha256.cpp", "src/sha256_backend.cpp",
             "src/sha256_shani.cpp", "src/sha256_arm.cpp",
+            "src/launcher/native_remote.cpp", "src/net_http.cpp", "src/net_fetch.cpp", "src/materialize.cpp",
+            "src/commit_writer.cpp",
         ]
         compiler = self.compiler
         exe_name = "av.exe" if _IS_MSVC else "av"
-        link_libraries = ["kernel32", "user32", "advapi32"] if _IS_MSVC else []
+        link_libraries = ["kernel32", "user32", "advapi32", "winhttp", "ws2_32"] if _IS_MSVC else []
         # -static-lib{stdc++,gcc} on Linux: this exe ships standalone (not next to a matching
         # libstdc++ the way aether_core.so, loaded BY that exact Python, can rely on one
         # being importable) -- statically linking the C++ runtime means it runs on a
@@ -158,6 +193,9 @@ class BuildExtWithLauncher(_pybind11_build_ext):
         if _COVERAGE:
             compile_args = ["-O0", "-g", "--coverage", "-DAV_GCOV=1", "-std=c++17"]
             link_args = [*link_args, "--coverage"]
+        compile_args = [*compile_args, *_NET_COMPILE]
+        link_args = [*link_args, *_NET_LINK]
+        link_libraries = [*link_libraries, *(n for n in _NET_LIBRARIES if not _IS_MSVC)]
 
         objects = compiler.compile(
             sources,

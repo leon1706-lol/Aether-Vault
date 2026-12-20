@@ -7,11 +7,16 @@ hash in one call, then downloads only what's missing, in parallel.
 
 from __future__ import annotations
 
+import os
+
+import base64
+import hashlib
+import zlib
 import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from .exceptions import NetworkError, ValidationError
+from .exceptions import IntegrityFailedError, NetworkError, ValidationError
 
 DEFAULT_BRANCH_CANDIDATES = ("main", "master")
 _FETCH_WORKERS = 8
@@ -56,6 +61,31 @@ def resolve_project(client, name_or_id: str) -> dict:
     )
 
 
+MAX_COMMIT_PAYLOAD_BYTES = 256 * 1024 * 1024
+
+
+def verified_payload(row: dict) -> dict | None:
+    """The commit exactly as it was hashed, from a row's `payload`; None when the registry sends none (older rows
+    and registries). Raises `IntegrityFailedError` when it does not hash to the commit's own id."""
+    encoded = row.get("payload")
+    if not encoded:
+        return None
+    try:
+        inflater = zlib.decompressobj()
+        data = inflater.decompress(base64.b64decode(encoded, validate=True), MAX_COMMIT_PAYLOAD_BYTES)
+        sound = inflater.eof and hashlib.sha256(data).hexdigest() == row["hash"]
+        commit = json.loads(data) if sound else None
+    except (ValueError, zlib.error):
+        commit = None
+    if not isinstance(commit, dict):
+        raise IntegrityFailedError(f"Commit {str(row.get('hash'))[:12]} from the registry does not match its hash; "
+                                   "nothing from it was stored.")
+    commit["hash"] = row["hash"]
+    if row.get("signature"):
+        commit["signature"] = row["signature"]
+    return commit
+
+
 def normalize_commit_row(row: dict) -> dict:
     """Server commit row -> local `.av/commits/<hash>.json` shape.
 
@@ -66,6 +96,12 @@ def normalize_commit_row(row: dict) -> dict:
     would make cloned repos unable to verify commit signatures or resolve replay
     snapshots (both were silently lost in the first manual-debug pass of this feature).
     """
+    exact = verified_payload(row)
+    if exact is not None:
+        exact.setdefault("parents", [])
+        exact.setdefault("tags", [])
+        exact.setdefault("metrics", {})
+        return exact
     parents = list(row.get("parents") or [])
     if not parents and row.get("parent_hash"):
         parents = [row["parent_hash"]]
@@ -299,6 +335,27 @@ def _fetch_small_in_batches(repo_root: Path, client, to_download: list[tuple[str
     return got
 
 
+def _fetch_natively(repo_root: Path, client, hashes: list[str]) -> None:
+    """Downloads through the C++ client the native `av fetch` uses, when it behaves like this one: a plain registry
+    client, no proxy, no compression. A single object stays in Python, whose open connection is reused."""
+    from . import objstore
+    from .client import VaultClient
+    from .core import _get_aether_core
+
+    core = _get_aether_core()
+    if len(hashes) < 2 or type(client) is not VaultClient or client.insecure or core is None or not hasattr(core, "download_objects"):
+        return
+    names = ("AV_NO_NATIVE_NET", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy")
+    if any(os.environ.get(n) for n in names) or objstore.compression_enabled(repo_root):
+        return
+    token = client.session.headers.get("Authorization")
+    try:
+        core.download_objects(client.server_url, {"Authorization": token} if token else {}, 30,
+                              str(repo_root / ".av" / "objects"), hashes)
+    except (RuntimeError, OSError, ValueError):
+        pass
+
+
 def download_selected_objects(repo_root: Path, client, selected: dict, pool_size: int = 8) -> dict:
     """Downloads whatever `resolve_fetch_targets()` selected into `.av/objects`, without
     touching the working tree. One batch-check round trip for every part across every
@@ -335,7 +392,9 @@ def download_selected_objects(repo_root: Path, client, selected: dict, pool_size
             _require_reachable(client)
             _require_on_server(client, missing_hashes)
 
-        got = _fetch_small_in_batches(repo_root, client, to_download)
+        _fetch_natively(repo_root, client, missing_hashes)  # what it can't get, the Python path below does
+        got = {h for h in missing_hashes if (repo_root / ".av" / "objects" / h[:2] / h[2:]).exists()}
+        got |= _fetch_small_in_batches(repo_root, client, [t for t in to_download if t[1] not in got])
         failed: list[tuple[str, str]] = []
         for rel, h, size in to_download:
             if h in got:
@@ -430,17 +489,30 @@ def queue_history_for_remote(repo_root: Path, remote: str) -> None:
         queue_pending_push(repo_root, commit_hash, tip_ref.get(commit_hash), remote=remote)
 
 
+def adopt_remote(repo_root: Path) -> None:
+    """A repository that just got its first `origin` queues its whole history, so `av push` uploads all of it."""
+    from . import refs as _refs
+    from .core import ORIGIN
+    from .tags_sync import queue_tag
+
+    queue_history_for_remote(repo_root, ORIGIN)
+    for tag in _refs.tag_names(repo_root):
+        queue_tag(repo_root, tag, _refs.read_tag(repo_root, tag)["target"], remote=ORIGIN)
+
+
 def push_queued(repo_root: Path, *, remote: str | None = None, all_tags: bool = False, flush=None) -> dict:
     """Drains the push queue (and queued tags) for `remote`; THE shared body of `av push`
     and `Repo.push()`. `reachable` is None when nothing was pending (never probed)."""
     from . import refs as _refs
     from .client import VaultClient
-    from .core import ORIGIN, flush_pending_push, load_config, load_pending_push, resolve_remote
+    from .core import ORIGIN, flush_pending_push, load_config, load_pending_push, require_remote, resolve_remote
     from .tags_sync import flush_pending_tags, load_pending_tags, queue_tag
 
     flush = flush or flush_pending_push
     name = remote or ORIGIN
     cfg = load_config(repo_root)
+    if name == ORIGIN:
+        require_remote(cfg)
     client = VaultClient(*resolve_remote(repo_root, cfg, remote=name))
     if name != ORIGIN:
         queue_history_for_remote(repo_root, name)

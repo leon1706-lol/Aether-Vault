@@ -15,7 +15,7 @@ def _client(repo_root):
     from .client import VaultClient
 
     cfg = load_config(repo_root)
-    return VaultClient(cfg.get("remote_url", "http://localhost:8000"),
+    return VaultClient(cfg.get("remote_url", ""),
                        cfg.get("remote_api_token"))
 
 

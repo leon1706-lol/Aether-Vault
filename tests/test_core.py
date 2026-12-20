@@ -930,3 +930,19 @@ def test_safetensors_split_header_parsed_from_the_read_buffer(tmp_path):
     names = {l["name"]: l for l in layers}
     assert "wéight.α" in names and names["wéight.α"]["size"] == 8
     assert names["__header__"]["size"] == 8 + len(hb)
+
+
+@pytest.mark.parametrize("buffer_cap", [1024, 32 * 1024 * 1024])
+def test_stage_safetensors_hashes_a_large_file_on_two_threads(tmp_path, buffer_cap):
+    """Over 32 MiB the whole-file hash runs beside the layer hashes; a gap between tensors counts too."""
+    first, second = os.urandom(20 * 1024 * 1024 + 7), os.urandom(17 * 1024 * 1024)
+    gap = os.urandom(3 * 1024 * 1024)
+    header = json.dumps({"a": {"dtype": "U8", "shape": [len(first)], "data_offsets": [0, len(first)]},
+                         "b": {"dtype": "U8", "shape": [len(second)],
+                               "data_offsets": [len(first) + len(gap), len(first) + len(gap) + len(second)]}}).encode()
+    data = struct.pack("<Q", len(header)) + header + first + gap + second
+    model = tmp_path / "big.safetensors"
+    model.write_bytes(data)
+    result = aether_core.stage_safetensors(str(model), str(tmp_path / "objects"), buffer_cap)
+    assert result["whole_hash"] == hashlib.sha256(data).hexdigest()
+    assert [part["hash"] for part in result["parts"][1:]] == [hashlib.sha256(x).hexdigest() for x in (first, second)]

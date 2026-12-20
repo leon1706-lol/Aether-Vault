@@ -8,9 +8,9 @@ main.py (`_find_source_root`, `_update_readme_test_badge`) are accessed late-bou
 import datetime  # V1.6.0 (WS2.1): core.py no longer re-exports these via `import *` --
 import uuid       # this module's own stash-id generation needs them explicitly.
 
+from . import worktree
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import _collect_dirty_paths, _materialize_tree
-from .core import MissingObjectError, RepoLock, tree_missing_objects
+from .core import RepoLock
 from .pathsafe import validate_tree_paths
 
 
@@ -53,7 +53,7 @@ def commit(
     if not staged and not idx.removed:
         # Exit 11 (nothing_to_commit) via fail(), matching the exit-code registry and
         # av_sdk.Repo.commit()'s SDKError("nothing_to_commit").
-        fail(click.get_current_context(silent=True), "nothing_to_commit", "Nothing to commit",
+        fail(click.get_current_context(silent=True), "nothing_to_commit", "Nothing to commit: stage files with `av add PATH` first",
              data={"reason": "nothing_to_commit"})
 
     # Run linkage: an active run (av run start / AV_RUN_ID) rides the commit payload so
@@ -120,72 +120,54 @@ def commit(
 @click.argument("name", required=False)
 @click.argument("target", required=False)
 @click.option("--remote", "on_server", is_flag=True, help="With `delete NAME`: move the branch on the registry to the trash.")
-def branch(name: str | None, target: str | None, on_server: bool) -> None:
-    """List branches, create one, or `delete NAME --remote`."""
+@click.option("-d", "--delete", is_flag=True, help="Delete the local branch NAME (its commits stay).")
+@click.option("--force", is_flag=True, help="With --delete: also when the current branch doesn't have its commits.")
+def branch(name: str | None, target: str | None, on_server: bool, delete: bool, force: bool) -> None:
+    """List branches, create one, `-d NAME` to delete one, or `delete NAME --remote`."""
     repo_root = ensure_repo()
+    if delete:
+        if not name or target is not None or on_server:
+            fail(None, "validation", "Usage: av branch -d NAME", command="branch")
+        try:
+            tip = worktree.delete_branch(repo_root, name, force=force)
+        except worktree.WorktreeError as exc:
+            fail(None, "validation", exc.message, command="branch")
+        if current_output_mode() == "json":
+            emit_json(None, "branch", data={"deleted": name, "was": tip})
+            return
+        click.secho(f"Deleted branch '{name}'" + (f" (was {tip[:7]})" if tip else ""), fg="green")
+        return
     if target is not None or on_server:
         _delete_remote_branch(repo_root, name, target, on_server)
         return
-    heads_dir = repo_root / ".av" / "refs" / "heads"
     json_mode = current_output_mode() == "json"
 
     if not name:
-        head_path = repo_root / ".av" / "HEAD"
-        current = ""
-        if head_path.exists():
-            head_content = head_path.read_text().strip()
-            if head_content.startswith("ref: refs/heads/"):
-                current = head_content.split("/")[-1]
-
+        listed = worktree.list_branches(repo_root)
         if json_mode:
-            emit_json(None, "branch", data={
-                "branches": [{"name": br.name, "current": br.name == current}
-                            for br in sorted(heads_dir.iterdir(), key=lambda p: p.name)],
-            })
+            emit_json(None, "branch", data={"branches": listed})
             return
-        for br in heads_dir.iterdir():
-            if br.name == current:
-                click.secho(f"* {br.name}", fg="green")
+        for br in listed:
+            if br["current"]:
+                click.secho(f"* {br['name']}", fg="green")
             else:
-                click.echo(f"  {br.name}")
-    else:
-        head_path = repo_root / ".av" / "HEAD"
-        commit_hash = ""
-        if head_path.exists():
-            head_content = head_path.read_text().strip()
-            if head_content.startswith("ref: "):
-                ref_path = repo_root / ".av" / head_content.split(": ")[1]
-                if ref_path.exists():
-                    commit_hash = ref_path.read_text().strip()
-            else:
-                commit_hash = head_content
-
-        from . import refs as _refs
-
-        try:
-            _refs.validate_ref_name(name)
-        except ValueError as exc:
-            fail(None, "validation", str(exc), command="branch")
-        if "/" in name:
-            fail(None, "validation", f"invalid branch name '{name}': branches are flat (no '/'); tags may use '/'", command="branch")
-        if (heads_dir / name).exists():
-            fail(None, "validation", f"branch '{name}' already exists", command="branch")
-        if commit_hash:
-            _refs.write_ref(repo_root, f"refs/heads/{name}", commit_hash, f"branch: created from {commit_hash[:7]}")
-        else:
-            (heads_dir / name).parent.mkdir(parents=True, exist_ok=True)
-            (heads_dir / name).write_text("")
-        if json_mode:
-            emit_json(None, "branch", data={"created": name, "at": commit_hash or None})
-            return
-        click.secho(f"Created branch '{name}'", fg="green")
+                click.echo(f"  {br['name']}")
+        return
+    try:
+        commit_hash = worktree.create_branch(repo_root, name)
+    except worktree.WorktreeError as exc:
+        fail(None, "validation", exc.message, command="branch")
+    if json_mode:
+        emit_json(None, "branch", data={"created": name, "at": commit_hash})
+        return
+    click.secho(f"Created branch '{name}'", fg="green")
 
 
 def _delete_remote_branch(repo_root, action: str | None, name: str | None, on_server: bool) -> None:
     from . import admin_http
 
     if action != "delete" or not name or not on_server:
-        fail(None, "validation", "Usage: av branch delete NAME --remote (local branches are not deleted).",
+        fail(None, "validation", "Usage: av branch delete NAME --remote (for a local branch: av branch -d NAME).",
              command="branch")
     project_id = load_config(repo_root)["project_id"]
     data = admin_http.call(repo_root, "branch", "DELETE", f"/api/projects/{project_id}/branches/{name}",
@@ -207,169 +189,57 @@ def checkout(target: str, force: bool) -> None:
 
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", "http://localhost:8000"), cfg.get("remote_api_token"))
+    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
     json_mode = current_output_mode() == "json"
 
-    heads_dir = repo_root / ".av" / "refs" / "heads"
-    commit_hash = target
-    ref_name = None
-
-    if (heads_dir / target).exists():
-        commit_hash = (heads_dir / target).read_text().strip()
-        ref_name = target
-    else:
-        from .refs import RevisionError
-
-        try:
-            commit_hash = resolve_rev(repo_root, target)  # tag, HEAD~N, branch^, short hash
-        except RevisionError as exc:
-            if exc.reason == "ambiguous_revision":
-                raise
-
-    commit_file = None
     try:
-        commit_file = find_commit_file(repo_root, commit_hash)
-    except AmbiguousCommitHash as exc:
-        fail(None, "validation", exc.message, command="checkout")
-    except FileNotFoundError:
-        pass
-    commit_data = None
-
-    if commit_file is not None:
-        commit_hash = commit_file.stem
-        with open(commit_file, "r") as f:
-            commit_data = json.load(f)
-    elif client.server_available():
-        commit_file = repo_root / ".av" / "commits" / f"{commit_hash}.json"
-        commit_data = client.get_commit(commit_hash)
-        if commit_data:
-            with open(commit_file, "w") as f:
-                json.dump(commit_data, f)
-
-    if not commit_data:
-        fail(None, "validation", f"Commit '{target}' not found.", command="checkout")
-
-    repo_lock = RepoLock(repo_root).acquire()
-    click.get_current_context().call_on_close(repo_lock.release)
-    idx = Index(repo_root)
-
-    # Guard against silent data loss: checkout overwrites/deletes tracked working files.
-    # Refuse to proceed if there are uncommitted changes (modified/deleted tracked files
-    # or staged-but-uncommitted edits) or untracked files the target would overwrite, unless
-    # the user explicitly passes --force.
-    if not force:
-        dirty = _collect_dirty_paths(repo_root, idx, commit_data.get("tree", {}))
-        if dirty:
-            if not json_mode:
-                click.secho(
-                    "Error: You have uncommitted changes that would be overwritten by checkout:",
-                    fg="red",
-                )
-                for d in dirty[:20]:
-                    click.echo(f"  {d}")
-                if len(dirty) > 20:
-                    click.echo(f"  … and {len(dirty) - 20} more")
-                click.secho("Commit them, or re-run with --force to discard.", fg="yellow")
-            fail(None, "validation",
-                 "You have uncommitted changes that would be overwritten by checkout.",
-                 command="checkout", data={"dirty_paths": dirty[:20], "dirty_count": len(dirty)},
-                 quiet_text=True)
-
-    _materialize_tree(repo_root, client, commit_data.get("tree", {}), idx, verify=True)
-
-    from . import refs as _refs
-
-    _refs.set_head(repo_root, f"ref: refs/heads/{ref_name}" if ref_name else commit_hash,
-                   f"checkout: moving to {target}")
+        result = worktree.checkout(repo_root, client, target, force=force)
+    except worktree.WorktreeError as exc:
+        dirty = getattr(exc, "dirty", None)
+        if dirty and not json_mode:
+            click.secho("Error: You have uncommitted changes that would be overwritten by checkout:", fg="red")
+            for d in dirty[:20]:
+                click.echo(f"  {d}")
+            if len(dirty) > 20:
+                click.echo(f"  … and {len(dirty) - 20} more")
+            click.secho("Commit them, or re-run with --force to discard.", fg="yellow")
+        fail(None, "validation", exc.message, command="checkout", data=exc.data, quiet_text=bool(dirty))
 
     if json_mode:
-        emit_json(None, "checkout", data={"target": target, "commit_hash": commit_hash,
-                                          "branch": ref_name})
+        emit_json(None, "checkout", data=result)
         return
     click.secho(f"Checked out '{target}'", fg="green")
 
 
 @click.command()
-@click.option("--source", required=True, help="Commit hash (or unique prefix) to restore from.")
+@click.option("--source", required=True,
+              help="Where to restore from: a commit hash (or unique prefix), a tag, a branch, HEAD or HEAD~1.")
+@click.option("--force", is_flag=True, default=False, help="Overwrite changes that are in no commit (they are lost).")
 @click.argument("paths", nargs=-1, required=True)
-def restore(source: str, paths: tuple) -> None:
+def restore(source: str, force: bool, paths: tuple) -> None:
     """Restore only PATHS (files or directories) from a commit.
 
     Unlike checkout this leaves HEAD, the index and every other file alone, so a caller can
     recover a single artifact from a dirty tree; the path reads as modified until it is added.
     Nothing is written unless every PATH is in the commit and, with no server, all its objects
-    are here and intact. A missing or corrupt object fails with a non-zero exit.
+    are here and intact. A missing or corrupt object fails with a non-zero exit. A file with
+    changes that are in no commit is not overwritten without --force. HEAD is the commit you
+    are on, HEAD~1 the one before it.
     """
     from .client import VaultClient
 
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", "http://localhost:8000"), cfg.get("remote_api_token"))
-
-    from .refs import RevisionError
-
+    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
     try:
-        source = resolve_rev(repo_root, source)
-    except RevisionError as exc:
-        if exc.reason == "ambiguous_revision":
-            raise
-    try:
-        commit_file = find_commit_file(repo_root, source)
-    except AmbiguousCommitHash as exc:
-        fail(None, "validation", exc.message, command="restore")
-    except FileNotFoundError:
-        fail(None, "validation", f"Commit '{source}' not found.", command="restore")
-    with open(commit_file, "r") as f:
-        tree = json.load(f).get("tree", {})
-
-    selected: dict[str, dict] = {}
-    for raw in paths:
-        try:
-            prefix = Path(raw).resolve().relative_to(repo_root.resolve()).as_posix()
-        except ValueError:
-            fail(None, "validation", f"Path '{raw}' is outside the repository.", command="restore")
-        matches = {
-            rel: info for rel, info in tree.items()
-            if prefix == "." or rel == prefix or rel.startswith(prefix + "/")
-        }
-        if not matches:
-            fail(None, "validation", f"Path '{raw}' is not in commit {commit_file.stem[:7]}.",
-                 command="restore")
-        selected.update(matches)
-
-    if not client.server_available():
-        missing = tree_missing_objects(repo_root, selected, verify=True)
-        if missing:
-            raise MissingObjectError(
-                f"{len(missing)} file(s) can't be restored, their objects are missing or corrupt: "
-                f"{', '.join(sorted(missing)[:5])}. Nothing was written."
-            )
-    validate_tree_paths(selected)
-    for rel_path, info in selected.items():
-        materialize_file(repo_root, client, rel_path, info["hash"], info.get("layers", []), info.get("chunks", []), verify=True)
-    _refresh_restored_entries(repo_root, selected)
+        result = worktree.restore(repo_root, client, source, paths, force=force)
+    except worktree.WorktreeError as exc:
+        fail(None, "validation", exc.message, command="restore", data=exc.data)
 
     if current_output_mode() == "json":
-        emit_json(None, "restore", data={"source": commit_file.stem, "restored": sorted(selected),
-                                         "count": len(selected)})
+        emit_json(None, "restore", data=result)
         return
-    click.secho(f"Restored {len(selected)} file(s) from {commit_file.stem[:7]}", fg="green")
-
-
-def _refresh_restored_entries(repo_root: Path, restored: dict[str, dict]) -> None:
-    """Re-stat restored files whose index entry already names the restored hash, so `av status` reads clean afterwards
-    (status compares size/mtime only). Entries pointing at another hash stay modified."""
-    idx = Index(repo_root)
-    touched = False
-    for rel, info in restored.items():
-        entry = idx.entries.get(rel)
-        if entry is None or entry.get("staged") or entry.get("hash") != info["hash"]:
-            continue
-        st = (repo_root / rel).stat()
-        entry["size"], entry["mtime_ns"] = st.st_size, st.st_mtime_ns
-        touched = True
-    if touched:
-        idx.save()
+    click.secho(f"Restored {result['count']} file(s) from {result['source'][:7]}", fg="green")
 
 
 # ---------------------------------------------------------------------------
@@ -459,13 +329,33 @@ def _resolve_stash_file(repo_root: Path, stash_id: str | None) -> Path | None:
     return None
 
 
+def _changed_since_stash(repo_root, entries) -> list[str]:
+    """Files that now hold neither what was there right after the stash nor what the stash would write."""
+    changed = []
+    for entry in entries:
+        path = repo_root / entry["rel_path"]
+        if entry.get("base") and path.is_file() and hash_file_safe(str(path)) not in (entry["base"], entry["hash"]):
+            changed.append(entry["rel_path"])
+    return changed
+
+
+def _refuse_during_merge(repo_root) -> None:
+    if (repo_root / ".av" / "last_conflict.json").exists() or (repo_root / ".av" / "merge_state.json").exists():
+        from . import mergeflow
+
+        if mergeflow.in_progress(repo_root):
+            fail(None, "validation", "A merge is in progress: `av merge --continue` or `av merge --abort` first.",
+                 command="stash")
+
+
 def _stash_push(message: str | None) -> None:
     from .client import VaultClient
 
     repo_root = ensure_repo()
+    _refuse_during_merge(repo_root)
     idx = Index(repo_root)
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", "http://localhost:8000"), cfg.get("remote_api_token"))
+    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
     threshold_bytes = cfg.get("lfs_threshold_mb", 50) * 1024 * 1024
     json_mode = current_output_mode() == "json"
 
@@ -476,7 +366,7 @@ def _stash_push(message: str | None) -> None:
             fg="yellow",
         )
 
-    dirty_paths = staged + modified  # compute_status's branches are mutually exclusive
+    dirty_paths = staged + [rel for rel in modified if rel not in staged]
     if not dirty_paths:
         if json_mode:
             emit_json(None, "stash", data={"stashed": False, "reason": "nothing_to_stash",
@@ -493,7 +383,9 @@ def _stash_push(message: str | None) -> None:
     attr_rules = attributes.load_attributes(repo_root)
     for rel_path in dirty_paths:
         was_staged = rel_path in staged
-        if not was_staged:
+        # Edited after `add`: the added version is kept too, so pop brings back both (as Git does).
+        added = dict(idx.entries[rel_path]) if was_staged and rel_path in modified else None
+        if rel_path in modified:  # unstaged, or edited after `add`: what is on disk now is what must survive
             # Modified-but-unstaged: get its current content safely into the CAS first,
             # exactly the way `av add` would — so reverting the working copy below doesn't
             # lose it.
@@ -515,6 +407,9 @@ def _stash_push(message: str | None) -> None:
             "chunks": entry.get("chunks", []),
             "pointer": entry.get("pointer"),
             "was_staged": was_staged,
+            "base": head_tree.get(rel_path, {}).get("hash"),  # what pop expects to find
+            **({"added": {k: added.get(k) for k in ("hash", "size", "type", "pointer", "layers", "chunks")}}
+               if added else {}),
         })
 
         head_data = head_tree.get(rel_path)
@@ -580,10 +475,11 @@ def _stash_push(message: str | None) -> None:
     click.secho(f"Saved working directory state: stash@{{0}}{label}", fg="green")
 
 
-def _stash_apply_or_pop(stash_id: str | None, delete_after: bool) -> None:
+def _stash_apply_or_pop(stash_id: str | None, delete_after: bool, force: bool = False) -> None:
     from .client import VaultClient
 
     repo_root = ensure_repo()
+    _refuse_during_merge(repo_root)
     stash_file = _resolve_stash_file(repo_root, stash_id)
     json_mode = current_output_mode() == "json"
     if stash_file is None:
@@ -599,17 +495,26 @@ def _stash_apply_or_pop(stash_id: str | None, delete_after: bool) -> None:
         record = json.load(f)
 
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", "http://localhost:8000"), cfg.get("remote_api_token"))
+    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
     idx = Index(repo_root)
     head_tree = resolve_head_tree(repo_root)  # only needed for was_staged=False entries below
 
     validate_tree_paths(entry["rel_path"] for entry in record["entries"])
+    stashed = {entry["rel_path"]: {"hash": entry["hash"]} for entry in record["entries"]}
+    if not force and (lost := worktree._unrecorded(repo_root, stashed)):
+        fail(None, "validation",
+             f"{len(lost)} file(s) have changes that are in no commit and would be lost: {', '.join(lost[:5])}. "
+             "Commit them first, or re-run with --force to discard them. Nothing was written; the stash is kept.",
+             command="stash pop" if delete_after else "stash apply", data={"dirty_paths": lost[:20]})
+    if not force and (newer := _changed_since_stash(repo_root, record["entries"])):
+        fail(None, "validation",
+             f"{len(newer)} file(s) were changed since they were stashed: {', '.join(newer[:5])}. --force replaces them "
+             "with the stashed version (the newer one stays in history). Nothing was written; the stash is kept.",
+             command="stash pop" if delete_after else "stash apply", data={"dirty_paths": newer[:20]})
     for entry in record["entries"]:
         rel_path = entry["rel_path"]
         layers = entry.get("layers", [])
         chunks = entry.get("chunks", [])
-        # v1 doesn't attempt conflict detection against a dirty tree — this overwrites
-        # whatever's currently at rel_path, same caveat as the plan this was built from.
         materialize_file(repo_root, client, rel_path, entry["hash"], layers, chunks)
 
         if entry["was_staged"]:
@@ -636,6 +541,9 @@ def _stash_apply_or_pop(stash_id: str | None, delete_after: bool) -> None:
             new_entry["layers"] = layers
         if chunks:
             new_entry["chunks"] = chunks
+        if added := entry.get("added"):  # staged version in the index, the later edit stays in the file
+            new_entry = {**{k: v for k, v in added.items() if v}, "pointer": added.get("pointer"),
+                         "mtime_ns": 0, "staged": True}
         idx.entries[rel_path] = new_entry
 
     idx.save()
@@ -661,7 +569,7 @@ def stash(ctx: click.Context, message: str | None) -> None:
 
     Reverts the working tree to match HEAD — same scope as `git stash`: staged and modified
     tracked files, not untracked or deleted ones — so `checkout`/`branch` can proceed without
-    --force. `av stash pop` brings everything back exactly as it was, staged or not.
+    --force. `av stash pop` brings your latest file contents back, staged or not.
     """
     if ctx.invoked_subcommand is None:
         _stash_push(message)
@@ -705,16 +613,18 @@ def stash_list_cmd() -> None:
 
 @stash.command("pop")
 @click.argument("stash_id", required=False)
-def stash_pop_cmd(stash_id: str | None) -> None:
+@click.option("--force", is_flag=True, default=False, help="Overwrite changes that are in no commit (they are lost).")
+def stash_pop_cmd(stash_id: str | None, force: bool) -> None:
     """Apply the most recent (or a given) stash, then delete it."""
-    _stash_apply_or_pop(stash_id, delete_after=True)
+    _stash_apply_or_pop(stash_id, delete_after=True, force=force)
 
 
 @stash.command("apply")
 @click.argument("stash_id", required=False)
-def stash_apply_cmd(stash_id: str | None) -> None:
+@click.option("--force", is_flag=True, default=False, help="Overwrite changes that are in no commit (they are lost).")
+def stash_apply_cmd(stash_id: str | None, force: bool) -> None:
     """Apply the most recent (or a given) stash, keeping it for reuse."""
-    _stash_apply_or_pop(stash_id, delete_after=False)
+    _stash_apply_or_pop(stash_id, delete_after=False, force=force)
 
 
 @stash.command("drop")
@@ -796,7 +706,8 @@ def push(remote_name: str | None, all_tags: bool) -> None:
         click.secho("Nothing pending — all commits are synced.", fg="green")
         return
     if data["reachable"] is False:
-        click.secho("Error: Remote server is not reachable.", fg="red")
+        click.secho(f"The registry is not reachable. {data['still_queued']} commit(s) stay queued on this computer; "
+                    "run `av push` again when it is back.", fg="yellow")
         return
     if data["drained"]:
         click.secho(f"[OK] Pushed {data['drained']} commit(s) to {remote}", fg="green")

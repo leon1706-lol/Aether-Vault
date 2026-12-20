@@ -13,6 +13,126 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 278. A merge step or a file/folder swap could destroy or half-switch files
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-19)
+
+**Problem:** `merge --resolve`/`--continue`/`--abort` overwrote hand edits, and a folder where a file had to go crashed `checkout`/`merge`/`reset` halfway.
+**Fix:** Merge steps refuse to lose text that is in no commit (`av add` resolves by hand); the restore path checks for blockers before writing.
+**Verification:** `tests/lite/test_safety_messages.py`, found by the simulated usability study.
+
+---
+
+### 277. `merge`, `rm` and `stash` could destroy uncommitted text
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-19)
+
+**Problem:** `merge`/`pull` overwrote untracked files the other side tracked, `rm` deleted edited files, and `stash` after `add` plus a further edit kept only the staged version.
+**Fix:** All three refuse or keep the newest content; `rm --force` deletes on purpose.
+**Verification:** `tests/lite/test_safety_messages.py`, found by the simulated usability study.
+
+---
+
+### 276. A repository folder from someone else could write outside itself or run code
+
+**Severity:** 9/10 · **Status:** 🟢 `fixed` (2026-12-19)
+
+**Problem:** A crafted `.av/journal` wrote chosen text to chosen paths on the next command; a linked `.part` file redirected a download; installing AV Main or updating imported a `pip.py` lying in the current folder.
+**Fix:** Only records with a commit id and a `refs/heads/` name are replayed, a linked `.part` is removed, and pip runs from an empty folder.
+**Verification:** `tests/lite/test_received_repo.py` and a linked-part test for both download paths; found by the security review before release.
+
+---
+
+### 275. The website's Docker Hub pull command named a missing repository
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-19)
+
+**Problem:** The download section said `leon1706lol/aether-vault-engine`, which returns 404 on Docker Hub.
+**Fix:** Uses `12leon/aether-vault-engine`, the name the release workflow publishes.
+**Verification:** Docker Hub answers 200 for `12leon` and 404 for the old name.
+
+---
+
+### 274. `av clone` with a folder silently contacted localhost
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-19)
+
+**Problem:** Without `--remote-url`, `av clone ./repo` read the folder as a project name and asked `localhost:8000`, which answered with a token error.
+**Fix:** Folders are refused with an explanation, and AV Lite needs `--remote-url` or `AV_REMOTE_URL`.
+**Verification:** Tests cover folder-like arguments and a Lite clone without a registry, natively and in Python.
+
+---
+
+### 273. `av restore` destroyed uncommitted changes without a word
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-19)
+
+**Problem:** Restoring a path overwrote edits that were in no commit; they could not be recovered.
+**Fix:** It refuses and writes nothing unless `--force`; content that some commit holds is still overwritten freely.
+**Verification:** Found by the simulated usability study; tests cover edited, staged, committed and deleted files.
+
+---
+
+### 272. A rejected token crashed `av tag` instead of queueing the tag
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-19)
+
+**Problem:** The tag queue flush let a 401 from the registry escape, so creating or deleting a tag failed after the local change was already made.
+**Fix:** A rejected token leaves the tag queued, like an unreachable registry; plan and policy refusals still report why.
+**Verification:** An SDK test creates and deletes a tag against a protected registry without a token.
+
+---
+
+### 271. Native float text differed from Python's for some powers of two
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-19, before release)
+
+**Problem:** The C++ JSON writer printed one digit more than Python for values such as 2^-24 and left DEL unescaped, so a native commit with such a metric would have had a different id from Python's.
+**Fix:** The shortest-digits search also tries the neighbouring mantissas, and DEL is escaped.
+**Verification:** A hypothesis comparison with `json.dumps` and every power of two with its neighbours.
+
+---
+
+### 270. The launcher's hand-over to Python mangled arguments containing quotes
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-19)
+
+**Problem:** The Windows re-exec quoted an argument only when it contained a space and never escaped `"`, so `av commit -m 'say "hi"'` stored the message without its quotes.
+**Fix:** Arguments are quoted the way the C runtime parses them back.
+**Verification:** A test compares the commit made through the hand-over with the native one for a message with quotes and backslashes.
+
+---
+
+### 269. A token could travel over plain http to another machine
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-19)
+
+**Problem:** A remote set to `http://` on another host got the bearer token in the clear without any warning.
+**Fix:** The token is withheld unless the host is loopback or the remote was opted in with `--allow-insecure-auth`.
+**Verification:** Tests for both outcomes in the Python client and the launcher.
+
+---
+
+### 268. `av diff REF` ignored the reference
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-19)
+
+**Problem:** The argument was accepted and dropped, so the output always described the latest change.
+**Fix:** `av diff REF` compares REF with its parent.
+**Verification:** `tests/lite/test_artifact_diff.py`.
+
+---
+
+### 267. A repository's `daemon.enabled: false` did not stop the daemon from starting
+
+**Severity:** 3/10 Â· **Status:** ðŸŸ¢ `fixed` (2026-12-19)
+
+**Problem:** The launcher read `.av/config` only when the environment had already forced `use_only`, so with no `AV_DAEMON` set it spawned a daemon in repositories that opted out.
+**Fix:** The launcher always asks `enabled_mode` with the repository root.
+**Verification:** A test with `daemon.enabled: false` and no environment override asserts that nothing is spawned.
+
+---
+
 ### 266. An encoded parameter name swapped unsigned XML into a signed SAML logout
 
 **Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-19, before release)

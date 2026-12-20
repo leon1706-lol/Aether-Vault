@@ -284,3 +284,68 @@ def test_hero_has_one_fixed_link_per_os_and_only_windows_is_visible_without_scri
     assert [bool(hidden) for _, hidden, _ in links] == [False, True, True]
     assert all(url.startswith(site.DOWNLOAD) for _, _, url in links)
     assert "data-os-dl" not in site.download_parts(False)[0]
+
+
+# --- AV Lite (v1.14.0) -------------------------------------------------------------------------------------------
+
+LITE_HEADINGS = ["What is AV Lite?", "Who is it for?", "What can I do with it?", "How is it different from AV Main?",
+                 "How do I install it?", "Does it work offline?", "Can I use a remote?", "Can I later upgrade?",
+                 "What does it cost?", "What license applies?"]
+
+
+@pytest.fixture(scope="module")
+def built(tmp_path_factory):
+    out = tmp_path_factory.mktemp("site")
+    site.build(out, version="v1.14.0")
+    return {p.name: p.read_text(encoding="utf-8") for p in out.glob("*.html")}
+
+
+@pytest.mark.parametrize("live", [True, False])
+def test_download_section_offers_the_three_packages_lite_first(live):
+    hero, section = site.download_parts(live)
+    commands = re.findall(r'data-copy="(pip install [^"]*)"', section)
+    assert [c.replace("&quot;", '"') for c in commands] == [o["command"] for o in site.INSTALL["options"]]
+    assert section.index("Recommended") < section.index("AV Lite + AV Main")
+    assert "Upgrading from 1.13 or older?" in section and "AV Main: run your own registry" in section
+    assert ("releases/latest/download" in section) is live
+    assert ("Desktop installers are not published yet." in section) is not live
+    assert 'data-copy="pip install aether-vault-lite"' in hero and 'href="#download"' in hero
+
+
+def test_lite_page_answers_the_ten_questions_in_order(built):
+    page = built["lite.html"]
+    assert re.findall(r"<h2[^>]*>(.*?)</h2>", page) == LITE_HEADINGS
+    assert 'data-copy="pip install aether-vault-lite"' in page and 'href="#compare"' in page
+    assert not re.search(r"sign ?up|create an account", page, re.I)
+    assert 'content="AV Lite: local-first artifact version control' in page
+
+
+def test_products_navigation_and_footer_on_every_page(built):
+    for name, page in built.items():
+        nav, footer = page.split("<footer>")
+        assert 'href="lite.html">AV Lite</a>' in nav and ">AV Main</a>" in nav, name
+        assert 'href="lite.html">AV Lite</a>' in footer and ">AV Main</a>" in footer, name
+
+
+def test_homepage_has_the_lite_section_and_faq(built):
+    page = built["index.html"]
+    assert 'id="lite"' in page and page.index('id="lite"') < page.index('id="features"')
+    assert "Start small. Keep everything." in page
+    assert "<summary>What is AV Lite?</summary>" in page and "<summary>Lite or Main?</summary>" in page
+    assert "Not with AV Lite unless you add a remote." in page
+
+
+def test_edition_table_is_separate_from_plans_and_matches_editions(built):
+    pricing = built["pricing.html"]
+    assert pricing.index("<h2>Editions</h2>") < pricing.index('data-tab="individual"')
+    assert "Install AV Lite" in pricing
+    for page in (pricing, built["lite.html"]):
+        table = re.search(r'<table class="bench editions">.*?</table>', page, re.S).group(0)
+        rows = re.findall(r"<tr><th scope=row>(.*?)</th><td>(.*?)</td><td>(.*?)</td></tr>", table)
+        assert rows == [tuple(row) for row in site.editions.EDITION_TABLE]
+
+
+def test_the_product_is_only_ever_called_av_lite(built):
+    for name, page in built.items():
+        if name not in ("changelog.html", "problems.html"):
+            assert not re.search(r"Aether Lite|Lite Edition|AV-Lite", page), name

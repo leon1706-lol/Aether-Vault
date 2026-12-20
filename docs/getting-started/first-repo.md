@@ -1,5 +1,8 @@
 # Tutorial: one continuous operator + agent path
 
+!!! note "Using AV Lite?"
+    Follow [Your first AV Lite repository](../lite/first-repository.md); every step there works without a server.
+
 A single walkthrough covering the flows README's Quick Start only samples individually:
 `init` → train under a run → snapshot the environment → commit each checkpoint → promote
 past a policy gate → hand off to the next agent. Every command below is real and runs

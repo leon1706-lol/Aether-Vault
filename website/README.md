@@ -21,7 +21,11 @@ server's formula and both are tested against `tests/pricing_cases.json`.
 
 - `cloud_live: false` shows waitlist buttons; `true` shows the upgrade commands and **fails the build** while a legal
   detail is missing. Have the drafts checked by a lawyer before switching it on.
-- `downloads_live: false` offers `pip install` and Docker instead of installer links.
+- `downloads_live` only switches step 2 of `#download` (desktop installers); installing `av` and the Docker registry
+  are always shown.
+- The three install commands come from `webui/src/lib/installOptions.json` (`INSTALL` here), which the desktop app
+  shows too.
+- `templates/lite.html` is the AV Lite page; the edition table is `EDITION_TABLE` in `python/av_cli/editions.py`.
 - `site_url` may include a sub-path (GitHub Pages). For an own domain set it there; the build then writes `CNAME`.
 
 ## Pricing and legal pages (v1.11.0)

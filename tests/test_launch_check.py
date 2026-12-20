@@ -62,7 +62,7 @@ def test_the_command_reports_every_check_and_stores_the_result(wired, inbox, mon
     av("owner", "init", "--email", "boss@example.org", "--direct", "--key-file", str(key_file))
     assert owner_key.read(key_file)
     two_step()
-    av("owner", "login", "--email", "boss@example.org", "--url", "http://testserver", "--key-file", str(key_file))
+    av("owner", "login", "--email", "boss@example.org", "--url", "https://testserver", "--key-file", str(key_file))
     monkeypatch.setattr(cmd_owner, "_legal_gaps", lambda: ["name"])
     result = av("owner", "launch-check", "--legal-reviewed", "--vat-reviewed", code=15)
     checks = {c["id"]: c for c in result["error"]["data"]["checks"]} if "data" in result["error"] else \

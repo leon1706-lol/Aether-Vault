@@ -198,7 +198,7 @@ _TENANT_ID_DDL = "VARCHAR NOT NULL DEFAULT '00000000-0000-0000-0000-000000000001
 
 _LEGACY_COLUMNS = {
     "commits": {"extra_parents": "TEXT", "signature": "TEXT",
-                "env_snapshot_id": "TEXT", "tenant_id": _TENANT_ID_DDL},
+                "env_snapshot_id": "TEXT", "tenant_id": _TENANT_ID_DDL, "payload": "BYTEA"},
     # objects/trees: tenant_id joins their PRIMARY KEY on the normal migration-chain path,
     # but this map can only ADD a column, never a constraint change -- an adopted volume
     # ends up with the tenant_id column present but the OLD, un-widened PRIMARY KEY.

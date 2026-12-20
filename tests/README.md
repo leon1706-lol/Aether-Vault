@@ -1,6 +1,6 @@
 # tests
 
-Owns Aether-Vault's pytest suite: 4,876 tests across 342 files covering the CLI, the
+Owns Aether-Vault's pytest suite: 5,381 tests across 343 files covering the CLI, the
 C++ bindings, the live registry server, the plugins, and the webui logic. Run with
 `pytest tests/ -q` (or `av test`); the skip-summary hook prints WHY anything skipped.
 
@@ -118,3 +118,12 @@ the owner's real config or reaches a live registry (`conftest.py` points `HOME`/
 
 Server tests share `test_server`'s client, `test_accounts`' mail inbox and `test_trial_and_jobs`' cloud fixture; they need `docker compose up -d db redis`.
 `test_docs_complete.py` fails when a command, variable, exit code or plan is undocumented, or a price is typed by hand.
+
+## AV Lite
+
+`tests/lite/` covers the Lite edition: gating, the journal, transfers, the SDK and the editions. The CI job
+`lite-install` runs it against a real `aether-vault-lite` install.
+
+`test_native_*.py` compare the C++ paths with Python's byte for byte: `core` (paths, assembler, JSON text, inflate),
+`commit` and `remote` (need the registry), `net` (a scripted HTTP/TLS server) and `fallbacks` (every reason the launcher
+hands a command back). The C++ coverage and sanitizer jobs run them too.

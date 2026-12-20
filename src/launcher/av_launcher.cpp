@@ -61,6 +61,7 @@
 #include <cwctype>
 #endif
 
+#include "native_remote.h"
 #include "json.hpp"
 #include "sha256.h"
 // Generated (or, for a bare manual build, the committed placeholder) -- `#define
@@ -265,6 +266,42 @@ fs::path home_dir() {
     if (auto home = get_env("HOME")) return fs::u8path(*home);
     return fs::current_path();
 #endif
+}
+
+// daemon_common.enabled_mode's opt-outs.
+bool daemon_opted_out(const fs::path &repo_root) {
+    if (auto value = get_env("AV_DAEMON")) {
+        std::string s = *value;
+        std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return std::tolower(c); });
+        if (s == "0" || s == "false" || s == "no") return true;
+    }
+    std::ifstream in(repo_root / ".av" / "config", std::ios::binary);
+    json config = json::parse(in, nullptr, false);
+    return config.is_object() && config.contains("daemon") && config["daemon"].is_object() &&
+           config["daemon"].value("enabled", json(true)) == json(false);
+}
+
+// Whether this is AV Lite (editions.py): the environment, the user's setting, else a regular install whose
+// site-packages has `av_cli` but no `av_main`. An editable or unusual install counts as AV Main.
+bool lite_install(const fs::path &exe_path) {
+    if (auto value = get_env("AV_CLIENT_EDITION")) {
+        if (*value == "lite") return true;
+        if (*value == "main") return false;
+    }
+    std::ifstream in(home_dir() / ".aether-vault" / "config.json", std::ios::binary);
+    json config = json::parse(in, nullptr, false);
+    if (config.is_object() && config.contains("edition") && config["edition"].is_string()) {
+        if (config["edition"] == "lite") return true;
+        if (config["edition"] == "main") return false;
+    }
+    fs::path prefix = exe_path.parent_path().parent_path();
+    std::vector<fs::path> candidates = {prefix / "Lib" / "site-packages", prefix / "site-packages"};
+    std::error_code ignored;
+    for (const fs::directory_entry &entry : fs::directory_iterator(prefix / "lib", ignored))
+        candidates.push_back(entry.path() / "site-packages");
+    for (const fs::path &site : candidates)
+        if (fs::is_directory(site / "av_cli", ignored)) return !fs::exists(site / "av_main", ignored);
+    return false;
 }
 
 fs::path user_runtime_dir() {
@@ -682,6 +719,26 @@ void write_std_utf8(int fd, const std::string &text_in) {
 
 // -- fallback exec ---------------------------------------------------------------------
 
+#ifdef _WIN32
+// One argument as the Windows C runtime parses it back: quotes and the backslashes before them are escaped.
+std::wstring quote_windows_arg(const std::wstring &arg) {
+    if (!arg.empty() && arg.find_first_of(L" \t\n\v\"") == std::wstring::npos) return arg;
+    std::wstring out = L"\"";
+    std::size_t backslashes = 0;
+    for (wchar_t c : arg) {
+        if (c == L'\\') {
+            ++backslashes;
+            continue;
+        }
+        out.append(c == L'"' ? backslashes * 2 + 1 : backslashes, L'\\');
+        backslashes = 0;
+        out += c;
+    }
+    out.append(backslashes * 2, L'\\');
+    return out + L"\"";
+}
+#endif
+
 [[noreturn]] void fallback_exec(const std::vector<std::string> &argv, const fs::path &exe_path,
                                  const std::optional<fs::path> &repo_root,
                                  const std::string &reason) {
@@ -724,14 +781,7 @@ void write_std_utf8(int fd, const std::string &text_in) {
     std::wstring cmdline = L"\"" + target.wstring() + L"\"";
     if (target_is_dash_m) cmdline += L" -m av_cli.launcher";
     for (const auto &a : argv) {
-        std::wstring wa = utf8_to_wide(a);
-        // Minimal, conservative quoting -- good enough for the argv shapes this project's
-        // own CLI actually takes (paths, flags, simple values); not a general
-        // list2cmdline-equivalent implementation.
-        bool needs_quote = wa.empty() || wa.find(L' ') != std::wstring::npos;
-        cmdline += L" ";
-        if (needs_quote) cmdline += L"\"" + wa + L"\"";
-        else cmdline += wa;
+        cmdline += L" " + quote_windows_arg(utf8_to_wide(a));
     }
 
     STARTUPINFOW si{};
@@ -952,11 +1002,41 @@ int run(const std::vector<std::string> &argv) {
                     std::find(argv.begin(), argv.end(), "-h") != argv.end();
     std::optional<std::string> sub = first_subcommand(argv);
 
+    // commit, fetch, clone and pull run right here when they are the plain case; `why` says what Python must handle
+    // instead. `status` does too, but only when no daemon is going to answer it (below).
+    auto run_native = [&]() -> std::optional<int> {
+        std::string why;
+        if (std::optional<av::remote::Outcome> done = av::remote::run(argv, AV_LAUNCHER_VERSION, why)) {
+            trace("native " + *sub);
+#ifdef _WIN32
+            write_std_utf8(STD_OUTPUT_HANDLE, translate_newlines(done->out));
+#else
+            write_std_utf8(STDOUT_FILENO, done->out);
+#endif
+            return done->exit_code;
+        }
+        trace("native " + *sub + " handed to Python: " + why);
+        return std::nullopt;
+    };
+    // A Lite clone that names no registry is refused by Python, never sent to the default address.
+    bool unnamed_clone = sub && *sub == "clone" && !get_env("AV_REMOTE_URL") &&
+                         std::none_of(argv.begin(), argv.end(), [](const std::string &arg) {
+                             return arg.rfind("--remote-url", 0) == 0;
+                         }) && lite_install(exe_path);
+    if (!has_help && sub && !unnamed_clone &&
+        (*sub == "fetch" || *sub == "clone" || *sub == "pull" || *sub == "commit")) {
+        if (std::optional<int> code = run_native()) return *code;
+    }
+    const bool plain_status = !has_help && sub && *sub == "status";
+
     if (has_help || !sub || !is_allowed(*sub)) {
         fallback_exec(argv, exe_path, std::nullopt, "not_eligible");
     }
 
     if (truthy_env("AV_NO_DAEMON")) {
+        if (plain_status) {
+            if (std::optional<int> code = run_native()) return *code;
+        }
         fallback_exec(argv, exe_path, std::nullopt, "disabled");
     }
 
@@ -975,6 +1055,11 @@ int run(const std::vector<std::string> &argv) {
 
     std::ifstream disc_in(disc_path, std::ios::binary);
     if (!disc_in.good()) {
+        // Python would start a daemon here for AV Main. Where none is wanted (opted out, or AV Lite), status is
+        // answered natively; misjudging the edition only changes who computes the same output.
+        if (plain_status && (daemon_opted_out(*repo_root) || lite_install(exe_path))) {
+            if (std::optional<int> code = run_native()) return *code;
+        }
         fallback_exec(argv, exe_path, repo_root, "no_discovery_file");
     }
     json disc;

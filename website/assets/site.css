@@ -177,3 +177,11 @@ section{overflow-x:clip}
 .problem .meta{flex-wrap:wrap}
 @media(max-width:600px){.problem dl{grid-template-columns:minmax(0,1fr)}}
 footer p a{display:inline;margin:0}
+
+/* AV Lite: product nav label, install cards */
+.nav nav .navlabel{opacity:.6}
+@media(max-width:760px){.nav nav .navlabel{display:none}}
+.dl.install .col a{display:flex;justify-content:center;height:auto;min-height:40px;white-space:normal}
+.dl.install .col.recommended{border-color:var(--accent)}
+.tag{font:500 11px var(--font-mono);color:var(--accent);margin-left:.4rem}
+.editions th[scope=row]{text-align:left;font-weight:500}
