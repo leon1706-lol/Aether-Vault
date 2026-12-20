@@ -88,7 +88,7 @@ COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
 
 COPY --from=py-builder /wheels /wheels
 # Installs the whole dependency closure from the local wheels py-builder built, no network.
-RUN pip install --no-cache-dir --no-index --find-links /wheels "aether-vault[sso,saml,sign,s3,azure]" \
+RUN pip install --no-cache-dir --no-index /wheels/*.whl \
     && groupadd --gid 10001 av \
     && useradd --uid 10001 --gid av --no-create-home --home-dir /tmp --shell /usr/sbin/nologin av \
     && mkdir -p /data && chown av:av /data && chmod 750 /data
