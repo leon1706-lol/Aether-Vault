@@ -34,7 +34,7 @@ try {
   python -m venv .cleanvenv
   $py = Join-Path $work ".cleanvenv\Scripts\python.exe"
   if (-not (Test-Path $py)) { $py = Join-Path $work ".cleanvenv/bin/python" }
-  & $py -m pip install --quiet -e ".[dev,sci]"
+  & $py -m pip install --quiet -e ".[dev]" -e "packaging/aether-vault[sci]"
   if ($LASTEXITCODE -ne 0) { throw "install failed" }
   & $py -m pytest @($Selection -split ' ')
   $code = $LASTEXITCODE

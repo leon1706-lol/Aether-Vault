@@ -1,5 +1,11 @@
 # Concepts
 
+## Editions
+
+AV Lite and AV Main are one engine with one repository format. AV Lite is the local part; AV Main adds the registry
+server, research tools, runs, policies and enterprise administration. A repository records its format number (1 today),
+so an older `av` refuses to write to a format it does not know (exit code 25). See [Editions](../reference/editions.md).
+
 ## Commits and trees
 
 A commit records a flat **tree**: every tracked path maps to a content hash (and, for large files, to its layers or chunks), plus the

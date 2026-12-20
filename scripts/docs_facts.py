@@ -42,6 +42,13 @@ def _cli_leaf_count() -> int:
     return leaves(root, click.Context(root))
 
 
+def _lite_command_count() -> int:
+    """Read from the source, like the other facts: importing av_cli is not needed."""
+    text = (ROOT / "python" / "av_cli" / "editions.py").read_text(encoding="utf-8")
+    block = re.search(r'LITE_COMMANDS = frozenset\("""(.*?)"""', text, re.S)
+    return len(block.group(1).split()) if block else 0
+
+
 def _lean_specs() -> list[Path]:
     return sorted(p for p in (ROOT / "formal" / "AetherVaultFormal").glob("*.lean") if p.stem not in ("GenCases", "Smoke"))
 
@@ -61,6 +68,7 @@ def compute() -> dict[str, str]:
     return {
         "tests.files": str(len(list((ROOT / "tests").glob("test_*.py")))),
         "cli.commands": str(_cli_leaf_count()),
+        "editions.lite_commands": str(_lite_command_count()),
         "exit_codes.count": str(len(set(_assigned_dict_keys(ROOT / "python" / "av_cli" / "core.py", "_EXIT_CODES")))),
         "formal.specs": str(len(_lean_specs())),
         "formal.theorems": str(sum(len(_THEOREM.findall(p.read_text(encoding="utf-8"))) for p in _lean_specs())),

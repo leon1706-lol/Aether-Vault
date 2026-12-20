@@ -64,7 +64,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -84,7 +85,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -96,7 +98,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -116,7 +119,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -136,7 +140,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "the Account screen asks for the PIN itself, so it never passes through a command line"
+   "exempt": "the Account screen asks for the PIN itself, so it never passes through a command line",
+   "edition": "lite"
   },
   {
    "path": [
@@ -156,7 +161,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -187,7 +193,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "the Account screen asks for the PIN itself"
+   "exempt": "the Account screen asks for the PIN itself",
+   "edition": "lite"
   },
   {
    "path": [
@@ -207,7 +214,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "the Account screen asks for the PIN itself"
+   "exempt": "the Account screen asks for the PIN itself",
+   "edition": "lite"
   },
   {
    "path": [
@@ -236,7 +244,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -264,7 +273,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -308,7 +318,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -383,7 +394,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -467,7 +479,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -488,7 +501,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -539,7 +553,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -628,7 +643,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -691,7 +707,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -782,7 +799,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -794,7 +812,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -814,7 +833,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -834,7 +854,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -920,7 +941,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -940,7 +962,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -1051,7 +1074,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -1167,7 +1191,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -1207,7 +1232,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -1265,7 +1291,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -1310,7 +1337,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -1322,7 +1350,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -1334,7 +1363,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -1346,7 +1376,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -1366,7 +1397,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -1388,7 +1420,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -1408,7 +1441,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -1420,7 +1454,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -1445,7 +1480,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -1480,7 +1516,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -1515,7 +1552,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -1541,7 +1579,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -1567,7 +1606,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -1602,7 +1642,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -1690,12 +1731,49 @@
      "multiple": false,
      "flag": "--min-free-mb",
      "help": "With --lowmem: free RAM required before a benchmark starts (a benchmark that never gets it is reported as failed, never skipped silently)."
+    },
+    {
+     "name": "lite",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--lite",
+     "help": "Measure AV Lite's absolute budgets (benchmarks/lite_budgets.json) instead of the comparison: footprint, start-up, status, memory, add/commit and restore. Uses --repeat and --save-json."
+    },
+    {
+     "name": "check",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--check",
+     "help": "With --lite: exit 1 when a budget is exceeded. Budgets hold on the machine named in the file."
+    },
+    {
+     "name": "record_only",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--record-only",
+     "help": "With --lite: only report the numbers (CI, other machines)."
+    },
+    {
+     "name": "venv_path",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--venv",
+     "help": "With --lite: reuse this AV Lite virtualenv instead of installing one."
     }
    ],
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "developer tool for this repository"
+   "exempt": "developer tool for this repository",
+   "edition": "main"
   },
   {
    "path": [
@@ -1726,7 +1804,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -1757,7 +1836,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -1799,7 +1879,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -1821,7 +1902,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -1864,7 +1946,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -1886,7 +1969,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -1915,7 +1999,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -2021,7 +2106,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -2068,7 +2154,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -2103,7 +2190,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -2132,7 +2220,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -2152,13 +2241,14 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
     "branch"
    ],
-   "help": "List branches, create one, or `delete NAME --remote`.",
+   "help": "List branches, create one, `-d NAME` to delete one, or `delete NAME --remote`.",
    "params": [
     {
      "name": "name",
@@ -2182,12 +2272,31 @@
      "multiple": false,
      "flag": "--remote",
      "help": "With `delete NAME`: move the branch on the registry to the trash."
+    },
+    {
+     "name": "delete",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--delete",
+     "help": "Delete the local branch NAME (its commits stay)."
+    },
+    {
+     "name": "force",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--force",
+     "help": "With --delete: also when the current branch doesn't have its commits."
     }
    ],
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -2216,7 +2325,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -2272,7 +2382,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -2332,7 +2443,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -2352,7 +2464,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -2364,7 +2477,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -2391,7 +2505,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -2420,7 +2535,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -2451,7 +2567,20 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "capabilities"
+   ],
+   "help": "Show what can be used here, in four layers: installed software, repository, remote server and account.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Work",
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -2507,7 +2636,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -2563,7 +2693,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -2600,7 +2731,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -2662,7 +2794,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -2674,7 +2807,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -2696,7 +2830,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -2708,7 +2843,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -2720,7 +2856,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -2761,7 +2898,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -2783,7 +2921,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -2812,7 +2951,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -2832,7 +2972,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -2907,7 +3048,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -2959,7 +3101,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3011,7 +3154,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3036,7 +3180,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "shell setup"
+   "exempt": "shell setup",
+   "edition": "lite"
   },
   {
    "path": [
@@ -3058,7 +3203,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3087,7 +3233,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3137,7 +3284,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -3159,7 +3307,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3195,7 +3344,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3224,7 +3374,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3271,7 +3422,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3283,7 +3435,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3295,7 +3448,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3335,7 +3489,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3384,7 +3539,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3413,7 +3569,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3442,7 +3599,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3454,7 +3612,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -3485,7 +3644,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -3497,7 +3657,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -3509,7 +3670,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -3521,20 +3683,21 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
     "diff"
    ],
-   "help": "Semantic diff between two refs/commits (defaults: HEAD vs its parent).",
+   "help": "Compare two commits: `av diff` (HEAD with its parent), `av diff B` (B with its parent), `av diff A B`, optionally limited to `-- PATHS`.",
    "params": [
     {
-     "name": "target",
+     "name": "refs",
      "kind": "argument",
      "type": "text",
      "required": false,
-     "multiple": false
+     "multiple": true
     },
     {
      "name": "base_ref",
@@ -3543,7 +3706,25 @@
      "required": false,
      "multiple": false,
      "flag": "--from",
-     "help": "Compare TARGET against BASE instead of HEAD."
+     "help": "Compare REF (default HEAD) against this commit."
+    },
+    {
+     "name": "staged",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--staged",
+     "help": "Compare the staged files with HEAD: what the next commit will record."
+    },
+    {
+     "name": "working",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--working",
+     "help": "Compare the tracked files as they are now with HEAD, added or not."
     },
     {
      "name": "content",
@@ -3599,7 +3780,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -3621,7 +3803,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3669,7 +3852,44 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "edition"
+   ],
+   "help": "Show which edition is in effect (AV Lite or AV Main), or switch it.",
+   "params": [
+    {
+     "name": "setting",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--set",
+     "help": "Switch to AV Lite, AV Main (installs it after a confirmation) or back to automatic.",
+     "choices": [
+      "lite",
+      "main",
+      "auto"
+     ]
+    },
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "With --set main: install without asking."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Work",
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -3770,7 +3990,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3792,7 +4013,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3822,7 +4044,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3845,7 +4068,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3884,7 +4108,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3904,7 +4129,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3926,7 +4152,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -3962,7 +4189,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4002,7 +4230,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4022,7 +4251,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4060,7 +4290,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4080,7 +4311,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4135,7 +4367,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -4165,7 +4398,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -4176,7 +4410,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4188,7 +4423,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4210,7 +4446,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4222,13 +4459,36 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "fsck"
+   ],
+   "help": "Verify local objects, commits, branches and tags.",
+   "params": [
+    {
+     "name": "quick",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--quick",
+     "help": "Check that objects exist without rehashing their content."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Work",
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
     "gc"
    ],
-   "help": "Trigger garbage collection on the remote CAS server (or, with --compress/--decompress, repack the local store).",
+   "help": "Delete unused data.",
    "params": [
     {
      "name": "compress",
@@ -4247,12 +4507,40 @@
      "multiple": false,
      "flag": "--decompress",
      "help": "Instead of the remote run: store every object of this repo as raw bytes again."
+    },
+    {
+     "name": "local",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--local",
+     "help": "Instead of the remote run: delete local objects that nothing refers to."
+    },
+    {
+     "name": "dry_run",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--dry-run",
+     "help": "With --local: only report what would be deleted."
+    },
+    {
+     "name": "grace",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--grace",
+     "help": "With --local: keep unreferenced objects younger than this (for example 14d, 12h, 0s)."
     }
    ],
    "destructive": true,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -4273,7 +4561,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4348,7 +4637,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4360,7 +4650,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4372,7 +4663,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4392,7 +4684,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4418,8 +4711,9 @@
    ],
    "destructive": false,
    "bridge": true,
-   "section": "Runs",
-   "exempt": null
+   "section": "Work",
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -4430,8 +4724,9 @@
    "params": [],
    "destructive": false,
    "bridge": true,
-   "section": "Runs",
-   "exempt": null
+   "section": "Work",
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -4470,8 +4765,9 @@
    ],
    "destructive": false,
    "bridge": true,
-   "section": "Runs",
-   "exempt": null
+   "section": "Work",
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -4490,7 +4786,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "the screen itself shows each command's help"
+   "exempt": "the screen itself shows each command's help",
+   "edition": "lite"
   },
   {
    "path": [
@@ -4631,7 +4928,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4643,7 +4941,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4663,7 +4962,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4683,7 +4983,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4703,7 +5004,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4731,7 +5033,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4768,7 +5071,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4796,7 +5100,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4824,7 +5129,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4844,7 +5150,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4856,7 +5163,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4868,7 +5176,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4897,7 +5206,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4928,7 +5238,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4941,7 +5252,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -4962,7 +5274,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -5010,7 +5323,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -5057,7 +5371,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -5111,7 +5426,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -5178,7 +5494,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -5216,7 +5533,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -5238,7 +5556,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -5258,7 +5577,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -5278,7 +5598,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -5327,7 +5648,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -5397,7 +5719,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -5452,7 +5775,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -5490,7 +5814,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -5512,7 +5837,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -5532,7 +5858,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -5570,7 +5897,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -5592,7 +5920,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -5604,7 +5933,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -5666,7 +5996,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -5697,7 +6028,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -5708,7 +6040,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -5719,7 +6052,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -5758,7 +6092,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -5797,7 +6132,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "signing in is the Account screen"
+   "exempt": "signing in is the Account screen",
+   "edition": "lite"
   },
   {
    "path": [
@@ -5808,7 +6144,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -5865,7 +6202,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -5900,7 +6238,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -5956,7 +6295,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -6043,7 +6383,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -6064,7 +6405,7 @@
      "name": "target",
      "kind": "argument",
      "type": "text",
-     "required": true,
+     "required": false,
      "multiple": false
     },
     {
@@ -6110,7 +6451,7 @@
      "required": false,
      "multiple": false,
      "flag": "--force",
-     "help": "Bypass an armed branch policy for this merge (recorded in output)."
+     "help": "Bypass an armed branch policy (recorded in output); with --resolve, --continue or --abort, overwrite edits that are in no commit."
     },
     {
      "name": "conflict_report_path",
@@ -6120,12 +6461,40 @@
      "multiple": false,
      "flag": "--conflict-report",
      "help": "On conflict, also write the structured conflict report to this path (always written to .av/last_conflict.json regardless of this flag)."
+    },
+    {
+     "name": "resolve_path",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--resolve",
+     "help": "After a conflict: take one side of PATH (with --ours or --theirs)."
+    },
+    {
+     "name": "continue_merge",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--continue",
+     "help": "Create the merge commit once every conflict is resolved."
+    },
+    {
+     "name": "abort_merge",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--abort",
+     "help": "Forget the conflicting merge and restore this branch's files."
     }
    ],
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -6201,7 +6570,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -6259,7 +6629,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -6299,7 +6670,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -6332,7 +6704,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard"
+   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard",
+   "edition": "main"
   },
   {
    "path": [
@@ -6390,7 +6763,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard"
+   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard",
+   "edition": "main"
   },
   {
    "path": [
@@ -6430,7 +6804,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard"
+   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard",
+   "edition": "main"
   },
   {
    "path": [
@@ -6504,7 +6879,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard"
+   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard",
+   "edition": "main"
   },
   {
    "path": [
@@ -6517,7 +6893,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard"
+   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard",
+   "edition": "main"
   },
   {
    "path": [
@@ -6538,7 +6915,8 @@
    "destructive": true,
    "bridge": false,
    "section": null,
-   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard"
+   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard",
+   "edition": "main"
   },
   {
    "path": [
@@ -6550,7 +6928,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard"
+   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard",
+   "edition": "main"
   },
   {
    "path": [
@@ -6562,7 +6941,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard"
+   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard",
+   "edition": "main"
   },
   {
    "path": [
@@ -6602,7 +6982,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard"
+   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard",
+   "edition": "main"
   },
   {
    "path": [
@@ -6679,7 +7060,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard"
+   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard",
+   "edition": "main"
   },
   {
    "path": [
@@ -6702,7 +7084,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard"
+   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard",
+   "edition": "main"
   },
   {
    "path": [
@@ -6725,7 +7108,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard"
+   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard",
+   "edition": "main"
   },
   {
    "path": [
@@ -6854,7 +7238,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard"
+   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard",
+   "edition": "main"
   },
   {
    "path": [
@@ -6877,7 +7262,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard"
+   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard",
+   "edition": "main"
   },
   {
    "path": [
@@ -6962,7 +7348,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard"
+   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard",
+   "edition": "main"
   },
   {
    "path": [
@@ -6982,7 +7369,8 @@
    "destructive": true,
    "bridge": false,
    "section": null,
-   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard"
+   "exempt": "the owner's key stays in a terminal; the app's admin screen covers the dashboard",
+   "edition": "main"
   },
   {
    "path": [
@@ -6994,7 +7382,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7016,7 +7405,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7028,7 +7418,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7075,7 +7466,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7142,7 +7534,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7266,7 +7659,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7295,7 +7689,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7315,7 +7710,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7335,7 +7731,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7355,7 +7752,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7368,7 +7766,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7427,7 +7826,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7440,7 +7840,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7452,7 +7853,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7484,7 +7886,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7514,7 +7917,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7535,7 +7939,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7556,7 +7961,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7576,7 +7982,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7652,7 +8059,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7681,7 +8089,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7727,7 +8136,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7775,7 +8185,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -7814,7 +8225,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -7853,7 +8265,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -7945,7 +8358,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -8066,7 +8480,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -8205,7 +8620,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -8290,7 +8706,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -8400,7 +8817,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -8428,7 +8846,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -8448,7 +8867,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -8495,7 +8915,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -8524,7 +8945,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -8536,7 +8958,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -8549,7 +8972,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -8562,7 +8986,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -8585,7 +9010,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -8632,7 +9058,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -8661,7 +9088,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -8672,7 +9100,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -8699,7 +9128,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -8711,7 +9141,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -8731,7 +9162,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -8758,7 +9190,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -8780,12 +9213,22 @@
      "type": "text",
      "required": true,
      "multiple": false
+    },
+    {
+     "name": "allow_insecure_auth",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--allow-insecure-auth",
+     "help": "Send your access token to this remote even over plain http (a trusted network only)."
     }
    ],
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -8805,7 +9248,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -8824,7 +9268,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -8924,7 +9369,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -8975,7 +9421,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9015,7 +9462,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9089,7 +9537,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9144,7 +9593,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -9159,7 +9609,16 @@
      "required": true,
      "multiple": false,
      "flag": "--source",
-     "help": "Commit hash (or unique prefix) to restore from."
+     "help": "Where to restore from: a commit hash (or unique prefix), a tag, a branch, HEAD or HEAD~1."
+    },
+    {
+     "name": "force",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--force",
+     "help": "Overwrite changes that are in no commit (they are lost)."
     },
     {
      "name": "paths",
@@ -9172,7 +9631,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -9218,7 +9678,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -9260,7 +9721,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9295,7 +9757,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9337,7 +9800,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Policies",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9355,6 +9819,15 @@
      "help": "Stop tracking only; keep the file on disk."
     },
     {
+     "name": "force",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--force",
+     "help": "Delete files even when their content is in no commit (it is lost)."
+    },
+    {
      "name": "paths",
      "kind": "argument",
      "type": "text",
@@ -9365,7 +9838,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -9387,7 +9861,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9425,7 +9900,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9473,7 +9949,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9485,7 +9962,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9505,7 +9983,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9525,7 +10004,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9590,7 +10070,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9611,7 +10092,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9652,7 +10134,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9665,7 +10148,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9696,7 +10180,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9725,7 +10210,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9780,7 +10266,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9800,7 +10287,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9853,7 +10341,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9882,7 +10371,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9917,7 +10407,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9952,7 +10443,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -9990,7 +10482,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10101,7 +10594,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10136,7 +10630,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10158,7 +10653,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10170,7 +10666,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10200,7 +10697,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10221,7 +10719,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10274,7 +10773,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10314,7 +10814,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10345,7 +10846,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10385,7 +10887,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10422,7 +10925,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -10443,7 +10947,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -10458,12 +10963,22 @@
      "type": "text",
      "required": false,
      "multiple": false
+    },
+    {
+     "name": "force",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--force",
+     "help": "Overwrite changes that are in no commit (they are lost)."
     }
    ],
    "destructive": true,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -10483,7 +10998,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -10495,7 +11011,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -10510,12 +11027,22 @@
      "type": "text",
      "required": false,
      "multiple": false
+    },
+    {
+     "name": "force",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--force",
+     "help": "Overwrite changes that are in no commit (they are lost)."
     }
    ],
    "destructive": true,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -10537,7 +11064,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -10571,7 +11099,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -10582,7 +11111,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -10613,7 +11143,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10682,7 +11213,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10694,7 +11226,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10738,7 +11271,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10750,7 +11284,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10762,7 +11297,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10823,7 +11359,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10877,7 +11414,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10906,7 +11444,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10931,7 +11470,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10943,7 +11483,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10955,7 +11496,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -10976,7 +11518,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11026,7 +11569,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11039,7 +11583,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11069,7 +11614,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11090,7 +11636,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11109,7 +11656,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11151,7 +11699,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11209,7 +11758,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11221,7 +11771,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11286,7 +11837,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11306,7 +11858,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Runs",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11351,7 +11904,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -11371,7 +11925,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -11391,7 +11946,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -11411,7 +11967,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -11431,7 +11988,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11467,7 +12025,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11505,7 +12064,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11525,7 +12085,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11552,7 +12113,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11609,7 +12171,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11630,7 +12193,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11656,7 +12220,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11676,7 +12241,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11696,7 +12262,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11716,7 +12283,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11754,7 +12322,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11926,7 +12495,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "developer tool for this repository"
+   "exempt": "developer tool for this repository",
+   "edition": "main"
   },
   {
    "path": [
@@ -11973,7 +12543,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -11985,7 +12556,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12005,7 +12577,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12075,7 +12648,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12096,7 +12670,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12155,7 +12730,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Improvement loop",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12177,7 +12753,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12189,7 +12766,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12209,7 +12787,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12231,7 +12810,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -12253,7 +12833,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -12293,7 +12874,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12327,7 +12909,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Research",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12346,7 +12929,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -12412,7 +12996,44 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "upgrade",
+    "apply"
+   ],
+   "help": "Install AV Main if needed and record the repository format.",
+   "params": [
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Install AV Main without asking."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Work",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "upgrade",
+    "check"
+   ],
+   "help": "Report the edition, the repository format and which of its data needs AV Main.",
+   "params": [],
+   "destructive": true,
+   "bridge": true,
+   "section": "Work",
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -12450,7 +13071,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12470,7 +13092,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12482,7 +13105,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12502,7 +13126,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12522,7 +13147,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Team",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12550,7 +13176,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Work",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   },
   {
    "path": [
@@ -12607,7 +13234,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "runs until stopped and streams output"
+   "exempt": "runs until stopped and streams output",
+   "edition": "main"
   },
   {
    "path": [
@@ -12654,7 +13282,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12736,7 +13365,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12756,7 +13386,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12768,7 +13399,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12812,7 +13444,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12832,7 +13465,8 @@
    "destructive": true,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12852,7 +13486,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12872,7 +13507,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12892,7 +13528,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Operations",
-   "exempt": null
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -12913,7 +13550,8 @@
    "destructive": false,
    "bridge": false,
    "section": null,
-   "exempt": "starts the web UI the app already is"
+   "exempt": "starts the web UI the app already is",
+   "edition": "main"
   },
   {
    "path": [
@@ -12924,7 +13562,8 @@
    "destructive": false,
    "bridge": true,
    "section": "Cloud and billing",
-   "exempt": null
+   "exempt": null,
+   "edition": "lite"
   }
  ]
 }

@@ -20,6 +20,7 @@ REPO_BLOB = "https://github.com/leon1706-lol/Aether-Vault/blob/master"
 
 # wiki page -> (title, repo-relative source). Pages with no source are generated below.
 PAGES: dict[str, tuple[str, str]] = {
+    "AV-Lite": ("AV Lite", "docs/lite/index.md"),
     "Installation": ("Installation", "docs/getting-started/install.md"),
     "Quickstart": ("Quickstart", "docs/getting-started/15-minute-path.md"),
     "CLI-Overview": ("CLI overview", "docs/reference/cli.md"),
@@ -35,9 +36,10 @@ PAGES: dict[str, tuple[str, str]] = {
 SIDEBAR_ORDER = ["Home", *PAGES, "FAQ", "Phase-Log", "Known-Problems"]
 
 FAQ = [
+    ("What is AV Lite?", "The local-first edition: versioning on your own computer, with no server or account (`pip install aether-vault-lite`)."),
     ("Is it free?", "Free for noncommercial use under PolyForm Noncommercial 1.0.0; commercial use needs a license."),
     ("Does it work offline?", "Yes. Commits are local; pushes are queued in `.av/pending_push` and drained by `av push`."),
-    ("Does my data leave my machine?", "Only to the registry you run yourself. There is no hosted service and no telemetry."),
+    ("Does my data leave my machine?", "Not with AV Lite unless you add a remote. A remote is a registry you run or one you sign up for; there is no telemetry."),
     ("Which systems does it run on?", "Windows, macOS and Linux, Python 3.10 to 3.14."),
     ("I found a bug.", "Open an issue on GitHub; fixed and open problems are listed on [Known-Problems](Known-Problems)."),
 ]
@@ -85,6 +87,7 @@ def render_home(version: str, root: Path) -> str:
             f"training runs, built for autonomous training loops. Works offline, queues pushes, speaks JSON.\n\n"
             f"**Current release: {version}** · [Site]({SITE}) · [Documentation]({SITE}/docs/) · "
             f"[Changelog]({SITE}/changelog.html) · [Repository](https://github.com/leon1706-lol/Aether-Vault)\n\n"
+            f"New: [AV Lite](AV-Lite), local-first, no server.\n\n"
             f"## Pages\n\n{links}\n- [FAQ](FAQ)\n- [Phase log](Phase-Log)\n- [Known problems](Known-Problems)\n")
 
 

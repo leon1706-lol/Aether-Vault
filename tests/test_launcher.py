@@ -116,3 +116,23 @@ def test_main_never_raises_when_try_daemon_itself_errors(monkeypatch):
     monkeypatch.setattr(main_module, "run", lambda: ran.append(1))
     launcher.main()  # must not propagate the RuntimeError
     assert ran == [1]
+
+
+@pytest.mark.parametrize("opt_out, spawned", [(True, False), (False, True)])
+def test_a_repository_can_opt_out_of_auto_spawn(monkeypatch, tmp_path, opt_out, spawned):
+    """`.av/config` `daemon.enabled: false` was ignored because the config was only read when AV_DAEMON was set."""
+    import json
+
+    from python.av_cli import daemon_client
+
+    (tmp_path / ".av").mkdir()
+    (tmp_path / ".av" / "config").write_text(json.dumps({"daemon": {"enabled": False}} if opt_out else {}))
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("AV_NO_DAEMON", raising=False)
+    monkeypatch.delenv("AV_DAEMON", raising=False)
+    monkeypatch.setenv("AV_CLIENT_EDITION", "main")
+    spawns: list = []
+    monkeypatch.setattr(daemon_client, "call_daemon", lambda *a: None)
+    monkeypatch.setattr(daemon_client, "maybe_auto_spawn", lambda *a: spawns.append(a))
+    assert launcher._try_daemon(["status"]) is None
+    assert bool(spawns) is spawned

@@ -5,6 +5,7 @@ via `session_store.py` and picked up automatically by every other command throug
 `resolve_remote()` — a third credential path alongside `av auth *` and `av token *`.
 """
 
+from . import transport
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import current_output_mode, emit_json, fail, find_repo_root, load_config, resolve_remote
 from . import session_store
@@ -18,7 +19,7 @@ def _resolve_url(url_opt: str | None) -> str:
     repo_root = find_repo_root()
     if repo_root is not None:
         cfg = load_config(repo_root)
-        return cfg.get("remote_url", "http://localhost:8000")
+        return cfg.get("remote_url", "")
     return "http://localhost:8000"
 
 
@@ -133,6 +134,7 @@ def login(provider_id: str | None, url_opt: str | None, no_browser: bool) -> Non
         fail(ctx, "login_required", "Login was not completed in time -- run `av login` again.",
              command="login", data={"verification_uri_complete": verify_url, "user_code": device["user_code"]})
 
+    transport.check(url)
     whoami_resp = requests.get(f"{url}/api/auth/whoami", headers={"Authorization": f"Bearer {session_token}"}, timeout=10)
     who = whoami_resp.json() if whoami_resp.status_code == 200 else {}
 
@@ -178,6 +180,7 @@ def whoami() -> None:
         url = session["url"] if session else "http://localhost:8000"
         token = session["token"] if session else None
 
+    transport.check(url, token)
     headers = {"Authorization": f"Bearer {token}"} if token else {}
     try:
         resp = requests.get(f"{url}/api/auth/whoami", headers=headers, timeout=10)

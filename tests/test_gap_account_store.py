@@ -11,7 +11,7 @@ from python.av_cli import (account_api, accounts_store, admin_http, client, cmd_
                            owner_key)
 from python.av_cli.main import cli
 
-URL = "http://cloud.test"
+URL = "https://cloud.test"
 HEX = "a" * 64
 
 

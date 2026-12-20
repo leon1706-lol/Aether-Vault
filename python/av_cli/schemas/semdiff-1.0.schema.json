@@ -60,6 +60,23 @@
       }
     },
     "datasets": {"type": "array", "items": {"type": "string"}},
+    "artifacts": {
+      "type": "array",
+      "description": "v1.14.0+, additive. One row per added, removed, modified or renamed file.",
+      "items": {"type": "object", "required": ["path", "status", "size_before", "size_after", "stored_new_bytes"], "properties": {
+        "path": {"type": "string"}, "status": {"type": "string", "enum": ["added", "removed", "modified", "renamed"]},
+        "renamed_from": {"type": "string"}, "size_before": {"type": "integer"}, "size_after": {"type": "integer"},
+        "size_delta": {"type": "integer"}, "stored_new_bytes": {"type": "integer"}, "units": {"type": "string"},
+        "total_units": {"type": "integer"}, "reused_units": {"type": "integer"}, "reused_bytes": {"type": "integer"},
+        "reused_pct": {"type": "number"}, "sha256_before": {"type": ["string", "null"]},
+        "sha256_after": {"type": ["string", "null"]}, "tensors": {"type": "object"}, "text_diff": {"type": "string"},
+        "text_diff_truncated": {"type": "boolean"}, "first_difference": {"type": ["integer", "null"]}}}
+    },
+    "storage": {
+      "type": "object",
+      "description": "v1.14.0+, additive.",
+      "properties": {"logical_delta": {"type": "integer"}, "stored_new_bytes": {"type": "integer"}}
+    },
     "notebooks": {
       "type": "array",
       "description": "v1.8.0+, additive; only on `av diff` output, present when a notebook changed. Cell-level summary, outputs ignored.",

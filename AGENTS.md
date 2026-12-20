@@ -54,6 +54,7 @@ before starting the phase; say in the report whether the whole CI passed or what
 | Shared logic | `python/av_cli/core.py` (`commit_staged`, envelope helpers, exit codes) |
 | Semantic diffs | `python/av_cli/semdiff.py` |
 | Agent SDK | `python/av_sdk/` (`from av_sdk import Repo`) |
+| Editions and packaging | `python/av_cli/editions.py` (what is AV Lite vs AV Main), `repoformat.py`; `packaging/aether-vault/` (the Main package) |
 | Server | `python/av_server/server.py`, models in `models.py`, migrations in `migrations/versions/` |
 | Research toolkit | General: `cmd_inspect/units/sweep/compare/card/repro/machine.py`; domain heads `cmd_aero/physics/math/quant.py` with logic in `python/av_cli/domains/`, shared readers in `python/av_cli/sci/`; results recorded via `recording.record_report` -> `commit_scoped_paths` (see `docs/guide/research-toolkit.md`) |
 | Formal specs | `formal/` (Lean 4 + Mathlib; `av prove`); cases in `tests/formal_cases/`; inventory `formal/inventory.json`; matrix `development/verification.md` |
@@ -135,7 +136,9 @@ queued for `av push`. RSI additions: `budget_exhausted` (17, `av budget consume`
 limit), `frozen` (18, `av freeze on` pauses promotions/self-edits), `review_required`
 (19, `av improver promote`'s reviewer gate denied), `scope_denied` (20, server-side
 token-scope 403). `plan_required` (23, the plan ended or is full; queued work is kept) and `account_locked`
-(24, PIN lock on) come from accounts. `tenant_denied` (22, credential valid but doesn't own the target
+(24, PIN lock on) come from accounts. `format_unsupported` (25, repository written by a newer av),
+`integrity_failed` (26, data does not match its hash) and `edition_required` (27, needs AV Main; AV Lite agents get the
+core commands and the SDK) arrived in v1.14.0. `tenant_denied` (22, credential valid but doesn't own the target
 `project_id` — `AV_TENANCY_ENFORCE=1` only). `login_required` (21, `av login`'s SSO
 device-code flow timed out — distinct from `auth_failed`, a *rejected* not missing
 credential). Full table: `docs/agents/for-agents.md`.

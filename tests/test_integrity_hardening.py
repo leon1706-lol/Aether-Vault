@@ -136,6 +136,7 @@ def test_commit_is_queued_before_the_ref_moves(repo, unreachable_client, monkeyp
     from python.av_cli import fsutil
 
     real_write = fsutil.atomic_write_text
+    monkeypatch.setattr(core, "_persist_natively", lambda *args: False)  # the Python writer's order
 
     def spy(path, text, **kwargs):
         if Path(path).parent.name == "heads":
@@ -637,7 +638,8 @@ def test_restoring_a_file_to_its_committed_content_leaves_status_clean(repo):
     assert invoke("restore", "--source", "HEAD", "m.bin").exit_code == 0
     assert json.loads(invoke("--output", "json", "status").output)["data"]["modified"] == []
     (repo / "m.bin").write_text("edited")
-    assert invoke("restore", "--source", "HEAD", "m.bin").exit_code == 0
+    assert invoke("restore", "--source", "HEAD", "m.bin").exit_code == 15  # in no commit: kept
+    assert invoke("restore", "--source", "HEAD", "--force", "m.bin").exit_code == 0
     assert json.loads(invoke("--output", "json", "status").output)["data"]["modified"] == []
 
 

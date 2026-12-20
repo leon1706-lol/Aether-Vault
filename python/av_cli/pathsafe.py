@@ -65,7 +65,7 @@ def safe_repo_path(root: Path, rel: str, *, follow_final: bool = False) -> Path:
     dest = cur / parts[-1]
     try:
         final_is_link = _is_link(os.lstat(dest))
-    except FileNotFoundError:
+    except (FileNotFoundError, NotADirectoryError):  # the second: a parent is now a file, so there is nothing here
         final_is_link = False
     if final_is_link and not follow_final:
         raise UnsafePathError(f"unsafe path {rel!r}: the target is a link")

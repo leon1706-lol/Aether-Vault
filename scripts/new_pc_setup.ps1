@@ -34,7 +34,7 @@ $ErrorActionPreference = "Stop"
 
 # CUDA 13.2 builds of torch; NVIDIA publishes no Windows minimum for 13.x, so R595 or newer is the target.
 $MinDriverMajor = 595
-$Extras = "dev,sign,watch,sci,aero,physics,math,quant,pytorch"
+$Extras = "sign,watch,sci,aero,physics,math,quant,pytorch"
 
 $Tools = @(
     @{ Name = "winget"; Command = "winget"; Id = ""; Version = "--version" },
@@ -149,7 +149,7 @@ function Initialize-Project {
     Invoke-Checked "upgrade pip" { & $venvPython -m pip install --upgrade pip }
     # torch first, from the CUDA index, so the `pytorch` extra below finds it already satisfied (and never swaps in a CPU build).
     Invoke-Checked "install torch (CUDA 13.2 build)" { & $venvPython -m pip install torch --index-url $TorchIndex }
-    Invoke-Checked "install the project with its extras (compiles the C++ core)" { & $venvPython -m pip install -e ".[$Extras]" }
+    Invoke-Checked "install the project with its extras (compiles the C++ core)" { & $venvPython -m pip install -e ".[dev]" -e "packaging/aether-vault[$Extras]" }
     $webui = Join-Path $RepoPath "webui"
     if ((Test-Path (Join-Path $webui "package.json")) -and (Get-Command npm -ErrorAction SilentlyContinue)) {
         Push-Location $webui

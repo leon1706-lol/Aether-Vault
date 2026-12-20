@@ -558,6 +558,24 @@ BENCHMARK_NAMES = [
 ]
 
 
+def _lite_budgets(runs: int, check: bool, venv_path: str | None, save_json_out: str | None, json_mode: bool) -> None:
+    from benchmarks import lite
+
+    values = lite.run(runs, Path(venv_path) if venv_path else None)
+    budgets = lite.load_budgets()
+    over = lite.over_budget(values, budgets)
+    result = {"machine": budgets["machine"], "values": values, "budgets": budgets["budgets"], "over_budget": over}
+    if save_json_out:
+        Path(save_json_out).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    if check and over:
+        fail(None, "validation", "Over budget: " + "; ".join(over), command="benchmark", data=result)
+    if json_mode:
+        emit_json(None, "benchmark", data=result)
+        return
+    click.echo(lite.report(values, budgets))
+    click.echo(f"Budgets hold on: {budgets['machine']}")
+
+
 @click.command()
 @click.option("--only", "only", multiple=True,
               help=f"Only run these benchmarks by name (repeatable). Default: run all {len(BENCHMARK_NAMES)}. Names: {', '.join(BENCHMARK_NAMES)}.")
@@ -581,7 +599,17 @@ BENCHMARK_NAMES = [
                    "reported as failed, never skipped silently).")
 @click.option("--dump-results", "dump_results", type=click.Path(), default=None, hidden=True,
               help="Internal (--lowmem child): write the full results to this JSON file instead of a report.")
+@click.option("--lite", "lite", is_flag=True, default=False,
+              help="Measure AV Lite's absolute budgets (benchmarks/lite_budgets.json) instead of the comparison: "
+                   "footprint, start-up, status, memory, add/commit and restore. Uses --repeat and --save-json.")
+@click.option("--check", "check", is_flag=True, default=False,
+              help="With --lite: exit 1 when a budget is exceeded. Budgets hold on the machine named in the file.")
+@click.option("--record-only", "record_only", is_flag=True, default=False,
+              help="With --lite: only report the numbers (CI, other machines).")
+@click.option("--venv", "venv_path", type=click.Path(exists=True, file_okay=False), default=None,
+              help="With --lite: reuse this AV Lite virtualenv instead of installing one.")
 def benchmark(
+    lite: bool, check: bool, record_only: bool, venv_path: str | None,
     only: tuple, vs_tools: tuple, markdown_out: str | None, save_json_out: str | None,
     baseline_path: str | None, repeat: int, no_daemon: bool, lowmem: bool, min_free_mb: int,
     dump_results: str | None,
@@ -595,7 +623,7 @@ def benchmark(
     json_mode = current_output_mode() == "json"
     if no_daemon:
         os.environ["AV_NO_DAEMON"] = "1"
-    elif os.environ.get("AV_NO_DAEMON") and not json_mode:
+    elif os.environ.get("AV_NO_DAEMON") and not json_mode and not lite:
         click.secho(
             "WARNING: AV_NO_DAEMON is set in this shell -- av numbers will NOT reflect the "
             "product default (native launcher + auto-spawned daemon). Unset it, or pass "
@@ -622,6 +650,11 @@ def benchmark(
 
     if str(source_root) not in sys.path:
         sys.path.insert(0, str(source_root))
+    if lite:
+        _lite_budgets(repeat, check and not record_only, venv_path, save_json_out, json_mode)
+        return
+    if check or record_only or venv_path:
+        fail(None, "validation", "--check, --record-only and --venv go with --lite.", command="benchmark")
     from benchmarks.tool_runner import (
         compare_to_baseline,
         daemon_mode_label,

@@ -6,11 +6,14 @@
   <strong>The version-control layer built for continuous & autonomous AI training.</strong>
 </p>
 
+<p align="center">Start with <a href="docs/lite/index.md"><strong>AV Lite</strong></a>: local, offline, no server. Grow into AV Main when you need it.</p>
+
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.10%2B-FF8C00?style=flat-square&labelColor=1A1A1A&logo=python&logoColor=white" alt="Python 3.10+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20NC-0097E8?style=flat-square&labelColor=1A1A1A" alt="PolyForm Noncommercial"></a>
   <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fleon1706-lol.github.io%2FAether-Vault%2Fbadges%2Ftests.json&style=flat-square&labelColor=1A1A1A" alt="Tests">
   <img src="https://img.shields.io/pypi/v/aether-vault?style=flat-square&labelColor=1A1A1A&label=pypi&logo=pypi&logoColor=white&color=FF8C00" alt="PyPI">
+  <img src="https://img.shields.io/pypi/v/aether-vault-lite?style=flat-square&labelColor=1A1A1A&label=pypi%20lite&logo=pypi&logoColor=white&color=FF8C00" alt="PyPI (AV Lite)">
   <img src="https://img.shields.io/badge/docker-ghcr.io%2Faether--vault--engine-2496ED?style=flat-square&labelColor=1A1A1A&logo=docker&logoColor=white" alt="Docker">
 </p>
 
@@ -43,14 +46,15 @@
   <img src="https://img.shields.io/badge/Material%20for%20MkDocs-4B5563?style=flat-square&labelColor=1A1A1A&logo=materialformkdocs&logoColor=white" alt="Material for MkDocs">
 </p>
 
-Aether-Vault is not git for big files. It is version control purpose-built for machine-learning work: **code + weights + datasets** in one atomic commit that checks out identically on any machine. Throughput comes from a **C++17 core** that hashes multi-gigabyte files in parallel and splits safetensors into per-layer shards. Storage is **deduplicated by construction** — identical layers across fine-tune epochs and identical chunks across saves store once, locally and on the registry alike. The **FastAPI registry** serves any number of independent projects from a single Dockerized engine, backed by **PostgreSQL** Merkle trees and **RedisBloom** O(1) existence checks. Agents are first-class operators: stable **JSON envelopes**, a single-writer **Python SDK**, resumable **event streams**, and **.avh v2 context memory** so the next agent inherits intent without API calls. Start at [AGENTS.md](AGENTS.md). The pure decision logic (merge, policy and review gates, authorization, ignore rules, chunking, the audit chain and more) is specified in **Lean 4** and checked against the real Python and C++ on every test run; the documentation site is at <https://leon1706-lol.github.io/Aether-Vault/>.
+Aether-Vault is not git for big files. It is version control purpose-built for machine-learning work: **code + weights + datasets** in one atomic commit that checks out identically on any machine. It comes in two editions that share one engine and one repository format: **AV Lite** (`pip install aether-vault-lite`) is the local-first edition, with versioning, deduplication, layer splitting, history, restore, integrity checks and a remote client, and needs no server, account or background service; **AV Main** (`pip install aether-vault`) adds the registry server, research tools, runs, policies and enterprise administration. A repository made with AV Lite opens in AV Main without conversion. Throughput comes from a **C++17 core** that hashes multi-gigabyte files in parallel and splits safetensors into per-layer shards. Storage is **deduplicated by construction** — identical layers across fine-tune epochs and identical chunks across saves store once, locally and on the registry alike. In AV Main, the **FastAPI registry** serves any number of independent projects from a single Dockerized engine, backed by **PostgreSQL** Merkle trees and **RedisBloom** O(1) existence checks. Agents are first-class operators: stable **JSON envelopes**, a single-writer **Python SDK**, resumable **event streams**, and **.avh v2 context memory** so the next agent inherits intent without API calls. Start at [AGENTS.md](AGENTS.md). The pure decision logic (merge, policy and review gates, authorization, ignore rules, chunking, the audit chain and more) is specified in **Lean 4** and checked against the real Python and C++ on every test run; the documentation site is at <https://leon1706-lol.github.io/Aether-Vault/>.
 
 <!-- AV:STATUS_START -->
 | At a glance | Count | Where to look |
 |---|---|---|
-| Commands / exit codes | <!--fact:cli.commands-->358<!--/fact--> / <!--fact:exit_codes.count-->15<!--/fact--> | [CLI reference](docs/reference/cli.md) |
+| Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->49<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
+| Commands / exit codes | <!--fact:cli.commands-->363<!--/fact--> / <!--fact:exit_codes.count-->18<!--/fact--> | [CLI reference](docs/reference/cli.md) |
 | Published JSON schemas | <!--fact:schemas.count-->16<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
-| Test files | <!--fact:tests.files-->342<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
+| Test files | <!--fact:tests.files-->343<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
 | Formal specs / theorems | <!--fact:formal.specs-->37<!--/fact--> / <!--fact:formal.theorems-->340<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
 | Fuzz targets | <!--fact:fuzz.targets-->21<!--/fact--> Python, plus C++ libFuzzer | [`fuzz/`](fuzz/) |
 | Benchmarks | <!--fact:benchmarks.count-->9<!--/fact--> vs Git LFS, DVC, MLflow | [`BENCHMARKS.md`](development/BENCHMARKS.md) |
@@ -62,6 +66,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
 
 | What | Try it |
 |---|---|
+| Start local with AV Lite: no server, no account, upgrade in place | `pip install aether-vault-lite` |
 | One commit for code, weights and data; offline-safe | `av commit -m "baseline" --metric val_loss=0.034` |
 | Several accounts on one computer, each with a PIN | `av account create work` |
 | A free shared project for three people on your own server | join code, then `av account add --url URL` |
@@ -74,6 +79,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
 
 ## Known Limitations
 
+- **Upgrading from 1.13 or older** needs `pip uninstall aether-vault` first, once.
 - **The paid plans are not on sale yet.** Payments were only tested against a stand-in, never a provider's sandbox or live API.
 - **A 4-digit PIN protects against casual use**, not against someone who copies your files: there are only 10,000 combinations.
 - **License** — PolyForm Noncommercial, so the OpenSSF Best Practices "FLOSS license" criterion is deliberately unmet.
@@ -82,6 +88,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
 
 - [Headline features](#headline-features)
 - [Known Limitations](#known-limitations)
+- [AV Lite](#av-lite)
 - [Install](#install)
 - [Quickstart](#quickstart)
 - [Pricing](#pricing)
@@ -107,6 +114,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
     - [`av branch`](#av-branch)
     - [`av budget`](#av-budget)
     - [`av canary`](#av-canary)
+    - [`av capabilities`](#av-capabilities)
     - [`av card`](#av-card)
     - [`av checkout`](#av-checkout)
     - [`av clone`](#av-clone)
@@ -123,11 +131,13 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
     - [`av diff`](#av-diff)
     - [`av docs`](#av-docs)
     - [`av doctor`](#av-doctor)
+    - [`av edition`](#av-edition)
     - [`av env`](#av-env)
     - [`av eval`](#av-eval)
     - [`av fetch`](#av-fetch)
     - [`av file`](#av-file)
     - [`av freeze`](#av-freeze)
+    - [`av fsck`](#av-fsck)
     - [`av gc`](#av-gc)
     - [`av graph`](#av-graph)
     - [`av handoff`](#av-handoff)
@@ -195,6 +205,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
     - [`av units`](#av-units)
     - [`av unstage`](#av-unstage)
     - [`av update`](#av-update)
+    - [`av upgrade`](#av-upgrade)
     - [`av verify`](#av-verify)
     - [`av watch`](#av-watch)
     - [`av webui`](#av-webui)
@@ -222,10 +233,27 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
 - [Release Process](#release-process)
 - [Roadmap](#roadmap)
 
+## AV Lite
+
+AV Lite keeps versions of models, datasets and code on your own computer, with no server, account or background service.
+
+```bash
+pip install aether-vault-lite
+```
+
+It includes add, commit with metrics, history, branches, tags, merge, artifact comparison, restore, integrity check,
+local cleanup, push/pull/fetch/clone, the Python SDK and JSON output. The registry server, research tools, runs,
+policies and enterprise administration stay in AV Main: `av edition --set main` adds them, and your repository does not
+change. Guide: [`docs/lite/`](docs/lite/index.md). Full command split: [Editions](docs/reference/editions.md).
+
+---
+
 ## Install
 
 ```bash
-pip install aether-vault                                      # CLI + registry server + plugins
+pip install aether-vault-lite                                 # AV Lite: local, no server
+pip install aether-vault                                      # AV Lite + AV Main: registry, research, enterprise
+pip install "aether-vault[all]"                               # everything, with all integrations
 docker pull ghcr.io/leon1706-lol/aether-vault-engine:latest   # engine image (registry + dashboard)
 docker pull 12leon/aether-vault-engine:latest                 # same image on Docker Hub
 ```
@@ -233,8 +261,12 @@ docker pull 12leon/aether-vault-engine:latest                 # same image on Do
 | Requirement | Notes |
 |---|---|
 | Python 3.10+ | for the `av` CLI |
-| Docker + Compose | only for Local mode's registry and Web UI; `av init` detects it |
+| Docker + Compose | only for AV Main's local registry and Web UI; `av init` detects it |
 | C++ build tools + CMake | only if pip builds from source (no prebuilt wheel for your platform) |
+
+Upgrading from 1.13 or older: remove the old package once with `pip uninstall -y aether-vault`, then
+`pip install aether-vault`. If `av` stopped working after an upgrade:
+`pip install --force-reinstall --no-deps aether-vault-lite`.
 
 Development install:
 
@@ -242,9 +274,24 @@ Development install:
 git clone https://github.com/leon1706-lol/Aether-Vault
 cd Aether-Vault
 pip install -e .[dev]
+pip install --no-deps -e packaging/aether-vault   # makes it AV Main
 ```
 
 ## Quickstart
+
+AV Lite, no server:
+
+```bash
+pip install aether-vault-lite
+av init
+av add train.py model.safetensors
+av commit -m "baseline" --metric val_loss=0.034
+av log
+av remote add origin https://registry.example.com   # later, if you want a copy elsewhere
+av push
+```
+
+With AV Main, `av init --mode local` also starts a registry and web dashboard on this computer:
 
 ```bash
 av init --mode local --yes --no-repl              # anonymous local repository
@@ -285,7 +332,7 @@ What happens on your machine (the registry, sync and release flow is diagrammed 
 ```mermaid
 graph TD
     Plugins("av_plugins<br>(Lightning · Transformers · vanilla PyTorch callbacks)")
-    CLI("av_cli<br>(version control · sync · run/env/policy · research toolkit ·<br>registry/audit/admin · RSI control plane · dev tools)")
+    CLI("av_cli<br>(version control · sync · run/env/policy · research toolkit ·<br>edition/upgrade/fsck · registry/audit/admin · RSI control plane · dev tools)")
     CPP("aether_core (C++)<br>(splits safetensors, CDC-chunks checkpoints,<br>hashes in parallel — AV_THREADS/--threads)")
     LocalDAG(".av/<br>(commits · branch refs · Merkle index · pointers)")
     PendingQ("pending_push queue<br>(.av/pending_push — offline-resilient commits)")
@@ -310,11 +357,13 @@ graph TD
 
 | Module | What it owns | Docs |
 |---|---|---|
-| `python/av_cli/` | The `av` CLI: commands, local DAG/CAS, sync, merge, chunking, signing, doctor | [README](python/av_cli/README.md) |
+| `python/av_cli/` | The `av` CLI: commands, local DAG/CAS, sync, merge, chunking, signing, doctor, editions and capabilities (`editions.py`) | [README](python/av_cli/README.md) |
 | `python/av_server/` | FastAPI CAS registry (PostgreSQL + RedisBloom) | [README](python/av_server/README.md) |
 | `python/av_plugins/` | Lightning / Transformers / MLflow / PyTorch auto-commit callbacks | [README](python/av_plugins/README.md) |
+| `packaging/aether-vault/` | The `aether-vault` package: AV Main's dependencies and the `av_main` marker | [README](packaging/aether-vault/README.md) |
+| `docs/lite/` | AV Lite guide | [index](docs/lite/index.md) |
 | `src/` | C++17 core (`aether_core`): hashing, safetensors split, CDC chunker | [README](src/README.md) |
-| `tests/` | 4,876-test suite across 342 files | [README](tests/README.md) |
+| `tests/` | 6,175-test suite across 343 files | [README](tests/README.md) |
 | `webui/` | Next.js dashboard incl. Weight Diff, Playwright E2E | [README](webui/README.md) |
 | `desktop/` | Tauri desktop app around the web UI, self-updating from GitHub Releases | [README](desktop/README.md) |
 | `benchmarks/` | Nine cross-tool benchmarks vs Git LFS / DVC / MLflow | [README](benchmarks/README.md) |
@@ -405,7 +454,7 @@ with AetherVaultCheckpointer("checkpoints/", tag="experiment-1", dataset_paths="
 
 ## Test Suite
 
-The full suite (`av test` or `pytest tests/ -q`) runs 4,876 tests across 342 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
+The full suite (`av test` or `pytest tests/ -q`) runs 6,175 tests across 343 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
 
 | Test type | What it checks | Run | In CI |
 |---|---|---|---|
@@ -598,7 +647,7 @@ Subscription, users and storage limit.
 av branch [OPTIONS] [NAME] [TARGET]
 ```
 
-List branches, create one, or `delete NAME --remote`.
+List branches, create one, `-d NAME` to delete one, or `delete NAME --remote`.
 
 #### `av budget`
 
@@ -625,6 +674,14 @@ Capability canaries: fixed checks that must not regress before an improver promo
 - **`register`:** Register NAME as a canary suite loaded from FILE (JSON: {"checks": [...]}).
 - **`run`:** Evaluate NAME's checks against HEAD's metrics and report the result to the registry.
 - **`status`:** Show the most recent canary result for an improver version.
+
+#### `av capabilities`
+
+```text
+av capabilities [OPTIONS]
+```
+
+Show what can be used here, in four layers: installed software, repository, remote server and account. Installing AV Main does not by itself give an account permission to use every hosted service.
 
 #### `av card`
 
@@ -766,10 +823,10 @@ This computer.
 #### `av diff`
 
 ```text
-av diff [OPTIONS] [TARGET]
+av diff [OPTIONS] [[A] B] [-- PATHS...]
 ```
 
-Semantic diff between two refs/commits (defaults: HEAD vs its parent).
+Compare two commits: `av diff` (HEAD with its parent), `av diff B` (B with its parent), `av diff A B`, optionally limited to `-- PATHS`.
 
 #### `av docs`
 
@@ -788,6 +845,14 @@ av doctor [OPTIONS]
 ```
 
 Diagnose common repo and environment problems. Read-only by default; pass --fix to repair what's safely recoverable, or --fix --dry-run to preview.
+
+#### `av edition`
+
+```text
+av edition [OPTIONS]
+```
+
+Show which edition is in effect (AV Lite or AV Main), or switch it. Repositories are never converted.
 
 #### `av env`
 
@@ -845,13 +910,21 @@ Global per-project kill-switch: freeze to stop all writes except rollback.
 - **`on`:** Freeze the project: only reads and rollback remain permitted.
 - **`status`:** Show whether this project is frozen.
 
+#### `av fsck`
+
+```text
+av fsck [OPTIONS]
+```
+
+Verify local objects, commits, branches and tags. Exit 26 when something is damaged or missing.
+
 #### `av gc`
 
 ```text
 av gc [OPTIONS]
 ```
 
-Trigger garbage collection on the remote CAS server (or, with --compress/--decompress, repack the local store).
+Delete unused data. --local cleans this repository (try --local --dry-run first: it deletes nothing); without it, the remote registry's storage is collected (AV Main).
 
 #### `av graph`
 
@@ -1052,7 +1125,7 @@ Mathematics research: Lean 4 projects and symbolic equivalence.
 #### `av merge`
 
 ```text
-av merge [OPTIONS] TARGET
+av merge [OPTIONS] [TARGET]
 ```
 
 Merge another branch or commit into the current branch. Tree-level three-way merge against the nearest common ancestor: per file, whichever side changed wins; if BOTH sides changed the same file differently, the merge aborts cleanly and lists the conflicts for --ours/--theirs to resolve.
@@ -1550,6 +1623,17 @@ av update [OPTIONS]
 
 Check for, and optionally install, the latest aether-vault release.
 
+#### `av upgrade`
+
+```text
+av upgrade [OPTIONS] COMMAND [ARGS]...
+```
+
+Check or apply the step from AV Lite to AV Main. History, branches, tags and project identity stay as they are.
+
+- **`apply`:** Install AV Main if needed and record the repository format.
+- **`check`:** Report the edition, the repository format and which of its data needs AV Main.
+
 #### `av verify`
 
 ```text
@@ -1816,7 +1900,8 @@ Show the identity the currently configured registry resolves you as.
 
 ## Roadmap
 
-- No open items; shipped milestones live in the [CHANGELOG](development/CHANGELOG.md) and GitHub Releases.
+- Evaluate whether the shared engine can be licensed more permissively, after the legal review (decides AV Lite's licence long-term).
+- Shipped milestones live in the [CHANGELOG](development/CHANGELOG.md) and GitHub Releases.
 - **Enterprise surface** (SSO, SCIM, RBAC, multi-tenancy, audit chain, HA, DR, metrics) is a functional demo of the architecture, not a sold or operated product. Still missing: Terraform/OpenTofu module, a drilled Kubernetes story (the Helm chart is schema-verified only), a hosted offering, and billing.
 
 ---

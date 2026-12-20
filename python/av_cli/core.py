@@ -55,6 +55,8 @@ from typing import TYPE_CHECKING
 
 import click
 
+from . import editions, journal, repoformat, transport
+
 if TYPE_CHECKING:
     from .client import VaultClient
 
@@ -70,6 +72,8 @@ from .exceptions import (
 from .fsutil import (
     RepoLock,
     atomic_write_json,
+    applying,
+    replaying,
     atomic_write_json_compact,
     atomic_write_text,
     find_commit_file,
@@ -96,8 +100,11 @@ from .exceptions import (
     AmbiguousCommitHash,
     BadMetricError,
     CorruptStateError,
+    IntegrityFailedError,
     MissingObjectError,
+    PathInTheWayError,
     NetworkError,
+    NoRemoteError,
     ReportedValidationError,
     StorageError,
     UnsafePathError,
@@ -542,23 +549,31 @@ def iter_working_files(root: Path, repo_root: Path | None = None):
     (well under budget), vs. ~900ms when a real multi-hundred-line `.gitignore` from an
     unrelated ancestor directory gets accidentally walked into the comparison for every file.
     """
+    for dpath, _, name in _walk_working(root, repo_root):
+        yield dpath / name
+
+
+def _walk_working(root: Path, repo_root: Path | None = None):
+    """`iter_working_files` as (folder, folder's path below `root` with a trailing slash, file name): status compares
+    names as text, which is several times faster than taking every `Path` apart again."""
     repo_root = repo_root if repo_root is not None else (find_repo_root() or root)
     avignore_patterns = load_avignore_patterns(repo_root)
     gitignore_rules = load_gitignore_rules(repo_root)
     default_ignores = _default_ignores_enabled()
 
-    def _rel_posix(p: Path) -> str | None:
-        # `root` isn't always under repo_root (a caller can pass an unrelated path) --
-        # gitignore matching is simply skipped for a path outside repo_root rather than
-        # crashing the whole walk over an edge case .avignore/default-dir matching never
-        # needed to care about (they only ever look at the bare name).
-        try:
-            return p.relative_to(repo_root).as_posix()
-        except ValueError:
-            return None
+    # `root` isn't always under repo_root (a caller can pass an unrelated path): gitignore matching is then skipped
+    # (.avignore and the default folders only ever look at the bare name).
+    try:
+        below = root.relative_to(repo_root).as_posix()
+        below = "" if below == "." else below + "/"
+    except ValueError:
+        below, gitignore_rules = "", []
+    skip = len(os.path.join(str(root), ""))
 
     for dirpath, dirnames, files in os.walk(root):
         dpath = Path(dirpath)
+        folder = dirpath[skip:].replace(os.sep, "/")
+        folder = folder + "/" if folder else ""
         if observer is not None:  # the full listing, before anything is filtered out
             observer.folder(dpath, dirnames, files)
         kept_dirnames = []
@@ -569,10 +584,8 @@ def iter_working_files(root: Path, repo_root: Path | None = None):
                 continue
             if _matches_avignore(d, avignore_patterns):
                 continue
-            if gitignore_rules:
-                rel = _rel_posix(dpath / d)
-                if rel is not None and _is_gitignored(rel, d, True, gitignore_rules):
-                    continue
+            if gitignore_rules and _is_gitignored(below + folder + d, d, True, gitignore_rules):
+                continue
             kept_dirnames.append(d)
         # Sorted, not insertion order -- os.walk's own order is filesystem-dependent (NTFS
         # and ext4 don't agree), which made `.av/index` key order vary by machine even
@@ -586,11 +599,9 @@ def iter_working_files(root: Path, repo_root: Path | None = None):
                 continue
             if _matches_avignore(f, avignore_patterns):
                 continue
-            if gitignore_rules:
-                rel = _rel_posix(dpath / f)
-                if rel is not None and _is_gitignored(rel, f, False, gitignore_rules):
-                    continue
-            yield dpath / f
+            if gitignore_rules and _is_gitignored(below + folder + f, f, False, gitignore_rules):
+                continue
+            yield dpath, folder, f
 
 
 def visible_working_file(repo_root: Path):
@@ -629,6 +640,18 @@ def find_repo_root() -> Path | None:
 
 
 
+def configured_remote(cfg: dict) -> str | None:
+    """The repository's remote, or None: a repository without one is a normal, local-only state."""
+    return cfg.get("remote_url") or None
+
+
+def require_remote(cfg: dict) -> str:
+    url = configured_remote(cfg)
+    if url is None:
+        raise NoRemoteError("This repository has no remote. Add one with `av remote add origin URL`.")
+    return url
+
+
 def ensure_repo() -> Path:
     repo_root = find_repo_root()
     if not repo_root:
@@ -637,8 +660,24 @@ def ensure_repo() -> Path:
         # --output json instead of styled text. get_current_context(silent=True) is safe
         # here — every real caller runs inside a live click command invocation.
         fail(click.get_current_context(silent=True), "not_a_repo",
-             "Not an Aether-Vault repository (or any of the parent directories).")
+             "Not an Aether-Vault repository (or any of the parent directories). Create one with `av init`.")
+    check_format(repo_root)
+    journal.recover_on_open(repo_root)  # re-applies commits a crash left only in the journal
     return repo_root
+
+
+def check_format(repo_root: Path, command: str | None = None) -> None:
+    """Refuses to write to a repository made by a newer av; read-only commands warn and continue."""
+    problem = repoformat.problem(load_config(repo_root))
+    if problem is None:
+        return
+    ctx = click.get_current_context(silent=True)
+    if command is None and ctx is not None:
+        command = ctx.find_root().invoked_subcommand
+    if command in repoformat.READ_ONLY_COMMANDS:
+        click.echo(f"Warning: {problem} Reading still works.", err=True)
+        return
+    fail(ctx, "format_unsupported", problem)
 
 
 # V1.6.0: a single `av commit`/`av add` invocation calls load_config() 2-3 times (once
@@ -657,6 +696,12 @@ def ensure_repo() -> Path:
 _config_cache: dict[str, tuple[int, int, dict]] = {}
 
 
+def _opted_in(cfg: dict) -> dict:
+    """Registers the remotes this config lets receive credentials over plain http."""
+    transport.allow_from_config(cfg)
+    return cfg
+
+
 def load_config(repo_root: Path) -> dict:
     config_path = repo_root / ".av" / "config"
     if config_path.exists():
@@ -665,7 +710,7 @@ def load_config(repo_root: Path) -> dict:
             cache_key = str(config_path)
             cached = _config_cache.get(cache_key)
             if cached is not None and cached[0] == st.st_mtime_ns and cached[1] == st.st_size:
-                return copy.deepcopy(cached[2])
+                return _opted_in(copy.deepcopy(cached[2]))
             with open(config_path, "r") as f:
                 cfg = json.load(f)
             # Repos initialized before per-project separation was added have no
@@ -681,7 +726,7 @@ def load_config(repo_root: Path) -> dict:
                 save_config(repo_root, cfg)  # also refreshes the cache entry, see below
                 return copy.deepcopy(cfg)
             _config_cache[cache_key] = (st.st_mtime_ns, st.st_size, copy.deepcopy(cfg))
-            return cfg
+            return _opted_in(cfg)
         except (json.JSONDecodeError, OSError) as exc:
             print(f"Warning: Failed to load config, using defaults: {exc}", file=sys.stderr)
     import uuid  # V1.6.0 (WS2.1): only reached when .av/config doesn't exist yet (no repo
@@ -720,6 +765,36 @@ def _is_network_error(exc: BaseException) -> bool:
     return requests_mod is not None and isinstance(exc, requests_mod.exceptions.RequestException)
 
 
+def _main_only_command(path: str) -> click.Command:
+    """Stands in for a command AV Lite does not have: any arguments, one answer (exit 27)."""
+    def refuse(**_kwargs) -> None:
+        fail(None, "edition_required", editions.requirement_message(), command=path)
+
+    return click.Command(path.split()[-1], callback=refuse, add_help_option=False, help="Needs AV Main. What it does: https://aether-vault.app/docs/reference/editions/",
+                         params=[click.Argument(["args"], nargs=-1, type=click.UNPROCESSED)],
+                         context_settings={"ignore_unknown_options": True, "allow_extra_args": True})
+
+
+class EditionGroup(click.Group):
+    """A Lite command group with some Main-only subcommands: in Lite those are hidden and answer `edition_required`."""
+
+    def list_commands(self, ctx: click.Context) -> list[str]:
+        return [n for n in super().list_commands(ctx) if not (editions.is_lite() and n in editions.MAIN_SUBCOMMANDS[self.name])]
+
+    def get_command(self, ctx: click.Context, name: str):
+        cmd = super().get_command(ctx, name)
+        if cmd is not None and name in editions.MAIN_SUBCOMMANDS[self.name] and editions.is_lite():
+            return _main_only_command(f"{self.name} {name}")
+        return cmd
+
+
+def require_main(what: str, command: str, instead: str = "") -> None:
+    """For a Lite command's Main-only option. `instead` names what Lite does have."""
+    if editions.is_lite():
+        hint = f"\n\n{instead}" if instead else ""
+        fail(None, "edition_required", editions.requirement_message(what) + hint, command=command)
+
+
 class _AuthRetryGroup(click.Group):
     """`cli`'s class — catches AuthenticationError from *any* subcommand in one place
     rather than wrapping each server-talking command individually. Re-runs the command
@@ -741,9 +816,21 @@ class _AuthRetryGroup(click.Group):
     _LAZY_LOADERS: dict = {}
 
     def list_commands(self, ctx: click.Context | None) -> list[str]:
-        return sorted(set(self.commands) | set(self._LAZY_LOADERS))
+        names = sorted(set(self.commands) | set(self._LAZY_LOADERS))
+        if editions.is_lite():
+            return [n for n in names if editions.is_lite_command(n)]
+        return names
+
+    def format_commands(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
+        super().format_commands(ctx, formatter)
+        hidden = len(set(self.commands) | set(self._LAZY_LOADERS)) - len(self.list_commands(ctx))
+        if hidden:
+            formatter.write_paragraph()
+            formatter.write_text(f"{hidden} more commands in AV Main: av capabilities")
 
     def get_command(self, ctx: click.Context | None, name: str):
+        if name in self._LAZY_LOADERS and name not in editions.LITE_COMMANDS and editions.is_lite():
+            return _main_only_command(name)
         cmd = self.commands.get(name)
         if cmd is not None:
             return cmd
@@ -808,6 +895,8 @@ class _AuthRetryGroup(click.Group):
         # exception" without ever triggering the import ourselves.
         try:
             return super().invoke(ctx)
+        except IntegrityFailedError as exc:
+            fail(ctx, "integrity_failed", exc.message)
         except ReportedValidationError as exc:
             extra = {"candidates": exc.candidates} if getattr(exc, "candidates", None) else {}
             fail(ctx, "validation", exc.message, data={"reason": exc.reason, **extra})
@@ -966,9 +1055,17 @@ def queue_pending_push(repo_root: Path, commit_hash: str, ref_name: str | None, 
     """Append a commit/ref pair to the pending-push queue, once per (commit, remote):
     `_finalize_commit` queues ahead of the ref move and its failure paths may queue again.
     An entry for the default remote carries no `remote` key, so old queues read unchanged."""
+    def queued(entries: list[dict]) -> bool:
+        return any(e.get("commit_hash") == commit_hash and _entry_remote(e) == remote for e in entries)
+
+    if not applying() and journal.pending(repo_root):
+        if queued(load_pending_push(repo_root)):
+            return
+        # Before the queue lock: the commit writer takes the repository lock first, then this one.
+        journal.checkpoint(repo_root)
     with RepoLock(repo_root, "queue.lock"):
         pending = load_pending_push(repo_root)
-        if any(entry.get("commit_hash") == commit_hash and _entry_remote(entry) == remote for entry in pending):
+        if queued(pending):
             return
         entry = {"commit_hash": commit_hash, "ref_name": ref_name}
         if remote != ORIGIN:
@@ -981,6 +1078,7 @@ def remove_pending_push(repo_root: Path, commit_hashes: set[str], remote: str = 
     """Drops delivered commits of `remote` from whatever the queue holds now, so an entry
     another process (or another remote) queued meanwhile survives. Returns what is left
     for every remote."""
+    journal.checkpoint(repo_root)
     with RepoLock(repo_root, "queue.lock"):
         remaining = [entry for entry in load_pending_push(repo_root)
                      if not (entry.get("commit_hash") in commit_hashes and _entry_remote(entry) == remote)]
@@ -1273,6 +1371,42 @@ def compare_meta_safe(path: str, exp_size: int, exp_mtime: int) -> bool:
     return meta["exists"] and meta["size"] == exp_size and meta["mtime_ns"] == exp_mtime
 
 
+def same_content(repo_root: Path, rel_path: str, entry: dict) -> bool:
+    """Whether a file whose time changed still holds the indexed bytes (`touch`, `cp -r`). The hash is remembered in
+    `.av/touched.json`, so a large file is read once per change."""
+    meta = get_file_meta_safe(str(repo_root / rel_path))
+    if not meta["exists"] or meta["size"] != entry.get("size"):
+        return False
+    memo_path = repo_root / ".av" / "touched.json"
+    try:
+        memo = json.loads(memo_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        memo = {}
+    stamp = [meta["size"], meta["mtime_ns"]]
+    if memo.get(rel_path, [])[:2] != stamp:
+        memo[rel_path] = [*stamp, hash_file_safe(str(repo_root / rel_path))]
+        try:
+            atomic_write_json(memo_path, memo)
+        except OSError:
+            pass  # only a cache: the next look hashes again
+    return memo[rel_path][2] == entry.get("hash")
+
+
+def _assemble_natively(repo_root: Path, target_root: Path, rel_path: str, file_hash: str, pieces: list) -> bool:
+    """The C++ core's verified, atomic write (shared with the native launcher). False when it cannot do this one
+    (no extension, a missing, compressed or damaged object): the Python body then repairs or reports it."""
+    core = _get_aether_core()
+    if core is None or not hasattr(core, "assemble_file"):
+        return False
+    parts = [(digest, -1 if piece.get("size") is None else piece["size"],
+              -1 if piece.get("offset") is None else piece["offset"]) for digest, piece in pieces]
+    try:
+        core.assemble_file(str(repo_root / ".av" / "objects"), str(target_root), rel_path, file_hash, parts)
+    except (RuntimeError, OSError, TypeError, ValueError):
+        return False
+    return True
+
+
 def materialize_file(
     repo_root: Path,
     client: "VaultClient",
@@ -1344,6 +1478,9 @@ def materialize_file(
             _copy_verified(dest, path, h)
             return
         pieces, kind = [(h, {})], "object"
+
+    if _assemble_natively(repo_root, target_root or repo_root, rel_path, h, [] if kind == "object" else pieces):
+        return
 
     import secrets
 
@@ -1822,8 +1959,10 @@ def _init_repo_structure(repo_root: Path, extra_config: dict | None = None) -> N
     (av_dir / "commits").mkdir(parents=True, exist_ok=True)
 
     save_config(repo_root, {
+        "format": repoformat.REPO_FORMAT,
         "lfs_threshold_mb": 50,
-        "remote_url": "http://localhost:8000",
+        # AV Lite starts without a registry; `av remote add origin URL` adds one.
+        **({} if editions.is_lite() and not (extra_config or {}).get("remote_url") else {"remote_url": "http://localhost:8000"}),
         "project_id": uuid.uuid4().hex,
         "project_name": repo_root.name,
         **(extra_config or {}),
@@ -1864,22 +2003,23 @@ def _status_full(repo_root: Path, idx: Index, collect: bool):
     stat_ok: dict = {}
 
     disk_files: set[str] = set()
-    for fpath in iter_working_files(repo_root, repo_root=repo_root):
-        disk_files.add(str(fpath.relative_to(repo_root)).replace("\\", "/"))
+    for _, folder, name in _walk_working(repo_root, repo_root):
+        disk_files.add(folder + name)
+    prefix = os.path.join(str(repo_root), "")
 
     for rel_path, entry in idx.entries.items():
         # The walk prunes ignored directories, so absence from it doesn't mean absence from
         # disk: a file added explicitly from under one (`av add ml/versions/x`) is still there.
         if rel_path not in disk_files and not (repo_root / rel_path).exists():
             deleted.append(rel_path)
-        elif entry.get("staged"):
-            staged.append(rel_path)
         else:
+            if entry.get("staged"):
+                staged.append(rel_path)  # and also modified when edited since `add`
             key = (entry["size"], entry["mtime_ns"])
-            verdict = compare_meta_safe(str(repo_root / rel_path), *key)
+            verdict = compare_meta_safe(prefix + rel_path, *key)
             if collect:
                 stat_ok[rel_path] = (key, verdict)
-            if not verdict:
+            if not verdict and not same_content(repo_root, rel_path, entry):
                 modified.append(rel_path)
 
     for rel_path in disk_files:
@@ -1888,6 +2028,21 @@ def _status_full(repo_root: Path, idx: Index, collect: bool):
 
     result = staged, modified, deleted, untracked
     return (result, disk_files, stat_ok) if collect else result
+
+
+def _persist_natively(repo_root: Path, commit_data: dict, ref: str | None, action: str, queue: list) -> bool:
+    """Journal record, commit file, queue, ref and reflog through the C++ writer the native launcher uses. False when
+    it cannot (no extension, a detached HEAD, a damaged queue): the Python writer below then does or reports it."""
+    core = _get_aether_core()
+    if core is None or not hasattr(core, "persist_commit") or not ref or not ref.startswith("refs/heads/"):
+        return False
+    try:
+        core.persist_commit(str(repo_root), commit_data["hash"], json.dumps(commit_data, separators=(",", ":")),
+                            json.dumps(commit_data, indent=2), ref, action,
+                            [(entry["ref_name"], entry["remote"]) for entry in queue])
+    except (RuntimeError, OSError, TypeError, ValueError):
+        return False
+    return True
 
 
 def _finalize_commit(
@@ -1965,22 +2120,37 @@ def _finalize_commit(
     remote_ref_name = f"{cfg['project_id']}/{ref_path.name}" if ref_path else None
 
     # --- Persist locally ---
+    local_only = configured_remote(cfg) is None  # nothing to queue or upload until a remote is added
+    cloud = (cfg.get("remotes") or {}).get("cloud") or {}
+    cloud_copy = bool(cloud.get("sync") and cloud.get("url") != cfg.get("remote_url", "").rstrip("/"))
+    queue = [{"ref_name": remote_ref_name, "remote": remote}
+             for remote, wanted in ((ORIGIN, not local_only), ("cloud", cloud_copy)) if wanted]
+    ref = ref_path.relative_to(repo_root / ".av").as_posix() if ref_path else None
     with RepoLock(repo_root):
-        atomic_write_json(repo_root / ".av" / "commits" / f"{commit_hash}.json", commit_data)
-        queue_pending_push(repo_root, commit_hash, remote_ref_name)
-        cloud = (cfg.get("remotes") or {}).get("cloud") or {}
-        if cloud.get("sync") and cloud.get("url") != cfg.get("remote_url", "").rstrip("/"):
-            queue_pending_push(repo_root, commit_hash, remote_ref_name, remote="cloud")
-
-        from . import refs as _refs
-
+        if len(journal.read(repo_root)) >= journal.MAX_RECORDS:
+            journal.checkpoint(repo_root)
+        ref_file = repo_root / ".av" / (ref or "HEAD")
+        old = ref_file.read_text(encoding="utf-8").strip() if ref_file.is_file() else ""
         action = f"commit: {(message or '').splitlines()[0][:72]}" if message else "commit"
-        if ref_path:
-            _refs.write_ref(repo_root, ref_path.relative_to(repo_root / ".av").as_posix(), commit_hash, action)
-        else:
-            _refs.set_head(repo_root, commit_hash, action)
+        if not _persist_natively(repo_root, commit_data, ref, action, queue):
+            record = {"commit": commit_data, "ref": ref, "old": old, "queue": queue}
+            if queue:  # the whole queue too: a power cut may leave the rewritten file empty
+                record["pending"] = load_pending_push(repo_root)
+            journal.append(repo_root, record)
+            # The journal now holds the commit durably; the files it describes are written without their own fsync.
+            with replaying():
+                atomic_write_json(repo_root / ".av" / "commits" / f"{commit_hash}.json", commit_data)
+                for entry in queue:
+                    queue_pending_push(repo_root, commit_hash, remote_ref_name, remote=entry["remote"])
 
-        idx.clear_staged()
+                from . import refs as _refs
+
+                if ref:
+                    _refs.write_ref(repo_root, ref, commit_hash, action)
+                else:
+                    _refs.set_head(repo_root, commit_hash, action)
+        with replaying():
+            idx.clear_staged()
     if on_persisted is not None:
         on_persisted()
     result = {
@@ -2027,23 +2197,30 @@ def _finalize_commit(
 
     from .client import AuthenticationError, RefRaceError
 
-    if getattr(client, "locked", False):
+    refused = getattr(client, "insecure", None)
+    if refused and not local_only:
+        defer_upload = True
+    if getattr(client, "locked", False) and not local_only:
         defer_upload, locked = True, True
     else:
         locked = False
 
-    if not defer_upload:  # deferred means no network at all, not even for older commits
+    if not defer_upload and (not local_only or cloud_copy):  # deferred means no network at all, not even for older commits
         try:
             flush_pending_push(repo_root, client, skip={commit_hash})
         except AuthenticationError:
             pass  # still queued; this commit's own push attempt below still needs to happen
 
-    if defer_upload:
+    if local_only:
+        pass
+    elif defer_upload:
         # High-frequency mode: skip every network attempt, queue directly. The commit is
         # fully durable locally; `av push` (or the next online commit) drains the queue.
         queue_pending_push(repo_root, commit_hash, remote_ref_name)
-        _queued("account_locked" if locked else "upload_deferred")
-        if result_sink is None:
+        _queued("account_locked" if locked else "insecure_transport" if refused else "upload_deferred")
+        if result_sink is None and refused:
+            click.secho(f"  Commit saved and queued. {refused}", fg="yellow")
+        elif result_sink is None:
             click.secho("  Account locked — commit saved and queued (`av account unlock`, then `av push`)" if locked
                         else "  Upload deferred — queued for `av push`", fg="yellow")
     elif client.server_available():
@@ -2082,6 +2259,7 @@ def _finalize_commit(
                     # candidates for the ref's tip. A parent still sitting in pending_push
                     # can never legitimately become the ref's value again, so drop it now
                     # rather than have it retry-and-fail forever.
+                    journal.checkpoint(repo_root)
                     still_pending = load_pending_push(repo_root)
                     remaining = [
                         e for e in still_pending
@@ -2188,6 +2366,12 @@ def commit_staged(
     # that read `idx` under its own `repo_lock` hands the lock over with it.
     lock = repo_lock or RepoLock(repo_root).acquire()
     try:
+        if (repo_root / ".av" / "last_conflict.json").exists() or (repo_root / ".av" / "merge_state.json").exists():
+            from . import mergeflow
+
+            if mergeflow.in_progress(repo_root):
+                raise mergeflow.MergeFlowError(
+                    "A merge is in progress: `av merge --continue` or `av merge --abort` first.")
         return _commit_staged_locked(
             repo_root, lock, message, tags, metrics, run_id, defer_upload, result_sink, outcome_sink, idx,
             VaultClient,
@@ -2306,7 +2490,7 @@ def resolve_remote(repo_root: Path, cfg: dict | None = None, remote: str | None 
     different server is silently ignored, never sent cross-server. `remote` names an entry
     of `cfg["remotes"]` (`av remote`); None/"origin" is the repo's own `remote_url`."""
     cfg = cfg if cfg is not None else load_config(repo_root)
-    remote_url = cfg.get("remote_url", "http://localhost:8000")
+    remote_url = cfg.get("remote_url") or ""
     if remote and remote != ORIGIN:
         entry = (cfg.get("remotes") or {}).get(remote)
         if not entry or not entry.get("url"):
@@ -2506,11 +2690,45 @@ def _collect_dirty_paths(repo_root: Path, idx: Index, target_tree: dict | None =
         fpath = repo_root / rel_path
         if not fpath.exists():
             dirty.append(rel_path)
-        elif entry.get("staged") or not compare_meta_safe(
-            str(fpath), entry["size"], entry["mtime_ns"]
+        elif entry.get("staged") or not (
+            compare_meta_safe(str(fpath), entry["size"], entry["mtime_ns"]) or same_content(repo_root, rel_path, entry)
         ):
             dirty.append(rel_path)
     return dirty
+
+
+def _clear_the_way(repo_root: Path, old_paths, tree: dict) -> None:
+    """Where a file and a folder trade places: refuses while something that is not being replaced is in the way,
+    otherwise removes the old tracked files first. Nothing changes when it refuses."""
+    gone = set(old_paths) - set(tree)
+    blocked: set[str] = set()
+    first: set[str] = set()
+    parents: dict[str, bool] = {}
+    for rel_path in tree:
+        cut = rel_path.find("/")
+        while cut != -1:
+            parent = rel_path[:cut]
+            if parent not in parents:
+                parents[parent] = (repo_root / parent).is_file()
+            if parents[parent]:
+                (first if parent in gone else blocked).add(parent)
+                break
+            cut = rel_path.find("/", cut + 1)
+        target = repo_root / rel_path
+        if target.is_dir():
+            for found in target.rglob("*"):
+                if not found.is_dir():
+                    inside = found.relative_to(repo_root).as_posix()
+                    if inside.removesuffix(".av-pointer") in gone:
+                        first.add(inside.removesuffix(".av-pointer"))
+                    else:
+                        blocked.add(inside)
+    if blocked:
+        raise PathInTheWayError(
+            f"Move these out of the way first, they are where the other version needs a file or folder: "
+            f"{', '.join(sorted(blocked)[:5])}. The working tree was not touched.")
+    for rel_path in first:
+        remove_file_and_pointer(repo_root, rel_path)
 
 
 def _materialize_tree(repo_root: Path, client: "VaultClient", tree: dict, idx: Index, verify: bool = False) -> None:
@@ -2540,6 +2758,7 @@ def _materialize_tree(repo_root: Path, client: "VaultClient", tree: dict, idx: I
                 f"{len(missing)} file(s) can't be restored, their objects are missing or corrupt and {why}: "
                 f"{', '.join(sorted(missing)[:5])}. The working tree was not touched."
             )
+        _clear_the_way(repo_root, idx.entries, tree)
     old_entries = dict(idx.entries)
     idx.entries.clear()
     idx.removed = []
@@ -2633,6 +2852,9 @@ EXIT_LOGIN_REQUIRED = 21          # av login's device-code flow timed out with n
 EXIT_TENANT_DENIED = 22
 EXIT_PLAN_REQUIRED = 23           # the plan ended or has no room; queued work is kept
 EXIT_ACCOUNT_LOCKED = 24          # the account's PIN lock is on; local work still saves
+EXIT_FORMAT_UNSUPPORTED = 25      # the repository needs a newer av; reading still works
+EXIT_INTEGRITY_FAILED = 26        # stored or received data does not match its hash
+EXIT_EDITION_REQUIRED = 27        # the command needs AV Main
 
 _EXIT_CODES = {
     "not_a_repo": EXIT_NOT_A_REPO,
@@ -2650,6 +2872,9 @@ _EXIT_CODES = {
     "tenant_denied": EXIT_TENANT_DENIED,
     "plan_required": EXIT_PLAN_REQUIRED,
     "account_locked": EXIT_ACCOUNT_LOCKED,
+    "format_unsupported": EXIT_FORMAT_UNSUPPORTED,
+    "integrity_failed": EXIT_INTEGRITY_FAILED,
+    "edition_required": EXIT_EDITION_REQUIRED,
 }
 
 

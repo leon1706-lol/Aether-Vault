@@ -39,7 +39,7 @@ jobs:
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Run the release gate
         env:
@@ -80,6 +80,7 @@ jobs:
           # native-compile failure into a hard build failure instead of a shim fallback
           # nobody would notice until a user's `av --version` was mysteriously slow.
           CIBW_ENVIRONMENT: AV_REQUIRE_LAUNCHER=1
+          CIBW_ENVIRONMENT_LINUX: AV_REQUIRE_LAUNCHER=1 AV_OPENSSL_ROOT=/opt/av-openssl
           # macOS-specific env REPLACES (not merges with) CIBW_ENVIRONMENT above per
           # cibuildwheel's own docs, so AV_REQUIRE_LAUNCHER=1 must be repeated here.
           # MACOSX_DEPLOYMENT_TARGET=10.15 is required for src/core.cpp's C++17
@@ -135,11 +136,38 @@ jobs:
           name: sdist
           path: dist/*.tar.gz
 
+  # The thin `aether-vault` distribution (AV Main): a pure-Python wheel and an sdist.
+  build-meta:
+    name: Build aether-vault (AV Main)
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --require-hashes -r requirements/ci/tools-build.txt
+          python -m build packaging/aether-vault --outdir dist-meta
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: meta-dist
+          path: dist-meta/*
+
   # Real install verification of the artifacts this pipeline actually publishes to PyPI,
   # on all three OSes, one representative CPython ABI (cp312) each.
   verify-install:
     name: Verify install (${{ matrix.os }})
-    needs: build-wheels
+    needs: [build-wheels, build-meta, build-sdist]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     permissions:
@@ -157,13 +185,34 @@ jobs:
         with:
           python-version: "3.12"
 
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          path: src-checkout
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: meta-dist
+          path: dist
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sdist
+          path: dist
+
+      - name: Check the two distributions against each other
+        if: runner.os == 'Linux'
+        run: python src-checkout/scripts/check_dists.py dist
+
       - name: Install the cp312 wheel into a clean venv (Linux/macOS)
         if: runner.os != 'Windows'
         shell: bash
         run: |
           python -m venv "$GITHUB_WORKSPACE/clean"
-          WHEEL=$(ls ./dist/*-cp312-*.whl | head -1)
+          WHEEL=$(ls ./dist/aether_vault_lite-*-cp312-*.whl | head -1)
           "$GITHUB_WORKSPACE/clean/bin/python" -m pip install "$WHEEL"
+          if "$GITHUB_WORKSPACE/clean/bin/python" -c "import fastapi" 2>/dev/null; then
+            echo "AV Lite pulled in a server dependency" >&2; exit 1
+          fi
 
       - name: Offline sanity roundtrip (Linux/macOS)
         if: runner.os != 'Windows'
@@ -177,7 +226,7 @@ jobs:
           "$PYBIN" -c "import av_cli, av_server, aether_core"
           "$AV" diff --help > /dev/null
           "$AV" registry --help > /dev/null
-          "$AV" init --mode local --yes --no-repl
+          "$AV" init --yes --no-repl
           echo "release-verify" > f.txt
           "$AV" add f.txt
           "$AV" commit -m "release-verify-install"
@@ -198,7 +247,7 @@ jobs:
         shell: pwsh
         run: |
           python -m venv "$env:GITHUB_WORKSPACE\clean"
-          $wheel = (Get-Item ./dist/*-cp312-*.whl)[0].FullName
+          $wheel = (Get-Item ./dist/aether_vault_lite-*-cp312-*.whl)[0].FullName
           & "$env:GITHUB_WORKSPACE\clean\Scripts\python.exe" -m pip install $wheel
 
       - name: Offline sanity roundtrip (Windows)
@@ -212,15 +261,43 @@ jobs:
           Set-Location $scratch
           & $av --version
           & $py -c "import av_cli, av_server, aether_core"
-          & $av init --mode local --yes --no-repl
+          & $av init --yes --no-repl
           Set-Content -Path f.txt -Value release-verify
           & $av add f.txt
           & $av commit -m release-verify-install
           (& $av log) | Select-String release-verify-install
 
+  # AV Main on top of the Lite wheel, plus the 1.13 -> 1.14 upgrade procedure and repair (scripts/upgrade_drill.sh).
+  verify-main-and-upgrade:
+    name: Verify AV Main and the upgrade path
+    needs: [build-wheels, build-meta]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheels-ubuntu-latest
+          path: wheelhouse
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: meta-dist
+          path: wheelhouse
+
+      - name: Upgrade drill
+        run: ./scripts/upgrade_drill.sh wheelhouse
+
   publish-pypi:
     name: Publish to PyPI
-    needs: [gate, build-wheels, build-sdist, verify-install]
+    needs: [gate, build-wheels, build-sdist, build-meta, verify-install, verify-main-and-upgrade]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: pypi
@@ -238,11 +315,16 @@ jobs:
           name: sdist
           path: dist
 
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: meta-dist
+          path: dist
+
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
 
   github-release:
     name: Create GitHub Release with changelog
-    needs: [gate, build-wheels, build-sdist, verify-install]
+    needs: [gate, build-wheels, build-sdist, build-meta, verify-install, verify-main-and-upgrade]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     if: startsWith(github.ref, 'refs/tags/')
@@ -264,6 +346,11 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: sdist
+          path: dist
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: meta-dist
           path: dist
 
       # v1.3.4 (todo.md item 23, W4d): the gate's own report, attached alongside the
@@ -314,7 +401,7 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" \
             --title "aether-vault $GITHUB_REF_NAME" \
-            --generate-notes \
+            --notes-file .github/release-notes.md --generate-notes \
             dist/*
 
   # The desktop app: a Tauri shell around the static web UI, built for each OS and attached to the release created
@@ -592,7 +679,7 @@ jobs:
       - name: Install Aether-Vault (for the av CLI used by release_smoke.sh, called by rollback_drill.sh)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:

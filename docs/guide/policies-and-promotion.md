@@ -1,5 +1,8 @@
 # Policies and promotion
 
+!!! info "AV Main"
+    This guide needs AV Main (`pip install aether-vault` or `av edition --set main`).
+
 A **policy** arms a branch with a metric condition; **promotion** merges a candidate into it only if the gate allows.
 
 ```bash

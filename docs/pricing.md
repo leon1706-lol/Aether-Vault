@@ -17,6 +17,20 @@
 VAT is added on top. Extra storage costs €0.03 per GB a month, only after you agree and set a monthly maximum. A 14-day Team trial (5 users, 25 GB) needs no payment data. The first 50 paying customers get 30% off Pro, Team, Enterprise.
 <!-- AV:PRICING_END -->
 
+## Editions
+
+AV Lite and AV Main are what you install; Free, Pro, Team and Enterprise are what you rent. The two are independent.
+
+| | AV Lite | AV Main |
+|---|---|---|
+| Local versioning | Included | Included |
+| Offline use | Included | Included |
+| Basic remote client | Included | Included |
+| Registry server | — | Included |
+| Advanced research tools | — | Included |
+| Enterprise administration | — | Included |
+| Managed cloud plans | Optional | Available |
+
 ## What the paid plans add
 
 | Plan | On top of the plan before |

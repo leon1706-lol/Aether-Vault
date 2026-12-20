@@ -1,5 +1,7 @@
 # Cloud sync
 
+Available in AV Lite and AV Main.
+
 !!! note "Not open yet"
     The hosted cloud is not on sale. The commands work against any server running in cloud mode.
 

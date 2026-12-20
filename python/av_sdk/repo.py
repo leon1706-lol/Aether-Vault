@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from typing import Any, NoReturn
 import datetime as dt
+import functools
 import json
 import os
 import uuid
@@ -31,6 +32,25 @@ class Repo:
         if not (self.path / ".av").is_dir():
             raise error_from_code("not_a_repo",
                                   f"{self.path} is not an Aether-Vault repository (no .av/).")
+        self._recover()
+
+    @classmethod
+    def init(cls, path: str | Path, *, compress: bool | None = None) -> "Repo":
+        """Creates a repository at `path` (and the directory if needed) and opens it. No network, no services."""
+        from av_cli.core import _init_repo_structure
+
+        root = Path(path).resolve()
+        if (root / ".av").is_dir():
+            raise error_from_code("validation", f"{root} is already an Aether-Vault repository.")
+        root.mkdir(parents=True, exist_ok=True)
+        _init_repo_structure(root, {"login_mode": "local",
+                                    **({} if compress is None else {"compress": "on" if compress else "off"})})
+        return cls(root)
+
+    def _recover(self) -> None:
+        from av_cli import journal
+
+        journal.recover_on_open(self.path)
 
     def __enter__(self) -> "Repo":
         return self
@@ -89,13 +109,119 @@ class Repo:
     # -- status ---------------------------------------------------------------
 
     def status(self) -> dict:
-        from av_cli.core import compute_status
+        from av_cli.core import compute_status, load_pending_push
 
         idx = self._index()
         branch = self._head()[0]
         staged, modified, deleted, untracked = compute_status(self.path, idx)
         return {"branch": branch, "staged": sorted(staged), "modified": sorted(modified),
-                "deleted": sorted(deleted), "untracked": sorted(untracked), "removed": sorted(idx.removed)}
+                "deleted": sorted(deleted), "untracked": sorted(untracked), "removed": sorted(idx.removed),
+                "queued": len(load_pending_push(self.path))}
+
+    # -- working tree ----------------------------------------------------------
+
+    def rm(self, *paths: str | Path, cached: bool = False, force: bool = False) -> dict:
+        """Stops tracking PATHS (and deletes them unless `cached`); the next commit records it."""
+        from av_cli import worktree
+
+        self._writable()
+        removed = self._wrap_validation(
+            lambda: worktree.remove_tracked(self.path, [self._in_repo(p) for p in paths], cached=cached, force=force))
+        return {"removed": removed, "count": len(removed), "cached": cached}
+
+    def unstage(self, *paths: str | Path) -> dict:
+        from av_cli import worktree
+
+        self._writable()
+        unstaged, reason = self._wrap_validation(
+            lambda: worktree.unstage(self.path, [self._in_repo(p) for p in paths]))
+        return {"unstaged": unstaged, **({"reason": reason} if reason else {})}
+
+    def checkout(self, target: str, *, force: bool = False) -> dict:
+        from av_cli import worktree
+
+        self._writable()
+        return self._restoring(lambda: worktree.checkout(self.path, self._client(), target, force=force))
+
+    def restore(self, source: str, *paths: str | Path, force: bool = False) -> dict:
+        from av_cli import worktree
+
+        self._writable()
+        return self._restoring(
+            lambda: worktree.restore(self.path, self._client(), source, [self._in_repo(p) for p in paths],
+                                     force=force))
+
+    def branches(self) -> list[dict]:
+        from av_cli import worktree
+
+        return worktree.list_branches(self.path)
+
+    def branch(self, name: str) -> dict:
+        from av_cli import worktree
+
+        self._writable()
+        return {"created": name, "at": self._wrap_validation(lambda: worktree.create_branch(self.path, name))}
+
+    # -- integrity and edition -------------------------------------------------
+
+    def verify(self, *, quick: bool = False) -> dict:
+        """`av fsck`: raises `integrity_failed` (with `.report`) when something is damaged or missing."""
+        from av_cli.core import configured_remote
+        from av_cli.integrity import check
+
+        report = check(self.path, quick=quick, has_remote=configured_remote(self._cfg()) is not None)
+        if not report["sound"]:
+            error = error_from_code(
+                "integrity_failed", f"{len(report['corrupt'])} damaged and {len(report['missing'])} missing item(s).")
+            error.report = report  # type: ignore[attr-defined]
+            raise error
+        return report
+
+    def gc_local(self, *, dry_run: bool = True, grace_seconds: float = 14 * 86400) -> dict:
+        """Deletes local objects nothing refers to; `dry_run` (the default) only reports."""
+        from av_cli import localgc
+
+        if not dry_run:
+            self._writable()
+        return localgc.collect(self.path, grace_seconds=grace_seconds, dry_run=dry_run)
+
+    def edition(self) -> dict:
+        from av_cli import editions
+
+        return editions.describe()
+
+    def capabilities(self) -> dict:
+        from av_cli import editions
+        from av_cli.cmd_capabilities import account_layer, remote_layer, repository_layer, software_layer
+
+        return {"edition": editions.current(), "software": software_layer(),
+                "repository": repository_layer(self.path), "remote": remote_layer(self.path),
+                "account": account_layer()}
+
+    def _in_repo(self, path: str | Path) -> Path:
+        """Relative paths resolve against the repository, not the caller's working directory."""
+        return Path(path) if Path(path).is_absolute() else self.path / path
+
+    def _writable(self) -> None:
+        from av_cli import repoformat
+
+        problem = repoformat.problem(self._cfg())
+        if problem:
+            raise error_from_code("format_unsupported", problem)
+
+    def _restoring(self, fn):
+        import click
+        from av_cli.exceptions import MissingObjectError
+
+        try:
+            return fn()
+        except MissingObjectError as exc:
+            raise error_from_code("integrity_failed", str(exc)) from None
+        except click.ClickException as exc:
+            raise error_from_code("validation", exc.message) from None
+        except Exception as exc:
+            self._refused(exc)
+            raise
 
     # -- add ------------------------------------------------------------------
 
@@ -103,6 +229,7 @@ class Repo:
         from av_cli import attributes as attr_mod
         from av_cli.core import iter_working_files, stage_one_file
 
+        self._writable()
         cfg = self._cfg()
         threshold = cfg.get("lfs_threshold_mb", 50) * 1024 * 1024
         idx = self._index()
@@ -151,6 +278,7 @@ class Repo:
     ) -> dict:
         from av_cli.core import commit_staged
 
+        self._writable()
         idx = self._index()
         if not idx.get_staged_entries():
             self._fail("nothing_to_commit", "Nothing staged to commit.")
@@ -310,34 +438,27 @@ class Repo:
 
     # -- diff -----------------------------------------------------------------
 
-    def diff_semantic(self, target: str | None = None) -> dict:
-        from av_cli.handoff import _commit_parent, load_commit
-        from av_cli.semdiff import diff_trees, human_summary
+    def compare(self, a: str | None = None, b: str | None = None, paths=None) -> dict:
+        """`av diff [[a] b] [-- paths]`: artifact-aware comparison of two commits (default: HEAD with its parent)."""
+        from av_cli.artifactdiff import compare_commits
 
-        # `_commit_parent()` tolerates both storage shapes (local `parents` list vs.
-        # registry `parent_hash`).
-        head_hash = self._head()[1]
-        head_commit = load_commit(self.path, head_hash) if head_hash else None
-        if target:
-            tgt = load_commit(self.path, target)
-            parent_hash = _commit_parent(tgt)
-            base = load_commit(self.path, parent_hash) if target and parent_hash else None
-            old_tree = (base or {}).get("tree", {})
-            new_tree = (tgt or {}).get("tree", {})
-            base_hash = (base or {}).get("hash")
-            new_hash = (tgt or {}).get("hash")
-        else:
-            parent_hash = _commit_parent(head_commit)
-            base = load_commit(self.path, parent_hash) if parent_hash else None
-            old_tree = (base or {}).get("tree", {})
-            new_tree = (head_commit or {}).get("tree", {})
-            base_hash = (base or {}).get("hash")
-            new_hash = head_hash
-        sd = diff_trees(old_tree, new_tree)
-        sd["base"] = base_hash
-        sd["target"] = new_hash
-        sd["summary"] = human_summary(sd)
-        return sd
+        try:
+            return self._wrap_validation(lambda: compare_commits(self.path, a, b, tuple(paths or ())))
+        except ValueError as exc:
+            raise error_from_code("validation", str(exc)) from None
+
+    def diff_semantic(self, target: str | None = None) -> dict:
+        """`compare()` of one commit (default HEAD) with its parent; an unknown `target` gives an empty diff
+        with `target: None`."""
+        try:
+            return self.compare(b=target)
+        except SDKError as exc:
+            if exc.code != "validation":
+                raise
+        from av_cli import artifactdiff, semdiff
+
+        empty = artifactdiff.compare_trees(self.path, {}, {})
+        return {**empty, "base": None, "target": None, "summary": semdiff.human_summary(empty)}
 
     # -- runs -----------------------------------------------------------------
 
@@ -1185,3 +1306,74 @@ def _record_agent_methods(cls) -> None:
 
 
 _record_agent_methods(Repo)
+
+
+# Methods that need AV Main: in AV Lite they raise `edition_required` with the way to install it.
+MAIN_METHODS = (
+    "run_start",
+    "run_finish",
+    "sweep_create",
+    "sweep_run",
+    "card",
+    "repro_check",
+    "quant_metrics",
+    "quant_backtest",
+    "context_note",
+    "handoff_dict",
+    "publish_handoff",
+    "improver_register",
+    "improver_current",
+    "improver_use",
+    "improver_show",
+    "improver_lineage",
+    "improver_propose",
+    "improver_review",
+    "improver_apply",
+    "improver_promote",
+    "improver_rollback",
+    "canary_run",
+    "freeze_status",
+    "freeze_set",
+    "eval_show",
+    "eval_freeze",
+    "eval_score",
+    "eval_reveal",
+    "budget_set",
+    "budget_show",
+    "budget_consume",
+    "plan_create",
+    "plan_attach",
+    "review_submit",
+    "critique_add",
+    "critique_finalize",
+    "lessons_update",
+    "lessons_show",
+    "blackboard_post",
+    "blackboard_resolve",
+    "strategy_add",
+    "lineage_link",
+    "search_runs",
+    "sandbox_run",
+    "sandbox_status",
+    "tool_manifest_set",
+)
+
+
+def _needs_main(method):
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        from av_cli import editions
+
+        if editions.is_lite():
+            raise error_from_code("edition_required", editions.requirement_message(f"Repo.{method.__name__}()"))
+        return method(self, *args, **kwargs)
+
+    # `__wrapped__` marks the methods that record an agent action (`_record_agent_methods`); don't add it to others.
+    if not hasattr(method, "__wrapped__"):
+        del wrapper.__wrapped__
+    return wrapper
+
+
+for _name in MAIN_METHODS:
+    setattr(Repo, _name, _needs_main(getattr(Repo, _name)))
+del _name

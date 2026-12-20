@@ -57,3 +57,8 @@ npx playwright test      # E2E against a seeded live stack (docker compose up)
 
 `src/app/{account,admin,device,commands,connect}` over `src/lib/{session,cli,tauri}.ts`. Command forms come from `lib/cliManifest.json`
 (`python scripts/build_cli_manifest.py`).
+
+## Repository screen
+
+`src/app/repo/` is the desktop app's local workflow (init to push, with no registry). It only calls
+`av --output json` through the bridge; `lib/installOptions.json` holds the install commands the website also shows.

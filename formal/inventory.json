@@ -57,6 +57,22 @@
   "av_cli.admin_http": {
    "call": "excluded:io"
   },
+  "av_cli.artifactdiff": {
+   "_describe": "excluded:io",
+   "_header": "excluded:io",
+   "_renames": "excluded:tested",
+   "_selected": "excluded:tested",
+   "_stored": "excluded:io",
+   "_stream": "excluded:io",
+   "_text": "excluded:io",
+   "compare_commits": "excluded:io",
+   "compare_staged": "excluded:io",
+   "compare_trees": "excluded:io",
+   "compare_working": "excluded:io",
+   "first_difference": "excluded:io",
+   "tensor_changes": "excluded:io",
+   "units": "excluded:tested"
+  },
   "av_cli.ask": {
    "_claude": "excluded:tested",
    "_local": "excluded:tested",
@@ -130,7 +146,9 @@
    "verify_pack": "excluded:tested"
   },
   "av_cli.core": {
+   "_assemble_natively": "excluded:io",
    "_atomic_publish_object": "excluded:io",
+   "_clear_the_way": "excluded:io",
    "_collect_dirty_paths": "excluded:io",
    "_commit_staged_locked": "excluded:io",
    "_compiled_glob": "excluded:io",
@@ -148,10 +166,13 @@
    "_init_repo_structure": "excluded:io",
    "_is_gitignored": "spec:IgnoreRules",
    "_is_network_error": "excluded:tested",
+   "_main_only_command": "excluded:io",
    "_matches_avignore": "spec:IgnoreRules",
    "_materialize_tree": "excluded:io",
    "_object_digest": "excluded:io",
+   "_opted_in": "excluded:tested",
    "_parse_gitignore_lines": "spec:IgnoreRules",
+   "_persist_natively": "excluded:io",
    "_publish_inline": "excluded:io",
    "_ref_contains": "excluded:io",
    "_replace_or_accept_concurrent_publish": "excluded:io",
@@ -159,15 +180,18 @@
    "_status_full": "excluded:io",
    "_stream_piece": "excluded:io",
    "_strip_ignore_trailing_spaces": "spec:IgnoreRules",
+   "_walk_working": "excluded:io",
    "apply_stage_result": "excluded:io",
    "canonical_env_bytes": "excluded:tested",
    "capture_code_pointer": "excluded:io",
+   "check_format": "excluded:io",
    "commit_scoped_paths": "excluded:io",
    "commit_staged": "excluded:io",
    "compare_meta_safe": "excluded:tested",
    "compression_option": "excluded:io",
    "compute_status": "excluded:io",
    "configure_native_threads": "excluded:io",
+   "configured_remote": "excluded:tested",
    "cpu_count_for_threading": "excluded:io",
    "current_output_mode": "excluded:tested",
    "effective_stage_workers": "spec:StageWorkers",
@@ -201,11 +225,14 @@
    "release_native_pool": "excluded:tested",
    "remove_file_and_pointer": "excluded:io",
    "remove_pending_push": "excluded:io",
+   "require_main": "excluded:tested",
+   "require_remote": "excluded:tested",
    "resolve_head_tree": "excluded:io",
    "resolve_remote": "excluded:io",
    "resolve_rev": "excluded:io",
    "resolve_run_id": "excluded:io",
    "resolve_threads": "excluded:io",
+   "same_content": "excluded:io",
    "save_config": "excluded:io",
    "save_pending_push": "excluded:io",
    "set_output_mode": "excluded:tested",
@@ -379,6 +406,15 @@
    "run_backtest": "excluded:io",
    "split_manifest": "excluded:third-party"
   },
+  "av_cli.editions": {
+   "current": "excluded:tested",
+   "describe": "excluded:io",
+   "is_lite": "excluded:tested",
+   "is_lite_command": "excluded:tested",
+   "main_installed": "excluded:io",
+   "requirement_message": "excluded:tested",
+   "user_setting": "excluded:tested"
+  },
   "av_cli.enterprise": {
    "_resolve_url": "excluded:io",
    "run_enterprise_login_flow": "excluded:io"
@@ -401,6 +437,7 @@
    "_os_unlock": "excluded:io",
    "_replace_with_retry": "excluded:io",
    "_try_os_lock": "excluded:io",
+   "applying": "excluded:tested",
    "atomic_write_chunks": "excluded:io",
    "atomic_write_json": "excluded:io",
    "atomic_write_json_compact": "excluded:io",
@@ -408,7 +445,8 @@
    "find_commit_file": "excluded:io",
    "get_version": "excluded:tested",
    "long_path": "excluded:io",
-   "read_text_with_retry": "excluded:io"
+   "read_text_with_retry": "excluded:io",
+   "replaying": "excluded:tested"
   },
   "av_cli.fswatch": {
    "_changed_dirs": "excluded:io",
@@ -476,6 +514,28 @@
    "resolve_start_hash": "excluded:io",
    "walk_history": "excluded:io"
   },
+  "av_cli.integrity": {
+   "check": "excluded:io",
+   "commit_state": "excluded:io",
+   "object_is_sound": "excluded:io",
+   "ref_targets": "excluded:io",
+   "stored_objects": "excluded:io",
+   "tree_entries": "excluded:tested"
+  },
+  "av_cli.journal": {
+   "_read_json": "excluded:io",
+   "_recover_index": "excluded:io",
+   "_recover_queue": "excluded:io",
+   "_sound": "excluded:tested",
+   "_sync": "excluded:io",
+   "append": "excluded:io",
+   "checkpoint": "excluded:io",
+   "path": "excluded:io",
+   "pending": "excluded:io",
+   "read": "excluded:io",
+   "recover": "excluded:io",
+   "recover_on_open": "excluded:io"
+  },
   "av_cli.launcher": {
    "_repo_root_or_none": "excluded:io",
    "_try_daemon": "excluded:io",
@@ -486,6 +546,13 @@
    "foreign_launchers": "excluded:io",
    "own_script_dirs": "excluded:io",
    "stale_native_launcher": "excluded:io"
+  },
+  "av_cli.localgc": {
+   "_ids_in": "excluded:tested",
+   "_leftovers": "excluded:io",
+   "collect": "excluded:io",
+   "reachable": "excluded:io",
+   "roots": "excluded:io"
   },
   "av_cli.lowmem_tests": {
    "_collect_node_ids": "excluded:io",
@@ -529,6 +596,7 @@
    "run_capture": "excluded:io",
    "sha256_copy": "excluded:io",
    "sha_backends": "excluded:tested",
+   "tls_backend": "excluded:tested",
    "torch_facts": "excluded:third-party",
    "total_ram_gb": "excluded:tested",
    "verify_hardware": "excluded:third-party",
@@ -549,6 +617,7 @@
    "_load_blackboard": "excluded:io",
    "_load_budget": "excluded:io",
    "_load_canary": "excluded:io",
+   "_load_capabilities": "excluded:io",
    "_load_collab": "excluded:tested",
    "_load_compliance": "excluded:tested",
    "_load_context": "excluded:io",
@@ -557,9 +626,11 @@
    "_load_diff": "excluded:io",
    "_load_docs": "excluded:io",
    "_load_domains": "excluded:io",
+   "_load_edition": "excluded:io",
    "_load_env": "excluded:io",
    "_load_eval": "excluded:io",
    "_load_freeze": "excluded:io",
+   "_load_fsck": "excluded:io",
    "_load_history": "excluded:io",
    "_load_idp": "excluded:io",
    "_load_improver": "excluded:io",
@@ -597,6 +668,7 @@
    "_load_token": "excluded:io",
    "_load_tools": "excluded:io",
    "_load_trash": "excluded:tested",
+   "_load_upgrade": "excluded:io",
    "_load_user": "excluded:io",
    "_load_watch": "excluded:io",
    "_load_webhooks": "excluded:io",
@@ -609,6 +681,23 @@
    "summarize_changes": "spec:Merge",
    "three_way_tree_merge": "spec:Merge",
    "tree_is_flat": "spec:Merge"
+  },
+  "av_cli.mergeflow": {
+   "_by_hand": "excluded:tested",
+   "_dirty_besides": "excluded:io",
+   "_head_tip": "excluded:io",
+   "_note_unchanged": "excluded:io",
+   "_put": "excluded:io",
+   "_refuse_to_lose": "excluded:io",
+   "_sides": "excluded:io",
+   "_state_path": "excluded:io",
+   "_unstage": "excluded:io",
+   "abort": "excluded:io",
+   "clear": "excluded:io",
+   "in_progress": "excluded:io",
+   "load_state": "excluded:io",
+   "resolve": "excluded:io",
+   "resolved_tree": "excluded:io"
   },
   "av_cli.objstore": {
    "_pieces": "excluded:tested",
@@ -697,6 +786,11 @@
   "av_cli.repl": {
    "_prompt_label": "excluded:io",
    "run_repl": "excluded:io"
+  },
+  "av_cli.repoformat": {
+   "_version_tuple": "excluded:tested",
+   "features": "excluded:io",
+   "problem": "excluded:tested"
   },
   "av_cli.repro_state": {
    "_accepts_device": "excluded:third-party",
@@ -888,9 +982,11 @@
   },
   "av_cli.sync": {
    "_download_and_pack": "excluded:io",
+   "_fetch_natively": "excluded:io",
    "_fetch_small_in_batches": "excluded:io",
    "_require_on_server": "excluded:io",
    "_require_reachable": "excluded:io",
+   "adopt_remote": "excluded:io",
    "collect_tree_hashes": "spec:SyncRows",
    "download_selected_objects": "excluded:io",
    "ensure_objects_local": "excluded:io",
@@ -905,6 +1001,7 @@
    "receive_tags": "excluded:io",
    "resolve_fetch_targets": "spec:SyncRows",
    "resolve_project": "excluded:io",
+   "verified_payload": "excluded:third-party",
    "write_fetched_commit": "excluded:io"
   },
   "av_cli.sysres": {
@@ -946,6 +1043,16 @@
    "queue_tag": "excluded:io",
    "tag_meta": "excluded:io"
   },
+  "av_cli.transport": {
+   "_origin": "excluded:tested",
+   "_split": "excluded:tested",
+   "allow": "excluded:tested",
+   "allow_from_config": "excluded:tested",
+   "check": "excluded:tested",
+   "insecure_remotes": "excluded:tested",
+   "is_loopback": "excluded:io",
+   "refusal": "excluded:tested"
+  },
   "av_cli.ui": {
    "_questionary": "excluded:tested",
    "_render_logo_art": "excluded:presentation",
@@ -964,7 +1071,22 @@
    "list_versions": "excluded:io",
    "load_user_config": "excluded:io",
    "maybe_auto_update": "excluded:io",
+   "package_name": "excluded:tested",
+   "pypi_json_url": "excluded:tested",
    "save_user_config": "excluded:tested"
+  },
+  "av_cli.worktree": {
+   "_only_staged": "excluded:io",
+   "_refresh_restored_entries": "excluded:io",
+   "_relative": "excluded:io",
+   "_unrecorded": "excluded:io",
+   "checkout": "excluded:io",
+   "create_branch": "excluded:io",
+   "delete_branch": "excluded:io",
+   "list_branches": "excluded:io",
+   "remove_tracked": "excluded:io",
+   "restore": "excluded:io",
+   "unstage": "excluded:io"
   },
   "av_plugins._shared": {
    "commit_scoped": "excluded:io",
@@ -991,6 +1113,7 @@
    "error_from_code": "spec:ExitCodes"
   },
   "av_sdk.repo": {
+   "_needs_main": "excluded:tested",
    "_record_agent_methods": "excluded:tested",
    "_recorded": "excluded:tested"
   },
@@ -1695,6 +1818,7 @@
    "_cas_tenant_id": "excluded:io",
    "_change_set_to_dict": "excluded:presentation",
    "_commit_conflicts": "excluded:tested",
+   "_commit_payload": "excluded:third-party",
    "_critique_to_dict": "excluded:presentation",
    "_decode_id_cursor": "excluded:tested",
    "_decode_run_commit_cursor": "excluded:io",
@@ -1740,6 +1864,7 @@
    "_pack_for_download": "excluded:io",
    "_parse_auth_users": "excluded:tested",
    "_parse_iso_dt": "excluded:io",
+   "_payload_out": "excluded:tested",
    "_piece_problem": "excluded:tested",
    "_plan_to_dict": "excluded:presentation",
    "_policy_pack_to_dict": "excluded:presentation",

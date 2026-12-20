@@ -128,3 +128,30 @@ def test_wheel_record_lists_av_with_a_real_hash(built_wheel, native_build_succee
     assert len(fields) == 3
     assert fields[1].startswith("sha256=")
     assert int(fields[2]) > 50_000
+
+
+@pytest.fixture(scope="module")
+def built_meta_wheel(tmp_path_factory):
+    out_dir = tmp_path_factory.mktemp("meta-wheel-test")
+    result = subprocess.run(  # isolation: ok - wheel build, no repo or network
+        [sys.executable, "-m", "build", "--wheel", "--no-isolation", "--outdir", str(out_dir), str(REPO_ROOT / "packaging" / "aether-vault")],
+        cwd=str(REPO_ROOT), capture_output=True, timeout=300, encoding="utf-8", errors="replace",
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    (wheel,) = out_dir.glob("*.whl")
+    return wheel
+
+
+def test_the_two_distributions_split_cleanly(built_wheel, built_meta_wheel):
+    """`aether-vault-lite` carries the code and no server dependency; `aether-vault` is only the `av_main` marker."""
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    import check_dists
+
+    lite_name, lite_version, lite_requires, lite_files = check_dists.read_wheel(built_wheel[0])
+    meta_name, meta_version, meta_requires, meta_files = check_dists.read_wheel(built_meta_wheel)
+    assert (lite_name, meta_name) == ("aether-vault-lite", "aether-vault") and lite_version == meta_version
+    assert f"aether-vault-lite=={meta_version}" in [r.replace(" ", "") for r in meta_requires]
+    assert meta_files == ["av_main/__init__.py"]
+    assert not set(lite_files) & set(meta_files)
+    assert not {check_dists._name(r) for r in lite_requires} & {check_dists._name(r) for r in check_dists.MAIN_DEPS}
+    assert "av_cli/main.py" in lite_files and "av_server/server.py" in lite_files

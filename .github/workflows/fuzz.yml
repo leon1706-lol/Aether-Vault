@@ -47,7 +47,7 @@ jobs:
       - name: Install Atheris and the targets' dependencies
         run: |
           python -m pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt -r requirements/ci/fuzz.txt
-          python -m pip install --no-deps --no-build-isolation -e .
+          python -m pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Fuzz ${{ matrix.target }} for two minutes
         run: python fuzz/run_fuzz.py "${{ matrix.target }}" -max_total_time=120 -timeout=10 -rss_limit_mb=2048
@@ -69,12 +69,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [sha256, cdc]
+        include:
+          - { target: sha256, sources: "" }
+          - { target: cdc, sources: "" }
+          - { target: http, sources: "src/net_http.cpp" }
+          - { target: inflate, sources: "" }
+          - { target: relpath, sources: "src/materialize.cpp" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build fuzz/cpp/${{ matrix.target }}_fuzz.cpp with clang and sanitizers
-        run: clang++ -std=c++17 -O1 -g -fsanitize=fuzzer,address,undefined -Isrc fuzz/cpp/${{ matrix.target }}_fuzz.cpp src/sha256.cpp src/sha256_backend.cpp src/sha256_shani.cpp src/sha256_arm.cpp -o fuzz_${{ matrix.target }}
+        run: clang++ -std=c++17 -O1 -g -fsanitize=fuzzer,address,undefined -Isrc fuzz/cpp/${{ matrix.target }}_fuzz.cpp src/sha256.cpp src/sha256_backend.cpp src/sha256_shani.cpp src/sha256_arm.cpp ${{ matrix.sources }} -o fuzz_${{ matrix.target }} -pthread
 
       - name: Fuzz ${{ matrix.target }} for two minutes
         run: |

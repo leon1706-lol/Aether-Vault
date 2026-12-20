@@ -1,5 +1,8 @@
 # Math tutorial
 
+!!! info "AV Main"
+    This guide needs AV Main (`pip install aether-vault` or `av edition --set main`).
+
 Two tools for formal and symbolic work. They also run as eval adapters (`--adapter`), so a scorer can call them with
 JSON on standard input.
 

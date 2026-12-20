@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from python.av_cli import cmd_history
+from python.av_cli import worktree
 from python.av_cli.exceptions import AmbiguousCommitHash
 from python.av_cli.main import cli
 from python.av_server import metrics
@@ -47,7 +47,7 @@ def test_ambiguous_hash_prefix_is_a_validation_error(repo, monkeypatch, args):
     def ambiguous(*_a, **_k):
         raise AmbiguousCommitHash("prefix matches several commits")
 
-    monkeypatch.setattr(cmd_history, "find_commit_file", ambiguous)
+    monkeypatch.setattr(worktree, "find_commit_file", ambiguous)
     result = CliRunner().invoke(cli, ["--output", "json", *args])
     assert result.exit_code == 15
     assert "several commits" in json.loads(result.output)["error"]["message"]

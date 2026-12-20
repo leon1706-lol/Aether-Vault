@@ -37,6 +37,12 @@ class ReportedValidationError(ValidationError):
     reason = "validation"
 
 
+class NoRemoteError(ReportedValidationError):
+    """A command that needs a registry ran in a repository that has none."""
+
+    reason = "no_remote"
+
+
 class CorruptStateError(ReportedValidationError):
     """`.av/index` or `.av/pending_push` can't be read. Never treated as empty: the next
     write would silently drop every tracked file or queued commit."""
@@ -62,16 +68,32 @@ class MissingObjectError(ReportedValidationError):
     reason = "missing_object"
 
 
+class PathInTheWayError(ReportedValidationError):
+    """A file or folder that is not being replaced sits where a restore needs to write."""
+
+    reason = "path_in_the_way"
+
+
 class UnsafePathError(ReportedValidationError):
     """A path from a remote tree, stash or caller would leave the repository or hit its metadata."""
 
     reason = "unsafe_path"
 
 
+class InsecureTransportError(ReportedValidationError):
+    """A token would have travelled over plain http to another machine (see `transport.py`)."""
+
+    reason = "insecure_transport"
+
+
 class RemoteError(ReportedValidationError):
     """`--remote NAME` names no configured remote."""
 
     reason = "unknown_remote"
+
+
+class IntegrityFailedError(AetherVaultException):
+    """Received data does not match its hash; nothing was stored."""
 
 
 class StorageError(AetherVaultException):

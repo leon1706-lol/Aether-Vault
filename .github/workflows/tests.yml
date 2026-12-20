@@ -41,7 +41,7 @@ jobs:
         # actual event-driven path, not just its polling fallback.
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Run test suite
         # Output tee'd to a log so the freshness check below can re-parse this same
@@ -106,7 +106,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Memory gate (opt-in, warn-only)
         env:
@@ -148,7 +148,7 @@ jobs:
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Run test suite (coverage-gated, slowest 25 reported)
         env:
@@ -205,7 +205,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Run only registered-flaky tests (non-gating)
         # pytest exits 5 ("no tests collected") when the -m filter matches nothing,
@@ -235,7 +235,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Contract matrix + exit codes + CI policy
         env:
@@ -257,7 +257,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Measure and gate
         run: |
@@ -294,7 +294,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Per-revision upgrade -> downgrade -> re-upgrade drill
         env:
@@ -338,7 +338,7 @@ jobs:
         # diagnostic. Same flag release.yml sets for the same reason.
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
         env:
           AV_REQUIRE_LAUNCHER: "1"
 
@@ -353,6 +353,10 @@ jobs:
       - name: Run the native launcher test suite (real subprocess against a real in-thread daemon)
         timeout-minutes: 10
         run: pytest tests/test_launcher_native.py -v
+
+      - name: Native registry commands without services (macOS builds the Network.framework path only here)
+        timeout-minutes: 10
+        run: pytest tests/lite/test_native_core.py tests/lite/test_native_net.py tests/lite/test_native_fallbacks.py -q
 
       - name: Build a real wheel and verify av is injected as the real binary, not an entry point
         timeout-minutes: 15
@@ -409,7 +413,7 @@ jobs:
         # on CPU). [sign] so the signed-commit gate (tests/test_signing.py) runs here rather than skipping.
         run: |
           pip install --require-hashes --extra-index-url https://download.pytorch.org/whl/cpu -r requirements/ci/build.txt -r requirements/ci/dev-plugins.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Run framework-plugin tests (+ signed-commit gate)
         run: pytest tests/test_plugins.py tests/test_signing.py -v --cov=python --cov-fail-under=0
@@ -514,7 +518,7 @@ jobs:
         # against live Postgres+Redis -- test_server.py importorskip()s it when absent.
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-server.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Start aether-vault-server (for the real-wire test)
         env:
@@ -625,7 +629,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Install xmlsec1 (pysaml2 verifies assertion signatures with it)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xmlsec1
@@ -655,7 +659,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Create a kind cluster without the default CNI
         uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
@@ -735,7 +739,7 @@ jobs:
         if: steps.tenants.outputs.enabled == 'true'
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Run the hosted-IdP tests
         if: steps.tenants.outputs.enabled == 'true'
@@ -811,7 +815,7 @@ jobs:
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Run av_server tests against live native Postgres + Memurai
         shell: pwsh
@@ -876,7 +880,7 @@ jobs:
         # [sign] so e2e Phase J (signed roundtrip) runs; cryptography is a small wheel.
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Run end-to-end scenario suite (real CLI ↔ real server)
         shell: bash
@@ -937,7 +941,7 @@ jobs:
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Run end-to-end scenario suite with chaos drills (Phases A-N)
         shell: bash
@@ -1139,7 +1143,7 @@ jobs:
       - name: Install Aether-Vault (for the av CLI used by release_smoke.sh)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Build the engine image locally (no push)
         run: docker build --target engine -t aether-vault-engine:preview .
@@ -1317,7 +1321,7 @@ jobs:
       - name: Install Aether-Vault (for the av CLI used by webui/e2e/seed_data.py)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Start aether-vault-server
         env:
@@ -1545,7 +1549,7 @@ jobs:
 
       - run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt -r requirements/ci/docs.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Generated reference pages and nav are fresh
         run: python scripts/build_docs.py --check
@@ -1565,7 +1569,7 @@ jobs:
 
       - run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt -r requirements/ci/docs.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Repo guards (links, facts, module-has-test, verification matrix, CI map, badges)
         run: python -m pytest tests/test_docs_links.py tests/test_docs_facts.py tests/test_module_has_test.py tests/test_verification_matrix.py tests/test_build_docs.py tests/test_badge_scripts.py tests/test_readme_badges.py tests/test_ci_map.py tests/test_ci_policy.py -q -p no:randomly
@@ -1583,7 +1587,7 @@ jobs:
 
       - run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sci.txt
-          pip install --no-deps --no-build-isolation -e .
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Differential, drift, no-sorry and inventory tests
         run: python -m pytest tests/test_formal_*.py -q -p no:randomly
@@ -1642,6 +1646,33 @@ jobs:
   cpp-coverage:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # The native clone/pull/fetch/commit tests talk to a real registry.
+    services:
+      postgres:
+        image: postgres:15-alpine@sha256:fe0737ba566a2c5b2a28f34433c0a423261900ec17b9bf7ad115e1aae7e57f1b
+        env:
+          POSTGRES_USER: av_user
+          POSTGRES_PASSWORD: av_password
+          POSTGRES_DB: aether_vault_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis/redis-stack-server:latest@sha256:798ab84d9f266936b034ab11c4d04a2b8e4b441884c5aa7d17ac951eefdf742a
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      AV_TEST_DATABASE_URL: postgresql+asyncpg://av_user:av_password@localhost:5432/aether_vault_test
+      AV_TEST_REDIS_URL: redis://localhost:6379/0
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
@@ -1653,7 +1684,7 @@ jobs:
         env:
           AV_COVERAGE: "1"
         run: |
-          python -m pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt -r requirements/ci/tools-cpp.txt
+          python -m pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-server.txt -r requirements/ci/tools-cpp.txt
           python setup.py -q build_ext --inplace --build-temp cppbuild
 
       - name: Run the native-code tests
@@ -1661,7 +1692,7 @@ jobs:
           PYTHONPATH="$PWD:$PWD/python" python -m pytest tests/test_core.py tests/test_dataset_cdc.py tests/test_properties_cdc.py \
             tests/test_properties_core.py tests/test_threads_determinism.py tests/test_native_core_errors.py \
             tests/test_launcher.py tests/test_launcher_native.py tests/test_launcher_native_posix_gap_paths.py tests/test_launcher_check.py tests/test_daemon.py \
-            -q -p no:randomly --no-cov
+            tests/lite/test_native_*.py tests/lite/test_journal.py -q -p no:randomly --no-cov
 
       - name: Report and gate
         run: |
@@ -1670,6 +1701,150 @@ jobs:
           gcovr -r . --object-directory cppbuild --filter 'src/launcher/' --txt --fail-under-line 100 | tee -a cpp-coverage.txt
           { echo "### C++ coverage"; echo '```'; cat cpp-coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
+  # AV Lite as users install it: its own locked dependencies, no server package, then the Lite tests.
+  lite-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.10", "3.14"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "10.15"
+      PYTHONUTF8: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0 # setuptools-scm needs the tags: both packages pin one version
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "${{ matrix.python }}"
+      - name: Build both wheels
+        run: |
+          python -m pip install --require-hashes -r requirements/ci/build.txt
+          python -m pip wheel --no-deps --no-build-isolation -w wheelhouse . ./packaging/aether-vault
+
+      - name: Install AV Lite into its own virtualenv
+        run: |
+          python -m venv "$RUNNER_TEMP/lite"
+          bin="$RUNNER_TEMP/lite/bin"; [ -d "$bin" ] || bin="$RUNNER_TEMP/lite/Scripts"
+          echo "PY=$bin/python" >> "$GITHUB_ENV"
+          "$bin/python" -m pip install --require-hashes -r requirements/ci/lite.txt
+          "$bin/python" -m pip install --no-deps wheelhouse/aether_vault_lite-*.whl
+          "$bin/python" -m pip install --require-hashes -r requirements/ci/lite-test.txt
+
+      - name: No server package came with it
+        run: |
+          "$PY" -c "import importlib.util as u, sys; found=[m for m in ('av_main','fastapi','sqlalchemy','uvicorn','redis','alembic','asyncpg','starlette') if u.find_spec(m)]; sys.exit(', '.join(found) or 0)"
+          "$PY" -c "import sysconfig, pathlib; root = pathlib.Path(sysconfig.get_path('purelib')); print(f'Install footprint: {sum(p.stat().st_size for p in root.rglob(\'*\') if p.is_file()) / 1e6:.1f} MB')" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Run the Lite tests
+        run: '"$PY" -m pytest tests/lite -q -p no:randomly --no-cov'
+
+      - name: Uninstalling leaves the repository alone
+        run: |
+          av="$(dirname "$PY")/av"
+          mkdir "$RUNNER_TEMP/kept" && cd "$RUNNER_TEMP/kept"
+          "$av" init --yes && echo data > a.txt && "$av" add . && "$av" commit -m keep
+          find . -type f | sort | xargs cksum > ../before.txt
+          "$PY" -m pip uninstall -y aether-vault-lite
+          find . -type f | sort | xargs cksum | diff ../before.txt -
+
+  main-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0 # setuptools-scm needs the tags: both packages pin one version
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build both wheels
+        run: |
+          python -m pip install --require-hashes -r requirements/ci/build.txt
+          python -m pip wheel --no-deps --no-build-isolation -w wheelhouse . ./packaging/aether-vault
+
+      - name: AV Main from the wheelhouse, plain and with every extra
+        run: |
+          python -m venv "$RUNNER_TEMP/main"
+          "$RUNNER_TEMP/main/bin/pip" install --find-links wheelhouse wheelhouse/aether_vault-*.whl
+          "$RUNNER_TEMP/main/bin/python" -c "import av_server.server"
+          "$RUNNER_TEMP/main/bin/av" --output json edition | python -c "import json,sys; assert json.load(sys.stdin)['data']['edition'] == 'main'"
+          "$RUNNER_TEMP/main/bin/pip" install --find-links wheelhouse "$(ls wheelhouse/aether_vault-*.whl)[all]"
+
+  # A Lite repository upgraded in place to AV Main, with the real packages.
+  lite-upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:15-alpine@sha256:fe0737ba566a2c5b2a28f34433c0a423261900ec17b9bf7ad115e1aae7e57f1b
+    env:
+      DATABASE_URL: postgresql+asyncpg://av_user:av_password@localhost:5432/aether_vault_test
+      REDIS_URL: redis://localhost:6379/0
+      AV_NO_DAEMON: "1"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0 # setuptools-scm needs the tags: both packages pin one version
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build both wheels
+        run: |
+          python -m pip install --require-hashes -r requirements/ci/build.txt
+          python -m pip wheel --no-deps --no-build-isolation -w wheelhouse . ./packaging/aether-vault
+
+      - name: A registry from an AV Main virtualenv
+        env:
+          AV_DATA_DIR: ${{ runner.temp }}/av-data
+        run: |
+          python -m venv "$RUNNER_TEMP/server"
+          "$RUNNER_TEMP/server/bin/pip" install --find-links wheelhouse wheelhouse/aether_vault-*.whl
+          nohup "$RUNNER_TEMP/server/bin/python" -m uvicorn av_server.server:app --port 8000 > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:8000/api/health && break; sleep 1; done
+          curl -sf http://localhost:8000/api/health > /dev/null || { cat "$RUNNER_TEMP/server.log"; exit 1; }
+
+      - name: Lite repository, then av edition --set main
+        run: |
+          python -m venv "$RUNNER_TEMP/user"
+          av="$RUNNER_TEMP/user/bin/av"
+          "$RUNNER_TEMP/user/bin/pip" install wheelhouse/aether_vault_lite-*.whl
+          mkdir "$RUNNER_TEMP/repo" && cd "$RUNNER_TEMP/repo"
+          "$av" init --yes
+          head -c 20000000 /dev/urandom > weights.bin
+          "$av" add . && "$av" commit -m first && "$av" tag v1 && "$av" branch exp
+          "$av" remote add origin http://localhost:8000 && "$av" push
+          "$av" fsck
+          if "$av" run list; then echo "a Main command ran in Lite"; exit 1; fi
+          "$av" --output json log > ../before.json
+          PIP_FIND_LINKS="$GITHUB_WORKSPACE/wheelhouse" "$av" edition --set main --yes
+          "$av" upgrade check
+          "$av" run list
+          "$av" --output json log | python -c "import json,sys; a=json.load(open('../before.json'))['data']; b=json.load(sys.stdin)['data']; assert a == b, (a, b)"
+          rm weights.bin && "$av" restore --source v1 weights.bin
+          echo more > notes.txt && "$av" add notes.txt && "$av" commit -m second && "$av" push
+          "$av" fsck
+
+      - name: Record AV Lite's footprint and timings (budgets hold on the owner's desktop, not here)
+        run: |
+          python -m pip install --require-hashes -r requirements/ci/dev.txt
+          python -m pip install --no-deps --no-build-isolation -e . -e ./packaging/aether-vault
+          python -m venv "$RUNNER_TEMP/measure" && "$RUNNER_TEMP/measure/bin/pip" install wheelhouse/aether_vault_lite-*.whl
+          av benchmark --lite --record-only --repeat 1 --venv "$RUNNER_TEMP/measure" --save-json lite-budgets-ci.json \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: lite-budgets
+          path: lite-budgets-ci.json
+          retention-days: 30
+
   ci-summary:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -1677,6 +1852,9 @@ jobs:
     needs:
       - test
       - test-linux
+      - lite-install
+      - main-install
+      - lite-upgrade
       - flaky-quarantine
       - contract-matrix
       - memory-gate
@@ -1747,10 +1925,12 @@ jobs:
       matrix:
         include:
           - sanitizer: address,undefined
-            tests: tests/test_core.py tests/test_dataset_cdc.py tests/test_properties_cdc.py tests/test_threads_determinism.py
+            tests: >-
+              tests/test_core.py tests/test_dataset_cdc.py tests/test_properties_cdc.py tests/test_threads_determinism.py
+              tests/lite/test_native_core.py tests/lite/test_native_net.py
             runtime: libasan.so libubsan.so
           - sanitizer: thread
-            tests: tests/test_threads_determinism.py
+            tests: tests/test_threads_determinism.py tests/lite/test_native_net.py
             runtime: libtsan.so
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -1764,7 +1944,7 @@ jobs:
           AV_SANITIZE: ${{ matrix.sanitizer }}
         run: |
           python -m pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          python -m pip install --no-deps --no-build-isolation -e .
+          python -m pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
 
       - name: Run the native-core tests under the sanitizer
         env:

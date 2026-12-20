@@ -1134,6 +1134,91 @@ python/av_cli/semdiff.py::diff_trees(). Feeds `av diff --output json`, .avh v2's
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "description": "python/av_cli/semdiff.py::diff_trees(). Feeds `av diff --output json`, .avh v2's semantic_summary, and GET /api/runs/{id}/summary's semantic_summary. See docs/agents/contracts.md.",
       "properties": {
+        "artifacts": {
+          "description": "v1.14.0+, additive. One row per added, removed, modified or renamed file.",
+          "items": {
+            "properties": {
+              "first_difference": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "path": {
+                "type": "string"
+              },
+              "renamed_from": {
+                "type": "string"
+              },
+              "reused_bytes": {
+                "type": "integer"
+              },
+              "reused_pct": {
+                "type": "number"
+              },
+              "reused_units": {
+                "type": "integer"
+              },
+              "sha256_after": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "sha256_before": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "size_after": {
+                "type": "integer"
+              },
+              "size_before": {
+                "type": "integer"
+              },
+              "size_delta": {
+                "type": "integer"
+              },
+              "status": {
+                "enum": [
+                  "added",
+                  "removed",
+                  "modified",
+                  "renamed"
+                ],
+                "type": "string"
+              },
+              "stored_new_bytes": {
+                "type": "integer"
+              },
+              "tensors": {
+                "type": "object"
+              },
+              "text_diff": {
+                "type": "string"
+              },
+              "text_diff_truncated": {
+                "type": "boolean"
+              },
+              "total_units": {
+                "type": "integer"
+              },
+              "units": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "status",
+              "size_before",
+              "size_after",
+              "stored_new_bytes"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
         "base": {
           "description": "Only present on av diff output, not on .avh's embedded copy.",
           "type": [
@@ -1368,6 +1453,18 @@ python/av_cli/semdiff.py::diff_trees(). Feeds `av diff --output json`, .avh v2's
             "type": "object"
           },
           "type": "array"
+        },
+        "storage": {
+          "description": "v1.14.0+, additive.",
+          "properties": {
+            "logical_delta": {
+              "type": "integer"
+            },
+            "stored_new_bytes": {
+              "type": "integer"
+            }
+          },
+          "type": "object"
         },
         "summary": {
           "description": "One-line prose rendering (human_summary()).",

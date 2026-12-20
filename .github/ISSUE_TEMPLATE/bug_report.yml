@@ -38,6 +38,21 @@ body:
     validations:
       required: true
   - type: dropdown
+    id: edition
+    attributes:
+      label: Edition
+      options:
+        - AV Lite
+        - AV Main
+    validations:
+      required: true
+  - type: textarea
+    id: edition-output
+    attributes:
+      label: Edition details
+      description: Output of `av --output json edition`.
+      render: json
+  - type: dropdown
     id: os
     attributes:
       label: Operating system

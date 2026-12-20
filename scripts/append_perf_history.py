@@ -62,7 +62,7 @@ def _project_version() -> str:
         pass
     try:
         from importlib.metadata import version
-        return version("aether-vault")
+        return version("aether-vault-lite")
     except Exception:
         pass
     try:

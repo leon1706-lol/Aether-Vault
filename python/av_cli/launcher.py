@@ -56,8 +56,7 @@ def _try_daemon(argv: list[str]) -> int | None:
     repo_root = _repo_root_or_none()
     if repo_root is None:
         return None
-    if mode == "use_only":
-        mode = daemon_common.enabled_mode(repo_root)  # also honors .av/config's opt-in/opt-out
+    mode = daemon_common.enabled_mode(repo_root)  # also honors .av/config's opt-in/opt-out and the edition
 
     from . import __version__ as cli_version
     from .daemon_client import call_daemon

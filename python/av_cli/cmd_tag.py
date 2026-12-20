@@ -13,7 +13,7 @@ registry on `av push`/`pull`/`fetch`/`clone`; an offline tag is queued in
 from __future__ import annotations
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
-from .core import current_output_mode, emit_json, fail
+from .core import configured_remote, current_output_mode, emit_json, fail, load_config
 
 
 class _TagGroup(click.Group):
@@ -70,7 +70,9 @@ def tag_create(name: str, rev: str, message: str | None, force: bool) -> None:
         emit_json(None, "tag", data=data)
         return
     verb = "Moved" if data["moved"] else "Tagged"
-    click.secho(f"{verb} {name} -> {data['target'][:7]}" + (" (queued for push)" if data["queued"] else ""), fg="green")
+    # Without a remote the tag still waits in the queue, to go out with the first push; that is nothing to report.
+    waiting = data["queued"] and configured_remote(load_config(repo_root)) is not None
+    click.secho(f"{verb} {name} -> {data['target'][:7]}" + (" (queued for push)" if waiting else ""), fg="green")
 
 
 @tag.command("list")

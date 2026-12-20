@@ -113,7 +113,9 @@ from .core import _AuthRetryGroup  # noqa: F401
 )
 @click.pass_context
 def cli(ctx: click.Context, verbose: bool, silent: bool, output_mode: str, show_version: bool) -> None:
-    """Aether-Vault: High-performance version control for ML models & datasets."""
+    """Aether-Vault (AV Lite / AV Main): version control for ML models & datasets.
+
+    `av edition` shows which edition is in effect."""
     ctx.ensure_object(dict)
     ctx.obj["output"] = output_mode
     from .core import set_output_mode
@@ -180,6 +182,30 @@ def _load_history(group: click.Group) -> None:
 
     for cmd in (commit, branch, checkout, restore, log, stash, list_meta, push):
         group.add_command(cmd)
+
+
+def _load_edition(group: click.Group) -> None:
+    from .cmd_edition import edition
+
+    group.add_command(edition)
+
+
+def _load_capabilities(group: click.Group) -> None:
+    from .cmd_capabilities import capabilities
+
+    group.add_command(capabilities)
+
+
+def _load_upgrade(group: click.Group) -> None:
+    from .cmd_upgrade import upgrade
+
+    group.add_command(upgrade)
+
+
+def _load_fsck(group: click.Group) -> None:
+    from .cmd_fsck import fsck
+
+    group.add_command(fsck)
 
 
 def _load_sync(group: click.Group) -> None:
@@ -625,6 +651,10 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("init", "update"), _load_repo),
     (("config", "add", "file", "rm", "unstage", "status"), _load_staging),
     (("commit", "branch", "checkout", "restore", "log", "stash", "list-meta", "push"), _load_history),
+    (("edition",), _load_edition),
+    (("capabilities",), _load_capabilities),
+    (("upgrade",), _load_upgrade),
+    (("fsck",), _load_fsck),
     (("clone", "pull", "merge", "fetch"), _load_sync),
     (("show", "revert", "reset", "reflog", "ls-files", "ls-tree"), _load_rev),
     (("completion", "help"), _load_shell),

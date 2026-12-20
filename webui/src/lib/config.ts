@@ -39,6 +39,12 @@ export function setOnboarded(): void {
   window.localStorage.setItem(ONBOARDED_STORAGE_KEY, "1");
 }
 
+/** What `av edition` said last; the desktop app asks at every start. */
+export const EDITION_STORAGE_KEY = "av.edition";
+
+export const isLite = () => isDesktop() && window.localStorage.getItem(EDITION_STORAGE_KEY) === "lite";
+
 export function needsConnect(): boolean {
-  return isDesktop() && !window.localStorage.getItem(ONBOARDED_STORAGE_KEY);
+  // AV Lite works on local folders: there is no registry to connect to first.
+  return isDesktop() && !isLite() && !window.localStorage.getItem(ONBOARDED_STORAGE_KEY);
 }

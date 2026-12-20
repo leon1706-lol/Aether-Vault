@@ -2,7 +2,7 @@
 from decimal import Decimal, InvalidOperation
 
 from .core import *  # noqa: F401,F403
-from .core import current_output_mode, emit_json, fail
+from .core import EditionGroup, current_output_mode, emit_json, fail
 from . import account_api
 
 _PLANS = ("pro", "team", "enterprise")
@@ -38,7 +38,7 @@ def _open(url: str, no_browser: bool) -> None:
 account_option = click.option("--account", "account_name", default=None, help="The account (default: the active one).")
 
 
-@click.group(name="billing")
+@click.group(name="billing", cls=EditionGroup)
 def billing() -> None:
     """Subscription, users and storage limit."""
 

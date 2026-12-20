@@ -567,6 +567,32 @@ def test_account_locked_exits_24(repo, monkeypatch, tmp_path):
     assert json.loads(result.output)["error"]["code"] == "account_locked"
 
 
+def test_newer_repository_format_exits_25(repo):
+    from python.av_cli.core import load_config, save_config
+
+    save_config(repo, {**load_config(repo), "format": 99})
+    result = invoke_json("branch", "x")
+    assert result.exit_code == 25, result.output
+    assert json.loads(result.output)["error"]["code"] == "format_unsupported"
+
+
+def test_damaged_object_exits_26(repo):
+    (repo / "a.txt").write_text("one")
+    invoke("add", "a.txt")
+    invoke("commit", "-m", "one")
+    next(p for p in (repo / ".av" / "objects").rglob("*") if p.is_file()).write_bytes(b"damaged")
+    result = invoke_json("fsck")
+    assert result.exit_code == 26, result.output
+    assert json.loads(result.output)["error"]["code"] == "integrity_failed"
+
+
+def test_main_command_in_lite_exits_27(repo, monkeypatch):
+    monkeypatch.setenv("AV_CLIENT_EDITION", "lite")
+    result = invoke_json("run", "list")
+    assert result.exit_code == 27, result.output
+    assert json.loads(result.output)["error"]["code"] == "edition_required"
+
+
 def test_promote_dry_run_allow_exits_0_and_lands_nothing(repo):
     (repo / "m.txt").write_text("v1")
     invoke("add", "m.txt")

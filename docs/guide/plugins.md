@@ -1,5 +1,8 @@
 # Framework plugins
 
+!!! info "AV Main"
+    This guide needs AV Main (`pip install aether-vault` or `av edition --set main`).
+
 Plugins commit checkpoints from your training framework through the same single commit path as the CLI. Each one is a thin seam over
 `python/av_plugins/_shared.py` (`commit_scoped()` and `push_pending()`); none calls the commit writer directly.
 

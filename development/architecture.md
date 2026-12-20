@@ -172,6 +172,23 @@ Server-side, `push_commit()` defends itself against hostile or oversized payload
 
 **Stop:** `AuthenticationError` is treated exactly like unreachability — queued and retried, never dropped. A wrong or missing token must never convert a finished local commit into a lost one; the user fixes auth with `av auth set-token` and the queue drains afterward.
 
+**Commit journal (v1.14.0).** A commit is durable after one fsync: a record (length, sha256, JSON of commit, ref move
+and queue entries) appended to `.av/journal`. The commit file, queue, ref and index are then written without fsync.
+Anything else that moves a ref or rewrites the queue first calls `journal.checkpoint()`, and every command that opens a
+repository replays a journal that is not fully applied; a torn last record is ignored. The persist step is
+`src/commit_writer.cpp`, called by `_finalize_commit()` through `aether_core` (Python body kept for builds without it)
+and by the native `av commit`, so there is still one writer.
+
+**Native commands (v1.14.0).** `src/launcher/native_remote.cpp` runs `commit`, `clone`, `pull` and `fetch` in the launcher
+for the ordinary successful case only; anything else (options it doesn't take, local changes, divergence, merges, tags
+to receive, stored accounts, proxies, compression, any server or TLS error) is handed to Python with the same argv before
+the repository is touched. Everything received is verified against its hash. `AV_NO_NATIVE_NET=1` forces Python.
+
+**Credentials and transport (v1.14.0).** A token is never sent over plain `http://` to a non-loopback host unless that
+remote was set with `--allow-insecure-auth` (`transport.py`; the launcher only treats literal loopback addresses as
+loopback and ignores the opt-in). Native HTTPS uses WinHTTP, Network.framework or OpenSSL with certificate and host
+name checks and TLS 1.2 or newer; no redirects or proxies.
+
 ## Daemon Contract (V1.5.0, default-on since V1.6.0)
 
 `av daemon` is a background process that executes `add`/`status`/`commit`/`push`/`fetch`/`unstage`/`log`/`diff`/`context`/`run` — chosen because they run often enough for Python's own interpreter/import startup (~450-600ms even after the V1.5.0 import-graph fix) to matter, and because every module backing one of them is statically verified (AST-checked, not just trusted) to never prompt — without paying that cost per invocation. It is additive, not a second implementation: `python/av_cli/daemon.py::DaemonServer._execute()` calls `cli.main(args=argv, standalone_mode=False, ...)`, the exact same click command objects the in-process path uses, with `sys.stdout`/`stderr` redirected into buffers and `os.chdir`/an allowlisted env overlay applied for the request's duration. This is what makes a byte-identical-output test against the in-process path possible, and it means the daemon can only ever make a command faster, never behave differently.
@@ -295,6 +312,10 @@ Every working-tree write funnels through one function: `python/av_cli/core.py::_
 Checkout accepts branch names, full commit hashes, or unique hash prefixes (the 7-character short form `av commit` prints); an ambiguous prefix is rejected with a request for more characters rather than guessed at. The dirty-tree guard from the Remote Sync Contract applies here identically — checkout refuses to overwrite uncommitted changes unless `--force` discards them, with `av stash` as the non-destructive route.
 
 Legacy tolerance exists on the read side only: older commits shaped `{"code": {...}, "artifacts": {...}}` are normalized into the flat form when loaded, so pre-flat-format repositories keep checking out. New writes are always flat; the legacy branch exists so old data stays readable, not to preserve two writers.
+
+**v1.14.0.** The verified, atomic write of one file is `src/materialize.cpp`, shared by `materialize_file()` (which keeps
+its Python body for missing, compressed or damaged objects) and native `clone`/`pull`. Its path rules are
+`av_server/relpath.py`'s, held together by a differential test.
 
 **V1.6.0 — no double-store for split artifacts (Probleme.md #155).** `materialize_file()` used to reassemble a layer-split or CDC-chunked entry into the working tree, then *also* `shutil.copy2` the reassembled bytes into `.av/objects/<whole-hash>` — duplicating the full artifact on disk on every single restore, the exact inverse of what splitting exists to save. That second write is gone; a split entry reassembles into the working tree and stops there. Trade-off, accepted: a repeat checkout of the same split entry now always re-reassembles from shards rather than short-circuiting off a cached whole blob. Whole-file entries still `shutil.copy2` from `.av/objects` — Python's `shutil` has no reflink API and `os.link` is ruled out (a writable working-tree file must never alias the CAS).
 
@@ -1550,6 +1571,19 @@ its bound role's permissions to its members, end to end.
 - **Client.** `accounts_store` holds several accounts with encrypted tokens and a PIN; a locked account queues commits (`account_locked`, exit 24). `plan_required` stops the queue and keeps everything.
 - **Payments.** Stripe and Paddle behind one interface; the plan changes only from a verified webhook. `AV_BILLING_MODE=live` needs a passed `launch_check` in the price book (`launch_check.py`).
 - **Cloud package.** `deploy/cloud/`: Caddy → `/api`,`/scim` to the registry, the rest to the web UI; nightly encrypted backups; `restore-test.sh`.
+
+## Edition And Repository Format Contract (v1.14.0)
+
+- **Edition.** `av_cli/editions.py` is the only place that says which commands, subcommands and options are AV Lite's.
+  Effective edition: `AV_CLIENT_EDITION`, then `edition` in `~/.aether-vault/config.json`, then whether `av_main` is
+  installed. A Main-only command in Lite answers `edition_required`; every registered command must be classified.
+- **Lite runtime.** No daemon unless opted in, no network access unless a remote command runs, no default remote: a
+  repository without `remote_url` commits locally and queues nothing; adding the first remote queues the whole history.
+- **Repository format.** `repoformat.py`: both editions read and write the same `.av/`; `ensure_repo()` applies the
+  format check. `localgc.py` keeps anything any `.av/` file names; `integrity.py` backs `av fsck`.
+- **Verified transfer.** The registry keeps each commit's hashed bytes (`commits.payload`); `sync.normalize_commit_row`
+  rebuilds the commit from them and refuses a mismatch. Object downloads go to `.part`, resume with `Range`, and are
+  renamed only after their sha256 matches.
 
 ## Testing And Verification Map
 

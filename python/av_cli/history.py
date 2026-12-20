@@ -169,13 +169,13 @@ def format_meta_line(commit: dict) -> str | None:
         bits.append(author)
     ts = commit.get("timestamp", "")
     if ts:
-        bits.append(ts[:16].replace("T", " "))
+        bits.append(ts[:16].replace("T", " ") + (" UTC" if ts.endswith(("+00:00", "Z")) else ""))
     tags = commit.get("tags") or []
     metrics = commit.get("metrics") or {}
     if tags:
         bits.append(f"tags: {', '.join(tags)}")
     if metrics:
-        shown = ", ".join(list(metrics)[:3])
+        shown = ", ".join(f"{name}={value}" for name, value in list(metrics.items())[:3])
         more = len(metrics) - 3
         bits.append("metrics: " + shown + (f" (+{more} more)" if more > 0 else ""))
     if not bits:

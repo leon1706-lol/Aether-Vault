@@ -6,6 +6,7 @@ enterprise` and a bare `av login` end up in the exact same authenticated state.
 from __future__ import annotations
 
 import time
+from . import transport
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -32,7 +33,7 @@ def _resolve_url(repo_root: Path | None) -> str:
         from .core import load_config
 
         cfg = load_config(repo_root)
-        return cfg.get("remote_url", "http://localhost:8000")
+        return cfg.get("remote_url", "")
     return "http://localhost:8000"
 
 
@@ -118,6 +119,7 @@ class DeviceCodeEnterpriseAuthProvider:
             return None
 
         try:
+            transport.check(url)
             who_resp = requests.get(f"{url}/api/auth/whoami",
                                     headers={"Authorization": f"Bearer {session_token}"}, timeout=10)
             who = who_resp.json() if who_resp.status_code == 200 else {}

@@ -27,17 +27,20 @@ ARG AV_VERSION
 ENV SETUPTOOLS_SCM_PRETEND_VERSION=$AV_VERSION
 RUN apt-get update && apt-get install -y build-essential cmake g++
 COPY setup.py pyproject.toml /build/
+COPY packaging /build/packaging
 COPY requirements/ci/build.txt requirements/ci/engine.txt /build/requirements/ci/
 COPY src /build/src
 COPY python /build/python
 WORKDIR /build
-# Every dependency comes from the hash-locked requirements/ci/engine.txt (`.[sso,saml,sign,s3,azure]`
+# Two wheels are built: aether-vault-lite (all code) and aether-vault (AV Main: dependencies plus `av_main`).
+# Every dependency comes from the hash-locked requirements/ci/engine.txt (`aether-vault[sso,saml,sign,s3,azure]`
 # resolved for linux x86_64 / cp312), built here where build-essential + the xmlsec headers
 # exist, so the runtime stage installs from local wheels with zero network access.
 RUN apt-get install -y --no-install-recommends libxml2-dev libxmlsec1-dev pkg-config \
     && pip install --no-cache-dir --require-hashes -r requirements/ci/build.txt \
     && pip wheel --require-hashes --no-deps -r requirements/ci/engine.txt -w /wheels \
-    && pip wheel --no-deps --no-build-isolation . -w /wheels
+    && pip wheel --no-deps --no-build-isolation . -w /wheels \
+    && pip wheel --no-deps --no-build-isolation ./packaging/aether-vault -w /wheels
 
 # ── Stage 1b: node-runtime — source of the `node` binary shipped in the engine stage ──
 FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS node-runtime
@@ -85,7 +88,7 @@ COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
 
 COPY --from=py-builder /wheels /wheels
 # Installs the whole dependency closure from the local wheels py-builder built, no network.
-RUN pip install --no-cache-dir /wheels/*.whl \
+RUN pip install --no-cache-dir --no-index --find-links /wheels "aether-vault[sso,saml,sign,s3,azure]" \
     && groupadd --gid 10001 av \
     && useradd --uid 10001 --gid av --no-create-home --home-dir /tmp --shell /usr/sbin/nologin av \
     && mkdir -p /data && chown av:av /data && chmod 750 /data

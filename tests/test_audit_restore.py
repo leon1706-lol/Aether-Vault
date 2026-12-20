@@ -156,6 +156,7 @@ def test_restore_disk_full_or_oserror_preserves_existing_destination(root, monke
         return real(f_out, src, whole)
 
     monkeypatch.setattr(core, "_stream_piece", boom)
+    monkeypatch.setattr(core, "_assemble_natively", lambda *args: False)  # the Python writer; C++: test_native_core
     with pytest.raises(OSError):
         core.materialize_file(root, Remote(), "m.bin", digest(b"".join(PARTS)), layers=pieces)
     assert (root / "m.bin").read_bytes() == b"previous good content" and leftovers(root) == []
@@ -177,6 +178,7 @@ def test_restore_process_interruption_leaves_no_partial_final_file(root):
                 os._exit(7)
             return real(f_out, src, whole)
         core._stream_piece = die
+        core._assemble_natively = lambda *args: False
         class R:
             def server_available(self): return False
         core.materialize_file(Path({str(root)!r}), R(), "m.bin", {digest(b"".join(PARTS))!r}, layers={pieces!r})
@@ -194,6 +196,7 @@ def test_restore_atomically_replaces_existing_file(root, monkeypatch):
     seen = []
     real = os.replace
     monkeypatch.setattr(core.os, "replace", lambda a, b: (seen.append((Path(a).name, Path(b).name)), real(a, b))[1])
+    monkeypatch.setattr(core, "_assemble_natively", lambda *args: False)
     core.materialize_file(root, Remote(), "m.bin", digest(b"".join(PARTS)), layers=pieces)
     assert (root / "m.bin").read_bytes() == b"".join(PARTS)
     assert seen and seen[-1][1] == "m.bin" and seen[-1][0].startswith(".av-restore-") and leftovers(root) == []

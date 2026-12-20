@@ -1,5 +1,8 @@
 # Runs and lineage
 
+!!! info "AV Main"
+    This guide needs AV Main (`pip install aether-vault` or `av edition --set main`).
+
 ```bash
 av run start sweep-7                    # commits now tag run:<id>
 av commit -m "epoch 12" --metric val_loss=0.31

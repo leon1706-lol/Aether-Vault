@@ -52,7 +52,7 @@ def support_bundle(output_dir: str | None) -> None:
 
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", "http://localhost:8000"), cfg.get("remote_api_token"))
+    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
 
     out = Path(output_dir or f"av-support-bundle-{datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}")
     out.mkdir(parents=True, exist_ok=True)

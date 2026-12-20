@@ -24,11 +24,19 @@ except ImportError:
         "  pip install -e .                     (if installed from source)"
     )
 
-from . import __version__
+from . import __version__, editions
 from .fsutil import USER_CONFIG_DIR, atomic_write_json
 
-PACKAGE_NAME = "aether-vault"
-PYPI_JSON_URL = f"https://pypi.org/pypi/{PACKAGE_NAME}/json"
+
+def package_name() -> str:
+    """The distribution this install came from, so an update never turns AV Lite into AV Main."""
+    return "aether-vault" if editions.main_installed() else "aether-vault-lite"
+
+
+def pypi_json_url() -> str:
+    return f"https://pypi.org/pypi/{package_name()}/json"
+
+
 # USER_CONFIG_DIR re-exported from fsutil (its real home now) so any existing
 # `from .update_check import USER_CONFIG_DIR` caller keeps working unchanged.
 USER_CONFIG_PATH = USER_CONFIG_DIR / "config.json"
@@ -73,7 +81,7 @@ def _fetch_latest_version(timeout: float = 2.0) -> str | None:
     import requests
 
     try:
-        resp = requests.get(PYPI_JSON_URL, timeout=timeout)
+        resp = requests.get(pypi_json_url(), timeout=timeout)
         resp.raise_for_status()
         return resp.json()["info"]["version"]
     except (requests.RequestException, KeyError, ValueError):
@@ -132,7 +140,7 @@ def list_versions() -> list[str] | None:
     import requests
 
     try:
-        resp = requests.get(PYPI_JSON_URL, timeout=5.0)
+        resp = requests.get(pypi_json_url(), timeout=5.0)
         resp.raise_for_status()
         releases = resp.json()["releases"]
     except (requests.RequestException, KeyError, ValueError):
@@ -155,6 +163,7 @@ def maybe_auto_update() -> bool:
     so a failed `pip install` (no network, no permissions) can't silently look like success.
     """
     import subprocess
+    import tempfile
     import sys
 
     if _no_update_check_env():
@@ -168,8 +177,9 @@ def maybe_auto_update() -> bool:
     if result is None or not result.is_outdated:
         return False
 
-    click.secho(f"Auto-updating aether-vault {result.current} -> {result.latest}...", fg="cyan")
-    proc = subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", PACKAGE_NAME])
+    click.secho(f"Auto-updating {package_name()} {result.current} -> {result.latest}...", fg="cyan")
+    with tempfile.TemporaryDirectory() as clean:  # `python -m` would import a `pip.py` from the current directory
+        proc = subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", package_name()], cwd=clean)
     if proc.returncode == 0:
         click.secho(f"Updated to {result.latest}.", fg="green")
         return True

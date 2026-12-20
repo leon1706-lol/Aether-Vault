@@ -3,6 +3,8 @@ import collections
 import contextlib
 import functools
 import hashlib
+import zlib
+import base64
 import itertools
 import json
 import logging
@@ -269,7 +271,7 @@ def _installed_version() -> str:
     try:
         from importlib.metadata import version as _pkg_version
 
-        return _pkg_version("aether-vault")
+        return _pkg_version("aether-vault-lite")
     except Exception:
         return "unknown"
 
@@ -1263,6 +1265,18 @@ def _expected_commit_hash(commit_data: Dict[str, Any]) -> str:
     return hashlib.sha256(canonical_commit_bytes(payload)).hexdigest()
 
 
+def _commit_payload(commit_data: Dict[str, Any], commit_hash: str) -> Optional[bytes]:
+    """The hashed bytes of a commit, compressed; None when they don't reproduce `commit_hash` (nothing to vouch for)."""
+    from av_cli.signing import canonical_commit_bytes
+
+    data = canonical_commit_bytes({k: v for k, v in commit_data.items() if k not in ("hash", "signature")})
+    return zlib.compress(data, 6) if hashlib.sha256(data).hexdigest() == commit_hash else None
+
+
+def _payload_out(payload: Optional[bytes]) -> Optional[str]:
+    return base64.b64encode(payload).decode("ascii") if payload else None
+
+
 def _commit_conflicts(existing: DBCommit, data: Dict[str, Any], message: str, tags: list, metrics: dict,
                       project_id: str) -> bool:
     """True when a pushed commit shares a stored commit's hash but not its content (the fields the server keeps verbatim)."""
@@ -1381,6 +1395,7 @@ async def push_commit(
             parent_hash=parents[0] if parents else None,
             extra_parents=extra_parents,
             root_tree_hash=root_tree_hash,
+            payload=_commit_payload(commit_data, commit_hash),
             tags=tags,
             metrics=metrics,
             project_id=project_id,
@@ -1601,6 +1616,7 @@ async def get_commit(
         "parent_hash": commit.parent_hash,
         "parents": _full_parents(commit.parent_hash, commit.extra_parents),
         "root_tree_hash": commit.root_tree_hash,
+        "payload": _payload_out(commit.payload),
         "tags": commit.tags or [],
         "metrics": commit.metrics or {},
         "tree": tree_data,
@@ -1982,6 +1998,7 @@ async def list_commits(
         trees_by_root = await resolve_trees(db, roots) if roots else {}
         for d, c in zip(commit_dicts, commits):
             d["tree"] = trees_by_root.get(c.root_tree_hash, {}) if c.root_tree_hash else {}
+            d["payload"] = _payload_out(c.payload)
 
     return {
         "commits": commit_dicts,

@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { COMMANDS, REPO_STORAGE_KEY, SECTIONS, commandName, findCommand, runArgv, searchCommands, type Result } from "@/lib/cli";
-import { isDesktop } from "@/lib/config";
+import { isDesktop, isLite } from "@/lib/config";
 import { useClientValue } from "@/hooks/useClientValue";
 import { pickFolder } from "@/lib/tauri";
 import { CommandForm, ResultView } from "@/components/CommandForm";
@@ -30,6 +30,7 @@ function Commands() {
   const [search, setSearch] = useState("");
   const [repo, setRepo] = useState("");
   const desktop = useClientValue(isDesktop, false);
+  const lite = useClientValue(isLite, false);
   useEffect(() => setRepo(window.localStorage.getItem(REPO_STORAGE_KEY) ?? ""), []);
   const [overview, setOverview] = useState<{ name: string; result: Result } | null>(null);
 
@@ -46,11 +47,16 @@ function Commands() {
     window.localStorage.setItem(REPO_STORAGE_KEY, folder);
   }
 
+  // AV Lite lists only what it has: no tabs, buttons or entries for AV Main.
+  const available = lite ? COMMANDS.filter((c) => c.edition !== "main") : COMMANDS;
+  const sections = SECTIONS.filter((name) => available.some((c) => c.section === name));
+  const overviews = (OVERVIEWS[section] ?? []).filter((name) => available.some((c) => commandName(c) === name));
+
   async function show(name: string) {
     setOverview({ name, result: await runArgv(name.split(" "), repo) });
   }
 
-  const list = search ? searchCommands(search) : COMMANDS.filter((c) => c.section === section);
+  const list = search ? searchCommands(search, available) : available.filter((c) => c.section === section);
   const command = findCommand(selected);
 
   return (
@@ -70,7 +76,7 @@ function Commands() {
       </Section>
 
       <div className="tab-bar" role="tablist">
-        {SECTIONS.map((name) => (
+        {sections.map((name) => (
           <button key={name} role="tab" type="button" aria-selected={name === section}
             className={`tab-btn${name === section ? " active" : ""}`}
             onClick={() => {
@@ -89,10 +95,10 @@ function Commands() {
           <WorkPanel repo={repo} />
         </Section>
       )}
-      {!!OVERVIEWS[section]?.length && !search && !selected && (
+      {!!overviews.length && !search && !selected && (
         <Section title={`${section}: at a glance`}>
           <div className="button-row">
-            {OVERVIEWS[section].map((name) => (
+            {overviews.map((name) => (
               <button key={name} type="button" className="btn btn-ghost" onClick={() => show(name)}>
                 {name}
               </button>

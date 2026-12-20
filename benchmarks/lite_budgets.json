@@ -1,0 +1,23 @@
+{
+  "machine": "AMD Ryzen 9 9950X3D, 32 GB DDR5-6000, NVMe, Windows 11",
+  "budgets": {
+    "footprint_mb": 60,
+    "cold_version_ms": 7.0,
+    "cold_status_ms": 53.6,
+    "warm_status_ms": 39.4,
+    "extra_processes": 0,
+    "peak_rss_mb": 79.9,
+    "add_commit_s": 4,
+    "restore_s": 3
+  },
+  "measured": {
+    "footprint_mb": 48.9,
+    "cold_version_ms": 5.4,
+    "cold_status_ms": 41.21,
+    "warm_status_ms": 30.32,
+    "extra_processes": 0,
+    "peak_rss_mb": 61.47,
+    "add_commit_s": 3.38,
+    "restore_s": 2.84
+  }
+}

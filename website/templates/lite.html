@@ -1,0 +1,55 @@
+<main><div class="wrap">
+<div class="page-head"><p class="eyebrow">AV Lite</p><h1>Start small. Keep everything.</h1></div>
+<h2>What is AV Lite?</h2>
+<p>AV Lite is the local-first edition of Aether Vault for developers, researchers and ML projects that need reliable version control for large artifacts. It needs no registry, database, Redis, account or background service, and it works offline. It is not a trial: it uses the same repository format and storage engine as AV Main.</p>
+<p>{{lite_command}} <a class="btn" href="#compare">Compare with AV Main</a></p>
+
+<h2>Who is it for?</h2>
+<ul>
+  <li><strong>ML practitioners</strong> who keep checkpoints by copying folders.</li>
+  <li><strong>Researchers and students</strong> who need to get back to an earlier result.</li>
+  <li><strong>Independent developers</strong> who track large binary files without running infrastructure.</li>
+  <li><strong>Small projects</strong> that share snapshots through a remote without adopting the whole platform.</li>
+  <li><strong>Git LFS and DVC users</strong> who want a simpler, artifact-focused workflow.</li>
+</ul>
+
+<h2>What can I do with it?</h2>
+<div class="scroll"><table class="bench"><thead><tr><th scope=col>Feature</th><th scope=col>Support</th></tr></thead><tbody>
+<tr><td>Local repository, no account or network</td><td>Full</td></tr>
+<tr><td>File and directory tracking with ignore rules</td><td>Full</td></tr>
+<tr><td>Content-addressed storage and deduplication</td><td>Full</td></tr>
+<tr><td>Content-defined chunking and safetensors layer splitting</td><td>Full</td></tr>
+<tr><td>Immutable, verifiable commit history</td><td>Full</td></tr>
+<tr><td>Status and artifact-aware diff</td><td>Full</td></tr>
+<tr><td>Atomic restore and checkout</td><td>Full</td></tr>
+<tr><td>Integrity verification (<code>av fsck</code>)</td><td>Full</td></tr>
+<tr><td>Branches, tags and local merge</td><td>Basic</td></tr>
+<tr><td>Local cleanup (<code>av gc --local</code>) and statistics</td><td>Basic</td></tr>
+<tr><td>Remote push, pull, fetch and clone</td><td>Full</td></tr>
+<tr><td>Python SDK</td><td>Core methods</td></tr>
+</tbody></table></div>
+
+<h2 id="compare">How is it different from AV Main?</h2>
+<p>The two editions differ in what is installed, never in the repositories they create.</p>
+{{edition_table}}
+<p><a href="docs/reference/editions/">{{main_only}} commands need AV Main</a>.</p>
+
+<h2>How do I install it?</h2>
+{{install_cards}}
+{{desktop}}
+
+<h2>Does it work offline?</h2>
+<p>Yes. Commits are local and always work. A push that cannot reach its remote is queued and sent by the next <code>av push</code>.</p>
+
+<h2>Can I use a remote?</h2>
+<p>Yes. <code>av remote add origin URL</code>, then push, pull, fetch or clone, against a hosted or a self-hosted registry. Hosting a registry needs AV Main.</p>
+
+<h2>Can I later upgrade?</h2>
+<p>Yes. <code>av edition --set main</code> installs AV Main after you confirm, and <code>av upgrade check</code> reports what a repository needs. It keeps the same <code>.av</code> directory, history, branches, tags and identity. <a href="docs/lite/upgrade-to-main/">Upgrade guide</a>.</p>
+
+<h2>What does it cost?</h2>
+<p>AV Lite has no software paywall and no usage limits. Hosted plans are optional and follow the <a href="pricing.html">pricing page</a>. {{trial_note}}</p>
+
+<h2>What license applies?</h2>
+<p id="license">PolyForm Noncommercial 1.0.0, the same as AV Main: free for noncommercial use; companies should read the licensing terms first. See <a href="{{repo}}/blob/master/LICENSING.md">how the licensing works</a>.</p>
+</div></main>

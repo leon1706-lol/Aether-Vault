@@ -1,5 +1,8 @@
 # Plans and the trial
 
+!!! info "AV Main"
+    This guide needs AV Main (`pip install aether-vault` or `av edition --set main`).
+
 The plans and their prices are on the [pricing page](../pricing.md). Limits apply to a workspace that has a plan; a self-hosted
 workspace without one is unrestricted.
 

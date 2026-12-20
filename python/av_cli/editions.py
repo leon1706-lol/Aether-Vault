@@ -1,0 +1,119 @@
+"""AV Lite / AV Main: which edition is in effect and which commands belong to it. The single source of truth for
+the CLI, the daemon, the SDK, the CLI manifest and the generated docs. Stdlib only: it is on the hot path."""
+from __future__ import annotations
+
+import functools
+import json
+import os
+
+from . import fsutil
+
+EDITIONS = ("lite", "main")
+SETTINGS = ("lite", "main", "auto")
+ENV_VAR = "AV_CLIENT_EDITION"  # tests and CI; not AV_EDITION, which is the server's selfhosted|cloud switch
+CONFIG_KEY = "edition"
+
+# Top-level commands of AV Lite. Everything not listed needs AV Main.
+LITE_COMMANDS = frozenset("""
+    account add auth billing branch capabilities checkout clone cloud commit completion config daemon diff doctor
+    edition fetch file fsck gc hardware help init list-meta log login logout ls-files ls-tree merge pull push reflog
+    remote reset restore revert rm show stash stats status tag trial unstage update upgrade verify whoami
+""".split())
+
+# Every other top-level command. Listed so that a new command cannot be added without choosing its edition.
+MAIN_COMMANDS = frozenset("""
+    add-user admin aero alerts ask audit backend benchmark blackboard budget canary card comment compare compliance
+    context critique device docs env eval freeze graph handoff idp import-lightning import-mlflow import-pytorch
+    import-transformers improver incident inspect lessons license lineage list-users math migrate owner page physics
+    plan policy project promote prove quant registry remove-user replay replay-actions repro review role run sandbox
+    scheduler scim search secrets storage strategy support support-bundle sweep task tenant test token tools trash
+    units user watch webhooks webui
+""".split())
+
+# Lite groups with Main-only subcommands.
+MAIN_SUBCOMMANDS = {
+    "auth": frozenset({"add-user", "list-users", "remove-user", "rotate"}),
+    "billing": frozenset({"program", "referral", "service", "users"}),
+}
+
+# Options of Lite commands that need AV Main, for the docs and the CLI manifest (each command enforces its own).
+MAIN_OPTIONS = {
+    "diff": ("--content",),
+    "gc": ("(no flag: remote registry garbage collection)",),
+}
+
+# Capability -> the editions that have it (spec 9.B, the "installed software" layer).
+CAPABILITIES = {
+    "Repository engine": "lite",
+    "Local storage": "lite",
+    "CAS verification": "lite",
+    "Remote client": "lite",
+    "Registry server": "main",
+    "Advanced research tools": "main",
+    "Runs and policies": "main",
+    "Framework plugins": "main",
+    "Enterprise administration": "main",
+}
+
+# (feature, AV Lite, AV Main): the website and the docs render this table.
+EDITION_TABLE = (
+    ("Local versioning", "Included", "Included"),
+    ("Offline use", "Included", "Included"),
+    ("Basic remote client", "Included", "Included"),
+    ("Registry server", "—", "Included"),
+    ("Advanced research tools", "—", "Included"),
+    ("Enterprise administration", "—", "Included"),
+    ("Managed cloud plans", "Optional", "Available"),
+)
+
+
+@functools.lru_cache(maxsize=1)
+def main_installed() -> bool:
+    """Whether the `aether-vault` distribution (its `av_main` marker) is importable."""
+    import importlib.util
+
+    try:
+        return importlib.util.find_spec("av_main") is not None
+    except (ImportError, ValueError):
+        return False
+
+
+def user_setting() -> str | None:
+    """The `edition` stored by `av edition --set`, or None."""
+    try:
+        value = json.loads((fsutil.USER_CONFIG_DIR / "config.json").read_text(encoding="utf-8")).get(CONFIG_KEY)
+    except (OSError, ValueError, AttributeError):
+        return None
+    return value if value in EDITIONS else None
+
+
+def describe() -> dict:
+    """The effective edition: environment, then the stored setting, then what is installed."""
+    requested, source = os.environ.get(ENV_VAR, "").strip().lower(), "environment"
+    if requested not in SETTINGS:
+        requested, source = user_setting() or "auto", "user config"
+    if requested == "auto":
+        requested, source = ("main" if main_installed() else "lite"), "installed packages"
+    note = None
+    if requested == "main" and not main_installed():
+        requested, note = "lite", f"AV Main was selected by {source} but the aether-vault package is not installed."
+    return {"edition": requested, "source": source, "note": note, "main_installed": main_installed()}
+
+
+def current() -> str:
+    return describe()["edition"]
+
+
+def is_lite() -> bool:
+    return current() == "lite"
+
+
+def is_lite_command(name: str, subcommand: str | None = None) -> bool:
+    return name in LITE_COMMANDS and subcommand not in MAIN_SUBCOMMANDS.get(name, ())
+
+
+def requirement_message(what: str = "This command") -> str:
+    return (f"{what} requires AV Main.\n\n"
+            "Your repository is fully compatible with AV Main.\n"
+            "Install it with:\n\n"
+            "av edition --set main        (or: pip install aether-vault)")

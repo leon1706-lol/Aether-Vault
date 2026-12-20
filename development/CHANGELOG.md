@@ -2,6 +2,48 @@
 
 Notable changes per release, newest first. Problems found along the way are logged in [Probleme.md](Probleme.md).
 
+## v1.14.0 — 2026-12-19 · Phase 85
+AV Lite, a local-first edition on the same engine and repository format, plus native commit, clone, pull and fetch.
+
+### Added
+- **AV Lite.** `pip install aether-vault-lite` installs local versioning and a remote client with no server, account or background service; `pip install aether-vault` adds AV Main. `av edition --set lite|main|auto`, `av capabilities` and `av upgrade check/apply` move between them without converting anything.
+- **Local integrity and housekeeping.** `av fsck` and `av gc --local`.
+- **Merge conflicts can be resolved** with `av merge --resolve PATH --ours|--theirs`, `--continue` and `--abort`.
+- **Artifact comparison in `av diff`.** `av diff [[A] B] [-- PATHS]` shows per-tensor changes, reused chunks and stored bytes.
+- **Resumable, verified transfers.** Downloads continue from a `.part` file, and pulled commits are checked against their hashes (migration 0025).
+- **Native commit, clone, pull and fetch.** The launcher does the ordinary case in C++ with the OS TLS library and hands anything else to Python; `AV_NO_NATIVE_NET=1` turns it off.
+- **Commit journal.** A commit is durable after one fsync instead of three or four.
+- **Lite desktop workflow and website.** A Repository screen covers the local workflow, and aether-vault.app has an AV Lite page and three install options.
+- **`av restore --force`** (and `force=True` in the SDK, a checkbox in the desktop app).
+- **Native `status` without a daemon** (AV Lite, or the daemon turned off): about 30 ms for 1,000 files instead of 130 ms.
+- **`av diff --working`** compares your files as they are now with the last commit, added or not.
+- **`av benchmark --lite`** measures AV Lite's footprint, speed and memory against budgets in `benchmarks/lite_budgets.json`.
+- **SDK.** `Repo` gained init, restore, checkout, branches, verify, local GC and compare.
+
+### Changed
+- **Two packages.** Upgrading from 1.13 or older needs `pip uninstall -y aether-vault` first; if the install is already broken, `pip install --force-reinstall --no-deps aether-vault-lite` repairs it.
+- **No token over plain http** to another machine unless the remote is set with `--allow-insecure-auth`.
+- **Exit codes** 25 `format_unsupported`, 26 `integrity_failed`, 27 `edition_required`.
+- **Benchmark gate** compares base and candidate on the same runner instead of a stored baseline from another one.
+
+### Fixed
+- **Three more ways to lose uncommitted text are closed**: `merge`/`pull` no longer replace untracked files, `rm` needs `--force` for content in no commit, and `stash` keeps edits made after `add` (`status` now lists such a file as staged and modified).
+- **A conflicting merge keeps your edits**: `--resolve`/`--continue`/`--abort` need `--force` to overwrite text in no commit, `av add` resolves a file by hand, `status` shows the merge and `stash` waits for it.
+- **A version that was added and then edited again** survives `stash pop` and `rm`; `commit` and `checkout` wait for an open merge.
+- **`stash pop` no longer replaces a file changed since the stash** without `--force`.
+- **A touched or copied file** (`touch`, `cp -r`) no longer reads as modified; a same-size file is compared by content once.
+- **A file and a folder trading places** no longer leaves a half-switched tree; blockers are named before anything changes.
+- **A repository from someone else** could write outside its folder (journal, linked `.part`) or run a planted `pip.py`; all three are closed.
+- **`av stash pop` / `apply` no longer overwrite uncommitted changes** without `--force`.
+- **`av restore` no longer overwrites uncommitted changes**; content that is in no commit needs `--force`.
+- **Clearer first use**: `av clone` refuses folders and, in AV Lite, needs `--remote-url`; `diff` names the commits; `log` shows metric values; `show` lists files; new staged files read `staged:`.
+- **Website**: the Docker Hub pull command named a repository that does not exist, and the example used `--metrics`.
+- **`av status` lists files in a stable order**; untracked files changed order between runs.
+- **Large safetensors files stage about 20% faster**; the whole-file hash runs beside the per-layer work.
+- **`av diff REF` ignored the reference**; it now compares REF with its parent.
+- **The Windows launcher dropped quotes** from arguments it handed to Python.
+- **A rejected token no longer crashes `av tag`**; the tag stays queued.
+
 ## v1.13.0 — 2026-12-19 · Phase 84
 Hardening close-out: the 14 code-scanning alerts, object compression, live SAML/SCIM and Kubernetes tests, and the Phase 83 leftovers.
 

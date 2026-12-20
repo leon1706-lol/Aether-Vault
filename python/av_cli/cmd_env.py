@@ -22,7 +22,7 @@ from .core import (
 # Curated pins: the packages that dominate training reproducibility in practice.
 _CURATED = ["torch", "torchvision", "lightning", "pytorch_lightning", "transformers",
             "datasets", "numpy", "pandas", "safetensors", "scikit-learn", "mlflow",
-            "aether-vault"]
+            "aether-vault-lite", "aether-vault"]
 
 # Env vars captured into the HASHED `env.env_vars` (they change training behavior, so
 # they're part of identity) — overridable via AV_ENV_CAPTURE_VARS (comma-separated).

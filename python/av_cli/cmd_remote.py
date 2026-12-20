@@ -15,6 +15,10 @@ def _apply(command: str, change):
     except _remotes.RemoteConfigError as exc:
         fail(None, "validation", str(exc), command=command)
     save_config(repo_root, new_cfg)
+    if new_cfg.get("remote_url") and not cfg.get("remote_url"):
+        from .sync import adopt_remote
+
+        adopt_remote(repo_root)
     return new_cfg
 
 
@@ -80,9 +84,13 @@ def remote_rename(old: str, new: str) -> None:
 @remote.command("set-url")
 @click.argument("name")
 @click.argument("url")
-def remote_set_url(name: str, url: str) -> None:
+@click.option("--allow-insecure-auth", is_flag=True,
+              help="Send your access token to this remote even over plain http (a trusted network only).")
+def remote_set_url(name: str, url: str, allow_insecure_auth: bool) -> None:
     """Point remote NAME at URL (origin updates the repo's own remote_url)."""
-    cfg = _apply("remote set-url", lambda c: _remotes.set_url(c, name, url))
+    cfg = _apply("remote set-url", lambda c: _remotes.set_url(c, name, url, allow_insecure_auth))
+    if allow_insecure_auth and current_output_mode() != "json":
+        click.secho("Anyone on the network between you and this remote can read the token.", fg="yellow")
     if current_output_mode() == "json":
         emit_json(None, "remote set-url", data={"name": name, "url": _remotes.get_remote(cfg, name)["url"]})
         return

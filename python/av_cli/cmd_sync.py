@@ -13,6 +13,7 @@ from .core import (
     _finalize_commit,
     _init_repo_structure,
     _materialize_tree,
+    require_remote,
 )
 
 
@@ -21,7 +22,7 @@ def _remote_target(repo_root, cfg: dict, remote_name: str | None) -> tuple[str, 
     """(url, token) for `--remote NAME`; the default keeps the historical `.av/config` lookup."""
     if remote_name and remote_name != "origin":
         return resolve_remote(repo_root, cfg, remote=remote_name)
-    return cfg.get("remote_url", "http://localhost:8000"), cfg.get("remote_api_token")
+    return require_remote(cfg), cfg.get("remote_api_token")
 
 
 def _receive_tags(repo_root, client, cfg: dict) -> list[str]:
@@ -54,7 +55,17 @@ def clone(project: str, directory: str | None, remote_url: str | None, token: st
     if target.exists() and any(target.iterdir()):
         fail(ctx, "validation", f"'{target}' already exists and is not empty.")
 
-    url = remote_url or os.environ.get("AV_REMOTE_URL") or "http://localhost:8000"
+    if "/" in project or "\\" in project or project.startswith("."):
+        fail(ctx, "validation", f"`av clone` takes a project name or ID from a registry, not a folder: '{project}'. "
+                                "To copy a repository on this computer, copy its folder including .av and keep the file "
+                                "times (`cp -a`, or your file manager), so unchanged files do not read as modified.")
+    url = remote_url or os.environ.get("AV_REMOTE_URL")
+    if not url:
+        from . import editions
+
+        if editions.is_lite():
+            fail(ctx, "validation", "Cloning needs a registry: pass --remote-url URL (or set AV_REMOTE_URL).")
+        url = "http://localhost:8000"
     api_token = token or os.environ.get("AV_API_TOKEN")
     client = VaultClient(url, api_token)
     if not client.server_available():
@@ -298,8 +309,10 @@ def pull(force: bool, remote_name: str | None) -> None:
              }, quiet_text=True)
 
     idx = Index(repo_root)
+    tip_data = sync.load_local_commit(repo_root, remote_tip)
+    tree = tip_data.get("tree", {}) if tip_data else {}
     if not force:
-        dirty = _collect_dirty_paths(repo_root, idx)
+        dirty = _collect_dirty_paths(repo_root, idx, tree)  # with the tree: untracked files it would replace too
         if dirty:
             if not output_is_json(ctx):
                 click.secho(
@@ -314,8 +327,6 @@ def pull(force: bool, remote_name: str | None) -> None:
                  data={"dirty": dirty[:20], "remediation": ["av commit -m ...", "av pull --force"]},
                  quiet_text=True)
 
-    tip_data = sync.load_local_commit(repo_root, remote_tip)
-    tree = tip_data.get("tree", {}) if tip_data else {}
     sync.ensure_objects_local(repo_root, client, tree)
     _materialize_tree(repo_root, client, tree, idx)
     from . import refs as _refs
@@ -338,7 +349,7 @@ def pull(force: bool, remote_name: str | None) -> None:
 
 @click.command()
 @compression_option
-@click.argument("target")
+@click.argument("target", required=False)
 @click.option("-m", "--message", default=None, help="Override the default merge commit message.")
 @click.option("--ours", "policy_ours", is_flag=True, default=False,
               help="Resolve conflicting files by keeping THIS branch's version.")
@@ -347,12 +358,20 @@ def pull(force: bool, remote_name: str | None) -> None:
 @click.option("--no-ff", is_flag=True, default=False,
               help="Create a merge commit even when a fast-forward would do.")
 @click.option("--force", "-f", is_flag=True, default=False,
-              help="Bypass an armed branch policy for this merge (recorded in output).")
+              help="Bypass an armed branch policy (recorded in output); with --resolve, --continue or --abort, "
+                   "overwrite edits that are in no commit.")
 @click.option("--conflict-report", "conflict_report_path", type=click.Path(), default=None,
               help="On conflict, also write the structured conflict report to this path "
                    "(always written to .av/last_conflict.json regardless of this flag).")
-def merge(target: str, message: str | None, policy_ours: bool, policy_theirs: bool,
-          no_ff: bool, force: bool, conflict_report_path: str | None) -> None:
+@click.option("--resolve", "resolve_path", default=None, metavar="PATH",
+              help="After a conflict: take one side of PATH (with --ours or --theirs).")
+@click.option("--continue", "continue_merge", is_flag=True, default=False,
+              help="Create the merge commit once every conflict is resolved.")
+@click.option("--abort", "abort_merge", is_flag=True, default=False,
+              help="Forget the conflicting merge and restore this branch's files.")
+def merge(target: str | None, message: str | None, policy_ours: bool, policy_theirs: bool,
+          no_ff: bool, force: bool, conflict_report_path: str | None, resolve_path: str | None,
+          continue_merge: bool, abort_merge: bool) -> None:
     """Merge another branch or commit into the current branch. Tree-level three-way merge
     against the nearest common ancestor: per file, whichever side changed wins; if BOTH
     sides changed the same file differently, the merge aborts cleanly and lists the
@@ -365,6 +384,14 @@ def merge(target: str, message: str | None, policy_ours: bool, policy_theirs: bo
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
     idx = Index(repo_root)
+
+    if resolve_path or continue_merge or abort_merge:
+        _merge_step(ctx, repo_root, cfg, target=target, message=message, resolve_path=resolve_path,
+                    continue_merge=continue_merge, abort_merge=abort_merge, ours=policy_ours, theirs=policy_theirs,
+                    force=force)
+        return
+    if not target:
+        fail(ctx, "validation", "Name the branch or commit to merge.")
 
     head_content = (repo_root / ".av" / "HEAD").read_text().strip()
     if not head_content.startswith("ref: refs/heads/"):
@@ -402,7 +429,7 @@ def merge(target: str, message: str | None, policy_ours: bool, policy_theirs: bo
             return None
 
     theirs = _resolve_target()
-    client = VaultClient(cfg.get("remote_url", "http://localhost:8000"), cfg.get("remote_api_token"))
+    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
     if theirs is None and client.server_available():
         row = client.get_commit(target)
         if row:
@@ -436,7 +463,7 @@ def merge(target: str, message: str | None, policy_ours: bool, policy_theirs: bo
         click.secho("Already up to date.")
         return
 
-    dirty = _collect_dirty_paths(repo_root, idx)
+    dirty = _collect_dirty_paths(repo_root, idx, (load(theirs) or {}).get("tree"))
     fast_forward = base == ours
     if fast_forward and not no_ff and not dirty:
         tip_data = load(theirs) or {}
@@ -486,6 +513,7 @@ def merge(target: str, message: str | None, policy_ours: bool, policy_theirs: bo
         ours_run = _tip_run_id(repo_root, ours)
         theirs_run = _tip_run_id(repo_root, theirs)
         remediation = [
+            "av merge --resolve PATH --ours|--theirs, then av merge --continue",
             f"av merge {target} --ours     # keep this branch's versions",
             f"av merge {target} --theirs   # take the target's versions",
         ]
@@ -500,6 +528,7 @@ def merge(target: str, message: str | None, policy_ours: bool, policy_theirs: bo
             if len(conflicts) > 20:
                 click.echo(f"  … and {len(conflicts) - 20} more")
             click.secho(
+                '  av merge --resolve PATH --ours|--theirs   one file at a time, then av merge --continue\n'
                 '  av merge <target> --ours     keep this branch\'s versions\n'
                 '  av merge <target> --theirs   take the target\'s versions',
                 fg="yellow",
@@ -521,6 +550,7 @@ def merge(target: str, message: str | None, policy_ours: bool, policy_theirs: bo
             "generated_at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
         }
         default_report_path = repo_root / ".av" / "last_conflict.json"
+        (repo_root / ".av" / "merge_state.json").unlink(missing_ok=True)  # a new merge starts clean
         atomic_write_text(default_report_path, json.dumps(report, indent=2))
         report_paths = [str(default_report_path)]
         if conflict_report_path:
@@ -558,27 +588,9 @@ def merge(target: str, message: str | None, policy_ours: bool, policy_theirs: bo
     # re-read would just discard what it loads.
     _materialize_tree(repo_root, client, merged, idx)
 
-    head_path = repo_root / ".av" / "HEAD"
-    commit_data: dict = {
-        "parents": [ours, theirs],
-        "author": os.environ.get("AV_AUTHOR", "anonymous"),
-        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "message": message or f"Merge {target} into {branch}",
-        "tree": merged,
-        "tags": [],
-        "metrics": {},
-        "project_id": cfg["project_id"],
-        "project_name": cfg["project_name"],
-    }
     finalize_result: dict = {}
-    merge_hash = _finalize_commit(
-        repo_root, cfg, client,
-        commit_data=commit_data, tree=merged, ref_path=our_ref_path,
-        head_path=head_path, idx=idx,
-        # In JSON mode, suppress _finalize_commit's own human echo — this command emits
-        # ONE envelope covering both the merge and the resulting commit's queue outcome.
-        result_sink=(finalize_result.update if output_is_json(ctx) else None),
-    )
+    merge_hash = _write_merge_commit(ctx, repo_root, cfg, client, idx, merged, ours=ours, theirs=theirs,
+                                     message=message or f"Merge {target} into {branch}", sink=finalize_result)
 
     added, removed, changed = summarize_changes(ours_tree, merged)
     if output_is_json(ctx):
@@ -599,6 +611,80 @@ def merge(target: str, message: str | None, policy_ours: bool, policy_theirs: bo
         f"{note} [{merge_hash[:7]}]",
         fg="green",
     )
+
+
+def _write_merge_commit(ctx, repo_root, cfg, client, idx, merged: dict, *, ours: str, theirs: str, message: str,
+                        sink: dict) -> str:
+    """The two-parent commit of `merged`, through the single commit writer."""
+    from . import sync
+
+    head_path = repo_root / ".av" / "HEAD"
+    branch = head_path.read_text().strip().split("refs/heads/", 1)[1]
+    sync.ensure_objects_local(repo_root, client, merged)
+    # `_materialize_tree` replaces idx.entries wholesale, so the already-loaded index is reused.
+    _materialize_tree(repo_root, client, merged, idx)
+    commit_data = {
+        "parents": [ours, theirs],
+        "author": os.environ.get("AV_AUTHOR", "anonymous"),
+        "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "message": message,
+        "tree": merged,
+        "tags": [],
+        "metrics": {},
+        "project_id": cfg["project_id"],
+        "project_name": cfg["project_name"],
+    }
+    return _finalize_commit(
+        repo_root, cfg, client,
+        commit_data=commit_data, tree=merged, ref_path=repo_root / ".av" / "refs" / "heads" / branch,
+        head_path=head_path, idx=idx,
+        # In JSON mode the command emits ONE envelope covering the merge and the commit's queue outcome.
+        result_sink=(sink.update if output_is_json(ctx) else None),
+    )
+
+
+def _merge_step(ctx, repo_root, cfg, *, target, message, resolve_path, continue_merge, abort_merge, ours, theirs,
+                force):
+    """`--resolve`, `--continue` and `--abort` of a conflicting merge."""
+    from . import mergeflow
+    from .client import VaultClient
+
+    if sum(map(bool, (resolve_path, continue_merge, abort_merge))) != 1 or target:
+        fail(ctx, "validation", "Use exactly one of --resolve PATH, --continue or --abort, without a branch.")
+    if resolve_path and ours == theirs:
+        fail(ctx, "validation", "--resolve needs exactly one of --ours or --theirs.")
+    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
+    if abort_merge:
+        result = mergeflow.abort(repo_root, client, force=force)
+        if output_is_json(ctx):
+            emit_json(ctx, "merge", data=result)
+            return
+        click.secho(f"Merge aborted; {len(result['restored'])} file(s) restored.", fg="green")
+        return
+    if resolve_path:
+        result = mergeflow.resolve(repo_root, client, resolve_path, "ours" if ours else "theirs", force=force)
+        if output_is_json(ctx):
+            emit_json(ctx, "merge", data={"resolved": result["path"], "side": result["side"],
+                                          "remaining": result["remaining"]})
+            return
+        click.secho(f"Resolved {result['path']} with {result['side']}.", fg="green")
+        if result["remaining"]:
+            click.echo("Still conflicting: " + ", ".join(result["remaining"]))
+        else:
+            click.echo("Everything is resolved: `av merge --continue`.")
+        return
+    state, merged = mergeflow.resolved_tree(repo_root, force=force)
+    sink: dict = {}
+    merge_hash = _write_merge_commit(ctx, repo_root, cfg, client, Index(repo_root), merged, ours=state["ours"],
+                                     theirs=state["theirs"],
+                                     message=message or f"Merge {state['target']} into {state['branch']}", sink=sink)
+    mergeflow.clear(repo_root)
+    if output_is_json(ctx):
+        emit_json(ctx, "merge", data={"merged": True, "hash": merge_hash, "parents": [state["ours"], state["theirs"]],
+                                      "conflicts_resolved": len(state["resolutions"]),
+                                      "queued": sink.get("queued", False), "queued_reason": sink.get("queued_reason")})
+        return
+    click.secho(f"Merged {state['target']} into {state['branch']} [{merge_hash[:7]}]", fg="green")
 
 
 @click.command("fetch")
@@ -626,6 +712,8 @@ def fetch(paths: tuple, layer_names: tuple, remote_name: str | None, fetch_all: 
     repo_root = ensure_repo()
     json_mode = output_is_json(ctx)
 
+    if remote_name in (None, "origin"):
+        require_remote(load_config(repo_root))
     rel_paths = [str(Path(p).resolve().relative_to(repo_root)).replace("\\", "/") for p in paths]
     tree = resolve_head_tree(repo_root)
     try:

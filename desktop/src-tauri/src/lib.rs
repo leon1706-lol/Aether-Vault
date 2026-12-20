@@ -58,12 +58,33 @@ fn settings_path() -> Option<PathBuf> {
     Some(PathBuf::from(home).join(".aether-vault").join("desktop.json"))
 }
 
-fn autostart_enabled() -> bool {
+fn stored_autostart() -> Option<bool> {
     settings_path()
         .and_then(|path| std::fs::read_to_string(path).ok())
         .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
         .and_then(|value| value.get("autostart_backend").and_then(|flag| flag.as_bool()))
-        .unwrap_or(true)
+}
+
+/// Whether `av --output json edition` answered AV Lite. An older or missing `av` counts as AV Main.
+fn says_lite(envelope: &str) -> bool {
+    serde_json::from_str::<serde_json::Value>(envelope.trim())
+        .map(|value| value["data"]["edition"] == "lite")
+        .unwrap_or(false)
+}
+
+fn lite_edition() -> bool {
+    let empty = std::collections::BTreeMap::new();
+    let argv = ["edition".to_string()];
+    bridge::run("av", &argv, None, &empty)["stdout"].as_str().is_some_and(says_lite)
+}
+
+/// A stored choice wins; without one AV Lite starts no containers, AV Main does.
+fn should_autostart(stored: Option<bool>, lite: impl FnOnce() -> bool) -> bool {
+    stored.unwrap_or_else(|| !lite())
+}
+
+fn autostart_enabled() -> bool {
+    should_autostart(stored_autostart(), lite_edition)
 }
 
 fn set_autostart(enabled: bool) {
@@ -203,18 +224,22 @@ pub fn run() {
             let start = MenuItemBuilder::with_id("backend-start", "Start backend").build(app)?;
             let stop = MenuItemBuilder::with_id("backend-stop", "Stop backend").build(app)?;
             let auto = CheckMenuItemBuilder::with_id("backend-autostart", "Start backend automatically")
-                .checked(autostart_enabled())
+                .checked(stored_autostart().unwrap_or(true))
                 .build(app)?;
             let backend = SubmenuBuilder::new(app, "Backend").item(&start).item(&stop).separator().item(&auto).build()?;
             app.set_menu(MenuBuilder::new(app).item(&view).item(&backend).item(&help).build()?)?;
             app.manage(auto);
             let handle = app.handle().clone();
             tauri::async_runtime::spawn(async move { check_for_update(handle, false).await });
-            if autostart_enabled() {
-                std::thread::spawn(|| {
+            // Off the main thread: asking `av` for the edition starts a process.
+            let choice = app.state::<tauri::menu::CheckMenuItem<tauri::Wry>>().inner().clone();
+            std::thread::spawn(move || {
+                let enabled = autostart_enabled();
+                let _ = choice.set_checked(enabled);
+                if enabled {
                     start_backend();
-                });
-            }
+                }
+            });
             Ok(())
         })
         .on_menu_event(|app, event| {
@@ -232,7 +257,7 @@ pub fn run() {
                 "backend-start" => {
                     std::thread::spawn(move || {
                         let ok = start_backend();
-                        let text = if ok { "The backend is running." } else { "The backend could not be started. Is Docker running?" };
+                        let text = if ok { "The backend is running." } else { "The backend could not be started. It belongs to AV Main and needs Docker: is AV Main installed and Docker running?" };
                         handle.dialog().message(text).show(|_| {});
                     });
                 }

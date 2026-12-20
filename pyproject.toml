@@ -7,8 +7,8 @@ requires = ["setuptools>=70.1", "setuptools-scm>=8", "pybind11>=3.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "aether-vault"
-description = "High-performance, Git-like version control and registry for ML models, datasets, and code — in a single atomic commit."
+name = "aether-vault-lite"
+description = "AV Lite: local-first version control for ML models, datasets and code. No server needed."
 readme = "README.md"
 license = { text = "PolyForm Noncommercial License 1.0.0" }
 authors = [{ name = "Leon Schwarzkopf (Aether Quant)" }]
@@ -34,97 +34,28 @@ classifiers = [
 dynamic = ["version"]
 requires-python = ">=3.10"
 dependencies = [
-    "fastapi>=0.109.1",
-    "uvicorn[standard]>=0.24.0",
     "requests>=2.33.0",
     "click>=8.1.0",
-    "pybind11>=3.0.0",
-    "sqlalchemy[asyncio]>=2.0.0",
-    "asyncpg>=0.29.0",
-    "alembic>=1.13",
-    "redis>=5.0.0",
     "rich>=13.7.0",
     "questionary>=2.0.0",
     "prompt_toolkit>=3.0.0",
     "packaging>=23.0",
     "cryptography>=50.0.0",
-    "httpx>=0.24.0",
     "zstandard>=0.23",
 ]
 
 [project.optional-dependencies]
-lightning = ["lightning>=2.0.0"]
-transformers = ["transformers>=4.30.0"]
-mlflow = ["mlflow>=2.0.0"]
-# v1.4.0: vanilla PyTorch plugin (av_plugins.pytorch, av import-pytorch) — no framework
-# hook to piggyback on, so this is torch itself rather than a framework that pulls it in.
-pytorch = ["torch>=2.0"]
-# v1.2.2 signed commits: ed25519 keygen/auto-sign/verify (av registry keygen, av verify).
-sign = ["cryptography>=50.0.0"]
-# `av ask` with Claude; the user brings their own key or sign-in.
-ask = ["anthropic>=0.80"]
-# The registry's own-storage backends (a workspace's own bucket).
-s3 = ["boto3>=1.34"]
-azure = ["azure-storage-blob>=12.19"]
-# v1.3.0: `av watch` uses real filesystem event notifications when this is installed,
-# falling back to its original pure-stdlib polling loop otherwise (never a hard
-# dependency — see cmd_watch.py).
-watch = ["watchdog>=4.0.0"]
-# v1.3.0 contract freeze: real jsonschema.validate() against python/av_cli/schemas/*
-# (envelope/event/run/webhook-payload/semdiff/.avh) instead of the hand-rolled structural
-# checks — runtime code still falls back to those when jsonschema isn't importable, so the
-# installed package stays dependency-free; CI (this extra) always exercises the strict path.
-# `build` (PEP 517 frontend): tests/test_wheel_packaging.py shells out to `python -m
-# build --wheel` to inspect the real artifact (native launcher injection, no `av`
-# console-script stub, RECORD hashes) -- V1.6.0 added those tests but never added the
-# dependency they need, so the "test" CI job passed `[dev]` without it and every one
-# failed with "No module named build" (found live, this pass).
-# `setuptools`/`setuptools-scm` for the same class of reason -- test_wheel_packaging.py's
-# build runs `--no-isolation` (reuses this environment instead of resolving a fresh one,
-# for speed), and tests/test_setup_launcher_fallback.py imports `setuptools` directly to
-# load setup.py as a module, so both need this environment's PERSISTENT site-packages to
-# carry what pip's own [build-system] `requires` only ever installs into a throwaway
-# isolated build env (never the persistent one) -- confirmed the gap is real, not
-# hypothetical: `test-linux (3.14)` failed on exactly this (setuptools genuinely absent
-# from that Python's environment after a plain `pip install -e .[dev]`, unlike 3.10's).
-# Both are build-only tools, so neither belongs in [project.dependencies] proper.
+# Everything AV Main adds (server dependencies, integrations, research heads) is declared by the `aether-vault`
+# distribution in packaging/aether-vault/deps.json. Only what developing and measuring this code needs lives here.
+# ed25519 signing is built into this distribution; the name stays so `[sign]` keeps resolving.
+sign = []
+# `build` (PEP 517 frontend): tests/test_wheel_packaging.py shells out to `python -m build --wheel` to inspect the real
+# artifact. `setuptools`/`setuptools-scm` are needed in the persistent environment for that build (`--no-isolation`) and
+# for tests/test_setup_launcher_fallback.py.
 dev = ["pytest>=7.4.0", "pytest-cov>=4.1.0", "httpx>=0.24.0", "jsonschema>=4.0", "PyYAML>=6.0",
        "build>=1.0.0", "setuptools>=70.1", "setuptools-scm>=8", "pytest-xdist>=3.5", "hypothesis>=6.100",
        "ruff>=0.6", "mypy>=1.10"]
-# v1.8.0 research toolkit: one extra per head command (AGENTS.md "Domain tools live under their
-# head command"). `sci` is the shared reader stack behind `av inspect` / `av diff --content` /
-# `av units`; every command still fails cleanly with an install hint when its extra is absent.
-sci = ["numpy>=1.26", "h5py>=3.10", "scipy>=1.11", "pyarrow>=15.0", "meshio>=5.3", "astropy>=6.0", "pint>=0.23", "PyYAML>=6.0"]
-aero = ["aether-vault[sci]"]
-physics = ["aether-vault[sci]"]
-math = ["sympy>=1.12"]
-quant = ["numpy>=1.26", "pyarrow>=15.0"]
 benchmarks = ["dvc>=3.55,<4", "mlflow>=2.16"]
-# v1.3.3: SSO (OIDC) — authlib does the OAuth2/OIDC protocol work (PKCE, JWKS-based ID
-# token verification); pyjwt[crypto] is used directly for the device-code flow's own
-# short-lived tokens (not an OIDC concern, no need to route it through authlib).
-# Optional like every other extra here: an unconfigured server never imports this at
-# all (no sso_providers row of kind="oidc" means the OIDC module is never touched).
-sso = ["authlib>=1.3", "pyjwt[crypto]>=2.8"]
-# v1.3.3: SSO (SAML) — pysaml2 needs the native xmlsec1/libxml2 libraries. v1.3.4 (W0.10):
-# this comment used to claim they were "installed in the Dockerfile's engine/server
-# targets" while nothing there ever actually installed them — verified false, and fixed:
-# py-builder now resolves/builds `.[sso,saml,sign]` as one wheel set, and both final
-# stages install the runtime shared libs (libxml2, libxmlsec1-openssl). Kept as its OWN
-# extra, separate from `sso` above, so a pip-only CLI install (no SAML IdP in play) never
-# needs the native dependency at all.
-# v1.3.4 (found live via Trivy, Probleme.md #137): Trivy flagged pyOpenSSL 22.0.0
-# (CVE-2026-27459, fixed 26.0.0) in the built image. A first attempt to fix this by
-# adding an explicit "pyopenssl>=26.0.0" HERE broke pysaml2 outright at import time
-# (AttributeError: module 'lib' has no attribute 'GEN_EMAIL', found live in
-# e2e-engine-smoke once this whole extra was ever actually installed for the first
-# time) -- because pysaml2 7.5.4 itself pins `pyopenssl<24.3.0` (verified in the real
-# build log: "Collecting pyopenssl<24.3.0 (from pysaml2>=7.5->...)"), a constraint this
-# repo doesn't control and can't override without genuinely breaking SAML. Reverted;
-# see .trivyignore for the accepted-risk entry this leaves, and Probleme.md #137 for
-# the full account.
-# python-multipart reads the form the identity provider posts back.
-saml = ["pysaml2>=7.5", "python-multipart>=0.0.22"]
 
 [project.scripts]
 # V1.6.0: `av` is deliberately NOT a `[project.scripts]` entry here -- it is injected
@@ -195,6 +126,8 @@ ignore = ["F403", "F405", "B008", "B904", "B905", "B007", "B017"]
 "python/av_cli/main.py" = ["F401"]
 "python/av_cli/core.py" = ["F401", "F811"]
 "python/av_cli/cmd_maintenance.py" = ["F401"]
+# pytest fixtures are imported from the module that owns them and then named as parameters.
+"tests/lite/*" = ["F811"]
 
 [tool.mypy]
 python_version = "3.10"
@@ -265,3 +198,7 @@ fallback_version = "0.0.0.dev0"
 [tool.cibuildwheel]
 build = "cp310-* cp311-* cp312-* cp313-* cp314-*"
 skip = "*-musllinux* pp*"
+
+[tool.cibuildwheel.linux]
+before-all = "sh {project}/scripts/build_openssl.sh /opt/av-openssl"
+environment = { AV_OPENSSL_ROOT = "/opt/av-openssl" }

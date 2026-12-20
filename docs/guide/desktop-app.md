@@ -17,3 +17,14 @@ av webui
   asks in a native window first. The bridge never runs `av owner` key commands.
   [Which screen covers which command](../reference/desktop-parity.md).
 - **Admin dashboard:** for admins and developers, see the [owner and admin guide](../operations/owner-guide.md).
+
+## AV Lite mode
+
+The app needs the `av` command on the computer: `pip install aether-vault-lite` or `pip install aether-vault`.
+
+With AV Lite the app opens on the **Repository** screen: choose a folder, initialize it, add, commit with metrics,
+browse history, compare commits, branch, tag, merge, restore, sync with a remote, verify and clean up. It starts no
+Docker containers, shows no registry screens and lists only AV Lite commands. One **AV Main** button explains what Main
+adds and installs it after you confirm.
+
+`av stash`, `av reflog`, `av reset`, `av revert` and `av config` stay in the terminal.

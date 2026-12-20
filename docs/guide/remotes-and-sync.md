@@ -1,5 +1,12 @@
 # Remotes and sync
 
+Works in AV Lite and AV Main; hosting a registry needs AV Main. A token is never sent over plain `http` to another
+computer unless you allow it for that remote with `av remote set-url NAME URL --allow-insecure-auth`. `av doctor` lists
+the remotes that do.
+
+Both transfers resume: a push asks the registry what it already has, and a download continues from the byte where it
+stopped. Every received commit and object is checked against its hash before it is stored.
+
 `origin` is the repo's own registry (`remote_url`). Add others by name:
 
 ```bash

@@ -38,3 +38,20 @@ av tag --list "v*"
 av tag -d v1
 av show v1                      # the commit a tag points at
 ```
+
+## Resolving a conflict file by file
+
+When both branches changed the same file, `av merge` stops with exit code 14 and lists the files.
+
+```bash
+av merge experiment
+av merge --resolve train.py --ours        # or --theirs
+av merge --continue                       # commits the merge
+av merge --abort                          # or go back to before the merge
+```
+
+To combine both versions by hand, edit the file and `av add` it: the added version is the resolution. `av status` shows
+what is still conflicting. `--resolve`, `--continue` and `--abort` refuse to overwrite an edit that is in no commit
+(`--force` overwrites it), and `av stash` waits until the merge is finished.
+
+Both versions of every conflicting file stay restorable from history.

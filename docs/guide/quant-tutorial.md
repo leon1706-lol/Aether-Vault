@@ -1,5 +1,8 @@
 # Quant tutorial
 
+!!! info "AV Main"
+    This guide needs AV Main (`pip install aether-vault` or `av edition --set main`).
+
 Checks for backtests that guard against the usual ways they lie. The inputs are `examples/quant/*.csv`: 504 days of
 seeded **synthetic** returns with a weak signal, not market data.
 

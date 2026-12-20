@@ -10,6 +10,8 @@ you run by hand, occasionally, while working on the codebase.
   imported later in the file: the py3.10-vs-3.14 eager-annotation trap that once broke
   CI collection while dev machines (PEP 649) never saw it. Resolves the cmd modules'
   `from .core import *` preludes one level deep.
+- `build_openssl.sh` - builds the static OpenSSL the Linux wheels link (pinned version and sha256; run by
+  cibuildwheel, watched by `security.yml`).
 - `e2e_scenario.sh` - the full offline-first live-stack scenario (phases A-N, chaos drills
   incl.) driven against a real `docker compose` stack. See `development/infrastructure.md`
   for what each phase proves and the `AV_E2E_CHAOS=1` gate.
@@ -62,3 +64,8 @@ you run by hand, occasionally, while working on the codebase.
 Anything that graduates into a user- or CI-facing command belongs in
 `python/av_cli/` (or `benchmarks/`) instead, so it ships with the package and gets
 test coverage. Keep this folder for one-off, checkout-local tooling.
+
+## Editions
+
+`build_docs.py` also writes `docs/reference/editions.md` and the SDK edition table; `bench_gate.py` compares base and
+candidate built on the same runner.

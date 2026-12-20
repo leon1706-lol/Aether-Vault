@@ -52,9 +52,49 @@ def _notebook_diff(repo_root, path: str, old_entry: dict, new_entry: dict, temp:
         return {"path": path, "error": str(error)}
 
 
-@click.command()
-@click.argument("target", required=False, default=None)
-@click.option("--from", "base_ref", default=None, help="Compare TARGET against BASE instead of HEAD.")
+def _echo_artifacts(sd: dict) -> None:
+    for move in sd["files"]["renamed"]:
+        click.echo(f"  renamed {move['from']} -> {move['to']}")
+    for row in sd["artifacts"]:
+        if row["status"] == "renamed":
+            continue
+        click.echo(f"  {row['status']:<8} {row['path']}  {row['size_before']} -> {row['size_after']} bytes, "
+                   f"{row['stored_new_bytes']} stored, {row['reused_pct']:.0%} reused")
+        tensors = row.get("tensors")
+        if tensors:
+            for label in ("changed", "added", "removed"):
+                for t in tensors[label][:10]:
+                    before = f"{t['dtype_before']} {t['shape_before']}"
+                    after = f"{t['dtype_after']} {t['shape_after']}"
+                    note = before + " -> " + after if label == "changed" and before != after else (
+                        after if label != "removed" else before)
+                    click.echo(f"     {label:<7} {t['name']}  {note}")
+        elif row.get("text_diff"):
+            click.echo(row["text_diff"].rstrip("\n"))
+        elif row.get("first_difference") is not None:
+            click.echo(f"     first differing byte: {row['first_difference']}")
+    if any(row["status"] == "modified" and not row.get("tensors") and not row["reused_pct"]
+           and row["size_after"] < 50 * 1024 * 1024 for row in sd["artifacts"]):
+        click.echo("  Files under 50 MB are stored whole, except safetensors and GGUF, which are split into layers.")
+    click.echo(f"  stored: {sd['storage']['stored_new_bytes']} new bytes, size change "
+               f"{sd['storage']['logical_delta']:+d} bytes")
+
+
+class _DiffCommand(click.Command):
+    """Everything after `--` is a list of artifact paths."""
+
+    def parse_args(self, ctx, args):
+        if "--" in args:
+            split = args.index("--")
+            ctx.meta["diff_paths"], args = tuple(args[split + 1:]), args[:split]
+        return super().parse_args(ctx, args)
+
+
+@click.command(cls=_DiffCommand)
+@click.argument("refs", nargs=-1, metavar="[[A] B] [-- PATHS...]")
+@click.option("--from", "base_ref", default=None, help="Compare REF (default HEAD) against this commit.")
+@click.option("--staged", is_flag=True, help="Compare the staged files with HEAD: what the next commit will record.")
+@click.option("--working", is_flag=True, help="Compare the tracked files as they are now with HEAD, added or not.")
 @click.option("--content", is_flag=True, help="Also compare the numbers inside changed array files "
               "(npy/npz, HDF5/NetCDF/CGNS, FITS, parquet, safetensors, torch checkpoints, ...).")
 @click.option("--rtol", type=float, default=1e-6, show_default=True, help="With --content: relative tolerance for allclose.")
@@ -62,50 +102,47 @@ def _notebook_diff(repo_root, path: str, old_entry: dict, new_entry: dict, temp:
 @click.option("--device", type=click.Choice(["cpu", "cuda", "auto"]), default=None,
               help="With --content: where the element-wise work runs (default: the active profile's device).")
 @click.option("--max-arrays", type=int, default=50, show_default=True, help="With --content: arrays listed per file.")
-def diff(target: str | None, base_ref: str | None, content: bool, rtol: float, atol: float,
+def diff(refs: tuple, base_ref: str | None, staged: bool, working: bool, content: bool, rtol: float, atol: float,
          device: str | None, max_arrays: int) -> None:
-    """Semantic diff between two refs/commits (defaults: HEAD vs its parent).
+    """Compare two commits: `av diff` (HEAD with its parent), `av diff B` (B with its parent), `av diff A B`,
+    optionally limited to `-- PATHS`.
 
-    Reports layer-level movement for safetensors models, chunk reuse for CDC-chunked
-    checkpoints, dataset changes, and byte totals — not just a file list. Changed notebooks
-    get a cell-level summary; --content adds per-array numeric differences.
+    Reports renames, stored bytes, chunk and layer reuse, changed safetensors tensors, text diffs and where binary
+    files differ. Changed notebooks get a cell-level summary; --content adds per-array numeric differences.
     """
-    from .handoff import _commit_parent, load_commit, resolve_head
-    from .semdiff import diff_trees, human_summary
+    from .artifactdiff import compare_commits, compare_staged, compare_working
+    from .core import require_main
+
+    if content:
+        require_main("`av diff --content`", "diff")
+    if len(refs) > (1 if base_ref else 2):
+        fail(None, "validation", "Name at most two commits (one with --from).", command="diff")
+
+    if (staged or working) and (refs or base_ref or content or (staged and working)):
+        fail(None, "validation", "--staged and --working take no commits, no --content and not each other.",
+             command="diff")
+    local = staged or working
 
     repo_root = ensure_repo()
+    old_ref, new_ref = (base_ref, refs[0] if refs else None) if base_ref else (
+        (refs[0], refs[1]) if len(refs) == 2 else (None, refs[0] if refs else None))
+    paths = click.get_current_context().meta.get("diff_paths", ())
+    try:
+        if local:
+            sd = (compare_staged if staged else compare_working)(repo_root, paths)
+        else:
+            sd = compare_commits(repo_root, old_ref, new_ref, paths)
+    except ValueError as exc:
+        fail(None, "validation", str(exc), command="diff")
+    base_hash, new_hash = sd["base"], sd["target"]
+    from .handoff import load_commit
 
-    def _tree_of(ref_or_hash: str | None) -> tuple[str | None, dict]:
-        if not ref_or_hash:
-            return None, {}
-        resolved = resolve_rev(repo_root, ref_or_hash)  # branch, tag, HEAD~N, short hash
-        commit = load_commit(repo_root, resolved)
-        if commit is None:
-            fail(None, "validation", f"Unknown ref or commit: {ref_or_hash}")
-        return resolved, commit.get("tree", {})
-
-    _, head_hash = resolve_head(repo_root)
-    if base_ref:
-        base_hash, old_tree = _tree_of(base_ref)
-        new_hash, new_tree = _tree_of(target)
-    else:
-        head_commit = load_commit(repo_root, head_hash) if head_hash else None
-        # Local commit JSON only ever has a `parents` LIST, never `parent_hash` (that's the
-        # registry DB column name) -- reading `parent_hash` directly meant every locally-
-        # authored commit's diff wrongly reported all files as "added". `_commit_parent()`
-        # tolerates both shapes.
-        parent = _commit_parent(head_commit)
-        base_hash, old_tree = _tree_of(parent)
-        new_hash = head_hash
-        new_tree = (head_commit or {}).get("tree", {})
-
-    sd = diff_trees(old_tree, new_tree)
-    sd["base"] = base_hash
-    sd["target"] = new_hash
-    sd["summary"] = human_summary(sd)
+    # A staged comparison has no target commit; it only needs the trees for notebook cells, which it skips.
+    old_tree = ((load_commit(repo_root, base_hash) if base_hash else None) or {}).get("tree", {})
+    new_tree = ((load_commit(repo_root, new_hash) if new_hash else None) or {}).get("tree", {})
 
     changed_paths = [e["path"] for e in sd["files"]["changed"]]
-    notebooks = [p for p in changed_paths if p.lower().endswith(".ipynb")]
+    notebooks = [] if local else [p for p in changed_paths if p.lower().endswith(".ipynb")]
     wanted = [p for p in changed_paths if not p.lower().endswith(".ipynb")] if content else []
     if notebooks or wanted:
         from .sci import device as sci_device, formats
@@ -130,8 +167,15 @@ def diff(target: str | None, base_ref: str | None, content: bool, rtol: float, a
         emit_json(None, "diff", data=sd)
         return
 
+    if local:
+        click.echo(f"Comparing {'the staged changes' if staged else 'your files as they are now'} with the last commit.")
+    else:
+        click.echo(f"Comparing commit {(base_hash or '')[:7] or '(nothing)'} with {new_hash[:7]}."
+                   + ("" if refs or base_ref else " Uncommitted changes are not included: `av diff --working` shows them."))
     click.secho(sd["summary"], bold=True)
-    for m in sd["models"]:
+    _echo_artifacts(sd)
+    shown = {row["path"] for row in sd["artifacts"] if row.get("tensors")}
+    for m in (m for m in sd["models"] if m["path"] not in shown):
         click.secho(f"  {m['path']}: {m['layers_changed']}/{m['layers_total']} layers moved "
                     f"({m['pct']:.1%})", fg="cyan")
         for lm in m["largest_moved"]:

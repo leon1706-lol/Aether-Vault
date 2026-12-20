@@ -352,6 +352,9 @@ def unlock(name: str | None, pin: str) -> str:
 def _refresh(url: str, refresh_token: str) -> dict | None:
     import requests
 
+    from . import transport
+
+    transport.check(url)
     resp = requests.post(f"{url}/api/account/refresh", json={"refresh_token": refresh_token}, timeout=10)
     if resp.status_code == 401:
         return None

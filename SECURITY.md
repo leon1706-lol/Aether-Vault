@@ -38,6 +38,9 @@ Only the **latest tagged release line** receives security fixes:
 | older tags | ❌ — upgrade via `pip install --upgrade aether-vault` |
 | `master` HEAD | best effort (fixes land here first) |
 
+Both packages, `aether-vault-lite` and `aether-vault`, share this policy and this table. A token is never sent over
+plain `http` to a non-loopback host unless a remote is explicitly allowed to (`--allow-insecure-auth`).
+
 ## Scope guidance
 
 **In scope:** anything that lets an unauthenticated/unauthorized party read, write, or

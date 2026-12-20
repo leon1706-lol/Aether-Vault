@@ -6,6 +6,8 @@ Every command and subcommand, generated from the live command tree. Prefix any a
 
 ## `av account`
 
+Edition: AV Lite
+
 ```text
 Usage: av account [OPTIONS] COMMAND [ARGS]...
 
@@ -28,6 +30,8 @@ Commands:
 
 ### `av account add`
 
+Edition: AV Lite
+
 ```text
 Usage: av account add [OPTIONS] [NAME]
 
@@ -43,6 +47,8 @@ Options:
 
 ### `av account create`
 
+Edition: AV Lite
+
 ```text
 Usage: av account create [OPTIONS] NAME
 
@@ -53,6 +59,8 @@ Options:
 ```
 
 ### `av account list`
+
+Edition: AV Lite
 
 ```text
 Usage: av account list [OPTIONS]
@@ -65,6 +73,8 @@ Options:
 
 ### `av account lock`
 
+Edition: AV Lite
+
 ```text
 Usage: av account lock [OPTIONS] [NAME]
 
@@ -75,6 +85,8 @@ Options:
 ```
 
 ### `av account pin`
+
+Edition: AV Lite
 
 ```text
 Usage: av account pin [OPTIONS] [NAME]
@@ -87,6 +99,8 @@ Options:
 
 ### `av account remove`
 
+Edition: AV Lite
+
 ```text
 Usage: av account remove [OPTIONS] NAME
 
@@ -97,6 +111,8 @@ Options:
 ```
 
 ### `av account stay-signed-in`
+
+Edition: AV Lite
 
 ```text
 Usage: av account stay-signed-in [OPTIONS] {on|off} [NAME]
@@ -109,6 +125,8 @@ Options:
 
 ### `av account unlock`
 
+Edition: AV Lite
+
 ```text
 Usage: av account unlock [OPTIONS] [NAME]
 
@@ -119,6 +137,8 @@ Options:
 ```
 
 ### `av account use`
+
+Edition: AV Lite
 
 ```text
 Usage: av account use [OPTIONS] NAME
@@ -131,6 +151,8 @@ Options:
 ```
 
 ## `av add`
+
+Edition: AV Lite
 
 ```text
 Usage: av add [OPTIONS] [PATHS]...
@@ -145,6 +167,8 @@ Options:
 ```
 
 ## `av add-user`
+
+Edition: AV Main
 
 ```text
 Usage: av add-user [OPTIONS] NAME [TOKEN]
@@ -165,6 +189,8 @@ Options:
 
 ## `av admin`
 
+Edition: AV Main
+
 ```text
 Usage: av admin [OPTIONS] COMMAND [ARGS]...
 
@@ -179,6 +205,8 @@ Commands:
 ```
 
 ### `av admin backup`
+
+Edition: AV Main
 
 ```text
 Usage: av admin backup [OPTIONS] COMMAND [ARGS]...
@@ -195,6 +223,8 @@ Commands:
 ```
 
 #### `av admin backup create`
+
+Edition: AV Main
 
 ```text
 Usage: av admin backup create [OPTIONS] OUTPUT_DIR
@@ -219,6 +249,8 @@ Options:
 
 #### `av admin backup restore`
 
+Edition: AV Main
+
 ```text
 Usage: av admin backup restore [OPTIONS] BACKUP_DIR
 
@@ -242,6 +274,8 @@ Options:
 
 #### `av admin backup verify`
 
+Edition: AV Main
+
 ```text
 Usage: av admin backup verify [OPTIONS] BACKUP_DIR
 
@@ -252,6 +286,8 @@ Options:
 ```
 
 ## `av aero`
+
+Edition: AV Main
 
 ```text
 Usage: av aero [OPTIONS] COMMAND [ARGS]...
@@ -269,6 +305,8 @@ Commands:
 
 ### `av aero isa`
 
+Edition: AV Main
+
 ```text
 Usage: av aero isa [OPTIONS] ALTITUDE
 
@@ -282,6 +320,8 @@ Options:
 ```
 
 ### `av aero nondim`
+
+Edition: AV Main
 
 ```text
 Usage: av aero nondim [OPTIONS]
@@ -306,6 +346,8 @@ Options:
 
 ### `av aero sim`
 
+Edition: AV Main
+
 ```text
 Usage: av aero sim [OPTIONS] CASE
 
@@ -323,6 +365,8 @@ Options:
 
 ## `av alerts`
 
+Edition: AV Main
+
 ```text
 Usage: av alerts [OPTIONS] COMMAND [ARGS]...
 
@@ -339,6 +383,8 @@ Commands:
 ```
 
 ### `av alerts add`
+
+Edition: AV Main
 
 ```text
 Usage: av alerts add [OPTIONS] {failed_run|metric_change|budget|storage|weekly_report}
@@ -358,6 +404,8 @@ Options:
 
 ### `av alerts list`
 
+Edition: AV Main
+
 ```text
 Usage: av alerts list [OPTIONS]
 
@@ -368,6 +416,8 @@ Options:
 ```
 
 ### `av alerts remove`
+
+Edition: AV Main
 
 ```text
 Usage: av alerts remove [OPTIONS] ALERT_ID
@@ -380,6 +430,8 @@ Options:
 
 ### `av alerts test`
 
+Edition: AV Main
+
 ```text
 Usage: av alerts test [OPTIONS] ALERT_ID
 
@@ -390,6 +442,8 @@ Options:
 ```
 
 ## `av ask`
+
+Edition: AV Main
 
 ```text
 Usage: av ask [OPTIONS] [QUESTION]
@@ -409,6 +463,8 @@ Options:
 
 ## `av audit`
 
+Edition: AV Main
+
 ```text
 Usage: av audit [OPTIONS] COMMAND [ARGS]...
 
@@ -427,6 +483,8 @@ Commands:
 
 ### `av audit anchor`
 
+Edition: AV Main
+
 ```text
 Usage: av audit anchor [OPTIONS] ANCHORS_PATH
 
@@ -439,6 +497,8 @@ Options:
 ```
 
 ### `av audit export`
+
+Edition: AV Main
 
 ```text
 Usage: av audit export [OPTIONS]
@@ -460,6 +520,8 @@ Options:
 ```
 
 ### `av audit list`
+
+Edition: AV Main
 
 ```text
 Usage: av audit list [OPTIONS]
@@ -485,6 +547,8 @@ Options:
 
 ### `av audit prune`
 
+Edition: AV Main
+
 ```text
 Usage: av audit prune [OPTIONS]
 
@@ -499,6 +563,8 @@ Options:
 ```
 
 ### `av audit verify`
+
+Edition: AV Main
 
 ```text
 Usage: av audit verify [OPTIONS]
@@ -527,6 +593,8 @@ Options:
 
 ## `av auth`
 
+Edition: AV Lite (needs AV Main: add-user, list-users, remove-user, rotate)
+
 ```text
 Usage: av auth [OPTIONS] COMMAND [ARGS]...
 
@@ -551,6 +619,8 @@ Commands:
 
 ### `av auth add-user`
 
+Edition: AV Main
+
 ```text
 Usage: av auth add-user [OPTIONS] NAME [TOKEN]
 
@@ -570,6 +640,8 @@ Options:
 
 ### `av auth clear`
 
+Edition: AV Lite
+
 ```text
 Usage: av auth clear [OPTIONS]
 
@@ -580,6 +652,8 @@ Options:
 ```
 
 ### `av auth doctor`
+
+Edition: AV Lite
 
 ```text
 Usage: av auth doctor [OPTIONS]
@@ -594,6 +668,8 @@ Options:
 
 ### `av auth list-users`
 
+Edition: AV Main
+
 ```text
 Usage: av auth list-users [OPTIONS]
 
@@ -604,6 +680,8 @@ Options:
 ```
 
 ### `av auth remove-user`
+
+Edition: AV Main
 
 ```text
 Usage: av auth remove-user [OPTIONS] NAME
@@ -616,6 +694,8 @@ Options:
 
 ### `av auth rotate`
 
+Edition: AV Main
+
 ```text
 Usage: av auth rotate [OPTIONS]
 
@@ -627,6 +707,8 @@ Options:
 ```
 
 ### `av auth set-token`
+
+Edition: AV Lite
 
 ```text
 Usage: av auth set-token [OPTIONS] [TOKEN]
@@ -641,6 +723,8 @@ Options:
 
 ### `av auth status`
 
+Edition: AV Lite
+
 ```text
 Usage: av auth status [OPTIONS]
 
@@ -651,6 +735,8 @@ Options:
 ```
 
 ## `av backend`
+
+Edition: AV Main
 
 ```text
 Usage: av backend [OPTIONS] COMMAND [ARGS]...
@@ -671,6 +757,8 @@ Commands:
 
 ### `av backend autostart`
 
+Edition: AV Main
+
 ```text
 Usage: av backend autostart [OPTIONS] [on|off|status]
 
@@ -681,6 +769,8 @@ Options:
 ```
 
 ### `av backend logs`
+
+Edition: AV Main
 
 ```text
 Usage: av backend logs [OPTIONS] [postgres|redis|engine|all]
@@ -694,6 +784,8 @@ Options:
 
 ### `av backend restart`
 
+Edition: AV Main
+
 ```text
 Usage: av backend restart [OPTIONS] [postgres|redis|engine|all]
 
@@ -706,6 +798,8 @@ Options:
 
 ### `av backend start`
 
+Edition: AV Main
+
 ```text
 Usage: av backend start [OPTIONS] [postgres|redis|engine|all]
 
@@ -716,6 +810,8 @@ Options:
 ```
 
 ### `av backend status`
+
+Edition: AV Main
 
 ```text
 Usage: av backend status [OPTIONS] [postgres|redis|engine|all]
@@ -728,6 +824,8 @@ Options:
 
 ### `av backend stop`
 
+Edition: AV Main
+
 ```text
 Usage: av backend stop [OPTIONS] [postgres|redis|engine|all]
 
@@ -739,6 +837,8 @@ Options:
 ```
 
 ## `av benchmark`
+
+Edition: AV Main
 
 ```text
 Usage: av benchmark [OPTIONS]
@@ -776,10 +876,19 @@ Options:
   --min-free-mb INTEGER  With --lowmem: free RAM required before a benchmark starts (a benchmark
                          that never gets it is reported as failed, never skipped silently).
                          [default: 400]
+  --lite                 Measure AV Lite's absolute budgets (benchmarks/lite_budgets.json) instead
+                         of the comparison: footprint, start-up, status, memory, add/commit and
+                         restore. Uses --repeat and --save-json.
+  --check                With --lite: exit 1 when a budget is exceeded. Budgets hold on the machine
+                         named in the file.
+  --record-only          With --lite: only report the numbers (CI, other machines).
+  --venv DIRECTORY       With --lite: reuse this AV Lite virtualenv instead of installing one.
   --help                 Show this message and exit.
 ```
 
 ## `av billing`
+
+Edition: AV Lite (needs AV Main: program, referral, service, users)
 
 ```text
 Usage: av billing [OPTIONS] COMMAND [ARGS]...
@@ -803,6 +912,8 @@ Commands:
 
 ### `av billing cancel`
 
+Edition: AV Lite
+
 ```text
 Usage: av billing cancel [OPTIONS]
 
@@ -815,6 +926,8 @@ Options:
 ```
 
 ### `av billing portal`
+
+Edition: AV Lite
 
 ```text
 Usage: av billing portal [OPTIONS]
@@ -829,6 +942,8 @@ Options:
 
 ### `av billing program`
 
+Edition: AV Main
+
 ```text
 Usage: av billing program [OPTIONS] {academic|startup}
 
@@ -842,6 +957,8 @@ Options:
 
 ### `av billing referral`
 
+Edition: AV Main
+
 ```text
 Usage: av billing referral [OPTIONS]
 
@@ -853,6 +970,8 @@ Options:
 ```
 
 ### `av billing service`
+
+Edition: AV Main
 
 ```text
 Usage: av billing service [OPTIONS] {migration|onboarding|workshop}
@@ -867,6 +986,8 @@ Options:
 
 ### `av billing status`
 
+Edition: AV Lite
+
 ```text
 Usage: av billing status [OPTIONS]
 
@@ -879,6 +1000,8 @@ Options:
 
 ### `av billing storage-limit`
 
+Edition: AV Lite
+
 ```text
 Usage: av billing storage-limit [OPTIONS] AMOUNT
 
@@ -890,6 +1013,8 @@ Options:
 ```
 
 ### `av billing upgrade`
+
+Edition: AV Lite
 
 ```text
 Usage: av billing upgrade [OPTIONS] {pro|team|enterprise}
@@ -911,6 +1036,8 @@ Options:
 
 ### `av billing users`
 
+Edition: AV Main
+
 ```text
 Usage: av billing users [OPTIONS] COUNT
 
@@ -924,6 +1051,8 @@ Options:
 ```
 
 ## `av blackboard`
+
+Edition: AV Main
 
 ```text
 Usage: av blackboard [OPTIONS] COMMAND [ARGS]...
@@ -941,6 +1070,8 @@ Commands:
 
 ### `av blackboard list`
 
+Edition: AV Main
+
 ```text
 Usage: av blackboard list [OPTIONS]
 
@@ -952,6 +1083,8 @@ Options:
 
 ### `av blackboard post`
 
+Edition: AV Main
+
 ```text
 Usage: av blackboard post [OPTIONS] CLAIM
 
@@ -962,6 +1095,8 @@ Options:
 
 ### `av blackboard resolve`
 
+Edition: AV Main
+
 ```text
 Usage: av blackboard resolve [OPTIONS] ENTRY_ID
 
@@ -971,17 +1106,23 @@ Options:
 
 ## `av branch`
 
+Edition: AV Lite
+
 ```text
 Usage: av branch [OPTIONS] [NAME] [TARGET]
 
-  List branches, create one, or `delete NAME --remote`.
+  List branches, create one, `-d NAME` to delete one, or `delete NAME --remote`.
 
 Options:
-  --remote  With `delete NAME`: move the branch on the registry to the trash.
-  --help    Show this message and exit.
+  --remote      With `delete NAME`: move the branch on the registry to the trash.
+  -d, --delete  Delete the local branch NAME (its commits stay).
+  --force       With --delete: also when the current branch doesn't have its commits.
+  --help        Show this message and exit.
 ```
 
 ## `av budget`
+
+Edition: AV Main
 
 ```text
 Usage: av budget [OPTIONS] COMMAND [ARGS]...
@@ -1000,6 +1141,8 @@ Commands:
 
 ### `av budget attach`
 
+Edition: AV Main
+
 ```text
 Usage: av budget attach [OPTIONS] BUDGET_ID
 
@@ -1009,6 +1152,8 @@ Options:
 ```
 
 ### `av budget consume`
+
+Edition: AV Main
 
 ```text
 Usage: av budget consume [OPTIONS] BUDGET_ID
@@ -1028,6 +1173,8 @@ Options:
 
 ### `av budget set`
 
+Edition: AV Main
+
 ```text
 Usage: av budget set [OPTIONS] SCOPE_REF
 
@@ -1043,6 +1190,8 @@ Options:
 
 ### `av budget show`
 
+Edition: AV Main
+
 ```text
 Usage: av budget show [OPTIONS] BUDGET_ID
 
@@ -1051,6 +1200,8 @@ Options:
 ```
 
 ## `av canary`
+
+Edition: AV Main
 
 ```text
 Usage: av canary [OPTIONS] COMMAND [ARGS]...
@@ -1069,6 +1220,8 @@ Commands:
 
 ### `av canary list`
 
+Edition: AV Main
+
 ```text
 Usage: av canary list [OPTIONS]
 
@@ -1080,6 +1233,8 @@ Options:
 
 ### `av canary register`
 
+Edition: AV Main
+
 ```text
 Usage: av canary register [OPTIONS] NAME FILE
 
@@ -1090,6 +1245,8 @@ Options:
 ```
 
 ### `av canary run`
+
+Edition: AV Main
 
 ```text
 Usage: av canary run [OPTIONS] NAME
@@ -1103,6 +1260,8 @@ Options:
 
 ### `av canary status`
 
+Edition: AV Main
+
 ```text
 Usage: av canary status [OPTIONS]
 
@@ -1114,7 +1273,24 @@ Options:
   --help           Show this message and exit.
 ```
 
+## `av capabilities`
+
+Edition: AV Lite
+
+```text
+Usage: av capabilities [OPTIONS]
+
+  Show what can be used here, in four layers: installed software, repository, remote server and
+  account. Installing AV Main does not by itself give an account permission to use every hosted
+  service.
+
+Options:
+  --help  Show this message and exit.
+```
+
 ## `av card`
+
+Edition: AV Main
 
 ```text
 Usage: av card [OPTIONS] COMMAND [ARGS]...
@@ -1130,6 +1306,8 @@ Commands:
 ```
 
 ### `av card data`
+
+Edition: AV Main
 
 ```text
 Usage: av card data [OPTIONS] [REF]
@@ -1147,6 +1325,8 @@ Options:
 
 ### `av card model`
 
+Edition: AV Main
+
 ```text
 Usage: av card model [OPTIONS] [REF]
 
@@ -1163,6 +1343,8 @@ Options:
 
 ## `av checkout`
 
+Edition: AV Lite
+
 ```text
 Usage: av checkout [OPTIONS] TARGET
 
@@ -1176,6 +1358,8 @@ Options:
 ```
 
 ## `av clone`
+
+Edition: AV Lite
 
 ```text
 Usage: av clone [OPTIONS] PROJECT [DIRECTORY]
@@ -1197,6 +1381,8 @@ Options:
 
 ## `av cloud`
 
+Edition: AV Lite
+
 ```text
 Usage: av cloud [OPTIONS] COMMAND [ARGS]...
 
@@ -1214,6 +1400,8 @@ Commands:
 
 ### `av cloud off`
 
+Edition: AV Lite
+
 ```text
 Usage: av cloud off [OPTIONS]
 
@@ -1224,6 +1412,8 @@ Options:
 ```
 
 ### `av cloud on`
+
+Edition: AV Lite
 
 ```text
 Usage: av cloud on [OPTIONS]
@@ -1237,6 +1427,8 @@ Options:
 
 ### `av cloud status`
 
+Edition: AV Lite
+
 ```text
 Usage: av cloud status [OPTIONS]
 
@@ -1248,6 +1440,8 @@ Options:
 
 ### `av cloud sync`
 
+Edition: AV Lite
+
 ```text
 Usage: av cloud sync [OPTIONS]
 
@@ -1258,6 +1452,8 @@ Options:
 ```
 
 ## `av comment`
+
+Edition: AV Main
 
 ```text
 Usage: av comment [OPTIONS] COMMAND [ARGS]...
@@ -1276,6 +1472,8 @@ Commands:
 
 ### `av comment add`
 
+Edition: AV Main
+
 ```text
 Usage: av comment add [OPTIONS] TARGET BODY
 
@@ -1287,6 +1485,8 @@ Options:
 ```
 
 ### `av comment feed`
+
+Edition: AV Main
 
 ```text
 Usage: av comment feed [OPTIONS]
@@ -1300,6 +1500,8 @@ Options:
 
 ### `av comment list`
 
+Edition: AV Main
+
 ```text
 Usage: av comment list [OPTIONS] [TARGET]
 
@@ -1312,6 +1514,8 @@ Options:
 
 ### `av comment resolve`
 
+Edition: AV Main
+
 ```text
 Usage: av comment resolve [OPTIONS] COMMENT_ID
 
@@ -1322,6 +1526,8 @@ Options:
 ```
 
 ## `av commit`
+
+Edition: AV Lite
 
 ```text
 Usage: av commit [OPTIONS]
@@ -1342,6 +1548,8 @@ Options:
 
 ## `av compare`
 
+Edition: AV Main
+
 ```text
 Usage: av compare [OPTIONS] COMMAND [ARGS]...
 
@@ -1357,6 +1565,8 @@ Commands:
 
 ### `av compare commits`
 
+Edition: AV Main
+
 ```text
 Usage: av compare commits [OPTIONS] REFS...
 
@@ -1370,6 +1580,8 @@ Options:
 ```
 
 ### `av compare runs`
+
+Edition: AV Main
 
 ```text
 Usage: av compare runs [OPTIONS] RUN_IDS...
@@ -1385,6 +1597,8 @@ Options:
 
 ## `av completion`
 
+Edition: AV Lite
+
 ```text
 Usage: av completion [OPTIONS] {bash|zsh|fish|powershell}
 
@@ -1395,6 +1609,8 @@ Options:
 ```
 
 ## `av compliance`
+
+Edition: AV Main
 
 ```text
 Usage: av compliance [OPTIONS] COMMAND [ARGS]...
@@ -1411,6 +1627,8 @@ Commands:
 
 ### `av compliance export`
 
+Edition: AV Main
+
 ```text
 Usage: av compliance export [OPTIONS]
 
@@ -1423,6 +1641,8 @@ Options:
 
 ### `av compliance verify`
 
+Edition: AV Main
+
 ```text
 Usage: av compliance verify [OPTIONS] PACK
 
@@ -1434,6 +1654,8 @@ Options:
 ```
 
 ## `av config`
+
+Edition: AV Lite
 
 ```text
 Usage: av config [OPTIONS] [VALUE]
@@ -1454,6 +1676,8 @@ Options:
 
 ## `av context`
 
+Edition: AV Main
+
 ```text
 Usage: av context [OPTIONS] COMMAND [ARGS]...
 
@@ -1473,6 +1697,8 @@ Commands:
 
 ### `av context diff`
 
+Edition: AV Main
+
 ```text
 Usage: av context diff [OPTIONS]
 
@@ -1485,6 +1711,8 @@ Options:
 ```
 
 ### `av context export`
+
+Edition: AV Main
 
 ```text
 Usage: av context export [OPTIONS]
@@ -1499,6 +1727,8 @@ Options:
 
 ### `av context note`
 
+Edition: AV Main
+
 ```text
 Usage: av context note [OPTIONS] NOTE
 
@@ -1510,6 +1740,8 @@ Options:
 ```
 
 ### `av context search`
+
+Edition: AV Main
 
 ```text
 Usage: av context search [OPTIONS] QUERY
@@ -1526,6 +1758,8 @@ Options:
 
 ### `av context show`
 
+Edition: AV Main
+
 ```text
 Usage: av context show [OPTIONS]
 
@@ -1537,6 +1771,8 @@ Options:
 
 ### `av context validate`
 
+Edition: AV Main
+
 ```text
 Usage: av context validate [OPTIONS]
 
@@ -1547,6 +1783,8 @@ Options:
 ```
 
 ## `av critique`
+
+Edition: AV Main
 
 ```text
 Usage: av critique [OPTIONS] COMMAND [ARGS]...
@@ -1565,6 +1803,8 @@ Commands:
 
 ### `av critique add`
 
+Edition: AV Main
+
 ```text
 Usage: av critique add [OPTIONS] TARGET_ID OBJECTION
 
@@ -1575,6 +1815,8 @@ Options:
 ```
 
 ### `av critique list`
+
+Edition: AV Main
 
 ```text
 Usage: av critique list [OPTIONS]
@@ -1588,6 +1830,8 @@ Options:
 
 ### `av critique resolve`
 
+Edition: AV Main
+
 ```text
 Usage: av critique resolve [OPTIONS] CRITIQUE_ID
 
@@ -1597,6 +1841,8 @@ Options:
 ```
 
 ### `av critique waive`
+
+Edition: AV Main
 
 ```text
 Usage: av critique waive [OPTIONS] CRITIQUE_ID
@@ -1610,6 +1856,8 @@ Options:
 ```
 
 ## `av daemon`
+
+Edition: AV Lite
 
 ```text
 Usage: av daemon [OPTIONS] COMMAND [ARGS]...
@@ -1634,6 +1882,8 @@ Commands:
 
 ### `av daemon restart`
 
+Edition: AV Lite
+
 ```text
 Usage: av daemon restart [OPTIONS]
 
@@ -1644,6 +1894,8 @@ Options:
 ```
 
 ### `av daemon start`
+
+Edition: AV Lite
 
 ```text
 Usage: av daemon start [OPTIONS]
@@ -1659,6 +1911,8 @@ Options:
 
 ### `av daemon status`
 
+Edition: AV Lite
+
 ```text
 Usage: av daemon status [OPTIONS]
 
@@ -1670,6 +1924,8 @@ Options:
 
 ### `av daemon stop`
 
+Edition: AV Lite
+
 ```text
 Usage: av daemon stop [OPTIONS]
 
@@ -1680,6 +1936,8 @@ Options:
 ```
 
 ## `av device`
+
+Edition: AV Main
 
 ```text
 Usage: av device [OPTIONS] COMMAND [ARGS]...
@@ -1695,6 +1953,8 @@ Commands:
 
 ### `av device id`
 
+Edition: AV Main
+
 ```text
 Usage: av device id [OPTIONS]
 
@@ -1707,17 +1967,22 @@ Options:
 
 ## `av diff`
 
+Edition: AV Lite (needs AV Main: --content)
+
 ```text
-Usage: av diff [OPTIONS] [TARGET]
+Usage: av diff [OPTIONS] [[A] B] [-- PATHS...]
 
-  Semantic diff between two refs/commits (defaults: HEAD vs its parent).
+  Compare two commits: `av diff` (HEAD with its parent), `av diff B` (B with its parent), `av diff A
+  B`, optionally limited to `-- PATHS`.
 
-  Reports layer-level movement for safetensors models, chunk reuse for CDC-chunked checkpoints,
-  dataset changes, and byte totals — not just a file list. Changed notebooks get a cell-level
-  summary; --content adds per-array numeric differences.
+  Reports renames, stored bytes, chunk and layer reuse, changed safetensors tensors, text diffs and
+  where binary files differ. Changed notebooks get a cell-level summary; --content adds per-array
+  numeric differences.
 
 Options:
-  --from TEXT               Compare TARGET against BASE instead of HEAD.
+  --from TEXT               Compare REF (default HEAD) against this commit.
+  --staged                  Compare the staged files with HEAD: what the next commit will record.
+  --working                 Compare the tracked files as they are now with HEAD, added or not.
   --content                 Also compare the numbers inside changed array files (npy/npz,
                             HDF5/NetCDF/CGNS, FITS, parquet, safetensors, torch checkpoints, ...).
   --rtol FLOAT              With --content: relative tolerance for allclose.  [default: 1e-06]
@@ -1729,6 +1994,8 @@ Options:
 ```
 
 ## `av docs`
+
+Edition: AV Main
 
 ```text
 Usage: av docs [OPTIONS] COMMAND [ARGS]...
@@ -1744,6 +2011,8 @@ Commands:
 
 ### `av docs sync`
 
+Edition: AV Main
+
 ```text
 Usage: av docs sync [OPTIONS]
 
@@ -1755,6 +2024,8 @@ Options:
 ```
 
 ## `av doctor`
+
+Edition: AV Lite
 
 ```text
 Usage: av doctor [OPTIONS]
@@ -1773,7 +2044,26 @@ Options:
   --help       Show this message and exit.
 ```
 
+## `av edition`
+
+Edition: AV Lite
+
+```text
+Usage: av edition [OPTIONS]
+
+  Show which edition is in effect (AV Lite or AV Main), or switch it. Repositories are never
+  converted.
+
+Options:
+  --set [lite|main|auto]  Switch to AV Lite, AV Main (installs it after a confirmation) or back to
+                          automatic.
+  --yes                   With --set main: install without asking.
+  --help                  Show this message and exit.
+```
+
 ## `av env`
+
+Edition: AV Main
 
 ```text
 Usage: av env [OPTIONS] COMMAND [ARGS]...
@@ -1789,6 +2079,8 @@ Commands:
 ```
 
 ### `av env replay`
+
+Edition: AV Main
 
 ```text
 Usage: av env replay [OPTIONS] [TARGET]
@@ -1817,6 +2109,8 @@ Options:
 
 ### `av env snapshot`
 
+Edition: AV Main
+
 ```text
 Usage: av env snapshot [OPTIONS]
 
@@ -1828,6 +2122,8 @@ Options:
 ```
 
 ## `av eval`
+
+Edition: AV Main
 
 ```text
 Usage: av eval [OPTIONS] COMMAND [ARGS]...
@@ -1850,6 +2146,8 @@ Commands:
 
 ### `av eval adapter`
 
+Edition: AV Main
+
 ```text
 Usage: av eval adapter [OPTIONS] COMMAND [ARGS]...
 
@@ -1866,6 +2164,8 @@ Commands:
 
 #### `av eval adapter add`
 
+Edition: AV Main
+
 ```text
 Usage: av eval adapter add [OPTIONS] NAME
 
@@ -1876,6 +2176,8 @@ Options:
 
 #### `av eval adapter list`
 
+Edition: AV Main
+
 ```text
 Usage: av eval adapter list [OPTIONS]
 
@@ -1885,6 +2187,8 @@ Options:
 ```
 
 #### `av eval adapter run`
+
+Edition: AV Main
 
 ```text
 Usage: av eval adapter run [OPTIONS] NAME
@@ -1900,6 +2204,8 @@ Options:
 
 ### `av eval freeze`
 
+Edition: AV Main
+
 ```text
 Usage: av eval freeze [OPTIONS] SUITE_ID
 
@@ -1911,6 +2217,8 @@ Options:
 
 ### `av eval list`
 
+Edition: AV Main
+
 ```text
 Usage: av eval list [OPTIONS]
 
@@ -1920,6 +2228,8 @@ Options:
 ```
 
 ### `av eval register`
+
+Edition: AV Main
 
 ```text
 Usage: av eval register [OPTIONS] NAME FILE
@@ -1933,6 +2243,8 @@ Options:
 
 ### `av eval results`
 
+Edition: AV Main
+
 ```text
 Usage: av eval results [OPTIONS]
 
@@ -1945,6 +2257,8 @@ Options:
 
 ### `av eval reveal`
 
+Edition: AV Main
+
 ```text
 Usage: av eval reveal [OPTIONS] RESULT_ID
 
@@ -1953,6 +2267,8 @@ Options:
 ```
 
 ### `av eval score`
+
+Edition: AV Main
 
 ```text
 Usage: av eval score [OPTIONS] SUITE_ID
@@ -1967,6 +2283,8 @@ Options:
 
 ### `av eval show`
 
+Edition: AV Main
+
 ```text
 Usage: av eval show [OPTIONS] SUITE_ID
 
@@ -1975,6 +2293,8 @@ Options:
 ```
 
 ## `av fetch`
+
+Edition: AV Lite
 
 ```text
 Usage: av fetch [OPTIONS] [PATHS]...
@@ -1999,6 +2319,8 @@ Options:
 
 ## `av file`
 
+Edition: AV Lite
+
 ```text
 Usage: av file [OPTIONS]
 
@@ -2016,6 +2338,8 @@ Options:
 
 ## `av freeze`
 
+Edition: AV Main
+
 ```text
 Usage: av freeze [OPTIONS] [COMMAND] [ARGS]...
 
@@ -2032,6 +2356,8 @@ Commands:
 
 ### `av freeze off`
 
+Edition: AV Main
+
 ```text
 Usage: av freeze off [OPTIONS]
 
@@ -2042,6 +2368,8 @@ Options:
 ```
 
 ### `av freeze on`
+
+Edition: AV Main
 
 ```text
 Usage: av freeze on [OPTIONS]
@@ -2055,6 +2383,8 @@ Options:
 
 ### `av freeze status`
 
+Edition: AV Main
+
 ```text
 Usage: av freeze status [OPTIONS]
 
@@ -2064,22 +2394,44 @@ Options:
   --help  Show this message and exit.
 ```
 
+## `av fsck`
+
+Edition: AV Lite
+
+```text
+Usage: av fsck [OPTIONS]
+
+  Verify local objects, commits, branches and tags. Exit 26 when something is damaged or missing.
+
+Options:
+  --quick  Check that objects exist without rehashing their content.
+  --help   Show this message and exit.
+```
+
 ## `av gc`
+
+Edition: AV Lite (needs AV Main: (no flag: remote registry garbage collection))
 
 ```text
 Usage: av gc [OPTIONS]
 
-  Trigger garbage collection on the remote CAS server (or, with --compress/--decompress, repack the
-  local store).
+  Delete unused data. --local cleans this repository (try --local --dry-run first: it deletes
+  nothing); without it, the remote registry's storage is collected (AV Main).
 
 Options:
   --compress    Instead of the remote run: store this repo's large objects compressed (lossless; ids
                 unchanged).
   --decompress  Instead of the remote run: store every object of this repo as raw bytes again.
+  --local       Instead of the remote run: delete local objects that nothing refers to.
+  --dry-run     With --local: only report what would be deleted.
+  --grace TEXT  With --local: keep unreferenced objects younger than this (for example 14d, 12h,
+                0s).  [default: 14d]
   --help        Show this message and exit.
 ```
 
 ## `av graph`
+
+Edition: AV Main
 
 ```text
 Usage: av graph [OPTIONS]
@@ -2092,6 +2444,8 @@ Options:
 ```
 
 ## `av handoff`
+
+Edition: AV Main
 
 ```text
 Usage: av handoff [OPTIONS] [COMMAND] [ARGS]...
@@ -2122,6 +2476,8 @@ Commands:
 
 ### `av handoff init`
 
+Edition: AV Main
+
 ```text
 Usage: av handoff init [OPTIONS]
 
@@ -2132,6 +2488,8 @@ Options:
 ```
 
 ### `av handoff log`
+
+Edition: AV Main
 
 ```text
 Usage: av handoff log [OPTIONS]
@@ -2144,6 +2502,8 @@ Options:
 
 ### `av handoff show`
 
+Edition: AV Main
+
 ```text
 Usage: av handoff show [OPTIONS] SNAPSHOT_ID
 
@@ -2154,6 +2514,8 @@ Options:
 ```
 
 ## `av hardware`
+
+Edition: AV Lite
 
 ```text
 Usage: av hardware [OPTIONS] COMMAND [ARGS]...
@@ -2171,6 +2533,8 @@ Commands:
 
 ### `av hardware profile`
 
+Edition: AV Lite
+
 ```text
 Usage: av hardware profile [OPTIONS]
 
@@ -2184,6 +2548,8 @@ Options:
 
 ### `av hardware show`
 
+Edition: AV Lite
+
 ```text
 Usage: av hardware show [OPTIONS]
 
@@ -2194,6 +2560,8 @@ Options:
 ```
 
 ### `av hardware verify`
+
+Edition: AV Lite
 
 ```text
 Usage: av hardware verify [OPTIONS]
@@ -2209,6 +2577,8 @@ Options:
 
 ## `av help`
 
+Edition: AV Lite
+
 ```text
 Usage: av help [OPTIONS] [COMMAND]...
 
@@ -2219,6 +2589,8 @@ Options:
 ```
 
 ## `av idp`
+
+Edition: AV Main
 
 ```text
 Usage: av idp [OPTIONS] COMMAND [ARGS]...
@@ -2237,6 +2609,8 @@ Commands:
 ```
 
 ### `av idp add`
+
+Edition: AV Main
 
 ```text
 Usage: av idp add [OPTIONS] NAME
@@ -2265,6 +2639,8 @@ Options:
 
 ### `av idp list`
 
+Edition: AV Main
+
 ```text
 Usage: av idp list [OPTIONS]
 
@@ -2275,6 +2651,8 @@ Options:
 ```
 
 ### `av idp remove`
+
+Edition: AV Main
 
 ```text
 Usage: av idp remove [OPTIONS] PROVIDER_ID
@@ -2288,6 +2666,8 @@ Options:
 
 ### `av idp show`
 
+Edition: AV Main
+
 ```text
 Usage: av idp show [OPTIONS] PROVIDER_ID
 
@@ -2298,6 +2678,8 @@ Options:
 ```
 
 ### `av idp test`
+
+Edition: AV Main
 
 ```text
 Usage: av idp test [OPTIONS] PROVIDER_ID
@@ -2310,6 +2692,8 @@ Options:
 
 ## `av import-lightning`
 
+Edition: AV Main
+
 ```text
 Usage: av import-lightning [OPTIONS] CHECKPOINT_PATH
 
@@ -2321,6 +2705,8 @@ Options:
 ```
 
 ## `av import-mlflow`
+
+Edition: AV Main
 
 ```text
 Usage: av import-mlflow [OPTIONS] RUN_ID
@@ -2335,6 +2721,8 @@ Options:
 
 ## `av import-pytorch`
 
+Edition: AV Main
+
 ```text
 Usage: av import-pytorch [OPTIONS] CHECKPOINT_PATH
 
@@ -2347,6 +2735,8 @@ Options:
 
 ## `av import-transformers`
 
+Edition: AV Main
+
 ```text
 Usage: av import-transformers [OPTIONS] CHECKPOINT_DIR
 
@@ -2358,6 +2748,8 @@ Options:
 ```
 
 ## `av improver`
+
+Edition: AV Main
 
 ```text
 Usage: av improver [OPTIONS] COMMAND [ARGS]...
@@ -2385,6 +2777,8 @@ Commands:
 
 ### `av improver apply`
 
+Edition: AV Main
+
 ```text
 Usage: av improver apply [OPTIONS] CHANGE_SET_ID
 
@@ -2399,6 +2793,8 @@ Options:
 
 ### `av improver current`
 
+Edition: AV Main
+
 ```text
 Usage: av improver current [OPTIONS]
 
@@ -2409,6 +2805,8 @@ Options:
 ```
 
 ### `av improver init`
+
+Edition: AV Main
 
 ```text
 Usage: av improver init [OPTIONS]
@@ -2422,6 +2820,8 @@ Options:
 
 ### `av improver lineage`
 
+Edition: AV Main
+
 ```text
 Usage: av improver lineage [OPTIONS] IMPROVER_ID
 
@@ -2433,6 +2833,8 @@ Options:
 ```
 
 ### `av improver list`
+
+Edition: AV Main
 
 ```text
 Usage: av improver list [OPTIONS]
@@ -2446,6 +2848,8 @@ Options:
 ```
 
 ### `av improver policy`
+
+Edition: AV Main
 
 ```text
 Usage: av improver policy [OPTIONS] COMMAND [ARGS]...
@@ -2464,6 +2868,8 @@ Commands:
 
 #### `av improver policy list`
 
+Edition: AV Main
+
 ```text
 Usage: av improver policy list [OPTIONS]
 
@@ -2473,6 +2879,8 @@ Options:
 
 #### `av improver policy remove`
 
+Edition: AV Main
+
 ```text
 Usage: av improver policy remove [OPTIONS] BRANCH
 
@@ -2481,6 +2889,8 @@ Options:
 ```
 
 #### `av improver policy set`
+
+Edition: AV Main
 
 ```text
 Usage: av improver policy set [OPTIONS] BRANCH
@@ -2501,6 +2911,8 @@ Options:
 
 ### `av improver promote`
 
+Edition: AV Main
+
 ```text
 Usage: av improver promote [OPTIONS] [CANDIDATE]
 
@@ -2519,6 +2931,8 @@ Options:
 
 ### `av improver propose`
 
+Edition: AV Main
+
 ```text
 Usage: av improver propose [OPTIONS]
 
@@ -2534,6 +2948,8 @@ Options:
 ```
 
 ### `av improver register`
+
+Edition: AV Main
 
 ```text
 Usage: av improver register [OPTIONS]
@@ -2553,6 +2969,8 @@ Options:
 
 ### `av improver review`
 
+Edition: AV Main
+
 ```text
 Usage: av improver review [OPTIONS] CHANGE_SET_ID
 
@@ -2566,6 +2984,8 @@ Options:
 
 ### `av improver rollback`
 
+Edition: AV Main
+
 ```text
 Usage: av improver rollback [OPTIONS]
 
@@ -2578,6 +2998,8 @@ Options:
 
 ### `av improver show`
 
+Edition: AV Main
+
 ```text
 Usage: av improver show [OPTIONS] IMPROVER_ID
 
@@ -2588,6 +3010,8 @@ Options:
 ```
 
 ### `av improver use`
+
+Edition: AV Main
 
 ```text
 Usage: av improver use [OPTIONS] IMPROVER_ID
@@ -2600,6 +3024,8 @@ Options:
 ```
 
 ## `av incident`
+
+Edition: AV Main
 
 ```text
 Usage: av incident [OPTIONS] {rollback}
@@ -2618,6 +3044,8 @@ Options:
 ```
 
 ## `av init`
+
+Edition: AV Lite
 
 ```text
 Usage: av init [OPTIONS]
@@ -2638,6 +3066,8 @@ Options:
 
 ## `av inspect`
 
+Edition: AV Main
+
 ```text
 Usage: av inspect [OPTIONS] TARGET
 
@@ -2656,6 +3086,8 @@ Options:
 
 ## `av lessons`
 
+Edition: AV Main
+
 ```text
 Usage: av lessons [OPTIONS] COMMAND [ARGS]...
 
@@ -2672,6 +3104,8 @@ Commands:
 
 ### `av lessons search`
 
+Edition: AV Main
+
 ```text
 Usage: av lessons search [OPTIONS] QUERY
 
@@ -2685,6 +3119,8 @@ Options:
 
 ### `av lessons show`
 
+Edition: AV Main
+
 ```text
 Usage: av lessons show [OPTIONS]
 
@@ -2697,6 +3133,8 @@ Options:
 
 ### `av lessons update`
 
+Edition: AV Main
+
 ```text
 Usage: av lessons update [OPTIONS] FILE
 
@@ -2707,6 +3145,8 @@ Options:
 ```
 
 ## `av license`
+
+Edition: AV Main
 
 ```text
 Usage: av license [OPTIONS] COMMAND [ARGS]...
@@ -2724,6 +3164,8 @@ Commands:
 
 ### `av license install`
 
+Edition: AV Main
+
 ```text
 Usage: av license install [OPTIONS] KEY
 
@@ -2737,6 +3179,8 @@ Options:
 
 ### `av license remove`
 
+Edition: AV Main
+
 ```text
 Usage: av license remove [OPTIONS]
 
@@ -2749,6 +3193,8 @@ Options:
 
 ### `av license show`
 
+Edition: AV Main
+
 ```text
 Usage: av license show [OPTIONS]
 
@@ -2759,6 +3205,8 @@ Options:
 ```
 
 ## `av lineage`
+
+Edition: AV Main
 
 ```text
 Usage: av lineage [OPTIONS] COMMAND [ARGS]...
@@ -2775,6 +3223,8 @@ Commands:
 
 ### `av lineage link`
 
+Edition: AV Main
+
 ```text
 Usage: av lineage link [OPTIONS]
 
@@ -2790,6 +3240,8 @@ Options:
 
 ### `av lineage show`
 
+Edition: AV Main
+
 ```text
 Usage: av lineage show [OPTIONS]
 
@@ -2800,6 +3252,8 @@ Options:
 ```
 
 ## `av list-meta`
+
+Edition: AV Lite
 
 ```text
 Usage: av list-meta [OPTIONS]
@@ -2812,6 +3266,8 @@ Options:
 
 ## `av list-users`
 
+Edition: AV Main
+
 ```text
 Usage: av list-users [OPTIONS]
 
@@ -2822,6 +3278,8 @@ Options:
 ```
 
 ## `av log`
+
+Edition: AV Lite
 
 ```text
 Usage: av log [OPTIONS]
@@ -2836,6 +3294,8 @@ Options:
 ```
 
 ## `av login`
+
+Edition: AV Lite
 
 ```text
 Usage: av login [OPTIONS]
@@ -2853,6 +3313,8 @@ Options:
 
 ## `av logout`
 
+Edition: AV Lite
+
 ```text
 Usage: av logout [OPTIONS]
 
@@ -2864,6 +3326,8 @@ Options:
 ```
 
 ## `av ls-files`
+
+Edition: AV Lite
 
 ```text
 Usage: av ls-files [OPTIONS]
@@ -2881,6 +3345,8 @@ Options:
 
 ## `av ls-tree`
 
+Edition: AV Lite
+
 ```text
 Usage: av ls-tree [OPTIONS] [REV] [PATH]
 
@@ -2892,6 +3358,8 @@ Options:
 ```
 
 ## `av math`
+
+Edition: AV Main
 
 ```text
 Usage: av math [OPTIONS] COMMAND [ARGS]...
@@ -2907,6 +3375,8 @@ Commands:
 ```
 
 ### `av math lean`
+
+Edition: AV Main
 
 ```text
 Usage: av math lean [OPTIONS] [DIRECTORY]
@@ -2924,6 +3394,8 @@ Options:
 ```
 
 ### `av math sympy`
+
+Edition: AV Main
 
 ```text
 Usage: av math sympy [OPTIONS] [EXPR_A] [EXPR_B]
@@ -2945,8 +3417,10 @@ Options:
 
 ## `av merge`
 
+Edition: AV Lite
+
 ```text
-Usage: av merge [OPTIONS] TARGET
+Usage: av merge [OPTIONS] [TARGET]
 
   Merge another branch or commit into the current branch. Tree-level three-way merge against the
   nearest common ancestor: per file, whichever side changed wins; if BOTH sides changed the same
@@ -2959,13 +3433,19 @@ Options:
   --ours                      Resolve conflicting files by keeping THIS branch's version.
   --theirs                    Resolve conflicting files by taking TARGET's version.
   --no-ff                     Create a merge commit even when a fast-forward would do.
-  -f, --force                 Bypass an armed branch policy for this merge (recorded in output).
+  -f, --force                 Bypass an armed branch policy (recorded in output); with --resolve,
+                              --continue or --abort, overwrite edits that are in no commit.
   --conflict-report PATH      On conflict, also write the structured conflict report to this path
                               (always written to .av/last_conflict.json regardless of this flag).
+  --resolve PATH              After a conflict: take one side of PATH (with --ours or --theirs).
+  --continue                  Create the merge commit once every conflict is resolved.
+  --abort                     Forget the conflicting merge and restore this branch's files.
   --help                      Show this message and exit.
 ```
 
 ## `av migrate`
+
+Edition: AV Main
 
 ```text
 Usage: av migrate [OPTIONS] COMMAND [ARGS]...
@@ -2982,6 +3462,8 @@ Commands:
 ```
 
 ### `av migrate export`
+
+Edition: AV Main
 
 ```text
 Usage: av migrate export [OPTIONS]
@@ -3003,6 +3485,8 @@ Options:
 
 ### `av migrate import`
 
+Edition: AV Main
+
 ```text
 Usage: av migrate import [OPTIONS]
 
@@ -3020,6 +3504,8 @@ Options:
 
 ### `av migrate verify`
 
+Edition: AV Main
+
 ```text
 Usage: av migrate verify [OPTIONS]
 
@@ -3033,6 +3519,8 @@ Options:
 ```
 
 ## `av owner`
+
+Edition: AV Main
 
 ```text
 Usage: av owner [OPTIONS] COMMAND [ARGS]...
@@ -3057,6 +3545,8 @@ Commands:
 
 ### `av owner grant`
 
+Edition: AV Main
+
 ```text
 Usage: av owner grant [OPTIONS] EMAIL
 
@@ -3068,6 +3558,8 @@ Options:
 ```
 
 ### `av owner init`
+
+Edition: AV Main
 
 ```text
 Usage: av owner init [OPTIONS]
@@ -3085,6 +3577,8 @@ Options:
 
 ### `av owner launch-check`
 
+Edition: AV Main
+
 ```text
 Usage: av owner launch-check [OPTIONS]
 
@@ -3098,6 +3592,8 @@ Options:
 ```
 
 ### `av owner license`
+
+Edition: AV Main
 
 ```text
 Usage: av owner license [OPTIONS] COMMAND [ARGS]...
@@ -3114,6 +3610,8 @@ Commands:
 ```
 
 #### `av owner license issue`
+
+Edition: AV Main
 
 ```text
 Usage: av owner license issue [OPTIONS]
@@ -3132,6 +3630,8 @@ Options:
 
 #### `av owner license list`
 
+Edition: AV Main
+
 ```text
 Usage: av owner license list [OPTIONS]
 
@@ -3143,6 +3643,8 @@ Options:
 
 #### `av owner license revoke`
 
+Edition: AV Main
+
 ```text
 Usage: av owner license revoke [OPTIONS] LICENSE_ID
 
@@ -3153,6 +3655,8 @@ Options:
 ```
 
 ### `av owner license-keygen`
+
+Edition: AV Main
 
 ```text
 Usage: av owner license-keygen [OPTIONS]
@@ -3166,6 +3670,8 @@ Options:
 
 ### `av owner list`
 
+Edition: AV Main
+
 ```text
 Usage: av owner list [OPTIONS]
 
@@ -3176,6 +3682,8 @@ Options:
 ```
 
 ### `av owner login`
+
+Edition: AV Main
 
 ```text
 Usage: av owner login [OPTIONS]
@@ -3190,6 +3698,8 @@ Options:
 ```
 
 ### `av owner price`
+
+Edition: AV Main
 
 ```text
 Usage: av owner price [OPTIONS] COMMAND [ARGS]...
@@ -3209,6 +3719,8 @@ Commands:
 
 #### `av owner price adjust`
 
+Edition: AV Main
+
 ```text
 Usage: av owner price adjust [OPTIONS]
 
@@ -3227,6 +3739,8 @@ Options:
 
 #### `av owner price history`
 
+Edition: AV Main
+
 ```text
 Usage: av owner price history [OPTIONS]
 
@@ -3239,6 +3753,8 @@ Options:
 
 #### `av owner price list`
 
+Edition: AV Main
+
 ```text
 Usage: av owner price list [OPTIONS]
 
@@ -3250,6 +3766,8 @@ Options:
 ```
 
 #### `av owner price set`
+
+Edition: AV Main
 
 ```text
 Usage: av owner price set [OPTIONS] TARGET
@@ -3274,6 +3792,8 @@ Options:
 
 #### `av owner price undo`
 
+Edition: AV Main
+
 ```text
 Usage: av owner price undo [OPTIONS]
 
@@ -3285,6 +3805,8 @@ Options:
 ```
 
 ### `av owner reset-key`
+
+Edition: AV Main
 
 ```text
 Usage: av owner reset-key [OPTIONS]
@@ -3305,6 +3827,8 @@ Options:
 
 ### `av owner revoke`
 
+Edition: AV Main
+
 ```text
 Usage: av owner revoke [OPTIONS] EMAIL
 
@@ -3315,6 +3839,8 @@ Options:
 ```
 
 ## `av page`
+
+Edition: AV Main
 
 ```text
 Usage: av page [OPTIONS] COMMAND [ARGS]...
@@ -3332,6 +3858,8 @@ Commands:
 
 ### `av page list`
 
+Edition: AV Main
+
 ```text
 Usage: av page list [OPTIONS]
 
@@ -3342,6 +3870,8 @@ Options:
 ```
 
 ### `av page publish`
+
+Edition: AV Main
 
 ```text
 Usage: av page publish [OPTIONS]
@@ -3355,6 +3885,8 @@ Options:
 
 ### `av page withdraw`
 
+Edition: AV Main
+
 ```text
 Usage: av page withdraw [OPTIONS]
 
@@ -3365,6 +3897,8 @@ Options:
 ```
 
 ## `av physics`
+
+Edition: AV Main
 
 ```text
 Usage: av physics [OPTIONS] COMMAND [ARGS]...
@@ -3382,6 +3916,8 @@ Commands:
 
 ### `av physics check`
 
+Edition: AV Main
+
 ```text
 Usage: av physics check [OPTIONS] ARRAYS_FILE
 
@@ -3397,6 +3933,8 @@ Options:
 ```
 
 ### `av physics uq`
+
+Edition: AV Main
 
 ```text
 Usage: av physics uq [OPTIONS]
@@ -3414,6 +3952,8 @@ Options:
 ```
 
 ### `av physics validate`
+
+Edition: AV Main
 
 ```text
 Usage: av physics validate [OPTIONS]
@@ -3442,6 +3982,8 @@ Options:
 
 ## `av plan`
 
+Edition: AV Main
+
 ```text
 Usage: av plan [OPTIONS] COMMAND [ARGS]...
 
@@ -3459,6 +4001,8 @@ Commands:
 
 ### `av plan attach`
 
+Edition: AV Main
+
 ```text
 Usage: av plan attach [OPTIONS] PLAN_ID
 
@@ -3468,6 +4012,8 @@ Options:
 ```
 
 ### `av plan create`
+
+Edition: AV Main
 
 ```text
 Usage: av plan create [OPTIONS] FILE
@@ -3480,6 +4026,8 @@ Options:
 
 ### `av plan show`
 
+Edition: AV Main
+
 ```text
 Usage: av plan show [OPTIONS] PLAN_ID
 
@@ -3488,6 +4036,8 @@ Options:
 ```
 
 ### `av plan validate`
+
+Edition: AV Main
 
 ```text
 Usage: av plan validate [OPTIONS] FILE
@@ -3500,6 +4050,8 @@ Options:
 ```
 
 ## `av policy`
+
+Edition: AV Main
 
 ```text
 Usage: av policy [OPTIONS] COMMAND [ARGS]...
@@ -3519,6 +4071,8 @@ Commands:
 
 ### `av policy company`
 
+Edition: AV Main
+
 ```text
 Usage: av policy company [OPTIONS] COMMAND [ARGS]...
 
@@ -3535,6 +4089,8 @@ Commands:
 
 #### `av policy company clear`
 
+Edition: AV Main
+
 ```text
 Usage: av policy company clear [OPTIONS]
 
@@ -3545,6 +4101,8 @@ Options:
 ```
 
 #### `av policy company set`
+
+Edition: AV Main
 
 ```text
 Usage: av policy company set [OPTIONS]
@@ -3562,6 +4120,8 @@ Options:
 
 #### `av policy company show`
 
+Edition: AV Main
+
 ```text
 Usage: av policy company show [OPTIONS]
 
@@ -3573,6 +4133,8 @@ Options:
 
 ### `av policy list`
 
+Edition: AV Main
+
 ```text
 Usage: av policy list [OPTIONS]
 
@@ -3581,6 +4143,8 @@ Options:
 ```
 
 ### `av policy pack`
+
+Edition: AV Main
 
 ```text
 Usage: av policy pack [OPTIONS] COMMAND [ARGS]...
@@ -3599,6 +4163,8 @@ Commands:
 
 #### `av policy pack log`
 
+Edition: AV Main
+
 ```text
 Usage: av policy pack log [OPTIONS]
 
@@ -3611,6 +4177,8 @@ Options:
 ```
 
 #### `av policy pack publish`
+
+Edition: AV Main
 
 ```text
 Usage: av policy pack publish [OPTIONS] FILE
@@ -3625,6 +4193,8 @@ Options:
 
 #### `av policy pack show`
 
+Edition: AV Main
+
 ```text
 Usage: av policy pack show [OPTIONS] PACK_ID
 
@@ -3635,6 +4205,8 @@ Options:
 ```
 
 #### `av policy pack verify`
+
+Edition: AV Main
 
 ```text
 Usage: av policy pack verify [OPTIONS] PACK_ID
@@ -3647,6 +4219,8 @@ Options:
 
 ### `av policy remove`
 
+Edition: AV Main
+
 ```text
 Usage: av policy remove [OPTIONS] BRANCH
 
@@ -3655,6 +4229,8 @@ Options:
 ```
 
 ### `av policy set`
+
+Edition: AV Main
 
 ```text
 Usage: av policy set [OPTIONS] BRANCH [METRIC] [<|<=|>|>=]
@@ -3678,6 +4254,8 @@ Options:
 
 ## `av project`
 
+Edition: AV Main
+
 ```text
 Usage: av project [OPTIONS] COMMAND [ARGS]...
 
@@ -3692,6 +4270,8 @@ Commands:
 
 ### `av project delete`
 
+Edition: AV Main
+
 ```text
 Usage: av project delete [OPTIONS] NAME
 
@@ -3703,6 +4283,8 @@ Options:
 ```
 
 ## `av promote`
+
+Edition: AV Main
 
 ```text
 Usage: av promote [OPTIONS] [CANDIDATE]
@@ -3718,6 +4300,8 @@ Options:
 ```
 
 ## `av prove`
+
+Edition: AV Main
 
 ```text
 Usage: av prove [OPTIONS]
@@ -3738,6 +4322,8 @@ Options:
 
 ## `av pull`
 
+Edition: AV Lite
+
 ```text
 Usage: av pull [OPTIONS]
 
@@ -3757,6 +4343,8 @@ Options:
 
 ## `av push`
 
+Edition: AV Lite
+
 ```text
 Usage: av push [OPTIONS]
 
@@ -3772,6 +4360,8 @@ Options:
 ```
 
 ## `av quant`
+
+Edition: AV Main
 
 ```text
 Usage: av quant [OPTIONS] COMMAND [ARGS]...
@@ -3790,6 +4380,8 @@ Commands:
 ```
 
 ### `av quant backtest`
+
+Edition: AV Main
 
 ```text
 Usage: av quant backtest [OPTIONS] DIRECTORY
@@ -3811,6 +4403,8 @@ Options:
 ```
 
 ### `av quant cv`
+
+Edition: AV Main
 
 ```text
 Usage: av quant cv [OPTIONS]
@@ -3836,6 +4430,8 @@ Options:
 ```
 
 ### `av quant dsr`
+
+Edition: AV Main
 
 ```text
 Usage: av quant dsr [OPTIONS]
@@ -3867,6 +4463,8 @@ Options:
 
 ### `av quant leakage`
 
+Edition: AV Main
+
 ```text
 Usage: av quant leakage [OPTIONS]
 
@@ -3891,6 +4489,8 @@ Options:
 
 ### `av quant metrics`
 
+Edition: AV Main
+
 ```text
 Usage: av quant metrics [OPTIONS] FILE
 
@@ -3914,6 +4514,8 @@ Options:
 
 ## `av reflog`
 
+Edition: AV Lite
+
 ```text
 Usage: av reflog [OPTIONS] [REF]
 
@@ -3925,6 +4527,8 @@ Options:
 ```
 
 ## `av registry`
+
+Edition: AV Main
 
 ```text
 Usage: av registry [OPTIONS] COMMAND [ARGS]...
@@ -3946,6 +4550,8 @@ Commands:
 
 ### `av registry attest`
 
+Edition: AV Main
+
 ```text
 Usage: av registry attest [OPTIONS] COMMIT_HASH
 
@@ -3956,6 +4562,8 @@ Options:
 ```
 
 ### `av registry export`
+
+Edition: AV Main
 
 ```text
 Usage: av registry export [OPTIONS] OUT_DIR
@@ -3974,6 +4582,8 @@ Options:
 
 ### `av registry export-signature`
 
+Edition: AV Main
+
 ```text
 Usage: av registry export-signature [OPTIONS] COMMIT_HASH
 
@@ -3988,6 +4598,8 @@ Options:
 
 ### `av registry keygen`
 
+Edition: AV Main
+
 ```text
 Usage: av registry keygen [OPTIONS]
 
@@ -4000,6 +4612,8 @@ Options:
 ```
 
 ### `av registry keys`
+
+Edition: AV Main
 
 ```text
 Usage: av registry keys [OPTIONS] COMMAND [ARGS]...
@@ -4018,6 +4632,8 @@ Commands:
 
 #### `av registry keys fingerprint`
 
+Edition: AV Main
+
 ```text
 Usage: av registry keys fingerprint [OPTIONS]
 
@@ -4030,6 +4646,8 @@ Options:
 
 #### `av registry keys list`
 
+Edition: AV Main
+
 ```text
 Usage: av registry keys list [OPTIONS]
 
@@ -4041,6 +4659,8 @@ Options:
 ```
 
 #### `av registry keys rotate`
+
+Edition: AV Main
 
 ```text
 Usage: av registry keys rotate [OPTIONS]
@@ -4055,6 +4675,8 @@ Options:
 ```
 
 ### `av registry restore`
+
+Edition: AV Main
 
 ```text
 Usage: av registry restore [OPTIONS] ARCHIVE_DIR
@@ -4078,6 +4700,8 @@ Options:
 
 ### `av registry verify`
 
+Edition: AV Main
+
 ```text
 Usage: av registry verify [OPTIONS] COMMIT_HASH
 
@@ -4093,6 +4717,8 @@ Options:
 ```
 
 ## `av remote`
+
+Edition: AV Lite
 
 ```text
 Usage: av remote [OPTIONS] [COMMAND] [ARGS]...
@@ -4113,6 +4739,8 @@ Commands:
 
 ### `av remote add`
 
+Edition: AV Lite
+
 ```text
 Usage: av remote add [OPTIONS] NAME URL
 
@@ -4123,6 +4751,8 @@ Options:
 ```
 
 ### `av remote list`
+
+Edition: AV Lite
 
 ```text
 Usage: av remote list [OPTIONS]
@@ -4135,6 +4765,8 @@ Options:
 
 ### `av remote remove`
 
+Edition: AV Lite
+
 ```text
 Usage: av remote remove [OPTIONS] NAME
 
@@ -4145,6 +4777,8 @@ Options:
 ```
 
 ### `av remote rename`
+
+Edition: AV Lite
 
 ```text
 Usage: av remote rename [OPTIONS] OLD NEW
@@ -4157,16 +4791,22 @@ Options:
 
 ### `av remote set-url`
 
+Edition: AV Lite
+
 ```text
 Usage: av remote set-url [OPTIONS] NAME URL
 
   Point remote NAME at URL (origin updates the repo's own remote_url).
 
 Options:
-  --help  Show this message and exit.
+  --allow-insecure-auth  Send your access token to this remote even over plain http (a trusted
+                         network only).
+  --help                 Show this message and exit.
 ```
 
 ### `av remote show`
+
+Edition: AV Lite
 
 ```text
 Usage: av remote show [OPTIONS] NAME
@@ -4179,6 +4819,8 @@ Options:
 
 ## `av remove-user`
 
+Edition: AV Main
+
 ```text
 Usage: av remove-user [OPTIONS] NAME
 
@@ -4189,6 +4831,8 @@ Options:
 ```
 
 ## `av replay`
+
+Edition: AV Main
 
 ```text
 Usage: av replay [OPTIONS] [TARGET]
@@ -4217,6 +4861,8 @@ Options:
 
 ## `av replay-actions`
 
+Edition: AV Main
+
 ```text
 Usage: av replay-actions [OPTIONS] TARGET
 
@@ -4237,6 +4883,8 @@ Options:
 
 ## `av repro`
 
+Edition: AV Main
+
 ```text
 Usage: av repro [OPTIONS] COMMAND [ARGS]...
 
@@ -4252,6 +4900,8 @@ Commands:
 
 ### `av repro capture`
 
+Edition: AV Main
+
 ```text
 Usage: av repro capture [OPTIONS]
 
@@ -4265,6 +4915,8 @@ Options:
 ```
 
 ### `av repro check`
+
+Edition: AV Main
 
 ```text
 Usage: av repro check [OPTIONS] RUN_ID
@@ -4284,6 +4936,8 @@ Options:
 
 ## `av reset`
 
+Edition: AV Lite
+
 ```text
 Usage: av reset [OPTIONS] REV
 
@@ -4299,6 +4953,8 @@ Options:
 
 ## `av restore`
 
+Edition: AV Lite
+
 ```text
 Usage: av restore [OPTIONS] PATHS...
 
@@ -4307,14 +4963,20 @@ Usage: av restore [OPTIONS] PATHS...
   Unlike checkout this leaves HEAD, the index and every other file alone, so a caller can recover a
   single artifact from a dirty tree; the path reads as modified until it is added. Nothing is
   written unless every PATH is in the commit and, with no server, all its objects are here and
-  intact. A missing or corrupt object fails with a non-zero exit.
+  intact. A missing or corrupt object fails with a non-zero exit. A file with changes that are in no
+  commit is not overwritten without --force. HEAD is the commit you are on, HEAD~1 the one before
+  it.
 
 Options:
-  --source TEXT  Commit hash (or unique prefix) to restore from.  [required]
+  --source TEXT  Where to restore from: a commit hash (or unique prefix), a tag, a branch, HEAD or
+                 HEAD~1.  [required]
+  --force        Overwrite changes that are in no commit (they are lost).
   --help         Show this message and exit.
 ```
 
 ## `av revert`
+
+Edition: AV Lite
 
 ```text
 Usage: av revert [OPTIONS] REV
@@ -4330,6 +4992,8 @@ Options:
 ```
 
 ## `av review`
+
+Edition: AV Main
 
 ```text
 Usage: av review [OPTIONS] COMMAND [ARGS]...
@@ -4347,6 +5011,8 @@ Commands:
 
 ### `av review approve`
 
+Edition: AV Main
+
 ```text
 Usage: av review approve [OPTIONS] TARGET_ID
 
@@ -4359,6 +5025,8 @@ Options:
 
 ### `av review list`
 
+Edition: AV Main
+
 ```text
 Usage: av review list [OPTIONS]
 
@@ -4369,6 +5037,8 @@ Options:
 ```
 
 ### `av review reject`
+
+Edition: AV Main
 
 ```text
 Usage: av review reject [OPTIONS] TARGET_ID
@@ -4382,6 +5052,8 @@ Options:
 
 ## `av rm`
 
+Edition: AV Lite
+
 ```text
 Usage: av rm [OPTIONS] PATHS...
 
@@ -4392,10 +5064,13 @@ Usage: av rm [OPTIONS] PATHS...
 
 Options:
   --cached  Stop tracking only; keep the file on disk.
+  --force   Delete files even when their content is in no commit (it is lost).
   --help    Show this message and exit.
 ```
 
 ## `av role`
+
+Edition: AV Main
 
 ```text
 Usage: av role [OPTIONS] COMMAND [ARGS]...
@@ -4416,6 +5091,8 @@ Commands:
 
 ### `av role bindings`
 
+Edition: AV Main
+
 ```text
 Usage: av role bindings [OPTIONS]
 
@@ -4427,6 +5104,8 @@ Options:
 ```
 
 ### `av role create`
+
+Edition: AV Main
 
 ```text
 Usage: av role create [OPTIONS] NAME
@@ -4441,6 +5120,8 @@ Options:
 
 ### `av role grant`
 
+Edition: AV Main
+
 ```text
 Usage: av role grant [OPTIONS] {user|group|token} SUBJECT_ID ROLE_ID
 
@@ -4453,6 +5134,8 @@ Options:
 
 ### `av role list`
 
+Edition: AV Main
+
 ```text
 Usage: av role list [OPTIONS]
 
@@ -4463,6 +5146,8 @@ Options:
 ```
 
 ### `av role revoke`
+
+Edition: AV Main
 
 ```text
 Usage: av role revoke [OPTIONS] BINDING_ID
@@ -4475,6 +5160,8 @@ Options:
 
 ### `av role show`
 
+Edition: AV Main
+
 ```text
 Usage: av role show [OPTIONS] ROLE_REF
 
@@ -4485,6 +5172,8 @@ Options:
 ```
 
 ## `av run`
+
+Edition: AV Main
 
 ```text
 Usage: av run [OPTIONS] COMMAND [ARGS]...
@@ -4506,6 +5195,8 @@ Commands:
 ```
 
 ### `av run auto-stop-check`
+
+Edition: AV Main
 
 ```text
 Usage: av run auto-stop-check [OPTIONS] RUN_ID
@@ -4530,6 +5221,8 @@ Options:
 
 ### `av run branch-policy`
 
+Edition: AV Main
+
 ```text
 Usage: av run branch-policy [OPTIONS] COMMAND [ARGS]...
 
@@ -4546,6 +5239,8 @@ Commands:
 
 #### `av run branch-policy check`
 
+Edition: AV Main
+
 ```text
 Usage: av run branch-policy check [OPTIONS] RUN_ID
 
@@ -4554,6 +5249,8 @@ Options:
 ```
 
 #### `av run branch-policy set`
+
+Edition: AV Main
 
 ```text
 Usage: av run branch-policy set [OPTIONS]
@@ -4567,6 +5264,8 @@ Options:
 
 #### `av run branch-policy show`
 
+Edition: AV Main
+
 ```text
 Usage: av run branch-policy show [OPTIONS]
 
@@ -4575,6 +5274,8 @@ Options:
 ```
 
 ### `av run finish`
+
+Edition: AV Main
 
 ```text
 Usage: av run finish [OPTIONS]
@@ -4589,6 +5290,8 @@ Options:
 
 ### `av run integrity-check`
 
+Edition: AV Main
+
 ```text
 Usage: av run integrity-check [OPTIONS] RUN_ID
 
@@ -4602,6 +5305,8 @@ Options:
 ```
 
 ### `av run list`
+
+Edition: AV Main
 
 ```text
 Usage: av run list [OPTIONS]
@@ -4619,6 +5324,8 @@ Options:
 
 ### `av run show`
 
+Edition: AV Main
+
 ```text
 Usage: av run show [OPTIONS] RUN_ID
 
@@ -4629,6 +5336,8 @@ Options:
 ```
 
 ### `av run start`
+
+Edition: AV Main
 
 ```text
 Usage: av run start [OPTIONS] [NAME]
@@ -4649,6 +5358,8 @@ Options:
 
 ### `av run stop`
 
+Edition: AV Main
+
 ```text
 Usage: av run stop [OPTIONS] RUN_ID
 
@@ -4662,6 +5373,8 @@ Options:
 ```
 
 ## `av sandbox`
+
+Edition: AV Main
 
 ```text
 Usage: av sandbox [OPTIONS] COMMAND [ARGS]...
@@ -4681,6 +5394,8 @@ Commands:
 
 ### `av sandbox cancel`
 
+Edition: AV Main
+
 ```text
 Usage: av sandbox cancel [OPTIONS] JOB_ID
 
@@ -4692,6 +5407,8 @@ Options:
 
 ### `av sandbox logs`
 
+Edition: AV Main
+
 ```text
 Usage: av sandbox logs [OPTIONS] JOB_ID
 
@@ -4702,6 +5419,8 @@ Options:
 ```
 
 ### `av sandbox queue`
+
+Edition: AV Main
 
 ```text
 Usage: av sandbox queue [OPTIONS]
@@ -4717,6 +5436,8 @@ Options:
 ```
 
 ### `av sandbox run`
+
+Edition: AV Main
 
 ```text
 Usage: av sandbox run [OPTIONS] COMMAND...
@@ -4742,6 +5463,8 @@ Options:
 
 ### `av sandbox status`
 
+Edition: AV Main
+
 ```text
 Usage: av sandbox status [OPTIONS] JOB_ID
 
@@ -4752,6 +5475,8 @@ Options:
 ```
 
 ## `av scheduler`
+
+Edition: AV Main
 
 ```text
 Usage: av scheduler [OPTIONS] COMMAND [ARGS]...
@@ -4767,6 +5492,8 @@ Commands:
 
 ### `av scheduler queue`
 
+Edition: AV Main
+
 ```text
 Usage: av scheduler queue [OPTIONS]
 
@@ -4778,6 +5505,8 @@ Options:
 ```
 
 ## `av scim`
+
+Edition: AV Main
 
 ```text
 Usage: av scim [OPTIONS] COMMAND [ARGS]...
@@ -4794,6 +5523,8 @@ Commands:
 
 ### `av scim status`
 
+Edition: AV Main
+
 ```text
 Usage: av scim status [OPTIONS]
 
@@ -4806,6 +5537,8 @@ Options:
 ```
 
 ### `av scim token`
+
+Edition: AV Main
 
 ```text
 Usage: av scim token [OPTIONS] COMMAND [ARGS]...
@@ -4822,6 +5555,8 @@ Commands:
 
 #### `av scim token create`
 
+Edition: AV Main
+
 ```text
 Usage: av scim token create [OPTIONS] NAME
 
@@ -4835,6 +5570,8 @@ Options:
 
 #### `av scim token revoke`
 
+Edition: AV Main
+
 ```text
 Usage: av scim token revoke [OPTIONS] TOKEN_ID
 
@@ -4846,6 +5583,8 @@ Options:
 ```
 
 ## `av search`
+
+Edition: AV Main
 
 ```text
 Usage: av search [OPTIONS] COMMAND [ARGS]...
@@ -4860,6 +5599,8 @@ Commands:
 ```
 
 ### `av search runs`
+
+Edition: AV Main
 
 ```text
 Usage: av search runs [OPTIONS]
@@ -4877,6 +5618,8 @@ Options:
 
 ## `av secrets`
 
+Edition: AV Main
+
 ```text
 Usage: av secrets [OPTIONS] COMMAND [ARGS]...
 
@@ -4893,6 +5636,8 @@ Commands:
 
 ### `av secrets seal`
 
+Edition: AV Main
+
 ```text
 Usage: av secrets seal [OPTIONS]
 
@@ -4907,6 +5652,8 @@ Options:
 
 ### `av secrets status`
 
+Edition: AV Main
+
 ```text
 Usage: av secrets status [OPTIONS]
 
@@ -4919,6 +5666,8 @@ Options:
 ```
 
 ### `av secrets unseal`
+
+Edition: AV Main
 
 ```text
 Usage: av secrets unseal [OPTIONS]
@@ -4934,6 +5683,8 @@ Options:
 
 ## `av show`
 
+Edition: AV Lite
+
 ```text
 Usage: av show [OPTIONS] [REV]
 
@@ -4948,6 +5699,8 @@ Options:
 
 ## `av stash`
 
+Edition: AV Lite
+
 ```text
 Usage: av stash [OPTIONS] [COMMAND] [ARGS]...
 
@@ -4955,7 +5708,7 @@ Usage: av stash [OPTIONS] [COMMAND] [ARGS]...
 
   Reverts the working tree to match HEAD — same scope as `git stash`: staged and modified tracked
   files, not untracked or deleted ones — so `checkout`/`branch` can proceed without --force. `av
-  stash pop` brings everything back exactly as it was, staged or not.
+  stash pop` brings your latest file contents back, staged or not.
 
 Options:
   -m, --message TEXT  Optional label for this stash.
@@ -4971,16 +5724,21 @@ Commands:
 
 ### `av stash apply`
 
+Edition: AV Lite
+
 ```text
 Usage: av stash apply [OPTIONS] [STASH_ID]
 
   Apply the most recent (or a given) stash, keeping it for reuse.
 
 Options:
-  --help  Show this message and exit.
+  --force  Overwrite changes that are in no commit (they are lost).
+  --help   Show this message and exit.
 ```
 
 ### `av stash drop`
+
+Edition: AV Lite
 
 ```text
 Usage: av stash drop [OPTIONS] [STASH_ID]
@@ -4993,6 +5751,8 @@ Options:
 
 ### `av stash list`
 
+Edition: AV Lite
+
 ```text
 Usage: av stash list [OPTIONS]
 
@@ -5004,16 +5764,21 @@ Options:
 
 ### `av stash pop`
 
+Edition: AV Lite
+
 ```text
 Usage: av stash pop [OPTIONS] [STASH_ID]
 
   Apply the most recent (or a given) stash, then delete it.
 
 Options:
-  --help  Show this message and exit.
+  --force  Overwrite changes that are in no commit (they are lost).
+  --help   Show this message and exit.
 ```
 
 ### `av stash push`
+
+Edition: AV Lite
 
 ```text
 Usage: av stash push [OPTIONS]
@@ -5026,6 +5791,8 @@ Options:
 ```
 
 ## `av stats`
+
+Edition: AV Lite
 
 ```text
 Usage: av stats [OPTIONS]
@@ -5040,6 +5807,8 @@ Options:
 
 ## `av status`
 
+Edition: AV Lite
+
 ```text
 Usage: av status [OPTIONS]
 
@@ -5050,6 +5819,8 @@ Options:
 ```
 
 ## `av storage`
+
+Edition: AV Main
 
 ```text
 Usage: av storage [OPTIONS] COMMAND [ARGS]...
@@ -5070,6 +5841,8 @@ Commands:
 
 ### `av storage cold`
 
+Edition: AV Main
+
 ```text
 Usage: av storage cold [OPTIONS]
 
@@ -5082,6 +5855,8 @@ Options:
 ```
 
 ### `av storage connect`
+
+Edition: AV Main
 
 ```text
 Usage: av storage connect [OPTIONS] {s3|azure}
@@ -5099,6 +5874,8 @@ Options:
 
 ### `av storage disconnect`
 
+Edition: AV Main
+
 ```text
 Usage: av storage disconnect [OPTIONS]
 
@@ -5109,6 +5886,8 @@ Options:
 ```
 
 ### `av storage migrate`
+
+Edition: AV Main
 
 ```text
 Usage: av storage migrate [OPTIONS]
@@ -5124,6 +5903,8 @@ Options:
 
 ### `av storage status`
 
+Edition: AV Main
+
 ```text
 Usage: av storage status [OPTIONS]
 
@@ -5135,6 +5916,8 @@ Options:
 
 ### `av storage test`
 
+Edition: AV Main
+
 ```text
 Usage: av storage test [OPTIONS]
 
@@ -5145,6 +5928,8 @@ Options:
 ```
 
 ## `av strategy`
+
+Edition: AV Main
 
 ```text
 Usage: av strategy [OPTIONS] COMMAND [ARGS]...
@@ -5162,6 +5947,8 @@ Commands:
 
 ### `av strategy add`
 
+Edition: AV Main
+
 ```text
 Usage: av strategy add [OPTIONS] TECHNIQUE
 
@@ -5176,6 +5963,8 @@ Options:
 
 ### `av strategy search`
 
+Edition: AV Main
+
 ```text
 Usage: av strategy search [OPTIONS]
 
@@ -5188,6 +5977,8 @@ Options:
 ```
 
 ### `av strategy show`
+
+Edition: AV Main
 
 ```text
 Usage: av strategy show [OPTIONS] ENTRY_ID
@@ -5202,6 +5993,8 @@ Options:
 ```
 
 ## `av support`
+
+Edition: AV Main
 
 ```text
 Usage: av support [OPTIONS] COMMAND [ARGS]...
@@ -5220,6 +6013,8 @@ Commands:
 
 ### `av support grant`
 
+Edition: AV Main
+
 ```text
 Usage: av support grant [OPTIONS] {1|24|72}
 
@@ -5230,6 +6025,8 @@ Options:
 ```
 
 ### `av support revoke`
+
+Edition: AV Main
 
 ```text
 Usage: av support revoke [OPTIONS]
@@ -5242,6 +6039,8 @@ Options:
 
 ### `av support status`
 
+Edition: AV Main
+
 ```text
 Usage: av support status [OPTIONS]
 
@@ -5252,6 +6051,8 @@ Options:
 ```
 
 ### `av support ticket`
+
+Edition: AV Main
 
 ```text
 Usage: av support ticket [OPTIONS] COMMAND [ARGS]...
@@ -5271,6 +6072,8 @@ Commands:
 
 #### `av support ticket close`
 
+Edition: AV Main
+
 ```text
 Usage: av support ticket close [OPTIONS] TICKET_ID
 
@@ -5281,6 +6084,8 @@ Options:
 ```
 
 #### `av support ticket create`
+
+Edition: AV Main
 
 ```text
 Usage: av support ticket create [OPTIONS]
@@ -5297,6 +6102,8 @@ Options:
 
 #### `av support ticket list`
 
+Edition: AV Main
+
 ```text
 Usage: av support ticket list [OPTIONS]
 
@@ -5307,6 +6114,8 @@ Options:
 ```
 
 #### `av support ticket reply`
+
+Edition: AV Main
 
 ```text
 Usage: av support ticket reply [OPTIONS] TICKET_ID
@@ -5320,6 +6129,8 @@ Options:
 
 #### `av support ticket show`
 
+Edition: AV Main
+
 ```text
 Usage: av support ticket show [OPTIONS] TICKET_ID
 
@@ -5330,6 +6141,8 @@ Options:
 ```
 
 ## `av support-bundle`
+
+Edition: AV Main
 
 ```text
 Usage: av support-bundle [OPTIONS] [OUTPUT_DIR]
@@ -5343,6 +6156,8 @@ Options:
 ```
 
 ## `av sweep`
+
+Edition: AV Main
 
 ```text
 Usage: av sweep [OPTIONS] COMMAND [ARGS]...
@@ -5362,6 +6177,8 @@ Commands:
 
 ### `av sweep best`
 
+Edition: AV Main
+
 ```text
 Usage: av sweep best [OPTIONS] SWEEP_ID
 
@@ -5374,6 +6191,8 @@ Options:
 ```
 
 ### `av sweep create`
+
+Edition: AV Main
 
 ```text
 Usage: av sweep create [OPTIONS]
@@ -5392,6 +6211,8 @@ Options:
 
 ### `av sweep list`
 
+Edition: AV Main
+
 ```text
 Usage: av sweep list [OPTIONS]
 
@@ -5402,6 +6223,8 @@ Options:
 ```
 
 ### `av sweep run`
+
+Edition: AV Main
 
 ```text
 Usage: av sweep run [OPTIONS] SWEEP_ID
@@ -5421,6 +6244,8 @@ Options:
 
 ### `av sweep show`
 
+Edition: AV Main
+
 ```text
 Usage: av sweep show [OPTIONS] SWEEP_ID
 
@@ -5431,6 +6256,8 @@ Options:
 ```
 
 ## `av tag`
+
+Edition: AV Lite
 
 ```text
 Usage: av tag [OPTIONS] COMMAND [ARGS]...
@@ -5449,6 +6276,8 @@ Commands:
 
 ### `av tag create`
 
+Edition: AV Lite
+
 ```text
 Usage: av tag create [OPTIONS] NAME [REV]
 
@@ -5462,6 +6291,8 @@ Options:
 
 ### `av tag delete`
 
+Edition: AV Lite
+
 ```text
 Usage: av tag delete [OPTIONS] NAME
 
@@ -5472,6 +6303,8 @@ Options:
 ```
 
 ### `av tag list`
+
+Edition: AV Lite
 
 ```text
 Usage: av tag list [OPTIONS] [PATTERN]
@@ -5484,6 +6317,8 @@ Options:
 
 ### `av tag show`
 
+Edition: AV Lite
+
 ```text
 Usage: av tag show [OPTIONS] NAME
 
@@ -5494,6 +6329,8 @@ Options:
 ```
 
 ## `av task`
+
+Edition: AV Main
 
 ```text
 Usage: av task [OPTIONS] COMMAND [ARGS]...
@@ -5512,6 +6349,8 @@ Commands:
 
 ### `av task accept`
 
+Edition: AV Main
+
 ```text
 Usage: av task accept [OPTIONS] TASK_ID
 
@@ -5520,6 +6359,8 @@ Options:
 ```
 
 ### `av task list`
+
+Edition: AV Main
 
 ```text
 Usage: av task list [OPTIONS]
@@ -5532,6 +6373,8 @@ Options:
 
 ### `av task propose`
 
+Edition: AV Main
+
 ```text
 Usage: av task propose [OPTIONS] TITLE
 
@@ -5543,6 +6386,8 @@ Options:
 
 ### `av task reject`
 
+Edition: AV Main
+
 ```text
 Usage: av task reject [OPTIONS] TASK_ID
 
@@ -5551,6 +6396,8 @@ Options:
 ```
 
 ## `av tenant`
+
+Edition: AV Main
 
 ```text
 Usage: av tenant [OPTIONS] COMMAND [ARGS]...
@@ -5572,6 +6419,8 @@ Commands:
 
 ### `av tenant create`
 
+Edition: AV Main
+
 ```text
 Usage: av tenant create [OPTIONS] SLUG NAME
 
@@ -5582,6 +6431,8 @@ Options:
 ```
 
 ### `av tenant entitlements`
+
+Edition: AV Main
 
 ```text
 Usage: av tenant entitlements [OPTIONS] COMMAND [ARGS]...
@@ -5598,6 +6449,8 @@ Commands:
 
 #### `av tenant entitlements set`
 
+Edition: AV Main
+
 ```text
 Usage: av tenant entitlements set [OPTIONS] TENANT_REF
 
@@ -5613,6 +6466,8 @@ Options:
 
 #### `av tenant entitlements show`
 
+Edition: AV Main
+
 ```text
 Usage: av tenant entitlements show [OPTIONS] TENANT_REF
 
@@ -5623,6 +6478,8 @@ Options:
 ```
 
 ### `av tenant list`
+
+Edition: AV Main
 
 ```text
 Usage: av tenant list [OPTIONS]
@@ -5636,6 +6493,8 @@ Options:
 
 ### `av tenant resume`
 
+Edition: AV Main
+
 ```text
 Usage: av tenant resume [OPTIONS] TENANT_REF
 
@@ -5646,6 +6505,8 @@ Options:
 ```
 
 ### `av tenant show`
+
+Edition: AV Main
 
 ```text
 Usage: av tenant show [OPTIONS] [TENANT_REF]
@@ -5658,6 +6519,8 @@ Options:
 
 ### `av tenant suspend`
 
+Edition: AV Main
+
 ```text
 Usage: av tenant suspend [OPTIONS] TENANT_REF
 
@@ -5668,6 +6531,8 @@ Options:
 ```
 
 ### `av tenant update`
+
+Edition: AV Main
 
 ```text
 Usage: av tenant update [OPTIONS] TENANT_REF
@@ -5681,6 +6546,8 @@ Options:
 ```
 
 ## `av test`
+
+Edition: AV Main
 
 ```text
 Usage: av test [OPTIONS] [PATHS]...
@@ -5726,6 +6593,8 @@ Options:
 
 ## `av token`
 
+Edition: AV Main
+
 ```text
 Usage: av token [OPTIONS] COMMAND [ARGS]...
 
@@ -5741,6 +6610,8 @@ Commands:
 ```
 
 ### `av token create`
+
+Edition: AV Main
 
 ```text
 Usage: av token create [OPTIONS] NAME
@@ -5762,6 +6633,8 @@ Options:
 
 ### `av token list`
 
+Edition: AV Main
+
 ```text
 Usage: av token list [OPTIONS]
 
@@ -5772,6 +6645,8 @@ Options:
 ```
 
 ### `av token revoke`
+
+Edition: AV Main
 
 ```text
 Usage: av token revoke [OPTIONS] TOKEN_ID
@@ -5786,6 +6661,8 @@ Options:
 
 ## `av tools`
 
+Edition: AV Main
+
 ```text
 Usage: av tools [OPTIONS] COMMAND [ARGS]...
 
@@ -5799,6 +6676,8 @@ Commands:
 ```
 
 ### `av tools manifest`
+
+Edition: AV Main
 
 ```text
 Usage: av tools manifest [OPTIONS] COMMAND [ARGS]...
@@ -5816,6 +6695,8 @@ Commands:
 
 #### `av tools manifest set`
 
+Edition: AV Main
+
 ```text
 Usage: av tools manifest set [OPTIONS] IMPROVER_ID
 
@@ -5830,6 +6711,8 @@ Options:
 
 #### `av tools manifest show`
 
+Edition: AV Main
+
 ```text
 Usage: av tools manifest show [OPTIONS] IMPROVER_ID
 
@@ -5838,6 +6721,8 @@ Options:
 ```
 
 #### `av tools manifest verify`
+
+Edition: AV Main
 
 ```text
 Usage: av tools manifest verify [OPTIONS] IMPROVER_ID COMMAND...
@@ -5853,6 +6738,8 @@ Options:
 ```
 
 ## `av trash`
+
+Edition: AV Main
 
 ```text
 Usage: av trash [OPTIONS] COMMAND [ARGS]...
@@ -5870,6 +6757,8 @@ Commands:
 
 ### `av trash empty`
 
+Edition: AV Main
+
 ```text
 Usage: av trash empty [OPTIONS]
 
@@ -5882,6 +6771,8 @@ Options:
 
 ### `av trash list`
 
+Edition: AV Main
+
 ```text
 Usage: av trash list [OPTIONS]
 
@@ -5893,6 +6784,8 @@ Options:
 
 ### `av trash restore`
 
+Edition: AV Main
+
 ```text
 Usage: av trash restore [OPTIONS] TRASH_ID
 
@@ -5903,6 +6796,8 @@ Options:
 ```
 
 ## `av trial`
+
+Edition: AV Lite
 
 ```text
 Usage: av trial [OPTIONS] COMMAND [ARGS]...
@@ -5919,6 +6814,8 @@ Commands:
 
 ### `av trial start`
 
+Edition: AV Lite
+
 ```text
 Usage: av trial start [OPTIONS]
 
@@ -5931,6 +6828,8 @@ Options:
 
 ### `av trial status`
 
+Edition: AV Lite
+
 ```text
 Usage: av trial status [OPTIONS]
 
@@ -5942,6 +6841,8 @@ Options:
 ```
 
 ## `av units`
+
+Edition: AV Main
 
 ```text
 Usage: av units [OPTIONS] COMMAND [ARGS]...
@@ -5957,6 +6858,8 @@ Commands:
 ```
 
 ### `av units check`
+
+Edition: AV Main
 
 ```text
 Usage: av units check [OPTIONS]
@@ -5974,6 +6877,8 @@ Options:
 
 ### `av units convert`
 
+Edition: AV Main
+
 ```text
 Usage: av units convert [OPTIONS] VALUE SRC DST
 
@@ -5984,6 +6889,8 @@ Options:
 ```
 
 ## `av unstage`
+
+Edition: AV Lite
 
 ```text
 Usage: av unstage [OPTIONS] [PATHS]...
@@ -5999,6 +6906,8 @@ Options:
 ```
 
 ## `av update`
+
+Edition: AV Lite
 
 ```text
 Usage: av update [OPTIONS]
@@ -6016,7 +6925,55 @@ Options:
   --help                 Show this message and exit.
 ```
 
+## `av upgrade`
+
+Edition: AV Lite
+
+```text
+Usage: av upgrade [OPTIONS] COMMAND [ARGS]...
+
+  Check or apply the step from AV Lite to AV Main. History, branches, tags and project identity stay
+  as they are.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  apply  Install AV Main if needed and record the repository format.
+  check  Report the edition, the repository format and which of its data needs AV Main.
+```
+
+### `av upgrade apply`
+
+Edition: AV Lite
+
+```text
+Usage: av upgrade apply [OPTIONS]
+
+  Install AV Main if needed and record the repository format. Never rewrites commits, objects or
+  refs.
+
+Options:
+  --yes   Install AV Main without asking.
+  --help  Show this message and exit.
+```
+
+### `av upgrade check`
+
+Edition: AV Lite
+
+```text
+Usage: av upgrade check [OPTIONS]
+
+  Report the edition, the repository format and which of its data needs AV Main. Changes nothing.
+
+Options:
+  --help  Show this message and exit.
+```
+
 ## `av user`
+
+Edition: AV Main
 
 ```text
 Usage: av user [OPTIONS] COMMAND [ARGS]...
@@ -6036,6 +6993,8 @@ Commands:
 
 ### `av user create`
 
+Edition: AV Main
+
 ```text
 Usage: av user create [OPTIONS] USERNAME
 
@@ -6049,6 +7008,8 @@ Options:
 
 ### `av user delete`
 
+Edition: AV Main
+
 ```text
 Usage: av user delete [OPTIONS] USER_ID
 
@@ -6059,6 +7020,8 @@ Options:
 ```
 
 ### `av user list`
+
+Edition: AV Main
 
 ```text
 Usage: av user list [OPTIONS]
@@ -6071,6 +7034,8 @@ Options:
 
 ### `av user show`
 
+Edition: AV Main
+
 ```text
 Usage: av user show [OPTIONS] USER_ID
 
@@ -6082,6 +7047,8 @@ Options:
 
 ### `av user suspend`
 
+Edition: AV Main
+
 ```text
 Usage: av user suspend [OPTIONS] USER_ID
 
@@ -6092,6 +7059,8 @@ Options:
 ```
 
 ## `av verify`
+
+Edition: AV Lite
 
 ```text
 Usage: av verify [OPTIONS] COMMIT_HASH
@@ -6108,6 +7077,8 @@ Options:
 ```
 
 ## `av watch`
+
+Edition: AV Main
 
 ```text
 Usage: av watch [OPTIONS]
@@ -6132,6 +7103,8 @@ Options:
 
 ## `av webhooks`
 
+Edition: AV Main
+
 ```text
 Usage: av webhooks [OPTIONS] COMMAND [ARGS]...
 
@@ -6154,6 +7127,8 @@ Commands:
 
 ### `av webhooks add`
 
+Edition: AV Main
+
 ```text
 Usage: av webhooks add [OPTIONS] URL
 
@@ -6167,6 +7142,8 @@ Options:
 ```
 
 ### `av webhooks deliveries`
+
+Edition: AV Main
 
 ```text
 Usage: av webhooks deliveries [OPTIONS]
@@ -6186,6 +7163,8 @@ Options:
 
 ### `av webhooks enable`
 
+Edition: AV Main
+
 ```text
 Usage: av webhooks enable [OPTIONS] WEBHOOK_ID
 
@@ -6197,6 +7176,8 @@ Options:
 
 ### `av webhooks list`
 
+Edition: AV Main
+
 ```text
 Usage: av webhooks list [OPTIONS]
 
@@ -6207,6 +7188,8 @@ Options:
 ```
 
 ### `av webhooks purge`
+
+Edition: AV Main
 
 ```text
 Usage: av webhooks purge [OPTIONS]
@@ -6222,6 +7205,8 @@ Options:
 
 ### `av webhooks remove`
 
+Edition: AV Main
+
 ```text
 Usage: av webhooks remove [OPTIONS] WEBHOOK_ID
 
@@ -6232,6 +7217,8 @@ Options:
 ```
 
 ### `av webhooks replay`
+
+Edition: AV Main
 
 ```text
 Usage: av webhooks replay [OPTIONS] DELIVERY_ID
@@ -6244,6 +7231,8 @@ Options:
 
 ### `av webhooks show`
 
+Edition: AV Main
+
 ```text
 Usage: av webhooks show [OPTIONS] WEBHOOK_ID
 
@@ -6255,6 +7244,8 @@ Options:
 
 ### `av webhooks test`
 
+Edition: AV Main
+
 ```text
 Usage: av webhooks test [OPTIONS] WEBHOOK_ID
 
@@ -6265,6 +7256,8 @@ Options:
 ```
 
 ## `av webui`
+
+Edition: AV Main
 
 ```text
 Usage: av webui [OPTIONS]
@@ -6286,6 +7279,8 @@ Options:
 ```
 
 ## `av whoami`
+
+Edition: AV Lite
 
 ```text
 Usage: av whoami [OPTIONS]

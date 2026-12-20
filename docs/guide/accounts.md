@@ -1,5 +1,7 @@
 # Accounts and the PIN lock
 
+Available in AV Lite and AV Main.
+
 One computer can hold several accounts, for example one for work and two private ones. They are stored in
 `~/.aether-vault/accounts.json`, readable by your user only.
 

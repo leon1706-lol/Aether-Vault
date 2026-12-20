@@ -135,7 +135,7 @@ def test_version_output_byte_identical_to_av_py():
 def test_fallback_exec_without_daemon_matches_in_process(native_repo):
     """No daemon running at all (fresh repo, no discovery file) -- must transparently fall
     back and produce the exact same JSON `status` output as the in-process CLI."""
-    env = _clean_env({"AV_NO_DAEMON": "1"})  # force fallback deterministically
+    env = _clean_env({"AV_NO_DAEMON": "1", "AV_NO_NATIVE_NET": "1"})  # force fallback deterministically
     result = subprocess.run(
         [LAUNCHER, "--output", "json", "status"], cwd=str(native_repo),
         capture_output=True, text=True, env=env, timeout=20,

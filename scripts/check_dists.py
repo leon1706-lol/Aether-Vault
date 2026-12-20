@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Checks the release artifacts of the two distributions against each other before they are published.
+
+    python scripts/check_dists.py DIST_DIR
+
+`aether-vault-lite` must carry the code and no AV Main dependency; `aether-vault` must be only the `av_main` marker,
+pin exactly the same version of the lite distribution, and share no installed file with it."""
+from __future__ import annotations
+
+import json
+import re
+import sys
+import zipfile
+from email.parser import Parser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MAIN_DEPS = json.loads((ROOT / "packaging" / "aether-vault" / "deps.json").read_text(encoding="utf-8"))["main"]
+
+
+def _name(requirement: str) -> str:
+    return re.match(r"[A-Za-z0-9._-]+", requirement).group(0).lower().replace("_", "-")
+
+
+def read_wheel(path: Path) -> tuple[str, str, list[str], list[str]]:
+    """(distribution name, version, requirements without extras, installed file paths)."""
+    with zipfile.ZipFile(path) as wheel:
+        names = wheel.namelist()
+        meta = Parser().parsestr(wheel.read(next(n for n in names if n.endswith(".dist-info/METADATA"))).decode())
+    requires = [r for r in (meta.get_all("Requires-Dist") or []) if "extra ==" not in r]
+    installed = [n for n in names if ".dist-info/" not in n and not n.endswith("/")]
+    return _name(meta["Name"]), meta["Version"], requires, installed
+
+
+def problems(dist_dir: Path) -> list[str]:
+    wheels = [read_wheel(p) for p in sorted(dist_dir.glob("*.whl"))]
+    lite = [w for w in wheels if w[0] == "aether-vault-lite"]
+    meta = [w for w in wheels if w[0] == "aether-vault"]
+    found: list[str] = []
+    if not lite:
+        found.append("no aether-vault-lite wheel")
+    if len(meta) != 1:
+        found.append(f"expected exactly one aether-vault wheel, found {len(meta)}")
+    sdists = sorted(p.name for p in dist_dir.glob("*.tar.gz"))
+    for prefix in ("aether_vault_lite-", "aether_vault-"):
+        if not any(n.startswith(prefix) for n in sdists):
+            found.append(f"no sdist starting with {prefix}")
+    if not lite or len(meta) != 1:
+        return found
+    _, version, requires, installed = meta[0]
+    if any(w[1] != version for w in lite):
+        found.append(f"versions differ: aether-vault {version}, lite {sorted({w[1] for w in lite})}")
+    if f"aether-vault-lite=={version}" not in [r.replace(" ", "") for r in requires]:
+        found.append(f"aether-vault does not require aether-vault-lite=={version}: {requires}")
+    stray = [n for n in installed if not n.startswith("av_main/")]
+    if stray:
+        found.append(f"aether-vault installs more than av_main: {stray[:5]}")
+    for _, _, lite_requires, lite_installed in lite:
+        heavy = sorted({_name(r) for r in lite_requires} & {_name(r) for r in MAIN_DEPS})
+        if heavy:
+            found.append(f"aether-vault-lite requires AV Main packages: {heavy}")
+        shared = sorted(set(lite_installed) & set(installed))
+        if shared:
+            found.append(f"both distributions install: {shared[:5]}")
+    return found
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    if len(args) != 1:
+        print(__doc__, file=sys.stderr)
+        return 2
+    found = problems(Path(args[0]))
+    for problem in found:
+        print(f"check_dists: {problem}", file=sys.stderr)
+    if not found:
+        print("check_dists: the two distributions are consistent")
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

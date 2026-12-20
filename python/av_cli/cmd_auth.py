@@ -4,11 +4,12 @@ effective.
 """
 
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
+from .core import EditionGroup
 from . import main as _root
 
 
 
-@click.group()
+@click.group(cls=EditionGroup)
 def auth() -> None:
     """Manage the optional access-token gate ("Protected" mode). Unset/empty (the default)
     means "Anonymous" — no credentials needed; setting a token switches every route
@@ -121,7 +122,7 @@ def auth_doctor() -> None:
           "A token is configured for this repo." if token else "No token configured (Anonymous mode).",
           None if token else "av auth set-token <token>")
 
-    remote_url = cfg.get("remote_url", "http://localhost:8000")
+    remote_url = cfg.get("remote_url", "")
     client = VaultClient(remote_url, token)
     reachable = client.server_available()
     check("server_reachable", reachable,

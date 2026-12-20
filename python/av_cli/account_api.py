@@ -4,6 +4,7 @@ from __future__ import annotations
 import sys
 import time
 
+from . import transport
 from . import accounts_store
 from .core import current_output_mode, fail
 
@@ -13,6 +14,7 @@ def call(url: str, method: str, path: str, *, token: str | None = None, json_bod
     """One request: the JSON body, or exit through `fail` with the documented code."""
     import requests
 
+    transport.check(url, token or json_body)
     headers = {"Authorization": f"Bearer {token}"} if token else {}
     try:
         resp = requests.request(method, f"{url.rstrip('/')}{path}", headers=headers, json=json_body, timeout=15)

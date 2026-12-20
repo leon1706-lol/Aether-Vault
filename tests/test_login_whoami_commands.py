@@ -93,8 +93,8 @@ def test_login_success_text_and_json(env):
     assert out.exit_code == 0 and "Logged in as dee" in out.output and "User code: UC" in out.output
     assert saved["token"] == "T"
     serve({**routes, ("POST", "/device/token"): R(200, {"access_token": "T2"}), ("GET", "/whoami"): R(500, {})})
-    as_json = run("--output", "json", "login", "--no-browser", "--url", "http://x/")
-    assert json.loads(as_json.output)["data"] == {"url": "http://x", "username": None}
+    as_json = run("--output", "json", "login", "--no-browser", "--url", "https://x/")
+    assert json.loads(as_json.output)["data"] == {"url": "https://x", "username": None}
 
 
 def test_login_gives_up(env):
@@ -123,8 +123,8 @@ def test_whoami(env):
     text = run("whoami").output
     assert "dee" in text and "(none -- anonymous)" in text and "roles:       admin" in text
     assert json.loads(run("--output", "json", "whoami").output)["data"]["username"] == "dee"
-    saved.update(url="http://s", token="tok")
-    assert "http://s" in run("whoami").output
+    saved.update(url="https://s", token="tok")
+    assert "https://s" in run("whoami").output
     serve({("GET", "/whoami"): ConnectionError("x")})
     assert run("whoami").exit_code == 13
     serve({("GET", "/whoami"): R(401, {"detail": "no"})})

@@ -1,5 +1,8 @@
 # Teamwork, storage and evidence
 
+!!! info "AV Main"
+    This guide needs AV Main (`pip install aether-vault` or `av edition --set main`).
+
 Which of these a workspace has depends on its [plan](../pricing.md). A self-hosted workspace without a plan has all of them.
 
 ## Comments and alerts

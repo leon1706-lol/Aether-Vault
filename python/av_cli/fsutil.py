@@ -6,6 +6,7 @@ the other just to get a write helper.
 from __future__ import annotations
 
 import json
+import contextlib
 import os
 import threading
 import time
@@ -59,9 +60,27 @@ def get_version() -> str:
     try:
         from importlib.metadata import version
 
-        return version("aether-vault")
+        return version("aether-vault-lite")
     except Exception:
         return "dev"
+
+
+_apply = threading.local()
+
+
+def applying() -> bool:
+    """True while journalled commit state is being written (see `journal.py`)."""
+    return getattr(_apply, "depth", 0) > 0
+
+
+@contextlib.contextmanager
+def replaying():
+    """Writes inside skip fsync: the commit journal already holds them durably."""
+    _apply.depth = getattr(_apply, "depth", 0) + 1
+    try:
+        yield
+    finally:
+        _apply.depth -= 1
 
 
 def atomic_write_text(path: Path, text: str, *, durable: bool = True) -> None:
@@ -96,7 +115,7 @@ def atomic_write_chunks(path: Path, chunks, *, durable: bool = True) -> None:
         with open(tmp, "w", encoding="utf-8") as f:
             for chunk in chunks:
                 f.write(chunk)
-            if durable:
+            if durable and not applying():
                 f.flush()
                 os.fsync(f.fileno())
         _replace_with_retry(tmp, path)
