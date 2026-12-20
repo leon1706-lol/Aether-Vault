@@ -315,7 +315,7 @@ def test_a_cache_that_cannot_be_written_is_not_an_error(repo, av, monkeypatch):
     note = repo / "note.txt"
     commit(av, note, "one", "first")
     os.utime(note, (1, 1))
-    monkeypatch.setattr(av_core, "atomic_write_json", lambda *a: (_ for _ in ()).throw(OSError("read-only")))
+    monkeypatch.setattr(av_core, "atomic_write_json", lambda *a, **k: (_ for _ in ()).throw(OSError("read-only")))
     assert av.json("status")["data"]["modified"] == []
 
 

@@ -232,7 +232,6 @@
    "resolve_rev": "excluded:io",
    "resolve_run_id": "excluded:io",
    "resolve_threads": "excluded:io",
-   "same_content": "excluded:io",
    "save_config": "excluded:io",
    "save_pending_push": "excluded:io",
    "set_output_mode": "excluded:tested",

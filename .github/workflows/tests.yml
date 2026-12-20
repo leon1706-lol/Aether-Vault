@@ -48,7 +48,10 @@ jobs:
         # run's summary line. `exit $LASTEXITCODE` is required: once piped through
         # Tee-Object, pytest is no longer the last command PowerShell's wrapper inspects.
         run: |
-          pytest --cov=python --cov-fail-under=0 --cov-report=term-missing tests/ 2>&1 | Tee-Object -FilePath pytest_output.log
+          pytest -n auto --dist loadfile -m "not serial" --cov=python --cov-fail-under=0 --cov-report= tests/ 2>&1 | Tee-Object -FilePath pytest_output.log
+          $parallel = $LASTEXITCODE
+          pytest -m serial --cov=python --cov-append --cov-fail-under=0 --cov-report=term-missing tests/ 2>&1 | Tee-Object -FilePath pytest_output.log -Append
+          if ($parallel -ne 0) { exit $parallel }
           exit $LASTEXITCODE
 
       # pytest-cov leaves one combined `.coverage`, which the upload pattern would miss.
@@ -157,7 +160,12 @@ jobs:
         # `-m "not flaky"` excludes tests/FLAKES.md-registered flakes from this gating
         # job; `fail_under` is read from pyproject.toml's [tool.coverage.report].
         run: |
-          pytest -m "not flaky" --cov=python --cov-fail-under=0 --cov-report=term-missing --junitxml=junit.xml --durations=25 tests/ -q
+          status=0
+          pytest -n auto --dist loadfile -m "not flaky and not serial" --cov=python --cov-fail-under=0 --cov-report= \
+            --junitxml=junit.xml --durations=25 tests/ -q || status=$?
+          pytest -m "not flaky and serial" --cov=python --cov-append --cov-fail-under=0 --cov-report=term-missing \
+            --junitxml=junit-serial.xml --durations=25 tests/ -q || status=$?
+          exit $status
 
       # pytest-cov leaves one combined `.coverage`, which the upload pattern would miss.
       - name: Name the coverage data for upload
@@ -177,7 +185,7 @@ jobs:
       - name: Make the test badge
         if: always() && matrix.python-version == '3.14' && hashFiles('junit.xml') != ''
         shell: bash
-        run: python scripts/test_badge.py junit.xml --badge badges/tests.json
+        run: python scripts/test_badge.py junit.xml junit-serial.xml --badge badges/tests.json
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always() && matrix.python-version == '3.14'
@@ -185,6 +193,7 @@ jobs:
           name: junit-xml
           path: |
             junit.xml
+            junit-serial.xml
             badges/
           retention-days: 30
 
@@ -1185,13 +1194,20 @@ jobs:
         run: |
           pip install --require-hashes -r requirements/ci/tools-build.txt
           python -m build
-          twine check dist/*
+          python -m build packaging/aether-vault --outdir dist-meta
+          twine check dist/* dist-meta/*
 
       - name: Upload dist artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: dist
           path: dist/
+          retention-days: 7
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dist-meta
+          path: dist-meta/
           retention-days: 7
 
   smoke-wheel-linux:
@@ -1205,14 +1221,19 @@ jobs:
           name: dist
           path: dist
 
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-meta
+          path: dist-meta
+
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
-      - name: Install the built wheel into a clean venv
+      - name: Install the built wheels into a clean venv
         run: |
           python -m venv "$GITHUB_WORKSPACE/clean"
-          "$GITHUB_WORKSPACE/clean/bin/python" -m pip install ./dist/*.whl
+          "$GITHUB_WORKSPACE/clean/bin/python" -m pip install ./dist/*.whl ./dist-meta/*.whl
 
       - name: Offline sanity roundtrip through the installed console script
         run: |
@@ -1689,7 +1710,7 @@ jobs:
 
       - name: Run the native-code tests
         run: |
-          PYTHONPATH="$PWD:$PWD/python" python -m pytest tests/test_core.py tests/test_dataset_cdc.py tests/test_properties_cdc.py \
+          PYTHONPATH="$PWD:$PWD/python:$PWD/packaging/aether-vault" python -m pytest tests/test_core.py tests/test_dataset_cdc.py tests/test_properties_cdc.py \
             tests/test_properties_core.py tests/test_threads_determinism.py tests/test_native_core_errors.py \
             tests/test_launcher.py tests/test_launcher_native.py tests/test_launcher_native_posix_gap_paths.py tests/test_launcher_check.py tests/test_daemon.py \
             tests/lite/test_native_*.py tests/lite/test_journal.py -q -p no:randomly --no-cov
@@ -1740,7 +1761,7 @@ jobs:
       - name: No server package came with it
         run: |
           "$PY" -c "import importlib.util as u, sys; found=[m for m in ('av_main','fastapi','sqlalchemy','uvicorn','redis','alembic','asyncpg','starlette') if u.find_spec(m)]; sys.exit(', '.join(found) or 0)"
-          "$PY" -c "import sysconfig, pathlib; root = pathlib.Path(sysconfig.get_path('purelib')); print(f'Install footprint: {sum(p.stat().st_size for p in root.rglob(\'*\') if p.is_file()) / 1e6:.1f} MB')" | tee -a "$GITHUB_STEP_SUMMARY"
+          "$PY" -c "import sysconfig, pathlib; root = pathlib.Path(sysconfig.get_path('purelib')); print('Install footprint: %.1f MB' % (sum(p.stat().st_size for p in root.rglob('*') if p.is_file()) / 1e6))" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Run the Lite tests
         run: '"$PY" -m pytest tests/lite -q -p no:randomly --no-cov'
@@ -1770,6 +1791,8 @@ jobs:
           python -m pip wheel --no-deps --no-build-isolation -w wheelhouse . ./packaging/aether-vault
 
       - name: AV Main from the wheelhouse, plain and with every extra
+        env:
+          AV_DATA_DIR: ${{ runner.temp }}/av-data
         run: |
           python -m venv "$RUNNER_TEMP/main"
           "$RUNNER_TEMP/main/bin/pip" install --find-links wheelhouse wheelhouse/aether_vault-*.whl
@@ -1784,7 +1807,7 @@ jobs:
     services:
       postgres:
         image: postgres:15-alpine@sha256:fe0737ba566a2c5b2a28f34433c0a423261900ec17b9bf7ad115e1aae7e57f1b
-    env:
+        env:
       DATABASE_URL: postgresql+asyncpg://av_user:av_password@localhost:5432/aether_vault_test
       REDIS_URL: redis://localhost:6379/0
       AV_NO_DAEMON: "1"

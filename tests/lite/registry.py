@@ -1,6 +1,7 @@
 """A real registry for the Lite sync tests: uvicorn on a free port against the test database (skips without it)."""
 from __future__ import annotations
 
+import importlib.util
 import os
 import socket
 import subprocess
@@ -16,6 +17,11 @@ import pytest
 DATABASE_URL = os.environ.get("AV_TEST_DATABASE_URL",
                               "postgresql+asyncpg://av_user:av_password@localhost:5432/aether_vault_test")
 REDIS_URL = os.environ.get("AV_TEST_REDIS_URL", "redis://localhost:6379/1")
+
+
+def can_host() -> bool:
+    """AV Main's server packages, Postgres and Redis. A real Lite install has none of the packages."""
+    return importlib.util.find_spec("fastapi") is not None and _reachable(DATABASE_URL) and _reachable(REDIS_URL)
 
 
 def _reachable(url: str) -> bool:
@@ -73,8 +79,8 @@ class Registry:
 
 @pytest.fixture(scope="session")
 def make_registry():
-    if not (_reachable(DATABASE_URL) and _reachable(REDIS_URL)):
-        pytest.skip("needs the test Postgres and Redis")
+    if not can_host():
+        pytest.skip("needs AV Main's server packages, the test Postgres and Redis")
     started: list[Registry] = []
 
     def build(token: str = "", settings: dict | None = None) -> Registry:

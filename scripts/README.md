@@ -30,6 +30,7 @@ you run by hand, occasionally, while working on the codebase.
 - `compile_requirements.py` - compiles the hash-locked CI requirement files in `requirements/ci/` with `uv pip compile` (`--check` fails when one is missing or stale after a `pyproject.toml` change).
 - `apply_repo_settings.py` - dry-run-by-default GitHub settings: the two `master` rulesets, private vulnerability reporting, Dependabot security updates; `--apply` executes (needs admin).
 - `backfill_attestations.py` - dry-run-by-default: attaches `aether-vault-<tag>.intoto.jsonl` provenance bundles to existing releases so Scorecard's Signed-Releases check sees them.
+- `ci_fresh_registry.sh` - benchmarks: a registry with an empty database, cache and data directory per capture.
 - `test_badge.py` / `coverage_badge.py` - write the Shields endpoint JSON for the tests and coverage badges from CI's reports.
 - `coverage_lines_gate.py` - fails the CI `coverage` job when the combined report has any uncovered line (AGENTS.md rule 6).
 - `clean_checkout_test.ps1` - runs the suite from a copy holding only committable files, in a fresh venv.

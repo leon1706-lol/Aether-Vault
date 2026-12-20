@@ -1371,25 +1371,36 @@ def compare_meta_safe(path: str, exp_size: int, exp_mtime: int) -> bool:
     return meta["exists"] and meta["size"] == exp_size and meta["mtime_ns"] == exp_mtime
 
 
-def same_content(repo_root: Path, rel_path: str, entry: dict) -> bool:
-    """Whether a file whose time changed still holds the indexed bytes (`touch`, `cp -r`). The hash is remembered in
-    `.av/touched.json`, so a large file is read once per change."""
-    meta = get_file_meta_safe(str(repo_root / rel_path))
-    if not meta["exists"] or meta["size"] != entry.get("size"):
-        return False
-    memo_path = repo_root / ".av" / "touched.json"
-    try:
-        memo = json.loads(memo_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        memo = {}
-    stamp = [meta["size"], meta["mtime_ns"]]
-    if memo.get(rel_path, [])[:2] != stamp:
-        memo[rel_path] = [*stamp, hash_file_safe(str(repo_root / rel_path))]
-        try:
-            atomic_write_json(memo_path, memo)
-        except OSError:
-            pass  # only a cache: the next look hashes again
-    return memo[rel_path][2] == entry.get("hash")
+class _Touched:
+    """Whether files whose time changed still hold the indexed bytes (`touch`, `cp -r`). Hashes are remembered in
+    `.av/touched.json`, read once and written once per scan."""
+
+    def __init__(self, repo_root: Path):
+        self.root, self.path = repo_root, repo_root / ".av" / "touched.json"
+        self.memo: dict | None = None
+        self.dirty = False
+
+    def same(self, rel_path: str, entry: dict) -> bool:
+        meta = get_file_meta_safe(str(self.root / rel_path))
+        if not meta["exists"] or meta["size"] != entry.get("size"):
+            return False
+        if self.memo is None:
+            try:
+                self.memo = json.loads(self.path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                self.memo = {}
+        stamp = [meta["size"], meta["mtime_ns"]]
+        if self.memo.get(rel_path, [])[:2] != stamp:
+            self.memo[rel_path] = [*stamp, hash_file_safe(str(self.root / rel_path))]
+            self.dirty = True
+        return self.memo[rel_path][2] == entry.get("hash")
+
+    def save(self) -> None:
+        if self.dirty:
+            try:
+                atomic_write_json(self.path, self.memo, durable=False)
+            except OSError:
+                pass  # only a cache: the next look hashes again
 
 
 def _assemble_natively(repo_root: Path, target_root: Path, rel_path: str, file_hash: str, pieces: list) -> bool:
@@ -2007,6 +2018,7 @@ def _status_full(repo_root: Path, idx: Index, collect: bool):
         disk_files.add(folder + name)
     prefix = os.path.join(str(repo_root), "")
 
+    touched = _Touched(repo_root)
     for rel_path, entry in idx.entries.items():
         # The walk prunes ignored directories, so absence from it doesn't mean absence from
         # disk: a file added explicitly from under one (`av add ml/versions/x`) is still there.
@@ -2019,8 +2031,9 @@ def _status_full(repo_root: Path, idx: Index, collect: bool):
             verdict = compare_meta_safe(prefix + rel_path, *key)
             if collect:
                 stat_ok[rel_path] = (key, verdict)
-            if not verdict and not same_content(repo_root, rel_path, entry):
+            if not verdict and not touched.same(rel_path, entry):
                 modified.append(rel_path)
+    touched.save()
 
     for rel_path in disk_files:
         if rel_path not in idx.entries:
@@ -2686,14 +2699,16 @@ def _collect_dirty_paths(repo_root: Path, idx: Index, target_tree: dict | None =
         fpath = repo_root / rel_path
         if rel_path not in idx.entries and fpath.is_file() and hash_file_safe(str(fpath)) != info.get("hash"):
             dirty.append(rel_path)
+    touched = _Touched(repo_root)
     for rel_path, entry in idx.entries.items():
         fpath = repo_root / rel_path
         if not fpath.exists():
             dirty.append(rel_path)
         elif entry.get("staged") or not (
-            compare_meta_safe(str(fpath), entry["size"], entry["mtime_ns"]) or same_content(repo_root, rel_path, entry)
+            compare_meta_safe(str(fpath), entry["size"], entry["mtime_ns"]) or touched.same(rel_path, entry)
         ):
             dirty.append(rel_path)
+    touched.save()
     return dirty
 
 
