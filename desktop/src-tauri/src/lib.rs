@@ -5,7 +5,7 @@ mod services;
 
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpStream};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
 use tauri::menu::{CheckMenuItemBuilder, MenuBuilder, MenuItemBuilder, SubmenuBuilder};
@@ -27,6 +27,13 @@ async fn check_for_update(app: AppHandle, interactive: bool) {
     };
     match updater.check().await {
         Ok(Some(update)) => {
+            // With auto-update on, the start-up check installs without asking.
+            if !interactive && auto_update_on() {
+                if update.download_and_install(|_, _| {}, || {}).await.is_ok() {
+                    app.restart();
+                }
+                return;
+            }
             let version = update.version.clone();
             let agreed = app
                 .dialog()
@@ -50,19 +57,42 @@ async fn check_for_update(app: AppHandle, interactive: bool) {
     }
 }
 
+struct AutoUpdateItem(tauri::menu::CheckMenuItem<tauri::Wry>);
+
 const CONTAINERS: [&str; 3] = ["aether-vault-db", "aether-vault-redis", "aether-vault-engine"];
 
-/// `~/.aether-vault/desktop.json`: the same file `av backend autostart` writes, so the menu and the CLI agree.
-fn settings_path() -> Option<PathBuf> {
+/// A file in `~/.aether-vault`, which the app shares with `av` so menu and CLI agree.
+fn user_file(name: &str) -> Option<PathBuf> {
     let home = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME"))?;
-    Some(PathBuf::from(home).join(".aether-vault").join("desktop.json"))
+    Some(PathBuf::from(home).join(".aether-vault").join(name))
+}
+
+fn read_flag(path: &Path, key: &str) -> Option<bool> {
+    let text = std::fs::read_to_string(path).ok()?;
+    serde_json::from_str::<serde_json::Value>(&text).ok()?.get(key)?.as_bool()
+}
+
+/// Changes one switch and keeps everything else in the file.
+fn write_flag(path: &Path, key: &str, enabled: bool) {
+    let mut value = std::fs::read_to_string(path)
+        .ok()
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
+        .filter(|value| value.is_object())
+        .unwrap_or_else(|| serde_json::json!({}));
+    value[key] = serde_json::Value::Bool(enabled);
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let _ = std::fs::write(path, serde_json::to_string_pretty(&value).unwrap_or_default());
 }
 
 fn stored_autostart() -> Option<bool> {
-    settings_path()
-        .and_then(|path| std::fs::read_to_string(path).ok())
-        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
-        .and_then(|value| value.get("autostart_backend").and_then(|flag| flag.as_bool()))
+    read_flag(&user_file("desktop.json")?, "autostart_backend")
+}
+
+/// The switch of `av update --enable-auto-update`.
+fn auto_update_on() -> bool {
+    user_file("config.json").and_then(|path| read_flag(&path, "auto_update")).unwrap_or(false)
 }
 
 /// Whether `av --output json edition` answered AV Lite. An older or missing `av` counts as AV Main.
@@ -88,17 +118,9 @@ fn autostart_enabled() -> bool {
 }
 
 fn set_autostart(enabled: bool) {
-    let Some(path) = settings_path() else { return };
-    let mut value = std::fs::read_to_string(&path)
-        .ok()
-        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
-        .filter(|value| value.is_object())
-        .unwrap_or_else(|| serde_json::json!({}));
-    value["autostart_backend"] = serde_json::Value::Bool(enabled);
-    if let Some(dir) = path.parent() {
-        let _ = std::fs::create_dir_all(dir);
+    if let Some(path) = user_file("desktop.json") {
+        write_flag(&path, "autostart_backend", enabled);
     }
-    let _ = std::fs::write(path, serde_json::to_string_pretty(&value).unwrap_or_default());
 }
 
 /// True when the local registry answers `/api/health` (plain HTTP on localhost:8000, no extra crates needed).
@@ -191,6 +213,23 @@ fn is_web_url(url: &str) -> bool {
 }
 
 #[cfg(test)]
+mod settings_tests {
+    use super::{read_flag, write_flag};
+
+    #[test]
+    fn a_switch_changes_without_losing_the_other_settings() {
+        let path = std::env::temp_dir().join(format!("av-flags-{}", std::process::id())).join("config.json");
+        assert_eq!(read_flag(&path, "auto_update"), None);
+        write_flag(&path, "auto_update", true);
+        std::fs::write(&path, r#"{"profile": "laptop", "auto_update": true}"#).unwrap();
+        write_flag(&path, "auto_update", false);
+        assert_eq!(read_flag(&path, "auto_update"), Some(false));
+        assert!(std::fs::read_to_string(&path).unwrap().contains("laptop"));
+        std::fs::remove_dir_all(path.parent().unwrap()).unwrap();
+    }
+}
+
+#[cfg(test)]
 mod open_external_tests {
     use super::is_web_url;
 
@@ -217,7 +256,10 @@ pub fn run() {
         ])
         .setup(|app| {
             let check = MenuItemBuilder::with_id("check-update", "Check for updates").build(app)?;
-            let help = SubmenuBuilder::new(app, "Help").item(&check).build()?;
+            let automatic = CheckMenuItemBuilder::with_id("auto-update", "Update automatically")
+                .checked(auto_update_on())
+                .build(app)?;
+            let help = SubmenuBuilder::new(app, "Help").item(&check).item(&automatic).build()?;
             let connect = MenuItemBuilder::with_id("connection", "Connection…").build(app)?;
             let accounts = MenuItemBuilder::with_id("account", "Accounts…").build(app)?;
             let view = SubmenuBuilder::new(app, "Account").item(&accounts).item(&connect).build()?;
@@ -229,6 +271,7 @@ pub fn run() {
             let backend = SubmenuBuilder::new(app, "Backend").item(&start).item(&stop).separator().item(&auto).build()?;
             app.set_menu(MenuBuilder::new(app).item(&view).item(&backend).item(&help).build()?)?;
             app.manage(auto);
+            app.manage(AutoUpdateItem(automatic));
             let handle = app.handle().clone();
             tauri::async_runtime::spawn(async move { check_for_update(handle, false).await });
             // Off the main thread: asking `av` for the edition starts a process.
@@ -253,6 +296,11 @@ pub fn run() {
                 }
                 "check-update" => {
                     tauri::async_runtime::spawn(async move { check_for_update(handle, true).await });
+                }
+                "auto-update" => {
+                    if let (Some(item), Some(path)) = (handle.try_state::<AutoUpdateItem>(), user_file("config.json")) {
+                        write_flag(&path, "auto_update", item.0.is_checked().unwrap_or(false));
+                    }
                 }
                 "backend-start" => {
                     std::thread::spawn(move || {

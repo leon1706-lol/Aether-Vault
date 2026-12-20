@@ -304,3 +304,82 @@ def test_open_browser_without_token_opens_plain_url(monkeypatch):
     docker_runtime._open_browser("http://localhost:3000")
 
     assert opened == ["http://localhost:3000"]
+
+
+# ---------------------------------------------------------------------------
+# Updating a running engine in place
+# ---------------------------------------------------------------------------
+
+_LABELS = "aether-vault-aether-vault-engine\taether-vault\t/srv/av\t/srv/av/docker-compose.yml,/srv/av/extra.yml"
+
+
+def _fake_docker(monkeypatch, fail_on=None, labels=_LABELS):
+    """Records every docker call; the dump writes bytes, the call starting with `fail_on` exits 1."""
+    calls = []
+
+    def run(argv, **kwargs):
+        calls.append(argv[1:])
+        code = 1 if fail_on and argv[1] == fail_on else 0
+        if argv[1] == "exec" and not code:
+            kwargs["stdout"].write(b"dump")
+        return docker_runtime.subprocess.CompletedProcess(argv, code, stdout=labels.encode(), stderr=b"")
+
+    monkeypatch.setattr(docker_runtime.subprocess, "run", run)
+    monkeypatch.setattr(docker_runtime, "engine_version", lambda: "1.0.0")
+    return calls
+
+
+def test_update_running_engine_keeps_the_project_and_backs_up_first(monkeypatch, tmp_path):
+    calls = _fake_docker(monkeypatch)
+    for day in range(1, 5):
+        (tmp_path / f"registry-2026010{day}-000000.dump").write_bytes(b"old")
+
+    assert docker_runtime.update_running_engine("2.0.0", tmp_path) == "updated 1.0.0 -> 2.0.0"
+
+    released = "ghcr.io/leon1706-lol/aether-vault-engine:v2.0.0"
+    assert [c[0] for c in calls] == ["inspect", "exec", "pull", "tag", "compose"]
+    assert calls[2] == ["pull", released] and calls[3] == ["tag", released, "aether-vault-aether-vault-engine"]
+    assert calls[4] == ["compose", "-p", "aether-vault", "--project-directory", "/srv/av", "-f",
+                        "/srv/av/docker-compose.yml", "-f", "/srv/av/extra.yml", "up", "-d", "--no-build",
+                        "--no-deps", "aether-vault-engine"]
+    assert len(list(tmp_path.glob("registry-*.dump"))) == docker_runtime.BACKUPS_KEPT
+
+
+@pytest.mark.parametrize("fail_on,outcome", [
+    ("inspect", "not started by docker compose"), ("exec", "could not be backed up"),
+    ("pull", "could not be fetched"), ("tag", "could not be fetched"), ("compose", "did not start"),
+])
+def test_update_running_engine_stops_at_the_first_failed_step(monkeypatch, tmp_path, fail_on, outcome):
+    calls = _fake_docker(monkeypatch, fail_on=fail_on)
+    assert outcome in docker_runtime.update_running_engine("2.0.0", tmp_path)
+    assert calls[-1][0] == fail_on
+    assert fail_on != "exec" or not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("current,outcome", [
+    (None, "no local engine"), ("2.0.0", "up to date"), ("2.1.0", "up to date"), ("garbage!", "unknown version"),
+])
+def test_update_running_engine_leaves_a_current_or_absent_engine(monkeypatch, tmp_path, current, outcome):
+    calls = _fake_docker(monkeypatch)
+    monkeypatch.setattr(docker_runtime, "engine_version", lambda: current)
+    assert outcome in docker_runtime.update_running_engine("2.0.0", tmp_path)
+    assert calls == []
+
+
+@pytest.mark.parametrize("error", [FileNotFoundError(), docker_runtime.subprocess.TimeoutExpired("docker", 1)])
+def test_a_missing_or_hanging_docker_is_a_failed_step(monkeypatch, error):
+    def run(*a, **k):
+        raise error
+
+    monkeypatch.setattr(docker_runtime.subprocess, "run", run)
+    assert docker_runtime._docker("ps") is None
+
+
+@pytest.mark.parametrize("body,version", [(b'{"version": "1.2.3"}', "1.2.3"), (b'{"version": 4}', None),
+                                          (b"nonsense", None)])
+def test_engine_version_reads_the_health_answer(monkeypatch, body, version):
+    import io
+
+    monkeypatch.setattr(docker_runtime.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(body))
+    assert docker_runtime.engine_version() == version
+

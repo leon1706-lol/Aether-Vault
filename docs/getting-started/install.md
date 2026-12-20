@@ -56,6 +56,19 @@ pip install -e .[dev]
 Nothing on this page needs an account. Accounts, plans and cloud sync are optional: [Accounts](../guide/accounts.md),
 [Cloud sync](../guide/cloud-sync.md) and the [Desktop app](../guide/desktop-app.md).
 
+## Keep it up to date
+
+`av update` checks for a newer release and installs it. To have that happen by itself:
+
+```bash
+av update --enable-auto-update      # off again with --disable-auto-update
+```
+
+One switch covers three things. At most every six hours a background process upgrades `av`, then moves a running local
+engine to the matching release after dumping its database to `~/.aether-vault/backups/`; what it did is in
+`~/.aether-vault/auto-update.log`. The desktop app installs its own updates at start-up without asking (**Help > Update
+automatically** is the same switch).
+
 ## Verify an install
 
 ```bash

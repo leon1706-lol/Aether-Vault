@@ -480,8 +480,9 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: aether-vault ${{ github.ref_name }}
           releaseDraft: false
-          includeUpdaterJson: ${{ steps.sign.outputs.enabled == 'true' }}
-          args: ${{ matrix.args }}${{ steps.sign.outputs.enabled == 'true' && '' || ' --config {"bundle":{"createUpdaterArtifacts":false}}' }}
+          uploadUpdaterJson: ${{ steps.sign.outputs.enabled == 'true' }}
+          # `a && '' || b` would always give b: an empty string is false.
+          args: ${{ matrix.args }}${{ steps.sign.outputs.enabled != 'true' && ' --config {"bundle":{"createUpdaterArtifacts":false}}' || '' }}
 
       # Version-less names so the website's download buttons never change between releases.
       - name: Upload stable-name copies

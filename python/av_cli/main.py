@@ -752,7 +752,7 @@ def run() -> None:
             from . import update_check
 
             try:
-                update_check.maybe_auto_update()
+                update_check.start_background_update()
             except Exception:
                 pass
 

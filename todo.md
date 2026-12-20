@@ -9,6 +9,17 @@ are for — see `AGENTS.md`).
 
 -----
 
+## Next phase: start here
+
+- [ ] **Pull request #65 (`V1.14.0.15`) is running:** monitor it, fix any bug, and merge it as soon as everything passes, without a tag.
+
+## After that
+
+- [ ] **First release with auto-update (`v1.14.1`, needs your yes):** auto-update and the desktop update files reach users only with a release. Then check that the release has `latest.json` and that this computer updated by itself.
+- [ ] **Clean the local registry:** it holds about 9,570 projects, mostly from test runs. Find why tests write to it, then delete them after a backup (needs your yes).
+- [ ] **Aether-Quant is not on the local registry** (nor in the backups of 2026-12-20) and has one push waiting. Decide whether to push it.
+- [ ] **Remove the leftover development `av.exe`** (1.14.1.dev) in `AppData\Roaming\Python\Python314\Scripts`.
+
 ## Needs you
 
 - [ ] **Have a lawyer check the license drafts** (the small-company exception on top of PolyForm Noncommercial and the commercial

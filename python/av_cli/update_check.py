@@ -1,13 +1,15 @@
 """PyPI update checking — user-level config, distinct from the per-repo `.av/config`.
 
-Checked only from `av init` and the explicit `av update` command (never on every routine
-command), so normal commands (`av add`, `av status`, ...) never pay a network-call cost.
+Checked from `av init`, `av update` and, when auto-update is on, a background process started at most every few
+hours, so routine commands (`av add`, `av status`, ...) never wait for the network.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import subprocess
+import sys
 import time
 from dataclasses import dataclass
 
@@ -158,13 +160,11 @@ def list_versions() -> list[str] | None:
 def maybe_auto_update() -> bool:
     """Upgrades via pip if the user has opted in and an update is available.
 
-    Only call this right before the process would exit anyway — never mid-command. Returns
+    Runs in the background process of `start_background_update`, never inside a command. Returns
     True only on a confirmed-successful upgrade (checked via the subprocess's return code),
     so a failed `pip install` (no network, no permissions) can't silently look like success.
     """
-    import subprocess
     import tempfile
-    import sys
 
     if _no_update_check_env():
         return False
@@ -190,3 +190,43 @@ def maybe_auto_update() -> bool:
         fg="yellow",
     )
     return False
+
+
+AUTO_UPDATE_EVERY_HOURS = 6.0
+AUTO_UPDATE_LOG = "auto-update.log"
+
+
+def start_background_update() -> bool:
+    """Starts the updater on its own when auto-update is on and none ran recently. The command that asked neither
+    waits for it nor shares its output, so a JSON answer stays clean."""
+    cfg = load_user_config()
+    if _no_update_check_env() or not cfg.get("auto_update", False):
+        return False
+    now = time.time()
+    if now - cfg.get("auto_update_ran_ts", 0.0) < AUTO_UPDATE_EVERY_HOURS * 3600:
+        return False
+    cfg["auto_update_ran_ts"] = now
+    save_user_config(cfg)
+
+    detach = ({"creationflags": 0x00000008 | 0x00000200 | 0x08000000} if os.name == "nt"
+              else {"start_new_session": True})
+    with open(USER_CONFIG_DIR / AUTO_UPDATE_LOG, "a", encoding="utf-8") as log:
+        # The user's own settings folder as cwd: `python -m` must not import a module lying in a repository.
+        subprocess.Popen([sys.executable, "-m", "av_cli.update_check"], cwd=USER_CONFIG_DIR, stdin=subprocess.DEVNULL,
+                         stdout=log, stderr=log, **detach)
+    return True
+
+
+def run_auto_update() -> int:
+    """The background process: first `av` itself, then a local engine that is older than the newest release."""
+    maybe_auto_update()
+    result = check_for_update(force=True)
+    if result is not None and editions.main_installed():
+        from . import docker_runtime
+
+        click.echo(f"engine: {docker_runtime.update_running_engine(result.latest, USER_CONFIG_DIR / 'backups')}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_auto_update())

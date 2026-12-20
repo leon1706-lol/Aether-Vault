@@ -13,6 +13,26 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 291. Opted-in auto-update slowed every command and wrote into its output
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-20)
+
+**Problem:** With auto-update on, `av` asked PyPI after every command and printed the upgrade into stdout, which breaks a JSON answer.
+**Fix:** A detached background process does it, at most every six hours, with its output in a log file.
+**Verification:** Unit tests of the throttle and the detached start.
+
+---
+
+### 290. Releases never published the desktop updater files
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-20)
+
+**Problem:** The workflow's `enabled && '' || '--config …'` always chose the flag that turns updater files off, so no release had a `latest.json` and installed apps could not update.
+**Fix:** The condition is inverted, and the action's real input `uploadUpdaterJson` is used.
+**Verification:** A CI policy test; the next tagged release is the first real proof.
+
+---
+
 ### 289. The release could not build the wiki
 
 **Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-20)

@@ -2055,7 +2055,7 @@ def test_auth_doctor_flags_rejected_token(repo, monkeypatch):
 
 def _enable_auto_update_on_disk(monkeypatch, tmp_path) -> None:
     """`run()`'s finally now decides whether to even import `update_check` via a cheap raw
-    read of the user config (V1.6.0, WS2.1) instead of always calling `maybe_auto_update()`
+    read of the user config (V1.6.0, WS2.1) instead of always calling into `update_check`
     and letting IT decide -- these tests exercise that call, so the on-disk flag it gates on
     must say yes first."""
     import python.av_cli.fsutil as fsutil_module
@@ -2064,7 +2064,7 @@ def _enable_auto_update_on_disk(monkeypatch, tmp_path) -> None:
     (tmp_path / "config.json").write_text('{"auto_update": true}', encoding="utf-8")
 
 
-def test_run_calls_maybe_auto_update_exactly_once_after_cli_exits(monkeypatch, tmp_path):
+def test_run_starts_the_background_update_exactly_once_after_cli_exits(monkeypatch, tmp_path):
     import python.av_cli.main as main_module
     import python.av_cli.update_check as update_check_module
 
@@ -2075,7 +2075,7 @@ def test_run_calls_maybe_auto_update_exactly_once_after_cli_exits(monkeypatch, t
         raise SystemExit(0)
 
     monkeypatch.setattr(main_module, "cli", fake_cli)
-    monkeypatch.setattr(update_check_module, "maybe_auto_update", lambda: calls.append(1))
+    monkeypatch.setattr(update_check_module, "start_background_update", lambda: calls.append(1))
 
     with pytest.raises(SystemExit):
         main_module.run()
@@ -2083,7 +2083,7 @@ def test_run_calls_maybe_auto_update_exactly_once_after_cli_exits(monkeypatch, t
     assert calls == [1]
 
 
-def test_run_skips_maybe_auto_update_when_not_opted_in_on_disk(monkeypatch, tmp_path):
+def test_run_skips_the_background_update_when_not_opted_in_on_disk(monkeypatch, tmp_path):
     """The common case: no user config at all (or `auto_update` false/absent) -- `run()`
     never even imports `update_check`, let alone calls into it."""
     import python.av_cli.fsutil as fsutil_module
@@ -2097,7 +2097,7 @@ def test_run_skips_maybe_auto_update_when_not_opted_in_on_disk(monkeypatch, tmp_
 
     calls = []
     monkeypatch.setattr(main_module, "cli", fake_cli)
-    monkeypatch.setattr(update_check_module, "maybe_auto_update", lambda: calls.append(1))
+    monkeypatch.setattr(update_check_module, "start_background_update", lambda: calls.append(1))
 
     with pytest.raises(SystemExit):
         main_module.run()
@@ -2114,11 +2114,11 @@ def test_run_swallows_a_failing_auto_update_check_without_changing_exit_code(mon
     def fake_cli(*a, **k):
         raise SystemExit(3)
 
-    def fake_maybe_auto_update():
+    def fake_start():
         raise RuntimeError("network is down")
 
     monkeypatch.setattr(main_module, "cli", fake_cli)
-    monkeypatch.setattr(update_check_module, "maybe_auto_update", fake_maybe_auto_update)
+    monkeypatch.setattr(update_check_module, "start_background_update", fake_start)
 
     with pytest.raises(SystemExit) as exc_info:
         main_module.run()
