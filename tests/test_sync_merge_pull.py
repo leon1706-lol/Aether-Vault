@@ -145,7 +145,7 @@ def row(h, parent=None, tree=None):
 def pull_env(repo, monkeypatch):
     monkeypatch.setattr(sync, "receive_tags", lambda root, client, cfg: [])
     monkeypatch.setattr(sync, "ensure_objects_local", lambda root, client, tree: None)
-    monkeypatch.setattr(cmd_sync, "_materialize_tree", lambda root, client, tree, idx: None)
+    monkeypatch.setattr(cmd_sync, "_materialize_tree", lambda root, client, tree, idx, **_: None)
 
     def use(reg):
         monkeypatch.setattr(client_mod, "VaultClient", lambda *a, **k: reg)

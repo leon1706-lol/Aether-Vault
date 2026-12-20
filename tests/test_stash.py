@@ -146,16 +146,16 @@ def test_stash_pop_with_no_stashes(repo):
     assert "no stashes" in result.output.lower()
 
 
-def test_stash_skips_deleted_files_with_a_warning(repo):
+def test_stash_shelves_a_deletion(repo):
     (repo / "train.py").write_text("v1")
     invoke("add", "train.py")
     invoke("commit", "-m", "first")
     (repo / "train.py").unlink()
 
-    result = invoke("stash")
-    assert result.exit_code == 0
-    assert "skipping" in result.output.lower()
-    assert "no local changes to stash" in result.output.lower()  # nothing else was dirty
+    assert invoke("stash").exit_code == 0
+    assert (repo / "train.py").read_text() == "v1"
+    assert invoke("stash", "pop").exit_code == 0
+    assert not (repo / "train.py").exists()
 
 
 def test_stash_push_pop_roundtrip_preserves_safetensors_layers(repo):

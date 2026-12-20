@@ -19,7 +19,7 @@
   "license_location_status": "Met",
   "license_location_justification": "https://github.com/leon1706-lol/Aether-Vault/blob/master/LICENSE at the repository root (also LICENSING.md and REUSE.toml).",
   "documentation_basics_status": "Met",
-  "documentation_basics_justification": "The documentation site covers install, first repo, concepts and guides: https://leon1706-lol.github.io/Aether-Vault/",
+  "documentation_basics_justification": "The documentation site covers install, first repo, concepts and guides: https://leon1706-lol.github.io/Aether-Vault/docs/",
   "documentation_interface_status": "Met",
   "documentation_interface_justification": "Generated CLI, HTTP API, SDK, JSON-schema and exit-code reference: https://leon1706-lol.github.io/Aether-Vault/docs/reference/cli/",
   "sites_https_status": "Met",
