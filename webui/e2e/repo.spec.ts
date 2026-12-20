@@ -60,22 +60,26 @@ test("init, add, commit with a metric, branch, compare, restore, add a remote, p
   await page.getByLabel("Metric name 1").fill("val_loss");
   await page.getByLabel("Metric value 1").fill("0.03");
   await page.getByRole("button", { name: "Commit", exact: true }).click();
+  await page.getByRole("tab", { name: "Branches" }).click();
   await page.getByLabel("New branch name").fill("exp");
   await page.getByRole("button", { name: "Create branch" }).click();
   await page.getByRole("button", { name: "Switch to exp" }).click();
+  await page.getByRole("tab", { name: "History" }).click();
   await page.getByLabel("Select h2").check();
   await page.getByLabel("Select h1").check();
   await page.getByRole("button", { name: "Compare the two selected" }).click();
   await expect(page.getByLabel("Comparison")).toContainText("model.bin");
   await page.getByLabel("Select h2").uncheck();
   await page.getByRole("button", { name: "Restore from the selected commit" }).click();
+  await page.getByRole("tab", { name: "Sync" }).click();
   await page.getByLabel("Remote URL").fill("https://registry.example.com");
   await page.getByRole("button", { name: "Save remote" }).click();
-  await page.getByRole("button", { name: "Push" }).click();
+  await page.getByRole("button", { name: "Push", exact: true }).click();
+  await page.getByRole("tab", { name: "Maintenance" }).click();
   await page.getByRole("button", { name: "Verify repository" }).click();
 
   const ran = await page.evaluate(() => (window as unknown as { __ran: string[] }).__ran);
-  for (const expected of ["init --yes", "add -- model.bin", "commit --message=first --metric val_loss=0.03",
+  for (const expected of ["init --mode=local --yes --no-repl", "add -- model.bin", "commit --message=first --metric val_loss=0.03",
     "branch exp", "checkout exp", "diff hash1 hash2", "restore --source=hash1 -- .",
     "remote add origin https://registry.example.com", "push", "fsck"]) {
     expect(ran).toContain(expected);

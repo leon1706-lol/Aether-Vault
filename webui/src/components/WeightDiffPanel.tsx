@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchCommit, fetchCommitsWithLayers, shortHash, type Commit } from "@/lib/api";
 import { diffFile, unionModelPaths, type FileDiff } from "@/lib/diffWeights";
+import { checkpointRows, oldestFirst } from "@/lib/checkpoints";
 import { CheckpointPicker, type CheckpointRow } from "@/components/CheckpointPicker";
 import { WeightHeatmap } from "@/components/WeightHeatmap";
 import { LayerDriftChart } from "@/components/LayerDriftChart";
@@ -79,28 +80,7 @@ export function WeightDiffPanel({
     return merged;
   }, [fullCommits, resolvedByHash]);
 
-  const rows: CheckpointRow[] = useMemo(() => {
-    // Oldest → newest so iteration numbers ("v1, v2, …") increase with history.
-    const ordered = [...allCommits.values()].sort((a, b) => {
-      const ta = a.timestamp ? new Date(a.timestamp).getTime() : 0;
-      const tb = b.timestamp ? new Date(b.timestamp).getTime() : 0;
-      return ta - tb;
-    });
-    const out: CheckpointRow[] = [];
-    ordered.forEach((commit, idx) => {
-      const tree = commit.tree ?? {};
-      for (const [relPath, entry] of Object.entries(tree)) {
-        if (!entry.layers || entry.layers.length === 0) continue;
-        out.push({
-          iteration: idx + 1,
-          commitHash: commit.hash,
-          rel_path: relPath,
-          weightHash: entry.hash,
-        });
-      }
-    });
-    return out;
-  }, [allCommits]);
+  const rows: CheckpointRow[] = useMemo(() => checkpointRows(allCommits.values()), [allCommits]);
 
   // v1.3.0: syncs the URL (?a=&b=&path=) whenever the selection changes, so the current
   // comparison is always shareable/reloadable — mirrors RunsPanel's own ?run= convention.
@@ -148,14 +128,7 @@ export function WeightDiffPanel({
     // Best-effort chronological position among everything currently known — cosmetic
     // only ("v12"), so a snapshot taken before this commit's exact rank is confirmed by
     // the next full rows recomputation is an acceptable, self-correcting approximation.
-    const iteration =
-      [...allCommits.values(), commit]
-        .sort((a, b) => {
-          const ta = a.timestamp ? new Date(a.timestamp).getTime() : 0;
-          const tb = b.timestamp ? new Date(b.timestamp).getTime() : 0;
-          return ta - tb;
-        })
-        .findIndex((c) => c.hash === commit!.hash) + 1;
+    const iteration = oldestFirst([...allCommits.values(), commit]).findIndex((c) => c.hash === commit!.hash) + 1;
     setHashLookupError(null);
     handleSlotChange(slot, { iteration, commitHash: commit.hash, rel_path: relPath, weightHash: entry.hash });
   }
@@ -196,7 +169,23 @@ export function WeightDiffPanel({
 
   const pathMismatch = !!(slotA && slotB && slotA.rel_path !== slotB.rel_path);
 
+  const steps: [string, boolean][] = [
+    ["Version A", !!slotA],
+    ["Version B", !!slotB],
+    ["Model file", !!comparePath && !!slotA && !!slotB],
+    ["Result", !!fileDiff],
+  ];
+  const next = steps.findIndex(([, done]) => !done);
+
   return (
+    <div>
+    <ol className="steps" aria-label="Comparison steps">
+      {steps.map(([name, done], i) => (
+        <li key={name} data-done={done} aria-current={i === next ? "step" : undefined}>
+          {i + 1}. {name}
+        </li>
+      ))}
+    </ol>
     <div className="weight-diff-layout">
       <div className="weight-diff-main">
         <div className="card section fade-in fade-in-1">
@@ -299,6 +288,7 @@ export function WeightDiffPanel({
         onResolveHash={(hash, slot) => { void resolveAndFill(hash, slot); }}
         hashLookupError={hashLookupError}
       />
+    </div>
     </div>
   );
 }

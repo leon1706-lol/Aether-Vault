@@ -19,6 +19,10 @@ from click.testing import CliRunner
 from av_cli.main import cli
 
 
+# Overridable so a local run can use a throwaway server instead of the real registry on :8000.
+API = os.environ.get("AV_E2E_API", "http://localhost:8000")
+
+
 def _make_safetensors(tensors: dict) -> bytes:
     """Mirrors tests/test_core.py's helper: 8-byte LE header length + JSON header + tensor data."""
     header = {}
@@ -50,7 +54,7 @@ def main() -> None:
 
     run("init")
     run("config", "1")  # 1 MB LFS threshold so the checkpoint goes through the pointer path
-    run("config", "--remote-url", "http://localhost:8000")
+    run("config", "--remote-url", API)
 
     # v1: two tensors, "layer1" and "layer2".
     # A distinctive filename (not just "model.safetensors") so the Playwright spec can reliably
@@ -93,7 +97,7 @@ def seed_run() -> None:
         return result
 
     run("init")
-    run("config", "--remote-url", "http://localhost:8000")
+    run("config", "--remote-url", API)
     run("run", "start", "e2e-runs-spec-run")
 
     for i, loss in enumerate((0.9, 0.5, 0.2), start=1):
@@ -126,7 +130,7 @@ def seed_rsi() -> None:
         return json.loads(result.output)["data"]
 
     run("init")
-    run("config", "--remote-url", "http://localhost:8000")
+    run("config", "--remote-url", API)
     (repo_root / "train.py").write_text("print('e2e-rsi-seed')")
     run("add", "train.py")
     run("commit", "-m", "e2e-rsi-seed baseline", "--metric", "val_loss=0.5")

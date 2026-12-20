@@ -36,7 +36,7 @@ function Commands() {
 
   if (!desktop) {
     return (
-      <Page title="Commands">
+      <Page title="Commands" nav={section === "Policies" && !search ? "policies" : "commands"}>
         <EmptyState title="The command screen is part of the desktop app" hint="In a browser, use the av command line tool." />
       </Page>
     );
@@ -60,7 +60,7 @@ function Commands() {
   const command = findCommand(selected);
 
   return (
-    <Page title="Commands">
+    <Page title="Commands" nav={section === "Policies" && !search ? "policies" : "commands"}>
       <Section title="Repository">
         <div className="button-row">
           <input aria-label="Repository folder" value={repo} placeholder="Folder of the repository"
@@ -127,11 +127,11 @@ function Commands() {
             ))}
           </ul>
         </div>
-        <Section title={command ? `av ${commandName(command)}` : "Choose a command"}>
-          {command ? <CommandForm key={commandName(command)} command={command} repo={repo} /> : (
+        {command ? <CommandForm key={commandName(command)} command={command} repo={repo} /> : (
+          <Section title="Choose a command">
             <p className="muted">Pick one from the list, or press Ctrl+K anywhere.</p>
-          )}
-        </Section>
+          </Section>
+        )}
       </div>
     </Page>
   );

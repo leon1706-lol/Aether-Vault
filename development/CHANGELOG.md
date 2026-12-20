@@ -6,6 +6,8 @@ Notable changes per release, newest first. Problems found along the way are logg
 AV Lite, a local-first edition on the same engine and repository format, plus native commit, clone, pull and fetch.
 
 ### Added
+- **Vault-first app.** One sidebar and search across every screen of the web UI and desktop app, with new Vaults, Models & Checkpoints and Lineage screens. Old links keep working.
+- **Stash, undo, clone, runs, promotion and reviews in the app.** The common commands have screens of their own instead of only generic forms, and repair shows a dry run first.
 - **The Git habits participants reached for.** `av switch`, `av checkout -b`, `av commit -a`, `av push origin`, `av restore FILE` without `--source`, `av stash -u`, and `av config --author`.
 - **Conflict markers on request.** `av merge --markers` writes both versions into conflicting text files with a three-way line merge; a conflicting merge without it still changes nothing.
 - **Native `av push`.** Queued commits are sent by the launcher without starting Python; any answer other than success hands over to Python.
@@ -24,6 +26,7 @@ AV Lite, a local-first edition on the same engine and repository format, plus na
 - **SDK.** `Repo` gained init, restore, checkout, branches, verify, local GC and compare.
 
 ### Changed
+- **The app starts on Overview** in AV Lite too, and success, warning and error are green, amber and red again.
 - **Merge and pull keep unrelated edits.** Only a staged change, or an edit to a file the merge changes, is in the way.
 - **Stash keeps deletions**, and `av rm --cached` refuses to drop an added version that the file no longer holds.
 - **The website address is GitHub Pages** until a domain is bought.
@@ -38,6 +41,7 @@ AV Lite, a local-first edition on the same engine and repository format, plus na
 - **Benchmark gate** compares base and candidate on the same runner instead of a stored baseline from another one.
 
 ### Fixed
+- **Creating a repository from the app** failed in AV Main, because `av init` in JSON mode needs `--mode` and `--no-repl` too.
 - **Native commits are in the action log** again, and `.av/config`, which can hold the registry token, is readable by its owner only.
 - **The layer drift chart** no longer cuts off its "unchanged" label.
 - **A new logo shows up at once:** icon addresses carry its fingerprint, so browsers drop their saved copy.

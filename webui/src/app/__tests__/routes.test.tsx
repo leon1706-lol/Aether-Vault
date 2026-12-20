@@ -58,7 +58,8 @@ describe("connect page", () => {
   });
 
   it("shows why it could not connect and saves nothing", async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce({ ok: false, status: 503 }).mockRejectedValueOnce("offline");
+    // The first call is the shell asking for the current server's health; the two after it are the button's.
+    const fetchMock = vi.fn().mockRejectedValueOnce("shell").mockResolvedValueOnce({ ok: false, status: 503 }).mockRejectedValueOnce("offline");
     vi.stubGlobal("fetch", fetchMock);
     render(<ConnectPage />);
     await userEvent.click(screen.getByRole("button", { name: /test and connect/i }));

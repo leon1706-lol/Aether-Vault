@@ -8,6 +8,7 @@ import {
   type ChangeSet,
 } from "@/lib/api";
 import { CanaryPanel } from "@/components/CanaryPanel";
+import { SafetyActions } from "@/components/LocalWorkflows";
 
 interface Props {
   projectId: string | null;
@@ -27,6 +28,7 @@ export function RegressionPanel({ projectId }: Props) {
   const [anomalies, setAnomalies] = useState<AnomalyEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -52,7 +54,7 @@ export function RegressionPanel({ projectId }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [projectId]);
+  }, [projectId, round]);
 
   const churn = changeSets.reduce<Record<ChangeSet["status"], number>>(
     (acc, cs) => {
@@ -64,8 +66,9 @@ export function RegressionPanel({ projectId }: Props) {
 
   return (
     <div>
+      <SafetyActions projectId={projectId} onDone={() => setRound((n) => n + 1)} />
       <div className="grid-2 section fade-in fade-in-1">
-        <CanaryPanel projectId={projectId} />
+        <CanaryPanel key={round} projectId={projectId} />
 
         <div className="card">
           <div className="section-header">
@@ -99,8 +102,8 @@ export function RegressionPanel({ projectId }: Props) {
                       style={{
                         width: `${changeSets.length ? (count / changeSets.length) * 100 : 0}%`,
                         height: "100%",
-                        background: status === "rejected" ? "#f08a80"
-                          : status === "applied" ? "#e3e7e8" : "#e3e7e8",
+                        background: status === "rejected" ? "var(--err)"
+                          : status === "applied" ? "var(--ok)" : "var(--info)",
                       }}
                     />
                   </div>
@@ -140,7 +143,7 @@ export function RegressionPanel({ projectId }: Props) {
             <div className="checkpoint-list">
               {anomalies.map((a) => (
                 <div key={a.id} className="checkpoint-row" style={{ padding: "10px 8px" }}>
-                  <span className="checkpoint-iter" style={{ color: "#f0b183" }}>
+                  <span className="checkpoint-iter" style={{ color: "var(--warn)" }}>
                     !
                   </span>
                   <div style={{ flex: 1, minWidth: 0 }}>

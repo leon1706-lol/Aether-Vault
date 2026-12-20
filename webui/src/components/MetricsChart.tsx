@@ -21,10 +21,10 @@ interface Props {
 
 const METRIC_COLORS: Record<number, string> = {
   0: "#e58a38",
-  1: "#f0b183",
-  2: "#e3e7e8",
-  3: "#9ca8ab",
-  4: "#e3e7e8",
+  1: "#8ab4f8",
+  2: "#6fbf8b",
+  3: "#c79bf2",
+  4: "#e5b567",
   5: "#f08a80",
 };
 
@@ -141,7 +141,7 @@ export function MetricsChart({ commits, loading, error }: Props) {
             />
             <XAxis
               dataKey="label"
-              tick={{ fill: "#9ca8ab", fontSize: 11, fontFamily: "'JetBrains Mono', monospace" }}
+              tick={{ fill: "#9ca8ab", fontSize: 11, fontFamily: "var(--font-mono)" }}
               axisLine={{ stroke: "rgba(255,255,255,0.08)" }}
               tickLine={false}
             />
@@ -159,7 +159,7 @@ export function MetricsChart({ commits, loading, error }: Props) {
                 fontSize: 12,
                 color: "#f5f5f2",
               }}
-              labelStyle={{ color: "#e58a38", fontFamily: "JetBrains Mono", marginBottom: 4 }}
+              labelStyle={{ color: "#e58a38", fontFamily: "var(--font-mono)", marginBottom: 4 }}
             />
             <Legend
               wrapperStyle={{ fontSize: 12, color: "#9ca8ab", paddingTop: 8 }}

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -18,15 +18,17 @@ const click = (name: string | RegExp) => userEvent.click(screen.getByRole("butto
 const type = (label: string | RegExp, text: string) => userEvent.type(screen.getByLabelText(label), text);
 const assign = vi.fn();
 const replace = vi.fn();
+const reload = vi.fn();
 
 beforeEach(() => {
   window.localStorage.clear();
   browser();
   assign.mockReset();
   replace.mockReset();
+  reload.mockReset();
   Object.defineProperty(window, "location", {
     configurable: true,
-    value: { pathname: "/", search: "", href: "http://localhost/", assign, replace },
+    value: { pathname: "/", search: "", href: "http://localhost/", assign, replace, reload },
   });
 });
 afterEach(() => vi.restoreAllMocks());
@@ -90,6 +92,8 @@ async function openRepo() {
   await screen.findByRole("region", { name: "Changes" });
 }
 
+const view = (name: string) => userEvent.click(screen.getByRole("tab", { name }));
+
 describe("repository screen", () => {
   it("is part of the desktop app", () => {
     render(<RepositoryPage />);
@@ -128,7 +132,7 @@ describe("repository screen", () => {
     render(<RepositoryPage />);
     await type("Repository folder", "C:/new{Enter}");
     await click(await screen.findByRole("button", { name: "Initialize repository here" }).then((b) => b.textContent!));
-    await waitFor(() => expect(ran).toContain("init --yes"));
+    await waitFor(() => expect(ran).toContain("init --mode=local --yes --no-repl"));
     fakeAv({ status: { error: "av_not_found" } });
     await click("Open");
     expect(await screen.findByLabelText("Install av")).toBeInTheDocument();
@@ -177,6 +181,7 @@ describe("repository screen", () => {
     const ran = fakeAv({ log: envelope({ commits: many }), show: envelope({ message: "shown commit" }),
       "diff hash19 hash20": envelope({ artifacts: [] }) });
     await openRepo();
+    await view("History");
     await click("Details of h20");
     expect(await screen.findByText("shown commit")).toBeInTheDocument();
     await userEvent.click(screen.getByLabelText("Select h20"));
@@ -210,6 +215,7 @@ describe("repository screen", () => {
     });
     const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValue(true);
     await openRepo();
+    await view("Branches");
     await click("Switch to exp");
     await click("Delete exp");
     await click("Delete exp");
@@ -238,6 +244,7 @@ describe("repository screen", () => {
       branch: (argv) => (argv.length > 1 ? envelope(null, false) : envelope({ branches: [{ name: "exp", current: false }] })),
     });
     await openRepo();
+    await view("Branches");
     await click("Switch to exp");
     await type("New branch name", "dup");
     await click("Create branch");
@@ -253,6 +260,7 @@ describe("repository screen", () => {
   it("adds and updates remotes, retries the queue and syncs", async () => {
     const ran = fakeAv({ "remote add bad": envelope(null, false, { code: "validation", message: "taken" }) });
     await openRepo();
+    await view("Sync");
     await click("Remove remote lab");
     await type("Remote URL", "https://c.example");
     await click("Save remote");
@@ -278,6 +286,7 @@ describe("repository screen", () => {
       "gc --local --dry-run": envelope({ objects_removed: 3, temp_files_removed: 1, bytes_freed: 2048 }),
     });
     await openRepo();
+    await view("Maintenance");
     await click("Verify repository");
     expect(await screen.findByText(/1 object is corrupt/)).toBeInTheDocument();
     await click("Storage figures");
@@ -300,29 +309,36 @@ describe("editions", () => {
     expect(await detectEdition()).toBeNull();
   });
 
-  it("opens AV Lite on the repository screen, and leaves AV Main and browsers alone", async () => {
+  it("leads AV Lite from the connect screen to the overview, and leaves AV Main and browsers alone", async () => {
     render(<EditionGate />); // a browser: nothing to ask
     const ran = fakeAv();
+    window.location.pathname = "/connect";
     render(<EditionGate />);
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/repo"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
     replace.mockReset();
     window.location.pathname = "/account";
     render(<EditionGate />);
     await waitFor(() => expect(ran).toHaveLength(2));
     await new Promise((resolve) => setTimeout(resolve, 0));
     fakeAv({ edition: envelope({ edition: "main" }) });
-    window.location.pathname = "/";
+    window.location.pathname = "/connect";
     render(<EditionGate />);
     await waitFor(() => expect(window.localStorage.getItem("av.edition")).toBe("main"));
     expect(replace).not.toHaveBeenCalled();
     expect(ran.length).toBeGreaterThan(0);
+    // The screen was drawn for the other edition, so it is loaded again.
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+    fakeAv();
+    window.location.pathname = "/account";
+    render(<EditionGate />);
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(2));
   });
 
-  it("hides the dashboard and AV Main commands in AV Lite", async () => {
+  it("hides AV Main screens and commands in AV Lite", async () => {
     fakeAv();
     window.localStorage.setItem("av.edition", "lite");
     const page = render(<Page title="T">x</Page>);
-    expect(screen.queryByRole("link", { name: "Dashboard" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Runs" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Repository" })).toBeInTheDocument();
     page.unmount();
     render(<CommandsPage />);
@@ -360,5 +376,19 @@ describe("editions", () => {
     expect([bytes(1), bytes(1500), bytes(2_500_000), bytes(3_000_000_000)]).toEqual(["1 B", "1.5 kB", "2.5 MB", "3.0 GB"]);
     const { container } = render(<DiffView data={null} />);
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe("repository screen after outside changes", () => {
+  it("reads the folder again on Refresh, on R and on coming back to the window", async () => {
+    window.localStorage.setItem("av.onboarded", "1"); // without it there is no top bar yet
+    const ran = fakeAv();
+    await openRepo();
+    const reads = () => ran.filter((line) => line === "status").length;
+    for (const again of [() => click("Refresh"), async () => void fireEvent.keyDown(window, { key: "r" }), async () => void fireEvent.focus(window)]) {
+      const before = reads();
+      await again();
+      await waitFor(() => expect(reads()).toBeGreaterThan(before));
+    }
   });
 });

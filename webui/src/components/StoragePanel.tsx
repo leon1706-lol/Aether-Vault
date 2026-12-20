@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { fetchCommit, formatBytes, type Commit, type StorageStats } from "@/lib/api";
+import { FolderStorage } from "@/components/LocalWorkflows";
 
 interface Props {
   stats: StorageStats | null;
@@ -12,7 +13,7 @@ interface Props {
 
 const TOP_N = 12;
 
-export function StoragePanel({ stats, commits, loading }: Props) {
+export function StoragePanel({ stats, commits, loading, projectId }: Props) {
   const [latestDetail, setLatestDetail] = useState<Commit | null>(null);
   const [detailLoading, setDetailLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -110,13 +111,15 @@ export function StoragePanel({ stats, commits, loading }: Props) {
         </div>
       </div>
 
-      <div className="diff-truncate-notice">
+      <FolderStorage projectId={projectId} />
+      <details className="diff-truncate-notice">
+        <summary>What these figures cover</summary>
         The breakdown and largest-files list below describe only the <strong>latest commit&apos;s
         tracked files</strong> — not every object in the CAS store. A true store-wide breakdown,
         growth-over-time, and a store-wide largest-objects list all need new backend endpoints
         (no path/extension metadata on stored objects, no historical snapshots, no listable
         object table today) and are not built here.
-      </div>
+      </details>
 
       {error && <div className="diff-warning">{error}</div>}
 

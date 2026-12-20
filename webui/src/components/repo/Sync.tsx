@@ -14,6 +14,8 @@ export function Sync({ run, remotes, queued }: { run: Repo["run"]; remotes: Remo
   const [name, setName] = useState("origin");
   const [url, setUrl] = useState("");
   const [insecure, setInsecure] = useState(false);
+  const [target, setTarget] = useState("");
+  const chosen = target ? [`--remote=${target}`] : [];
 
   async function add() {
     const exists = remotes.some((r) => r.name === name.trim());
@@ -55,9 +57,16 @@ export function Sync({ run, remotes, queued }: { run: Repo["run"]; remotes: Remo
         </p>
       )}
       <div className="button-row">
-        <button type="button" className="btn btn-ghost" disabled={!remotes.length} onClick={() => run(["push"])}>Push</button>
-        <button type="button" className="btn btn-ghost" disabled={!remotes.length} onClick={() => run(["pull"])}>Pull</button>
-        <button type="button" className="btn btn-ghost" disabled={!remotes.length} onClick={() => run(["fetch", "--all"])}>Fetch</button>
+        <select aria-label="Sync with" value={target} onChange={(e) => setTarget(e.target.value)}>
+          <option value="">Default remote</option>
+          {remotes.map((r) => <option key={r.name} value={r.name}>{r.name}</option>)}
+        </select>
+        <button type="button" className="btn btn-ghost" disabled={!remotes.length} onClick={() => run(["push", ...chosen])}>Push</button>
+        <button type="button" className="btn btn-ghost" disabled={!remotes.length} onClick={() => run(["pull", ...chosen])}>Pull</button>
+        <button type="button" className="btn btn-ghost" disabled={!remotes.length} onClick={() => run(["fetch", "--all", ...chosen])}>Fetch</button>
+        <button type="button" className="btn btn-ghost" disabled={!remotes.length} onClick={() => run(["push", "--tags", ...chosen])}>
+          Push tags
+        </button>
       </div>
     </Section>
   );

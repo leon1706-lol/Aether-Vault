@@ -29,7 +29,7 @@ test("Runs: opening a row shows the dedicated detail panel", async ({ page }) =>
 test("Runs: a deep-linked URL opens the run detail directly on load", async ({ page, request }) => {
   // Resolve the seeded run's real (server-generated) id via the API, since the deep-link
   // contract needs the real id, not the display name.
-  const runsResp = await request.get("http://localhost:8000/api/runs?limit=200");
+  const runsResp = await request.get(`${process.env.AV_E2E_API ?? "http://localhost:8000"}/api/runs?limit=200`);
   expect(runsResp.ok()).toBeTruthy();
   const { runs } = await runsResp.json();
   const seeded = (runs as Array<{ id: string; name: string | null }>).find(

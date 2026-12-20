@@ -5,8 +5,8 @@ import { expect, test } from "@playwright/test";
 test("dashboard loads and shows the seeded commits", async ({ page }) => {
   await page.goto("/");
 
-  // Boot assertion: the sidebar brand block plus the Dashboard nav item prove the app shell mounted.
-  await expect(page.getByText("ML Registry Dashboard")).toBeVisible();
+  // Boot assertion: the Overview nav item proves the app shell mounted.
+  await expect(page.locator("#nav-dashboard")).toBeVisible();
   await expect(page.locator("#nav-dashboard")).toBeVisible();
 
   // `.first()` rather than a uniqueness assertion: seed_data.py can run more than once
@@ -32,7 +32,7 @@ test("dashboard shows a real error state instead of an empty state when the regi
 
   // The app shell still mounts (health/refs/stats/commits failures don't crash the page) —
   // but the commit graph and commit list panels show a real error, not their empty states.
-  await expect(page.getByText("ML Registry Dashboard")).toBeVisible();
+  await expect(page.locator("#nav-dashboard")).toBeVisible();
   await expect(page.getByText(/⚠.*HTTP 500/).first()).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("No commits to graph")).not.toBeVisible();
   await expect(page.getByText("No commits yet")).not.toBeVisible();

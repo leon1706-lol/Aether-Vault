@@ -22,7 +22,7 @@ interface Props {
   error?: string | null;
 }
 
-const METRIC_COLORS = ["#e58a38", "#f0b183", "#e3e7e8", "#9ca8ab", "#e3e7e8", "#f08a80"];
+const METRIC_COLORS = ["var(--accent-orange)", "#8ab4f8", "#6fbf8b", "#c79bf2", "#e5b567", "#f08a80"];
 
 export function MetricsPanel({ commits, refs, loading, error }: Props) {
   const allMetricKeys = useMemo(() => extractMetricKeys(commits), [commits]);
@@ -176,7 +176,7 @@ export function MetricsPanel({ commits, refs, loading, error }: Props) {
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
               <XAxis
                 dataKey="label"
-                tick={{ fill: "#9ca8ab", fontSize: 11, fontFamily: "'JetBrains Mono', monospace" }}
+                tick={{ fill: "#9ca8ab", fontSize: 11, fontFamily: "var(--font-mono)" }}
                 axisLine={{ stroke: "rgba(255,255,255,0.08)" }}
                 tickLine={false}
               />
@@ -189,7 +189,7 @@ export function MetricsPanel({ commits, refs, loading, error }: Props) {
                   fontSize: 12,
                   color: "#f5f5f2",
                 }}
-                labelStyle={{ color: "#e58a38", fontFamily: "JetBrains Mono", marginBottom: 4 }}
+                labelStyle={{ color: "#e58a38", fontFamily: "var(--font-mono)", marginBottom: 4 }}
               />
               <Legend wrapperStyle={{ fontSize: 12, color: "#9ca8ab", paddingTop: 8 }} />
               {metricKeys.map((key) => {

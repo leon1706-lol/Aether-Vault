@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 285. The app could not create a repository in AV Main
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-20)
+
+**Problem:** The app ran `av init --yes`, but in JSON mode AV Main also requires `--mode` and `--no-repl`; the tests' fake bridge accepted it.
+**Fix:** The app runs `av init --mode=local --yes --no-repl`.
+**Verification:** Real CLI run in a scratch repository, plus the Repository and Vaults unit tests.
+
+---
+
 ### 284. The release install check ran an AV Main command on AV Lite
 
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-20)

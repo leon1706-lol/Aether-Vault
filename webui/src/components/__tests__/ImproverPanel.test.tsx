@@ -97,8 +97,11 @@ describe("ImproverPanel", () => {
     render(<ImproverPanel projectId={null} />);
     await waitFor(() => expect(screen.getByText(/cs-propo/)).toBeInTheDocument());
     expect(screen.getByText(/cs-appro/)).toBeInTheDocument();
-    expect(screen.queryByText(/cs-appli/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/cs-rejec/)).not.toBeInTheDocument();
+    // Settled self-edits are folded away under their own heading, not among the pending ones.
+    for (const settled of [/cs-appli/, /cs-rejec/]) {
+      expect(screen.getByText(settled).closest("details")).not.toHaveAttribute("open");
+    }
+    expect(screen.getByText("applied (1)")).toBeInTheDocument();
   });
 
   it("re-fetches when the selected project changes", async () => {

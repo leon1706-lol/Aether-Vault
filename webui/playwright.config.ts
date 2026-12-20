@@ -19,7 +19,8 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
-    baseURL: "http://localhost:3000",
+    // Overridable together with AV_E2E_API to run against throwaway servers on other ports.
+    baseURL: process.env.AV_E2E_WEB ?? "http://localhost:3000",
     trace: "on-first-retry",
   },
   projects: [

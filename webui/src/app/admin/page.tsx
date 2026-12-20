@@ -327,7 +327,7 @@ function Admin() {
 
   if (!me.data?.platform_role) {
     return (
-      <Page title="Admin">
+      <Page title="Admin" nav="admin">
         <Section title="Not available">
           <p className="muted">
             {me.data ? "This account has no admin or developer role." : me.error ?? "Checking who you are…"}
@@ -339,7 +339,7 @@ function Admin() {
   }
 
   return (
-    <Page title="Admin">
+    <Page title="Admin" nav="admin">
       <div className="tab-bar" role="tablist">
         {TABS.map((name) => (
           <button key={name} type="button" role="tab" aria-selected={tab === name}

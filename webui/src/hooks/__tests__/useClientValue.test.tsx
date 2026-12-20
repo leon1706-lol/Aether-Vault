@@ -35,15 +35,15 @@ describe("what differs between server and browser", () => {
     const html = renderToString(bar);
     expect(html).toContain("http://localhost:8000");
     expect(html).not.toContain("saved.test");
-    expect(html).not.toContain("Commands");
+    expect(html).toContain('href="/account"');
   });
 
-  it("then shows the saved address and the Commands link", () => {
+  it("then shows the saved address and the account switcher", () => {
     window.localStorage.setItem(API_URL_STORAGE_KEY, "http://saved.test:9000");
     desktop({});
     render(bar);
     expect(screen.getByText("http://saved.test:9000")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Commands" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Account" })).toBeNull();
   });
 });
 
@@ -52,17 +52,17 @@ describe("the screens' links before the first connection", () => {
     desktop({});
     render(<Page title="Account">x</Page>);
     expect(screen.getByText(/Connect to a registry first/)).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Dashboard" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Overview" })).toBeNull();
   });
 
   it("show once the desktop app is connected, and always in a browser", () => {
     desktop({});
     window.localStorage.setItem("av.onboarded", "1");
     const { unmount } = render(<Page title="Account">x</Page>);
-    expect(screen.getByRole("link", { name: "Dashboard" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Overview" })).toBeInTheDocument();
     unmount();
     browser();
     render(<Page title="Account">x</Page>);
-    expect(screen.getByRole("link", { name: "Dashboard" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Overview" })).toBeInTheDocument();
   });
 });

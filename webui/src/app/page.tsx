@@ -2,39 +2,24 @@
 
 import { useEffect, useState } from "react";
 import { useDashboard } from "@/hooks/useDashboard";
-import { Sidebar } from "@/components/Sidebar";
-import { TopBar } from "@/components/TopBar";
-import { StatsRow } from "@/components/StatsRow";
-import { CommitGraph } from "@/components/CommitGraph";
-import { CommitList } from "@/components/CommitList";
-import { BranchList } from "@/components/BranchList";
-import { MetricsChart } from "@/components/MetricsChart";
+import { useClientValue } from "@/hooks/useClientValue";
+import { AppShell } from "@/components/AppShell";
+import { OverviewPanel } from "@/components/OverviewPanel";
+import { VaultsPanel } from "@/components/VaultsPanel";
+import { ModelsPanel } from "@/components/ModelsPanel";
+import { LineagePanel } from "@/components/LineagePanel";
 import { WeightDiffPanel } from "@/components/WeightDiffPanel";
-import { ProjectsPanel } from "@/components/ProjectsPanel";
 import { RunsPanel } from "@/components/RunsPanel";
 import { CommitsPanel } from "@/components/CommitsPanel";
 import { BranchesPanel } from "@/components/BranchesPanel";
-import { MetricsPanel } from "@/components/MetricsPanel";
+import { MetricsScreen } from "@/components/MetricsScreen";
 import { StoragePanel } from "@/components/StoragePanel";
 import { ImproverPanel } from "@/components/ImproverPanel";
 import { RegressionPanel } from "@/components/RegressionPanel";
 import type { Project } from "@/lib/api";
-import { needsConnect } from "@/lib/config";
-
-const SELECTED_PROJECT_KEY = "aether-vault:selected-project";
-
-const TAB_TITLES: Record<string, string> = {
-  dashboard: "Dashboard",
-  commits: "Commits",
-  branches: "Branches",
-  metrics: "Metrics",
-  storage: "Storage",
-  "weight-diff": "Weight Diff",
-  projects: "Projects",
-  runs: "Runs",
-  improver: "Improver",
-  regression: "Regression",
-};
+import { isLite, needsConnect } from "@/lib/config";
+import { TAB_TITLES } from "@/lib/navigation";
+import { selectProject, storedProject } from "@/lib/recent";
 
 export default function DashboardPage() {
   const [active, setActive] = useState("dashboard");
@@ -50,20 +35,14 @@ export default function DashboardPage() {
   // null = no project selected, dashboard shows every project on the shared registry
   // (preserves the original pre-Projects-tab behavior). Persisted across reloads.
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const lite = useClientValue(isLite, false);
 
   useEffect(() => {
     if (needsConnect()) {
       window.location.replace("/connect");
       return;
     }
-    const raw = window.localStorage.getItem(SELECTED_PROJECT_KEY);
-    if (raw) {
-      try {
-        setSelectedProject(JSON.parse(raw));
-      } catch {
-        window.localStorage.removeItem(SELECTED_PROJECT_KEY);
-      }
-    }
+    setSelectedProject(storedProject());
     // Deep linking: ?tab=<id>&run=<id> in the URL — read once after mount (not a lazy
     // useState initializer, to avoid an SSR/client hydration mismatch) so a
     // shared/reloaded link lands on the right tab/run.
@@ -91,13 +70,13 @@ export default function DashboardPage() {
 
   function openProject(project: Project) {
     setSelectedProject(project);
-    window.localStorage.setItem(SELECTED_PROJECT_KEY, JSON.stringify(project));
+    selectProject(project);
     selectTab("dashboard");
   }
 
   function clearProject() {
     setSelectedProject(null);
-    window.localStorage.removeItem(SELECTED_PROJECT_KEY);
+    selectProject(null);
   }
 
   // v1.3.0 (todo.md item 25): cross-link from a run's linked commits into the weight-diff
@@ -107,89 +86,61 @@ export default function DashboardPage() {
     selectTab("weight-diff");
   }
 
+  const projectId = selectedProject?.project_id ?? null;
+
   return (
-    <div className="app-shell">
-      <Sidebar active={active} onSelect={selectTab} />
-      <div className="main-content">
-        <TopBar
-          health={data?.health ?? null}
-          loading={loading}
-          onRefresh={refresh}
-          projectName={selectedProject?.project_name ?? null}
-          onClearProject={clearProject}
-          title={TAB_TITLES[active] ?? active}
+    <AppShell
+      active={active === "projects" ? "vaults" : active}
+      title={TAB_TITLES[active] ?? active}
+      onSelectTab={selectTab}
+      health={data?.health ?? null}
+      loading={loading}
+      onRefresh={refresh}
+      project={selectedProject}
+      onClearProject={clearProject}
+    >
+      {active === "weight-diff" ? (
+        <WeightDiffPanel
+          projectId={projectId}
+          initialSlotAHash={initialWeightDiff.a}
+          initialSlotBHash={initialWeightDiff.b}
+          initialPath={initialWeightDiff.path}
         />
-        <div className="page-content">
-          {active === "weight-diff" ? (
-            <WeightDiffPanel
-              projectId={selectedProject?.project_id ?? null}
-              initialSlotAHash={initialWeightDiff.a}
-              initialSlotBHash={initialWeightDiff.b}
-              initialPath={initialWeightDiff.path}
-            />
-          ) : active === "projects" ? (
-            <ProjectsPanel selectedProjectId={selectedProject?.project_id ?? null} onOpen={openProject} />
-          ) : active === "runs" ? (
-            <RunsPanel
-              projectId={selectedProject?.project_id ?? null}
-              initialRunId={initialRunId}
-              onCompareWeights={openWeightDiff}
-            />
-          ) : active === "improver" ? (
-            <ImproverPanel projectId={selectedProject?.project_id ?? null} />
-          ) : active === "regression" ? (
-            <RegressionPanel projectId={selectedProject?.project_id ?? null} />
-          ) : active === "commits" ? (
-            <CommitsPanel refs={data?.refs ?? {}} projectId={selectedProject?.project_id ?? null} />
-          ) : active === "branches" ? (
-            <BranchesPanel
-              refs={data?.refs ?? {}}
-              commits={data?.commits ?? []}
-              loading={loading}
-              projectId={selectedProject?.project_id ?? null}
-              error={data?.error ?? null}
-            />
-          ) : active === "metrics" ? (
-            <MetricsPanel
-              commits={data?.commits ?? []}
-              refs={data?.refs ?? {}}
-              loading={loading}
-              error={data?.error ?? null}
-            />
-          ) : active === "storage" ? (
-            <StoragePanel
-              stats={data?.stats ?? null}
-              commits={data?.commits ?? []}
-              loading={loading}
-              projectId={selectedProject?.project_id ?? null}
-            />
-          ) : active === "dashboard" ? (
-            <>
-              {/* Stats row */}
-              <div className="section fade-in fade-in-1">
-                <StatsRow data={data} loading={loading} />
-              </div>
-
-              {/* Commit graph + Branches */}
-              <div className="grid-2 section fade-in fade-in-2">
-                <CommitGraph commits={data?.commits ?? []} loading={loading} error={data?.error ?? null} />
-                <BranchList
-                  refs={data?.refs ?? {}}
-                  commits={data?.commits ?? []}
-                  loading={loading}
-                  error={data?.error ?? null}
-                />
-              </div>
-
-              {/* Metrics chart + Commit log */}
-              <div className="grid-2 section fade-in fade-in-3">
-                <MetricsChart commits={data?.commits ?? []} loading={loading} error={data?.error ?? null} />
-                <CommitList commits={data?.commits ?? []} loading={loading} error={data?.error ?? null} />
-              </div>
-            </>
-          ) : null}
-        </div>
-      </div>
-    </div>
+      ) : active === "projects" ? (
+        <VaultsPanel selectedProjectId={projectId} onOpen={openProject} />
+      ) : active === "models" ? (
+        <ModelsPanel projectId={projectId} onCompareWeights={openWeightDiff} />
+      ) : active === "lineage" ? (
+        <LineagePanel projectId={projectId} />
+      ) : active === "runs" ? (
+        <RunsPanel projectId={projectId} initialRunId={initialRunId} onCompareWeights={openWeightDiff} />
+      ) : active === "improver" ? (
+        <ImproverPanel projectId={projectId} />
+      ) : active === "regression" ? (
+        <RegressionPanel projectId={projectId} />
+      ) : active === "commits" ? (
+        <CommitsPanel refs={data?.refs ?? {}} projectId={projectId} />
+      ) : active === "branches" ? (
+        <BranchesPanel
+          refs={data?.refs ?? {}}
+          commits={data?.commits ?? []}
+          loading={loading}
+          projectId={projectId}
+          error={data?.error ?? null}
+        />
+      ) : active === "metrics" ? (
+        <MetricsScreen
+          commits={data?.commits ?? []}
+          refs={data?.refs ?? {}}
+          loading={loading}
+          error={data?.error ?? null}
+          projectId={projectId}
+        />
+      ) : active === "storage" ? (
+        <StoragePanel stats={data?.stats ?? null} commits={data?.commits ?? []} loading={loading} projectId={projectId} />
+      ) : active === "dashboard" ? (
+        <OverviewPanel data={data} loading={loading} projectId={projectId} lite={lite} />
+      ) : null}
+    </AppShell>
   );
 }

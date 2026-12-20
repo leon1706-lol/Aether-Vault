@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { fetchCommit, fetchCommitsPage, shortHash, type Commit, type Ref } from "@/lib/api";
 import { indexByHash, reachableFromTip } from "@/lib/branchGraph";
+import { runOf } from "@/lib/checkpoints";
+import { DetailPanel } from "@/components/ui";
+import { PromoteActions } from "@/components/LocalWorkflows";
 
 interface Props {
   refs: Ref;
@@ -62,6 +65,13 @@ export function CommitsPanel({ refs, projectId }: Props) {
     }
   }
 
+  // A link from another screen (?v=<hash>) opens that version once the list is there.
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get("v");
+    if (asked && !loading) void toggleExpand(asked);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading]);
+
   const commitByHash = useMemo(() => indexByHash(commits), [commits]);
 
   const branchScoped = useMemo(() => {
@@ -118,7 +128,10 @@ export function CommitsPanel({ refs, projectId }: Props) {
     );
   }
 
+  const open = expandedHash ? commitByHash.get(expandedHash) ?? detailCache.get(expandedHash) : undefined;
+
   return (
+    <div className={`split${open ? " open" : ""}`}>
     <div className="card section fade-in fade-in-1">
       <div className="section-header">
         <span className="card-title">Commits</span>
@@ -161,16 +174,16 @@ export function CommitsPanel({ refs, projectId }: Props) {
 
       <div className="commit-list">
         {filtered.map((commit) => {
-          const isExpanded = expandedHash === commit.hash;
-          const detail = detailCache.get(commit.hash);
-          const parentDetail = commit.parent_hash ? detailCache.get(commit.parent_hash) : undefined;
-
           return (
             <div key={commit.hash}>
               <div
                 className="commit-item"
                 style={{ cursor: "pointer" }}
+                role="button"
+                tabIndex={0}
+                aria-expanded={expandedHash === commit.hash}
                 onClick={() => toggleExpand(commit.hash)}
+                onKeyDown={(e) => e.key === "Enter" && toggleExpand(commit.hash)}
               >
                 <div className="commit-dot-col">
                   <div className="commit-dot" />
@@ -201,24 +214,6 @@ export function CommitsPanel({ refs, projectId }: Props) {
                 </div>
               </div>
 
-              {isExpanded && (
-                <div style={{ paddingLeft: 24, paddingBottom: 14 }}>
-                  {!detail ? (
-                    <div className="loading-overlay" style={{ padding: "12px 0" }}>
-                      {detailLoading ? (
-                        <>
-                          <div className="spinner" />
-                          Loading file tree…
-                        </>
-                      ) : (
-                        "Failed to load detail."
-                      )}
-                    </div>
-                  ) : (
-                    <FileTreeDiff detail={detail} parentDetail={parentDetail} />
-                  )}
-                </div>
-              )}
             </div>
           );
         })}
@@ -236,6 +231,53 @@ export function CommitsPanel({ refs, projectId }: Props) {
         </button>
       )}
     </div>
+    {open && (
+      <DetailPanel title={`Version ${shortHash(open.hash)}`} onClose={() => setExpandedHash(null)}>
+        <Version commit={open} refs={refs} detail={detailCache.get(open.hash)} loading={detailLoading} projectId={projectId}
+          parentDetail={open.parent_hash ? detailCache.get(open.parent_hash) : undefined} />
+      </DetailPanel>
+    )}
+    </div>
+  );
+}
+
+function Version({ commit, refs, detail, parentDetail, loading, projectId }: {
+  commit: Commit;
+  refs: Ref;
+  detail?: Commit;
+  parentDetail?: Commit;
+  loading: boolean;
+  projectId?: string | null;
+}) {
+  const run = runOf(commit);
+  const branches = Object.entries(refs).filter(([, tip]) => tip === commit.hash).map(([name]) => name);
+  const metrics = Object.entries(commit.metrics ?? {});
+  return (
+    <>
+      <dl className="data-list">
+        <div><dt>Message</dt><dd>{commit.message}</dd></div>
+        <div><dt>Hash</dt><dd><code>{commit.hash}</code></dd></div>
+        <div><dt>Author</dt><dd>{commit.author}</dd></div>
+        {commit.timestamp && <div><dt>Time</dt><dd>{new Date(commit.timestamp).toLocaleString()}</dd></div>}
+        {metrics.length > 0 && <div><dt>Metrics</dt><dd>{metrics.map(([k, v]) => `${k} ${v}`).join(", ")}</dd></div>}
+        {commit.tags?.length > 0 && <div><dt>Tags</dt><dd>{commit.tags.join(", ")}</dd></div>}
+        {branches.length > 0 && <div><dt>Branches</dt><dd>{branches.join(", ")}</dd></div>}
+      </dl>
+      <div className="button-row">
+        <a className="btn btn-ghost" href={`/?tab=lineage&v=${commit.hash}`}>Lineage</a>
+        {commit.parent_hash && (
+          <a className="btn btn-ghost" href={`/?tab=weight-diff&a=${commit.parent_hash}&b=${commit.hash}`}>Weight diff with parent</a>
+        )}
+        {run && <a className="btn btn-ghost" href={`/?tab=runs&run=${encodeURIComponent(run)}`}>Run {run.slice(0, 8)}</a>}
+      </div>
+      <h3 className="stat-label">File changes</h3>
+      {detail ? (
+        <FileTreeDiff detail={detail} parentDetail={parentDetail} />
+      ) : (
+        <div className="loading-overlay">{loading ? <><div className="spinner" />Loading file tree…</> : "Failed to load detail."}</div>
+      )}
+      <PromoteActions key={commit.hash} hash={commit.hash} projectId={commit.project_id ?? projectId} />
+    </>
   );
 }
 

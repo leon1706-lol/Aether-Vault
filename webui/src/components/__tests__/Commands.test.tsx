@@ -128,11 +128,14 @@ describe("generated command form", () => {
 });
 
 describe("command palette", () => {
-  it("opens with Ctrl+K in the desktop app only, searches and goes there", async () => {
+  it("opens with Ctrl+K, offers commands in the desktop app only, searches and goes there", async () => {
     const go = vi.fn();
     render(<CommandPalette go={go} />);
     const press = (key: string, ctrlKey = false) => fireEvent.keyDown(window, { key, ctrlKey });
-    press("k", true);
+    press("k", true); // a browser finds screens, but no commands
+    await userEvent.type(screen.getByLabelText("Search commands"), "trash list");
+    expect(screen.getByText("Nothing matches.")).toBeInTheDocument();
+    press("Escape");
     expect(screen.queryByRole("dialog")).toBeNull();
     desktop({});
     press("x");

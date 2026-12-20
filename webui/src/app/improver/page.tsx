@@ -1,11 +1,12 @@
 "use client";
 
 import { ImproverPanel } from "@/components/ImproverPanel";
+import { Page } from "@/components/ui";
 
 export default function ImproverPage() {
   return (
-    <main style={{ padding: 24 }}>
+    <Page title="Improver" nav="improver">
       <ImproverPanel projectId={null} />
-    </main>
+    </Page>
   );
 }
