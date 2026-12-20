@@ -57,7 +57,9 @@ def test_native_fetch_failures_are_left_to_python(tmp_path, monkeypatch):
     monkeypatch.setattr(core, "_get_aether_core", lambda: Broken())
     for name in ("AV_NO_NATIVE_NET", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"):
         monkeypatch.delenv(name, raising=False)
-    sync._fetch_natively(tmp_path, VaultClient("http://localhost:1", "t"), ["a" * 64])
+    client = VaultClient("http://localhost:1", "t")
+    sync._fetch_natively(tmp_path, client, ["a" * 64, "b" * 64])
+    sync._fetch_natively(tmp_path, client, ["a" * 64])  # one object: not worth a new connection
 
 
 @pytest.mark.parametrize("name", ["AV_NO_NATIVE_NET", "HTTPS_PROXY"])
@@ -68,7 +70,7 @@ def test_a_setting_the_native_downloader_does_not_honour_keeps_python(tmp_path, 
 
     monkeypatch.setattr(core, "_get_aether_core", lambda: Untouchable())
     monkeypatch.setenv(name, "1")
-    sync._fetch_natively(tmp_path, VaultClient("http://localhost:1", "t"), ["a" * 64])
+    sync._fetch_natively(tmp_path, VaultClient("http://localhost:1", "t"), ["a" * 64, "b" * 64])
 
 
 def test_the_history_search_stops_once_every_staged_version_is_found(tmp_path):

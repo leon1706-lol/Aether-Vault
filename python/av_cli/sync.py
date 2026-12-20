@@ -337,13 +337,13 @@ def _fetch_small_in_batches(repo_root: Path, client, to_download: list[tuple[str
 
 def _fetch_natively(repo_root: Path, client, hashes: list[str]) -> None:
     """Downloads through the C++ client the native `av fetch` uses, when it behaves like this one: a plain registry
-    client, no proxy, no compression."""
+    client, no proxy, no compression. A single object stays in Python, whose open connection is reused."""
     from . import objstore
     from .client import VaultClient
     from .core import _get_aether_core
 
     core = _get_aether_core()
-    if type(client) is not VaultClient or client.insecure or core is None or not hasattr(core, "download_objects"):
+    if len(hashes) < 2 or type(client) is not VaultClient or client.insecure or core is None or not hasattr(core, "download_objects"):
         return
     names = ("AV_NO_NATIVE_NET", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy")
     if any(os.environ.get(n) for n in names) or objstore.compression_enabled(repo_root):
