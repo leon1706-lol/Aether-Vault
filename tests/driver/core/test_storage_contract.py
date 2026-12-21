@@ -571,3 +571,15 @@ def test_the_registry_advertises_what_the_driver_may_ask_for():
     body = server.health_check()
     assert body["driver"] == {"range_reads": True, "batch_download": True, "workload_tokens": False, "driver_policy": False}
     assert body["object_encodings"] == ["avz1"] and body["status"] == "ok"
+
+
+def test_a_cancel_that_arrives_with_the_last_block_is_still_reported(vault):
+    objects = storage.open_repository(vault).objects
+    digest = storage.open_repository(vault).resolve("HEAD").files["train.py"].pieces[0].digest
+    token = storage.CancelToken()
+    reader = objects.read(digest, cancel=token)
+    assert next(reader)
+    token.cancel()
+    with pytest.raises(storage.StorageError) as caught:
+        next(reader)
+    assert caught.value.reason == "cancelled"
