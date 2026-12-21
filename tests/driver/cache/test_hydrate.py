@@ -6,7 +6,7 @@ import pytest
 from av_driver.cache.hydrate import hydrate_local
 from av_driver.cache.service import ObjectService
 from av_driver.cache.store import Cache
-from av_driver.errors import DriverError
+from av_sdk.storage import StorageError
 from av_driver.io.engine import Engine
 from av_sdk.storage import LocalObjects
 from tests.driver.io.faultsource import FaultySource
@@ -27,7 +27,7 @@ def test_missing_pieces_arrive_verified_and_existing_ones_stay(tmp_path):
     assert not [p for p in local.local_path(db).parent.iterdir() if ".tmp" in p.name]
     wrong = source.add(a + b)
     source.script[wrong] = ["bad", "bad"]  # the engine retries a damaged download once from the start
-    with pytest.raises(DriverError):
+    with pytest.raises(StorageError):
         hydrate_local(local, service, {wrong: len(a + b)})
     assert not local.local_path(wrong).exists() and not [p for p in local.local_path(wrong).parent.iterdir() if ".tmp" in p.name]
     engine.close()
