@@ -4,12 +4,15 @@ import pytest
 
 from python.av_cli import update_check
 
+_REAL_INSTALLED_VERSION = update_check._installed_version
+
 
 @pytest.fixture(autouse=True)
 def _isolate_user_config(tmp_path, monkeypatch):
     monkeypatch.setattr(update_check, "USER_CONFIG_DIR", tmp_path / ".aether-vault")
     monkeypatch.setattr(update_check, "USER_CONFIG_PATH", tmp_path / ".aether-vault" / "config.json")
     monkeypatch.setattr(update_check, "_editable_install", lambda: False)  # the suite itself runs from a checkout
+    monkeypatch.setattr(update_check, "_installed_version", lambda name: None)  # no AV Driver unless a test says so
 
 
 def test_cache_hit_skips_network_call(monkeypatch):
@@ -383,3 +386,113 @@ def test_a_background_update_does_not_start_while_another_command_holds_the_clai
     monkeypatch.setattr(update_check, "_single_flight", not_held)
     monkeypatch.setattr(update_check.subprocess, "Popen", lambda *a, **k: pytest.fail("must not start a second updater"))
     assert update_check.start_background_update() is False
+
+
+def _outdated(monkeypatch):
+    _set_auto_update(True)
+    monkeypatch.setattr(
+        update_check, "check_for_update",
+        lambda *a, **k: update_check.UpdateCheckResult(current="1.0.0", latest="2.0.0", is_outdated=True),
+    )
+
+
+def _fake_pip(monkeypatch, codes, installed):
+    """Records every subprocess call; the n-th pip call exits with codes[n]. `installed` maps package to version."""
+    import subprocess
+
+    calls = []
+
+    def run(cmd, **kwargs):
+        calls.append(cmd)
+        if "pip" in cmd:
+            pip_calls = [c for c in calls if "pip" in c]
+            return type("P", (), {"returncode": codes[min(len(pip_calls) - 1, len(codes) - 1)]})()
+        return type("P", (), {"returncode": 0})()
+
+    monkeypatch.setattr(subprocess, "run", run)
+    monkeypatch.setattr(update_check, "_installed_version", lambda name: installed.get(name))
+    return calls
+
+
+def test_the_driver_is_named_explicitly_and_its_runtime_stopped_first(monkeypatch):
+    _outdated(monkeypatch)
+    calls = _fake_pip(monkeypatch, [0], {"aether-vault": "1.0.0", "aether-vault-driver": "1.0.0"})
+    monkeypatch.setattr(update_check.editions, "main_installed", lambda: True)
+    assert update_check.maybe_auto_update() is True
+    assert calls[0][-2:] == ["driver", "stop"]
+    assert calls[1][-4:] == ["install", "--upgrade", "aether-vault", "aether-vault-driver"]
+
+
+def test_nothing_is_upgraded_while_the_driver_has_a_mount(monkeypatch, tmp_path, capsys):
+    _outdated(monkeypatch)
+    calls = _fake_pip(monkeypatch, [0], {"aether-vault-driver": "1.0.0"})
+    (tmp_path / "mounts.json").write_text('{"version": 1, "mounts": [{"path": "x"}]}')
+    monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path))
+    assert update_check.maybe_auto_update() is False
+    assert calls == [] and "mounted" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("text", ["not json", "[]", '{"mounts": "x"}', '{"mounts": []}'])
+def test_a_missing_or_odd_mounts_file_means_nothing_is_mounted(monkeypatch, tmp_path, text):
+    monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path))
+    assert update_check._driver_mounts() == 0
+    (tmp_path / "mounts.json").write_text(text)
+    assert update_check._driver_mounts() == 0
+
+
+def test_the_default_driver_folder_is_read_when_the_variable_is_unset(monkeypatch, tmp_path):
+    monkeypatch.delenv("AV_DRIVER_HOME", raising=False)
+    monkeypatch.setattr(update_check.Path, "home", lambda: tmp_path)
+    folder = tmp_path / ".aether-vault" / "driver"
+    folder.mkdir(parents=True)
+    (folder / "mounts.json").write_text('{"mounts": [1, 2]}')
+    assert update_check._driver_mounts() == 2
+
+
+def test_a_failed_upgrade_puts_every_package_back_together(monkeypatch):
+    import subprocess
+
+    _outdated(monkeypatch)
+    state = {"aether-vault-lite": "1.0.0", "aether-vault-driver": "1.0.0"}
+    calls = []
+
+    def run(cmd, **kwargs):
+        calls.append(cmd)
+        if "pip" in cmd and "--upgrade" in cmd:
+            state["aether-vault-lite"] = "2.0.0"  # the first package was upgraded, the second failed
+            return type("P", (), {"returncode": 1})()
+        if "pip" in cmd:
+            state["aether-vault-lite"] = "1.0.0"
+        return type("P", (), {"returncode": 0})()
+
+    monkeypatch.setattr(subprocess, "run", run)
+    monkeypatch.setattr(update_check, "_installed_version", state.get)
+    assert update_check.maybe_auto_update() is False
+    pips = [c for c in calls if "pip" in c]
+    assert len(pips) == 2 and pips[1][-1] == "aether-vault-lite==1.0.0" and state["aether-vault-lite"] == "1.0.0"
+
+
+def test_a_failed_upgrade_that_changed_nothing_has_nothing_to_put_back(monkeypatch):
+    _outdated(monkeypatch)
+    calls = _fake_pip(monkeypatch, [1], {"aether-vault-lite": "1.0.0"})
+    assert update_check.maybe_auto_update() is False
+    assert len([c for c in calls if "pip" in c]) == 1
+
+
+def test_a_stuck_runtime_stop_does_not_block_the_update(monkeypatch):
+    import subprocess
+
+    _outdated(monkeypatch)
+    monkeypatch.setattr(update_check, "_installed_version", lambda name: "1.0.0" if name.endswith("driver") else None)
+
+    def run(cmd, **kwargs):
+        if "pip" in cmd:
+            return type("P", (), {"returncode": 0})()
+        raise subprocess.TimeoutExpired(cmd, 60)
+
+    monkeypatch.setattr(subprocess, "run", run)
+    assert update_check.maybe_auto_update() is True
+
+
+def test_the_installed_version_comes_from_the_package_metadata():
+    assert _REAL_INSTALLED_VERSION("pytest") and _REAL_INSTALLED_VERSION("no-such-package-av") is None
