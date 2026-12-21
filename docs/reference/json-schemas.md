@@ -537,6 +537,220 @@ python/av_server/server.py::_change_set_to_dict(). A structured self-edit propos
     }
     ```
 
+## `driver-capabilities-1.0`
+
+What AV Driver can do here, by layer. `level` is 0 (not at all), 1 (through a fallback) or 2 (fully); `effective` is the lowest level of all layers that apply.
+
+??? note "Raw schema"
+
+    ```json
+    {
+      "$id": "https://aether-vault.dev/schemas/driver-capabilities-1.0.json",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "description": "What AV Driver can do here, by layer. `level` is 0 (not at all), 1 (through a fallback) or 2 (fully); `effective` is the lowest level of all layers that apply.",
+      "properties": {
+        "capabilities": {
+          "items": {
+            "properties": {
+              "effective": {
+                "maximum": 2,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "layers": {
+                "additionalProperties": {
+                  "maximum": 2,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "driver",
+                    "edition",
+                    "repository",
+                    "remote"
+                  ]
+                },
+                "type": "object"
+              },
+              "name": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "layers",
+              "effective",
+              "note"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "driver": {
+          "properties": {
+            "filesystem": {
+              "additionalProperties": {
+                "type": "boolean"
+              },
+              "type": "object"
+            },
+            "modules": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "native": {
+              "type": "boolean"
+            },
+            "state": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "version",
+            "state",
+            "modules",
+            "native",
+            "filesystem"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "driver",
+        "capabilities"
+      ],
+      "title": "av driver capabilities --output json data (v1.15.0)",
+      "type": "object"
+    }
+    ```
+
+## `driver-ipc-1.0`
+
+Length-prefixed JSON frames (the daemon's framing) over loopback TCP. `mac` is hex HMAC-SHA256, keyed with the per-user secret, over `method \n canonical params \n nonce \n ts` for a request and over `id \n ok \n canonical payload` for an answer. A request is refused unless its MAC is valid, `ts` is within 30 s and `nonce` is new.
+
+??? note "Raw schema"
+
+    ```json
+    {
+      "$defs": {
+        "answer": {
+          "properties": {
+            "error": {
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "reason",
+                "message"
+              ],
+              "type": "object"
+            },
+            "id": {
+              "type": "integer"
+            },
+            "mac": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "ok": {
+              "type": "boolean"
+            },
+            "result": {}
+          },
+          "required": [
+            "ok",
+            "id",
+            "mac"
+          ],
+          "type": "object"
+        },
+        "request": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "mac": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "method": {
+              "type": "string"
+            },
+            "nonce": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "params": {
+              "type": "object"
+            },
+            "ts": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "v": {
+              "const": 1
+            }
+          },
+          "required": [
+            "v",
+            "id",
+            "method",
+            "params",
+            "nonce",
+            "ts",
+            "mac"
+          ],
+          "type": "object"
+        }
+      },
+      "$id": "https://aether-vault.dev/schemas/driver-ipc-1.0.json",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "description": "Length-prefixed JSON frames (the daemon's framing) over loopback TCP. `mac` is hex HMAC-SHA256, keyed with the per-user secret, over `method \\n canonical params \\n nonce \\n ts` for a request and over `id \\n ok \\n canonical payload` for an answer. A request is refused unless its MAC is valid, `ts` is within 30 s and `nonce` is new.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "$ref": "#/$defs/answer"
+        }
+      ],
+      "title": "AV Driver runtime IPC (v1.15.0): one request and one answer frame",
+      "x-methods": {
+        "info": {
+          "agents": true,
+          "timeout_s": 5
+        },
+        "ping": {
+          "agents": true,
+          "timeout_s": 5
+        },
+        "shutdown": {
+          "agents": false,
+          "timeout_s": 5
+        }
+      }
+    }
+    ```
+
 ## `envelope-1.0`
 
 The one response shape every `av --output json <command>` invocation returns, built by python/av_cli/core.py::json_envelope(). See docs/agents/contracts.md.

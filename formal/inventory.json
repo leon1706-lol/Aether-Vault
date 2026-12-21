@@ -1119,6 +1119,7 @@
    "driver_version": "excluded:io"
   },
   "av_driver.api": {
+   "capabilities": "excluded:tested",
    "configure": "excluded:tested",
    "disable": "excluded:tested",
    "doctor": "excluded:tested",
@@ -1197,6 +1198,10 @@
   "av_driver.errors": {
    "errno_name": "excluded:tested",
    "ntstatus_name": "excluded:tested"
+  },
+  "av_driver.rules.capability": {
+   "effective": "spec:DriverCapability",
+   "negotiate": "spec:DriverCapability"
   },
   "av_driver.rules.config": {
    "all_ok": "spec:DriverConfig",

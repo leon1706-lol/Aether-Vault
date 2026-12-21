@@ -2063,20 +2063,34 @@ Options:
   --help  Show this message and exit.
 
 Commands:
-  configure  Choose a profile or set single limits.
-  disable    Disable the named modules, or all of AV Driver without names.
-  doctor     Check this machine and say what to do about each problem.
-  enable     Enable AV Driver, or only the named modules.
-  install    Install AV Driver.
-  logs       Show the end of the runtime's log.
-  modules    List the modules and whether each is enabled.
-  off        Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av...
-  on         Switch AV Driver on again; the earlier modules and settings come back.
-  restart    Stop the runtime and start it again.
-  start      Start the runtime now.
-  status     Show whether AV Driver is installed, active or switched off.
-  stop       End the runtime.
-  uninstall  Remove AV Driver's settings and state.
+  capabilities  What AV Driver can do here, by layer: the Driver, the edition, this repository...
+  configure     Choose a profile or set single limits.
+  disable       Disable the named modules, or all of AV Driver without names.
+  doctor        Check this machine and say what to do about each problem.
+  enable        Enable AV Driver, or only the named modules.
+  install       Install AV Driver.
+  logs          Show the end of the runtime's log.
+  modules       List the modules and whether each is enabled.
+  off           Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av...
+  on            Switch AV Driver on again; the earlier modules and settings come back.
+  restart       Stop the runtime and start it again.
+  start         Start the runtime now.
+  status        Show whether AV Driver is installed, active or switched off.
+  stop          End the runtime.
+  uninstall     Remove AV Driver's settings and state.
+```
+
+### `av driver capabilities`
+
+Edition: AV Lite
+
+```text
+Usage: av driver capabilities [OPTIONS]
+
+  What AV Driver can do here, by layer: the Driver, the edition, this repository and its remote.
+
+Options:
+  --help  Show this message and exit.
 ```
 
 ### `av driver configure`

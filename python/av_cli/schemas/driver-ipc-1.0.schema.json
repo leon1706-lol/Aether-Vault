@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aether-vault.dev/schemas/driver-ipc-1.0.json",
+  "title": "AV Driver runtime IPC (v1.15.0): one request and one answer frame",
+  "description": "Length-prefixed JSON frames (the daemon's framing) over loopback TCP. `mac` is hex HMAC-SHA256, keyed with the per-user secret, over `method \\n canonical params \\n nonce \\n ts` for a request and over `id \\n ok \\n canonical payload` for an answer. A request is refused unless its MAC is valid, `ts` is within 30 s and `nonce` is new.",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "required": [
+        "v",
+        "id",
+        "method",
+        "params",
+        "nonce",
+        "ts",
+        "mac"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "id": {
+          "type": "integer"
+        },
+        "method": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object"
+        },
+        "nonce": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mac": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "answer": {
+      "type": "object",
+      "required": [
+        "ok",
+        "id",
+        "mac"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "mac": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "result": {},
+        "error": {
+          "type": "object",
+          "required": [
+            "code",
+            "reason",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/answer"
+    }
+  ],
+  "x-methods": {
+    "ping": {
+      "timeout_s": 5,
+      "agents": true
+    },
+    "info": {
+      "timeout_s": 5,
+      "agents": true
+    },
+    "shutdown": {
+      "timeout_s": 5,
+      "agents": false
+    }
+  }
+}

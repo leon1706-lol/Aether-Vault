@@ -103,3 +103,17 @@ def test_config_matches_the_lean_model():
         assert config.all_ok(table, entries) == want["all"], (index, g)
     flat = [x for c in cases for x in c["expected"]["each"]]
     assert True in flat and False in flat
+
+
+def test_capability_matches_the_lean_model():
+    from av_driver.rules import capability
+
+    cases = load_cases("driver_capability")["cases"]
+    assert len(cases) >= 1500
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        assert capability.effective(g["layers"]) == want["effective"], (index, g)
+        got = capability.negotiate(tuple(g["a"]), tuple(g["b"]))
+        assert (list(got) if got else None) == want["negotiated"], (index, g)
+        assert capability.negotiate(tuple(g["b"]), tuple(g["a"])) == got
+    assert any(c["expected"]["negotiated"] is None for c in cases) and any(c["expected"]["negotiated"] for c in cases)

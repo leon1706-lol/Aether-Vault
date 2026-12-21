@@ -3885,6 +3885,19 @@
   {
    "path": [
     "driver",
+    "capabilities"
+   ],
+   "help": "What AV Driver can do here, by layer: the Driver, the edition, this repository and its remote.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
     "configure"
    ],
    "help": "Choose a profile or set single limits.",

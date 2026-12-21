@@ -249,6 +249,13 @@ AV_COMPRESS  (unset = off; CLI-side)
 AV_SERVER_COMPRESS  (unset = off; server-side)
                1 → the registry stores uploaded objects of 1 MiB or more compressed on its own disk. Downloads and
                object ids are unchanged, quotas count the raw size, and a workspace's own bucket gets raw bytes.
+AV_DRIVER_HOME  (unset = ~/.aether-vault/driver; AV Driver)
+               Moves the Driver's folder (config.json, state.json, cache, overlays, logs, and the runtime's endpoint and
+               secret). Tests always set it; the Driver never touches a repository's `.av`.
+AV_DRIVER  (unset = normal; AV Driver)
+               off → the Driver never starts and every starter refuses with exit 28, whatever its saved state says.
+AV_DRIVER_IDLE_SECONDS  (unset = 300; AV Driver)
+               How long the runtime waits with no request and no mount before it ends by itself.
 AV_NO_DAEMON  (unset = normal; CLI-side)
                1/true/yes → the daemon path is never even considered, this invocation and
                every spawn decision (`enabled_mode()` returns "never" unconditionally,

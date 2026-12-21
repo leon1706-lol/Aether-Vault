@@ -2994,6 +2994,8 @@ _CONTRACT_SCHEMA_NAMES = (
     # v1.3.2 enterprise readiness additions
     "backup-manifest-1.0",
     "tag-1.0", "show-1.0", "reflog-1.0",
+    # v1.15.0 AV Driver
+    "driver-ipc-1.0", "driver-capabilities-1.0",
 )
 
 

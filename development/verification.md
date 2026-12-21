@@ -44,6 +44,7 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | driver_lifecycle | DriverLifecycle | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/lifecycle.py | mutation |
 | driver_ipc_auth | DriverIpcAuth | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/ipcauth.py | mutation |
 | driver_config | DriverConfig | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/config.py | mutation |
+| driver_capability | DriverCapability | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/capability.py | mutation |
 <!-- /AV:MATRIX -->
 
 Specs without a generated-case differential test (their Python is checked by property tests instead, listed in

@@ -144,6 +144,44 @@ def configure(profile: str | None = None, sets: dict[str, str] | None = None) ->
     return status()
 
 
+def capabilities(edition: str = "lite", repository_ok: bool | None = None, remote: dict[str, Any] | None = None) -> dict[str, Any]:
+    """What can be done here, by layer: the Driver itself, the edition, the repository, the remote. `remote` is the registry's
+    `/api/health` `driver` block (or None for a local-only repository, or {} for a registry that does not publish one). The
+    effective level is the proven minimum over the layers that apply."""
+    from av_driver.rules import capability
+
+    state = state_mod.load()
+    enabled = set(state["modules"]) if state_mod.may_start(state) else set()
+    found = any(filesystem_drivers().values())
+    fs_level = capability.FULL if ("fs" in enabled and found and native_available()) else (capability.FALLBACK if "fs" in enabled else capability.NONE)
+    repo_level = None if repository_ok is None else (capability.FULL if repository_ok else capability.NONE)
+
+    def remote_level(key: str) -> int | None:
+        if remote is None:
+            return None
+        return capability.FULL if remote.get(key) else capability.FALLBACK
+
+    rows: list[tuple[str, dict[str, int | None], str]] = [
+        ("mount", {"driver": fs_level, "repository": repo_level}, "needs the fs module and a filesystem driver"),
+        ("range reads", {"driver": capability.FULL if "io" in enabled else capability.NONE, "remote": remote_level("range_reads")},
+         "a registry without range support is read whole, piece by piece"),
+        ("batch download", {"driver": capability.FULL if "io" in enabled else capability.NONE, "remote": remote_level("batch_download")},
+         "without it many small pieces are fetched one by one"),
+        ("verified cache", {"driver": capability.FULL if "cache" in enabled else capability.FALLBACK if enabled else capability.NONE}, "without the cache module a mount keeps verified pieces only while mounted"),
+        ("workload tokens", {"driver": capability.FULL if enabled else capability.NONE, "edition": capability.FULL if edition == "main" else capability.NONE,
+                             "remote": remote_level("workload_tokens")}, "Kubernetes workloads need AV Main and a registry that issues them"),
+        ("gpu loading", {"driver": capability.FULL if "accel" in enabled else capability.NONE}, "needs the accel module and a supported graphics card"),
+    ]
+    out = []
+    for name, layers, note in rows:
+        present = {k: v for k, v in layers.items() if v is not None}
+        if repo_level is not None and "repository" not in present and name == "mount":
+            present["repository"] = repo_level
+        out.append({"name": name, "layers": present, "effective": capability.effective(list(present.values())), "note": note})
+    return {"driver": {"version": driver_version(), "state": state_mod.summary(state)["state"], "modules": list(state["modules"]),
+                       "native": native_available(), "filesystem": filesystem_drivers()}, "capabilities": out}
+
+
 def doctor() -> dict[str, Any]:
     """Named checks with the next step for each failure. `ok` is true when nothing that matters is wrong."""
     checks: list[dict[str, Any]] = []

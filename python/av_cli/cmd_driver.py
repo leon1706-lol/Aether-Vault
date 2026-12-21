@@ -223,6 +223,36 @@ def driver_configure(profile, sets, yes: bool) -> None:
     _show(data, "driver configure", lines)
 
 
+@driver.command("capabilities")
+def driver_capabilities() -> None:
+    """What AV Driver can do here, by layer: the Driver, the edition, this repository and its remote."""
+    from . import editions
+    from .cmd_capabilities import remote_layer, repository_layer
+
+    api = require_driver()
+    repo_root = find_repo_root()
+    repository = repository_layer(repo_root)
+    remote = None
+    layer = remote_layer(repo_root)
+    if layer is not None and layer["status"] == "reachable":
+        remote = _remote_driver_block(layer["url"])
+    data = api.capabilities(editions.current(), None if repository is None else repository["compatible"], remote)
+    lines = [f"{row['name']:<16} {('none', 'fallback', 'full')[row['effective']]:<9} {row['note']}" for row in data["capabilities"]]
+    _show(data, "driver capabilities", lines)
+
+
+def _remote_driver_block(url: str) -> dict:
+    """The `driver` block of the registry's /api/health; empty for a registry that does not publish one."""
+    import requests
+
+    try:
+        response = requests.get(f"{url.rstrip('/')}/api/health", timeout=3)
+        block = response.json().get("driver")
+    except (requests.RequestException, ValueError, AttributeError):
+        return {}
+    return block if isinstance(block, dict) else {}
+
+
 @driver.command("doctor")
 def driver_doctor() -> None:
     """Check this machine and say what to do about each problem."""

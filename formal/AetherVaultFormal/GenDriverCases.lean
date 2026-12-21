@@ -5,6 +5,7 @@ import AetherVaultFormal.DriverPaths
 import AetherVaultFormal.DriverLifecycle
 import AetherVaultFormal.DriverIpcAuth
 import AetherVaultFormal.DriverConfig
+import AetherVaultFormal.DriverCapability
 import Lean.Data.Json
 
 /-!
@@ -231,9 +232,33 @@ def configCases : Gen Json := do
       ("expected", Json.mkObj [("each", Json.arr (each.map Json.bool).toArray), ("all", Json.bool (allOk table entries))])]]
   return file "driver_config" ["AetherVaultFormal/DriverConfig.lean"] cases
 
+
+/-! ### driver_capability -/
+
+open DriverCapability in
+def capabilityCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:1500] do
+    let n ← nextNat 6
+    let mut layers : List Nat := []
+    for _ in [0:n] do
+      let l ← nextNat 3
+      layers := layers ++ [l]
+    let a1 ← nextNat 3
+    let a2 ← nextNat 4
+    let b1 ← nextNat 3
+    let b2 ← nextNat 4
+    let out := match negotiate (a1, a2) (b1, b2) with
+      | none => Json.null
+      | some c => Json.arr #[toJson c.1, toJson c.2]
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("layers", toJson layers), ("a", toJson [a1, a2]), ("b", toJson [b1, b2])]),
+      ("expected", Json.mkObj [("effective", toJson (effective layers)), ("negotiated", out)])]]
+  return file "driver_capability" ["AetherVaultFormal/DriverCapability.lean"] cases
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
-   ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases)]
+   ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases)]
 
 end AetherVaultFormal.GenDriverCases
 
