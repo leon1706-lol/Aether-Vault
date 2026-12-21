@@ -23,9 +23,11 @@ class StubRegistry:
         self.wrong_range = False        # answer 206 with another Content-Range
         self.drop_payload = False       # commit rows without their original payload
         self.status_for_objects = 0     # force this status on every object request
+        self.redirect_objects_to = ""   # answer 302 with this absolute URL (a CDN on another host)
         self.flip_byte_in: set[str] = set()   # digests whose served bytes are damaged
         self.health_driver: dict | str | None = {"range_reads": True, "batch_download": True}
         self.requests: list[tuple[str, str, str]] = []  # method, path, Range header
+        self.auth_seen: list[str | None] = []           # the Authorization header of every request
         self.branches = {"main": self._head()}
         self.tags: dict[str, str] = {}
         stub = self
@@ -55,6 +57,7 @@ class StubRegistry:
             def do_GET(self):
                 path = self.path.split("?")[0]
                 stub.requests.append((self.command, path, self.headers.get("Range", "")))
+                stub.auth_seen.append(self.headers.get("Authorization"))
                 if path == "/api/health":
                     if stub.health_driver == "broken":
                         return self._send(200, b"not json")
@@ -87,6 +90,8 @@ class StubRegistry:
             def _object(self, digest: str):
                 if stub.status_for_objects:
                     return self._send(stub.status_for_objects)
+                if stub.redirect_objects_to:
+                    return self._send(302, b"", {"Location": stub.redirect_objects_to + "/" + digest})
                 file = objstore.object_file(stub.repo, digest)
                 if not file.is_file():
                     return self._send(404)

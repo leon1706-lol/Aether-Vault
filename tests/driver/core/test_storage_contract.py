@@ -583,3 +583,35 @@ def test_a_cancel_that_arrives_with_the_last_block_is_still_reported(vault):
     with pytest.raises(storage.StorageError) as caught:
         next(reader)
     assert caught.value.reason == "cancelled"
+
+
+def test_the_token_is_not_sent_to_another_host_after_a_redirect(vault, stub):
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    local = storage.open_repository(vault)
+    digest = local.resolve("HEAD").files["weights.bin"].pieces[0].digest
+    whole = b"".join(local.objects.read(digest))
+    seen = []
+
+    class Cdn(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            seen.append(self.headers.get("Authorization"))
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(whole)))
+            self.end_headers()
+            self.wfile.write(whole)
+
+    cdn = ThreadingHTTPServer(("localhost", 0), Cdn)  # another host name than the registry's 127.0.0.1
+    threading.Thread(target=cdn.serve_forever, daemon=True).start()
+    try:
+        stub.redirect_objects_to = f"http://localhost:{cdn.server_address[1]}"
+        with storage.open_remote(stub.url, "demo", credential="secret-token") as remote:
+            assert b"".join(remote.objects.read(digest)) == whole
+    finally:
+        stub.redirect_objects_to = ""
+        cdn.shutdown()
+    assert seen == [None] and "Bearer secret-token" in stub.auth_seen  # the registry got it, the other host did not
