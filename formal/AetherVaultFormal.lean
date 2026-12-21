@@ -44,3 +44,7 @@ import AetherVaultFormal.DriverLifecycle
 import AetherVaultFormal.DriverIpcAuth
 import AetherVaultFormal.DriverConfig
 import AetherVaultFormal.DriverCapability
+import AetherVaultFormal.DriverRetry
+import AetherVaultFormal.DriverBandwidth
+import AetherVaultFormal.DriverAdmission
+import AetherVaultFormal.DriverCoalesce

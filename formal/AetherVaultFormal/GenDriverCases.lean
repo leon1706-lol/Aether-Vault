@@ -6,6 +6,10 @@ import AetherVaultFormal.DriverLifecycle
 import AetherVaultFormal.DriverIpcAuth
 import AetherVaultFormal.DriverConfig
 import AetherVaultFormal.DriverCapability
+import AetherVaultFormal.DriverRetry
+import AetherVaultFormal.DriverBandwidth
+import AetherVaultFormal.DriverAdmission
+import AetherVaultFormal.DriverCoalesce
 import Lean.Data.Json
 
 /-!
@@ -256,9 +260,103 @@ def capabilityCases : Gen Json := do
       ("expected", Json.mkObj [("effective", toJson (effective layers)), ("negotiated", out)])]]
   return file "driver_capability" ["AetherVaultFormal/DriverCapability.lean"] cases
 
+/-! ### driver_retry -/
+
+open DriverRetry in
+def retryCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:1500] do
+    let attempts ← nextNat 9
+    let base ← nextNat 600
+    let cap ← nextNat 9000
+    let total ← nextNat 70000
+    let status ← pick [0, 200, 401, 403, 404, 408, 429, 500, 501, 502, 503, 504, 599]
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("attempts", toJson attempts), ("base", toJson base), ("cap", toJson cap), ("total", toJson total), ("status", toJson status)]),
+      ("expected", Json.mkObj [("schedule", toJson (schedule attempts base cap total)), ("retryable", toJson (retryable status))])]]
+  return file "driver_retry" ["AetherVaultFormal/DriverRetry.lean"] cases
+
+/-! ### driver_bandwidth -/
+
+open DriverBandwidth in
+def bandwidthCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:1500] do
+    let burst ← nextNat 200
+    let rate ← nextNat 6
+    let t0 ← nextNat (burst + 1)
+    let n ← nextNat 12
+    let mut evs : List Ev := []
+    let mut raw : List Json := []
+    for _ in [0:n] do
+      let isTick ← randBool
+      let amount ← nextNat 120
+      if isTick then
+        evs := evs ++ [Ev.tick amount]
+        raw := raw ++ [Json.arr #[toJson "tick", toJson amount]]
+      else
+        evs := evs ++ [Ev.take amount]
+        raw := raw ++ [Json.arr #[toJson "take", toJson amount]]
+    let r := run burst rate t0 0 evs
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("burst", toJson burst), ("rate", toJson rate), ("tokens", toJson t0), ("events", Json.arr raw.toArray)]),
+      ("expected", Json.mkObj [("tokens", toJson r.1), ("granted", toJson r.2)])]]
+  return file "driver_bandwidth" ["AetherVaultFormal/DriverBandwidth.lean"] cases
+
+/-! ### driver_admission -/
+
+open DriverAdmission in
+def admissionCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:1800] do
+    let w ← nextNat 6
+    let lim ← nextNat 200
+    let running ← nextNat 7
+    let inflight ← nextNat 250
+    let size ← nextNat 300
+    let n ← nextNat 8
+    let mut classes : List Nat := []
+    for _ in [0:n] do
+      classes := classes ++ [← nextNat 4]
+    let picked := match pk 0 classes with
+      | none => Json.null
+      | some p => toJson p.1
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("workers", toJson w), ("limit", toJson lim), ("running", toJson running), ("inflight", toJson inflight),
+                            ("size", toJson size), ("classes", toJson classes)]),
+      ("expected", Json.mkObj [("start", toJson (mayStart w lim running inflight size)), ("pick", picked)])]]
+  return file "driver_admission" ["AetherVaultFormal/DriverAdmission.lean"] cases
+
+/-! ### driver_coalesce -/
+
+open DriverCoalesce in
+def coalesceCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:1800] do
+    let n ← nextNat 14
+    let mut events : List String := []
+    let mut s := init
+    let mut fx : List String := []
+    for _ in [0:n] do
+      let k ← nextNat 3
+      let (name, ev) := match k with
+        | 0 => ("join", Ev.join)
+        | 1 => ("leave", Ev.leave)
+        | _ => ("finish", Ev.finish)
+      let r := step s ev
+      s := r.1
+      events := events ++ [name]
+      fx := fx ++ [match r.2 with | .none => "none" | .start => "start" | .cancel => "cancel" | .deliver => "deliver"]
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("events", toJson events)]),
+      ("expected", Json.mkObj [("waiters", toJson s.waiters), ("running", toJson s.running), ("effects", toJson fx)])]]
+  return file "driver_coalesce" ["AetherVaultFormal/DriverCoalesce.lean"] cases
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
-   ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases)]
+   ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases),
+   ("driver_retry", retryCases), ("driver_bandwidth", bandwidthCases),
+   ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases)]
 
 end AetherVaultFormal.GenDriverCases
 

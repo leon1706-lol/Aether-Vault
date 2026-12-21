@@ -1,0 +1,267 @@
+"""The transfer engine: bounded workers, priority classes, one shared transfer per piece, retries, resume, rate limits.
+
+Decisions come from the proven rules in `av_driver.rules` (admission, coalesce, retry, bandwidth); this file holds only the
+threads, files and clocks around them. A piece is published into `dest_dir` only after its bytes hashed to the digest."""
+from __future__ import annotations
+
+import hashlib
+import os
+import random
+import threading
+import time
+from collections.abc import Callable
+from concurrent.futures import CancelledError, Future
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from av_driver.errors import DriverError
+from av_driver.io.limiter import Limiter
+from av_driver.io.stats import Stats
+from av_driver.rules import admission, coalesce, retry
+from av_sdk.storage import CancelToken, ObjectSource, StorageError
+
+RETRY_ATTEMPTS, RETRY_BASE_MS, RETRY_CAP_MS, RETRY_TOTAL_MS = 5, 250, 8000, 60000
+BLOCK = 1 << 20
+
+
+def status_of(error: BaseException) -> int:
+    """The HTTP-like status the retry rule judges: 0 for a connection that failed, 429 for a rate limit, 403 for what waiting
+    cannot fix."""
+    if isinstance(error, StorageError):
+        reason = error.reason
+        return 0 if reason in ("unavailable_offline", "remote_error") else 429 if reason == "rate_limited" else 403
+    return 403 if isinstance(error, OSError) and getattr(error, "errno", None) in (28, 13, 30) else 0
+
+
+@dataclass
+class Job:
+    digest: str
+    size: int
+    cls: int
+    seq: int
+    waiters: list[Future[Path]] = field(default_factory=list)
+    token: CancelToken = field(default_factory=CancelToken)
+    state: tuple[int, bool] = coalesce.INIT
+    running: bool = False
+
+
+class Engine:
+    def __init__(self, source: ObjectSource, dest_dir: Path, *, workers: int = 8, inflight_bytes: int = 128 << 20,
+                 bytes_per_second: int | None = None, clock: Callable[[], float] = time.monotonic,
+                 sleep: Callable[[float], None] = time.sleep, jitter: Callable[[int], float] | None = None) -> None:
+        self.source, self.dest_dir = source, Path(dest_dir)
+        self.workers, self.inflight_limit = max(1, workers), inflight_bytes
+        self.limiter = Limiter(bytes_per_second, clock=clock, sleep=sleep)
+        self.stats = Stats()
+        self._sleep = sleep
+        self._jitter = jitter or (lambda ceiling: random.uniform(0, ceiling))
+        self._cond = threading.Condition()
+        self._jobs: dict[str, Job] = {}
+        self._queue: list[Job] = []
+        self._running = 0
+        self._inflight = 0
+        self._seq = 0
+        self._closed = False
+        self._threads: list[threading.Thread] = []
+
+    # -- public ---------------------------------------------------------------------------------------------------
+
+    def submit(self, digest: str, size: int, cls: int = admission.FOREGROUND) -> Future[Path]:
+        """A future for the verified file of `digest`. Another request for the same digest joins the transfer in progress."""
+        future: Future[Path] = Future()
+        with self._cond:
+            if self._closed:
+                raise DriverError("switched_off", "the transfer engine is closed")
+            self.stats.add("submitted")
+            job = self._jobs.get(digest)
+            if job is None:
+                self._seq += 1
+                job = Job(digest, size, cls, self._seq)
+                self._jobs[digest] = job
+            job.state, effect = coalesce.step(job.state, "join")
+            job.waiters.append(future)
+            future._av_job = job  # type: ignore[attr-defined]
+            if effect == "start":
+                self._queue.append(job)
+                self._spawn()
+            else:
+                self.stats.add("joined")
+                job.cls = min(job.cls, cls)
+            self._cond.notify_all()
+        return future
+
+    def promote(self, digest: str, cls: int) -> None:
+        """A reader now waits for a piece that was only warming: move it up."""
+        with self._cond:
+            job = self._jobs.get(digest)
+            if job is not None:
+                job.cls = min(job.cls, cls)
+                self._cond.notify_all()
+
+    def cancel(self, future: Future[Path]) -> None:
+        """This reader no longer wants the piece. The transfer stops only when no reader is left."""
+        with self._cond:
+            job: Job | None = getattr(future, "_av_job", None)
+            if job is None or future.done() or future not in job.waiters:
+                return
+            job.waiters.remove(future)
+            job.state, effect = coalesce.step(job.state, "leave")
+            future.set_exception(CancelledError())
+            self.stats.add("cancelled")
+            if effect == "cancel":
+                job.token.cancel()
+                if job in self._queue:
+                    self._queue.remove(job)
+                self._jobs.pop(job.digest, None)
+            self._cond.notify_all()
+
+    def snapshot(self) -> dict[str, Any]:
+        with self._cond:
+            return self.stats.snapshot(queued=len(self._queue), running=self._running, inflight_bytes=self._inflight,
+                                       workers=self.workers)
+
+    def drain(self, timeout: float | None = None) -> bool:
+        """Waits until nothing is queued or running."""
+        end = None if timeout is None else time.monotonic() + timeout
+        with self._cond:
+            while self._queue or self._running:
+                left = None if end is None else end - time.monotonic()
+                if left is not None and left <= 0:
+                    return False
+                self._cond.wait(left)
+        return True
+
+    def close(self) -> None:
+        """Cancels everything that has not finished and ends the workers."""
+        with self._cond:
+            self._closed = True
+            for job in list(self._jobs.values()):
+                job.token.cancel()
+                for future in job.waiters:
+                    if not future.done():
+                        future.set_exception(CancelledError())
+                job.waiters.clear()
+            self._queue.clear()
+            self._cond.notify_all()
+        for thread in self._threads:
+            thread.join(timeout=5)
+
+    # -- workers --------------------------------------------------------------------------------------------------
+
+    def _spawn(self) -> None:
+        self._threads = [t for t in self._threads if t.is_alive()]
+        if len(self._threads) < self.workers:
+            thread = threading.Thread(target=self._work, name="av-driver-io", daemon=True)
+            self._threads.append(thread)
+            thread.start()
+
+    def _next(self) -> Job | None:
+        """Blocks until a job may start (rules.admission) and returns it, or None when the engine is closed."""
+        with self._cond:
+            while not self._closed:
+                index = admission.pick([job.cls for job in self._queue])
+                if index is not None:
+                    job = self._queue[index]
+                    if admission.admit(self.workers, self.inflight_limit, self._running, self._inflight, job.size):
+                        self._queue.pop(index)
+                        job.running = True
+                        self._running += 1
+                        self._inflight += job.size
+                        return job
+                self._cond.wait(1.0)
+        return None
+
+    def _work(self) -> None:
+        while True:
+            job = self._next()
+            if job is None:
+                return
+            self.stats.add("started")
+            error: BaseException | None = None
+            path: Path | None = None
+            try:
+                path = self._transfer(job)
+            except BaseException as exc:  # reported to every waiter below
+                error = exc
+            with self._cond:
+                self._running -= 1
+                self._inflight -= job.size
+                if self._jobs.get(job.digest) is job:
+                    del self._jobs[job.digest]
+                waiters, job.waiters = job.waiters, []
+                if job.state[1]:
+                    job.state, _ = coalesce.step(job.state, "finish")
+                for future in waiters:
+                    if future.done():
+                        continue
+                    if error is None:
+                        future.set_result(path)  # type: ignore[arg-type]
+                    else:
+                        future.set_exception(error)
+                self.stats.add("finished" if error is None else "failed")
+                self._cond.notify_all()
+
+    def _transfer(self, job: Job) -> Path:
+        """Downloads, retrying with jittered backoff. A hash mismatch is tried once more from scratch, then it is a failure."""
+        waits = retry.schedule(RETRY_ATTEMPTS, RETRY_BASE_MS, RETRY_CAP_MS, RETRY_TOTAL_MS)
+        attempt = 0
+        damaged = False
+        while True:
+            try:
+                return self._attempt(job)
+            except StorageError as exc:
+                if exc.reason == "cancelled" or job.token.cancelled:
+                    raise
+                if exc.reason == "hash_mismatch" and not damaged:
+                    damaged = True
+                    self._part(job).unlink(missing_ok=True)
+                    continue
+                if exc.reason == "hash_mismatch" or not retry.retryable(status_of(exc)):
+                    raise
+                error: BaseException = exc
+            except OSError as exc:
+                if not retry.retryable(status_of(exc)):
+                    raise
+                error = exc
+            if attempt >= len(waits):
+                raise error
+            self.stats.add("retries")
+            self._sleep(self._jitter(waits[attempt]) / 1000)
+            attempt += 1
+            if job.token.cancelled:
+                raise StorageError("validation", "the operation was cancelled", "cancelled")
+
+    def _part(self, job: Job) -> Path:
+        return self.dest_dir / (job.digest + ".part")
+
+    def _attempt(self, job: Job) -> Path:
+        dest = self.dest_dir / job.digest
+        if dest.is_file():
+            return dest
+        self.dest_dir.mkdir(parents=True, exist_ok=True)
+        part = self._part(job)
+        h = hashlib.sha256()
+        have = 0
+        if part.is_file() and self.source.capabilities().range_reads:
+            with open(part, "rb") as old:
+                while block := old.read(BLOCK):
+                    h.update(block)
+                    have += len(block)
+            self.stats.add("resumed_bytes", have)
+        else:
+            part.unlink(missing_ok=True)
+        with open(part, "ab" if have else "wb") as out:
+            for block in self.source.read(job.digest, have, None, job.token):
+                if not self.limiter.acquire(len(block), lambda: job.token.cancelled):
+                    job.token.check()
+                h.update(block)
+                out.write(block)
+                self.stats.add("bytes", len(block))
+            out.flush()
+            os.fsync(out.fileno())
+        if h.hexdigest() != job.digest:
+            part.unlink(missing_ok=True)
+            raise StorageError("integrity_failed", f"object {job.digest[:12]} does not match its hash", "hash_mismatch")
+        part.replace(dest)
+        return dest

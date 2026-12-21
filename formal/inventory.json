@@ -1217,9 +1217,24 @@
    "_is_link": "excluded:io",
    "problem": "excluded:io"
   },
+  "av_driver.io.engine": {
+   "status_of": "excluded:tested"
+  },
+  "av_driver.rules.admission": {
+   "admit": "excluded:tested",
+   "pick": "excluded:tested"
+  },
+  "av_driver.rules.bandwidth": {
+   "run": "excluded:tested",
+   "step": "excluded:tested"
+  },
   "av_driver.rules.capability": {
    "effective": "spec:DriverCapability",
    "negotiate": "spec:DriverCapability"
+  },
+  "av_driver.rules.coalesce": {
+   "run": "excluded:tested",
+   "step": "excluded:tested"
   },
   "av_driver.rules.config": {
    "all_ok": "spec:DriverConfig",
@@ -1249,6 +1264,11 @@
   },
   "av_driver.rules.readplan": {
    "plan_read": "spec:DriverReadPlan"
+  },
+  "av_driver.rules.retry": {
+   "ceiling": "excluded:tested",
+   "retryable": "excluded:tested",
+   "schedule": "excluded:tested"
   },
   "av_plugins._shared": {
    "commit_scoped": "excluded:io",

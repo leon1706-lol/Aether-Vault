@@ -117,3 +117,53 @@ def test_capability_matches_the_lean_model():
         assert (list(got) if got else None) == want["negotiated"], (index, g)
         assert capability.negotiate(tuple(g["b"]), tuple(g["a"])) == got
     assert any(c["expected"]["negotiated"] is None for c in cases) and any(c["expected"]["negotiated"] for c in cases)
+
+
+def test_retry_matches_the_lean_model():
+    from av_driver.rules import retry
+
+    cases = load_cases("driver_retry")["cases"]
+    assert len(cases) >= 1500
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        assert retry.schedule(g["attempts"], g["base"], g["cap"], g["total"]) == want["schedule"], (index, g)
+        assert retry.retryable(g["status"]) is want["retryable"], (index, g)
+    assert any(c["expected"]["schedule"] for c in cases) and any(not c["expected"]["retryable"] for c in cases)
+
+
+def test_bandwidth_matches_the_lean_model():
+    from av_driver.rules import bandwidth
+
+    cases = load_cases("driver_bandwidth")["cases"]
+    assert len(cases) >= 1500
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        tokens, granted = bandwidth.run(g["burst"], g["rate"], g["tokens"], [tuple(e) for e in g["events"]])
+        assert (tokens, granted) == (want["tokens"], want["granted"]), (index, g)
+    assert any(c["expected"]["granted"] for c in cases)
+
+
+def test_admission_matches_the_lean_model():
+    from av_driver.rules import admission
+
+    cases = load_cases("driver_admission")["cases"]
+    assert len(cases) >= 1500
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        assert admission.admit(g["workers"], g["limit"], g["running"], g["inflight"], g["size"]) is want["start"], (index, g)
+        assert admission.pick(g["classes"]) == want["pick"], (index, g)
+    assert any(c["expected"]["start"] for c in cases) and any(not c["expected"]["start"] for c in cases)
+    assert any(c["expected"]["pick"] is None for c in cases) and any(c["expected"]["pick"] for c in cases)
+
+
+def test_coalesce_matches_the_lean_model():
+    from av_driver.rules import coalesce
+
+    cases = load_cases("driver_coalesce")["cases"]
+    assert len(cases) >= 1500
+    for index, case in enumerate(cases):
+        want = case["expected"]
+        state, effects = coalesce.run(coalesce.INIT, case["input"]["events"])
+        assert state == (want["waiters"], want["running"]) and effects == want["effects"], (index, case["input"])
+    flat = {e for c in cases for e in c["expected"]["effects"]}
+    assert flat == {"none", "start", "cancel", "deliver"}

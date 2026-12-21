@@ -50,7 +50,7 @@ attributes, semdiff, daemon protocol, rev-parse, GC mark. Out: I/O, network, num
 | MachineRemap, LeanInventory | `machine.py`, `domains/maths.py` |
 | QuantStats, Physics, Aero, Real | `domains/quant.py`, `physics.py`, `aero.py`; headline results over ℝ |
 | Cdc | C++ `CdcCutter` (`src/core.cpp`), differential through `aether_core` |
-| DriverReadPlan, DriverSnapshot, DriverServe, DriverPaths, DriverLifecycle, DriverIpcAuth, DriverConfig, DriverCapability | AV Driver rules `av_driver/rules/*.py` and `av_sdk.storage.cover_problem`: read planning, exact piece cover, serve-only-verified, safe name lookup, lifecycle and off switch, IPC replay guard |
+| DriverReadPlan, DriverSnapshot, DriverServe, DriverPaths, DriverLifecycle, DriverIpcAuth, DriverConfig, DriverCapability, DriverRetry, DriverBandwidth, DriverAdmission, DriverCoalesce | AV Driver rules `av_driver/rules/*.py` and `av_sdk.storage.cover_problem`: read planning, exact piece cover, serve-only-verified, safe name lookup, lifecycle and off switch, IPC replay guard, bounded retrying, rate limit, transfer admission, shared transfers |
 
 ## Inventory
 

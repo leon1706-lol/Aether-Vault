@@ -65,3 +65,51 @@ def test_a_replay_is_refused_while_fresh_and_when_stale():
     assert ipcauth.decide(5, 10, seen, 1, 100, 103, True)[0] == "replay"
     assert ipcauth.decide(5, 10, seen, 1, 100, 106, True)[0] == "stale"
     assert ipcauth.decide(5, 10, seen, 1, 100, 103, False)[0] == "bad_mac"
+
+
+def test_retry_schedule_edges():
+    from av_driver.rules import retry
+
+    assert retry.schedule(5, 250, 8000, 60000) == [250, 500, 1000, 2000]
+    assert retry.schedule(5, 250, 8000, 1750) == [250, 500, 1000]  # exactly the total is allowed, one more is not
+    assert retry.schedule(5, 250, 8000, 1749) == [250, 500]
+    assert retry.schedule(1, 250, 8000, 99999) == [] and retry.schedule(0, 250, 8000, 99999) == []
+    assert retry.schedule(12, 1000, 3000, 10**6) == [1000, 2000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000, 3000]
+    assert retry.ceiling(250, 8000, 0) == 250 and retry.ceiling(250, 8000, 10) == 8000
+    assert [retry.retryable(s) for s in (0, 200, 401, 403, 404, 408, 429, 500, 501, 502, 503, 504)] == [
+        True, False, False, False, False, True, True, True, False, True, True, True]
+
+
+def test_bandwidth_edges():
+    from av_driver.rules import bandwidth
+
+    assert bandwidth.step(100, 2, 40, ("tick", 10)) == (60, 0)
+    assert bandwidth.step(100, 2, 90, ("tick", 10)) == (100, 0)  # capped at the burst
+    assert bandwidth.step(100, 2, 50, ("take", 50)) == (0, 50)  # exactly what is there is granted
+    assert bandwidth.step(100, 2, 49, ("take", 50)) == (49, 0)  # all or nothing
+    assert bandwidth.run(100, 2, 100, [("take", 60), ("take", 60), ("tick", 10), ("take", 60)]) == (0, 120)
+    assert bandwidth.run(100, 2, 0, []) == (0, 0)
+
+
+def test_admission_edges():
+    from av_driver.rules import admission
+
+    assert admission.admit(2, 100, 1, 50, 50) is True and admission.admit(2, 100, 1, 50, 51) is False
+    assert admission.admit(2, 100, 2, 0, 1) is False  # no free worker
+    assert admission.admit(2, 100, 0, 0, 500) is True and admission.admit(2, 100, 1, 0, 500) is False  # oversized: alone only
+    assert admission.admit(0, 100, 0, 0, 1) is False
+    assert admission.pick([]) is None and admission.pick([2, 0, 1, 0]) == 1 and admission.pick([3, 3]) == 0
+    assert (admission.FOREGROUND, admission.WARM, admission.READAHEAD, admission.BACKGROUND) == (0, 1, 2, 3)
+
+
+def test_coalesce_edges():
+    from av_driver.rules import coalesce
+
+    assert coalesce.step((0, False), "join") == ((1, True), "start")
+    assert coalesce.step((1, True), "join") == ((2, True), "none")
+    assert coalesce.step((2, True), "leave") == ((1, True), "none")
+    assert coalesce.step((1, True), "leave") == ((0, False), "cancel")
+    assert coalesce.step((0, False), "leave") == ((0, False), "none")
+    assert coalesce.step((3, True), "finish") == ((0, False), "deliver")
+    assert coalesce.step((0, False), "finish") == ((0, False), "none")
+    assert coalesce.step((1, True), "nonsense") == ((1, True), "none")
