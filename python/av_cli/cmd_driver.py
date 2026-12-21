@@ -52,6 +52,8 @@ def _status_lines(data: dict) -> list[str]:
     if data["modules"]:
         lines.append("Modules: " + ", ".join(data["modules"]))
     lines.append(f"Profile: {data['profile']}")
+    if data.get("running"):
+        lines.append(f"The runtime is running (pid {data['pid']}).")
     if data["off"]:
         lines.append("It is switched off and uses no memory. Switch it on with: av driver on")
     elif data["phase"] == "inactive":
@@ -167,6 +169,35 @@ def driver_on() -> None:
     """Switch AV Driver on again; the earlier modules and settings come back."""
     data = _guard(require_driver().switch_on)
     _show(data, "driver on", _status_lines(data))
+
+
+@driver.command("start")
+def driver_start() -> None:
+    """Start the runtime now. It also starts by itself when something needs it, and ends when nothing does."""
+    data = _guard(require_driver().start)
+    _show(data, "driver start", [f"AV Driver runtime is running (pid {data['pid']}). It ends by itself when nothing is mounted."])
+
+
+@driver.command("stop")
+def driver_stop() -> None:
+    """End the runtime. Nothing in the repository or the cache changes."""
+    data = _guard(require_driver().stop)
+    _show(data, "driver stop", ["AV Driver runtime stopped." if data["was_running"] else "AV Driver runtime was not running."])
+
+
+@driver.command("restart")
+def driver_restart() -> None:
+    """Stop the runtime and start it again."""
+    data = _guard(require_driver().restart)
+    _show(data, "driver restart", [f"AV Driver runtime restarted (pid {data['pid']})."])
+
+
+@driver.command("logs")
+@click.option("--lines", default=50, show_default=True, help="How many of the last lines to show.")
+def driver_logs(lines: int) -> None:
+    """Show the end of the runtime's log."""
+    rows = require_driver().logs(lines)
+    _show({"lines": rows}, "driver logs", rows or ["The log is empty."])
 
 
 @driver.command("configure")

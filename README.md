@@ -52,7 +52,7 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 | At a glance | Count | Where to look |
 |---|---|---|
 | Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->51<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
-| Commands / exit codes | <!--fact:cli.commands-->374<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
+| Commands / exit codes | <!--fact:cli.commands-->378<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
 | Published JSON schemas | <!--fact:schemas.count-->16<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
 | Test files | <!--fact:tests.files-->346<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
 | Formal specs / theorems | <!--fact:formal.specs-->44<!--/fact--> / <!--fact:formal.theorems-->394<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
@@ -860,10 +860,14 @@ Optional AV Driver: open any version as a folder, with a shared verified cache. 
 - **`doctor`:** Check this machine and say what to do about each problem.
 - **`enable`:** Enable AV Driver, or only the named modules.
 - **`install`:** Install AV Driver.
+- **`logs`:** Show the end of the runtime's log.
 - **`modules`:** List the modules and whether each is enabled.
 - **`off`:** Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av driver on'.
 - **`on`:** Switch AV Driver on again; the earlier modules and settings come back.
+- **`restart`:** Stop the runtime and start it again.
+- **`start`:** Start the runtime now.
 - **`status`:** Show whether AV Driver is installed, active or switched off.
+- **`stop`:** End the runtime.
 - **`uninstall`:** Remove AV Driver's settings and state.
 
 #### `av edition`

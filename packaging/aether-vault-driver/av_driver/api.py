@@ -11,6 +11,7 @@ from typing import Any
 from av_driver import driver_version
 from av_driver.core import config as config_mod
 from av_driver.core import modules as catalogue
+from av_driver.core import runtime as runtime_mod
 from av_driver.core import state as state_mod
 from av_driver.core.files import driver_home
 from av_driver.errors import DriverError
@@ -24,6 +25,8 @@ def status() -> dict[str, Any]:
     out.update(version=driver_version(), home=str(driver_home()), profile=config["profile"],
                limits=config_mod.effective_limits(config), settings=config_mod.effective_settings(config),
                native=native_available(), filesystem=filesystem_drivers())
+    endpoint = runtime_mod.running()
+    out.update(running=endpoint is not None, pid=endpoint["pid"] if endpoint else None)
     return out
 
 
@@ -57,6 +60,7 @@ def uninstall(purge_cache: bool = False) -> dict[str, Any]:
     """Back to not installed. The cache stays unless `purge_cache`; the user's repositories are never touched."""
     import shutil
 
+    runtime_mod.stop_runtime()
     state_mod.uninstall()
     home = driver_home()
     removed = []
@@ -78,6 +82,8 @@ def enable(names: list[str] | None = None) -> dict[str, Any]:
 
 def disable(names: list[str] | None = None) -> dict[str, Any]:
     state_mod.disable(names)
+    if not names:
+        runtime_mod.stop_runtime()
     return status()
 
 
@@ -88,8 +94,44 @@ def modules() -> list[dict[str, Any]]:
 
 
 def switch_off() -> dict[str, Any]:
+    """Off means off: the switch is written first, so nothing can start again, then the runtime is ended."""
     state_mod.switch_off()
+    runtime_mod.stop_runtime()
     return status()
+
+
+def start() -> dict[str, Any]:
+    """Start the runtime now (it also starts by itself when something needs it)."""
+    runtime_mod.ensure_runtime()
+    return status()
+
+
+def stop() -> dict[str, Any]:
+    """End the runtime. Nothing in the repository or the cache changes."""
+    stopped = runtime_mod.stop_runtime()
+    return {**status(), "was_running": stopped}
+
+
+def restart() -> dict[str, Any]:
+    runtime_mod.stop_runtime()
+    return start()
+
+
+def runtime_info() -> dict[str, Any]:
+    """Ask the running runtime about itself (needs it to run)."""
+    from av_driver.core import ipc
+
+    with ipc.Client() as client:
+        return dict(client.call("info"))
+
+
+def logs(lines: int = 50) -> list[str]:
+    path = runtime_mod.log_path()
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return []
+    return text.splitlines()[-max(1, lines):]
 
 
 def switch_on() -> dict[str, Any]:

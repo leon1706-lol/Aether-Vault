@@ -369,6 +369,27 @@ def write_report(report_path: Path, tag: str, checks: list[tuple[str, tuple[bool
     report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def check_driver_release(repo_root: Path) -> tuple[bool, str]:
+    """AV Driver has its own version. `packaging/aether-vault-driver/VERSION` must be a plain X.Y.Z, its CHANGELOG must have
+    an entry for it, and the range AV Main requires (`aether-vault-driver>=A,<B`) must contain it, so that Main never reaches
+    PyPI asking for a Driver that does not exist."""
+    folder = repo_root / "packaging" / "aether-vault-driver"
+    try:
+        version = (folder / "VERSION").read_text(encoding="utf-8").strip()
+        changelog = (folder / "CHANGELOG.md").read_text(encoding="utf-8")
+        main_setup = (repo_root / "packaging" / "aether-vault" / "setup.py").read_text(encoding="utf-8")
+    except OSError as error:
+        return False, f"cannot read the Driver's release files: {error}"
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        return False, f"the Driver's VERSION ({version!r}) must be X.Y.Z"
+    if not re.search(rf"^## {re.escape(version)}\b", changelog, re.MULTILINE):
+        return False, f"packaging/aether-vault-driver/CHANGELOG.md has no '## {version}' entry"
+    wanted = re.search(r"aether-vault-driver>=(\d+),<(\d+)", main_setup)
+    if not wanted or not int(wanted.group(1)) <= int(version.split(".")[0]) < int(wanted.group(2)):
+        return False, f"AV Main's requirement on aether-vault-driver does not allow {version}"
+    return True, f"AV Driver {version} has a CHANGELOG entry and fits AV Main's requirement"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tag", required=True, help="The release tag being gated, e.g. v1.3.0")
@@ -404,6 +425,7 @@ def main() -> int:
     checks.append(("BENCHMARKS.md is fresh (MINOR-or-above releases)", check_benchmarks_fresh_on_minor(args.repo_root, args.tag)))
     checks.append(("CHANGELOG.md latest entry", check_changelog_latest_entry(args.repo_root)))
     checks.append(("CHANGELOG.md / VERSIONING.md are in sync with this tag", check_changelog_versioning_sync(args.repo_root, args.tag)))
+    checks.append(("AV Driver release files", check_driver_release(args.repo_root)))
 
     failed = False
     for name, (ok, detail) in checks:

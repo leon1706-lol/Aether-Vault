@@ -41,7 +41,7 @@ jobs:
         # actual event-driven path, not just its polling fallback.
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run test suite
         # Output tee'd to a log so the freshness check below can re-parse this same
@@ -109,7 +109,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Memory gate (opt-in, warn-only)
         env:
@@ -151,7 +151,7 @@ jobs:
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run test suite (coverage-gated, slowest 25 reported)
         env:
@@ -214,7 +214,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run only registered-flaky tests (non-gating)
         # pytest exits 5 ("no tests collected") when the -m filter matches nothing,
@@ -244,7 +244,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Contract matrix + exit codes + CI policy
         env:
@@ -266,7 +266,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Measure and gate
         run: |
@@ -303,7 +303,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Per-revision upgrade -> downgrade -> re-upgrade drill
         env:
@@ -347,7 +347,7 @@ jobs:
         # diagnostic. Same flag release.yml sets for the same reason.
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
         env:
           AV_REQUIRE_LAUNCHER: "1"
 
@@ -422,7 +422,7 @@ jobs:
         # on CPU). [sign] so the signed-commit gate (tests/test_signing.py) runs here rather than skipping.
         run: |
           pip install --require-hashes --extra-index-url https://download.pytorch.org/whl/cpu -r requirements/ci/build.txt -r requirements/ci/dev-plugins.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run framework-plugin tests (+ signed-commit gate)
         run: pytest tests/test_plugins.py tests/test_signing.py -v --cov=python --cov-fail-under=0
@@ -527,7 +527,7 @@ jobs:
         # against live Postgres+Redis -- test_server.py importorskip()s it when absent.
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-server.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Start aether-vault-server (for the real-wire test)
         env:
@@ -638,7 +638,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Install xmlsec1 (pysaml2 verifies assertion signatures with it)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xmlsec1
@@ -668,7 +668,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Create a kind cluster without the default CNI
         uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
@@ -748,7 +748,7 @@ jobs:
         if: steps.tenants.outputs.enabled == 'true'
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run the hosted-IdP tests
         if: steps.tenants.outputs.enabled == 'true'
@@ -824,7 +824,7 @@ jobs:
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run av_server tests against live native Postgres + Memurai
         shell: pwsh
@@ -889,7 +889,7 @@ jobs:
         # [sign] so e2e Phase J (signed roundtrip) runs; cryptography is a small wheel.
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run end-to-end scenario suite (real CLI ↔ real server)
         shell: bash
@@ -950,7 +950,7 @@ jobs:
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run end-to-end scenario suite with chaos drills (Phases A-N)
         shell: bash
@@ -1152,7 +1152,7 @@ jobs:
       - name: Install Aether-Vault (for the av CLI used by release_smoke.sh)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Build the engine image locally (no push)
         run: docker build --target engine -t aether-vault-engine:preview .
@@ -1195,6 +1195,7 @@ jobs:
           pip install --require-hashes -r requirements/ci/tools-build.txt
           python -m build
           python -m build packaging/aether-vault --outdir dist-meta
+          python -m build packaging/aether-vault-driver --outdir dist-meta
           twine check dist/* dist-meta/*
 
       - name: Upload dist artifacts
@@ -1342,7 +1343,7 @@ jobs:
       - name: Install Aether-Vault (for the av CLI used by webui/e2e/seed_data.py)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Start aether-vault-server
         env:
@@ -1570,7 +1571,7 @@ jobs:
 
       - run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt -r requirements/ci/docs.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Generated reference pages and nav are fresh
         run: python scripts/build_docs.py --check
@@ -1590,7 +1591,7 @@ jobs:
 
       - run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt -r requirements/ci/docs.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Repo guards (links, facts, module-has-test, verification matrix, CI map, badges)
         run: python -m pytest tests/test_docs_links.py tests/test_docs_facts.py tests/test_module_has_test.py tests/test_verification_matrix.py tests/test_build_docs.py tests/test_badge_scripts.py tests/test_readme_badges.py tests/test_ci_map.py tests/test_ci_policy.py -q -p no:randomly
@@ -1608,7 +1609,7 @@ jobs:
 
       - run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sci.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Differential, drift, no-sorry and inventory tests
         run: python -m pytest tests/test_formal_*.py -q -p no:randomly
@@ -1747,7 +1748,7 @@ jobs:
       - name: Build both wheels
         run: |
           python -m pip install --require-hashes -r requirements/ci/build.txt
-          python -m pip wheel --no-deps --no-build-isolation -w wheelhouse . ./packaging/aether-vault
+          python -m pip wheel --no-deps --no-build-isolation -w wheelhouse . ./packaging/aether-vault ./packaging/aether-vault-driver
 
       - name: Install AV Lite into its own virtualenv
         run: |
@@ -1788,7 +1789,7 @@ jobs:
       - name: Build both wheels
         run: |
           python -m pip install --require-hashes -r requirements/ci/build.txt
-          python -m pip wheel --no-deps --no-build-isolation -w wheelhouse . ./packaging/aether-vault
+          python -m pip wheel --no-deps --no-build-isolation -w wheelhouse . ./packaging/aether-vault ./packaging/aether-vault-driver
 
       - name: AV Main from the wheelhouse, plain and with every extra
         env:
@@ -1841,7 +1842,7 @@ jobs:
       - name: Build both wheels
         run: |
           python -m pip install --require-hashes -r requirements/ci/build.txt
-          python -m pip wheel --no-deps --no-build-isolation -w wheelhouse . ./packaging/aether-vault
+          python -m pip wheel --no-deps --no-build-isolation -w wheelhouse . ./packaging/aether-vault ./packaging/aether-vault-driver
 
       - name: A registry from an AV Main virtualenv
         env:
@@ -1877,7 +1878,7 @@ jobs:
       - name: Record AV Lite's footprint and timings (budgets hold on the owner's desktop, not here)
         run: |
           python -m pip install --require-hashes -r requirements/ci/dev.txt
-          python -m pip install --no-deps --no-build-isolation -e . -e ./packaging/aether-vault
+          python -m pip install --no-deps --no-build-isolation -e . -e ./packaging/aether-vault -e ./packaging/aether-vault-driver
           python -m venv "$RUNNER_TEMP/measure" && "$RUNNER_TEMP/measure/bin/pip" install wheelhouse/aether_vault_lite-*.whl
           av benchmark --lite --record-only --repeat 1 --venv "$RUNNER_TEMP/measure" --save-json lite-budgets-ci.json \
             | tee -a "$GITHUB_STEP_SUMMARY"
@@ -1987,7 +1988,7 @@ jobs:
           AV_SANITIZE: ${{ matrix.sanitizer }}
         run: |
           python -m pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          python -m pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          python -m pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run the native-core tests under the sanitizer
         env:

@@ -4019,6 +4019,29 @@
   {
    "path": [
     "driver",
+    "logs"
+   ],
+   "help": "Show the end of the runtime's log.",
+   "params": [
+    {
+     "name": "lines",
+     "kind": "option",
+     "type": "int",
+     "required": false,
+     "multiple": false,
+     "flag": "--lines",
+     "help": "How many of the last lines to show."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
     "modules"
    ],
    "help": "List the modules and whether each is enabled.",
@@ -4068,11 +4091,50 @@
   {
    "path": [
     "driver",
+    "restart"
+   ],
+   "help": "Stop the runtime and start it again.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "start"
+   ],
+   "help": "Start the runtime now.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
     "status"
    ],
    "help": "Show whether AV Driver is installed, active or switched off.",
    "params": [],
    "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "stop"
+   ],
+   "help": "End the runtime.",
+   "params": [],
+   "destructive": true,
    "bridge": true,
    "section": "Operations",
    "exempt": null,

@@ -1125,9 +1125,14 @@
    "enable": "excluded:tested",
    "filesystem_drivers": "excluded:io",
    "install": "excluded:tested",
+   "logs": "excluded:tested",
    "modules": "excluded:tested",
    "native_available": "excluded:io",
+   "restart": "excluded:tested",
+   "runtime_info": "excluded:io",
+   "start": "excluded:tested",
    "status": "excluded:tested",
+   "stop": "excluded:tested",
    "switch_off": "excluded:tested",
    "switch_on": "excluded:tested",
    "uninstall": "excluded:io"
@@ -1149,9 +1154,30 @@
    "driver_home": "excluded:io",
    "read_versioned": "excluded:io"
   },
+  "av_driver.core.ipc": {
+   "_body": "excluded:tested",
+   "load_secret": "excluded:io",
+   "read_endpoint": "excluded:tested",
+   "run_dir": "excluded:io",
+   "sign_answer": "excluded:crypto-primitive",
+   "sign_request": "excluded:crypto-primitive",
+   "write_endpoint": "excluded:io"
+  },
   "av_driver.core.modules": {
    "closure": "excluded:tested",
    "dependents": "excluded:tested"
+  },
+  "av_driver.core.runtime": {
+   "ensure_runtime": "excluded:io",
+   "idle_seconds": "excluded:io",
+   "lock_path": "excluded:io",
+   "log_path": "excluded:io",
+   "main": "excluded:tested",
+   "pid_alive": "excluded:io",
+   "running": "excluded:tested",
+   "spawn": "excluded:io",
+   "stop_runtime": "excluded:io",
+   "take_lock": "excluded:io"
   },
   "av_driver.core.state": {
    "_apply": "spec:DriverLifecycle",

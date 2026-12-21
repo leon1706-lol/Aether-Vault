@@ -35,7 +35,7 @@ jobs:
         run: |
           pip install --require-hashes -r requirements/ci/tools-security.txt
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-audit.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault >/dev/null
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver >/dev/null
           # A GPL or AGPL package in what is shipped would change what the product's license can promise.
           python scripts/check_licenses.py
           # --strict would also fail on pip-audit's own inability to find a fix version

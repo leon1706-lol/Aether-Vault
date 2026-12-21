@@ -151,6 +151,8 @@ def _edition_checks(repo_root: Path, cfg: dict, ok, warn) -> None:
     elif info["main_installed"] and versions.get("aether-vault") not in (None, versions.get("aether-vault-lite")):
         warn(f"`aether-vault` {versions['aether-vault']} and `aether-vault-lite` {versions['aether-vault-lite']} "
              "differ: run `pip install --upgrade aether-vault`")
+    if versions.get("aether-vault-driver"):
+        ok(f"AV Driver {versions['aether-vault-driver']} is installed (it stays off until `av driver enable`)")
     hint = low_memory_hint()
     if hint:
         ok(hint)

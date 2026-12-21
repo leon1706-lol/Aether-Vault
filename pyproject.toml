@@ -49,6 +49,10 @@ dependencies = [
 # distribution in packaging/aether-vault/deps.json. Only what developing and measuring this code needs lives here.
 # ed25519 signing is built into this distribution; the name stays so `[sign]` keeps resolving.
 sign = []
+# AV Driver (optional, off until enabled). `driver-compute` and `driver-container` add the heavier pieces its modules can use.
+driver = ["aether-vault-driver>=1,<2"]
+driver-compute = ["aether-vault-driver>=1,<2", "numpy>=1.26", "safetensors>=0.4"]
+driver-container = ["aether-vault-driver>=1,<2", "grpcio>=1.60", "protobuf>=4.25"]
 # `build` (PEP 517 frontend): tests/test_wheel_packaging.py shells out to `python -m build --wheel` to inspect the real
 # artifact. `setuptools`/`setuptools-scm` are needed in the persistent environment for that build (`--no-isolation`) and
 # for tests/test_setup_launcher_fallback.py.
@@ -195,6 +199,8 @@ av_server = ["plans.json", "license_keys.json", "mail_templates/*.txt"]
 [tool.setuptools_scm]
 write_to = "python/av_cli/_version.py"
 fallback_version = "0.0.0.dev0"
+# `driver-v*` tags belong to AV Driver and must never become Aether-Vault's version.
+git_describe_command = ["git", "describe", "--dirty", "--tags", "--long", "--match", "v[0-9]*"]
 
 [tool.cibuildwheel]
 build = "cp310-* cp311-* cp312-* cp313-* cp314-*"

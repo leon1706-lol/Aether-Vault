@@ -141,3 +141,20 @@ def test_the_windows_filesystem_step_in_json_mode_only_explains(monkeypatch):
     monkeypatch.setattr(cmd_driver.subprocess, "run", lambda *a, **k: pytest.fail("must not run anything"))
     out = run("install", "--filesystem", "--yes", json_mode=True)
     assert out.exit_code == 0 and "Run this yourself: winget install dokan-dev.Dokany" in data(out)["filesystem_help"]
+
+
+def test_start_stop_restart_and_logs_through_the_cli(monkeypatch):
+    monkeypatch.setenv("AV_DRIVER_IDLE_SECONDS", "30")
+    run("enable")
+    started = run("start", json_mode=True)
+    assert started.exit_code == 0 and data(started)["running"] is True
+    assert "pid" in run("start").output and "running" in run("status").output
+    assert run("restart", json_mode=True).exit_code == 0
+    assert "restarted" in run("restart").output
+    assert data(run("stop", json_mode=True))["was_running"] is True
+    assert "was not running" in run("stop").output
+    assert "stopped" in (run("start").output and run("stop").output)
+    assert run("logs").exit_code == 0 and data(run("logs", "--lines", "5", json_mode=True))["lines"] is not None
+    run("off")
+    refused = run("start", json_mode=True)
+    assert refused.exit_code == 28 and json.loads(refused.output)["error"]["code"] == "driver_required"

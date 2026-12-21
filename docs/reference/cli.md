@@ -2068,10 +2068,14 @@ Commands:
   doctor     Check this machine and say what to do about each problem.
   enable     Enable AV Driver, or only the named modules.
   install    Install AV Driver.
+  logs       Show the end of the runtime's log.
   modules    List the modules and whether each is enabled.
   off        Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av...
   on         Switch AV Driver on again; the earlier modules and settings come back.
+  restart    Stop the runtime and start it again.
+  start      Start the runtime now.
   status     Show whether AV Driver is installed, active or switched off.
+  stop       End the runtime.
   uninstall  Remove AV Driver's settings and state.
 ```
 
@@ -2146,6 +2150,20 @@ Options:
   --help        Show this message and exit.
 ```
 
+### `av driver logs`
+
+Edition: AV Lite
+
+```text
+Usage: av driver logs [OPTIONS]
+
+  Show the end of the runtime's log.
+
+Options:
+  --lines INTEGER  How many of the last lines to show.  [default: 50]
+  --help           Show this message and exit.
+```
+
 ### `av driver modules`
 
 Edition: AV Lite
@@ -2186,6 +2204,33 @@ Options:
   --help  Show this message and exit.
 ```
 
+### `av driver restart`
+
+Edition: AV Lite
+
+```text
+Usage: av driver restart [OPTIONS]
+
+  Stop the runtime and start it again.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver start`
+
+Edition: AV Lite
+
+```text
+Usage: av driver start [OPTIONS]
+
+  Start the runtime now. It also starts by itself when something needs it, and ends when nothing
+  does.
+
+Options:
+  --help  Show this message and exit.
+```
+
 ### `av driver status`
 
 Edition: AV Lite
@@ -2194,6 +2239,19 @@ Edition: AV Lite
 Usage: av driver status [OPTIONS]
 
   Show whether AV Driver is installed, active or switched off. Starts nothing.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver stop`
+
+Edition: AV Lite
+
+```text
+Usage: av driver stop [OPTIONS]
+
+  End the runtime. Nothing in the repository or the cache changes.
 
 Options:
   --help  Show this message and exit.

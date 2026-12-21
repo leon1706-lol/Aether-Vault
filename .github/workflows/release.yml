@@ -39,7 +39,7 @@ jobs:
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run the release gate
         env:
@@ -157,6 +157,7 @@ jobs:
         run: |
           python -m pip install --require-hashes -r requirements/ci/tools-build.txt
           python -m build packaging/aether-vault --outdir dist-meta
+          python -m build packaging/aether-vault-driver --outdir dist-meta
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -319,6 +320,18 @@ jobs:
         with:
           name: meta-dist
           path: dist
+
+      # AV Main requires aether-vault-driver, so the Driver must be on PyPI before Main is. It has its own version and may
+      # already be there from an earlier release, hence skip-existing for this first upload only.
+      - name: Separate the Driver files
+        run: |
+          mkdir dist-driver
+          mv dist/aether_vault_driver-* dist-driver/
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist-driver/
+          skip-existing: true
 
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
 
@@ -683,7 +696,7 @@ jobs:
       - name: Install Aether-Vault (for the av CLI used by release_smoke.sh, called by rollback_drill.sh)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
