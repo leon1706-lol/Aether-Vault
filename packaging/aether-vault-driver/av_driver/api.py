@@ -17,7 +17,12 @@ from av_driver.core import modules as catalogue
 from av_driver.core import runtime as runtime_mod
 from av_driver.core import state as state_mod
 from av_driver.core.files import driver_home
+from av_driver.cache import warm as warm_mod
+from av_driver.cache.memory import MemoryCache
+from av_driver.cache.service import ObjectService
+from av_driver.cache.store import Cache
 from av_driver.errors import DriverError
+from av_driver.io.engine import Engine
 from av_driver.fs import mountpoint
 
 
@@ -193,6 +198,84 @@ def capabilities(edition: str = "lite", repository_ok: bool | None = None, remot
 CLASSES = ("local repository", "remote connectivity", "permissions", "cache", "filesystem adapter", "version compatibility", "storage format")
 
 
+def open_cache() -> Cache:
+    """The disk cache with the configured budget, free-space floor and verification mode."""
+    config = config_mod.load()
+    limits, settings = config_mod.effective_limits(config), config_mod.effective_settings(config)
+    return Cache(driver_home() / "cache", budget_bytes=int(limits["disk_cache_gb"] * 2**30), min_free_bytes=int(limits.get("min_free_gb", 0) * 2**30),
+                 verify=str(settings["cache.verify"]))
+
+
+def cache_stats() -> dict[str, Any]:
+    cache = open_cache()
+    try:
+        return cache.stats()
+    finally:
+        cache.close()
+
+
+def cache_clear() -> dict[str, Any]:
+    """Drops every cached object that is not pinned or open. Returns what was dropped."""
+    cache = open_cache()
+    try:
+        before = cache.used()
+        dropped = cache.evict(0)
+        return {"dropped": len(dropped), "freed_bytes": before - cache.used()}
+    finally:
+        cache.close()
+
+
+def cache_verify() -> dict[str, Any]:
+    cache = open_cache()
+    try:
+        return cache.verify_all()
+    finally:
+        cache.close()
+
+
+def cache_pin(name: str, digests: list[str], unpin: bool = False) -> dict[str, Any]:
+    cache = open_cache()
+    try:
+        for digest in digests:
+            cache.path_of(digest)  # refuses anything that is not a digest
+            if unpin:
+                cache.unpin(name, digest)
+            else:
+                cache.pin(name, digest)
+        if unpin and not digests:
+            cache.unpin(name)
+        return {"name": name, "digests": digests, "unpinned": unpin}
+    finally:
+        cache.close()
+
+
+def cache_warm(repository: Any, scope: str, ref: str, paths: list[str] | None = None, layers: list[str] | None = None) -> dict[str, Any]:
+    """Downloads the pieces of `ref` (all files, or the chosen paths and layers) into the cache. `repository` comes from
+    `av_sdk.storage.open_repository` or `open_remote`; `scope` names who is allowed to read what arrives."""
+    snapshot = repository.resolve(ref)
+    needed = warm_mod.pieces_for(snapshot, paths or (), layers or ())
+    cache = open_cache()
+    limits = config_mod.effective_limits(config_mod.load())
+    engine = Engine(repository.objects, cache.partial_dir(), workers=int(limits["workers"]), inflight_bytes=int(limits["inflight_mb"]) << 20,
+                    bytes_per_second=(int(limits["bandwidth_mbps"]) * 125_000) if limits.get("bandwidth_mbps") else None)
+    try:
+        service = ObjectService(cache, engine, scope, MemoryCache(0))
+        cached = [d for d in needed if cache.may_read(scope, d)]
+        futures = service.warm(needed)
+        failed = []
+        for future in futures:
+            try:
+                future.result()
+            except Exception as exc:
+                failed.append(str(exc))
+        fetched = len(futures) - len(failed)
+        return {"commit": snapshot.commit, "files": len(snapshot.files), "pieces": len(needed), "already_cached": len(cached),
+                "fetched": fetched, "failed": failed, "bytes": sum(needed.values()), "ok": not failed}
+    finally:
+        engine.close()
+        cache.close()
+
+
 def mount(path: str, repo_root: str | None = None, **options: Any) -> dict[str, Any]:
     """Mount a snapshot at `path`. The checks come in the order a user can fix them: the mount point, the module, the
     filesystem driver, the compiled part."""
@@ -274,7 +357,7 @@ def doctor(context: dict[str, Any] | None = None, fix: bool = False) -> dict[str
     except OSError as error:
         check("permissions", "driver folder", False, f"{home} is not writable: {error}", "fix the folder's permissions")
     secret = ipc.run_dir() / "secret"
-    if secret.is_file() and sys.platform != "win32":
+    if secret.is_file() and sys.platform != "win32":  # pragma: no cover - POSIX file modes, tested on Linux CI
         mode = secret.stat().st_mode & 0o077
         check("permissions", "runtime secret", mode == 0, "only you can read the runtime secret" if mode == 0 else "other users can read the runtime secret",
               "" if mode == 0 else f"chmod 600 {secret}")

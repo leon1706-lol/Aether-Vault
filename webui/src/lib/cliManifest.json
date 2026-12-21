@@ -3885,6 +3885,181 @@
   {
    "path": [
     "driver",
+    "cache",
+    "clear"
+   ],
+   "help": "Drop every cached object that is not pinned or in use.",
+   "params": [
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Do not ask for confirmation."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "cache",
+    "pin"
+   ],
+   "help": "Keep objects in the cache: they are never evicted while pinned under NAME.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "digests",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": true
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "cache",
+    "stats"
+   ],
+   "help": "The same numbers as status, for scripts.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "cache",
+    "status"
+   ],
+   "help": "Size, entries, pins, grants and damaged entries.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "cache",
+    "unpin"
+   ],
+   "help": "Let objects be evicted again.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "digests",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": true
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "cache",
+    "verify"
+   ],
+   "help": "Re-hash every cached object and set damaged ones aside.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "cache",
+    "warm"
+   ],
+   "help": "Download a version's data into the cache ahead of time.",
+   "params": [
+    {
+     "name": "repo",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--repo",
+     "help": "A local folder, remote://NAME, or remote://REMOTE/NAME."
+    },
+    {
+     "name": "ref",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--ref",
+     "help": "Branch, tag or commit. Default: HEAD of a local folder, main of a registry project."
+    },
+    {
+     "name": "paths",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--path",
+     "help": "Only these files or folders (globs allowed)."
+    },
+    {
+     "name": "layers",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--layer",
+     "help": "Only these layers of layered files such as safetensors."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
     "capabilities"
    ],
    "help": "What AV Driver can do here, by layer: the Driver, the edition, this repository and its remote.",

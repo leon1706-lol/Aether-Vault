@@ -14,7 +14,7 @@ def _is_link(path: Path) -> bool:
         info = os.lstat(path)
     except OSError:
         return False
-    if stat.S_ISLNK(info.st_mode):
+    if stat.S_ISLNK(info.st_mode):  # pragma: no cover - POSIX symlinks; Windows junctions take the branch below
         return True
     return bool(getattr(info, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400))
 
@@ -45,7 +45,7 @@ def problem(path: str | os.PathLike[str], repo_root: str | os.PathLike[str] | No
             return f"{resolved} exists and is not a folder"
         if any(resolved.iterdir()):
             return f"{resolved} is not empty"
-        if sys.platform != "win32" and os.stat(resolved).st_uid != os.getuid():
+        if sys.platform != "win32" and os.stat(resolved).st_uid != os.getuid():  # pragma: no cover - POSIX ownership, tested on Linux CI
             return f"{resolved} belongs to another user"
     elif not resolved.parent.is_dir():
         return f"the folder {resolved.parent} does not exist"

@@ -2063,6 +2063,7 @@ Options:
   --help  Show this message and exit.
 
 Commands:
+  cache         The verified object cache.
   capabilities  What AV Driver can do here, by layer: the Driver, the edition, this repository...
   configure     Choose a profile or set single limits.
   disable       Disable the named modules, or all of AV Driver without names.
@@ -2078,6 +2079,124 @@ Commands:
   status        Show whether AV Driver is installed, active or switched off.
   stop          End the runtime.
   uninstall     Remove AV Driver's settings and state.
+```
+
+### `av driver cache`
+
+Edition: AV Lite
+
+```text
+Usage: av driver cache [OPTIONS] COMMAND [ARGS]...
+
+  The verified object cache.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  clear   Drop every cached object that is not pinned or in use.
+  pin     Keep objects in the cache: they are never evicted while pinned under NAME.
+  stats   The same numbers as status, for scripts.
+  status  Size, entries, pins, grants and damaged entries.
+  unpin   Let objects be evicted again.
+  verify  Re-hash every cached object and set damaged ones aside.
+  warm    Download a version's data into the cache ahead of time.
+```
+
+#### `av driver cache clear`
+
+Edition: AV Lite
+
+```text
+Usage: av driver cache clear [OPTIONS]
+
+  Drop every cached object that is not pinned or in use. Your repositories are not touched.
+
+Options:
+  --yes   Do not ask for confirmation.
+  --help  Show this message and exit.
+```
+
+#### `av driver cache pin`
+
+Edition: AV Lite
+
+```text
+Usage: av driver cache pin [OPTIONS] NAME DIGESTS...
+
+  Keep objects in the cache: they are never evicted while pinned under NAME.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver cache stats`
+
+Edition: AV Lite
+
+```text
+Usage: av driver cache stats [OPTIONS]
+
+  The same numbers as status, for scripts.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver cache status`
+
+Edition: AV Lite
+
+```text
+Usage: av driver cache status [OPTIONS]
+
+  Size, entries, pins, grants and damaged entries.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver cache unpin`
+
+Edition: AV Lite
+
+```text
+Usage: av driver cache unpin [OPTIONS] NAME [DIGESTS]...
+
+  Let objects be evicted again. Without digests, everything pinned under NAME.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver cache verify`
+
+Edition: AV Lite
+
+```text
+Usage: av driver cache verify [OPTIONS]
+
+  Re-hash every cached object and set damaged ones aside.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver cache warm`
+
+Edition: AV Lite
+
+```text
+Usage: av driver cache warm [OPTIONS]
+
+  Download a version's data into the cache ahead of time.
+
+Options:
+  --repo TEXT   A local folder, remote://NAME, or remote://REMOTE/NAME.  [required]
+  --ref TEXT    Branch, tag or commit. Default: HEAD of a local folder, main of a registry project.
+  --path TEXT   Only these files or folders (globs allowed).
+  --layer TEXT  Only these layers of layered files such as safetensors.
+  --help        Show this message and exit.
 ```
 
 ### `av driver capabilities`

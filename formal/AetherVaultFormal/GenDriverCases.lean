@@ -10,6 +10,8 @@ import AetherVaultFormal.DriverRetry
 import AetherVaultFormal.DriverBandwidth
 import AetherVaultFormal.DriverAdmission
 import AetherVaultFormal.DriverCoalesce
+import AetherVaultFormal.DriverEvict
+import AetherVaultFormal.DriverGrants
 import Lean.Data.Json
 
 /-!
@@ -352,11 +354,59 @@ def coalesceCases : Gen Json := do
       ("expected", Json.mkObj [("waiters", toJson s.waiters), ("running", toJson s.running), ("effects", toJson fx)])]]
   return file "driver_coalesce" ["AetherVaultFormal/DriverCoalesce.lean"] cases
 
+/-! ### driver_evict -/
+
+open DriverEvict in
+def evictCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:1800] do
+    let n ← nextNat 9
+    let mut raw : List Json := []
+    let mut es : List Entry := []
+    let mut total := 0
+    for i in [0:n] do
+      let size ← nextNat 40
+      let prot ← nextNat 3
+      es := es ++ [(i, size, prot == 0)]
+      total := total + size
+      raw := raw ++ [Json.arr #[toJson size, toJson (prot == 0)]]
+    let target ← nextNat (total + 10)
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("entries", Json.arr raw.toArray), ("target", toJson target)]),
+      ("expected", Json.mkObj [("dropped", toJson ((go target total es).map (·.1)))])]]
+  return file "driver_evict" ["AetherVaultFormal/DriverEvict.lean"] cases
+
+/-! ### driver_grants -/
+
+open DriverGrants in
+def grantsCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:1800] do
+    let n ← nextNat 8
+    let mut gs : List Grant := []
+    let mut raw : List Json := []
+    for _ in [0:n] do
+      let s ← nextNat 3
+      let d ← nextNat 4
+      let e ← nextNat 20
+      gs := gs ++ [(s, d, e)]
+      raw := raw ++ [Json.arr #[toJson s, toJson d, toJson e]]
+    let scope ← nextNat 3
+    let digest ← nextNat 4
+    let now ← nextNat 22
+    let enc (xs : List Grant) : Json := Json.arr (xs.map (fun g => Json.arr #[toJson g.1, toJson g.2.1, toJson g.2.2])).toArray
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("grants", Json.arr raw.toArray), ("scope", toJson scope), ("digest", toJson digest), ("now", toJson now)]),
+      ("expected", Json.mkObj [("allowed", toJson (allowed gs scope digest now)), ("revoked", enc (revoke gs scope)),
+                               ("expired", enc (expire gs now))])]]
+  return file "driver_grants" ["AetherVaultFormal/DriverGrants.lean"] cases
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
    ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases),
    ("driver_retry", retryCases), ("driver_bandwidth", bandwidthCases),
-   ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases)]
+   ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases),
+   ("driver_evict", evictCases), ("driver_grants", grantsCases)]
 
 end AetherVaultFormal.GenDriverCases
 

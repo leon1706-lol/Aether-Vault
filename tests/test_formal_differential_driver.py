@@ -167,3 +167,29 @@ def test_coalesce_matches_the_lean_model():
         assert state == (want["waiters"], want["running"]) and effects == want["effects"], (index, case["input"])
     flat = {e for c in cases for e in c["expected"]["effects"]}
     assert flat == {"none", "start", "cancel", "deliver"}
+
+
+def test_eviction_matches_the_lean_model():
+    from av_driver.rules import eviction
+
+    cases = load_cases("driver_evict")["cases"]
+    assert len(cases) >= 1500
+    for index, case in enumerate(cases):
+        g = case["input"]
+        entries = [(size, prot) for size, prot in g["entries"]]
+        assert eviction.plan(entries, g["target"]) == case["expected"]["dropped"], (index, g)
+    assert any(c["expected"]["dropped"] for c in cases) and any(not c["expected"]["dropped"] for c in cases)
+
+
+def test_grants_match_the_lean_model():
+    from av_driver.rules import grants
+
+    cases = load_cases("driver_grants")["cases"]
+    assert len(cases) >= 1500
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        table = [tuple(x) for x in g["grants"]]
+        assert grants.allowed(table, g["scope"], g["digest"], g["now"]) is want["allowed"], (index, g)
+        assert grants.revoke(table, g["scope"]) == [tuple(x) for x in want["revoked"]], (index, g)
+        assert grants.expire(table, g["now"]) == [tuple(x) for x in want["expired"]], (index, g)
+    assert any(c["expected"]["allowed"] for c in cases) and any(not c["expected"]["allowed"] for c in cases)

@@ -18,6 +18,7 @@ TABLE: dict[str, tuple[str, int, str | None, str | None]] = {
     "access_denied": ("tenant_denied", 22, "EACCES", "STATUS_ACCESS_DENIED"),
     "read_only": ("validation", 15, "EROFS", "STATUS_MEDIA_WRITE_PROTECTED"),
     "disk_full": ("validation", 15, "ENOSPC", "STATUS_DISK_FULL"),
+    "quota_exceeded": ("validation", 15, "EDQUOT", "STATUS_QUOTA_EXCEEDED"),
     "branch_moved": ("merge_conflict", 14, None, None),
     "format_unsupported": ("format_unsupported", 25, None, None),
     "validation": ("validation", 15, None, None),

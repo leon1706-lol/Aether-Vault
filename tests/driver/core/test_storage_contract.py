@@ -282,7 +282,7 @@ def test_the_signature_snapshot_only_changes_with_a_contract_bump():
     golden = ROOT / "tests" / "driver" / "core" / "storage_signatures.txt"
     # A change here is a contract change: bump CONTRACT_VERSION when it is not additive, then rewrite the file with
     # `python -c "from av_sdk import storage; open(<this file>, 'wb').write(storage.dump_signatures().encode())"`.
-    assert text == golden.read_bytes().decode("utf-8")
+    assert text == golden.read_bytes().decode("utf-8").replace("\r\n", "\n")  # a checkout may convert line endings
     assert storage.CONTRACT_VERSION == (1, 0)
 
 

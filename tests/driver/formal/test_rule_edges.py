@@ -113,3 +113,26 @@ def test_coalesce_edges():
     assert coalesce.step((3, True), "finish") == ((0, False), "deliver")
     assert coalesce.step((0, False), "finish") == ((0, False), "none")
     assert coalesce.step((1, True), "nonsense") == ((1, True), "none")
+
+
+def test_eviction_edges():
+    from av_driver.rules import eviction
+
+    entries = [(12, False), (8, True), (10, False), (5, False)]
+    assert eviction.plan(entries, 10) == [0, 2, 3]  # 35 -> 23 -> 13 -> 8: the last drop is needed because 13 is still over
+    assert eviction.plan(entries, 100) == []
+    assert eviction.plan([(5, False)], 5) == [] and eviction.plan([(6, False)], 5) == [0]
+    assert eviction.plan([(5, True), (5, True)], 0) == []  # protected entries stay even over budget
+    assert eviction.plan([], 0) == []
+    assert eviction.plan([(3, False), (4, False)], 0) == [0, 1]
+    assert eviction.plan([(0, False), (0, False)], 0) == []
+
+
+def test_grants_edges():
+    from av_driver.rules import grants
+
+    table = [("a", "x", 100), ("b", "y", 50)]
+    assert grants.allowed(table, "a", "x", 99) is True and grants.allowed(table, "a", "x", 100) is False
+    assert grants.allowed(table, "b", "x", 0) is False and grants.allowed(table, "a", "y", 0) is False
+    assert grants.revoke(table, "a") == [("b", "y", 50)]
+    assert grants.expire(table, 50) == [("a", "x", 100)] and grants.expire(table, 49) == table

@@ -1,0 +1,313 @@
+"""The on-disk object cache.
+
+Files are the truth: `objects/<hh>/<rest>` holds the raw verified bytes of one object. The SQLite index (`index.sqlite`) holds
+what can be rebuilt or is about rights: sizes, use counts, pins and the grants that say which scope may read what. A rebuilt
+index has no grants, so losing it never widens anyone's access."""
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import os
+import shutil
+import sqlite3
+import threading
+import time
+from collections.abc import Callable, Iterator
+from pathlib import Path
+from typing import Any
+
+from av_driver.errors import DriverError
+from av_driver.rules import eviction, grants
+
+HIGH, LOW = 0.95, 0.85  # start dropping at 95% of the budget, stop at 85%
+GRANT_SECONDS = 7 * 24 * 3600
+VERIFY_MODES = ("session", "always", "stamp")
+_SCHEMA = """
+create table if not exists objects(digest text primary key, size integer not null, atime real not null, hits integer not null default 0,
+  priority integer not null default 0, mtime_ns integer not null default 0);
+create table if not exists grants(scope text not null, digest text not null, expires integer not null, primary key(scope, digest));
+create table if not exists pins(name text not null, digest text not null, primary key(name, digest));
+create table if not exists quotas(scope text primary key, bytes integer not null);
+"""
+
+
+def _hash_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as handle:
+        while block := handle.read(1 << 20):
+            h.update(block)
+    return h.hexdigest()
+
+
+class Lease:
+    """An open object. While any lease exists the entry is protected from eviction."""
+
+    def __init__(self, cache: Cache, digest: str, path: Path) -> None:
+        self._cache, self.digest, self.path, self._open = cache, digest, path, True
+
+    def close(self) -> None:
+        if self._open:
+            self._open = False
+            self._cache._release(self.digest)
+
+    def __enter__(self) -> Lease:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
+
+
+class Cache:
+    def __init__(self, root: Path, *, budget_bytes: int, verify: str = "session", min_free_bytes: int = 0,
+                 clock: Callable[[], float] = time.time, free_bytes: Callable[[Path], int] | None = None) -> None:
+        if verify not in VERIFY_MODES:
+            raise DriverError("validation", f"verify must be one of {', '.join(VERIFY_MODES)}")
+        self.root, self.budget, self.verify, self.min_free = Path(root), budget_bytes, verify, min_free_bytes
+        self._clock = clock
+        self._free = free_bytes or (lambda p: shutil.disk_usage(p).free)
+        self._lock = threading.RLock()
+        self._leases: dict[str, int] = {}
+        self._checked: set[str] = set()
+        self.root.mkdir(parents=True, exist_ok=True)
+        for sub in ("objects", "partial", "quarantine"):
+            (self.root / sub).mkdir(exist_ok=True)
+        self._db = sqlite3.connect(self.root / "index.sqlite", check_same_thread=False, isolation_level=None)
+        try:
+            self._db.execute("pragma journal_mode=wal")
+            self._db.executescript(_SCHEMA)
+        except sqlite3.DatabaseError:
+            self._reset_index()
+
+    # -- paths and the index ------------------------------------------------------------------------------------
+
+    def path_of(self, digest: str) -> Path:
+        if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            raise DriverError("validation", "a cache key is a 64-character lowercase SHA-256 digest")
+        return self.root / "objects" / digest[:2] / digest[2:]
+
+    def partial_dir(self) -> Path:
+        return self.root / "partial"
+
+    def _reset_index(self) -> None:
+        self._db.close()
+        for suffix in ("", "-wal", "-shm"):
+            (self.root / f"index.sqlite{suffix}").unlink(missing_ok=True)
+        self._db = sqlite3.connect(self.root / "index.sqlite", check_same_thread=False, isolation_level=None)
+        self._db.execute("pragma journal_mode=wal")
+        self._db.executescript(_SCHEMA)
+
+    def rebuild_index(self) -> int:
+        """Recreates the index from the files. Sizes and files come back; grants, pins and counters do not, so nobody gains
+        a right by this. Returns the number of objects found."""
+        with self._lock:
+            self._reset_index()
+            self._checked.clear()
+            found = 0
+            for path in (self.root / "objects").glob("*/*"):
+                digest = path.parent.name + path.name
+                if path.is_file() and len(digest) == 64:
+                    info = path.stat()
+                    self._db.execute("insert or replace into objects(digest,size,atime,mtime_ns) values(?,?,?,?)",
+                                     (digest, info.st_size, self._clock(), info.st_mtime_ns))
+                    found += 1
+            return found
+
+    # -- putting things in --------------------------------------------------------------------------------------
+
+    def reserve(self, size: int) -> bool:
+        """Makes room for `size` more bytes: drops what the policy says until it fits, keeping `min_free_bytes` of disk free.
+        False when it cannot be done (too big for the budget, or everything left is protected)."""
+        with self._lock:
+            if size > self.budget:
+                return False
+            used = self.used()
+            if used + size > self.budget * HIGH or self._free(self.root) - size < self.min_free:
+                self.evict(max(0, int(self.budget * LOW) - size))
+            return self.used() + size <= self.budget and self._free(self.root) - size >= self.min_free
+
+    def set_quota(self, scope: str, size: int | None) -> None:
+        """Caps what one scope (a workload, a user) may hold; None removes the cap."""
+        if size is None:
+            self._db.execute("delete from quotas where scope=?", (scope,))
+        else:
+            self._db.execute("insert or replace into quotas(scope,bytes) values(?,?)", (scope, size))
+
+    def usage(self, scope: str) -> int:
+        """Bytes of the objects this scope holds a grant for."""
+        return int(self._db.execute("select coalesce(sum(o.size),0) from objects o join grants g on g.digest=o.digest where g.scope=?",
+                                    (scope,)).fetchone()[0])
+
+    def adopt(self, source: Path, digest: str, scope: str, *, ttl: int = GRANT_SECONDS, move: bool = False) -> Path:
+        """Takes a file the engine already verified, stores it under its digest and grants `scope` the right to read it.
+        The bytes are hashed here again, because this is the one place that writes into the store. `move` takes the file
+        itself instead of copying it."""
+        target = self.path_of(digest)
+        if _hash_file(source) != digest:
+            raise DriverError("integrity_failed", f"object {digest[:12]} does not match its hash")
+        size = source.stat().st_size
+        with self._lock:
+            quota = self._db.execute("select bytes from quotas where scope=?", (scope,)).fetchone()
+            if quota is not None and not self.may_read(scope, digest) and self.usage(scope) + size > quota[0]:
+                raise DriverError("quota_exceeded", f"{scope} would hold more than its limit of {quota[0]} bytes")
+            if not target.is_file():
+                if not self.reserve(size):
+                    raise DriverError("disk_full", f"the cache has no room for {size} bytes")
+                target.parent.mkdir(parents=True, exist_ok=True)
+                tmp = target.with_name(target.name + f".tmp.{os.getpid()}.{threading.get_ident()}")
+                try:
+                    if move:
+                        source.replace(tmp)
+                    else:
+                        shutil.copyfile(source, tmp)
+                    tmp.replace(target)
+                finally:
+                    tmp.unlink(missing_ok=True)
+                self._db.execute("insert or replace into objects(digest,size,atime,hits,mtime_ns) values(?,?,?,0,?)",
+                                 (digest, size, self._clock(), target.stat().st_mtime_ns))
+            self._checked.add(digest)
+            self.grant(scope, digest, ttl)
+        return target
+
+    # -- reading ------------------------------------------------------------------------------------------------
+
+    def grant(self, scope: str, digest: str, ttl: int = GRANT_SECONDS) -> None:
+        self._db.execute("insert or replace into grants(scope,digest,expires) values(?,?,?)", (scope, digest, int(self._clock()) + ttl))
+
+    def revoke(self, scope: str) -> None:
+        """Logout, lock, or a 401/403: the scope loses every right at once."""
+        with self._lock:
+            self._db.execute("delete from grants where scope=?", (scope,))
+
+    def may_read(self, scope: str, digest: str) -> bool:
+        rows = self._db.execute("select scope,digest,expires from grants where scope=? and digest=?", (scope, digest)).fetchall()
+        return grants.allowed(rows, scope, digest, int(self._clock()))
+
+    def expire_grants(self) -> int:
+        with self._lock:
+            before = self._db.execute("select count(*) from grants").fetchone()[0]
+            self._db.execute("delete from grants where expires<=?", (int(self._clock()),))
+            return int(before - self._db.execute("select count(*) from grants").fetchone()[0])
+
+    def open(self, scope: str, digest: str) -> Lease | None:
+        """A lease on the object when `scope` may read it and its bytes are still right; otherwise None. A damaged entry is
+        quarantined on the way, so the next caller fetches it again."""
+        with self._lock:
+            if not self.may_read(scope, digest):
+                return None
+            path = self.path_of(digest)
+            row = self._db.execute("select size,mtime_ns from objects where digest=?", (digest,)).fetchone()
+            if row is None or not path.is_file():
+                self._db.execute("delete from objects where digest=?", (digest,))
+                return None
+            if not self._trusted(digest, path, row):
+                self._quarantine(digest, path)
+                return None
+            self._db.execute("update objects set atime=?, hits=hits+1 where digest=?", (self._clock(), digest))
+            self._leases[digest] = self._leases.get(digest, 0) + 1
+            return Lease(self, digest, path)
+
+    def _trusted(self, digest: str, path: Path, row: tuple[int, int]) -> bool:
+        info = path.stat()
+        if info.st_size != row[0]:
+            return False
+        if self.verify == "stamp" and info.st_mtime_ns == row[1] and digest not in self._checked:
+            return True
+        if self.verify == "session" and digest in self._checked:
+            return True
+        ok = _hash_file(path) == digest
+        if ok:
+            self._checked.add(digest)
+        return ok
+
+    def _release(self, digest: str) -> None:
+        with self._lock:
+            left = self._leases.get(digest, 0) - 1
+            if left > 0:
+                self._leases[digest] = left
+            else:
+                self._leases.pop(digest, None)
+
+    def _quarantine(self, digest: str, path: Path) -> None:
+        self._checked.discard(digest)
+        target = self.root / "quarantine" / f"{digest}.{int(self._clock())}"
+        with contextlib.suppress(OSError):
+            path.replace(target)
+        path.unlink(missing_ok=True)
+        self._db.execute("delete from objects where digest=?", (digest,))
+
+    # -- pins and priorities ------------------------------------------------------------------------------------
+
+    def pin(self, name: str, digest: str) -> None:
+        self._db.execute("insert or ignore into pins(name,digest) values(?,?)", (name, digest))
+
+    def unpin(self, name: str, digest: str | None = None) -> None:
+        if digest is None:
+            self._db.execute("delete from pins where name=?", (name,))
+        else:
+            self._db.execute("delete from pins where name=? and digest=?", (name, digest))
+
+    def set_priority(self, digest: str, priority: int) -> None:
+        self._db.execute("update objects set priority=? where digest=?", (priority, digest))
+
+    # -- space --------------------------------------------------------------------------------------------------
+
+    def used(self) -> int:
+        return int(self._db.execute("select coalesce(sum(size),0) from objects").fetchone()[0])
+
+    def evict(self, target: int) -> list[str]:
+        """Drops entries until the total is at most `target`. Order: low priority first; within it, entries read once go before
+        entries read repeatedly (segmented LRU: a one-time scan cannot push out a shard that is used again and again), oldest
+        first. Pinned and leased entries are never dropped."""
+        with self._lock:
+            pinned = {row[0] for row in self._db.execute("select digest from pins")}
+            rows = self._db.execute("select digest,size from objects order by priority, (hits>=2), atime").fetchall()
+            entries = [(size, digest in pinned or digest in self._leases) for digest, size in rows]
+            dropped = [rows[i][0] for i in eviction.plan(entries, target)]
+            for digest in dropped:
+                self.path_of(digest).unlink(missing_ok=True)
+                self._checked.discard(digest)
+                self._db.execute("delete from objects where digest=?", (digest,))
+            return dropped
+
+    # -- upkeep -------------------------------------------------------------------------------------------------
+
+    def verify_all(self, cancelled: Callable[[], bool] | None = None) -> dict[str, Any]:
+        """Hashes every entry; damaged ones are quarantined and objects missing from disk are forgotten."""
+        report: dict[str, Any] = {"checked": 0, "damaged": [], "missing": []}
+        for (digest,) in self._db.execute("select digest from objects").fetchall():
+            if cancelled is not None and cancelled():
+                break
+            with self._lock:
+                path = self.path_of(digest)
+                if not path.is_file():
+                    self._db.execute("delete from objects where digest=?", (digest,))
+                    report["missing"].append(digest)
+                    continue
+                report["checked"] += 1
+                if _hash_file(path) == digest:
+                    self._checked.add(digest)
+                else:
+                    self._quarantine(digest, path)
+                    report["damaged"].append(digest)
+        return report
+
+    def stats(self) -> dict[str, Any]:
+        with self._lock:
+            count, size = self._db.execute("select count(*), coalesce(sum(size),0) from objects").fetchone()
+            return {"objects": count, "bytes": size, "budget": self.budget, "leases": sum(self._leases.values()),
+                    "pins": self._db.execute("select count(*) from pins").fetchone()[0],
+                    "grants": self._db.execute("select count(*) from grants").fetchone()[0],
+                    "quarantined": len(list((self.root / "quarantine").iterdir())), "verify": self.verify}
+
+    def close(self) -> None:
+        with self._lock:
+            self._db.close()
+
+    @contextlib.contextmanager
+    def reading(self, scope: str, digest: str) -> Iterator[Path | None]:
+        lease = self.open(scope, digest)
+        try:
+            yield lease.path if lease else None
+        finally:
+            if lease:
+                lease.close()

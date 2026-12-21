@@ -223,6 +223,100 @@ def driver_configure(profile, sets, yes: bool) -> None:
     _show(data, "driver configure", lines)
 
 
+@driver.group("cache")
+def driver_cache() -> None:
+    """The verified object cache."""
+
+
+def _size_text(count: int) -> str:
+    for unit in ("B", "KB", "MB", "GB", "TB"):
+        if count < 1024 or unit == "TB":
+            return f"{count:.0f} {unit}" if unit == "B" else f"{count:.1f} {unit}"
+        count /= 1024
+    return str(count)  # pragma: no cover - the loop always returns
+
+
+@driver_cache.command("status")
+def cache_status() -> None:
+    """Size, entries, pins, grants and damaged entries."""
+    data = _guard(lambda: require_driver().cache_stats())
+    _show(data, "driver cache status", [f"{data['objects']} objects, {_size_text(data['bytes'])} of {_size_text(data['budget'])}",
+                                        f"{data['pins']} pinned, {data['grants']} grants, {data['leases']} open, {data['quarantined']} damaged set aside",
+                                        f"Verification: {data['verify']}"])
+
+
+@driver_cache.command("stats")
+def cache_stats_command() -> None:
+    """The same numbers as status, for scripts."""
+    data = _guard(lambda: require_driver().cache_stats())
+    _show(data, "driver cache stats", [f"{key}: {value}" for key, value in data.items()])
+
+
+@driver_cache.command("clear")
+@click.option("--yes", is_flag=True, help="Do not ask for confirmation.")
+def cache_clear_command(yes: bool) -> None:
+    """Drop every cached object that is not pinned or in use. Your repositories are not touched."""
+    api = require_driver()
+    if not yes and current_output_mode() != "json" and not click.confirm("Delete the cached objects?", default=False):
+        raise click.Abort()
+    data = _guard(api.cache_clear)
+    _show(data, "driver cache clear", [f"Dropped {data['dropped']} objects, freed {_size_text(data['freed_bytes'])}."])
+
+
+@driver_cache.command("verify")
+def cache_verify_command() -> None:
+    """Re-hash every cached object and set damaged ones aside."""
+    data = _guard(lambda: require_driver().cache_verify())
+    if data["damaged"]:
+        fail(None, "integrity_failed", f"{len(data['damaged'])} of {data['checked']} cached objects were damaged and set aside "
+             f"(first: {data['damaged'][0][:12]}); they are fetched again when read")
+    _show(data, "driver cache verify", [f"Checked {data['checked']}, damaged 0, missing {len(data['missing'])}."])
+
+
+@driver_cache.command("pin")
+@click.argument("name")
+@click.argument("digests", nargs=-1, required=True)
+def cache_pin_command(name: str, digests: tuple) -> None:
+    """Keep objects in the cache: they are never evicted while pinned under NAME."""
+    data = _guard(lambda: require_driver().cache_pin(name, list(digests)))
+    _show(data, "driver cache pin", [f"Pinned {len(digests)} objects under '{name}'."])
+
+
+@driver_cache.command("unpin")
+@click.argument("name")
+@click.argument("digests", nargs=-1)
+def cache_unpin_command(name: str, digests: tuple) -> None:
+    """Let objects be evicted again. Without digests, everything pinned under NAME."""
+    data = _guard(lambda: require_driver().cache_pin(name, list(digests), unpin=True))
+    _show(data, "driver cache unpin", [f"Unpinned '{name}'."])
+
+
+@driver_cache.command("warm")
+@click.option("--repo", required=True, help="A local folder, remote://NAME, or remote://REMOTE/NAME.")
+@click.option("--ref", default=None, help="Branch, tag or commit. Default: HEAD of a local folder, main of a registry project.")
+@click.option("--path", "paths", multiple=True, help="Only these files or folders (globs allowed).")
+@click.option("--layer", "layers", multiple=True, help="Only these layers of layered files such as safetensors.")
+def cache_warm_command(repo: str, ref: str | None, paths: tuple, layers: tuple) -> None:
+    """Download a version's data into the cache ahead of time."""
+    from .driver_repo import open_spec
+
+    api = require_driver()
+
+    def run():
+        repository, scope = open_spec(repo)
+        try:
+            return api.cache_warm(repository, scope, ref or ("main" if repo.startswith("remote://") else "HEAD"), list(paths), list(layers))
+        finally:
+            close = getattr(repository, "close", None)
+            if close:
+                close()
+
+    data = _guard(run)
+    if not data["ok"]:
+        fail(None, "validation", f"{len(data['failed'])} of {data['pieces']} pieces could not be fetched: {data['failed'][0]}")
+    _show(data, "driver cache warm", [f"{data['commit'][:12]}: {data['pieces']} pieces, {data['already_cached']} already cached, {data['fetched']} fetched."])
+
+
 @driver.command("capabilities")
 def driver_capabilities() -> None:
     """What AV Driver can do here, by layer: the Driver, the edition, this repository and its remote."""

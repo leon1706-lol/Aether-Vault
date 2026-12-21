@@ -412,6 +412,9 @@
    "run_backtest": "excluded:io",
    "split_manifest": "excluded:third-party"
   },
+  "av_cli.driver_repo": {
+   "open_spec": "excluded:io"
+  },
   "av_cli.editions": {
    "current": "excluded:tested",
    "describe": "excluded:io",
@@ -1085,11 +1088,15 @@
    "select_token_source": "excluded:io"
   },
   "av_cli.update_check": {
+   "_driver_mounts": "excluded:io",
    "_editable_install": "excluded:io",
    "_fetch_latest_version": "excluded:io",
+   "_installed_version": "excluded:tested",
    "_is_outdated": "spec:UpdateCheck",
    "_no_update_check_env": "excluded:io",
+   "_pip": "excluded:io",
    "_single_flight": "excluded:io",
+   "_stop_driver_runtime": "excluded:io",
    "check_for_update": "excluded:io",
    "list_versions": "excluded:io",
    "load_user_config": "excluded:io",
@@ -1120,6 +1127,11 @@
    "driver_version": "excluded:io"
   },
   "av_driver.api": {
+   "cache_clear": "excluded:tested",
+   "cache_pin": "excluded:tested",
+   "cache_stats": "excluded:tested",
+   "cache_verify": "excluded:tested",
+   "cache_warm": "excluded:tested",
    "capabilities": "excluded:tested",
    "configure": "excluded:tested",
    "disable": "excluded:tested",
@@ -1131,6 +1143,7 @@
    "modules": "excluded:tested",
    "mount": "excluded:tested",
    "native_available": "excluded:io",
+   "open_cache": "excluded:tested",
    "restart": "excluded:tested",
    "runtime_info": "excluded:io",
    "start": "excluded:tested",
@@ -1139,6 +1152,12 @@
    "switch_off": "excluded:tested",
    "switch_on": "excluded:tested",
    "uninstall": "excluded:io"
+  },
+  "av_driver.cache.store": {
+   "_hash_file": "excluded:io"
+  },
+  "av_driver.cache.warm": {
+   "pieces_for": "excluded:tested"
   },
   "av_driver.core.autostart": {
    "_launchd_text": "excluded:tested",
@@ -1220,6 +1239,10 @@
   "av_driver.io.engine": {
    "status_of": "excluded:tested"
   },
+  "av_driver.io.transfers": {
+   "fetch_batch": "excluded:io",
+   "upload_all": "excluded:io"
+  },
   "av_driver.rules.admission": {
    "admit": "excluded:tested",
    "pick": "excluded:tested"
@@ -1240,6 +1263,14 @@
    "all_ok": "spec:DriverConfig",
    "entry_ok": "spec:DriverConfig",
    "limit_ok": "spec:DriverConfig"
+  },
+  "av_driver.rules.eviction": {
+   "plan": "excluded:tested"
+  },
+  "av_driver.rules.grants": {
+   "allowed": "excluded:tested",
+   "expire": "excluded:tested",
+   "revoke": "excluded:tested"
   },
   "av_driver.rules.hydration": {
    "can_serve": "spec:DriverServe",
