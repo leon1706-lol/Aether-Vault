@@ -13071,7 +13071,7 @@
      "required": false,
      "multiple": false,
      "flag": "--enable-auto-update",
-     "help": "Turn on silent auto-update."
+     "help": "Keep av, the desktop app and a running local engine up to date."
     },
     {
      "name": "disable_auto_update",
