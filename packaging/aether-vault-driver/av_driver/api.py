@@ -18,6 +18,7 @@ from av_driver.core import runtime as runtime_mod
 from av_driver.core import state as state_mod
 from av_driver.core.files import driver_home
 from av_driver.errors import DriverError
+from av_driver.fs import mountpoint
 
 
 def status() -> dict[str, Any]:
@@ -190,6 +191,22 @@ def capabilities(edition: str = "lite", repository_ok: bool | None = None, remot
 
 
 CLASSES = ("local repository", "remote connectivity", "permissions", "cache", "filesystem adapter", "version compatibility", "storage format")
+
+
+def mount(path: str, repo_root: str | None = None, **options: Any) -> dict[str, Any]:
+    """Mount a snapshot at `path`. The checks come in the order a user can fix them: the mount point, the module, the
+    filesystem driver, the compiled part."""
+    problem = mountpoint.problem(path, repo_root)
+    if problem:
+        raise DriverError("mountpoint_invalid", problem)
+    state = state_mod.load()
+    if "fs" not in state["modules"] or not state_mod.may_start(state):
+        raise DriverError("module_disabled", "the fs module is not enabled. Enable it with: av driver enable fs")
+    if not any(filesystem_drivers().values()):
+        raise DriverError("driver_required", "no filesystem driver is installed. Install it with: av driver install --filesystem")
+    if not native_available():
+        raise DriverError("driver_required", "the compiled part of AV Driver is missing; reinstall aether-vault-driver from a wheel for this platform")
+    raise DriverError("mount_failed", f"no filesystem adapter could mount {path} ({sorted(options)})")
 
 
 def doctor(context: dict[str, Any] | None = None, fix: bool = False) -> dict[str, Any]:

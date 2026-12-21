@@ -16,7 +16,7 @@ CONFIG_KEY = "edition"
 # Top-level commands of AV Lite. Everything not listed needs AV Main.
 LITE_COMMANDS = frozenset("""
     account add auth billing branch capabilities checkout clone cloud commit completion config daemon diff doctor driver
-    edition fetch file fsck gc hardware help init list-meta log login logout ls-files ls-tree merge pull push reflog
+    edition fetch file fsck fs gc hardware help init list-meta log login logout ls-files ls-tree merge pull push reflog
     remote reset restore revert rm show stash stats status switch tag trial unstage update upgrade verify whoami
 """.split())
 

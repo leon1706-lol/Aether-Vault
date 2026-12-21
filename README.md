@@ -51,8 +51,8 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 <!-- AV:STATUS_START -->
 | At a glance | Count | Where to look |
 |---|---|---|
-| Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->51<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
-| Commands / exit codes | <!--fact:cli.commands-->379<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
+| Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->52<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
+| Commands / exit codes | <!--fact:cli.commands-->380<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
 | Published JSON schemas | <!--fact:schemas.count-->18<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
 | Test files | <!--fact:tests.files-->346<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
 | Formal specs / theorems | <!--fact:formal.specs-->45<!--/fact--> / <!--fact:formal.theorems-->401<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
@@ -137,6 +137,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
     - [`av fetch`](#av-fetch)
     - [`av file`](#av-file)
     - [`av freeze`](#av-freeze)
+    - [`av fs`](#av-fs)
     - [`av fsck`](#av-fsck)
     - [`av gc`](#av-gc)
     - [`av graph`](#av-graph)
@@ -934,6 +935,16 @@ Global per-project kill-switch: freeze to stop all writes except rollback.
 - **`off`:** Unfreeze the project.
 - **`on`:** Freeze the project: only reads and rollback remain permitted.
 - **`status`:** Show whether this project is frozen.
+
+#### `av fs`
+
+```text
+av fs [OPTIONS] COMMAND [ARGS]...
+```
+
+Mount a version of a repository as a folder (AV Driver).
+
+- **`mount`:** Mount a version of a repository (or other data) at PATH, as an ordinary folder.
 
 #### `av fsck`
 

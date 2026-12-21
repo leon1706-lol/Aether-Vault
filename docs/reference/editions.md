@@ -37,6 +37,7 @@ AV Lite and AV Main share one engine and one repository format. They differ in w
 | `av edition` | Show which edition is in effect (AV Lite or AV Main), or switch it. |
 | `av fetch` | Download the objects one or more tracked paths need at HEAD into `.av/objects`, without... |
 | `av file` | Generate scaffold files (.avignore, .avattributes) in the repo root. |
+| `av fs` | Mount a version of a repository as a folder (AV Driver). |
 | `av fsck` | Verify local objects, commits, branches and tags. |
 | `av gc` | Delete unused data. |
 | `av hardware` | What this machine can do, and the performance profile that suits it. |

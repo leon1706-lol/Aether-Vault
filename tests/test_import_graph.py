@@ -229,7 +229,7 @@ def test_list_commands_matches_full_expected_surface_without_importing_anything(
         "user", "verify", "watch", "webhooks", "webui", "whoami",
         "account", "alerts", "ask", "billing", "cloud", "comment", "compliance", "device", "license", "owner", "page",
         "project", "stats", "storage", "support", "trash", "trial",
-        "capabilities", "driver", "edition", "fsck", "upgrade",
+        "capabilities", "driver", "edition", "fs", "fsck", "upgrade",
     ])
     result = _run(
         "import sys\n"

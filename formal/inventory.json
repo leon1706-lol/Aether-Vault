@@ -638,6 +638,7 @@
    "_load_env": "excluded:io",
    "_load_eval": "excluded:io",
    "_load_freeze": "excluded:io",
+   "_load_fs": "excluded:io",
    "_load_fsck": "excluded:io",
    "_load_history": "excluded:io",
    "_load_idp": "excluded:io",
@@ -1128,6 +1129,7 @@
    "install": "excluded:tested",
    "logs": "excluded:tested",
    "modules": "excluded:tested",
+   "mount": "excluded:tested",
    "native_available": "excluded:io",
    "restart": "excluded:tested",
    "runtime_info": "excluded:io",
@@ -1209,6 +1211,11 @@
   "av_driver.errors": {
    "errno_name": "excluded:tested",
    "ntstatus_name": "excluded:tested"
+  },
+  "av_driver.fs.mountpoint": {
+   "_inside": "excluded:io",
+   "_is_link": "excluded:io",
+   "problem": "excluded:io"
   },
   "av_driver.rules.capability": {
    "effective": "spec:DriverCapability",

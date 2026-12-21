@@ -4804,6 +4804,227 @@
   },
   {
    "path": [
+    "fs",
+    "mount"
+   ],
+   "help": "Mount a version of a repository (or other data) at PATH, as an ordinary folder.",
+   "params": [
+    {
+     "name": "path",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "repo",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--repo",
+     "help": "A local folder, remote://NAME, or remote://REMOTE/NAME."
+    },
+    {
+     "name": "ref",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--ref",
+     "help": "Branch, tag or commit to mount. Default: the current branch."
+    },
+    {
+     "name": "mode",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--mode",
+     "help": "",
+     "choices": [
+      "read-only",
+      "overlay",
+      "writeback"
+     ]
+    },
+    {
+     "name": "all_versions",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--all-versions",
+     "help": "Show every branch, tag and commit as folders."
+    },
+    {
+     "name": "checkpoints",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--checkpoints",
+     "help": "An overlay that commits each finished checkpoint to BRANCH."
+    },
+    {
+     "name": "diff",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--diff",
+     "help": "Show only what changed between two versions."
+    },
+    {
+     "name": "source",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--source",
+     "help": "Mount data that is not in a repository (s3://, az://, gs://, https://, or a folder)."
+    },
+    {
+     "name": "layout",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--layout",
+     "help": "Show the version the way an app expects it.",
+     "choices": [
+      "huggingface",
+      "comfyui",
+      "ollama"
+     ]
+    },
+    {
+     "name": "guarantee",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--guarantee",
+     "help": "",
+     "choices": [
+      "on-demand",
+      "strict",
+      "offline",
+      "complete"
+     ]
+    },
+    {
+     "name": "adapter",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--adapter",
+     "help": "Windows filesystem adapter.",
+     "choices": [
+      "dokany",
+      "projfs"
+     ]
+    },
+    {
+     "name": "allow_unverified_commit",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--allow-unverified-commit",
+     "help": "Mount a commit the registry cannot verify."
+    },
+    {
+     "name": "name",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--name",
+     "help": "A name that can be used instead of the path."
+    },
+    {
+     "name": "labels",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--label",
+     "help": ""
+    },
+    {
+     "name": "archives",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--archives",
+     "help": "Show the contents of .zip and .tar files as folders."
+    },
+    {
+     "name": "rename_conflicts",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--rename-conflicts",
+     "help": "Add a visible suffix to names this platform cannot show side by side."
+    },
+    {
+     "name": "cache_limit",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--cache-limit",
+     "help": "Disk cache limit for this mount, for example 10GB."
+    },
+    {
+     "name": "bandwidth",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--bandwidth",
+     "help": "Bandwidth limit for this mount, for example 50MB/s."
+    },
+    {
+     "name": "system",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--system",
+     "help": "A mount other users can see (needs an administrator)."
+    },
+    {
+     "name": "temporary",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--temporary",
+     "help": "Delete overlay changes when unmounted."
+    },
+    {
+     "name": "sync",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--sync",
+     "help": "Write-back: fsync returns only when the registry has the data."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
     "fsck"
    ],
    "help": "Verify local objects, commits, branches and tags.",

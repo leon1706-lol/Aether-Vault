@@ -1,0 +1,52 @@
+"""Where a mount may go: an empty, user-owned folder that is not a link, outside `.av` and outside the repository's own working
+tree. A mount point that fails any of these is refused before anything is mounted."""
+from __future__ import annotations
+
+import os
+import stat
+import sys
+from pathlib import Path
+
+
+def _is_link(path: Path) -> bool:
+    """A symbolic link, or on Windows a junction or any other reparse point."""
+    try:
+        info = os.lstat(path)
+    except OSError:
+        return False
+    if stat.S_ISLNK(info.st_mode):
+        return True
+    return bool(getattr(info, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400))
+
+
+def _inside(path: Path, parent: Path) -> bool:
+    try:
+        path.relative_to(parent)
+    except ValueError:
+        return False
+    return True
+
+
+def problem(path: str | os.PathLike[str], repo_root: str | os.PathLike[str] | None = None) -> str | None:
+    """Why `path` is not a good mount point, or None. `repo_root` is the working tree of the repository being mounted, when it is local."""
+    target = Path(path)
+    for part in (target, *target.parents):
+        if _is_link(part) and part != Path(part.anchor):
+            return f"{part} is a link; mount points must be real folders"
+    resolved = Path(os.path.abspath(target))
+    if ".av" in resolved.parts:
+        return "a mount point cannot be inside a repository's .av folder"
+    if repo_root is not None:
+        root = Path(os.path.abspath(repo_root))
+        if _inside(resolved, root):
+            return f"{resolved} is inside the working tree of the repository being mounted"
+    if resolved.exists():
+        if not resolved.is_dir():
+            return f"{resolved} exists and is not a folder"
+        if any(resolved.iterdir()):
+            return f"{resolved} is not empty"
+        if sys.platform != "win32" and os.stat(resolved).st_uid != os.getuid():
+            return f"{resolved} belongs to another user"
+    elif not resolved.parent.is_dir():
+        return f"the folder {resolved.parent} does not exist"
+    return None

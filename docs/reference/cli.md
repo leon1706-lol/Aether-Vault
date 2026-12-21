@@ -2638,6 +2638,60 @@ Options:
   --help  Show this message and exit.
 ```
 
+## `av fs`
+
+Edition: AV Lite
+
+```text
+Usage: av fs [OPTIONS] COMMAND [ARGS]...
+
+  Mount a version of a repository as a folder (AV Driver).
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  mount  Mount a version of a repository (or other data) at PATH, as an ordinary folder.
+```
+
+### `av fs mount`
+
+Edition: AV Lite
+
+```text
+Usage: av fs mount [OPTIONS] PATH
+
+  Mount a version of a repository (or other data) at PATH, as an ordinary folder.
+
+Options:
+  --repo TEXT                     A local folder, remote://NAME, or remote://REMOTE/NAME.
+  --ref TEXT                      Branch, tag or commit to mount. Default: the current branch.
+  --mode [read-only|overlay|writeback]
+                                  [default: read-only]
+  --all-versions                  Show every branch, tag and commit as folders.
+  --checkpoints BRANCH            An overlay that commits each finished checkpoint to BRANCH.
+  --diff A..B                     Show only what changed between two versions.
+  --source URL                    Mount data that is not in a repository (s3://, az://, gs://,
+                                  https://, or a folder).
+  --layout [huggingface|comfyui|ollama]
+                                  Show the version the way an app expects it.
+  --guarantee [on-demand|strict|offline|complete]
+                                  [default: on-demand]
+  --adapter [dokany|projfs]       Windows filesystem adapter.
+  --allow-unverified-commit       Mount a commit the registry cannot verify.
+  --name TEXT                     A name that can be used instead of the path.
+  --label KEY=VALUE
+  --archives                      Show the contents of .zip and .tar files as folders.
+  --rename-conflicts              Add a visible suffix to names this platform cannot show side by
+                                  side.
+  --cache-limit TEXT              Disk cache limit for this mount, for example 10GB.
+  --bandwidth TEXT                Bandwidth limit for this mount, for example 50MB/s.
+  --system                        A mount other users can see (needs an administrator).
+  --temporary                     Delete overlay changes when unmounted.
+  --sync                          Write-back: fsync returns only when the registry has the data.
+  --help                          Show this message and exit.
+```
+
 ## `av fsck`
 
 Edition: AV Lite
