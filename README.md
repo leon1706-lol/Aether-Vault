@@ -363,7 +363,7 @@ graph TD
 | `packaging/aether-vault/` | The `aether-vault` package: AV Main's dependencies and the `av_main` marker | [README](packaging/aether-vault/README.md) |
 | `docs/lite/` | AV Lite guide | [index](docs/lite/index.md) |
 | `src/` | C++17 core (`aether_core`): hashing, safetensors split, CDC chunker | [README](src/README.md) |
-| `tests/` | 5,444-test suite across 344 files | [README](tests/README.md) |
+| `tests/` | 5,462-test suite across 344 files | [README](tests/README.md) |
 | `webui/` | Next.js dashboard incl. Weight Diff, Playwright E2E | [README](webui/README.md) |
 | `desktop/` | Tauri desktop app around the web UI, self-updating from GitHub Releases | [README](desktop/README.md) |
 | `benchmarks/` | Nine cross-tool benchmarks vs Git LFS / DVC / MLflow | [README](benchmarks/README.md) |
@@ -454,7 +454,7 @@ with AetherVaultCheckpointer("checkpoints/", tag="experiment-1", dataset_paths="
 
 ## Test Suite
 
-The full suite (`av test` or `pytest tests/ -q`) runs 5,444 tests across 344 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
+The full suite (`av test` or `pytest tests/ -q`) runs 5,462 tests across 344 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
 
 | Test type | What it checks | Run | In CI |
 |---|---|---|---|

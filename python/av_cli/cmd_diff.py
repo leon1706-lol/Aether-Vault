@@ -75,7 +75,7 @@ def _echo_artifacts(sd: dict) -> None:
             click.echo(f"     first differing byte: {row['first_difference']}")
     if any(row["status"] == "modified" and not row.get("tensors") and not row["reused_pct"]
            and row["size_after"] < 50 * 1024 * 1024 for row in sd["artifacts"]):
-        click.echo("  Files under 50 MB are stored whole, except safetensors and GGUF, which are split into layers.")
+        click.echo("  Files under 50 MB are stored whole, so a change stores the whole file again.")
     click.echo(f"  stored: {sd['storage']['stored_new_bytes']} new bytes, size change "
                f"{sd['storage']['logical_delta']:+d} bytes")
 

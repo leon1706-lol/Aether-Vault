@@ -1083,9 +1083,11 @@
    "select_token_source": "excluded:io"
   },
   "av_cli.update_check": {
+   "_editable_install": "excluded:io",
    "_fetch_latest_version": "excluded:io",
    "_is_outdated": "spec:UpdateCheck",
    "_no_update_check_env": "excluded:io",
+   "_single_flight": "excluded:io",
    "check_for_update": "excluded:io",
    "list_versions": "excluded:io",
    "load_user_config": "excluded:io",

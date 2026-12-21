@@ -6,11 +6,13 @@ hours, so routine commands (`av add`, `av status`, ...) never wait for the netwo
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import subprocess
 import sys
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 import click
@@ -27,6 +29,7 @@ except ImportError:
     )
 
 from . import __version__, editions
+from . import fsutil
 from .fsutil import USER_CONFIG_DIR, atomic_write_json
 
 
@@ -59,15 +62,22 @@ class UpdateCheckResult:
 
 
 def load_user_config() -> dict:
-    if USER_CONFIG_PATH.exists():
+    # The desktop app edits this file too; a read in the middle of its write sees half a file, and defaults saved
+    # back over that would wipe the user's settings.
+    for attempt in range(3):
+        if not USER_CONFIG_PATH.exists():
+            break
         try:
             with open(USER_CONFIG_PATH, "r", encoding="utf-8") as f:
                 cfg = json.load(f)
-            merged = dict(_DEFAULT_USER_CONFIG)
-            merged.update(cfg)
-            return merged
-        except (json.JSONDecodeError, OSError):
-            pass
+        except json.JSONDecodeError:
+            time.sleep(0.03 * (attempt + 1))
+            continue
+        except OSError:
+            break
+        merged = dict(_DEFAULT_USER_CONFIG)
+        merged.update(cfg)
+        return merged
     return dict(_DEFAULT_USER_CONFIG)
 
 
@@ -157,6 +167,42 @@ def list_versions() -> list[str] | None:
     return versions
 
 
+@contextlib.contextmanager
+def _single_flight(name: str, wait: float = 0.0) -> Iterator[bool]:
+    """Yields True while this process holds the OS lock `name` in the user's settings folder, False when another
+    process holds it. The lock goes with the process, so a killed holder never leaves it stuck."""
+    USER_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    with open(USER_CONFIG_DIR / name, "a+b") as handle:
+        deadline = time.monotonic() + wait
+        while not fsutil._try_os_lock(handle):
+            if time.monotonic() >= deadline:
+                yield False
+                return
+            time.sleep(0.02)
+        try:
+            yield True
+        finally:
+            fsutil._os_unlock(handle)
+
+
+def _editable_install() -> bool:
+    """True when `av` runs from a source checkout (`pip install -e`): an upgrade from PyPI would replace it."""
+    from importlib import metadata
+
+    for name in ("aether-vault-lite", "aether-vault"):
+        try:
+            raw = metadata.distribution(name).read_text("direct_url.json")
+            info = json.loads(raw) if raw else {}
+        except (metadata.PackageNotFoundError, ValueError):
+            continue
+        if isinstance(info.get("dir_info"), dict) and info["dir_info"].get("editable"):
+            return True
+    return False
+
+
+PIP_TIMEOUT_SECONDS = 1800
+
+
 def maybe_auto_update() -> bool:
     """Upgrades via pip if the user has opted in and an update is available.
 
@@ -173,13 +219,23 @@ def maybe_auto_update() -> bool:
     if not cfg.get("auto_update", False):
         return False
 
+    if _editable_install():
+        click.echo("Auto-update skipped: this is an editable install of a source checkout.")
+        return False
+
     result = check_for_update(force=True)
     if result is None or not result.is_outdated:
         return False
 
     click.secho(f"Auto-updating {package_name()} {result.current} -> {result.latest}...", fg="cyan")
     with tempfile.TemporaryDirectory() as clean:  # `python -m` would import a `pip.py` from the current directory
-        proc = subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", package_name()], cwd=clean)
+        try:
+            proc = subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", package_name()], cwd=clean,
+                                  timeout=PIP_TIMEOUT_SECONDS)
+        except subprocess.TimeoutExpired:
+            click.secho(f"Auto-update to {result.latest} stopped: pip ran longer than "
+                        f"{PIP_TIMEOUT_SECONDS // 60} minutes.", fg="yellow")
+            return False
     if proc.returncode == 0:
         click.secho(f"Updated to {result.latest}.", fg="green")
         return True
@@ -202,11 +258,16 @@ def start_background_update() -> bool:
     cfg = load_user_config()
     if _no_update_check_env() or not cfg.get("auto_update", False):
         return False
-    now = time.time()
-    if now - cfg.get("auto_update_ran_ts", 0.0) < AUTO_UPDATE_EVERY_HOURS * 3600:
-        return False
-    cfg["auto_update_ran_ts"] = now
-    save_user_config(cfg)
+    # Commands that start together would all pass the time check before any of them saved it.
+    with _single_flight("auto-update-claim.lock", wait=2.0) as held:
+        if not held:
+            return False
+        cfg = load_user_config()
+        now = time.time()
+        if now - cfg.get("auto_update_ran_ts", 0.0) < AUTO_UPDATE_EVERY_HOURS * 3600:
+            return False
+        cfg["auto_update_ran_ts"] = now
+        save_user_config(cfg)
 
     # Hidden console, not DETACHED_PROCESS: pip and docker would each open a window of their own.
     detach = ({"creationflags": 0x00000200 | 0x08000000} if os.name == "nt"
@@ -219,13 +280,18 @@ def start_background_update() -> bool:
 
 
 def run_auto_update() -> int:
-    """The background process: first `av` itself, then a local engine that is older than the newest release."""
-    maybe_auto_update()
-    result = check_for_update(force=True)
-    if result is not None and editions.main_installed():
-        from . import docker_runtime
+    """The background process: first `av` itself, then a local engine that is older than the newest release.
+    Only one runs at a time, so two pip or docker upgrades never fight over the same install."""
+    with _single_flight("auto-update.lock") as held:
+        if not held:
+            click.echo("Another update is already running.")
+            return 0
+        maybe_auto_update()
+        result = check_for_update(force=True)
+        if result is not None and editions.main_installed():
+            from . import docker_runtime
 
-        click.echo(f"engine: {docker_runtime.update_running_engine(result.latest, USER_CONFIG_DIR / 'backups')}")
+            click.echo(f"engine: {docker_runtime.update_running_engine(result.latest, USER_CONFIG_DIR / 'backups')}")
     return 0
 
 

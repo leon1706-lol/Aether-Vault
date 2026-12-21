@@ -71,7 +71,7 @@
 
 <section id="features"><div class="wrap">
   <p class="eyebrow">Features</p><h2 class="reveal">Built for the loop, not the repository.</h2>
-  <div class="feature reveal"><div class="text"><p class="eyebrow">01 · Storage</p><h3>Deduplicated down to the layer.</h3><p class="muted">Safetensors and GGUF are split into tensors and chunks, so a fine-tune stores only what moved.</p>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">01 · Storage</p><h3>Deduplicated down to the layer.</h3><p class="muted">Safetensors files are split into tensors and checkpoints into chunks, so a fine-tune stores only what moved.</p>
     <ul><li>Content-addressed, verified on every read</li><li>Fetch one layer instead of the whole checkpoint</li><li>Cold clone and partial pull built in</li><li>Garbage collection that never touches live data</li></ul></div>
     <div class="art" data-title="storage — dedup"><b>model-v1.safetensors</b>  4.2 GB  new<br><b>model-v2.safetensors</b>  4.2 GB  <span>+0.4 GB stored</span><br><b>model-v3.safetensors</b>  4.2 GB  <span>+0.3 GB stored</span></div></div>
   <div class="feature reveal"><div class="text"><p class="eyebrow">02 · Agents</p><h3>Every command speaks JSON.</h3><p class="muted">Stable envelopes and exit codes, a Python SDK on the same commit path, and an idempotent daemon.</p>
@@ -121,7 +121,7 @@
   <details><summary>Is there a cloud?</summary><p class="answer">{{cloud_answer}}</p></details>
   <details><summary>How do I cancel?</summary><p class="answer">Any month, to the end of the paid month, with <code>av billing cancel</code> or in the account page. See <a href="cancel.html">cancel contracts here</a>.</p></details>
   <details><summary>Does it work offline?</summary><p class="answer">Yes. Commits are local; pushes are queued in <code>.av/pending_push</code> and drained by <code>av push</code>.</p></details>
-  <details><summary>Which formats are understood?</summary><p class="answer">Safetensors, GGUF, NPZ, Parquet and generic files get chunk-level deduplication; safetensors and GGUF also get tensor-level semantic diffs.</p></details>
+  <details><summary>Which formats are understood?</summary><p class="answer">Safetensors files are split per tensor and get tensor-level semantic diffs. Checkpoints and arrays (.pt, .ckpt, NPZ, HDF5, ONNX and similar) get chunk-level deduplication. Everything else, GGUF and Parquet included, is stored whole.</p></details>
   <details><summary>Does my data leave my machine?</summary><p class="answer">Not with AV Lite unless you add a remote. Otherwise only to the registry you configure, or to the cloud if you switch cloud sync on; it is off by default. There is no telemetry.</p></details>
   <details><summary>Which systems does it run on?</summary><p class="answer">Windows, macOS and Linux, on Python 3.10 to 3.14, with a native C++ core and launcher.</p></details>
   <details><summary>I found a bug.</summary><p class="answer">Open an issue on GitHub. Known and fixed problems are listed on the <a href="problems.html">problems page</a>.</p></details>
