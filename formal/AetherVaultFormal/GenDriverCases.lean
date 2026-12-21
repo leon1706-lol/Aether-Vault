@@ -16,6 +16,7 @@ import AetherVaultFormal.DriverBlocks
 import AetherVaultFormal.DriverVerifyLevel
 import AetherVaultFormal.DriverIndexRebuild
 import AetherVaultFormal.DriverJobExpiry
+import AetherVaultFormal.DriverHotCopy
 import Lean.Data.Json
 
 /-!
@@ -487,12 +488,30 @@ def jobExpiryCases : Gen Json := do
       ("expected", Json.mkObj [("kept", toJson (kept now holds))])]]
   return file "driver_jobexpiry" ["AetherVaultFormal/DriverJobExpiry.lean"] cases
 
+/-! ### driver_hotcopy -/
+
+open DriverHotCopy in
+def hotCopyCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:1600] do
+    let p ← nextNat 2
+    let r ← nextNat 5
+    let v ← nextNat 2
+    let s ← nextNat 2
+    let o ← nextNat 4
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("performance", toJson (p == 1)), ("reads", toJson r), ("verified", toJson (v == 1)),
+                            ("same", toJson (s == 1)), ("others", toJson o)]),
+      ("expected", Json.mkObj [("wanted", toJson (wanted (p == 1) r)), ("visible", toJson (visible (v == 1) (s == 1))),
+                               ("remove", toJson (mayRemove o))])]]
+  return file "driver_hotcopy" ["AetherVaultFormal/DriverHotCopy.lean"] cases
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
    ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases),
    ("driver_retry", retryCases), ("driver_bandwidth", bandwidthCases),
    ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases),
-   ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases)]
+   ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases)]
 
 end AetherVaultFormal.GenDriverCases
 

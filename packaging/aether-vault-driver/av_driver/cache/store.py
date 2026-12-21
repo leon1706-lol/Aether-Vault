@@ -134,6 +134,10 @@ class Cache:
         else:
             self._db.execute("insert or replace into quotas(scope,bytes) values(?,?)", (scope, size))
 
+    def quota_of(self, scope: str) -> int | None:
+        row = self._db.execute("select bytes from quotas where scope=?", (scope,)).fetchone()
+        return None if row is None else int(row[0])
+
     def usage(self, scope: str) -> int:
         """Bytes of the objects this scope holds a grant for."""
         return int(self._db.execute("select coalesce(sum(o.size),0) from objects o join grants g on g.digest=o.digest where g.scope=?",

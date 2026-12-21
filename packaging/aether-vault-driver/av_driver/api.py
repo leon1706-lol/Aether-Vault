@@ -209,7 +209,10 @@ def open_cache() -> Cache:
 def cache_stats() -> dict[str, Any]:
     cache = open_cache()
     try:
-        return cache.stats()
+        stats = cache.stats()
+        hot = cache.root / "hot"
+        stats["hot_bytes"] = sum(p.stat().st_size for p in hot.iterdir() if p.is_file() and "." not in p.name) if hot.is_dir() else 0
+        return stats
     finally:
         cache.close()
 
@@ -220,7 +223,13 @@ def cache_clear() -> dict[str, Any]:
     try:
         before = cache.used()
         dropped = cache.evict(0)
-        return {"dropped": len(dropped), "freed_bytes": before - cache.used()}
+        hot = cache.root / "hot"
+        hot_freed = 0
+        for path in list(hot.iterdir()) if hot.is_dir() else []:  # copies of dropped pieces go too; the pieces were the originals
+            if path.is_file():
+                hot_freed += path.stat().st_size if "." not in path.name else 0
+                path.unlink(missing_ok=True)
+        return {"dropped": len(dropped), "freed_bytes": before - cache.used() + hot_freed}
     finally:
         cache.close()
 
@@ -233,7 +242,8 @@ def cache_verify() -> dict[str, Any]:
         cache.close()
 
 
-def cache_pin(name: str, digests: list[str], unpin: bool = False) -> dict[str, Any]:
+def cache_pin(name: str, digests: list[str], unpin: bool = False, ttl: float | None = None) -> dict[str, Any]:
+    """Pins (or unpins) digests under `name`; `ttl` seconds make the pin end by itself."""
     cache = open_cache()
     try:
         for digest in digests:
@@ -241,10 +251,37 @@ def cache_pin(name: str, digests: list[str], unpin: bool = False) -> dict[str, A
             if unpin:
                 cache.unpin(name, digest)
             else:
-                cache.pin(name, digest)
+                cache.pin(name, digest, ttl)
         if unpin and not digests:
             cache.unpin(name)
         return {"name": name, "digests": digests, "unpinned": unpin}
+    finally:
+        cache.close()
+
+
+def cache_quota(scope: str, size: int | None = None, remove: bool = False) -> dict[str, Any]:
+    """Shows what `scope` (a workload or user) may hold and holds now; with `size` sets the cap, with `remove` lifts it."""
+    if size is not None and size < 0:
+        raise DriverError("validation", "a quota cannot be negative")
+    cache = open_cache()
+    try:
+        if remove:
+            cache.set_quota(scope, None)
+        elif size is not None:
+            cache.set_quota(scope, size)
+        return {"scope": scope, "quota_bytes": cache.quota_of(scope), "used_bytes": cache.usage(scope)}
+    finally:
+        cache.close()
+
+
+def cache_priority(digests: list[str], priority: int) -> dict[str, Any]:
+    """Objects with a higher priority are evicted later (0 is the default)."""
+    cache = open_cache()
+    try:
+        for digest in digests:
+            cache.path_of(digest)
+            cache.set_priority(digest, priority)
+        return {"digests": digests, "priority": priority}
     finally:
         cache.close()
 

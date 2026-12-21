@@ -173,3 +173,11 @@ def test_cacheindex_and_protect_edges():
     assert protect.kept(5, [(10, False, 1), (3, False, 2), (10, True, 3), (9, False, 1)]) == [1, 1]
     assert protect.kept(10, [(10, False, 1)]) == [] and protect.kept(9, [(10, False, 1)]) == [1]
     assert protect.active(0, 1, False) and not protect.active(0, 1, True) and not protect.active(1, 1, False)
+
+
+def test_hotcopy_edges():
+    from av_driver.rules import hotcopy
+
+    assert hotcopy.FULL_READS == 2 and hotcopy.wanted(True, 2) and not hotcopy.wanted(True, 1) and not hotcopy.wanted(False, 9)
+    assert hotcopy.visible(True, True) and not hotcopy.visible(True, False) and not hotcopy.visible(False, True)
+    assert hotcopy.may_remove(1) and not hotcopy.may_remove(0)

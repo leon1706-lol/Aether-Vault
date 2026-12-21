@@ -191,3 +191,45 @@ def test_the_scope_separates_folders_and_accounts(vault, monkeypatch, registry):
     r2, s2 = open_spec("remote://demo")
     r2.close()
     assert s1.startswith("remote:") and s1 != s2
+
+
+def test_quota_priority_and_timed_pin(vault):
+    run("cache", "warm", "--repo", str(vault), "--path", "train.py", json_mode=True)
+    digest = storage.open_repository(vault).resolve("HEAD").files["train.py"].pieces[0].digest
+    scope = f"local:{vault}"
+    shown = data(run("cache", "quota", scope, json_mode=True))
+    assert shown["quota_bytes"] is None and shown["used_bytes"] > 0
+    assert data(run("cache", "quota", scope, "20G", json_mode=True))["quota_bytes"] == 20 << 30
+    assert "20.0 GB" in run("cache", "quota", scope).output
+    assert data(run("cache", "quota", scope, "none", json_mode=True))["quota_bytes"] is None
+    assert data(run("cache", "quota", scope, "1500", json_mode=True))["quota_bytes"] == 1500
+    assert run("cache", "quota", scope, "lots").exit_code == 2
+    assert run("cache", "quota", scope, "-5", json_mode=True).exit_code != 0
+    assert data(run("cache", "priority", "5", digest, json_mode=True))["priority"] == 5
+    assert run("cache", "priority", "5", "not-a-digest", json_mode=True).exit_code != 0
+    assert "for 2h" in run("cache", "pin", "job", digest, "--for", "2h").output
+    assert run("cache", "pin", "job", digest, "--for", "soon").exit_code == 2
+    for text, seconds in (("90s", 90), ("2m", 120), ("1d", 86400), ("45", 45)):
+        from av_cli.cmd_driver import _seconds
+
+        assert _seconds(text) == seconds
+    from av_cli.cmd_driver import _bytes
+
+    assert _bytes("2k") == 2048 and _bytes("1T") == 1 << 40 and _bytes("7") == 7
+
+
+def test_a_negative_quota_is_refused_by_the_api(vault):
+    with pytest.raises(api.DriverError):
+        api.cache_quota("x", -1)
+
+
+def test_clear_and_stats_cover_hot_copies(vault):
+    cache = api.open_cache()
+    hot = cache.root / "hot"
+    hot.mkdir(exist_ok=True)
+    (hot / ("a" * 64)).write_bytes(b"x" * 10)
+    (hot / ("b" * 64 + ".1.part")).write_bytes(b"y")
+    cache.close()
+    assert api.cache_stats()["hot_bytes"] == 10
+    assert api.cache_clear()["freed_bytes"] == 10
+    assert api.cache_stats()["hot_bytes"] == 0

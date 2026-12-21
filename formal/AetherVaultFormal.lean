@@ -54,3 +54,4 @@ import AetherVaultFormal.DriverBlocks
 import AetherVaultFormal.DriverVerifyLevel
 import AetherVaultFormal.DriverIndexRebuild
 import AetherVaultFormal.DriverJobExpiry
+import AetherVaultFormal.DriverHotCopy

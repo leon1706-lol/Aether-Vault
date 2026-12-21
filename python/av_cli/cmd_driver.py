@@ -276,10 +276,49 @@ def cache_verify_command() -> None:
 @driver_cache.command("pin")
 @click.argument("name")
 @click.argument("digests", nargs=-1, required=True)
-def cache_pin_command(name: str, digests: tuple) -> None:
+@click.option("--for", "hold", default=None, help="End the pin by itself after this long, for example 2h or 90m.")
+def cache_pin_command(name: str, digests: tuple, hold: str | None) -> None:
     """Keep objects in the cache: they are never evicted while pinned under NAME."""
-    data = _guard(lambda: require_driver().cache_pin(name, list(digests)))
-    _show(data, "driver cache pin", [f"Pinned {len(digests)} objects under '{name}'."])
+    ttl = _seconds(hold) if hold else None
+    data = _guard(lambda: require_driver().cache_pin(name, list(digests), ttl=ttl))
+    _show(data, "driver cache pin", [f"Pinned {len(digests)} objects under '{name}'" + (f" for {hold}." if hold else ".")])
+
+
+def _seconds(text: str) -> float:
+    units = {"s": 1, "m": 60, "h": 3600, "d": 86400}
+    try:
+        return float(text[:-1]) * units[text[-1]] if text[-1] in units else float(text)
+    except (ValueError, IndexError):
+        raise click.BadParameter(f"{text!r} is not a duration like 90m or 2h") from None
+
+
+def _bytes(text: str) -> int:
+    units = {"k": 1 << 10, "m": 1 << 20, "g": 1 << 30, "t": 1 << 40}
+    try:
+        return int(float(text[:-1]) * units[text[-1].lower()]) if text[-1].lower() in units else int(text)
+    except (ValueError, IndexError):
+        raise click.BadParameter(f"{text!r} is not a size like 500M or 20G") from None
+
+
+@driver_cache.command("quota")
+@click.argument("scope")
+@click.argument("size", required=False)
+def cache_quota_command(scope: str, size: str | None) -> None:
+    """Show, set (SIZE like 20G) or lift (SIZE none) how much cache SCOPE, a workload or user, may hold."""
+    remove = size is not None and size.lower() == "none"
+    amount = None if size is None or remove else _bytes(size)
+    data = _guard(lambda: require_driver().cache_quota(scope, amount, remove))
+    cap = "no cap" if data["quota_bytes"] is None else _size_text(data["quota_bytes"])
+    _show(data, "driver cache quota", [f"{scope}: holds {_size_text(data['used_bytes'])}, cap: {cap}."])
+
+
+@driver_cache.command("priority")
+@click.argument("priority", type=int)
+@click.argument("digests", nargs=-1, required=True)
+def cache_priority_command(priority: int, digests: tuple) -> None:
+    """Evict these objects later (higher PRIORITY) or sooner (negative) than the rest."""
+    data = _guard(lambda: require_driver().cache_priority(list(digests), priority))
+    _show(data, "driver cache priority", [f"Set priority {priority} on {len(digests)} objects."])
 
 
 @driver_cache.command("unpin")

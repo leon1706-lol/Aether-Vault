@@ -233,3 +233,15 @@ def test_cacheindex_and_protect_match_the_lean_model():
     for index, case in enumerate(cases):
         g = case["input"]
         assert protect.kept(g["now"], [tuple(h) for h in g["holds"]]) == case["expected"]["kept"], (index, g)
+
+
+def test_hotcopy_matches_the_lean_model():
+    from av_driver.rules import hotcopy
+
+    cases = load_cases("driver_hotcopy")["cases"]
+    assert len(cases) >= 1500
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        assert hotcopy.wanted(g["performance"], g["reads"]) is want["wanted"], (index, g)
+        assert hotcopy.visible(g["verified"], g["same"]) is want["visible"], (index, g)
+        assert hotcopy.may_remove(g["others"]) is want["remove"], (index, g)

@@ -1143,6 +1143,8 @@
   "av_driver.api": {
    "cache_clear": "excluded:tested",
    "cache_pin": "excluded:tested",
+   "cache_priority": "excluded:tested",
+   "cache_quota": "excluded:tested",
    "cache_stats": "excluded:tested",
    "cache_verify": "excluded:tested",
    "cache_warm": "excluded:tested",
@@ -1299,6 +1301,11 @@
    "allowed": "excluded:tested",
    "expire": "excluded:tested",
    "revoke": "excluded:tested"
+  },
+  "av_driver.rules.hotcopy": {
+   "may_remove": "excluded:tested",
+   "visible": "excluded:tested",
+   "wanted": "excluded:tested"
   },
   "av_driver.rules.hydration": {
    "can_serve": "spec:DriverServe",
