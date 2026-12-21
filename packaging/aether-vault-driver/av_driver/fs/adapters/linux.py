@@ -1,0 +1,126 @@
+"""Linux (and, through macFUSE or FUSE-T, macOS) adapter on libfuse3, loaded at run time by `mfusepy`. Read-only, `nosuid,nodev`."""
+from __future__ import annotations
+
+import errno
+import os
+import stat
+import sys
+import time
+from collections.abc import Callable, Iterator
+from typing import Any
+
+from av_driver import errors
+from av_driver.errors import DriverError
+from av_driver.fs.host import MountHost
+from av_driver.fs.tree import DIR, ROOT
+
+
+def errno_of(error: BaseException) -> int:
+    """The POSIX error a failure becomes: the table's name for a Driver reason, EIO for anything else (never a different file)."""
+    reason = getattr(error, "reason", None)
+    name = errors.errno_name(reason) if reason in errors.TABLE else None
+    if name is None and reason == "not_found":
+        name = "ENOENT"
+    if name is None and isinstance(error, DriverError) and error.reason in ("switched_off", "mount_failed"):
+        name = "ENOTCONN"
+    return getattr(errno, name) if name else errno.EIO
+
+
+def resolve(host: MountHost, path: str) -> int:
+    """The inode of an absolute mount path; every component goes through the immutable tree, so `..` and links cannot escape."""
+    ino = ROOT
+    for part in [p for p in path.split("/") if p]:
+        ino = host.lookup(ino, part)
+    return ino
+
+
+def build_operations(host: MountHost) -> Any:
+    """The `mfusepy.Operations` object serving `host`. Imported lazily: the Driver works without FUSE installed."""
+    import mfusepy
+
+    class Avfs(mfusepy.Operations):  # type: ignore[misc]
+        use_ns = True
+
+        def __init__(self) -> None:
+            self.uid: int = getattr(os, "getuid", lambda: 0)()
+            self.gid: int = getattr(os, "getgid", lambda: 0)()
+
+        def _wrap(self, call: Any) -> Any:
+            try:
+                return call()
+            except mfusepy.FuseOSError:
+                raise
+            except Exception as exc:
+                raise mfusepy.FuseOSError(errno_of(exc)) from exc
+
+        def getattr(self, path: str, fh: Any = None) -> dict[str, Any]:
+            def go() -> dict[str, Any]:
+                s = host.getattr(resolve(host, path))
+                mode = (stat.S_IFDIR if s.kind == DIR else stat.S_IFREG) | s.mode
+                return {"st_mode": mode, "st_nlink": s.nlink, "st_size": s.size, "st_mtime": int(s.mtime * 1e9), "st_atime": int(s.mtime * 1e9),
+                        "st_ctime": int(s.mtime * 1e9), "st_uid": self.uid, "st_gid": self.gid}
+            result: dict[str, Any] = self._wrap(go)
+            return result
+
+        def readdir(self, path: str, fh: Any = None) -> Iterator[str]:
+            entries = self._wrap(lambda: host.readdir(resolve(host, path)))
+            yield "."
+            yield ".."
+            for name, _ino, _kind in entries:
+                yield name
+
+        def open(self, path: str, flags: int) -> int:
+            return int(self._wrap(lambda: host.open(resolve(host, path), flags)))
+
+        def read(self, path: str, size: int, offset: int, fh: int) -> bytes:
+            return bytes(self._wrap(lambda: host.read(fh, offset, size)))
+
+        def release(self, path: str, fh: int) -> int:
+            host.release(fh)
+            return 0
+
+        def statfs(self, path: str) -> dict[str, int]:
+            return {"f_bsize": 4096, "f_frsize": 4096, "f_blocks": 0, "f_bfree": 0, "f_bavail": 0, "f_files": len(host.tree),
+                    "f_ffree": 0, "f_namemax": 255}
+
+        def _refuse(self, *_args: Any, **_kwargs: Any) -> None:
+            raise mfusepy.FuseOSError(errno.EROFS)
+
+        write = create = mkdir = unlink = rmdir = rename = truncate = chmod = chown = utimens = symlink = link = mknod = _refuse
+        setxattr = removexattr = _refuse
+
+    return Avfs()
+
+
+class FuseAdapter:
+    name = "fuse3"
+
+    def available(self) -> bool:
+        import importlib.util
+
+        return importlib.util.find_spec("mfusepy") is not None and (sys.platform == "darwin" or os.path.exists("/dev/fuse"))
+
+    def serve(self, host: MountHost, point: str, ready: Callable[[], None]) -> None:  # pragma: no cover - needs a real FUSE device; run in the Linux container tests
+        import mfusepy
+        import threading
+
+        def watch() -> None:
+            for _ in range(200):
+                if os.path.ismount(point):
+                    ready()
+                    return
+                time.sleep(0.05)
+
+        threading.Thread(target=watch, daemon=True).start()
+        mfusepy.FUSE(build_operations(host), point, foreground=True, ro=True, nosuid=True, nodev=True, fsname="aether-vault",
+                     allow_other=False, nothreads=False)
+
+    def unmount(self, point: str) -> None:  # pragma: no cover - needs a real mount
+        import shutil
+        import subprocess
+
+        tool = shutil.which("fusermount3") or shutil.which("fusermount") or shutil.which("umount")
+        if tool is None:
+            raise DriverError("mount_failed", "no tool to unmount found (fusermount3)")
+        flag = [] if tool.endswith("umount") else ["-u"]
+        subprocess.run([tool, *flag, point], check=False, capture_output=True)

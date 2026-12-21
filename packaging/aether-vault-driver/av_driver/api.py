@@ -324,9 +324,46 @@ def mount(path: str, repo_root: str | None = None, **options: Any) -> dict[str, 
         raise DriverError("module_disabled", "the fs module is not enabled. Enable it with: av driver enable fs")
     if not any(filesystem_drivers().values()):
         raise DriverError("driver_required", "no filesystem driver is installed. Install it with: av driver install --filesystem")
-    if not native_available():
-        raise DriverError("driver_required", "the compiled part of AV Driver is missing; reinstall aether-vault-driver from a wheel for this platform")
-    raise DriverError("mount_failed", f"no filesystem adapter could mount {path} ({sorted(options)})")
+    repo = options.get("repo")
+    if not repo:
+        raise DriverError("validation", "a mount needs --repo")
+    spec = {"path": path, "repo": _repo_spec(str(repo), options.get("repo_spec")),
+            **{k: v for k, v in options.items() if k not in ("repo", "repo_spec")}}
+    runtime_mod.ensure_runtime()
+    from av_driver.core import ipc
+
+    with ipc.Client(timeout=130) as client:
+        return dict(client.call("mount", spec))
+
+
+def _repo_spec(repo: str, resolved: dict[str, Any] | None) -> dict[str, Any]:
+    """The repository as the runtime opens it. A registry's address and credential are resolved by the CLI (the Driver may not
+    import its credential lookup) and handed in as `resolved`."""
+    if "://" not in repo:
+        return {"kind": "local", "root": os.path.abspath(repo)}
+    if not resolved:
+        raise DriverError("validation", f"'{repo}' needs a resolved registry address; use the av command line or pass repo_spec")
+    return resolved
+
+
+def unmount(target: str, discard: bool = False) -> dict[str, Any]:
+    """Take a mount down (by path, name or id). Running reads finish first, within a deadline."""
+    from av_driver.core import ipc
+
+    if runtime_mod.running() is None:
+        raise DriverError("not_found", f"nothing is mounted as {target}")
+    with ipc.Client(timeout=70) as client:
+        return dict(client.call("unmount", {"target": target, "discard": discard}))
+
+
+def mounts() -> list[dict[str, Any]]:
+    """The mounts of the running runtime (none when it is not running; asking never starts it)."""
+    from av_driver.core import ipc
+
+    if runtime_mod.running() is None:
+        return []
+    with ipc.Client() as client:
+        return list(client.call("mounts")["mounts"])
 
 
 def doctor(context: dict[str, Any] | None = None, fix: bool = False) -> dict[str, Any]:

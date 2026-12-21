@@ -1,0 +1,89 @@
+"""The Linux adapter's translation layer, run against a stand-in `mfusepy` so it is covered on every platform."""
+from __future__ import annotations
+
+import errno
+import sys
+import types
+
+import pytest
+
+from av_driver.errors import DriverError
+from av_driver.fs.adapters import default_adapter, linux
+from av_driver.fs.tree import ROOT
+from tests.driver.filesystem.test_host import entry, mount  # noqa: F401  (fixture)
+
+
+class FuseOSError(OSError):
+    def __init__(self, code):
+        super().__init__(code, "fuse")
+        self.errno = code
+
+
+@pytest.fixture
+def ops(mount, monkeypatch):  # noqa: F811
+    stub = types.ModuleType("mfusepy")
+    stub.Operations = object
+    stub.FuseOSError = FuseOSError
+    monkeypatch.setitem(sys.modules, "mfusepy", stub)
+    host, source = mount
+    return linux.build_operations(host), host
+
+
+def test_errno_mapping():
+    assert linux.errno_of(DriverError("not_found", "x")) == errno.ENOENT
+    assert linux.errno_of(DriverError("read_only", "x")) == errno.EROFS
+    assert linux.errno_of(DriverError("integrity_failed", "x")) == errno.EIO
+    assert linux.errno_of(DriverError("switched_off", "x")) == errno.ENOTCONN
+    assert linux.errno_of(DriverError("mount_failed", "x")) == errno.ENOTCONN
+    assert linux.errno_of(DriverError("validation", "x")) == errno.EIO
+    assert linux.errno_of(RuntimeError("boom")) == errno.EIO
+
+
+def test_paths_resolve_only_through_the_tree(ops):
+    _, host = ops
+    assert linux.resolve(host, "/") == ROOT
+    assert linux.resolve(host, "/models/deep/b.txt") == linux.resolve(host, "models//deep/b.txt")
+    for bad in ("/..", "/models/../README.md", "/missing"):
+        with pytest.raises(DriverError):
+            linux.resolve(host, bad)
+
+
+def test_callbacks(ops):
+    operations, host = ops
+    attrs = operations.getattr("/models/a.bin")
+    assert attrs["st_size"] == 2507 and attrs["st_mode"] & 0o170000 == 0o100000 and attrs["st_mtime"] == int(1_700_000_000.0 * 1e9)
+    assert operations.getattr("/")["st_mode"] & 0o170000 == 0o040000
+    assert list(operations.readdir("/")) == [".", "..", "README.md", "empty", "models"]
+    handle = operations.open("/README.md", 0)
+    assert operations.read("/README.md", 5, 6, handle) == b"world"
+    assert operations.release("/README.md", handle) == 0 and host.open_count() == 0
+    assert operations.statfs("/")["f_files"] == len(host.tree)
+    with pytest.raises(FuseOSError) as caught:
+        operations.getattr("/nope")
+    assert caught.value.errno == errno.ENOENT
+    with pytest.raises(FuseOSError) as caught:
+        operations.open("/README.md", 0o1)
+    assert caught.value.errno == errno.EROFS
+    with pytest.raises(FuseOSError) as caught:
+        list(operations.readdir("/nope"))
+    assert caught.value.errno == errno.ENOENT
+    for name in ("write", "create", "mkdir", "unlink", "rmdir", "rename", "truncate", "chmod", "chown", "utimens", "symlink", "link", "mknod",
+                 "setxattr", "removexattr"):
+        with pytest.raises(FuseOSError) as caught:
+            getattr(operations, name)("/x", 1)
+        assert caught.value.errno == errno.EROFS
+    with pytest.raises(FuseOSError) as caught:  # an error that is already a FuseOSError passes through unchanged
+        operations._wrap(lambda: (_ for _ in ()).throw(FuseOSError(errno.EPERM)))
+    assert caught.value.errno == errno.EPERM
+
+
+def test_adapter_discovery(monkeypatch):
+    monkeypatch.setattr(sys, "platform", "win32")
+    assert default_adapter() is None
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(linux.FuseAdapter, "available", lambda self: True)
+    assert default_adapter().name == "fuse3" and default_adapter("fuse3").name == "fuse3" and default_adapter("dokany") is None
+    monkeypatch.setattr(linux.FuseAdapter, "available", lambda self: False)
+    assert default_adapter() is None
+    monkeypatch.setattr(sys, "modules", {**sys.modules, "mfusepy": None})
+    assert linux.FuseAdapter().available() is False

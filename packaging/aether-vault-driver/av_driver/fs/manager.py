@@ -1,0 +1,169 @@
+"""The mounts of one runtime: open the repository, build the verified read path, serve it through the platform adapter, record it
+in `mounts.json`, and take it down again. Runs inside the runtime process; the CLI reaches it over the authenticated IPC."""
+from __future__ import annotations
+
+import hashlib
+import os
+import threading
+import time
+import uuid
+from pathlib import Path
+from typing import Any
+
+from av_driver.cache.memory import MemoryCache
+from av_driver.cache.ranged import RangedReader
+from av_driver.cache.service import ObjectService
+from av_driver.cache.store import Cache
+from av_driver.core import config as config_mod
+from av_driver.core.files import atomic_write_json, driver_home, read_versioned
+from av_driver.errors import DriverError
+from av_driver.fs import mountpoint
+from av_driver.fs.adapters import Adapter, default_adapter
+from av_driver.fs.host import MountHost
+from av_driver.io.engine import Engine
+from av_sdk import storage
+
+MOUNTS_VERSION = 1
+
+
+def mounts_path() -> Path:
+    return driver_home() / "mounts.json"
+
+
+def read_records() -> list[dict[str, Any]]:
+    data = read_versioned(mounts_path(), MOUNTS_VERSION, {"version": MOUNTS_VERSION, "mounts": []})
+    return list(data.get("mounts", []))
+
+
+def write_records(records: list[dict[str, Any]]) -> None:
+    atomic_write_json(mounts_path(), {"version": MOUNTS_VERSION, "mounts": records})
+
+
+def open_repo(repo: dict[str, Any]) -> tuple[Any, str]:  # noqa: D401
+    """(repository, scope) for {"kind": "local", "root"} or {"kind": "remote", "url", "project", "token"}. The scope names who is
+    reading, so the cache never hands one scope's data to another without that scope's own proof."""
+    if repo.get("kind") == "local":
+        local = storage.open_repository(repo["root"])
+        return local, f"local:{local.root}"
+    if repo.get("kind") == "remote":
+        token = repo.get("token")
+        remote = storage.open_remote(repo["url"], repo["project"], token)
+        who = hashlib.sha256(f"{repo['url']}|{remote.project_id}|{token or ''}".encode()).hexdigest()[:24]
+        return remote, f"remote:{who}"
+    raise DriverError("validation", "the repository must be a local folder or a registry project")
+
+
+class Mounted:
+    def __init__(self, record: dict[str, Any], host: MountHost, engine: Engine, cache: Cache, repository: Any, adapter: Adapter) -> None:
+        self.record, self.host, self.engine, self.cache, self.repository, self.adapter = record, host, engine, cache, repository, adapter
+        self.thread: threading.Thread | None = None
+        self.error: BaseException | None = None
+        self.ready = threading.Event()
+
+
+class MountManager:
+    def __init__(self, adapter: Adapter | None = None, wait: float = 20.0) -> None:
+        self._adapter, self._wait = adapter, wait
+        self._lock = threading.Lock()
+        self._mounted: dict[str, Mounted] = {}
+
+    def count(self) -> int:
+        with self._lock:
+            return len(self._mounted)
+
+    def mount(self, spec: dict[str, Any]) -> dict[str, Any]:
+        path = str(spec["path"])
+        repo = spec["repo"]
+        problem = mountpoint.problem(path, repo.get("root") if repo.get("kind") == "local" else None)
+        if problem:
+            raise DriverError("mountpoint_invalid", problem)
+        mode = spec.get("mode", "read-only")
+        if mode != "read-only":
+            raise DriverError("mount_failed", f"mode {mode} is not available in this build")
+        adapter = self._adapter or default_adapter(spec.get("adapter"))
+        if adapter is None:
+            raise DriverError("driver_required", "no filesystem driver is installed. Install it with: av driver install --filesystem")
+        with self._lock:
+            if any(m.record["path"] == path or (spec.get("name") and m.record.get("name") == spec["name"]) for m in self._mounted.values()):
+                raise DriverError("name_conflict", f"{spec.get('name') or path} is already mounted")
+        repository, scope = open_repo(repo)
+        ref = spec.get("ref") or "HEAD"
+        snapshot = (repository.resolve(ref, allow_unverified=bool(spec.get("allow_unverified_commit")))
+                    if repo.get("kind") == "remote" else repository.resolve(ref))
+        config = config_mod.load()
+        limits, settings = config_mod.effective_limits(config), config_mod.effective_settings(config)
+        cache = Cache(driver_home() / "cache", budget_bytes=int(limits["disk_cache_gb"] * 2**30), verify=str(settings["cache.verify"]),
+                      min_free_bytes=int(limits.get("min_free_gb", 0) * 2**30))
+        engine = Engine(repository.objects, cache.partial_dir(), workers=int(limits["workers"]), inflight_bytes=int(limits["inflight_mb"]) << 20)
+        memory = MemoryCache(int(limits["memory_cache_mb"]) << 20)
+        service = ObjectService(cache, engine, scope, memory)
+        host = MountHost(snapshot, service, RangedReader(service, repository.objects, memory))
+        record = {"id": uuid.uuid4().hex[:12], "path": os.path.abspath(path), "name": spec.get("name"), "labels": spec.get("labels") or [],
+                  "repo": repo.get("root") or repo.get("url"), "project": repo.get("project"), "ref": spec.get("ref") or "HEAD",
+                  "commit": snapshot.commit, "mode": mode, "adapter": adapter.name, "started": time.time()}
+        mounted = Mounted(record, host, engine, cache, repository, adapter)
+
+        def run() -> None:
+            try:
+                adapter.serve(host, record["path"], mounted.ready.set)
+            except BaseException as exc:  # reported to the caller waiting below, or logged if the mount was already up
+                mounted.error = exc
+            finally:
+                mounted.ready.set()
+                self._forget(record["id"], mounted)
+
+        mounted.thread = threading.Thread(target=run, name=f"avfs-{record['id']}", daemon=True)
+        with self._lock:
+            self._mounted[record["id"]] = mounted
+        mounted.thread.start()
+        mounted.ready.wait(self._wait)
+        if mounted.error is not None or not mounted.thread.is_alive():
+            self._cleanup(mounted)
+            raise DriverError("mount_failed", f"could not mount {path}: {mounted.error or 'the adapter ended at once'}")
+        if not mounted.ready.is_set():
+            self.unmount(record["id"])
+            raise DriverError("mount_failed", f"{path} did not become ready in {self._wait:.0f}s")
+        records = [r for r in read_records() if r["path"] != record["path"]] + [record]
+        write_records(records)
+        return record
+
+    def _find(self, key: str) -> Mounted:
+        with self._lock:
+            for mounted in self._mounted.values():
+                r = mounted.record
+                if key in (r["id"], r.get("name"), r["path"], os.path.abspath(key)):
+                    return mounted
+        raise DriverError("not_found", f"nothing is mounted as {key}")
+
+    def unmount(self, key: str, *, discard: bool = False, deadline: float = 10.0) -> dict[str, Any]:
+        mounted = self._find(key)
+        end = time.time() + deadline
+        mounted.host.unmount(discard=discard)
+        while mounted.host.finish_unmount(time.time() >= end) != 2:  # pragma: no branch - ends by the deadline at the latest
+            time.sleep(0.05)
+        mounted.adapter.unmount(mounted.record["path"])
+        if mounted.thread is not None:
+            mounted.thread.join(deadline)
+        self._cleanup(mounted)
+        return mounted.record
+
+    def unmount_all(self) -> None:
+        for key in [m.record["id"] for m in list(self._mounted.values())]:
+            try:
+                self.unmount(key, discard=True)
+            except DriverError:
+                pass
+
+    def listing(self) -> list[dict[str, Any]]:
+        with self._lock:
+            return [{**m.record, "open_files": m.host.open_count(), "state": m.host.state} for m in self._mounted.values()]
+
+    def _forget(self, mount_id: str, mounted: Mounted) -> None:
+        with self._lock:
+            self._mounted.pop(mount_id, None)
+        write_records([r for r in read_records() if r.get("id") != mount_id])
+
+    def _cleanup(self, mounted: Mounted) -> None:
+        self._forget(mounted.record["id"], mounted)
+        mounted.engine.close()
+        mounted.cache.close()

@@ -3927,6 +3927,73 @@
      "type": "text",
      "required": true,
      "multiple": true
+    },
+    {
+     "name": "hold",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--for",
+     "help": "End the pin by itself after this long, for example 2h or 90m."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "cache",
+    "priority"
+   ],
+   "help": "Evict these objects later (higher PRIORITY) or sooner (negative) than the rest.",
+   "params": [
+    {
+     "name": "priority",
+     "kind": "argument",
+     "type": "int",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "digests",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": true
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "cache",
+    "quota"
+   ],
+   "help": "Show, set (SIZE like 20G) or lift (SIZE none) how much cache SCOPE, a workload or user, may hold.",
+   "params": [
+    {
+     "name": "scope",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "size",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": false
     }
    ],
    "destructive": false,
@@ -5190,6 +5257,70 @@
      "multiple": false,
      "flag": "--sync",
      "help": "Write-back: fsync returns only when the registry has the data."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "fs",
+    "mounts"
+   ],
+   "help": "List the mounts that are active now.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "fs",
+    "status"
+   ],
+   "help": "Show one mount, or all of them.",
+   "params": [
+    {
+     "name": "target",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": false
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "fs",
+    "unmount"
+   ],
+   "help": "Unmount a mount (by path, name or id).",
+   "params": [
+    {
+     "name": "target",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "discard",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--discard",
+     "help": "Drop overlay changes that were not committed."
     }
    ],
    "destructive": false,

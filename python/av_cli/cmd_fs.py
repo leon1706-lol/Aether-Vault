@@ -87,8 +87,47 @@ def fs_mount(path, repo, ref, mode, all_versions, checkpoints, diff, source, lay
         fail(None, "validation", "--repo is required (a folder, remote://NAME, or use --source)")
     api = require_driver()
     local_root = repo if repo and "://" not in repo else None
-    data = _guard(lambda: api.mount(path, local_root, **{**options, "repo": repo, "name": name, "labels": list(labels),
+    from .driver_repo import remote_spec
+
+    repo_spec = _guard(lambda: remote_spec(repo, None)) if repo and "://" in repo else None
+    data = _guard(lambda: api.mount(path, local_root, **{**options, "repo": repo, "repo_spec": repo_spec, "name": name, "labels": list(labels),
                                                          "archives": archives, "rename_conflicts": rename_conflicts,
                                                          "cache_limit": cache_limit, "bandwidth": bandwidth, "system": system,
                                                          "temporary": temporary, "sync": sync}))
     _show(data, "fs mount", [f"Mounted {path}"])
+
+
+@fs.command("unmount")
+@click.argument("target")
+@click.option("--discard", is_flag=True, help="Drop overlay changes that were not committed.")
+def fs_unmount(target, discard) -> None:
+    """Unmount a mount (by path, name or id). Running reads finish first."""
+    api = require_driver()
+    data = _guard(lambda: api.unmount(target, discard))
+    _show(data, "fs unmount", [f"Unmounted {data['path']}"])
+
+
+@fs.command("mounts")
+def fs_mounts() -> None:
+    """List the mounts that are active now."""
+    api = require_driver()
+    data = _guard(api.mounts)
+    lines = [f"{m['path']}  {m['commit'][:12]}  {m['mode']}  ({m['open_files']} open)" for m in data] or ["Nothing is mounted."]
+    _show({"mounts": data}, "fs mounts", lines)
+
+
+@fs.command("status")
+@click.argument("target", required=False)
+def fs_status(target) -> None:
+    """Show one mount, or all of them."""
+    api = require_driver()
+    data = _guard(api.mounts)
+    if target:
+        import os as _os
+
+        found = [m for m in data if target in (m["id"], m.get("name"), m["path"], _os.path.abspath(target))]
+        if not found:
+            fail(None, "validation", f"nothing is mounted as {target}")
+        data = found
+    lines = [f"{m['path']}: {m['repo']} @ {m['commit'][:12]} ({m['mode']}, {m['adapter']}), {m['open_files']} open" for m in data] or ["Nothing is mounted."]
+    _show({"mounts": data}, "fs status", lines)

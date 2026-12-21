@@ -2094,13 +2094,15 @@ Options:
   --help  Show this message and exit.
 
 Commands:
-  clear   Drop every cached object that is not pinned or in use.
-  pin     Keep objects in the cache: they are never evicted while pinned under NAME.
-  stats   The same numbers as status, for scripts.
-  status  Size, entries, pins, grants and damaged entries.
-  unpin   Let objects be evicted again.
-  verify  Re-hash every cached object and set damaged ones aside.
-  warm    Download a version's data into the cache ahead of time.
+  clear     Drop every cached object that is not pinned or in use.
+  pin       Keep objects in the cache: they are never evicted while pinned under NAME.
+  priority  Evict these objects later (higher PRIORITY) or sooner (negative) than the rest.
+  quota     Show, set (SIZE like 20G) or lift (SIZE none) how much cache SCOPE, a workload or...
+  stats     The same numbers as status, for scripts.
+  status    Size, entries, pins, grants and damaged entries.
+  unpin     Let objects be evicted again.
+  verify    Re-hash every cached object and set damaged ones aside.
+  warm      Download a version's data into the cache ahead of time.
 ```
 
 #### `av driver cache clear`
@@ -2125,6 +2127,33 @@ Edition: AV Lite
 Usage: av driver cache pin [OPTIONS] NAME DIGESTS...
 
   Keep objects in the cache: they are never evicted while pinned under NAME.
+
+Options:
+  --for TEXT  End the pin by itself after this long, for example 2h or 90m.
+  --help      Show this message and exit.
+```
+
+#### `av driver cache priority`
+
+Edition: AV Lite
+
+```text
+Usage: av driver cache priority [OPTIONS] PRIORITY DIGESTS...
+
+  Evict these objects later (higher PRIORITY) or sooner (negative) than the rest.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver cache quota`
+
+Edition: AV Lite
+
+```text
+Usage: av driver cache quota [OPTIONS] SCOPE [SIZE]
+
+  Show, set (SIZE like 20G) or lift (SIZE none) how much cache SCOPE, a workload or user, may hold.
 
 Options:
   --help  Show this message and exit.
@@ -2770,7 +2799,10 @@ Options:
   --help  Show this message and exit.
 
 Commands:
-  mount  Mount a version of a repository (or other data) at PATH, as an ordinary folder.
+  mount    Mount a version of a repository (or other data) at PATH, as an ordinary folder.
+  mounts   List the mounts that are active now.
+  status   Show one mount, or all of them.
+  unmount  Unmount a mount (by path, name or id).
 ```
 
 ### `av fs mount`
@@ -2809,6 +2841,46 @@ Options:
   --temporary                     Delete overlay changes when unmounted.
   --sync                          Write-back: fsync returns only when the registry has the data.
   --help                          Show this message and exit.
+```
+
+### `av fs mounts`
+
+Edition: AV Lite
+
+```text
+Usage: av fs mounts [OPTIONS]
+
+  List the mounts that are active now.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av fs status`
+
+Edition: AV Lite
+
+```text
+Usage: av fs status [OPTIONS] [TARGET]
+
+  Show one mount, or all of them.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av fs unmount`
+
+Edition: AV Lite
+
+```text
+Usage: av fs unmount [OPTIONS] TARGET
+
+  Unmount a mount (by path, name or id). Running reads finish first.
+
+Options:
+  --discard  Drop overlay changes that were not committed.
+  --help     Show this message and exit.
 ```
 
 ## `av fsck`

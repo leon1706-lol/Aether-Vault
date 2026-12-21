@@ -83,9 +83,12 @@ class Runtime:
         self.stop = threading.Event()
         self.reason = ""
         self.server: ipc.Server | None = None
+        from av_driver.fs.manager import MountManager
+
+        self.manager = MountManager()
 
     def mounts(self) -> int:
-        return 0
+        return self.manager.count()
 
     def touch(self) -> None:
         self.last_activity = time.time()
@@ -106,7 +109,17 @@ class Runtime:
             self.request_stop("asked to stop")
             return {"stopping": True}
 
-        return {"ping": ipc.Method(ping, 5, True), "info": ipc.Method(info, 5, True), "shutdown": ipc.Method(shutdown, 5, False)}
+        def mount(params: dict[str, Any]) -> dict[str, Any]:
+            return self.manager.mount(params)
+
+        def unmount(params: dict[str, Any]) -> dict[str, Any]:
+            return self.manager.unmount(str(params["target"]), discard=bool(params.get("discard")))
+
+        def mounts(_: dict[str, Any]) -> dict[str, Any]:
+            return {"mounts": self.manager.listing()}
+
+        return {"ping": ipc.Method(ping, 5, True), "info": ipc.Method(info, 5, True), "shutdown": ipc.Method(shutdown, 5, False),
+                "mount": ipc.Method(mount, 120, False), "unmount": ipc.Method(unmount, 60, False), "mounts": ipc.Method(mounts, 5, True)}
 
     def run(self) -> int:
         if not state.may_start():
@@ -128,6 +141,7 @@ class Runtime:
             self.shutdown()
 
     def shutdown(self) -> None:
+        self.manager.unmount_all()
         if self.server is not None:
             self.server.shutdown()
             self.server.server_close()
