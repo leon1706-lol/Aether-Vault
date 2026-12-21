@@ -238,3 +238,71 @@ def test_native_hash_blocks_refuses_bad_input(tmp_path):
         aether_core.hash_blocks(str(path), 9, 0, 1)
     assert aether_core.hash_blocks(str(path), 3, 0, 1) == []
     assert aether_core.hash_blocks(str(path), 0, 3, 2) == [_sha(b"ab"), _sha(b"c")]
+
+
+def _fsck(args=()):
+    result = CliRunner().invoke(cli, ["--output", "json", "fsck", *args])
+    body = json.loads(result.output)
+    return result.exit_code, (body["data"] if body["ok"] else body["data"] or body["error"])
+
+
+def _list_path(repo, digest):
+    return repo / ".av" / "objects" / digest[:2] / digest[2:]
+
+
+def test_fsck_checks_lists_and_never_calls_a_bad_one_damage(big_repo):
+    (big_repo / "w.dat").write_bytes(os.urandom(3 * MIB))
+    CliRunner().invoke(cli, ["add", "w.dat"])
+    _commit()
+    entry = _entry(big_repo, "w.dat")
+    code, data = _fsck()
+    assert code == 0 and data["lists"] == {"checked": 1, "missing": [], "invalid": []}
+    # the data changed underneath an intact list: the list no longer matches it
+    obj = _list_path(big_repo, entry["hash"])
+    raw = bytearray(obj.read_bytes())
+    raw[0] ^= 1
+    obj.write_bytes(bytes(raw))
+    code, data = _fsck(["--quick"])
+    assert code == 0 and data["lists"]["invalid"] == [] and data["sound"]
+    # a list that is gone is "can be rebuilt", not missing data
+    _list_path(big_repo, entry["blocks"]).unlink()
+    code, data = _fsck(["--quick"])
+    assert code == 0 and data["sound"] and data["lists"]["missing"][0]["id"] == entry["blocks"]
+
+
+def test_fsck_flags_a_list_that_does_not_describe_its_object(big_repo):
+    (big_repo / "w.dat").write_bytes(os.urandom(3 * MIB))
+    CliRunner().invoke(cli, ["add", "w.dat"])
+    _commit()
+    entry = _entry(big_repo, "w.dat")
+    digest, data = blocklist.build("f" * 64, 3 * MIB, [_sha(b"x")] * 3)  # a valid list, for another object
+    path = _list_path(big_repo, entry["blocks"])
+    path.write_bytes(data)
+    code, report = _fsck(["--quick"])
+    assert report["lists"]["invalid"] and report["lists"]["invalid"][0]["detail"] == "does not describe this object"
+    del digest
+
+
+def test_fsck_flags_blocks_that_differ_from_the_data(big_repo):
+    (big_repo / "w.dat").write_bytes(os.urandom(3 * MIB))
+    CliRunner().invoke(cli, ["add", "w.dat"])
+    _commit()
+    entry = _entry(big_repo, "w.dat")
+    _digest, data = blocklist.build(entry["hash"], 3 * MIB, [_sha(b"x")] * 3)
+    # keep the list's own id honest by pointing the entry's recorded list at the new bytes
+    new = _sha(data)
+    _list_path(big_repo, new).parent.mkdir(exist_ok=True)
+    _list_path(big_repo, new).write_bytes(data)
+    index = json.loads((big_repo / ".av" / "index").read_text())
+    index["entries"]["w.dat"]["blocks"] = new
+    (big_repo / ".av" / "index").write_text(json.dumps(index))
+    result = blocklist.check_lists(big_repo, [{"w.dat": {**entry, "blocks": new}}], quick=False)
+    assert result["invalid"] and result["invalid"][0]["detail"].startswith("block hashes differ")
+    assert blocklist.check_lists(big_repo, [{"w.dat": {**entry, "blocks": new}}], quick=True)["invalid"] == []
+
+
+def test_check_lists_skips_odd_entries_and_checks_layers_once(big_repo):
+    assert blocklist.check_lists(big_repo, [{"a": "legacy-hash", "b": {"hash": "x"}}]) == {"checked": 0, "missing": [], "invalid": []}
+    entry = {"hash": "a" * 64, "size": 1, "layers": [{"hash": "b" * 64, "size": 1, "blocks": "c" * 64}, "junk"]}
+    out = blocklist.check_lists(big_repo, [{"p": entry}, {"q": entry}])
+    assert len(out["missing"]) == 1

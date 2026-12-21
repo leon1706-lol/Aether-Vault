@@ -99,3 +99,67 @@ def entry_digests(entry: dict[str, Any]) -> list[str]:
         if isinstance(digest, str) and len(digest) == 64 and digest not in found:
             found.append(digest)
     return found
+
+
+def _targets(entry: dict[str, Any]):
+    """(list digest, object id, size) for the whole file or each layer of an entry that names a list."""
+    if isinstance(entry.get(KEY), str):
+        yield entry[KEY], entry.get("hash"), entry.get("size")
+    for layer in entry.get("layers") or []:
+        if isinstance(layer, dict) and isinstance(layer.get(KEY), str):
+            yield layer[KEY], layer.get("hash"), layer.get("size")
+
+
+def _block_hashes(path: Path, block: int) -> list[str]:
+    from . import objstore
+
+    out: list[str] = []
+    hasher, filled = hashlib.sha256(), 0
+    for data in objstore.iter_object(path):
+        view = memoryview(data)
+        while view:
+            take = view[:block - filled]
+            hasher.update(take)
+            filled += len(take)
+            view = view[len(take):]
+            if filled == block:
+                out.append(hasher.hexdigest())
+                hasher, filled = hashlib.sha256(), 0
+    if filled:
+        out.append(hasher.hexdigest())
+    return out
+
+
+def check_lists(repo_root: Path, trees: list[dict[str, Any]], quick: bool = False) -> dict[str, Any]:
+    """What `av fsck` reports about checksum lists. A list is a hint, so none of this makes the repository unsound: a list that is
+    missing or does not fit is reported as one that can be rebuilt (`av add` the file again). Unless `quick`, the blocks of
+    the stored data are re-hashed and compared with the list."""
+    from . import objstore
+
+    seen: set[tuple[str, str]] = set()
+    report: dict[str, Any] = {"checked": 0, "missing": [], "invalid": []}
+    for tree in trees:
+        for rel, entry in tree.items():
+            if not isinstance(entry, dict):
+                continue
+            for digest, object_id, size in _targets(entry):
+                if (digest, str(object_id)) in seen:
+                    continue
+                seen.add((digest, str(object_id)))
+                path = objstore.object_file(repo_root, digest)
+                if not path.exists():
+                    report["missing"].append({"path": rel, "id": digest})
+                    continue
+                report["checked"] += 1
+                try:
+                    data = b"".join(objstore.iter_object(path))
+                except (OSError, ValueError):
+                    data = b""
+                doc = parse(data, object_id, size) if hashlib.sha256(data).hexdigest() == digest else None
+                if doc is None:
+                    report["invalid"].append({"path": rel, "id": digest, "detail": "does not describe this object"})
+                    continue
+                source = objstore.object_file(repo_root, str(object_id))
+                if not quick and source.exists() and source != path and _block_hashes(source, doc["block"]) != doc["sha256"]:
+                    report["invalid"].append({"path": rel, "id": digest, "detail": "block hashes differ from the stored data"})
+    return report
