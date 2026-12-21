@@ -210,3 +210,13 @@ def test_overlay_edges():
     assert o.diff({"a": None}, {"a": None}) == {} and o.diff({}, {"a": None}) == {"a": None}
     assert o.step({"a": 1}, (o.DELETE, "nope", None)) == {"a": 1}
     assert o.gate("t", "t", False) and o.gate("t", "u", True) and not o.gate("t", "u", False) and o.gate(None, None, False)
+
+
+def test_journal_edges():
+    from av_driver.rules import ovjournal as j
+
+    log = [(0, 1), (0, 2), (1, 0), (0, 3)]
+    assert j.recover(log) == [1, 2] and j.recover([]) == [] and j.recover([(1, 0), (1, 0)]) == []
+    assert j.recover(log + [(1, 0)]) == [1, 2, 3] and j.canon(log) == [(0, 1), (1, 0), (0, 2), (1, 0)]
+    assert j.recover(j.canon(log)) == j.recover(log) and j.canon(j.canon(log)) == j.canon(log)
+    assert all(j.recover(log[:k]) == j.recover(log)[:len(j.recover(log[:k]))] for k in range(len(log) + 1))

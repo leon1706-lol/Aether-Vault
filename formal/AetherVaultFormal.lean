@@ -59,3 +59,4 @@ import AetherVaultFormal.DriverReadahead
 import AetherVaultFormal.DriverPinned
 import AetherVaultFormal.DriverUnmount
 import AetherVaultFormal.DriverOverlay
+import AetherVaultFormal.DriverJournal

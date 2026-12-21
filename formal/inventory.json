@@ -1367,6 +1367,10 @@
    "run": "excluded:tested",
    "step": "excluded:tested"
   },
+  "av_driver.rules.ovjournal": {
+   "canon": "excluded:tested",
+   "recover": "excluded:tested"
+  },
   "av_driver.rules.protect": {
    "active": "excluded:tested",
    "kept": "excluded:tested"

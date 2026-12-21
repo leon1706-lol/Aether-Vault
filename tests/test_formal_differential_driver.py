@@ -285,3 +285,14 @@ def test_overlay_matches_the_lean_model():
         assert overlay.diff(base, view) == expected_diff, (index, g)
         assert overlay.apply(base, expected_diff) == view, (index, g)
         assert overlay.gate(str(g["tip"]), str(g["current"]), g["is_new"]) is want["gate"], (index, g)
+
+
+def test_journal_matches_the_lean_model():
+    from av_driver.rules import ovjournal
+
+    cases = load_cases("driver_journal")["cases"]
+    assert len(cases) >= 1500
+    for index, case in enumerate(cases):
+        log = [tuple(r) for r in case["input"]["log"]]
+        assert ovjournal.recover(log) == case["expected"]["recover"], (index, log)
+        assert [list(r) for r in ovjournal.canon(log)] == case["expected"]["canon"], (index, log)

@@ -21,6 +21,7 @@ import AetherVaultFormal.DriverReadahead
 import AetherVaultFormal.DriverPinned
 import AetherVaultFormal.DriverUnmount
 import AetherVaultFormal.DriverOverlay
+import AetherVaultFormal.DriverJournal
 import Lean.Data.Json
 
 /-!
@@ -590,12 +591,30 @@ def overlayCases : Gen Json := do
                                ("gate", toJson (gate tip cur (nw == 1)))])]]
   return file "driver_overlay" ["AetherVaultFormal/DriverOverlay.lean"] cases
 
+/-! ### driver_journal -/
+
+open DriverJournal in
+def journalCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:1600] do
+    let n ← nextNat 12
+    let mut log : List Rec := []
+    for _ in [0:n] do
+      let k ← nextNat 3
+      let a ← nextNat 6
+      log := log ++ [((if k == 0 then 1 else 0), a)]
+    let rec2 (rs : List Rec) : Json := Json.arr (rs.map (fun r => Json.arr #[toJson r.1, toJson r.2])).toArray
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("log", rec2 log)]),
+      ("expected", Json.mkObj [("recover", toJson (recover log)), ("canon", rec2 (canon log))])]]
+  return file "driver_journal" ["AetherVaultFormal/DriverJournal.lean"] cases
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
    ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases),
    ("driver_retry", retryCases), ("driver_bandwidth", bandwidthCases),
    ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases),
-   ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases), ("driver_readahead", readaheadCases), ("driver_pinned", pinnedCases), ("driver_unmount", unmountCases), ("driver_overlay", overlayCases)]
+   ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases), ("driver_readahead", readaheadCases), ("driver_pinned", pinnedCases), ("driver_unmount", unmountCases), ("driver_overlay", overlayCases), ("driver_journal", journalCases)]
 
 end AetherVaultFormal.GenDriverCases
 
