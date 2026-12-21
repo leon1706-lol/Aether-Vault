@@ -23,6 +23,7 @@ the owner's real config or reaches a live registry (`conftest.py` points `HOME`/
 
 - `test_formal_differential_*.py` run the real Python/C++ on cases generated from the Lean models (`formal_cases/`);
   `test_formal_no_sorry.py`, `test_formal_inventory.py` and the drift test guard the specs themselves.
+  `test_driver_ledger.py` tests the AV Driver ledger and its completeness gate.
 - `test_formal_properties_*.py`, `test_properties_*.py`, `test_stateful_repo.py`, `test_sdk_cli_parity_properties.py` are hypothesis tests.
 - `test_boundaries_*.py` pin every comparison and constant the mutation check touches; `test_mutation_baseline.py` keeps the
   tolerated-survivor list from growing.
