@@ -363,3 +363,23 @@ def test_a_pip_that_never_ends_is_stopped(monkeypatch):
     monkeypatch.setattr(subprocess, "run", hang)
     assert update_check.maybe_auto_update() is False
     assert seen["timeout"] == update_check.PIP_TIMEOUT_SECONDS
+
+
+def test_a_settings_path_that_cannot_be_read_gives_the_defaults(tmp_path):
+    update_check.USER_CONFIG_PATH.mkdir(parents=True)  # exists, but opening it fails
+    assert update_check.load_user_config() == update_check._DEFAULT_USER_CONFIG
+
+
+def test_a_background_update_does_not_start_while_another_command_holds_the_claim(monkeypatch):
+    import contextlib
+
+    monkeypatch.setattr(update_check, "load_user_config", lambda: {"auto_update": True})
+    monkeypatch.setattr(update_check, "_no_update_check_env", lambda: False)
+
+    @contextlib.contextmanager
+    def not_held(name, wait=0.0):
+        yield False
+
+    monkeypatch.setattr(update_check, "_single_flight", not_held)
+    monkeypatch.setattr(update_check.subprocess, "Popen", lambda *a, **k: pytest.fail("must not start a second updater"))
+    assert update_check.start_background_update() is False

@@ -358,6 +358,23 @@ def test_update_running_engine_stops_at_the_first_failed_step(monkeypatch, tmp_p
     assert fail_on != "exec" or not list(tmp_path.iterdir())
 
 
+def test_an_image_that_cannot_be_tagged_after_the_pull_leaves_the_engine_alone(monkeypatch, tmp_path):
+    calls = _fake_docker(monkeypatch)
+    real = docker_runtime.subprocess.run
+    tags = []
+
+    def run(argv, **kwargs):
+        if argv[1] == "tag":
+            tags.append(argv[2:])
+            if len(tags) == 2:
+                return docker_runtime.subprocess.CompletedProcess(argv, 1, stdout=b"", stderr=b"")
+        return real(argv, **kwargs)
+
+    monkeypatch.setattr(docker_runtime.subprocess, "run", run)
+    outcome = docker_runtime.update_running_engine("2.0.0", tmp_path)
+    assert "could not be tagged" in outcome and "v2.0.0" in outcome and [c[0] for c in calls].count("compose") == 0
+
+
 def test_a_new_engine_that_does_not_start_is_replaced_by_the_old_one(monkeypatch, tmp_path):
     calls = _fake_docker(monkeypatch, fail_on="compose")
     outcome = docker_runtime.update_running_engine("2.0.0", tmp_path)
