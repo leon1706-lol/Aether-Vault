@@ -238,7 +238,7 @@ AV_HTTP_TIMEOUT  120  (default seconds; CLI-side, VaultClient)
                and `av gc` (fixed 300s, GC is known-slow) — both untouched by this var.
                Connect timeout is a fixed 5s, not overridable.
 AV_NO_UPDATE_CHECK  (unset = normal caching behavior)
-               1 → `check_for_update()`/`maybe_auto_update()` return immediately, no PyPI
+               1 → `check_for_update()`/`maybe_auto_update()` return immediately (and no background update starts), no PyPI
                call, regardless of the user config's cache state. For `av init`/`av
                benchmark`'s init row — a routine command's own update check shouldn't
                skew a timing meant to compare against tools that never make one.

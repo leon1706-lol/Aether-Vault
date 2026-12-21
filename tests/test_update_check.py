@@ -170,3 +170,72 @@ def test_maybe_auto_update_reports_failure_on_nonzero_pip_exit(monkeypatch):
     monkeypatch.setattr(subprocess, "run", lambda *a, **k: _FakeCompletedProcess())
 
     assert update_check.maybe_auto_update() is False
+
+
+# ---------------------------------------------------------------------------
+# The background process that auto-update runs in
+# ---------------------------------------------------------------------------
+
+def test_background_update_starts_once_per_window_and_keeps_its_output_apart(monkeypatch, tmp_path):
+    import subprocess
+
+    monkeypatch.delenv("AV_NO_UPDATE_CHECK", raising=False)
+    started = []
+    monkeypatch.setattr(subprocess, "Popen", lambda argv, **kw: started.append((argv, kw)))
+    monkeypatch.setattr(update_check, "USER_CONFIG_DIR", tmp_path)
+
+    _set_auto_update(False)
+    assert update_check.start_background_update() is False
+    _set_auto_update(True)
+    assert update_check.start_background_update() is True
+    assert update_check.start_background_update() is False  # one already ran in this window
+
+    (argv, kwargs), = started
+    assert argv[1:] == ["-m", "av_cli.update_check"]
+    assert kwargs["cwd"] == tmp_path and kwargs["stdin"] == subprocess.DEVNULL
+    assert kwargs["stdout"].name == str(tmp_path / update_check.AUTO_UPDATE_LOG)
+    assert ("creationflags" in kwargs) != ("start_new_session" in kwargs)
+
+
+@pytest.mark.parametrize("system", ["nt", "posix"])
+def test_background_update_detaches_on_every_system(monkeypatch, tmp_path, system):
+    import subprocess
+    from types import SimpleNamespace
+
+    monkeypatch.delenv("AV_NO_UPDATE_CHECK", raising=False)
+    started = []
+    monkeypatch.setattr(subprocess, "Popen", lambda argv, **kw: started.append(kw))
+    monkeypatch.setattr(update_check, "os", SimpleNamespace(name=system, environ={}))
+    monkeypatch.setattr(update_check, "USER_CONFIG_DIR", tmp_path)
+    cfg = update_check.load_user_config()
+    cfg.update(auto_update=True, auto_update_ran_ts=0.0)
+    monkeypatch.setattr(update_check, "load_user_config", lambda: cfg)
+    monkeypatch.setattr(update_check, "save_user_config", lambda c: None)
+
+    assert update_check.start_background_update() is True
+    assert ("creationflags" in started[0]) is (system == "nt")
+
+
+@pytest.mark.parametrize("latest,main,engines", [("2.0.0", True, ["2.0.0"]), ("2.0.0", False, []), (None, True, [])])
+def test_the_background_process_updates_av_then_the_local_engine(monkeypatch, latest, main, engines):
+    from python.av_cli import docker_runtime
+
+    calls, asked = [], []
+    monkeypatch.setattr(update_check, "maybe_auto_update", lambda: calls.append("av"))
+    monkeypatch.setattr(update_check, "check_for_update", lambda *a, **k: latest and update_check.UpdateCheckResult(
+        current="1.0.0", latest=latest, is_outdated=True))
+    monkeypatch.setattr(update_check.editions, "main_installed", lambda: main)
+    monkeypatch.setattr(docker_runtime, "update_running_engine", lambda v, folder: asked.append(v) or "done")
+
+    assert update_check.run_auto_update() == 0
+    assert calls == ["av"] and asked == engines
+
+
+def test_running_the_module_is_the_background_process(monkeypatch):
+    import runpy
+
+    monkeypatch.setenv("AV_NO_UPDATE_CHECK", "1")
+    with pytest.raises(SystemExit) as done:
+        runpy.run_module("python.av_cli.update_check", run_name="__main__")
+    assert done.value.code == 0
+

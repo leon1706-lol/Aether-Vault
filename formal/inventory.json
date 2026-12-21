@@ -312,12 +312,15 @@
   },
   "av_cli.docker_runtime": {
    "_handoff_code": "excluded:io",
+   "_docker": "excluded:io",
    "_image_id": "excluded:io",
    "_open_browser": "excluded:io",
    "_quote_env_value": "spec:EnvQuoting",
    "_unquote_env_value": "spec:EnvQuoting",
+   "backup_database": "excluded:io",
    "check_docker_running": "excluded:io",
    "check_for_docker_update": "excluded:io",
+   "engine_version": "excluded:io",
    "ensure_local_backend_running": "excluded:io",
    "get_container_health": "excluded:io",
    "image_exists": "excluded:io",
@@ -327,6 +330,7 @@
    "resolve_compose_file": "excluded:io",
    "restart_service": "excluded:io",
    "start_services": "excluded:io",
+   "update_running_engine": "excluded:io",
    "wait_for_http_ready": "excluded:io",
    "write_env_token": "excluded:io"
   },
@@ -1088,7 +1092,9 @@
    "maybe_auto_update": "excluded:io",
    "package_name": "excluded:tested",
    "pypi_json_url": "excluded:tested",
-   "save_user_config": "excluded:tested"
+   "run_auto_update": "excluded:io",
+   "save_user_config": "excluded:tested",
+   "start_background_update": "excluded:io"
   },
   "av_cli.worktree": {
    "_only_staged": "excluded:io",

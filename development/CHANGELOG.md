@@ -7,6 +7,7 @@ AV Lite, a local-first edition on the same engine and repository format, plus na
 
 ### Added
 - **Vault-first app.** One sidebar and search across every screen of the web UI and desktop app, with new Vaults, Models & Checkpoints and Lineage screens. Old links keep working.
+- **Auto-update for everything.** `av update --enable-auto-update` keeps `av`, a running local engine (after a database dump) and the desktop app current in the background.
 - **Benchmark reports in the app.** Metrics & Benchmarks opens the file `av benchmark --save-json` writes and marks what got worse against an earlier one.
 - **A menu on phones.** Below 760px the website's links fold behind a button instead of disappearing.
 - **Stash, undo, clone, runs, promotion and reviews in the app.** The common commands have screens of their own instead of only generic forms, and repair shows a dry run first.
@@ -44,6 +45,7 @@ AV Lite, a local-first edition on the same engine and repository format, plus na
 - **Benchmark gate** compares base and candidate on the same runner instead of a stored baseline from another one.
 
 ### Fixed
+- **The desktop app can update itself:** releases had switched the updater files off.
 - **Creating a repository from the app** failed in AV Main, because `av init` in JSON mode needs `--mode` and `--no-repl` too.
 - **The header follows the current vault** after creating, cloning, switching or changing branch, without a reload.
 - **The website never pairs a new page with an old stylesheet**, which showed the menu button as a white box.

@@ -480,8 +480,9 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: aether-vault ${{ github.ref_name }}
           releaseDraft: false
-          includeUpdaterJson: ${{ steps.sign.outputs.enabled == 'true' }}
-          args: ${{ matrix.args }}${{ steps.sign.outputs.enabled == 'true' && '' || ' --config {"bundle":{"createUpdaterArtifacts":false}}' }}
+          uploadUpdaterJson: ${{ steps.sign.outputs.enabled == 'true' }}
+          # `a && '' || b` would always give b: an empty string is false.
+          args: ${{ matrix.args }}${{ steps.sign.outputs.enabled != 'true' && ' --config {"bundle":{"createUpdaterArtifacts":false}}' || '' }}
 
       # Version-less names so the website's download buttons never change between releases.
       - name: Upload stable-name copies
@@ -519,6 +520,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+
+      # build_wiki shares the website's parsers, which import av_cli and so click
+      - run: python -m pip install --require-hashes -r requirements/ci/runtime.txt
 
       - name: Generate and push the wiki
         env:

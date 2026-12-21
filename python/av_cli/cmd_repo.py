@@ -264,7 +264,7 @@ def init(mode: str | None, yes: bool, no_repl: bool, protected_flag: bool, join_
 @click.command()
 @click.option("--check", "check_only", is_flag=True, default=False, help="Only report; don't prompt to upgrade.")
 @click.option("--list-versions", "list_versions_flag", is_flag=True, default=False, help="List every published version.")
-@click.option("--enable-auto-update", is_flag=True, default=False, help="Turn on silent auto-update.")
+@click.option("--enable-auto-update", is_flag=True, default=False, help="Keep av, the desktop app and a running local engine up to date.")
 @click.option("--disable-auto-update", is_flag=True, default=False, help="Turn off silent auto-update.")
 @click.option("--docker", "docker_flag", is_flag=True, default=False,
               help="Pull the latest local Docker backend image and restart it if it changed. "

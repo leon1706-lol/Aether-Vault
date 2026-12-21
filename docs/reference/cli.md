@@ -6945,7 +6945,7 @@ Usage: av update [OPTIONS]
 Options:
   --check                Only report; don't prompt to upgrade.
   --list-versions        List every published version.
-  --enable-auto-update   Turn on silent auto-update.
+  --enable-auto-update   Keep av, the desktop app and a running local engine up to date.
   --disable-auto-update  Turn off silent auto-update.
   --docker               Pull the latest local Docker backend image and restart it if it changed.
                          Separate from the CLI update above — never bundled into plain `av update`.

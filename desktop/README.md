@@ -2,7 +2,8 @@
 
 A [Tauri 2](https://tauri.app) shell around the web UI. There is no bundled server: on first launch the app asks for
 the registry URL (and an optional token), tests `/api/health`, saves the choice and opens the dashboard. It checks
-GitHub Releases for updates at start-up and from **Help > Check for updates**.
+GitHub Releases for updates at start-up and from **Help > Check for updates**, and installs them without asking when
+**Help > Update automatically** (the switch of `av update --enable-auto-update`) is on.
 
 At start-up it also starts the local backend (the Docker stack) when `localhost:8000` is not answering. Turn that off or
 on, or start/stop the backend by hand, from the **Backend** menu, or from a terminal with `av backend autostart on|off`,

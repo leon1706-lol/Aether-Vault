@@ -370,3 +370,74 @@ def _open_browser(url: str, token: str | None = None, api_url: str = "http://loc
         webbrowser.open(full_url)
     except Exception as exc:
         ui.print_step(f"Could not open browser automatically: {exc}", status="warn")
+
+
+ENGINE_CONTAINER = "aether-vault-engine"
+DB_CONTAINER = "aether-vault-db"
+BACKUPS_KEPT = 3
+
+
+def engine_version(url: str = "http://localhost:8000/api/health") -> str | None:
+    """The version the local engine reports, or None when none answers."""
+    try:
+        with urllib.request.urlopen(url, timeout=3) as response:  # noqa: S310 - the local registry URL
+            version = json.load(response).get("version")
+    except (OSError, ValueError, urllib.error.URLError):
+        return None
+    return version if isinstance(version, str) else None
+
+
+def _docker(*args: str, stdout=subprocess.PIPE, timeout: int = 900) -> subprocess.CompletedProcess | None:
+    try:
+        done = subprocess.run(["docker", *args], stdout=stdout, stderr=subprocess.PIPE, timeout=timeout)
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return None
+    return done if done.returncode == 0 else None
+
+
+def backup_database(folder: Path) -> Path | None:
+    """A dump of the local registry's database; engine upgrades migrate it and cannot be undone."""
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / f"registry-{time.strftime('%Y%m%d-%H%M%S')}.dump"
+    with open(target, "wb") as out:
+        done = _docker("exec", DB_CONTAINER, "sh", "-c", 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"', stdout=out)
+    if done is None or not target.stat().st_size:
+        target.unlink()
+        return None
+    for old in sorted(folder.glob("registry-*.dump"))[:-BACKUPS_KEPT]:
+        old.unlink()
+    return target
+
+
+def update_running_engine(latest: str, backups: Path) -> str:
+    """Moves the running local engine to the released image of `latest`, inside its own compose project so it keeps
+    its data. Says what happened; it never creates an engine where none runs."""
+    from packaging.version import InvalidVersion, Version
+
+    current = engine_version()
+    if current is None:
+        return "no local engine is running"
+    try:
+        if Version(current) >= Version(latest):
+            return f"{current} is up to date"
+    except InvalidVersion:
+        return f"unknown version {current}, left as it is"
+
+    labels = ("project", "project.working_dir", "project.config_files")
+    form = "\t".join(["{{.Config.Image}}"] + [f'{{{{index .Config.Labels "com.docker.compose.{n}"}}}}' for n in labels])
+    found = _docker("inspect", ENGINE_CONTAINER, "--format", form)
+    parts = found.stdout.decode().strip().split("\t") if found else []
+    if len(parts) != 4 or not all(parts):
+        return "the engine was not started by docker compose, left as it is"
+    image, project, folder, files = parts
+    if backup_database(backups) is None:
+        return "the database could not be backed up, left as it is"
+    released = f"{RELEASE_IMAGE.rsplit(':', 1)[0]}:v{latest}"
+    if _docker("pull", released) is None or _docker("tag", released, image) is None:
+        return f"{released} could not be fetched"
+    compose = ["compose", "-p", project, "--project-directory", folder]
+    for file in files.split(","):
+        compose += ["-f", file]
+    if _docker(*compose, "up", "-d", "--no-build", "--no-deps", ENGINE_CONTAINER) is None:
+        return "the new engine did not start"
+    return f"updated {current} -> {latest}"

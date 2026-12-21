@@ -9,27 +9,19 @@ are for — see `AGENTS.md`).
 
 -----
 
-## Still to watch before this phase passes (v1.14.0, as of 2026-12-20)
+## Next phase: start here
 
-In this order. The first release run stopped at its install check and published nothing.
-The vault-first desktop app (`V1.14.0.10`) is part of pull request #64.
+- [ ] **Pull request #65 (`V1.14.0.16`) is running:** monitor it, fix any bug, and merge it as soon as everything passes, without a tag.
 
-- [ ] Pull request #64 (release fix and the last local changes): all checks green, `CodeQL` no longer "neutral", then merge.
-- [ ] Every workflow on the new `master` commit is green.
-- [ ] Old release run 50623952627: its Docker image build has finished, so it cannot overwrite the new images.
-- [ ] Delete the `v1.14.0` tag on GitHub and push it again on the new `master` commit (needs your yes).
-- [ ] Release run: all three install checks, the AV Main upgrade check, PyPI (`aether-vault` and `aether-vault-lite`
-  show 1.14.0), the GitHub release, desktop installers for Windows, macOS and Linux, Docker images, wiki and the
-  rollback drill. The steps after the install check have never run for this version.
-- [ ] The website and docs show the new logo and slogan after the deploy.
-- [ ] Update the local `av`, the registry engine and the desktop app; check that Aether-Quant still works (its own
-  environment pins `av` 1.7.1). A database backup from before the update: `C:\Users\Administrator\aether-vault-backup-2026-12-20.dump`.
-- [ ] Code-scanning alert #122 is closed (dismiss with the reason: the token file is readable by its owner only).
+## After that
+
+- [ ] **First release with auto-update (`v1.14.1`, needs your yes):** auto-update and the desktop update files reach users only with a release. Then check that the release has `latest.json` and that this computer updated by itself.
+- [ ] **Clean the local registry:** it holds about 9,570 projects, mostly from test runs. Find why tests write to it, then delete them after a backup (needs your yes).
+- [ ] **Aether-Quant is not on the local registry** (nor in the backups of 2026-12-20) and has one push waiting. Decide whether to push it.
+- [ ] **Remove the leftover development `av.exe`** (1.14.1.dev) in `AppData\Roaming\Python\Python314\Scripts`.
 
 ## Needs you
 
-- [ ] **Upload the banner as the repository's social preview** (next phase): after the next push, go to GitHub → Settings →
-  General → Social preview and upload `development/brand/banner.png`. A push cannot set it.
 - [ ] **Have a lawyer check the license drafts** (the small-company exception on top of PolyForm Noncommercial and the commercial
   license text), together with the terms, privacy, withdrawal and data processing drafts, before anything is sold.
 
