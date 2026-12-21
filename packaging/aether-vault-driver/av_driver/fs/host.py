@@ -29,6 +29,8 @@ class Stat:
 
 
 class MountHost:
+    writable = False
+
     def __init__(self, snapshot: Snapshot, service: ObjectService, ranged: RangedReader | None = None,
                  on_idle: Callable[[], None] | None = None) -> None:
         self.snapshot, self.service, self.ranged = snapshot, service, ranged
@@ -116,6 +118,35 @@ class MountHost:
             else:
                 out += self.service.read(piece.digest, piece.size, start, count)
         return bytes(out)
+
+    # -- writing: refused on a plain mount, implemented by the overlay -----------------------------------------------
+
+    def create(self, parent: int, name: str, mode: int = 0o644) -> int:
+        raise DriverError("read_only", "this version is read-only")
+
+    def write(self, handle: int, offset: int, data: bytes) -> int:
+        raise DriverError("read_only", "this version is read-only")
+
+    def truncate(self, ino: int, size: int) -> None:
+        raise DriverError("read_only", "this version is read-only")
+
+    def fsync(self, handle: int) -> None:
+        raise DriverError("read_only", "this version is read-only")
+
+    def unlink(self, parent: int, name: str) -> None:
+        raise DriverError("read_only", "this version is read-only")
+
+    def mkdir(self, parent: int, name: str) -> int:
+        raise DriverError("read_only", "this version is read-only")
+
+    def rmdir(self, parent: int, name: str) -> None:
+        raise DriverError("read_only", "this version is read-only")
+
+    def rename(self, parent: int, name: str, new_parent: int, new_name: str) -> None:
+        raise DriverError("read_only", "this version is read-only")
+
+    def chmod(self, ino: int, mode: int) -> None:
+        raise DriverError("read_only", "this version is read-only")
 
     # -- going away -----------------------------------------------------------------------------------------------
 

@@ -83,11 +83,51 @@ def build_operations(host: MountHost) -> Any:
             return {"f_bsize": 4096, "f_frsize": 4096, "f_blocks": 0, "f_bfree": 0, "f_bavail": 0, "f_files": len(host.tree),
                     "f_ffree": 0, "f_namemax": 255}
 
+        def _split(self, path: str) -> tuple[int, str]:
+            head, _, tail = path.rpartition("/")
+            return resolve(host, head), tail
+
+        def create(self, path: str, mode: int, fi: Any = None) -> int:
+            def go() -> int:
+                parent, name = self._split(path)
+                return host.create(parent, name, mode)
+            result: int = self._wrap(go)
+            return result
+
+        def write(self, path: str, data: bytes, offset: int, fh: int) -> int:
+            return int(self._wrap(lambda: host.write(fh, offset, bytes(data))))
+
+        def truncate(self, path: str, length: int, fh: Any = None) -> None:
+            self._wrap(lambda: host.truncate(resolve(host, path), length))
+
+        def unlink(self, path: str) -> None:
+            self._wrap(lambda: host.unlink(*self._split(path)))
+
+        def mkdir(self, path: str, mode: int) -> None:
+            self._wrap(lambda: host.mkdir(*self._split(path)))
+
+        def rmdir(self, path: str) -> None:
+            self._wrap(lambda: host.rmdir(*self._split(path)))
+
+        def rename(self, old: str, new: str) -> None:
+            self._wrap(lambda: host.rename(*self._split(old), *self._split(new)))
+
+        def chmod(self, path: str, mode: int) -> None:
+            self._wrap(lambda: host.chmod(resolve(host, path), mode))
+
+        def fsync(self, path: str, datasync: int, fh: int) -> None:
+            self._wrap(lambda: host.fsync(fh))
+
+        def flush(self, path: str, fh: int) -> None:
+            return None
+
+        def utimens(self, path: str, times: Any = None) -> None:
+            return None  # times of upper files follow their writes; a program setting them is accepted and ignored
+
         def _refuse(self, *_args: Any, **_kwargs: Any) -> None:
             raise mfusepy.FuseOSError(errno.EROFS)
 
-        write = create = mkdir = unlink = rmdir = rename = truncate = chmod = chown = utimens = symlink = link = mknod = _refuse
-        setxattr = removexattr = _refuse
+        chown = symlink = link = mknod = setxattr = removexattr = _refuse
 
     return Avfs()
 
@@ -112,7 +152,7 @@ class FuseAdapter:
                 time.sleep(0.05)
 
         threading.Thread(target=watch, daemon=True).start()
-        mfusepy.FUSE(build_operations(host), point, foreground=True, ro=True, nosuid=True, nodev=True, fsname="aether-vault",
+        mfusepy.FUSE(build_operations(host), point, foreground=True, ro=not getattr(host, "writable", False), nosuid=True, nodev=True, fsname="aether-vault",
                      allow_other=False, nothreads=False)
 
     def unmount(self, point: str) -> None:  # pragma: no cover - needs a real mount

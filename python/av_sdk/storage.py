@@ -660,3 +660,28 @@ __all__ = [
     "ObjectSource", "LocalObjects", "Repository", "open_repository", "RemoteObjects", "RemoteRepository", "open_remote",
     "credential_for", "frame_encode", "frame_decode", "user_runtime_dir", "pieces_of", "snapshot_from_commit", "verify_file",
 ]
+
+
+@dataclass(frozen=True)
+class CommitResult:
+    commit: str
+    branch: str
+    base: str | None
+
+
+def commit_changes(repo: Repository, base: str | None, branch: str, changes: Mapping[str, Path | None], message: str,
+                   push: bool = False) -> CommitResult:
+    """One commit with `changes` on top of `base` (a path maps to the file with its new content, None deletes it), onto `branch`.
+    Goes through the single commit writer; the user's index and working tree are not touched. A branch that moved since `base`
+    is refused with reason `branch_moved` (exit 14) and nothing is written."""
+    from av_cli import core
+
+    try:
+        commit = core.commit_tree_changes(repo.root, base=base, branch=branch, changes=dict(changes), message=message, push=push)
+    except core.BranchMovedError as exc:
+        raise _fail("merge_conflict", str(exc), "branch_moved") from exc
+    except core.NothingChangedError as exc:
+        raise _fail("nothing_to_commit", str(exc), "nothing_to_commit") from exc
+    except AetherVaultException as exc:
+        raise _fail("validation", str(exc), "commit_refused") from exc
+    return CommitResult(commit, branch, base)

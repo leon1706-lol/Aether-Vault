@@ -115,11 +115,22 @@ class Runtime:
         def unmount(params: dict[str, Any]) -> dict[str, Any]:
             return self.manager.unmount(str(params["target"]), discard=bool(params.get("discard")))
 
+        def diff(params: dict[str, Any]) -> dict[str, Any]:
+            return self.manager.diff(str(params["target"]))
+
+        def commit(params: dict[str, Any]) -> dict[str, Any]:
+            return self.manager.commit(str(params["target"]), str(params["message"]), params.get("branch"), bool(params.get("push")),
+                                       bool(params.get("allow_open")))
+
+        def discard(params: dict[str, Any]) -> dict[str, Any]:
+            return self.manager.discard(str(params["target"]))
+
         def mounts(_: dict[str, Any]) -> dict[str, Any]:
             return {"mounts": self.manager.listing()}
 
         return {"ping": ipc.Method(ping, 5, True), "info": ipc.Method(info, 5, True), "shutdown": ipc.Method(shutdown, 5, False),
-                "mount": ipc.Method(mount, 120, False), "unmount": ipc.Method(unmount, 60, False), "mounts": ipc.Method(mounts, 5, True)}
+                "mount": ipc.Method(mount, 120, False), "unmount": ipc.Method(unmount, 60, False), "mounts": ipc.Method(mounts, 5, True),
+                "diff": ipc.Method(diff, 30, False), "commit": ipc.Method(commit, 600, False), "discard": ipc.Method(discard, 30, False)}
 
     def run(self) -> int:
         if not state.may_start():

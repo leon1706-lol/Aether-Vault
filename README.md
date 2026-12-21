@@ -945,6 +945,9 @@ av fs [OPTIONS] COMMAND [ARGS]...
 
 Mount a version of a repository as a folder (AV Driver).
 
+- **`commit`:** Turn an overlay's changes into one commit; the overlay then starts clean on it.
+- **`diff`:** List what an overlay has added, changed and removed since it was mounted.
+- **`discard`:** Throw away an overlay's changes.
 - **`mount`:** Mount a version of a repository (or other data) at PATH, as an ordinary folder.
 - **`mounts`:** List the mounts that are active now.
 - **`status`:** Show one mount, or all of them.

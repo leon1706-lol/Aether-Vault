@@ -358,6 +358,27 @@ def unmount(target: str, discard: bool = False) -> dict[str, Any]:
         return dict(client.call("unmount", {"target": target, "discard": discard}))
 
 
+def _call(method: str, params: dict[str, Any], timeout: float = 60) -> Any:
+    from av_driver.core import ipc
+
+    if runtime_mod.running() is None:
+        raise DriverError("not_found", f"nothing is mounted as {params.get('target')}")
+    with ipc.Client(timeout=timeout) as client:
+        return client.call(method, params)
+
+
+def overlay_diff(target: str) -> dict[str, list[str]]:
+    return dict(_call("diff", {"target": target}))
+
+
+def overlay_commit(target: str, message: str, branch: str | None = None, push: bool = False, allow_open: bool = False) -> dict[str, Any]:
+    return dict(_call("commit", {"target": target, "message": message, "branch": branch, "push": push, "allow_open": allow_open}, 620))
+
+
+def overlay_discard(target: str) -> dict[str, Any]:
+    return dict(_call("discard", {"target": target}))
+
+
 def mounts() -> list[dict[str, Any]]:
     """The mounts of the running runtime (none when it is not running; asking never starts it)."""
     from av_driver.core import ipc

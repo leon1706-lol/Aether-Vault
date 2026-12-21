@@ -112,7 +112,7 @@ def test_an_adapter_that_never_becomes_ready_times_out(home, repo):
 def test_refusals_before_anything_is_opened(home, repo, monkeypatch):
     manager = MountManager(FakeAdapter(), wait=1)
     with pytest.raises(DriverError) as caught:
-        manager.mount({**spec(home, repo), "mode": "overlay"})
+        manager.mount({**spec(home, repo), "mode": "writeback"})
     assert caught.value.reason == "mount_failed"
     with pytest.raises(DriverError) as caught:
         manager.mount({**spec(home, repo), "path": str(repo / "inside")})
@@ -132,3 +132,50 @@ def test_unmount_all_discards_and_ends_every_mount(home, repo):
     manager.mount(spec(home, repo, name="b"))
     manager.unmount_all()
     assert manager.count() == 0 and len(adapter.unmounted) == 2
+
+
+def test_an_overlay_mount_commits_its_changes_and_starts_clean(home, repo):
+    from av_sdk import storage
+
+    adapter = FakeAdapter()
+    manager = MountManager(adapter, wait=5)
+    record = manager.mount({**spec(home, repo, name="work"), "mode": "overlay"})
+    host = adapter.hosts[record["path"]]
+    handle = host.create(1, "made.txt")
+    host.write(handle, 0, b"made here")
+    host.release(handle)
+    host.unlink(1, "a.txt")
+    assert manager.diff("work") == {"added": ["made.txt"], "modified": [], "removed": ["a.txt"]}
+    with pytest.raises(DriverError) as caught:
+        manager.unmount("work")
+    assert caught.value.reason == "mount_failed"
+    open_handle = host.open(host.lookup(1, "made.txt"))
+    with pytest.raises(DriverError):
+        manager.commit("work", "x")
+    host.release(open_handle)
+    done = manager.commit("work", "from the overlay")
+    assert done["branch"] == "overlay/work" and storage.open_repository(repo).resolve("overlay/work").commit == done["commit"]
+    assert manager.diff("work") == {"added": [], "modified": [], "removed": []} and manager.listing()[0]["commit"] == done["commit"]
+    assert [n for n, *_ in host.readdir(1)] == ["made.txt"]
+    with pytest.raises(DriverError):
+        manager.commit("work", "again")
+    host.unlink(1, "made.txt")
+    assert manager.discard("work")["name"] == "work" and [n for n, *_ in host.readdir(1)] == ["made.txt"]
+    manager.unmount("work")
+
+
+def test_commit_and_diff_need_an_overlay_and_a_local_repository(home, repo):
+    adapter = FakeAdapter()
+    manager = MountManager(adapter, wait=5)
+    manager.mount(spec(home, repo, name="ro"))
+    for call in (lambda: manager.diff("ro"), lambda: manager.discard("ro"), lambda: manager.commit("ro", "m")):
+        with pytest.raises(DriverError) as caught:
+            call()
+        assert caught.value.reason == "read_only"
+    manager.unmount("ro")
+    other = manager.mount({**spec(home, repo, name="ov"), "mode": "overlay"})
+    manager._mounted[other["id"]].local_root = None
+    with pytest.raises(DriverError) as caught:
+        manager.commit("ov", "m")
+    assert "local repository" in str(caught.value)
+    manager.unmount("ov")

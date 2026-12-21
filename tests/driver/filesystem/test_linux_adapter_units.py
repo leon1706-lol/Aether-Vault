@@ -67,11 +67,15 @@ def test_callbacks(ops):
     with pytest.raises(FuseOSError) as caught:
         list(operations.readdir("/nope"))
     assert caught.value.errno == errno.ENOENT
-    for name in ("write", "create", "mkdir", "unlink", "rmdir", "rename", "truncate", "chmod", "chown", "utimens", "symlink", "link", "mknod",
-                 "setxattr", "removexattr"):
+    for call in (lambda: operations.write("/x", b"d", 0, 1), lambda: operations.create("/x", 0o644), lambda: operations.mkdir("/x", 0o755),
+                 lambda: operations.unlink("/README.md"), lambda: operations.rmdir("/models"), lambda: operations.rename("/README.md", "/y"),
+                 lambda: operations.truncate("/README.md", 0), lambda: operations.chmod("/README.md", 0o777), lambda: operations.fsync("/README.md", 0, 1),
+                 lambda: operations.chown("/x", 1, 1), lambda: operations.symlink("/x", "/y"), lambda: operations.link("/x", "/y"),
+                 lambda: operations.mknod("/x", 0, 0), lambda: operations.setxattr("/x", "n", b"v", 0), lambda: operations.removexattr("/x", "n")):
         with pytest.raises(FuseOSError) as caught:
-            getattr(operations, name)("/x", 1)
+            call()
         assert caught.value.errno == errno.EROFS
+    assert operations.flush("/README.md", 1) is None and operations.utimens("/README.md", None) is None
     with pytest.raises(FuseOSError) as caught:  # an error that is already a FuseOSError passes through unchanged
         operations._wrap(lambda: (_ for _ in ()).throw(FuseOSError(errno.EPERM)))
     assert caught.value.errno == errno.EPERM

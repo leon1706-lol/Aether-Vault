@@ -2799,10 +2799,57 @@ Options:
   --help  Show this message and exit.
 
 Commands:
+  commit   Turn an overlay's changes into one commit; the overlay then starts clean on it.
+  diff     List what an overlay has added, changed and removed since it was mounted.
+  discard  Throw away an overlay's changes.
   mount    Mount a version of a repository (or other data) at PATH, as an ordinary folder.
   mounts   List the mounts that are active now.
   status   Show one mount, or all of them.
   unmount  Unmount a mount (by path, name or id).
+```
+
+### `av fs commit`
+
+Edition: AV Lite
+
+```text
+Usage: av fs commit [OPTIONS] TARGET
+
+  Turn an overlay's changes into one commit; the overlay then starts clean on it.
+
+Options:
+  -m, --message TEXT  The commit message.  [required]
+  --branch TEXT       Branch to commit to (default: overlay/<mount name>).
+  --push              Push to the registry right away.
+  --allow-open        Commit although files are open in the mount.
+  --help              Show this message and exit.
+```
+
+### `av fs diff`
+
+Edition: AV Lite
+
+```text
+Usage: av fs diff [OPTIONS] TARGET
+
+  List what an overlay has added, changed and removed since it was mounted.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av fs discard`
+
+Edition: AV Lite
+
+```text
+Usage: av fs discard [OPTIONS] TARGET
+
+  Throw away an overlay's changes.
+
+Options:
+  --yes   Confirm: the changes are lost.
+  --help  Show this message and exit.
 ```
 
 ### `av fs mount`

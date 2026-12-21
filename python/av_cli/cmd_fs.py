@@ -131,3 +131,40 @@ def fs_status(target) -> None:
         data = found
     lines = [f"{m['path']}: {m['repo']} @ {m['commit'][:12]} ({m['mode']}, {m['adapter']}), {m['open_files']} open" for m in data] or ["Nothing is mounted."]
     _show({"mounts": data}, "fs status", lines)
+
+
+@fs.command("diff")
+@click.argument("target")
+def fs_diff(target) -> None:
+    """List what an overlay has added, changed and removed since it was mounted."""
+    api = require_driver()
+    data = _guard(lambda: api.overlay_diff(target))
+    lines = [f"+ {p}" for p in data["added"]] + [f"~ {p}" for p in data["modified"]] + [f"- {p}" for p in data["removed"]] or ["No changes."]
+    _show(data, "fs diff", lines)
+
+
+@fs.command("commit")
+@click.argument("target")
+@click.option("-m", "--message", required=True, help="The commit message.")
+@click.option("--branch", default=None, help="Branch to commit to (default: overlay/<mount name>).")
+@click.option("--push", is_flag=True, help="Push to the registry right away.")
+@click.option("--allow-open", is_flag=True, help="Commit although files are open in the mount.")
+def fs_commit(target, message, branch, push, allow_open) -> None:
+    """Turn an overlay's changes into one commit; the overlay then starts clean on it."""
+    api = require_driver()
+    data = _guard(lambda: api.overlay_commit(target, message, branch, push, allow_open))
+    _show(data, "fs commit", [f"[{data['commit'][:7]}] {message}  ->  {data['branch']}"])
+
+
+@fs.command("discard")
+@click.argument("target")
+@click.option("--yes", is_flag=True, help="Confirm: the changes are lost.")
+def fs_discard(target, yes) -> None:
+    """Throw away an overlay's changes."""
+    api = require_driver()
+    if not yes:
+        changes = _guard(lambda: api.overlay_diff(target))
+        count = sum(len(v) for v in changes.values())
+        fail(None, "validation", f"discarding loses {count} change(s) in {target}; repeat with --yes to do it")
+    data = _guard(lambda: api.overlay_discard(target))
+    _show(data, "fs discard", [f"Discarded the changes in {data['path']}"])

@@ -5047,6 +5047,114 @@
   {
    "path": [
     "fs",
+    "commit"
+   ],
+   "help": "Turn an overlay's changes into one commit; the overlay then starts clean on it.",
+   "params": [
+    {
+     "name": "target",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "message",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--message",
+     "help": "The commit message."
+    },
+    {
+     "name": "branch",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--branch",
+     "help": "Branch to commit to (default: overlay/<mount name>)."
+    },
+    {
+     "name": "push",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--push",
+     "help": "Push to the registry right away."
+    },
+    {
+     "name": "allow_open",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--allow-open",
+     "help": "Commit although files are open in the mount."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "fs",
+    "diff"
+   ],
+   "help": "List what an overlay has added, changed and removed since it was mounted.",
+   "params": [
+    {
+     "name": "target",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "fs",
+    "discard"
+   ],
+   "help": "Throw away an overlay's changes.",
+   "params": [
+    {
+     "name": "target",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Confirm: the changes are lost."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "fs",
     "mount"
    ],
    "help": "Mount a version of a repository (or other data) at PATH, as an ordinary folder.",

@@ -20,6 +20,7 @@ from av_driver.errors import DriverError
 from av_driver.fs import mountpoint
 from av_driver.fs.adapters import Adapter, default_adapter
 from av_driver.fs.host import MountHost
+from av_driver.fs.overlay import Overlay
 from av_driver.io.engine import Engine
 from av_sdk import storage
 
@@ -56,6 +57,7 @@ def open_repo(repo: dict[str, Any]) -> tuple[Any, str]:  # noqa: D401
 class Mounted:
     def __init__(self, record: dict[str, Any], host: MountHost, engine: Engine, cache: Cache, repository: Any, adapter: Adapter) -> None:
         self.record, self.host, self.engine, self.cache, self.repository, self.adapter = record, host, engine, cache, repository, adapter
+        self.local_root: str | None = None
         self.thread: threading.Thread | None = None
         self.error: BaseException | None = None
         self.ready = threading.Event()
@@ -78,7 +80,7 @@ class MountManager:
         if problem:
             raise DriverError("mountpoint_invalid", problem)
         mode = spec.get("mode", "read-only")
-        if mode != "read-only":
+        if mode not in ("read-only", "overlay"):
             raise DriverError("mount_failed", f"mode {mode} is not available in this build")
         adapter = self._adapter or default_adapter(spec.get("adapter"))
         if adapter is None:
@@ -97,11 +99,19 @@ class MountManager:
         engine = Engine(repository.objects, cache.partial_dir(), workers=int(limits["workers"]), inflight_bytes=int(limits["inflight_mb"]) << 20)
         memory = MemoryCache(int(limits["memory_cache_mb"]) << 20)
         service = ObjectService(cache, engine, scope, memory)
-        host = MountHost(snapshot, service, RangedReader(service, repository.objects, memory))
-        record = {"id": uuid.uuid4().hex[:12], "path": os.path.abspath(path), "name": spec.get("name"), "labels": spec.get("labels") or [],
+        ranged = RangedReader(service, repository.objects, memory)
+        mount_id = uuid.uuid4().hex[:12]
+        host: MountHost
+        if mode == "overlay":
+            host = Overlay(snapshot, service, driver_home() / "overlays" / str(spec.get("name") or mount_id), ranged,
+                           temporary=bool(spec.get("temporary")))
+        else:
+            host = MountHost(snapshot, service, ranged)
+        record = {"id": mount_id, "path": os.path.abspath(path), "name": spec.get("name"), "labels": spec.get("labels") or [],
                   "repo": repo.get("root") or repo.get("url"), "project": repo.get("project"), "ref": spec.get("ref") or "HEAD",
                   "commit": snapshot.commit, "mode": mode, "adapter": adapter.name, "started": time.time()}
         mounted = Mounted(record, host, engine, cache, repository, adapter)
+        mounted.local_root = repo.get("root") if repo.get("kind") == "local" else spec.get("into")
 
         def run() -> None:
             try:
@@ -146,6 +156,43 @@ class MountManager:
             mounted.thread.join(deadline)
         self._cleanup(mounted)
         return mounted.record
+
+    def _overlay(self, key: str) -> tuple[Mounted, Overlay]:
+        mounted = self._find(key)
+        if not isinstance(mounted.host, Overlay):
+            raise DriverError("read_only", f"{key} is a read-only mount: only overlays have changes")
+        return mounted, mounted.host
+
+    def diff(self, key: str) -> dict[str, list[str]]:
+        return self._overlay(key)[1].diff()
+
+    def discard(self, key: str) -> dict[str, Any]:
+        mounted, host = self._overlay(key)
+        host.discard()
+        return mounted.record
+
+    def commit(self, key: str, message: str, branch: str | None = None, push: bool = False, allow_open: bool = False) -> dict[str, Any]:
+        """One commit of the overlay's changes through the single commit writer, then the overlay starts clean on the new commit."""
+        mounted, host = self._overlay(key)
+        if not mounted.local_root:
+            raise DriverError("validation", "committing needs a local repository: clone the project (`av clone`) and mount that")
+        if host.open_count() and not allow_open:
+            raise DriverError("validation", f"{host.open_count()} file(s) are still open in {mounted.record['path']}: close them or use --allow-open")
+        sources = host.commit_sources()
+        if not sources:
+            raise DriverError("validation", "there is nothing to commit")
+        target = branch or f"overlay/{mounted.record.get('name') or mounted.record['id']}"
+        local = storage.open_repository(mounted.local_root)
+        try:
+            result = storage.commit_changes(local, host.snapshot.commit, target, sources, message, push)
+        except storage.StorageError as error:
+            if error.reason == "branch_moved":
+                raise DriverError("branch_moved", str(error)) from error
+            raise
+        host.rebase(local.resolve(result.commit))
+        mounted.record.update(commit=result.commit, ref=target)
+        write_records([r for r in read_records() if r.get("id") != mounted.record["id"]] + [mounted.record])
+        return {"commit": result.commit, "branch": target, "base": result.base, "mount": mounted.record["path"]}
 
     def unmount_all(self) -> None:
         for key in [m.record["id"] for m in list(self._mounted.values())]:

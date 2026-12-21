@@ -1,0 +1,491 @@
+"""A writable view over a pinned snapshot. The base is never changed: edits land in the overlay folder, every change to the
+namespace is journaled before it is acknowledged (Lean models: `DriverOverlay`, `DriverJournal`), and a commit turns the
+difference into one commit through the single commit writer.
+
+Layout of an overlay folder: `files/<id>` upper files, `journal.log` (one JSON record per line), `meta.json`."""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import threading
+import time
+from pathlib import Path
+from typing import Any
+
+from av_driver.errors import DriverError
+from av_driver.fs.host import WRITE_FLAGS, MountHost, Stat
+from av_driver.fs.tree import DIR, FILE, ROOT
+from av_driver.rules import mountstate, names, ovjournal
+from av_driver.rules import overlay as rule
+from av_sdk.storage import FileEntry, Snapshot
+
+CHUNK = 4 << 20
+O_TRUNC = 0o1000
+Ref = tuple[str, Any]  # ("b", base path) or ("u", upper file id)
+
+
+def _join(parent: str, name: str) -> str:
+    return f"{parent}/{name}" if parent else name
+
+
+def _parent(path: str) -> tuple[str, str]:
+    head, _, tail = path.rpartition("/")
+    return head, tail
+
+
+class Overlay(MountHost):
+    writable = True
+
+    def __init__(self, snapshot: Snapshot, service: Any, root: Path, ranged: Any = None, *, temporary: bool = False) -> None:
+        super().__init__(snapshot, service, ranged)
+        self.root, self.temporary = Path(root), temporary
+        self.files_dir = self.root / "files"
+        self.files_dir.mkdir(parents=True, exist_ok=True)
+        self._journal = self.root / "journal.log"
+        meta = self.root / "meta.json"
+        try:
+            known = json.loads(meta.read_bytes().decode("utf-8")).get("commit")
+        except (OSError, ValueError):
+            known = None
+        if known and known != snapshot.commit:
+            raise DriverError("validation", f"the overlay in {self.root} belongs to version {str(known)[:12]}; discard it before mounting another version")
+        meta.write_bytes(json.dumps({"version": 1, "commit": snapshot.commit}).encode("utf-8"))
+        self._oplock = threading.RLock()
+        self._fds: dict[int, int] = {}
+        self._handles: dict[int, dict[str, Any]] = {}
+        self._reset_view(snapshot)
+        self._next_fid = 1 + max([int(p.name) for p in self.files_dir.iterdir() if p.name.isdigit()] + [0])
+        self._ino: dict[str, int] = {"": ROOT}
+        self._path: dict[int, str] = {ROOT: ""}
+        self._recover()
+
+    # -- the namespace -----------------------------------------------------------------------------------------
+
+    def _reset_view(self, snapshot: Snapshot) -> None:
+        self.view: dict[str, Ref] = {p: ("b", p) for p in snapshot.files}
+        self.dirs: set[str] = {""}
+        for path in snapshot.files:
+            parts = path.split("/")
+            self.dirs.update("/".join(parts[:i]) for i in range(1, len(parts)))
+        self.modes: dict[str, int] = {}
+        self._children: dict[str, set[str]] = {}
+        for path in list(self.view) + [d for d in self.dirs if d]:
+            self._link(path)
+
+    def _link(self, path: str) -> None:
+        parent, name = _parent(path)
+        self._children.setdefault(parent, set()).add(name)
+
+    def _unlink_name(self, path: str) -> None:
+        parent, name = _parent(path)
+        self._children.get(parent, set()).discard(name)
+
+    def _kind(self, path: str) -> str | None:
+        if path in self.view:
+            return FILE
+        return DIR if path in self.dirs else None
+
+    def dirty(self) -> bool:
+        return bool(self.changes())
+
+    # -- the journal -------------------------------------------------------------------------------------------
+
+    def _recover(self) -> None:
+        ops: list[dict[str, Any]] = []
+        log: list[tuple[int, int]] = []
+        try:
+            lines = self._journal.read_bytes().decode("utf-8").split("\n")
+        except OSError:
+            lines = []
+        for line in lines:
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                break
+            if rec.get("k") == ovjournal.END:
+                log.append((ovjournal.END, 0))
+            else:
+                ops.append(rec["a"])
+                log.append((ovjournal.STEP, len(ops) - 1))
+        for index in ovjournal.recover(log):
+            self._apply(ops[index])
+        keep = [json.dumps({"k": k, **({"a": ops[a]} if k == ovjournal.STEP else {})}) for k, a in ovjournal.canon(log)]
+        self._journal.write_bytes(("\n".join(keep) + "\n" if keep else "").encode("utf-8"))
+        known = {str(ref[1]) for ref in self.view.values() if ref[0] == "u"}
+        for stray in self.files_dir.iterdir():
+            if stray.name not in known:
+                stray.unlink()
+
+    def _record(self, op: dict[str, Any]) -> None:
+        """Journal one namespace operation (a step and its end), durable before it is applied and acknowledged."""
+        line = json.dumps({"k": ovjournal.STEP, "a": op}) + "\n" + json.dumps({"k": ovjournal.END}) + "\n"
+        with open(self._journal, "ab") as handle:
+            handle.write(line.encode("utf-8"))
+            handle.flush()
+            os.fsync(handle.fileno())
+        self._apply(op)
+
+    def _apply(self, op: dict[str, Any]) -> None:
+        kind = op["t"]
+        if kind == "write":
+            self.view[op["path"]] = ("u", op["fid"])
+            self._link(op["path"])
+        elif kind == "delete":
+            self.view = rule.step(self.view, (rule.DELETE, op["path"], None))
+            self.modes.pop(op["path"], None)
+            self._unlink_name(op["path"])
+        elif kind == "rename":
+            self._rename_paths(op["src"], op["dst"])
+        elif kind == "mkdir":
+            self.dirs.add(op["path"])
+            self._link(op["path"])
+        elif kind == "rmdir":
+            self.dirs.discard(op["path"])
+            self._unlink_name(op["path"])
+        elif kind == "chmod":
+            self.modes[op["path"]] = op["mode"]
+
+    def _rename_paths(self, src: str, dst: str) -> None:
+        if src in self.view:
+            if dst in self.view:
+                self._unlink_name(dst)
+            self.view = rule.step(self.view, (rule.RENAME, src, dst))
+            if src in self.modes:
+                self.modes[dst] = self.modes.pop(src)
+            self._unlink_name(src)
+            self._link(dst)
+            self._move_ino(src, dst)
+            return
+        prefix = src + "/"
+        moved = {p: dst + p[len(src):] for p in list(self.view) if p.startswith(prefix)}
+        for old, new in moved.items():
+            self.view = rule.step(self.view, (rule.RENAME, old, new))
+            if old in self.modes:
+                self.modes[new] = self.modes.pop(old)
+            self._link(new)
+        dirs = {d: dst + d[len(src):] for d in list(self.dirs) if d == src or d.startswith(prefix)}
+        for old, new in dirs.items():
+            self.dirs.discard(old)
+            self.dirs.add(new)
+            self._children[new] = self._children.pop(old, set())
+        self._unlink_name(src)
+        self._link(dst)
+        self._move_ino(src, dst)
+
+    def _move_ino(self, src: str, dst: str) -> None:
+        prefix = src + "/"
+        for old in [p for p in self._ino if p == src or p.startswith(prefix)]:
+            ino = self._ino.pop(old)
+            new = dst + old[len(src):]
+            self._ino[new] = ino
+            self._path[ino] = new
+
+    # -- inodes ------------------------------------------------------------------------------------------------
+
+    def _ino_for(self, path: str) -> int:
+        with self._oplock:
+            ino = self._ino.get(path)
+            if ino is None:
+                ino = len(self._path) + 1
+                while ino in self._path:
+                    ino += 1
+                self._ino[path], self._path[ino] = ino, path
+            return ino
+
+    def _path_of(self, ino: int) -> str:
+        path = self._path.get(ino)
+        if path is None or (path and self._kind(path) is None):
+            raise DriverError("not_found", "no such entry")
+        return path
+
+    # -- names and attributes ----------------------------------------------------------------------------------
+
+    def lookup(self, parent: int, name: str) -> int:
+        if not names.good_name(name):
+            raise DriverError("not_found", f"{name!r} is not here")
+        path = _join(self._path_of(parent), name)
+        if self._kind(path) is None:
+            raise DriverError("not_found", f"{name!r} is not here")
+        return self._ino_for(path)
+
+    def _size_and_time(self, path: str) -> tuple[int, float]:
+        kind, ref = self.view[path]
+        if kind == "b":
+            return self.snapshot.files[ref].size, self.snapshot.timestamp
+        info = (self.files_dir / str(ref)).stat()
+        return info.st_size, info.st_mtime
+
+    def getattr(self, ino: int) -> Stat:
+        path = self._path_of(ino)
+        if self._kind(path) == DIR:
+            return Stat(ino, DIR, 0, 0o755, self.snapshot.timestamp, 2)
+        size, mtime = self._size_and_time(path)
+        return Stat(ino, FILE, size, self.modes.get(path, 0o644), mtime, 1)
+
+    def readdir(self, ino: int, offset: int = 0, count: int = 1 << 30) -> list[tuple[str, int, str]]:
+        path = self._path_of(ino)
+        if self._kind(path) != DIR:
+            raise DriverError("not_found", "not a folder")
+        listing = sorted(self._children.get(path, ()))
+        return [(n, self._ino_for(_join(path, n)), self._kind(_join(path, n)) or FILE) for n in listing[offset:offset + count]]
+
+    # -- opening and reading -----------------------------------------------------------------------------------
+
+    def _new_upper(self) -> int:
+        with self._oplock:
+            fid = self._next_fid
+            self._next_fid += 1
+            return fid
+
+    def _copy_up(self, path: str) -> int:
+        kind, ref = self.view[path]
+        if kind == "u":
+            return int(ref)
+        entry: FileEntry = self.snapshot.files[ref]
+        fid = self._new_upper()
+        target = self.files_dir / str(fid)
+        with open(target, "wb") as out:
+            offset = 0
+            while offset < entry.size:
+                data = MountHost._read(self, entry, offset, CHUNK)
+                out.write(data)
+                offset += len(data)
+            out.flush()
+            os.fsync(out.fileno())
+        self._record({"t": "write", "path": path, "fid": fid})
+        return fid
+
+    def open(self, ino: int, flags: int = 0) -> int:
+        with self._oplock:
+            path = self._path_of(ino)
+            if self._kind(path) != FILE:
+                raise DriverError("not_found", "not a file")
+            if not mountstate.may_start_read(self.state):
+                raise DriverError("switched_off", "this mount is being unmounted")
+            writing = bool(flags & WRITE_FLAGS & ~0o100 & ~O_TRUNC) or bool(flags & O_TRUNC)
+            fd = None
+            if writing:
+                fid = self._copy_up(path)
+                fd = os.open(self.files_dir / str(fid), os.O_RDWR | getattr(os, "O_BINARY", 0))
+                if flags & O_TRUNC:
+                    os.ftruncate(fd, 0)
+            self._next += 1
+            self._open[self._next] = ino
+            self._handles[self._next] = {"fd": fd, "ref": self.view[path]}
+            return self._next
+
+    def create(self, parent: int, name: str, mode: int = 0o644) -> int:
+        with self._oplock:
+            ppath = self._path_of(parent)
+            if self._kind(ppath) != DIR:
+                raise DriverError("not_found", "not a folder")
+            if not names.good_name(name):
+                raise DriverError("validation", f"{name!r} cannot be used as a name")
+            path = _join(ppath, name)
+            if self._kind(path) is not None:
+                raise DriverError("validation", f"{name!r} exists")
+            fid = self._new_upper()
+            (self.files_dir / str(fid)).write_bytes(b"")
+            self._record({"t": "write", "path": path, "fid": fid})
+            if mode & 0o111:
+                self._record({"t": "chmod", "path": path, "mode": 0o755})
+            return self.open(self._ino_for(path), 0o2)
+
+    def read(self, handle: int, offset: int, length: int) -> bytes:
+        with self._oplock:
+            info = self._handles.get(handle)
+            if info is None or not mountstate.may_start_read(self.state):
+                raise DriverError("switched_off" if info is not None else "not_found", "this handle is closed or the mount is going away")
+            self._running += 1
+        try:
+            offset, length = max(0, offset), max(0, length)
+            kind, ref = info["ref"]
+            if kind == "b":
+                return self._read(self.snapshot.files[ref], offset, length)
+            fd = info["fd"]
+            if fd is None:
+                fd = os.open(self.files_dir / str(ref), os.O_RDONLY | getattr(os, "O_BINARY", 0))
+                try:
+                    return _pread(fd, length, offset)
+                finally:
+                    os.close(fd)
+            return _pread(fd, length, offset)
+        finally:
+            with self._oplock:
+                self._running -= 1
+                idle = self._running == 0
+            if idle and self._on_idle is not None:
+                self._on_idle()
+
+    def release(self, handle: int) -> None:
+        with self._oplock:
+            info = self._handles.pop(handle, None)
+            self._open.pop(handle, None)
+        if info and info["fd"] is not None:
+            os.close(info["fd"])
+
+    # -- writing -----------------------------------------------------------------------------------------------
+
+    def write(self, handle: int, offset: int, data: bytes) -> int:
+        info = self._handles.get(handle)
+        if info is None or info["fd"] is None:
+            raise DriverError("read_only", "this handle was opened for reading")
+        if offset < 0:
+            raise DriverError("validation", "negative offset")
+        return _pwrite(info["fd"], data, offset)
+
+    def truncate(self, ino: int, size: int) -> None:
+        with self._oplock:
+            path = self._path_of(ino)
+            if self._kind(path) != FILE:
+                raise DriverError("not_found", "not a file")
+            fid = self._copy_up(path)
+            os.truncate(self.files_dir / str(fid), max(0, size))
+
+    def fsync(self, handle: int) -> None:
+        info = self._handles.get(handle)
+        if info and info["fd"] is not None:
+            os.fsync(info["fd"])
+
+    def unlink(self, parent: int, name: str) -> None:
+        with self._oplock:
+            path = _join(self._path_of(parent), name)
+            if self._kind(path) != FILE:
+                raise DriverError("not_found", f"{name!r} is not a file here")
+            self._record({"t": "delete", "path": path})
+            self._drop_orphans()
+
+    def mkdir(self, parent: int, name: str) -> int:
+        with self._oplock:
+            ppath = self._path_of(parent)
+            path = _join(ppath, name)
+            if self._kind(ppath) != DIR or not names.good_name(name) or name == ".av":
+                raise DriverError("validation", f"{name!r} cannot be created here")
+            if self._kind(path) is not None:
+                raise DriverError("validation", f"{name!r} exists")
+            self._record({"t": "mkdir", "path": path})
+            return self._ino_for(path)
+
+    def rmdir(self, parent: int, name: str) -> None:
+        with self._oplock:
+            path = _join(self._path_of(parent), name)
+            if self._kind(path) != DIR:
+                raise DriverError("not_found", f"{name!r} is not a folder here")
+            if self._children.get(path):
+                raise DriverError("validation", f"{name!r} is not empty")
+            self._record({"t": "rmdir", "path": path})
+
+    def rename(self, parent: int, name: str, new_parent: int, new_name: str) -> None:
+        with self._oplock:
+            src, dst = _join(self._path_of(parent), name), _join(self._path_of(new_parent), new_name)
+            if self._kind(src) is None:
+                raise DriverError("not_found", f"{name!r} is not here")
+            if not names.good_name(new_name) or dst == src or dst.startswith(src + "/"):
+                raise DriverError("validation", "that name cannot be used")
+            if self._kind(self._path_of(new_parent)) != DIR:
+                raise DriverError("not_found", "the target folder is not here")
+            target = self._kind(dst)
+            if target == DIR and (self._kind(src) != DIR or self._children.get(dst)):
+                raise DriverError("validation", f"{new_name!r} exists and is not an empty folder")
+            if target == FILE and self._kind(src) == DIR:
+                raise DriverError("validation", f"{new_name!r} is a file")
+            if target == DIR:
+                self._record({"t": "rmdir", "path": dst})
+            self._record({"t": "rename", "src": src, "dst": dst})
+            self._drop_orphans()
+
+    def chmod(self, ino: int, mode: int) -> None:
+        with self._oplock:
+            path = self._path_of(ino)
+            if self._kind(path) == FILE:
+                self._record({"t": "chmod", "path": path, "mode": 0o755 if mode & 0o111 else 0o644})
+
+    def _drop_orphans(self) -> None:
+        """Upper files that no name and no open handle refers to any more."""
+        live = {str(ref[1]) for ref in self.view.values() if ref[0] == "u"} | {str(h["ref"][1]) for h in self._handles.values() if h["ref"][0] == "u"}
+        for stray in self.files_dir.iterdir():
+            if stray.name not in live:
+                try:
+                    stray.unlink()
+                except OSError:
+                    pass
+
+    # -- difference, commit, discard ---------------------------------------------------------------------------
+
+    def _content(self, ref: Ref) -> Any:
+        return self.snapshot.files[ref[1]].hash if ref[0] == "b" else ("u", ref[1])
+
+    def changes(self) -> dict[str, Any]:
+        """path -> new content marker, or None for a deletion, against the base."""
+        base = {p: e.hash for p, e in self.snapshot.files.items()}
+        view = {p: self._content(r) for p, r in self.view.items()}
+        return rule.diff(base, view)
+
+    def diff(self) -> dict[str, list[str]]:
+        changed = self.changes()
+        added = sorted(p for p, c in changed.items() if c is not None and p not in self.snapshot.files)
+        modified = sorted(p for p, c in changed.items() if c is not None and p in self.snapshot.files)
+        removed = sorted(p for p, c in changed.items() if c is None)
+        return {"added": added, "modified": modified, "removed": removed}
+
+    def commit_sources(self) -> dict[str, Any]:
+        """What `storage.commit_changes` needs: the upper file for new content, the base tree entry for a renamed base file."""
+        out: dict[str, Any] = {}
+        for path, content in self.changes().items():
+            if content is None:
+                out[path] = None
+                continue
+            kind, ref = self.view[path]
+            out[path] = self.files_dir / str(ref) if kind == "u" else {"__base_entry__": ref}
+        return out
+
+    def discard(self) -> None:
+        with self._oplock:
+            if self._handles:
+                raise DriverError("validation", "files are open: close them first")
+            self._journal.write_bytes(b"")
+            for stray in self.files_dir.iterdir():
+                stray.unlink()
+            self._reset_view(self.snapshot)
+            self._ino = {"": ROOT}
+            self._path = {ROOT: ""}
+
+    def rebase(self, snapshot: Snapshot) -> None:
+        """After a commit: the new commit is the base, and the overlay starts clean on top of it."""
+        from av_driver.fs.tree import Tree
+
+        with self._oplock:
+            self.snapshot, self.tree = snapshot, Tree.from_snapshot(snapshot)
+            self.discard()
+            (self.root / "meta.json").write_bytes(json.dumps({"version": 1, "commit": snapshot.commit}).encode("utf-8"))
+
+    def unmount(self, *, dirty: bool = False, discard: bool = False, deadline_passed: bool = False) -> int:
+        state = super().unmount(dirty=self.dirty(), discard=discard, deadline_passed=deadline_passed)
+        if discard or self.temporary:
+            if self.state == mountstate.UNMOUNTED or discard:
+                shutil.rmtree(self.root, ignore_errors=True)
+        return state
+
+    def settle(self, seconds: float) -> list[str]:
+        """Upper files not modified for `seconds` and not open: finished writing."""
+        now, open_fids = time.time(), {str(h["ref"][1]) for h in self._handles.values() if h["ref"][0] == "u"}
+        done = []
+        for path, (kind, ref) in self.view.items():
+            if kind == "u" and str(ref) not in open_fids and now - (self.files_dir / str(ref)).stat().st_mtime >= seconds:
+                done.append(path)
+        return sorted(done)
+
+
+def _pread(fd: int, length: int, offset: int) -> bytes:
+    if hasattr(os, "pread"):
+        return bytes(os.pread(fd, length, offset))
+    os.lseek(fd, offset, os.SEEK_SET)  # pragma: no cover - Windows has no pread
+    return os.read(fd, length)  # pragma: no cover
+
+
+def _pwrite(fd: int, data: bytes, offset: int) -> int:
+    if hasattr(os, "pwrite"):
+        return int(os.pwrite(fd, data, offset))
+    os.lseek(fd, offset, os.SEEK_SET)  # pragma: no cover - Windows has no pwrite
+    return os.write(fd, data)  # pragma: no cover
