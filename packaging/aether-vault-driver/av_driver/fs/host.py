@@ -39,6 +39,7 @@ class MountHost:
         self._lock = threading.Lock()
         self._next = 0
         self._open: dict[int, int] = {}  # handle -> inode
+        self._quiet: set[int] = set()
         self._running = 0
         self._on_idle = on_idle
 
@@ -83,11 +84,18 @@ class MountHost:
 
     def release(self, handle: int) -> None:
         with self._lock:
+            self._quiet.discard(handle)
             self._open.pop(handle, None)
+
+    def quiesce(self, handle: int) -> None:
+        """The program closed its file but the system may still write through the handle (Windows lazy writer): it stays usable and
+        no longer counts as an open file."""
+        with self._lock:
+            self._quiet.add(handle)
 
     def open_count(self) -> int:
         with self._lock:
-            return len(self._open)
+            return len(set(self._open) - self._quiet)
 
     def read(self, handle: int, offset: int, length: int) -> bytes:
         with self._lock:

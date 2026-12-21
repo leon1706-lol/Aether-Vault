@@ -83,6 +83,11 @@ def test_callbacks(ops):
 
 def test_adapter_discovery(monkeypatch):
     monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.setattr("av_driver.fs.adapters.windows.DokanAdapter.available", lambda self: False)
+    assert default_adapter() is None
+    monkeypatch.setattr("av_driver.fs.adapters.windows.DokanAdapter.available", lambda self: True)
+    assert default_adapter().name == "dokany" and default_adapter("fuse3") is None
+    monkeypatch.setattr(sys, "platform", "freebsd")
     assert default_adapter() is None
     monkeypatch.setattr(sys, "platform", "linux")
     monkeypatch.setattr(linux.FuseAdapter, "available", lambda self: True)

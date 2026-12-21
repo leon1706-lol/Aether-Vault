@@ -22,6 +22,7 @@ from av_sdk.storage import FileEntry, Snapshot
 
 CHUNK = 4 << 20
 O_TRUNC = 0o1000
+_SEEK = threading.Lock()
 Ref = tuple[str, Any]  # ("b", base path) or ("u", upper file id)
 
 
@@ -322,6 +323,7 @@ class Overlay(MountHost):
         with self._oplock:
             info = self._handles.pop(handle, None)
             self._open.pop(handle, None)
+            self._quiet.discard(handle)
         if info and info["fd"] is not None:
             os.close(info["fd"])
 
@@ -442,6 +444,8 @@ class Overlay(MountHost):
 
     def discard(self) -> None:
         with self._oplock:
+            for quiet in list(self._quiet):
+                self.release(quiet)
             if self._handles:
                 raise DriverError("validation", "files are open: close them first")
             self._journal.write_bytes(b"")
@@ -480,12 +484,14 @@ class Overlay(MountHost):
 def _pread(fd: int, length: int, offset: int) -> bytes:
     if hasattr(os, "pread"):
         return bytes(os.pread(fd, length, offset))
-    os.lseek(fd, offset, os.SEEK_SET)  # pragma: no cover - Windows has no pread
-    return os.read(fd, length)  # pragma: no cover
+    with _SEEK:  # pragma: no cover - Windows has no pread
+        os.lseek(fd, offset, os.SEEK_SET)
+        return os.read(fd, length)
 
 
 def _pwrite(fd: int, data: bytes, offset: int) -> int:
     if hasattr(os, "pwrite"):
         return int(os.pwrite(fd, data, offset))
-    os.lseek(fd, offset, os.SEEK_SET)  # pragma: no cover - Windows has no pwrite
-    return os.write(fd, data)  # pragma: no cover
+    with _SEEK:  # pragma: no cover - Windows has no pwrite
+        os.lseek(fd, offset, os.SEEK_SET)
+        return os.write(fd, data)

@@ -26,4 +26,9 @@ def default_adapter(name: str | None = None) -> Adapter | None:
 
         adapter: Adapter = FuseAdapter()
         return adapter if (name in (None, adapter.name)) and adapter.available() else None
+    if sys.platform == "win32":
+        from av_driver.fs.adapters.windows import DokanAdapter
+
+        win: Adapter = DokanAdapter()
+        return win if (name in (None, win.name)) and win.available() else None
     return None
