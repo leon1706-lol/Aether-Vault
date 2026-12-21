@@ -51,9 +51,17 @@ def test_extra_fields_are_part_of_the_list():
 
 
 def test_wanted_follows_size_and_switch(monkeypatch):
-    assert not blocklist.wanted(blocklist.MIN_SIZE) and blocklist.wanted(blocklist.MIN_SIZE + 1)
+    monkeypatch.delenv("AV_BLOCKLISTS", raising=False)
+    big = blocklist.MIN_SIZE + 1
+    monkeypatch.setattr(blocklist, "DEFAULT_ON", True)
+    assert not blocklist.wanted(blocklist.MIN_SIZE) and blocklist.wanted(big)
     monkeypatch.setenv("AV_BLOCKLISTS", "off")
-    assert not blocklist.wanted(blocklist.MIN_SIZE + 1)
+    assert not blocklist.wanted(big)
+    monkeypatch.setattr(blocklist, "DEFAULT_ON", False)
+    monkeypatch.delenv("AV_BLOCKLISTS")
+    assert not blocklist.wanted(big)
+    monkeypatch.setenv("AV_BLOCKLISTS", "on")
+    assert blocklist.wanted(big)
 
 
 def test_hash_region_matches_hashlib(tmp_path):
@@ -87,6 +95,7 @@ def test_entry_digests_collects_own_and_layer_lists():
 @pytest.fixture
 def big_repo(repo, monkeypatch):
     monkeypatch.setenv("AV_NO_DAEMON", "1")
+    monkeypatch.setenv("AV_BLOCKLISTS", "on")
     monkeypatch.setattr(blocklist, "MIN_SIZE", 2 * MIB)
     cfg = core.load_config(repo)
     cfg["lfs_threshold_mb"] = 1

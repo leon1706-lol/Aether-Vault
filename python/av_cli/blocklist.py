@@ -21,8 +21,15 @@ VERSION = 1
 _HEX = set("0123456789abcdef")
 
 
+# Off until the owner has seen the cost: staging a 256 MiB file is ~10% slower with lists (target: 5%). `AV_BLOCKLISTS=on` enables them.
+DEFAULT_ON = False
+
+
 def wanted(size: int) -> bool:
-    return size > MIN_SIZE and os.environ.get("AV_BLOCKLISTS", "").strip().lower() not in ("0", "off", "false", "no")
+    if size <= MIN_SIZE:
+        return False
+    setting = os.environ.get("AV_BLOCKLISTS", "").strip().lower()
+    return setting in ("1", "on", "true", "yes") if setting else DEFAULT_ON
 
 
 def canonical(doc: dict[str, Any]) -> bytes:

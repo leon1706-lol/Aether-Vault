@@ -1914,6 +1914,9 @@ def _compute_stage_result(
                     logger.warning(f"Chunking failed for {rel_path}, falling back to whole-file: {exc}")
                     chunks = []
 
+        # The block hashes of a whole file are read in the pool while this thread hashes and copies the same bytes, so the list costs
+        # almost no wall time.
+        pending_blocks = _start_blocklist(fpath, meta["size"]) if not layers and not chunks else None
         if file_hash is None:
             file_hash = hash_file_safe(str(fpath))
 
@@ -1929,7 +1932,7 @@ def _compute_stage_result(
         with open(ptr_path, "w") as ptr_f:
             ptr_f.write(ptr_content)
 
-        blocks = _attach_blocklists(repo_root, fpath, file_hash, meta["size"], layers, chunks)
+        blocks = _attach_blocklists(repo_root, fpath, file_hash, meta["size"], layers, chunks, pending_blocks)
         split_desc = (
             f"{len(layers)} layers" if layers
             else (f"{len(chunks)} chunks" if chunks else "whole-file")
@@ -1953,13 +1956,27 @@ def _compute_stage_result(
     }
 
 
-def _publish_blocklist(repo_root: Path, fpath: Path, object_id: str, offset: int, size: int) -> str | None:
+def _start_blocklist(fpath: Path, size: int):
+    """Starts hashing the blocks of a whole file on a helper thread, or returns None when it needs no list."""
+    from . import blocklist
+
+    if not blocklist.wanted(size):
+        return None
+    from concurrent.futures import ThreadPoolExecutor
+
+    pool = ThreadPoolExecutor(max_workers=1)
+    future = pool.submit(blocklist.hash_region, fpath, 0, size)
+    pool.shutdown(wait=False)
+    return future
+
+
+def _publish_blocklist(repo_root: Path, fpath: Path, object_id: str, offset: int, size: int, hashes=None) -> str | None:
     """Stores the checksum list of one object region in the CAS and returns its digest, or None when it cannot be made: a
-    list is only a hint, so a failure here never fails staging."""
+    list is only a hint, so a failure here never fails staging. `hashes` is a started computation of the block hashes."""
     from . import blocklist
 
     try:
-        digest, data = blocklist.build(object_id, size, blocklist.hash_region(fpath, offset, size))
+        digest, data = blocklist.build(object_id, size, hashes.result() if hashes is not None else blocklist.hash_region(fpath, offset, size))
         _atomic_publish_object(repo_root / ".av" / "objects" / digest[:2] / digest[2:], lambda tmp: Path(tmp).write_bytes(data))
         return digest
     except Exception as exc:
@@ -1967,7 +1984,7 @@ def _publish_blocklist(repo_root: Path, fpath: Path, object_id: str, offset: int
         return None
 
 
-def _attach_blocklists(repo_root: Path, fpath: Path, file_hash: str, size: int, layers: list, chunks: list) -> str | None:
+def _attach_blocklists(repo_root: Path, fpath: Path, file_hash: str, size: int, layers: list, chunks: list, pending=None) -> str | None:
     """Gives every layer over the size limit a `blocks` key and returns the list digest for a whole file, if it needs one.
     Chunks are at most 8 MiB and never get a list."""
     from . import blocklist
@@ -1983,7 +2000,7 @@ def _attach_blocklists(repo_root: Path, fpath: Path, file_hash: str, size: int, 
                     layer[blocklist.KEY] = digest
             offset += layer["size"]
         return None
-    return _publish_blocklist(repo_root, fpath, file_hash, 0, size) if blocklist.wanted(size) else None
+    return _publish_blocklist(repo_root, fpath, file_hash, 0, size, pending) if blocklist.wanted(size) else None
 
 
 def apply_stage_result(idx: Index, result: dict, quiet: bool = False) -> None:
