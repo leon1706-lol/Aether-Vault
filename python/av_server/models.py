@@ -57,6 +57,8 @@ class DBTree(Base):
     # Mirrors `layers` — same storage pattern, same create_all migration caveat for existing
     # DBs (`ALTER TABLE trees ADD COLUMN chunks JSON;` or drop/recreate).
     chunks = Column(JSON, default=list)
+    # Digest of the checksum-list object of a large whole file (see av_cli/blocklist.py); layers carry theirs inside the layer.
+    blocks = Column(String, nullable=True)
 
 
 class DBCommit(Base):

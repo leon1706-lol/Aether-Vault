@@ -136,3 +136,19 @@ def test_grants_edges():
     assert grants.allowed(table, "b", "x", 0) is False and grants.allowed(table, "a", "y", 0) is False
     assert grants.revoke(table, "a") == [("b", "y", 50)]
     assert grants.expire(table, 50) == [("a", "x", 100)] and grants.expire(table, 49) == table
+
+
+def test_blocks_edges():
+    import pytest
+
+    from av_driver.rules import blocks
+
+    assert blocks.layout(10, 4) == [(0, 4), (4, 4), (8, 2)] and blocks.layout(8, 4) == [(0, 4), (4, 4)] and blocks.layout(0, 4) == []
+    assert blocks.layout(1, 1 << 20) == [(0, 1)]
+    with pytest.raises(ValueError, match="positive"):
+        blocks.layout(5, 0)
+    with pytest.raises(ValueError, match="positive"):
+        blocks.layout(5, -1)
+    assert blocks.serve_ok(["a", "b"], 1, "b") and not blocks.serve_ok(["a", "b"], 1, "a")
+    assert not blocks.serve_ok(["a", "b"], 2, "b") and not blocks.serve_ok(["a", "b"], -1, "b") and blocks.serve_ok(["a"], 0, "a")
+    assert blocks.list_ok("x", "x") and not blocks.list_ok("x", "y")

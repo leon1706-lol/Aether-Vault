@@ -12,6 +12,7 @@ import AetherVaultFormal.DriverAdmission
 import AetherVaultFormal.DriverCoalesce
 import AetherVaultFormal.DriverEvict
 import AetherVaultFormal.DriverGrants
+import AetherVaultFormal.DriverBlocks
 import Lean.Data.Json
 
 /-!
@@ -401,12 +402,35 @@ def grantsCases : Gen Json := do
                                ("expired", enc (expire gs now))])]]
   return file "driver_grants" ["AetherVaultFormal/DriverGrants.lean"] cases
 
+/-! ### driver_blocks -/
+
+open DriverBlocks in
+def blocksCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:1800] do
+    let n ← nextNat 70
+    let b := (← nextNat 9) + 1
+    let m ← nextNat 6
+    let mut hashes : List Nat := []
+    for _ in [0:m] do
+      hashes := hashes ++ [← nextNat 4]
+    let i ← nextNat 8
+    let d ← nextNat 4
+    let e ← nextNat 3
+    let a ← nextNat 3
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("size", toJson n), ("block", toJson b), ("hashes", toJson hashes), ("index", toJson i), ("digest", toJson d),
+                            ("expected", toJson e), ("actual", toJson a)]),
+      ("expected", Json.mkObj [("layout", Json.arr ((layout n b).map (fun p => Json.arr #[toJson p.1, toJson p.2])).toArray),
+                               ("serve", toJson (serveOk hashes i d)), ("list", toJson (listOk e a))])]]
+  return file "driver_blocks" ["AetherVaultFormal/DriverBlocks.lean"] cases
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
    ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases),
    ("driver_retry", retryCases), ("driver_bandwidth", bandwidthCases),
    ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases),
-   ("driver_evict", evictCases), ("driver_grants", grantsCases)]
+   ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases)]
 
 end AetherVaultFormal.GenDriverCases
 

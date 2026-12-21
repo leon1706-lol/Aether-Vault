@@ -193,3 +193,16 @@ def test_grants_match_the_lean_model():
         assert grants.revoke(table, g["scope"]) == [tuple(x) for x in want["revoked"]], (index, g)
         assert grants.expire(table, g["now"]) == [tuple(x) for x in want["expired"]], (index, g)
     assert any(c["expected"]["allowed"] for c in cases) and any(not c["expected"]["allowed"] for c in cases)
+
+
+def test_blocks_match_the_lean_model():
+    from av_driver.rules import blocks
+
+    cases = load_cases("driver_blocks")["cases"]
+    assert len(cases) >= 1500
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        assert [list(p) for p in blocks.layout(g["size"], g["block"])] == want["layout"], (index, g)
+        assert blocks.serve_ok([str(h) for h in g["hashes"]], g["index"], str(g["digest"])) is want["serve"], (index, g)
+        assert blocks.list_ok(str(g["expected"]), str(g["actual"])) is want["list"], (index, g)
+    assert any(c["expected"]["serve"] for c in cases) and any(not c["expected"]["serve"] for c in cases)

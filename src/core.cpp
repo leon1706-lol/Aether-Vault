@@ -218,6 +218,55 @@ std::string hash_file_parallel(const std::string& path, size_t chunk_size = 8 * 
     return final_sha.hexdigest();
 }
 
+// The checksum list of a large object: the SHA-256 of every `block`-sized piece of [offset, offset + length), the last piece
+// shorter. Read in parallel, at most a few blocks in flight; the list is in file order.
+std::vector<std::string> hash_blocks(const std::string& path, uint64_t offset, uint64_t length, uint64_t block) {
+    if (block == 0) throw std::invalid_argument("block size must be positive");
+    if (!fs::exists(to_path(path))) throw std::runtime_error("File not found: " + path);
+    uintmax_t file_size = fs::file_size(to_path(path));
+    if (offset > file_size || length > file_size - offset) throw std::runtime_error("Range is outside the file: " + path);
+    const size_t count = static_cast<size_t>((length + block - 1) / block);
+    std::vector<std::string> out;
+    out.reserve(count);
+    ThreadPool& pool = shared_pool(0);
+    auto hash_one = [path, offset, length, block](size_t i) {
+        const uint64_t start = static_cast<uint64_t>(i) * block;
+        const size_t to_read = static_cast<size_t>(std::min<uint64_t>(block, length - start));
+        std::ifstream file(to_path(path), std::ios::binary);
+        std::vector<char> buffer(to_read);
+        file.seekg(static_cast<std::streamoff>(offset + start));
+        if (!file.read(buffer.data(), to_read) || static_cast<size_t>(file.gcount()) != to_read) {
+            // GCOVR_EXCL_START I/O failure after a successful size check (file changed mid-call); not reproducible deterministically
+            throw std::runtime_error("Failed to read block at offset " + std::to_string(offset + start));
+            // GCOVR_EXCL_STOP
+        }
+        SHA256 sha;
+        sha.update(reinterpret_cast<const uint8_t*>(buffer.data()), to_read);
+        return sha.hexdigest();
+    };
+    const size_t window = std::min<size_t>(std::max<size_t>(pool.size(), 1), 8);
+    std::deque<std::future<std::string>> in_flight;
+    size_t next = 0;
+    try {
+        while (next < count || !in_flight.empty()) {
+            while (next < count && in_flight.size() < window) {
+                in_flight.push_back(pool.enqueue(hash_one, next));
+                ++next;
+            }
+            out.push_back(in_flight.front().get());
+            in_flight.pop_front();
+        }
+    // GCOVR_EXCL_START a failing block read after the size check; not reproducible deterministically
+    } catch (...) {
+        for (auto& fut : in_flight) {
+            try { fut.wait(); } catch (...) {}
+        }
+        throw;
+    }
+    // GCOVR_EXCL_STOP
+    return out;
+}
+
 std::string hash_bytes(const std::string& data) {
     return SHA256::hash_bytes(data);
 }
@@ -1171,6 +1220,8 @@ PYBIND11_MODULE(aether_core, m) {
     m.def("hash_file", &hash_file_sequential, py::arg("path"), py::call_guard<py::gil_scoped_release>(), "Canonical whole-file SHA-256 (content-addressing object id)");
     m.def("hash_file_tree", &hash_file_parallel, py::arg("path"), py::arg("chunk_size") = 8388608, py::arg("num_threads") = 0, py::call_guard<py::gil_scoped_release>(), "Parallel chunked SHA-256 *tree* hash (NOT a canonical file hash)");
     m.def("hash_file_sequential", &hash_file_sequential, py::arg("path"), py::call_guard<py::gil_scoped_release>(), "Compute standard sequential SHA-256 hash of a file");
+    m.def("hash_blocks", &hash_blocks, py::arg("path"), py::arg("offset"), py::arg("length"), py::arg("block"), py::call_guard<py::gil_scoped_release>(),
+          "SHA-256 of every block of a byte range, in order: the checksum list of a large object.");
     m.def("hash_bytes", &hash_bytes, py::arg("data"), py::call_guard<py::gil_scoped_release>(), "Compute SHA-256 hash of byte string");
     m.def("hash_and_copy", &hash_and_copy, py::arg("src_path"), py::arg("dest_path"), py::call_guard<py::gil_scoped_release>(),
           "Read src_path once, hashing and writing to dest_path in the same pass. Returns "

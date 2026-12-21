@@ -89,7 +89,7 @@ def _by_hand(idx: Index, conflicts) -> dict[str, dict | None]:
         if rel in idx.removed:
             found[rel] = None
         elif entry and entry.get("staged"):
-            found[rel] = {key: entry[key] for key in ("hash", "size", "type", "layers", "chunks") if entry.get(key)}
+            found[rel] = {key: entry[key] for key in ("hash", "size", "type", "layers", "chunks", "blocks") if entry.get(key)}
     return found
 
 

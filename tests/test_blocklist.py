@@ -1,0 +1,231 @@
+"""Checksum lists for large objects: the list format, staging, the commit tree, upload and the server's rules for the key."""
+import hashlib
+import json
+import os
+
+import pytest
+from click.testing import CliRunner
+
+from av_cli import blocklist, core
+from av_cli.main import cli
+from python.av_server.gc_mark import TreeRow, mark_alive
+
+MIB = 1 << 20
+
+
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def test_build_and_parse_round_trip():
+    hashes = [_sha(b"a"), _sha(b"b")]
+    digest, data = blocklist.build("f" * 64, 2 * MIB, hashes)
+    assert digest == _sha(data)
+    doc = blocklist.parse(data, "f" * 64, 2 * MIB)
+    assert doc and doc["sha256"] == hashes and doc["block"] == MIB
+    assert blocklist.canonical(doc) == data
+
+
+@pytest.mark.parametrize("mutate", [
+    lambda d: d.update(av_blocks=2), lambda d: d.update(block=3), lambda d: d.update(block=True), lambda d: d.update(block=1 << 31),
+    lambda d: d.update(size=-1), lambda d: d.update(size="x"), lambda d: d.update(size=True), lambda d: d.update(sha256="x"),
+    lambda d: d.update(sha256=[_sha(b"a")]), lambda d: d.update(sha256=[_sha(b"a"), "XYZ"]), lambda d: d.update(sha256=[_sha(b"a"), _sha(b"b").upper()]),
+])
+def test_parse_refuses_a_bad_list(mutate):
+    _, data = blocklist.build("f" * 64, 2 * MIB, [_sha(b"a"), _sha(b"b")])
+    doc = json.loads(data)
+    mutate(doc)
+    assert blocklist.parse(json.dumps(doc, sort_keys=True, separators=(",", ":")).encode()) is None
+
+
+def test_parse_refuses_wrong_object_size_shape_and_form():
+    _, data = blocklist.build("f" * 64, 2 * MIB, [_sha(b"a"), _sha(b"b")])
+    assert blocklist.parse(data, "e" * 64) is None and blocklist.parse(data, None, 5) is None
+    assert blocklist.parse(b"not json") is None and blocklist.parse(b"\xff\xfe") is None and blocklist.parse(b"[1]") is None
+    assert blocklist.parse(json.dumps(json.loads(data), indent=2).encode()) is None  # not the canonical bytes
+
+
+def test_extra_fields_are_part_of_the_list():
+    digest, data = blocklist.build("f" * 64, 0, [], {"archive": {"members": []}})
+    assert blocklist.parse(data)["archive"] == {"members": []} and digest == _sha(data)
+
+
+def test_wanted_follows_size_and_switch(monkeypatch):
+    assert not blocklist.wanted(blocklist.MIN_SIZE) and blocklist.wanted(blocklist.MIN_SIZE + 1)
+    monkeypatch.setenv("AV_BLOCKLISTS", "off")
+    assert not blocklist.wanted(blocklist.MIN_SIZE + 1)
+
+
+def test_hash_region_matches_hashlib(tmp_path):
+    data = os.urandom(3 * MIB + 17)
+    path = tmp_path / "f.bin"
+    path.write_bytes(data)
+    want = [_sha(data[i:i + MIB]) for i in range(0, len(data), MIB)]
+    assert blocklist.hash_region(path, 0, len(data)) == want
+    assert blocklist.hash_region(path, 5, 2 * MIB) == [_sha(data[5:5 + MIB]), _sha(data[5 + MIB:5 + 2 * MIB])]
+    assert blocklist.hash_region(path, 0, 0) == []
+    with pytest.raises(Exception):
+        blocklist.hash_region(path, 0, len(data) + 1)
+
+
+def test_hash_region_without_the_native_function(tmp_path, monkeypatch):
+    import aether_core
+
+    monkeypatch.delattr(aether_core, "hash_blocks")
+    data = os.urandom(MIB + 5)
+    path = tmp_path / "f.bin"
+    path.write_bytes(data)
+    assert blocklist.hash_region(path, 0, len(data)) == [_sha(data[:MIB]), _sha(data[MIB:])]
+
+
+def test_entry_digests_collects_own_and_layer_lists():
+    a, b = "a" * 64, "b" * 64
+    assert blocklist.entry_digests({"blocks": a, "layers": [{"blocks": b}, {"blocks": a}, {"hash": "x"}, "junk"]}) == [a, b]
+    assert blocklist.entry_digests({"blocks": "short"}) == [] and blocklist.entry_digests({}) == []
+
+
+@pytest.fixture
+def big_repo(repo, monkeypatch):
+    monkeypatch.setenv("AV_NO_DAEMON", "1")
+    monkeypatch.setattr(blocklist, "MIN_SIZE", 2 * MIB)
+    cfg = core.load_config(repo)
+    cfg["lfs_threshold_mb"] = 1
+    core.save_config(repo, cfg)
+    return repo
+
+
+def _commit(message="m"):
+    result = CliRunner().invoke(cli, ["--output", "json", "commit", "-m", message, "--no-upload"])
+    assert result.exit_code == 0, result.output
+
+
+def _entry(repo, rel):
+    return json.loads((repo / ".av" / "index").read_text())["entries"][rel]
+
+
+def test_a_large_file_gets_a_list_in_the_cas_and_the_entry(big_repo):
+    data = os.urandom(3 * MIB + 9)
+    (big_repo / "w.dat").write_bytes(data)
+    assert CliRunner().invoke(cli, ["add", "w.dat"]).exit_code == 0
+    entry = _entry(big_repo, "w.dat")
+    digest = entry["blocks"]
+    stored = (big_repo / ".av" / "objects" / digest[:2] / digest[2:]).read_bytes()
+    assert _sha(stored) == digest
+    doc = blocklist.parse(stored, entry["hash"], len(data))
+    assert doc["sha256"] == [_sha(data[i:i + MIB]) for i in range(0, len(data), MIB)]
+
+
+def test_a_small_file_gets_none(big_repo):
+    (big_repo / "s.dat").write_bytes(os.urandom(MIB))
+    CliRunner().invoke(cli, ["add", "s.dat"])
+    assert "blocks" not in _entry(big_repo, "s.dat")
+
+
+def test_the_commit_tree_carries_the_key_and_staging_again_keeps_the_entry(big_repo):
+    (big_repo / "w.dat").write_bytes(os.urandom(3 * MIB))
+    CliRunner().invoke(cli, ["add", "w.dat"])
+    _commit()
+    first = _entry(big_repo, "w.dat")
+    assert first["blocks"]
+    head = (big_repo / ".av" / "refs" / "heads" / "main").read_text().strip()
+    commit = json.loads((big_repo / ".av" / "commits" / f"{head}.json").read_text())
+    assert commit["tree"]["w.dat"]["blocks"] == first["blocks"]
+
+
+def test_restaging_identical_bytes_does_not_add_a_list_to_an_old_entry(big_repo):
+    (big_repo / "w.dat").write_bytes(os.urandom(3 * MIB))
+    CliRunner().invoke(cli, ["add", "w.dat"])
+    idx = json.loads((big_repo / ".av" / "index").read_text())
+    idx["entries"]["w.dat"].pop("blocks")
+    idx["entries"]["w.dat"]["mtime_ns"] = 0
+    (big_repo / ".av" / "index").write_text(json.dumps(idx))
+    CliRunner().invoke(cli, ["add", "w.dat"])
+    assert "blocks" not in _entry(big_repo, "w.dat")
+
+
+def test_a_failing_list_never_fails_staging(big_repo, monkeypatch):
+    monkeypatch.setattr(blocklist, "hash_region", lambda *a, **k: (_ for _ in ()).throw(OSError("disk")))
+    (big_repo / "w.dat").write_bytes(os.urandom(3 * MIB))
+    assert CliRunner().invoke(cli, ["add", "w.dat"]).exit_code == 0
+    assert "blocks" not in _entry(big_repo, "w.dat")
+
+
+def test_layers_over_the_limit_get_their_own_lists(big_repo):
+    data = os.urandom(5 * MIB)
+    path = big_repo / "m.dat"
+    path.write_bytes(data)
+    layers = [{"name": "a", "hash": _sha(data[:3 * MIB]), "size": 3 * MIB}, {"name": "b", "hash": _sha(data[3 * MIB:]), "size": 2 * MIB - 1}]
+    layers[1]["size"] = 2 * MIB
+    assert core._attach_blocklists(big_repo, path, "f" * 64, len(data), layers, []) is None
+    assert layers[0]["blocks"] and "blocks" not in layers[1] or layers[1]["blocks"]
+    digest = layers[0]["blocks"]
+    stored = (big_repo / ".av" / "objects" / digest[:2] / digest[2:]).read_bytes()
+    assert blocklist.parse(stored, layers[0]["hash"], 3 * MIB)["sha256"][0] == _sha(data[:MIB])
+    assert core._attach_blocklists(big_repo, path, "f" * 64, len(data), [], [{"hash": "c"}]) is None
+
+
+def test_the_list_object_is_uploaded_with_the_tree(big_repo):
+    (big_repo / "w.dat").write_bytes(os.urandom(3 * MIB))
+    CliRunner().invoke(cli, ["add", "w.dat"])
+    entry = _entry(big_repo, "w.dat")
+    tree = {"w.dat": {"hash": entry["hash"], "size": entry["size"], "type": entry["type"], "blocks": entry["blocks"]}}
+    checked, sent = [], []
+
+    class Client:
+        def batch_check_objects(self, hashes):
+            checked.extend(hashes)
+            return []
+
+        def upload_object(self, path, digest, known_missing=False):
+            sent.append(digest)
+            return True
+
+    assert core.upload_commit_objects(big_repo, Client(), tree)
+    assert entry["blocks"] in checked and entry["blocks"] in sent and entry["hash"] in sent
+
+
+def test_the_garbage_collector_keeps_lists():
+    rows = [TreeRow("t", "root", None, "obj", [{"hash": "L", "blocks": "BL"}], [], "BF")]
+    alive, _, _ = mark_alive(rows, [("t", "root")])
+    assert alive["t"] == {"obj", "L", "BL", "BF"}
+
+
+def test_stash_and_pop_keep_the_list_of_a_staged_file(big_repo):
+    (big_repo / "w.dat").write_bytes(os.urandom(3 * MIB))
+    CliRunner().invoke(cli, ["add", "w.dat"])
+    _commit()
+    (big_repo / "w.dat").write_bytes(os.urandom(3 * MIB))
+    CliRunner().invoke(cli, ["add", "w.dat"])
+    staged = _entry(big_repo, "w.dat")["blocks"]
+    assert CliRunner().invoke(cli, ["stash", "push"]).exit_code == 0
+    assert CliRunner().invoke(cli, ["stash", "pop"]).exit_code == 0
+    assert _entry(big_repo, "w.dat")["blocks"] == staged
+
+
+def test_the_server_accepts_the_key_and_refuses_a_bad_one():
+    from python.av_server.server import _file_entry, tree_problem
+
+    good = {"a.dat": {"hash": "a" * 64, "size": 5, "type": "artifact", "blocks": "b" * 64,
+                      "layers": [{"hash": "c" * 64, "blocks": "d" * 64}]}}
+    assert tree_problem(good) is None
+    assert tree_problem({"a.dat": {**good["a.dat"], "blocks": "nope"}}) == "entry 'a.dat': invalid blocks"
+    assert "invalid checksum list" in tree_problem({"a.dat": {"hash": "a" * 64, "layers": [{"hash": "c" * 64, "blocks": 5}]}})
+    assert _file_entry("a.dat", good["a.dat"])["blocks"] == "b" * 64
+    assert "blocks" not in _file_entry("a.dat", {"hash": "a" * 64})  # the entry's tree hash stays what it was
+
+
+def test_native_hash_blocks_refuses_bad_input(tmp_path):
+    import aether_core
+
+    path = tmp_path / "f.bin"
+    path.write_bytes(b"abc")
+    with pytest.raises(ValueError):
+        aether_core.hash_blocks(str(path), 0, 3, 0)
+    with pytest.raises(RuntimeError, match="not found"):
+        aether_core.hash_blocks(str(tmp_path / "missing"), 0, 3, 1)
+    with pytest.raises(RuntimeError, match="outside"):
+        aether_core.hash_blocks(str(path), 2, 5, 1)
+    with pytest.raises(RuntimeError, match="outside"):
+        aether_core.hash_blocks(str(path), 9, 0, 1)
+    assert aether_core.hash_blocks(str(path), 3, 0, 1) == []
+    assert aether_core.hash_blocks(str(path), 0, 3, 2) == [_sha(b"ab"), _sha(b"c")]

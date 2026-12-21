@@ -819,6 +819,8 @@ def _piece_problem(piece: Any, with_offset: bool) -> str | None:
         return "a layer or chunk with an invalid offset"
     if "name" in piece and (not isinstance(piece["name"], str) or len(piece["name"]) > 1024):
         return "a layer with an invalid name"
+    if "blocks" in piece and not (isinstance(piece["blocks"], str) and _HEX64.match(piece["blocks"])):
+        return "a layer or chunk with an invalid checksum list"
     return None
 
 
@@ -848,6 +850,8 @@ def tree_problem(tree: Any) -> str | None:
             return f"entry {path[:80]!r}: invalid size"
         if "type" in info and (not isinstance(info["type"], str) or len(info["type"]) > 32):
             return f"entry {path[:80]!r}: invalid type"
+        if "blocks" in info and not (isinstance(info["blocks"], str) and _HEX64.match(info["blocks"])):
+            return f"entry {path[:80]!r}: invalid blocks"
         for key in ("layers", "chunks"):
             pieces = info.get(key, [])
             if not isinstance(pieces, list) or len(pieces) > MAX_PIECES:
@@ -893,6 +897,8 @@ def _file_entry(name: str, info: Any) -> Dict[str, Any]:
         "size": info.get("size", 0),
         "layers": info.get("layers", []),
         "chunks": info.get("chunks", []),
+        # Only when present, so the tree hash of an entry without a checksum list is the one it always had.
+        **({"blocks": info["blocks"]} if info.get("blocks") else {}),
     }
 
 
@@ -955,6 +961,7 @@ async def _store_tree(db: AsyncSession, entries: List[Dict[str, Any]], cas_tenan
                     size=entry["size"],
                     layers=entry.get("layers", []),
                     chunks=entry.get("chunks", []),
+                    blocks=entry.get("blocks"),
                 )
             )
         await db.flush()
@@ -1523,6 +1530,7 @@ async def resolve_trees(db: AsyncSession, root_hashes: list) -> dict:
                         "type": entry.type,
                         "layers": entry.layers or [],
                         "chunks": getattr(entry, "chunks", None) or [],
+                        **({"blocks": entry.blocks} if getattr(entry, "blocks", None) else {}),
                     }
         frontier = next_frontier
     return results

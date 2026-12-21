@@ -123,6 +123,14 @@
    "sign_manifest": "excluded:io",
    "verify_manifest": "excluded:tested"
   },
+  "av_cli.blocklist": {
+   "build": "excluded:third-party",
+   "canonical": "excluded:tested",
+   "entry_digests": "excluded:tested",
+   "hash_region": "excluded:io",
+   "parse": "excluded:tested",
+   "wanted": "excluded:io"
+  },
   "av_cli.cards": {
    "_human": "excluded:presentation",
    "_inspect_file": "excluded:io",
@@ -148,6 +156,7 @@
   "av_cli.core": {
    "_assemble_natively": "excluded:io",
    "_atomic_publish_object": "excluded:io",
+   "_attach_blocklists": "excluded:io",
    "_av_logger": "excluded:io",
    "_clear_the_way": "excluded:io",
    "_collect_dirty_paths": "excluded:io",
@@ -174,6 +183,7 @@
    "_opted_in": "excluded:tested",
    "_parse_gitignore_lines": "spec:IgnoreRules",
    "_persist_natively": "excluded:io",
+   "_publish_blocklist": "excluded:io",
    "_publish_inline": "excluded:io",
    "_ref_contains": "excluded:io",
    "_replace_or_accept_concurrent_publish": "excluded:io",
@@ -1250,6 +1260,11 @@
   "av_driver.rules.bandwidth": {
    "run": "excluded:tested",
    "step": "excluded:tested"
+  },
+  "av_driver.rules.blocks": {
+   "layout": "excluded:tested",
+   "list_ok": "excluded:tested",
+   "serve_ok": "excluded:tested"
   },
   "av_driver.rules.capability": {
    "effective": "spec:DriverCapability",

@@ -29,13 +29,13 @@ def test_migration_chain_resolves_to_single_head():
 
     script = ScriptDirectory.from_config(_alembic_config())
     heads = script.get_heads()
-    assert heads == ["0025"], f"unexpected heads: {heads}"
+    assert heads == ["0026"], f"unexpected heads: {heads}"
     # walk_revisions() yields every revision reachable from head exactly once -- no
     # dangling down_revisions, no surprise second branch. The chain is strictly linear.
     walked = sorted(rev.revision for rev in script.walk_revisions())
     assert walked == ["0001", "0002", "0003", "0004", "0005", "0006", "0007", "0008",
                       "0009", "0010", "0011", "0012", "0013", "0014", "0015", "0016", "0017", "0018", "0019",
-                      "0020", "0021", "0022", "0023", "0024", "0025"]
+                      "0020", "0021", "0022", "0023", "0024", "0025", "0026"]
 
 
 def test_env_py_is_valid_python():
@@ -424,13 +424,14 @@ def test_chain_renders_downgrade_ddl_offline_for_every_revision():
     cfg.set_main_option("sqlalchemy.url", "postgresql://av_user:av_password@localhost/aether_vault")
     script = ScriptDirectory.from_config(cfg)
     chain = [rev.revision for rev in script.walk_revisions()]  # head -> base order
-    assert chain == ["0025", "0024", "0023", "0022", "0021", "0020", "0019", "0018", "0017", "0016", "0015", "0014", "0013", "0012", "0011", "0010", "0009", "0008", "0007",
+    assert chain == ["0026", "0025", "0024", "0023", "0022", "0021", "0020", "0019", "0018", "0017", "0016", "0015", "0014", "0013", "0012", "0011", "0010", "0009", "0008", "0007",
                      "0006", "0005", "0004", "0003", "0002", "0001"]
 
     # Revision-specific DDL each downgrade step must emit, in the order downgrade() drops
     # things — proves the rendered SQL is THIS revision's downgrade, not a no-op or a
     # copy-paste of the wrong one.
     expected_per_step = {
+        "0026": ["DROP COLUMN blocks"],
         "0025": ["DROP COLUMN payload"],
         "0024": ["DROP COLUMN friend_applied_at"],
         "0023": ["DROP TABLE org_rules", "DROP TABLE comments", "DROP COLUMN deleted_at"],

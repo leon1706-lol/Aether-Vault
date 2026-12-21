@@ -1134,6 +1134,8 @@ def upload_commit_objects(
     Uploads are batch-checked then sent in parallel (small thread pool). When
     `.av/env_snapshot.json` exists it is uploaded through this same object flow.
     """
+    from . import blocklist
+
     candidates: dict[str, Path] = {}  # hash -> object file on disk, dedup'd
     scan_items = tree.items() if only_paths is None else (
         (rel_path, info) for rel_path, info in tree.items() if rel_path in only_paths
@@ -1145,6 +1147,10 @@ def upload_commit_objects(
             p_obj = repo_root / ".av" / "objects" / p_hash[:2] / p_hash[2:]
             if p_obj.exists():
                 candidates.setdefault(p_hash, p_obj)
+        for list_digest in blocklist.entry_digests(info):  # checksum lists ride along; a registry without them just ignores them
+            list_obj = repo_root / ".av" / "objects" / list_digest[:2] / list_digest[2:]
+            if list_obj.exists():
+                candidates.setdefault(list_digest, list_obj)
         # Layer-split safetensors and CDC-chunked checkpoints deliberately never upload a
         # whole-file blob (the shards carry all the bytes); only unsplit files do.
         if not parts:
@@ -1923,6 +1929,7 @@ def _compute_stage_result(
         with open(ptr_path, "w") as ptr_f:
             ptr_f.write(ptr_content)
 
+        blocks = _attach_blocklists(repo_root, fpath, file_hash, meta["size"], layers, chunks)
         split_desc = (
             f"{len(layers)} layers" if layers
             else (f"{len(chunks)} chunks" if chunks else "whole-file")
@@ -1930,7 +1937,7 @@ def _compute_stage_result(
         return {
             "rel_path": rel_path, "hash": file_hash, "size": meta["size"],
             "mtime_ns": meta["mtime_ns"], "file_type": file_type,
-            "pointer": rel_path + ".av-pointer", "layers": layers, "chunks": chunks,
+            "pointer": rel_path + ".av-pointer", "layers": layers, "chunks": chunks, "blocks": blocks,
             "message": f"Staged [ARTIFACT] {rel_path} (LFS, {split_desc})",
         }
 
@@ -1941,9 +1948,42 @@ def _compute_stage_result(
     return {
         "rel_path": rel_path, "hash": file_hash, "size": meta["size"],
         "mtime_ns": meta["mtime_ns"], "file_type": file_type, "pointer": None,
-        "layers": [], "chunks": [],
+        "layers": [], "chunks": [], "blocks": None,
         "message": f"Staged [{file_type.upper()}] {rel_path}",
     }
+
+
+def _publish_blocklist(repo_root: Path, fpath: Path, object_id: str, offset: int, size: int) -> str | None:
+    """Stores the checksum list of one object region in the CAS and returns its digest, or None when it cannot be made: a
+    list is only a hint, so a failure here never fails staging."""
+    from . import blocklist
+
+    try:
+        digest, data = blocklist.build(object_id, size, blocklist.hash_region(fpath, offset, size))
+        _atomic_publish_object(repo_root / ".av" / "objects" / digest[:2] / digest[2:], lambda tmp: Path(tmp).write_bytes(data))
+        return digest
+    except Exception as exc:
+        logger.warning(f"No checksum list for {fpath.name}: {exc}")
+        return None
+
+
+def _attach_blocklists(repo_root: Path, fpath: Path, file_hash: str, size: int, layers: list, chunks: list) -> str | None:
+    """Gives every layer over the size limit a `blocks` key and returns the list digest for a whole file, if it needs one.
+    Chunks are at most 8 MiB and never get a list."""
+    from . import blocklist
+
+    if chunks:
+        return None
+    if layers:
+        offset = 0
+        for layer in layers:
+            if blocklist.wanted(layer["size"]):
+                digest = _publish_blocklist(repo_root, fpath, layer["hash"], offset, layer["size"])
+                if digest:
+                    layer[blocklist.KEY] = digest
+            offset += layer["size"]
+        return None
+    return _publish_blocklist(repo_root, fpath, file_hash, 0, size) if blocklist.wanted(size) else None
 
 
 def apply_stage_result(idx: Index, result: dict, quiet: bool = False) -> None:
@@ -1951,6 +1991,12 @@ def apply_stage_result(idx: Index, result: dict, quiet: bool = False) -> None:
     the only part of staging that touches shared state, so callers (sequential or the
     parallel `add` in cmd_staging.py) always run this on the main thread, one result at a
     time, in whatever order they've chosen (V1.5.0: original sorted-input order)."""
+    old = idx.entries.get(result["rel_path"])
+    keep_old_shape = bool(old) and old.get("hash") == result["hash"] and not old.get("blocks") \
+        and not any(layer.get("blocks") for layer in old.get("layers") or [])
+    if keep_old_shape:
+        # The same bytes staged again must not become a new version only because they now get a checksum list.
+        result = {**result, "blocks": None, "layers": [{k: v for k, v in layer.items() if k != "blocks"} for layer in result["layers"]]}
     idx.add_entry(
         result["rel_path"], result["hash"], result["size"], result["mtime_ns"],
         result["file_type"], result["pointer"], auto_save=False,
@@ -1959,6 +2005,8 @@ def apply_stage_result(idx: Index, result: dict, quiet: bool = False) -> None:
         idx.entries[result["rel_path"]]["layers"] = result["layers"]
     if result["chunks"]:
         idx.entries[result["rel_path"]]["chunks"] = result["chunks"]
+    if result.get("blocks"):
+        idx.entries[result["rel_path"]]["blocks"] = result["blocks"]
     if not quiet and current_output_mode() != "json":
         click.secho(result["message"], fg="green")
 
@@ -2441,6 +2489,7 @@ def _commit_staged_locked(
             "type": e["type"],
             "layers": e.get("layers", []),
             "chunks": e.get("chunks", []),
+            **({"blocks": e["blocks"]} if e.get("blocks") else {}),
         }
 
     head_path = repo_root / ".av" / "HEAD"
@@ -2856,6 +2905,8 @@ def _materialize_tree(repo_root: Path, client: "VaultClient", tree: dict, idx: I
                 idx.entries[rel_path]["layers"] = layers
             if chunks:
                 idx.entries[rel_path]["chunks"] = chunks
+            if info.get("blocks"):
+                idx.entries[rel_path]["blocks"] = info["blocks"]
 
             # Restore every tracked file's content from the CAS, not just artifacts --
             # `code` files are written to .av/objects by `add()` too, so an older commit's
