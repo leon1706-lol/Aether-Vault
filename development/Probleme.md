@@ -13,6 +13,66 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 297. The website and docs said GGUF files are split into tensors
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-21)
+
+**Problem:** A real 64 MiB GGUF file is stored whole (no layers, no chunks), and Parquet is deliberately not chunked, yet the home page, the first-repository page and `av diff` said otherwise.
+**Fix:** The three texts now name what is split (safetensors per tensor, checkpoints and arrays in chunks) and say that GGUF and Parquet are stored whole.
+**Verification:** `av add` of a valid GGUF file in a scratch repository; the website builds.
+
+---
+
+### 296. A failed engine update lost the old engine image
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-21)
+
+**Problem:** The update moved the image tag to the new release before starting it, so a new engine that did not start left no name for the old image and no way back.
+**Fix:** The old image keeps a `:rollback` tag, and a failed start puts it back and restarts the old engine.
+**Verification:** Tests for the failed start, and for a registry port in the image name.
+
+---
+
+### 295. A hanging pip kept the background updater alive forever
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-21)
+
+**Problem:** The updater ran pip without a time limit, so a stuck download left a process behind and a new one started every six hours.
+**Fix:** pip stops after 30 minutes, and only one updater runs at a time.
+**Verification:** A test where pip never returns, and one where a second updater stands aside.
+
+---
+
+### 294. A half-written settings file reset the user's settings
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-21)
+
+**Problem:** The desktop app overwrote `config.json` in place. `av` reading at that moment saw half a file, took the defaults, and its next save wrote them back, losing the user's other settings.
+**Fix:** The app writes a temporary file and renames it, and `av` reads again before it gives up on a broken file.
+**Verification:** A Rust test (no temporary file left) and Python tests for a file repaired mid-read and one that stays broken.
+
+---
+
+### 293. Auto-update replaced an editable source checkout
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-21)
+
+**Problem:** An editable install at a commit older than the newest release was upgraded from PyPI, which replaces the developer's own setup.
+**Fix:** Auto-update recognises an editable install through pip's `direct_url.json` and leaves it alone.
+**Verification:** Tests with each shape of `direct_url.json`; the suite runs from an editable install.
+
+---
+
+### 292. Commands that start together each started an updater
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-21)
+
+**Problem:** The six-hour check read and saved its timestamp without a lock, so eight simultaneous `av` commands started 6 to 8 updaters (two pips on one install).
+**Fix:** An OS file lock covers the check and the save; a second lock keeps the updater itself single.
+**Verification:** The real eight-process reproduction now starts exactly one; a threaded regression test.
+
+---
+
 ### 291. Opted-in auto-update slowed every command and wrote into its output
 
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-20)

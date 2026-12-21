@@ -433,11 +433,20 @@ def update_running_engine(latest: str, backups: Path) -> str:
     if backup_database(backups) is None:
         return "the database could not be backed up, left as it is"
     released = f"{RELEASE_IMAGE.rsplit(':', 1)[0]}:v{latest}"
-    if _docker("pull", released) is None or _docker("tag", released, image) is None:
+    if _docker("pull", released) is None:
         return f"{released} could not be fetched"
+    # Moving the tag would otherwise lose the only name of the old image, and with it the way back.
+    last = image.rsplit("/", 1)[-1]
+    kept = f"{image[:len(image) - len(last.split(':', 1)[1]) - 1] if ':' in last else image}:rollback"
+    if _docker("tag", image, kept) is None:
+        return "the current engine image could not be kept for a rollback, left as it is"
+    if _docker("tag", released, image) is None:
+        return f"{released} could not be tagged"
     compose = ["compose", "-p", project, "--project-directory", folder]
     for file in files.split(","):
         compose += ["-f", file]
     if _docker(*compose, "up", "-d", "--no-build", "--no-deps", ENGINE_CONTAINER) is None:
-        return "the new engine did not start"
+        _docker("tag", kept, image)
+        _docker(*compose, "up", "-d", "--no-build", "--no-deps", ENGINE_CONTAINER)
+        return "the new engine did not start; the old engine was put back (database backup kept in the backups folder)"
     return f"updated {current} -> {latest}"

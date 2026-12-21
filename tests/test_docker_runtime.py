@@ -337,9 +337,11 @@ def test_update_running_engine_keeps_the_project_and_backs_up_first(monkeypatch,
     assert docker_runtime.update_running_engine("2.0.0", tmp_path) == "updated 1.0.0 -> 2.0.0"
 
     released = "ghcr.io/leon1706-lol/aether-vault-engine:v2.0.0"
-    assert [c[0] for c in calls] == ["inspect", "exec", "pull", "tag", "compose"]
-    assert calls[2] == ["pull", released] and calls[3] == ["tag", released, "aether-vault-aether-vault-engine"]
-    assert calls[4] == ["compose", "-p", "aether-vault", "--project-directory", "/srv/av", "-f",
+    assert [c[0] for c in calls] == ["inspect", "exec", "pull", "tag", "tag", "compose"]
+    assert calls[2] == ["pull", released]
+    assert calls[3] == ["tag", "aether-vault-aether-vault-engine", "aether-vault-aether-vault-engine:rollback"]
+    assert calls[4] == ["tag", released, "aether-vault-aether-vault-engine"]
+    assert calls[5] == ["compose", "-p", "aether-vault", "--project-directory", "/srv/av", "-f",
                         "/srv/av/docker-compose.yml", "-f", "/srv/av/extra.yml", "up", "-d", "--no-build",
                         "--no-deps", "aether-vault-engine"]
     assert len(list(tmp_path.glob("registry-*.dump"))) == docker_runtime.BACKUPS_KEPT
@@ -347,13 +349,29 @@ def test_update_running_engine_keeps_the_project_and_backs_up_first(monkeypatch,
 
 @pytest.mark.parametrize("fail_on,outcome", [
     ("inspect", "not started by docker compose"), ("exec", "could not be backed up"),
-    ("pull", "could not be fetched"), ("tag", "could not be fetched"), ("compose", "did not start"),
+    ("pull", "could not be fetched"), ("tag", "could not be kept for a rollback"), ("compose", "did not start"),
 ])
 def test_update_running_engine_stops_at_the_first_failed_step(monkeypatch, tmp_path, fail_on, outcome):
     calls = _fake_docker(monkeypatch, fail_on=fail_on)
     assert outcome in docker_runtime.update_running_engine("2.0.0", tmp_path)
-    assert calls[-1][0] == fail_on
+    assert fail_on == "compose" or calls[-1][0] == fail_on
     assert fail_on != "exec" or not list(tmp_path.iterdir())
+
+
+def test_a_new_engine_that_does_not_start_is_replaced_by_the_old_one(monkeypatch, tmp_path):
+    calls = _fake_docker(monkeypatch, fail_on="compose")
+    outcome = docker_runtime.update_running_engine("2.0.0", tmp_path)
+    assert "the old engine was put back" in outcome
+    name = "aether-vault-aether-vault-engine"
+    tags = [c for c in calls if c[0] == "tag"]
+    assert tags[-1] == ["tag", f"{name}:rollback", name]  # the old image gets its name back before the restart
+    assert [c[0] for c in calls].count("compose") == 2
+
+
+def test_a_registry_port_in_the_image_name_is_not_taken_for_a_tag(monkeypatch, tmp_path):
+    calls = _fake_docker(monkeypatch, labels="localhost:5000/engine\taether-vault\t/srv/av\t/srv/av/docker-compose.yml")
+    docker_runtime.update_running_engine("2.0.0", tmp_path)
+    assert ["tag", "localhost:5000/engine", "localhost:5000/engine:rollback"] in calls
 
 
 @pytest.mark.parametrize("current,outcome", [

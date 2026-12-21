@@ -9,6 +9,7 @@ from python.av_cli import update_check
 def _isolate_user_config(tmp_path, monkeypatch):
     monkeypatch.setattr(update_check, "USER_CONFIG_DIR", tmp_path / ".aether-vault")
     monkeypatch.setattr(update_check, "USER_CONFIG_PATH", tmp_path / ".aether-vault" / "config.json")
+    monkeypatch.setattr(update_check, "_editable_install", lambda: False)  # the suite itself runs from a checkout
 
 
 def test_cache_hit_skips_network_call(monkeypatch):
@@ -239,3 +240,126 @@ def test_running_the_module_is_the_background_process(monkeypatch):
         runpy.run_module("python.av_cli.update_check", run_name="__main__")
     assert done.value.code == 0
 
+
+
+# ---------------------------------------------------------------------------
+# Audit fixes (V1.14.0.19)
+# ---------------------------------------------------------------------------
+
+def test_commands_that_start_together_start_one_updater(monkeypatch, tmp_path):
+    import subprocess
+    import threading
+
+    monkeypatch.delenv("AV_NO_UPDATE_CHECK", raising=False)
+    started = []
+    monkeypatch.setattr(subprocess, "Popen", lambda argv, **kw: started.append(argv))
+    monkeypatch.setattr(update_check, "USER_CONFIG_DIR", tmp_path)
+    _set_auto_update(True)
+    gate = threading.Barrier(8)
+
+    def command():
+        gate.wait()
+        update_check.start_background_update()
+
+    threads = [threading.Thread(target=command) for _ in range(8)]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    assert len(started) == 1
+
+
+def test_a_second_background_updater_stands_aside_while_one_runs(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(update_check, "USER_CONFIG_DIR", tmp_path)
+    calls = []
+    monkeypatch.setattr(update_check, "maybe_auto_update", lambda: calls.append("av"))
+    with update_check._single_flight("auto-update.lock") as first:
+        assert first is True
+        assert update_check.run_auto_update() == 0
+    assert calls == [] and "already running" in capsys.readouterr().out
+    monkeypatch.setattr(update_check, "check_for_update", lambda *a, **k: None)
+    assert update_check.run_auto_update() == 0 and calls == ["av"]  # the lock was released with the first holder
+
+
+def test_single_flight_waits_for_the_holder_up_to_the_given_time(monkeypatch, tmp_path):
+    monkeypatch.setattr(update_check, "USER_CONFIG_DIR", tmp_path)
+    with update_check._single_flight("x.lock") as outer:
+        assert outer is True
+        with update_check._single_flight("x.lock", wait=0.1) as inner:
+            assert inner is False
+
+
+def test_a_half_written_settings_file_is_read_again_not_replaced_by_defaults(monkeypatch, tmp_path):
+    import json
+    import threading
+
+    path = update_check.USER_CONFIG_PATH
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text('{"profile": "lap', encoding="utf-8")
+    threading.Timer(0.02, lambda: path.write_text(json.dumps({"profile": "laptop", "auto_update": True}),
+                                                  encoding="utf-8")).start()
+    cfg = update_check.load_user_config()
+    assert cfg["profile"] == "laptop" and cfg["auto_update"] is True
+
+
+def test_a_settings_file_that_stays_broken_gives_the_defaults(monkeypatch):
+    path = update_check.USER_CONFIG_PATH
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("{nope", encoding="utf-8")
+    monkeypatch.setattr(update_check.time, "sleep", lambda s: None)
+    assert update_check.load_user_config() == update_check._DEFAULT_USER_CONFIG
+
+
+@pytest.mark.parametrize("raw,editable", [
+    ('{"dir_info": {"editable": true}, "url": "file:///src"}', True),
+    ('{"dir_info": {}, "url": "file:///src"}', False),
+    ('{"url": "https://example.test/x.whl"}', False),
+    ("not json", False),
+    (None, False),
+])
+def test_only_an_editable_install_is_recognised_as_a_checkout(monkeypatch, raw, editable):
+    from importlib import metadata
+
+    class _Dist:
+        def read_text(self, name):
+            return raw
+
+    monkeypatch.undo()  # this test needs the real function, the fixture replaced it
+    monkeypatch.setattr(metadata, "distribution", lambda name: _Dist())
+    assert update_check._editable_install() is editable
+
+
+def test_a_missing_package_is_not_an_editable_install(monkeypatch):
+    from importlib import metadata
+
+    def missing(name):
+        raise metadata.PackageNotFoundError(name)
+
+    monkeypatch.undo()
+    monkeypatch.setattr(metadata, "distribution", missing)
+    assert update_check._editable_install() is False
+
+
+def test_auto_update_leaves_a_source_checkout_alone(monkeypatch, capsys):
+    _set_auto_update(True)
+    monkeypatch.setattr(update_check, "_editable_install", lambda: True)
+    monkeypatch.setattr(update_check, "check_for_update", lambda *a, **k: pytest.fail("no network for a checkout"))
+    assert update_check.maybe_auto_update() is False
+    assert "editable install" in capsys.readouterr().out
+
+
+def test_a_pip_that_never_ends_is_stopped(monkeypatch):
+    import subprocess
+
+    _set_auto_update(True)
+    monkeypatch.setattr(
+        update_check, "check_for_update",
+        lambda *a, **k: update_check.UpdateCheckResult(current="1.0.0", latest="2.0.0", is_outdated=True),
+    )
+    seen = {}
+
+    def hang(cmd, **kwargs):
+        seen.update(kwargs)
+        raise subprocess.TimeoutExpired(cmd, kwargs["timeout"])
+
+    monkeypatch.setattr(subprocess, "run", hang)
+    assert update_check.maybe_auto_update() is False
+    assert seen["timeout"] == update_check.PIP_TIMEOUT_SECONDS

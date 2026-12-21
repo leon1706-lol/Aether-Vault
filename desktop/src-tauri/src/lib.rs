@@ -83,7 +83,13 @@ fn write_flag(path: &Path, key: &str, enabled: bool) {
     if let Some(dir) = path.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
-    let _ = std::fs::write(path, serde_json::to_string_pretty(&value).unwrap_or_default());
+    // Written beside and renamed over, so `av` reading at the same moment never sees half a file.
+    let temp = path.with_extension("tmp");
+    if std::fs::write(&temp, serde_json::to_string_pretty(&value).unwrap_or_default()).is_ok() {
+        if std::fs::rename(&temp, path).is_err() {
+            let _ = std::fs::remove_file(&temp);
+        }
+    }
 }
 
 fn stored_autostart() -> Option<bool> {
@@ -225,6 +231,7 @@ mod settings_tests {
         write_flag(&path, "auto_update", false);
         assert_eq!(read_flag(&path, "auto_update"), Some(false));
         assert!(std::fs::read_to_string(&path).unwrap().contains("laptop"));
+        assert!(!path.with_extension("tmp").exists());
         std::fs::remove_dir_all(path.parent().unwrap()).unwrap();
     }
 }

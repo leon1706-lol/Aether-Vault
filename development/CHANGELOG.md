@@ -45,6 +45,8 @@ AV Lite, a local-first edition on the same engine and repository format, plus na
 - **Benchmark gate** compares base and candidate on the same runner instead of a stored baseline from another one.
 
 ### Fixed
+- **Safer auto-update.** One updater at a time, no upgrade over an editable checkout, a time limit on pip, and a failed engine update puts the old engine back. The desktop app now writes `config.json` in one step.
+- **Storage claims corrected.** The website, the first-repository page and `av diff` no longer say GGUF files are split into tensors; they are stored whole.
 - **The desktop app can update itself:** releases had switched the updater files off.
 - **Creating a repository from the app** failed in AV Main, because `av init` in JSON mode needs `--mode` and `--no-repl` too.
 - **The header follows the current vault** after creating, cloning, switching or changing branch, without a reload.
