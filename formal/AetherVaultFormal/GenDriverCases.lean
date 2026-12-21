@@ -4,6 +4,7 @@ import AetherVaultFormal.DriverServe
 import AetherVaultFormal.DriverPaths
 import AetherVaultFormal.DriverLifecycle
 import AetherVaultFormal.DriverIpcAuth
+import AetherVaultFormal.DriverConfig
 import Lean.Data.Json
 
 /-!
@@ -198,9 +199,41 @@ def ipcAuthCases : Gen Json := do
       ("expected", Json.mkObj [("verdicts", Json.arr verdicts.toArray), ("seen", toJson (seen.map fun e => [e.1, e.2]))])]]
   return file "driver_ipc_auth" ["AetherVaultFormal/DriverIpcAuth.lean"] cases
 
+
+/-! ### driver_config -/
+
+open DriverConfig in
+def configCases : Gen Json := do
+  let keys : List String := ["workers", "requests", "disk_cache_gb", "min_free_gb", "bogus", "profile"]
+  let mut cases : List Json := []
+  for _ in [0:1500] do
+    let tn ← nextNat 5
+    let mut table : Table := []
+    let mut names : List String := []
+    for _ in [0:tn] do
+      let k ← pick keys
+      if !names.contains k then
+        names := names ++ [k]
+        let lo ← nextNat 3
+        let span ← nextNat 8
+        table := table ++ [(k, ((lo : Nat) : Int), ((lo + span : Nat) : Int))]
+    let en ← nextNat 6
+    let mut entries : List (String × Int) := []
+    for _ in [0:en] do
+      let k ← pick keys
+      let v ← nextNat 14
+      let neg ← randBool
+      entries := entries ++ [(k, if neg && v > 0 then -(v : Int) else (v : Int))]
+    let each := entries.map fun e => entryOk table e.1 e.2
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("table", Json.arr (table.map fun e => Json.arr #[Json.str e.1, toJson e.2.1, toJson e.2.2]).toArray),
+        ("entries", Json.arr (entries.map fun e => Json.arr #[Json.str e.1, toJson e.2]).toArray)]),
+      ("expected", Json.mkObj [("each", Json.arr (each.map Json.bool).toArray), ("all", Json.bool (allOk table entries))])]]
+  return file "driver_config" ["AetherVaultFormal/DriverConfig.lean"] cases
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
-   ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases)]
+   ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases)]
 
 end AetherVaultFormal.GenDriverCases
 

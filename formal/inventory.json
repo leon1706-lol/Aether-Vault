@@ -633,6 +633,7 @@
    "_load_diff": "excluded:io",
    "_load_docs": "excluded:io",
    "_load_domains": "excluded:io",
+   "_load_driver": "excluded:io",
    "_load_edition": "excluded:io",
    "_load_env": "excluded:io",
    "_load_eval": "excluded:io",
@@ -1116,6 +1117,65 @@
   },
   "av_driver": {
    "driver_version": "excluded:io"
+  },
+  "av_driver.api": {
+   "configure": "excluded:tested",
+   "disable": "excluded:tested",
+   "doctor": "excluded:tested",
+   "enable": "excluded:tested",
+   "filesystem_drivers": "excluded:io",
+   "install": "excluded:tested",
+   "modules": "excluded:tested",
+   "native_available": "excluded:io",
+   "status": "excluded:tested",
+   "switch_off": "excluded:tested",
+   "switch_on": "excluded:tested",
+   "uninstall": "excluded:io"
+  },
+  "av_driver.core.config": {
+   "_valid_limit": "spec:DriverConfig",
+   "_valid_setting": "excluded:tested",
+   "config_path": "excluded:tested",
+   "configure": "excluded:tested",
+   "default_config": "excluded:tested",
+   "effective_limits": "excluded:tested",
+   "effective_settings": "excluded:tested",
+   "load": "excluded:tested",
+   "save": "excluded:tested",
+   "validate": "excluded:tested"
+  },
+  "av_driver.core.files": {
+   "atomic_write_json": "excluded:io",
+   "driver_home": "excluded:io",
+   "read_versioned": "excluded:io"
+  },
+  "av_driver.core.modules": {
+   "closure": "excluded:tested",
+   "dependents": "excluded:tested"
+  },
+  "av_driver.core.state": {
+   "_apply": "spec:DriverLifecycle",
+   "_default": "excluded:tested",
+   "_save": "excluded:io",
+   "disable": "excluded:tested",
+   "enable": "excluded:tested",
+   "install": "excluded:tested",
+   "load": "excluded:tested",
+   "may_start": "spec:DriverLifecycle",
+   "state_path": "excluded:tested",
+   "summary": "excluded:tested",
+   "switch_off": "excluded:tested",
+   "switch_on": "excluded:tested",
+   "uninstall": "excluded:tested"
+  },
+  "av_driver.errors": {
+   "errno_name": "excluded:tested",
+   "ntstatus_name": "excluded:tested"
+  },
+  "av_driver.rules.config": {
+   "all_ok": "spec:DriverConfig",
+   "entry_ok": "spec:DriverConfig",
+   "limit_ok": "spec:DriverConfig"
   },
   "av_driver.rules.hydration": {
    "can_serve": "spec:DriverServe",

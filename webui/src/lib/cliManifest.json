@@ -3884,6 +3884,234 @@
   },
   {
    "path": [
+    "driver",
+    "configure"
+   ],
+   "help": "Choose a profile or set single limits.",
+   "params": [
+    {
+     "name": "profile",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--profile",
+     "help": "",
+     "choices": [
+      "minimal",
+      "balanced",
+      "performance",
+      "custom"
+     ]
+    },
+    {
+     "name": "sets",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--set",
+     "help": "A limit or setting, for example disk_cache_gb=50."
+    },
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Confirm a setting that lowers safety checks."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "disable"
+   ],
+   "help": "Disable the named modules, or all of AV Driver without names.",
+   "params": [
+    {
+     "name": "modules",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": true
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "doctor"
+   ],
+   "help": "Check this machine and say what to do about each problem.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "enable"
+   ],
+   "help": "Enable AV Driver, or only the named modules.",
+   "params": [
+    {
+     "name": "modules",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": true
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "install"
+   ],
+   "help": "Install AV Driver.",
+   "params": [
+    {
+     "name": "filesystem",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--filesystem",
+     "help": "Also install the operating system's filesystem driver (asks first; needs administrator rights)."
+    },
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Do not ask for confirmation."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "modules"
+   ],
+   "help": "List the modules and whether each is enabled.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "off"
+   ],
+   "help": "Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av driver on'.",
+   "params": [
+    {
+     "name": "free_cache",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--free-cache",
+     "help": "Also free the disk cache."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "on"
+   ],
+   "help": "Switch AV Driver on again; the earlier modules and settings come back.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "status"
+   ],
+   "help": "Show whether AV Driver is installed, active or switched off.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "uninstall"
+   ],
+   "help": "Remove AV Driver's settings and state.",
+   "params": [
+    {
+     "name": "purge_cache",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--purge-cache",
+     "help": "Also delete the disk cache."
+    },
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Do not ask for confirmation."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
     "edition"
    ],
    "help": "Show which edition is in effect (AV Lite or AV Main), or switch it.",
@@ -8189,6 +8417,15 @@
      "multiple": false,
      "flag": "--regen-cases",
      "help": "Also rewrite tests/formal_cases/ from the Lean models (needed after any spec edit)."
+    },
+    {
+     "name": "driver_only",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--driver-only",
+     "help": "With --regen-cases: rewrite only the AV Driver cases (about 5 seconds instead of 4 minutes)."
     },
     {
      "name": "check_sorry",

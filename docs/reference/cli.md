@@ -2049,6 +2049,171 @@ Options:
   --help       Show this message and exit.
 ```
 
+## `av driver`
+
+Edition: AV Lite
+
+```text
+Usage: av driver [OPTIONS] COMMAND [ARGS]...
+
+  Optional AV Driver: open any version as a folder, with a shared verified cache. Off until you
+  enable it.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  configure  Choose a profile or set single limits.
+  disable    Disable the named modules, or all of AV Driver without names.
+  doctor     Check this machine and say what to do about each problem.
+  enable     Enable AV Driver, or only the named modules.
+  install    Install AV Driver.
+  modules    List the modules and whether each is enabled.
+  off        Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av...
+  on         Switch AV Driver on again; the earlier modules and settings come back.
+  status     Show whether AV Driver is installed, active or switched off.
+  uninstall  Remove AV Driver's settings and state.
+```
+
+### `av driver configure`
+
+Edition: AV Lite
+
+```text
+Usage: av driver configure [OPTIONS]
+
+  Choose a profile or set single limits. Without options, shows the current values.
+
+Options:
+  --profile [minimal|balanced|performance|custom]
+  --set KEY=VALUE                 A limit or setting, for example disk_cache_gb=50.
+  --yes                           Confirm a setting that lowers safety checks.
+  --help                          Show this message and exit.
+```
+
+### `av driver disable`
+
+Edition: AV Lite
+
+```text
+Usage: av driver disable [OPTIONS] [MODULES]...
+
+  Disable the named modules, or all of AV Driver without names.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver doctor`
+
+Edition: AV Lite
+
+```text
+Usage: av driver doctor [OPTIONS]
+
+  Check this machine and say what to do about each problem.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver enable`
+
+Edition: AV Lite
+
+```text
+Usage: av driver enable [OPTIONS] [MODULES]...
+
+  Enable AV Driver, or only the named modules. Without names: core io security cache data.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver install`
+
+Edition: AV Lite
+
+```text
+Usage: av driver install [OPTIONS]
+
+  Install AV Driver. It stays inactive until you run 'av driver enable'.
+
+Options:
+  --filesystem  Also install the operating system's filesystem driver (asks first; needs
+                administrator rights).
+  --yes         Do not ask for confirmation.
+  --help        Show this message and exit.
+```
+
+### `av driver modules`
+
+Edition: AV Lite
+
+```text
+Usage: av driver modules [OPTIONS]
+
+  List the modules and whether each is enabled.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver off`
+
+Edition: AV Lite
+
+```text
+Usage: av driver off [OPTIONS]
+
+  Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av driver on'.
+
+Options:
+  --free-cache  Also free the disk cache.
+  --help        Show this message and exit.
+```
+
+### `av driver on`
+
+Edition: AV Lite
+
+```text
+Usage: av driver on [OPTIONS]
+
+  Switch AV Driver on again; the earlier modules and settings come back.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver status`
+
+Edition: AV Lite
+
+```text
+Usage: av driver status [OPTIONS]
+
+  Show whether AV Driver is installed, active or switched off. Starts nothing.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver uninstall`
+
+Edition: AV Lite
+
+```text
+Usage: av driver uninstall [OPTIONS]
+
+  Remove AV Driver's settings and state. Your repositories are never touched.
+
+Options:
+  --purge-cache  Also delete the disk cache.
+  --yes          Do not ask for confirmation.
+  --help         Show this message and exit.
+```
+
 ## `av edition`
 
 Edition: AV Lite
@@ -4323,6 +4488,8 @@ Usage: av prove [OPTIONS]
 
 Options:
   --regen-cases  Also rewrite tests/formal_cases/ from the Lean models (needed after any spec edit).
+  --driver-only  With --regen-cases: rewrite only the AV Driver cases (about 5 seconds instead of 4
+                 minutes).
   --check-sorry  Only scan formal/ for sorry/admit; needs no Lean install.
   --module TEXT  Build one spec (e.g. Merge) instead of the whole library.
   --list         List the spec files and exit.

@@ -51,11 +51,11 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 <!-- AV:STATUS_START -->
 | At a glance | Count | Where to look |
 |---|---|---|
-| Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->50<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
-| Commands / exit codes | <!--fact:cli.commands-->364<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
+| Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->51<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
+| Commands / exit codes | <!--fact:cli.commands-->374<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
 | Published JSON schemas | <!--fact:schemas.count-->16<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
 | Test files | <!--fact:tests.files-->346<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
-| Formal specs / theorems | <!--fact:formal.specs-->43<!--/fact--> / <!--fact:formal.theorems-->390<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
+| Formal specs / theorems | <!--fact:formal.specs-->44<!--/fact--> / <!--fact:formal.theorems-->394<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
 | Fuzz targets | <!--fact:fuzz.targets-->21<!--/fact--> Python, plus C++ libFuzzer | [`fuzz/`](fuzz/) |
 | Benchmarks | <!--fact:benchmarks.count-->9<!--/fact--> vs Git LFS, DVC, MLflow | [`BENCHMARKS.md`](development/BENCHMARKS.md) |
 <!-- AV:STATUS_END -->
@@ -130,6 +130,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
     - [`av diff`](#av-diff)
     - [`av docs`](#av-docs)
     - [`av doctor`](#av-doctor)
+    - [`av driver`](#av-driver)
     - [`av edition`](#av-edition)
     - [`av env`](#av-env)
     - [`av eval`](#av-eval)
@@ -445,7 +446,7 @@ with AetherVaultCheckpointer("checkpoints/", tag="experiment-1", dataset_paths="
 
 ## Formal Verification
 
-- The pure decision logic is modeled in Lean 4 + Mathlib under [`formal/`](formal/README.md): <!--fact:formal.specs-->43<!--/fact--> specs, <!--fact:formal.theorems-->390<!--/fact--> theorems.
+- The pure decision logic is modeled in Lean 4 + Mathlib under [`formal/`](formal/README.md): <!--fact:formal.specs-->44<!--/fact--> specs, <!--fact:formal.theorems-->394<!--/fact--> theorems.
 - A function inventory classifies every top-level function as modeled or explained; generated cases run against the real Python and C++.
 - `av prove` builds the specs; `av test --formal` runs the differential, drift, no-`sorry` and inventory tests without Lean.
 - What covers what: [`development/verification.md`](development/verification.md).
@@ -845,6 +846,25 @@ av doctor [OPTIONS]
 ```
 
 Diagnose common repo and environment problems. Read-only by default; pass --fix to repair what's safely recoverable, or --fix --dry-run to preview.
+
+#### `av driver`
+
+```text
+av driver [OPTIONS] COMMAND [ARGS]...
+```
+
+Optional AV Driver: open any version as a folder, with a shared verified cache. Off until you enable it.
+
+- **`configure`:** Choose a profile or set single limits.
+- **`disable`:** Disable the named modules, or all of AV Driver without names.
+- **`doctor`:** Check this machine and say what to do about each problem.
+- **`enable`:** Enable AV Driver, or only the named modules.
+- **`install`:** Install AV Driver.
+- **`modules`:** List the modules and whether each is enabled.
+- **`off`:** Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av driver on'.
+- **`on`:** Switch AV Driver on again; the earlier modules and settings come back.
+- **`status`:** Show whether AV Driver is installed, active or switched off.
+- **`uninstall`:** Remove AV Driver's settings and state.
 
 #### `av edition`
 

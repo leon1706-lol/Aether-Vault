@@ -1,0 +1,49 @@
+"""Small durable-file helpers. The Driver owns its folder and never writes to a repository's `.av`."""
+from __future__ import annotations
+
+import json
+import os
+import tempfile
+from pathlib import Path
+from typing import Any
+
+from av_driver.errors import DriverError
+
+
+def driver_home() -> Path:
+    """`AV_DRIVER_HOME`, else `~/.aether-vault/driver`. Tests always set the variable."""
+    override = os.environ.get("AV_DRIVER_HOME")
+    return Path(override) if override else Path.home() / ".aether-vault" / "driver"
+
+
+def atomic_write_json(path: Path, data: Any) -> None:
+    """Write beside the target, flush to disk, then rename over it: a crash leaves the old file or the new one."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle, tmp = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(handle, "wb") as out:
+            out.write(json.dumps(data, indent=2, sort_keys=True).encode("utf-8") + b"\n")
+            out.flush()
+            os.fsync(out.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def read_versioned(path: Path, supported: int, default: dict[str, Any]) -> dict[str, Any]:
+    """The file's content, or `default` when it does not exist or is unreadable. A newer `version` is refused, never
+    rewritten (exit 25)."""
+    try:
+        data = json.loads(path.read_bytes().decode("utf-8"))
+    except (OSError, ValueError):
+        return dict(default)
+    if not isinstance(data, dict):
+        return dict(default)
+    version = data.get("version")
+    if isinstance(version, int) and version > supported:
+        raise DriverError("format_unsupported", f"{path.name} was written by a newer AV Driver (version {version}); update aether-vault-driver")
+    return data

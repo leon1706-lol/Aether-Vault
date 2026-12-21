@@ -1,0 +1,12 @@
+"""Every Driver test works in its own AV_DRIVER_HOME, never in the user's folder."""
+from __future__ import annotations
+
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def driver_home(tmp_path, monkeypatch):
+    home = tmp_path / "driver-home"
+    monkeypatch.setenv("AV_DRIVER_HOME", str(home))
+    monkeypatch.delenv("AV_DRIVER", raising=False)
+    return home

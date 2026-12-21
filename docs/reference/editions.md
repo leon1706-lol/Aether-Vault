@@ -33,6 +33,7 @@ AV Lite and AV Main share one engine and one repository format. They differ in w
 | `av daemon` | Manage the optional `av` background daemon (opt-in; off by default). |
 | `av diff` | Compare two commits: `av diff` (HEAD with its parent), `av diff B` (B with its parent),... |
 | `av doctor` | Diagnose common repo and environment problems. |
+| `av driver` | Optional AV Driver: open any version as a folder, with a shared verified cache. |
 | `av edition` | Show which edition is in effect (AV Lite or AV Main), or switch it. |
 | `av fetch` | Download the objects one or more tracked paths need at HEAD into `.av/objects`, without... |
 | `av file` | Generate scaffold files (.avignore, .avattributes) in the repo root. |

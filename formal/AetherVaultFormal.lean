@@ -42,3 +42,4 @@ import AetherVaultFormal.DriverServe
 import AetherVaultFormal.DriverPaths
 import AetherVaultFormal.DriverLifecycle
 import AetherVaultFormal.DriverIpcAuth
+import AetherVaultFormal.DriverConfig
