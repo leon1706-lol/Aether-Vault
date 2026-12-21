@@ -1021,6 +1021,7 @@
    "_download_and_pack": "excluded:io",
    "_fetch_natively": "excluded:io",
    "_fetch_small_in_batches": "excluded:io",
+   "_fetch_with_driver_engine": "excluded:io",
    "_require_on_server": "excluded:io",
    "_require_reachable": "excluded:io",
    "adopt_remote": "excluded:io",
@@ -1169,6 +1170,9 @@
    "switch_on": "excluded:tested",
    "uninstall": "excluded:io"
   },
+  "av_driver.cache.hydrate": {
+   "hydrate_local": "excluded:io"
+  },
   "av_driver.cache.ranged": {
    "parse_list": "excluded:tested"
   },
@@ -1255,6 +1259,9 @@
    "_is_link": "excluded:io",
    "problem": "excluded:io"
   },
+  "av_driver.io.cli_bridge": {
+   "download": "excluded:io"
+  },
   "av_driver.io.engine": {
    "status_of": "excluded:tested"
   },
@@ -1322,6 +1329,13 @@
    "run": "spec:DriverLifecycle",
    "step": "spec:DriverLifecycle"
   },
+  "av_driver.rules.mountstate": {
+   "begin_unmount": "excluded:tested",
+   "finish_unmount": "excluded:tested",
+   "may_start_read": "excluded:tested",
+   "run": "excluded:tested",
+   "step": "excluded:tested"
+  },
   "av_driver.rules.names": {
    "case_collisions": "spec:DriverPaths",
    "good_name": "spec:DriverPaths",
@@ -1331,6 +1345,9 @@
   "av_driver.rules.protect": {
    "active": "excluded:tested",
    "kept": "excluded:tested"
+  },
+  "av_driver.rules.readahead": {
+   "window": "excluded:tested"
   },
   "av_driver.rules.readplan": {
    "plan_read": "spec:DriverReadPlan"

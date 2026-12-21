@@ -17,6 +17,9 @@ import AetherVaultFormal.DriverVerifyLevel
 import AetherVaultFormal.DriverIndexRebuild
 import AetherVaultFormal.DriverJobExpiry
 import AetherVaultFormal.DriverHotCopy
+import AetherVaultFormal.DriverReadahead
+import AetherVaultFormal.DriverPinned
+import AetherVaultFormal.DriverUnmount
 import Lean.Data.Json
 
 /-!
@@ -506,12 +509,58 @@ def hotCopyCases : Gen Json := do
                                ("remove", toJson (mayRemove o))])]]
   return file "driver_hotcopy" ["AetherVaultFormal/DriverHotCopy.lean"] cases
 
+/-! ### driver_readahead, driver_pinned, driver_unmount -/
+
+open DriverReadahead in
+def readaheadCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:1600] do
+    let e ← nextNat 2
+    let p ← nextNat 2
+    let r ← nextNat 5
+    let b ← nextNat 20
+    let n ← nextNat 20
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("enabled", toJson (e == 1)), ("pressure", toJson (p == 1)), ("reads", toJson r), ("bytes", toJson b), ("budget", toJson n)]),
+      ("expected", toJson (window (e == 1) (p == 1) r b n))]]
+  return file "driver_readahead" ["AetherVaultFormal/DriverReadahead.lean"] cases
+
+open DriverPinned in
+def pinnedCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:1600] do
+    let c ← nextNat 5
+    let n ← nextNat 7
+    let mut es : List (Nat × Nat) := []
+    for _ in [0:n] do
+      es := es ++ [((← nextNat 4), (← nextNat 5))]
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("commit", toJson c), ("events", Json.arr (es.map (fun x => Json.arr #[toJson x.1, toJson x.2])).toArray)]),
+      ("expected", toJson (run c es))]]
+  return file "driver_pinned" ["AetherVaultFormal/DriverPinned.lean"] cases
+
+open DriverUnmount in
+def unmountCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:1600] do
+    let s ← nextNat 3
+    let d ← nextNat 2
+    let x ← nextNat 2
+    let r ← nextNat 4
+    let dl ← nextNat 2
+    let f := finish s r (dl == 1)
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("state", toJson s), ("dirty", toJson (d == 1)), ("discard", toJson (x == 1)), ("running", toJson r), ("deadline", toJson (dl == 1))]),
+      ("expected", Json.mkObj [("read", toJson (mayStartRead s)), ("begin", toJson (beginUnmount s (d == 1) (x == 1))),
+                               ("finish", Json.arr #[toJson f.1, toJson f.2])])]]
+  return file "driver_unmount" ["AetherVaultFormal/DriverUnmount.lean"] cases
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
    ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases),
    ("driver_retry", retryCases), ("driver_bandwidth", bandwidthCases),
    ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases),
-   ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases)]
+   ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases), ("driver_readahead", readaheadCases), ("driver_pinned", pinnedCases), ("driver_unmount", unmountCases)]
 
 end AetherVaultFormal.GenDriverCases
 

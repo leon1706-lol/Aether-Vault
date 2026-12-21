@@ -245,3 +245,25 @@ def test_hotcopy_matches_the_lean_model():
         assert hotcopy.wanted(g["performance"], g["reads"]) is want["wanted"], (index, g)
         assert hotcopy.visible(g["verified"], g["same"]) is want["visible"], (index, g)
         assert hotcopy.may_remove(g["others"]) is want["remove"], (index, g)
+
+
+def test_readahead_pinned_unmount_match_the_lean_model():
+    from av_driver.rules import mountstate, readahead
+
+    cases = load_cases("driver_readahead")["cases"]
+    assert len(cases) >= 1500
+    for index, case in enumerate(cases):
+        g = case["input"]
+        assert readahead.window(g["enabled"], g["pressure"], g["reads"], g["bytes"], g["budget"]) == case["expected"], (index, g)
+    cases = load_cases("driver_pinned")["cases"]
+    assert len(cases) >= 1500
+    for index, case in enumerate(cases):
+        g = case["input"]
+        assert mountstate.run(g["commit"], [tuple(e) for e in g["events"]]) == case["expected"], (index, g)
+    cases = load_cases("driver_unmount")["cases"]
+    assert len(cases) >= 1500
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        assert mountstate.may_start_read(g["state"]) is want["read"], (index, g)
+        assert mountstate.begin_unmount(g["state"], g["dirty"], g["discard"]) == want["begin"], (index, g)
+        assert list(mountstate.finish_unmount(g["state"], g["running"], g["deadline"])) == want["finish"], (index, g)

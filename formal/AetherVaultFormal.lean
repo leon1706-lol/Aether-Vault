@@ -55,3 +55,6 @@ import AetherVaultFormal.DriverVerifyLevel
 import AetherVaultFormal.DriverIndexRebuild
 import AetherVaultFormal.DriverJobExpiry
 import AetherVaultFormal.DriverHotCopy
+import AetherVaultFormal.DriverReadahead
+import AetherVaultFormal.DriverPinned
+import AetherVaultFormal.DriverUnmount

@@ -181,3 +181,18 @@ def test_hotcopy_edges():
     assert hotcopy.FULL_READS == 2 and hotcopy.wanted(True, 2) and not hotcopy.wanted(True, 1) and not hotcopy.wanted(False, 9)
     assert hotcopy.visible(True, True) and not hotcopy.visible(True, False) and not hotcopy.visible(False, True)
     assert hotcopy.may_remove(1) and not hotcopy.may_remove(0)
+
+
+def test_readahead_and_mountstate_edges():
+    from av_driver.rules import mountstate as m
+    from av_driver.rules import readahead
+
+    assert readahead.window(True, False, 3, 4096, 1000) == 1000 and readahead.window(True, False, 3, 400, 1000) == 400
+    assert readahead.window(True, False, 1, 4096, 1000) == 0 and readahead.window(True, False, 2, 5, 9) == 5
+    assert readahead.window(False, False, 9, 9, 9) == 0 and readahead.window(True, True, 9, 9, 9) == 0
+    assert m.run(5, [(m.MOVE, 9), (m.PUSH, 0), (m.FAIL, 0)]) == 5 and m.run(5, [(m.MOVE, 9), (m.REMOUNT, 7), (m.PUSH, 0)]) == 7
+    assert m.may_start_read(m.ACTIVE) and not m.may_start_read(m.DRAINING) and not m.may_start_read(m.UNMOUNTED)
+    assert m.begin_unmount(m.ACTIVE, True, False) == m.ACTIVE and m.begin_unmount(m.ACTIVE, True, True) == m.DRAINING
+    assert m.begin_unmount(m.ACTIVE, False, False) == m.DRAINING and m.begin_unmount(m.DRAINING, False, False) == m.DRAINING
+    assert m.finish_unmount(m.DRAINING, 3, False) == (m.DRAINING, 3) and m.finish_unmount(m.DRAINING, 3, True) == (m.UNMOUNTED, 0)
+    assert m.finish_unmount(m.DRAINING, 0, False) == (m.UNMOUNTED, 0) and m.finish_unmount(m.ACTIVE, 2, True) == (m.ACTIVE, 2)
