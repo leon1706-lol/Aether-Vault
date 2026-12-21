@@ -311,8 +311,8 @@
    "machine_id": "excluded:tested"
   },
   "av_cli.docker_runtime": {
-   "_handoff_code": "excluded:io",
    "_docker": "excluded:io",
+   "_handoff_code": "excluded:io",
    "_image_id": "excluded:io",
    "_open_browser": "excluded:io",
    "_quote_env_value": "spec:EnvQuoting",
@@ -1142,6 +1142,26 @@
    "_needs_main": "excluded:tested",
    "_record_agent_methods": "excluded:tested",
    "_recorded": "excluded:tested"
+  },
+  "av_sdk.storage": {
+   "_check_digest": "excluded:tested",
+   "_count": "excluded:tested",
+   "_epoch": "excluded:tested",
+   "_fail": "excluded:tested",
+   "_is_full_hash": "excluded:tested",
+   "_read_range": "excluded:io",
+   "_remote_error": "excluded:tested",
+   "_rows": "excluded:tested",
+   "credential_for": "excluded:tested",
+   "dump_signatures": "excluded:tested",
+   "frame_decode": "excluded:tested",
+   "frame_encode": "excluded:tested",
+   "open_remote": "excluded:io",
+   "open_repository": "excluded:io",
+   "pieces_of": "excluded:tested",
+   "snapshot_from_commit": "excluded:tested",
+   "user_runtime_dir": "excluded:io",
+   "verify_file": "excluded:io"
   },
   "av_server.access": {
    "_checks_a_scope": "excluded:io",

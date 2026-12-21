@@ -122,6 +122,8 @@ Every failure — CLI exit code, JSON envelope `error.code`, and a matching
 | `format_unsupported` | 25 | `FormatUnsupportedError` | The repository was written by a newer av (`format` or `min_client` in `.av/config`). Read commands still work; upgrade av to write. |
 | `integrity_failed` | 26 | `IntegrityError` | Stored or received data does not match its hash (`av fsck`, a clone or pull from a registry). Nothing from it was stored. |
 | `edition_required` | 27 | `EditionRequiredError` | The command needs AV Main: `av edition --set main`. |
+| `driver_required` | 28 | `DriverRequiredError` | AV Driver, one of its modules, or the filesystem driver is missing, disabled or switched off. The message names the command that fixes it. |
+| `mount_failed` | 29 | `MountFailedError` | A mount could not be made or kept (bad mount point, name taken, adapter error). Nothing was changed in the repository. |
 | — | 0 | — | Success, **including a queued commit** — see below |
 | — | 2 | — | Click's own usage error (missing/bad CLI argument) — not part of this registry |
 

@@ -81,6 +81,12 @@ Additive. Exit codes `format_unsupported` (25), `integrity_failed` (26) and `edi
 low_memory_hint}`; `av capabilities` returns `{edition, software, repository, remote, account}`; `av fsck` returns
 `{sound, corrupt, missing, unverifiable, remote_only, ...}` and repeats it in `error.data` when it fails.
 
+## Storage contract and AV Driver (v1.15.0)
+
+Additive. `av_sdk.storage` 1.0 (see the SDK page), exit codes `driver_required` (28) and `mount_failed` (29), and
+`GET /api/health` gains a `driver` block `{range_reads, batch_download, workload_tokens, driver_policy}` that a client reads
+before it asks for byte ranges. A client that ignores it, or a registry that never sends it, behaves as before.
+
 ## Object compression (v1.13.0)
 
 Additive. `GET /api/health` gains `object_encodings` (`["avz1"]`), an upload may carry `X-AV-Object-Encoding: avz1` (the body is the

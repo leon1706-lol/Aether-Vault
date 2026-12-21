@@ -1,0 +1,654 @@
+"""The storage contract (version 1.0): the only part of Aether Vault that AV Driver and other system-level readers import.
+
+A thin typed facade over the repository, object store and registry client, so that a reader never depends on
+internal modules. It is read-only except for `ObjectSource.put`; commits still go through the single commit writer.
+
+Rules for callers
+* Commits, refs and objects are immutable. The contract never holds the repository lock while data is served, and
+  `gc --local` never deletes an object that a commit still names, so a mounted commit stays readable.
+* Every failure is a `StorageError` carrying a published `code` and a `reason`; none of them is a bare OSError.
+* Bytes are trusted only after they were hashed: `ObjectSource.fetch` and `verify_file` check, nothing else does.
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+import threading
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable, Iterator, Mapping
+
+from av_cli import fsutil, integrity, objstore, pathsafe, refs, repoformat
+from av_cli.exceptions import AetherVaultException
+from av_server import objcodec
+
+from .exceptions import SDKError, error_from_code
+
+CONTRACT_VERSION = (1, 0)
+HASH_BLOCK = 1 << 20
+ENTRY_KINDS = ("whole", "layered", "chunked")
+
+
+class StorageError(SDKError):
+    """A contract failure. `.code` is one of the published error codes, `.reason` a stable machine-readable cause."""
+
+    reason: str = ""
+
+    def __init__(self, code: str, message: str, reason: str = "") -> None:
+        super().__init__(code, message)
+        self.reason = reason or code
+
+
+def _fail(code: str, message: str, reason: str = "") -> StorageError:
+    error = error_from_code(code, message)
+    out = StorageError(error.code, message, reason)
+    out.exit_code = error.exit_code  # type: ignore[misc]
+    return out
+
+
+class CancelToken:
+    """Cooperative cancellation shared by a caller and the code it started."""
+
+    def __init__(self) -> None:
+        self._event = threading.Event()
+
+    def cancel(self) -> None:
+        self._event.set()
+
+    @property
+    def cancelled(self) -> bool:
+        return self._event.is_set()
+
+    def check(self) -> None:
+        if self._event.is_set():
+            raise _fail("validation", "the operation was cancelled", "cancelled")
+
+
+@dataclass(frozen=True)
+class Piece:
+    """One verifiable part of a file: a layer, a chunk, or the whole file."""
+
+    digest: str
+    offset: int
+    size: int
+    name: str = ""
+
+
+@dataclass(frozen=True)
+class FileEntry:
+    path: str
+    size: int
+    hash: str
+    type: str
+    kind: str
+    pieces: tuple[Piece, ...]
+    blocks: str | None = None  # digest of the checksum-list object, when the commit has one
+
+    def piece_at(self, offset: int) -> Piece | None:
+        for piece in self.pieces:
+            if piece.offset <= offset < piece.offset + piece.size:
+                return piece
+        return None
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    """A commit, resolved once. Nothing about it changes afterwards."""
+
+    commit: str
+    requested: str
+    timestamp: float
+    files: Mapping[str, FileEntry] = field(default_factory=dict)
+    verified: bool = True  # False: the commit's own hash could not be recomputed (a registry row without its payload)
+    parents: tuple[str, ...] = ()
+
+    def entry(self, path: str) -> FileEntry | None:
+        return self.files.get(path)
+
+
+def pieces_of(path: str, entry: Mapping[str, object]) -> tuple[str, tuple[Piece, ...]]:
+    """(kind, pieces) of one tree entry, with the contiguity checks. Raises `integrity_failed` on any gap, overlap
+    or a total that is not the file's size.
+
+    Layers carry no offsets (they are the running sum in list order, the first being the header); chunks carry them
+    and are sorted here."""
+    size = entry.get("size")
+    digest = entry.get("hash")
+    if not isinstance(size, int) or isinstance(size, bool) or size < 0 or not isinstance(digest, str):
+        raise _fail("integrity_failed", f"'{path}' has no valid size or hash", "bad_entry")
+    layers = entry.get("layers")
+    chunks = entry.get("chunks")
+    if layers and chunks:
+        raise _fail("integrity_failed", f"'{path}' lists both layers and chunks", "bad_entry")
+    if layers:
+        out = []
+        offset = 0
+        for i, (piece_hash, piece_size, _, name) in enumerate(_rows(path, layers)):
+            out.append(Piece(piece_hash, offset, piece_size, name or ("__header__" if i == 0 else "")))
+            offset += piece_size
+        kind = "layered"
+    elif chunks:
+        out = []
+        offset = 0
+        for piece_hash, piece_size, piece_offset, _ in sorted(_rows(path, chunks, offsets=True), key=lambda r: r[2]):
+            if piece_offset != offset:
+                raise _fail("integrity_failed", f"'{path}' pieces leave a gap or overlap at byte {offset}", "piece_gap")
+            out.append(Piece(piece_hash, piece_offset, piece_size))
+            offset += piece_size
+        kind = "chunked"
+    else:
+        return "whole", (Piece(digest, 0, size),)
+    if offset != size:
+        raise _fail("integrity_failed", f"'{path}' pieces add up to {offset} bytes, the file has {size}", "piece_sum")
+    return kind, tuple(out)
+
+
+def _rows(path: str, rows: object, offsets: bool = False) -> list[tuple[str, int, int, str]]:
+    """(hash, size, offset, name) of each piece row, validated."""
+    if not isinstance(rows, list):
+        raise _fail("integrity_failed", f"'{path}' has a malformed piece list", "bad_entry")
+    out = []
+    for row in rows:
+        piece_hash = row.get("hash") if isinstance(row, dict) else None
+        size = row.get("size") if isinstance(row, dict) else None
+        offset = row.get("offset", 0) if isinstance(row, dict) else None
+        name = row.get("name") if isinstance(row, dict) else None
+        if not isinstance(piece_hash, str) or not _count(size) or (offsets and not _count(row.get("offset"))):
+            raise _fail("integrity_failed", f"'{path}' has a malformed piece entry", "bad_entry")
+        out.append((piece_hash, int(size), int(offset or 0), name if isinstance(name, str) else ""))  # type: ignore[arg-type]
+    return out
+
+
+def _count(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def snapshot_from_commit(commit: Mapping[str, object], requested: str, verified: bool = True) -> Snapshot:
+    """The contract's view of a commit dict, from a local file or a registry row. Refuses legacy and unsafe trees."""
+    tree = commit.get("tree")
+    if not isinstance(tree, dict):
+        raise _fail("integrity_failed", "the commit has no tree", "bad_commit")
+    if "code" in tree or "artifacts" in tree:
+        raise _fail("format_unsupported", "this commit uses the old code/artifacts tree layout, which the driver does not read",
+                    "legacy_tree")
+    try:
+        pathsafe.validate_tree_paths(list(tree))
+    except AetherVaultException as exc:
+        raise _fail("integrity_failed", f"the commit names an unsafe path: {exc}", "unsafe_path") from exc
+    files = {}
+    for path, raw in tree.items():
+        if not isinstance(raw, dict):
+            raise _fail("integrity_failed", f"'{path}' is not a file entry", "bad_entry")
+        kind, pieces = pieces_of(path, raw)
+        blocks = raw.get("blocks")
+        files[path] = FileEntry(path, raw["size"], raw["hash"], str(raw.get("type", "")), kind, pieces,
+                                blocks if isinstance(blocks, str) else None)
+    parents = commit.get("parents")
+    ts = _epoch(commit.get("timestamp"))
+    return Snapshot(
+        commit=str(commit["hash"]), requested=requested, timestamp=ts,
+        files=files, verified=verified,
+        parents=tuple(p for p in parents if isinstance(p, str)) if isinstance(parents, list) else (),
+    )
+
+
+def _epoch(value: object) -> float:
+    """Commit time as seconds since the epoch; 0.0 when the commit carries none or an unreadable one."""
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            when = datetime.fromisoformat(value)
+        except ValueError:
+            return 0.0
+        return (when if when.tzinfo else when.replace(tzinfo=timezone.utc)).timestamp()
+    return 0.0
+
+
+def verify_file(path: Path, digest: str, cancel: CancelToken | None = None) -> bool:
+    """True when the bytes of `path` hash to `digest`."""
+    try:
+        import aether_core  # type: ignore[import-not-found]
+
+        fast = getattr(aether_core, "hash_file", None)
+    except ImportError:
+        fast = None
+    if fast is not None and cancel is None:
+        try:
+            return bool(fast(str(path)) == digest)
+        except (OSError, ValueError, RuntimeError):  # the native module raises RuntimeError for a missing file
+            return False
+    h = hashlib.sha256()
+    try:
+        with open(path, "rb") as fh:
+            while block := fh.read(HASH_BLOCK):
+                if cancel is not None:
+                    cancel.check()
+                h.update(block)
+    except OSError:
+        return False
+    return h.hexdigest() == digest
+
+
+@dataclass(frozen=True)
+class Capabilities:
+    """What one object source can do. A caller picks a fallback when a capability is absent."""
+
+    range_reads: bool
+    batch_download: bool
+    resume: bool
+    compressed_objects: bool
+    local: bool
+
+
+class ObjectSource:
+    """Access to the bytes of objects by digest. Local and remote sources share this interface."""
+
+    def capabilities(self) -> Capabilities:
+        raise NotImplementedError
+
+    def has(self, digest: str) -> bool:
+        raise NotImplementedError
+
+    def read(self, digest: str, start: int = 0, end: int | None = None, cancel: CancelToken | None = None) -> Iterator[bytes]:
+        """Raw bytes of the object between `start` and `end` (exclusive; None = to the end), unverified."""
+        raise NotImplementedError
+
+    def fetch(self, digest: str, dest: Path, *, cancel: CancelToken | None = None,
+              progress: Callable[[int], None] | None = None) -> Path:
+        """Writes the whole object to `dest`, verified. Nothing wrong is ever published at `dest`."""
+        raise NotImplementedError
+
+
+class LocalObjects(ObjectSource):
+    """The object store of a local repository (`.av/objects`)."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+
+    def capabilities(self) -> Capabilities:
+        return Capabilities(range_reads=True, batch_download=False, resume=False, compressed_objects=True, local=True)
+
+    def local_path(self, digest: str) -> Path:
+        _check_digest(digest)
+        return objstore.object_file(self.root, digest)
+
+    def has(self, digest: str) -> bool:
+        return self.local_path(digest).is_file()
+
+    def raw_path_or_none(self, digest: str) -> Path | None:
+        """The object file when it holds the raw bytes as they are, so it can be read at any offset. None when it
+        is missing or stored compressed (`avz1`), which has no random access."""
+        path = self.local_path(digest)
+        if not path.is_file() or objcodec.is_encoded(path):
+            return None
+        return path
+
+    def read(self, digest: str, start: int = 0, end: int | None = None, cancel: CancelToken | None = None) -> Iterator[bytes]:
+        if start < 0 or (end is not None and end < start):
+            raise _fail("validation", f"bad byte range {start}-{end}", "bad_range")
+        path = self.local_path(digest)
+        if not path.is_file():
+            raise _fail("validation", f"object {digest[:12]} is not in this repository", "not_found")
+        raw = self.raw_path_or_none(digest)
+        if raw is not None:
+            yield from _guarded(_read_range(raw, start, end), cancel)
+            return
+        yield from _guarded(_slice_decoded(objstore.iter_object(path), start, end), cancel)
+
+    def fetch(self, digest: str, dest: Path, *, cancel: CancelToken | None = None,
+              progress: Callable[[int], None] | None = None) -> Path:
+        part = dest.with_name(dest.name + f".part.{os.getpid()}")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        h = hashlib.sha256()
+        done = 0
+        try:
+            with open(part, "wb") as out:
+                for block in self.read(digest, cancel=cancel):
+                    h.update(block)
+                    out.write(block)
+                    done += len(block)
+                    if progress is not None:
+                        progress(done)
+            if h.hexdigest() != digest:
+                raise _fail("integrity_failed", f"object {digest[:12]} does not match its hash", "hash_mismatch")
+            part.replace(dest)
+        finally:
+            part.unlink(missing_ok=True)
+        return dest
+
+    def put(self, digest: str, data: bytes) -> bool:
+        """Stores `data` as the object `digest`; False when it was already there. Refuses bytes of another hash."""
+        _check_digest(digest)
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise _fail("integrity_failed", "the bytes do not match the digest", "hash_mismatch")
+        target = objstore.object_file(self.root, digest)
+        if target.is_file():
+            return False
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp = target.with_name(target.name + f".tmp.{os.getpid()}.{threading.get_ident()}")
+        try:
+            tmp.write_bytes(data)
+            tmp.replace(target)
+        finally:
+            tmp.unlink(missing_ok=True)
+        return True
+
+
+def _guarded(blocks: Iterator[bytes], cancel: CancelToken | None) -> Iterator[bytes]:
+    """Passes `blocks` through, checking the token before each block and once more when they run out, so a cancel that
+    arrives with the last block is still reported."""
+    for block in blocks:
+        if cancel is not None:
+            cancel.check()
+        yield block
+    if cancel is not None:
+        cancel.check()
+
+
+def _check_digest(digest: str) -> None:
+    if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+        raise _fail("validation", "an object digest is 64 lowercase hex characters", "bad_digest")
+
+
+def _slice_decoded(blocks: Iterator[bytes], start: int, end: int | None) -> Iterator[bytes]:
+    position = 0
+    for block in blocks:
+        stop = position + len(block)
+        if end is not None and position >= end:
+            return
+        if stop > start:
+            yield block[max(0, start - position):None if end is None else end - position]
+        position = stop
+
+
+def _read_range(path: Path, start: int, end: int | None) -> Iterator[bytes]:
+    with open(path, "rb") as fh:
+        fh.seek(start)
+        left = None if end is None else end - start
+        while left is None or left > 0:
+            block = fh.read(HASH_BLOCK if left is None else min(HASH_BLOCK, left))
+            if not block:
+                return
+            if left is not None:
+                left -= len(block)
+            yield block
+
+
+class Repository:
+    """An opened local repository. Holds no lock and no open files."""
+
+    def __init__(self, root: Path, config: dict[str, object]) -> None:
+        self.root = root
+        self.config = config
+        self.objects = LocalObjects(root)
+
+    @property
+    def project_id(self) -> str:
+        return str(self.config.get("project_id", ""))
+
+    @property
+    def format_problem(self) -> str | None:
+        """Why a newer repository cannot be written by this av, or None. Reading is always allowed."""
+        return repoformat.problem(self.config)
+
+    def resolve(self, ref: str) -> Snapshot:
+        """The commit `ref` names (branch, tag, hash, prefix, `HEAD~2`...), read once and pinned."""
+        try:
+            commit_hash = refs.resolve_rev(self.root, ref)
+        except AetherVaultException as exc:
+            raise _fail("validation", str(exc), "unknown_revision") from exc
+        try:
+            path = fsutil.find_commit_file(self.root, commit_hash)
+        except (FileNotFoundError, AetherVaultException) as exc:
+            raise _fail("validation", f"commit {commit_hash[:12]} is not in this repository", "unknown_revision") from exc
+        state, commit = integrity.commit_state(path)
+        if state == "corrupt" or commit is None:
+            raise _fail("integrity_failed", f"commit {commit_hash[:12]} does not match its hash", "commit_corrupt")
+        return snapshot_from_commit(commit, ref, verified=state == "ok")
+
+    def branches(self) -> dict[str, str]:
+        return {name: tip for name, tip in integrity.ref_targets(self.root) if name}
+
+
+def open_repository(path: str | os.PathLike[str]) -> Repository:
+    """Opens the repository whose root is `path` or the nearest folder above it with an `.av` directory."""
+    start = Path(path).resolve()
+    for candidate in (start, *start.parents):
+        if (candidate / ".av").is_dir():
+            from av_cli.core import load_config
+
+            return Repository(candidate, dict(load_config(candidate)))
+    raise _fail("not_a_repo", f"{start} is not inside an Aether Vault repository", "not_a_repo")
+
+
+def credential_for(url: str, account: str | None = None) -> str | None:
+    """The token this user holds for the registry at `url` (never for another server), or None. A locked account
+    raises `account_locked`; the caller decides whether to go on without a credential."""
+    from av_cli import accounts_store
+
+    if not accounts_store.exists():
+        return None
+    found = accounts_store.credential_for(url, account)
+    if found is None:
+        return None
+    if found is accounts_store.LOCKED:
+        raise _fail("account_locked", "the account is locked: run `av account unlock`", "account_locked")
+    return str(found)
+
+
+def _remote_error(exc: BaseException) -> StorageError:
+    """Maps what the registry client raises to the published codes."""
+    from av_cli import client as vc
+    from av_cli import exceptions as ex
+
+    if isinstance(exc, StorageError):
+        return exc
+    for kind, code in ((vc.AccountLockedError, "account_locked"), (vc.PlanRequiredError, "plan_required"),
+                       (vc.PolicyDeniedError, "policy_denied"), (vc.InTrashError, "validation"),
+                       (vc.AuthenticationError, "auth_failed")):  # the most specific first: all are AuthenticationError
+        if isinstance(exc, kind):
+            return _fail(code, str(exc), "in_trash" if code == "validation" else code)
+    if isinstance(exc, ex.IntegrityFailedError):
+        return _fail("integrity_failed", str(exc), "commit_corrupt")
+    if isinstance(exc, ex.MissingObjectError):
+        return _fail("validation", str(exc), "not_found")
+    if isinstance(exc, ex.NetworkError):
+        return _fail("validation", str(exc), "unavailable_offline")
+    if isinstance(exc, ex.InsecureTransportError):
+        return _fail("validation", str(exc), "insecure_transport")
+    if isinstance(exc, SDKError):
+        return _fail(exc.code, exc.message, exc.code)
+    return _fail("validation", str(exc), "remote_error")
+
+
+class RemoteObjects(ObjectSource):
+    """Objects on a registry. Bytes are never trusted: `fetch` hashes them, `read` leaves that to the caller."""
+
+    def __init__(self, client: Any, flags: Mapping[str, object]) -> None:
+        self.client = client
+        self._flags = flags
+
+    def capabilities(self) -> Capabilities:
+        return Capabilities(range_reads=bool(self._flags.get("range_reads", False)) and not self.client.ranges_ignored,
+                            batch_download=bool(self._flags.get("batch_download", False)), resume=True,
+                            compressed_objects=False, local=False)
+
+    def has(self, digest: str) -> bool:
+        _check_digest(digest)
+        try:
+            return bool(self.client.object_exists(digest))
+        except Exception as exc:
+            raise _remote_error(exc) from exc
+
+    def read(self, digest: str, start: int = 0, end: int | None = None, cancel: CancelToken | None = None) -> Iterator[bytes]:
+        _check_digest(digest)
+        if start < 0 or (end is not None and end < start):
+            raise _fail("validation", f"bad byte range {start}-{end}", "bad_range")
+        stream = None
+        try:
+            stream = self.client.open_object(digest, start, end) if (start or end is not None) else self.client.open_object(digest)
+            yield from _guarded(stream, cancel)
+        except StorageError:
+            raise
+        except Exception as exc:
+            raise _remote_error(exc) from exc
+        finally:
+            if stream is not None:
+                stream.close()
+
+    def fetch(self, digest: str, dest: Path, *, cancel: CancelToken | None = None,
+              progress: Callable[[int], None] | None = None) -> Path:
+        part = dest.with_name(dest.name + f".part.{os.getpid()}")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        h = hashlib.sha256()
+        done = 0
+        try:
+            with open(part, "wb") as out:
+                for block in self.read(digest, cancel=cancel):
+                    h.update(block)
+                    out.write(block)
+                    done += len(block)
+                    if progress is not None:
+                        progress(done)
+            if h.hexdigest() != digest:
+                raise _fail("integrity_failed", f"object {digest[:12]} from the registry does not match its hash", "hash_mismatch")
+            part.replace(dest)
+        finally:
+            part.unlink(missing_ok=True)
+        return dest
+
+
+class RemoteRepository:
+    """One project on a registry. Resolving needs the registry; reading pieces afterwards needs only verified bytes."""
+
+    def __init__(self, client: Any, project: Mapping[str, Any], flags: Mapping[str, object]) -> None:
+        self.client = client
+        self.project_id = str(project.get("project_id", ""))
+        self.name = str(project.get("project_name", ""))
+        self.objects = RemoteObjects(client, flags)
+        self._flags = flags
+
+    def capabilities(self) -> Capabilities:
+        return self.objects.capabilities()
+
+    def resolve(self, ref: str, allow_unverified: bool = False) -> Snapshot:
+        """The commit `ref` names on the registry: a full hash, a branch, or a tag. A row the registry sends without
+        its original payload cannot be re-hashed, so it is refused unless `allow_unverified` (then `verified` is False)."""
+        from av_cli import sync
+
+        try:
+            commit_hash = ref if _is_full_hash(ref) else self._ref_target(ref)
+            row = self.client.get_commit(commit_hash)
+            if row is None:
+                raise _fail("validation", f"the registry has no commit {commit_hash[:12]}", "unknown_revision")
+            exact = sync.verified_payload(row)
+            if exact is None and not allow_unverified:
+                raise _fail("integrity_failed", f"commit {commit_hash[:12]} came without its payload and cannot be verified; "
+                            "pass allow_unverified to use it anyway", "unverifiable_commit")
+            commit = sync.normalize_commit_row(row)
+            return snapshot_from_commit(commit, ref, verified=exact is not None)
+        except StorageError:
+            raise
+        except Exception as exc:
+            raise _remote_error(exc) from exc
+
+    def _ref_target(self, ref: str) -> str:
+        for name in (f"{self.project_id}/{ref}", f"{self.project_id}/tags/{ref}"):
+            found = self.client.get_ref_full(name)
+            if found and _is_full_hash(str(found.get("commit_hash", ""))):
+                return str(found["commit_hash"])
+        raise _fail("validation", f"'{ref}' names no branch or tag of project {self.name or self.project_id}", "unknown_revision")
+
+    def branches(self) -> dict[str, str]:
+        prefix = f"{self.project_id}/"
+        return {k[len(prefix):]: v for k, v in self.client.list_refs(project_id=self.project_id).items()
+                if k.startswith(prefix) and "/tags/" not in k}
+
+    def close(self) -> None:
+        self.client.close()
+
+    def __enter__(self) -> "RemoteRepository":
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
+
+
+def _is_full_hash(text: str) -> bool:
+    return len(text) == 64 and all(c in "0123456789abcdef" for c in text)
+
+
+def open_remote(url: str, project: str, credential: str | None = None) -> RemoteRepository:
+    """Connects to the registry at `url` and picks `project` (id, name or unique name prefix). The credential is sent
+    only to this `url`, and never over plain HTTP to a remote host."""
+    from av_cli import sync, transport
+    from av_cli.client import VaultClient
+
+    try:
+        transport.check(url, credential)
+        client = VaultClient(url, credential)
+    except Exception as exc:
+        raise _remote_error(exc) from exc
+    try:
+        picked = sync.resolve_project(client, project)
+        flags: dict[str, object] = {}
+        try:
+            health = client.session.get(f"{client.server_url}/api/health", timeout=client._timeout)
+            body = health.json() if health.status_code == 200 else {}
+            flags = dict(body.get("driver") or {}) if isinstance(body, dict) else {}
+        except Exception:
+            flags = {}
+        return RemoteRepository(client, picked, flags)
+    except Exception as exc:
+        client.close()
+        raise _remote_error(exc) from exc
+
+
+def frame_encode(message: dict[str, Any]) -> bytes:
+    """One length-prefixed JSON frame, the daemon's wire format (a frame is at most 8 MiB)."""
+    from av_cli import daemon_protocol
+
+    return daemon_protocol.encode_frame(message)
+
+
+def frame_decode(read: Callable[[int], bytes]) -> dict[str, Any]:
+    """Reads one frame through `read(n)`; raises `StorageError` on a damaged or oversized frame."""
+    from av_cli import daemon_protocol
+
+    try:
+        return daemon_protocol.decode_frame(read)
+    except daemon_protocol.ProtocolError as exc:
+        raise _fail("validation", str(exc), "bad_frame") from exc
+
+
+def user_runtime_dir() -> Path:
+    """Where per-user runtime files (sockets, locks, secrets) live."""
+    from av_cli import daemon_common
+
+    return daemon_common.user_runtime_dir()
+
+
+def dump_signatures() -> str:
+    """The public surface as text, so a test can fail when a signature changes without a contract bump."""
+    import inspect
+
+    lines = [f"CONTRACT_VERSION = {CONTRACT_VERSION}"]
+    for name in sorted(__all__):
+        obj = globals()[name]
+        if inspect.isclass(obj):
+            lines.append(f"class {name}")
+            for member, value in sorted(vars(obj).items()):
+                if not member.startswith("_") and callable(value):
+                    lines.append(f"  {member}{inspect.signature(value)}")
+        elif callable(obj):
+            lines.append(f"def {name}{inspect.signature(obj)}")
+    return "\n".join(lines)
+
+
+__all__ = [
+    "CONTRACT_VERSION", "StorageError", "CancelToken", "Piece", "FileEntry", "Snapshot", "Capabilities",
+    "ObjectSource", "LocalObjects", "Repository", "open_repository", "RemoteObjects", "RemoteRepository", "open_remote",
+    "credential_for", "frame_encode", "frame_decode", "user_runtime_dir", "pieces_of", "snapshot_from_commit", "verify_file",
+]

@@ -2912,6 +2912,8 @@ EXIT_ACCOUNT_LOCKED = 24          # the account's PIN lock is on; local work sti
 EXIT_FORMAT_UNSUPPORTED = 25      # the repository needs a newer av; reading still works
 EXIT_INTEGRITY_FAILED = 26        # stored or received data does not match its hash
 EXIT_EDITION_REQUIRED = 27        # the command needs AV Main
+EXIT_DRIVER_REQUIRED = 28         # AV Driver, one of its modules or the filesystem driver is missing or off
+EXIT_MOUNT_FAILED = 29            # a mount could not be made or kept
 
 _EXIT_CODES = {
     "not_a_repo": EXIT_NOT_A_REPO,
@@ -2932,6 +2934,8 @@ _EXIT_CODES = {
     "format_unsupported": EXIT_FORMAT_UNSUPPORTED,
     "integrity_failed": EXIT_INTEGRITY_FAILED,
     "edition_required": EXIT_EDITION_REQUIRED,
+    "driver_required": EXIT_DRIVER_REQUIRED,
+    "mount_failed": EXIT_MOUNT_FAILED,
 }
 
 

@@ -153,7 +153,9 @@ def editions_page() -> str:
             + "\n## Exit codes of the editions\n\n| Exit code | Error code | When |\n|---|---|---|\n"
             "| 25 | `format_unsupported` | The repository was written by a newer av |\n"
             "| 26 | `integrity_failed` | Stored or received data does not match its hash |\n"
-            "| 27 | `edition_required` | The command needs AV Main |\n")
+            "| 27 | `edition_required` | The command needs AV Main |\n"
+            "| 28 | `driver_required` | AV Driver or one of its parts is missing, off or switched off |\n"
+            "| 29 | `mount_failed` | A mount could not be made or kept |\n")
 
 
 SDK_PAGE = DOCS / "agents" / "sdk.md"

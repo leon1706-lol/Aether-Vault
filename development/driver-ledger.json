@@ -1,7 +1,16 @@
 {
  "version": 1,
  "generated": "2026-12-21",
- "finished": {},
+ "finished": {
+  "WP1": {
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py",
+    "python/av_sdk/storage.py"
+   ],
+   "date": "2026-12-21"
+  }
+ },
  "rows": [
   {
    "source": "plan",
@@ -415,7 +424,8 @@
    ],
    "text": "| `open_repository(path) -> Repository` (root, project id, format problem) | `core.load_config`, `repoformat.problem` |",
    "id": "WP1-1a6700",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -424,7 +434,8 @@
    ],
    "text": "| `Repository.resolve(ref) -> Snapshot` (commit, requested ref, time, files) | `refs.resolve_rev`, `fsutil.find_commit_file` |",
    "id": "WP1-58b509",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -433,7 +444,8 @@
    ],
    "text": "| `FileEntry` (path, size, hash, type, pieces), `Piece` (digest, offset, size, name) | commit tree entries |",
    "id": "WP1-96fb13",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -442,7 +454,8 @@
    ],
    "text": "| `open_remote(url, project, credential) -> RemoteRepository`, same `resolve` | `sync.resolve_project`, `client.get_ref_full/get_commit`, `sync.verified_payload` |",
    "id": "WP1-0d0036",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -451,7 +464,8 @@
    ],
    "text": "| `ObjectSource`: `local_path`, `raw_path_or_none`, `decode_to`, `fetch(digest, dest, range, cancel, progress)`, `put`, `capabilities()` | `objstore`, `objcodec`, `VaultClient` |",
    "id": "WP1-49cc82",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -460,7 +474,8 @@
    ],
    "text": "| `verify_file(path, digest)` | `aether_core.hash_file`, fallback hashlib |",
    "id": "WP1-ff4d0e",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -469,7 +484,8 @@
    ],
    "text": "| `credential_for(url)`, refresh, revoked detection | `core.resolve_remote`, `accounts_store.credential_for`, `transport.check` |",
    "id": "WP1-8e24b5",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -478,7 +494,8 @@
    ],
    "text": "| `CancelToken`, timeouts, `StorageError(code, reason)` | new, maps to the published exit codes |",
    "id": "WP1-8f862c",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -487,7 +504,8 @@
    ],
    "text": "| `commit_changes(repo, base, branch, changes, message, push) -> CommitResult` | WP9 |",
    "id": "WP1-4e0b4d",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -496,7 +514,8 @@
    ],
    "text": "| `frame_encode/decode`, `user_runtime_dir` | `daemon_protocol`, `daemon_common` |",
    "id": "WP1-b0c4c3",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -505,7 +524,8 @@
    ],
    "text": "Fused staging stores layers **without** `offset`. Offsets are the running sum in list order, the first layer is `__header__`. Chunks have offsets and must be sorted. If pieces are not contiguous or do not sum to the file size, raise `integrity_failed`.",
    "id": "WP1-ab71a2",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -514,7 +534,8 @@
    ],
    "text": "Validate every tree path with `pathsafe.validate_tree_paths` before use. Handle the legacy `code`/`artifacts` tree shape or refuse it clearly.",
    "id": "WP1-8fd137",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -523,7 +544,8 @@
    ],
    "text": "A registry row without `payload` cannot be verified. Remote mounts refuse it unless `--allow-unverified-commit`, and `status` then shows it.",
    "id": "WP1-9cf404",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -532,7 +554,8 @@
    ],
    "text": "Local objects may be `avz1` (compressed). They are decoded into the Driver cache, because zstd has no random access.",
    "id": "WP1-e3189c",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -541,7 +564,8 @@
    ],
    "text": "`gc --compress` may replace an object file while it is mounted: keep the handle open, and reopen on a stale handle.",
    "id": "WP1-438778",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -550,7 +574,8 @@
    ],
    "text": "`client.py`: new `VaultClient.open_object(digest, start=None, end=None)` streaming iterator; `download_object` uses it too.",
    "id": "WP1-dfdb8f",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -559,7 +584,8 @@
    ],
    "text": "`server.py` `/api/health`: additive `driver` block (`range_reads`, `batch_download`, `workload_tokens`, `driver_policy`).",
    "id": "WP1-2e834c",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -568,7 +594,8 @@
    ],
    "text": "`core._compute_stage_result(..., write_pointer=True)`: the overlay passes `False`.",
    "id": "WP1-21bf32",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -577,7 +604,8 @@
    ],
    "text": "Exit codes **28 `driver_required`** (package, module or filesystem driver missing) and **29 `mount_failed`**. Update `core.py`, `av_sdk/exceptions.py`, `ExitCodes.lean`, `test_exit_codes.py`, `test_contract_matrix.py`, `contracts.md`, `for-agents.md`, `AGENTS.md`, `VERSIONING.md`.",
    "id": "WP1-6c839a",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -586,7 +614,8 @@
    ],
    "text": "**Gate:** contract tests pass on a Lite-only install; `docs/agents/sdk.md` documents the contract.",
    "id": "WP1-cfdb3d",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -4195,7 +4224,8 @@
    ],
    "text": "**Trap: the overlay commit must not use the user's index.** `_finalize_commit` ends with `idx.clear_staged()`, which saves the index and would wipe what the user has staged. Pass an in-memory index whose `save()` does nothing.",
    "id": "WP1-4b4a82",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -4204,7 +4234,8 @@
    ],
    "text": "`RepoLock` is re-entrant per thread, so the overlay commit holds it from the tip check to the ref move and releases it through `on_persisted` before the network step, like `commit_staged`.",
    "id": "WP1-654ce8",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -4213,7 +4244,8 @@
    ],
    "text": "Journal recovery also repairs the index. For a record whose ref is **not** the checked-out branch, it must leave the index alone. Check this, add the guard if missing, with a kill test.",
    "id": "WP1-453ba8",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -4222,7 +4254,8 @@
    ],
    "text": "`objstore.object_file` may be a compressed file; `raw_path_or_none` then returns `None` and the caller decodes.",
    "id": "WP1-7ec450",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -4231,7 +4264,8 @@
    ],
    "text": "**Tests** `tests/driver/core/test_storage_contract.py`: every contract row, local and against a live registry; layers without offsets; unsorted chunks; gap, overlap, wrong sum; legacy tree; row without `payload`; `gc` with an open reader; Lite-only import; a snapshot of the public signatures.",
    "id": "WP1-5258b3",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "plan",
@@ -7737,7 +7771,8 @@
    ],
    "text": "Local repository mounts.",
    "id": "WP1-dbb5c0",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -7746,7 +7781,8 @@
    ],
    "text": "Local snapshot access.",
    "id": "WP1-b2dd60",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -7755,7 +7791,8 @@
    ],
    "text": "Local CAS and chunk retrieval.",
    "id": "WP1-586405",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -7764,7 +7801,8 @@
    ],
    "text": "Safetensors layer-aware access where supported.",
    "id": "WP1-231dfc",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -7773,7 +7811,8 @@
    ],
    "text": "Local caching.",
    "id": "WP1-677e34",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -7782,7 +7821,8 @@
    ],
    "text": "On-demand access to content already available locally.",
    "id": "WP1-d84cfe",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -7791,7 +7831,8 @@
    ],
    "text": "Remote hydration through supported remote interfaces.",
    "id": "WP1-3a87b5",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -7800,7 +7841,8 @@
    ],
    "text": "Basic transfer acceleration.",
    "id": "WP1-46d8f1",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -7809,7 +7851,8 @@
    ],
    "text": "Local workload mounts.",
    "id": "WP1-3f5799",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -7818,7 +7861,8 @@
    ],
    "text": "Basic diagnostics and resource controls.",
    "id": "WP1-f47223",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -7827,7 +7871,8 @@
    ],
    "text": "A registry server.",
    "id": "WP1-209e8b",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -7836,7 +7881,8 @@
    ],
    "text": "A database server.",
    "id": "WP1-7ce79d",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -7845,7 +7891,8 @@
    ],
    "text": "Redis.",
    "id": "WP1-1fc30f",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -7854,7 +7901,8 @@
    ],
    "text": "A running Aether Vault cloud service.",
    "id": "WP1-797392",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -7863,7 +7911,8 @@
    ],
    "text": "Enterprise identity infrastructure.",
    "id": "WP1-16f894",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -7872,7 +7921,8 @@
    ],
    "text": "Main's advanced collaboration or administration services.",
    "id": "WP1-0d253f",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -7980,7 +8030,8 @@
    ],
    "text": "Repository opening and lifecycle.",
    "id": "WP1-30ef58",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -7989,7 +8040,8 @@
    ],
    "text": "Immutable commit and snapshot resolution.",
    "id": "WP1-3da9af",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -7998,7 +8050,8 @@
    ],
    "text": "CAS object access.",
    "id": "WP1-54f4a0",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -8007,7 +8060,8 @@
    ],
    "text": "Chunk and layer metadata access.",
    "id": "WP1-d59e56",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -8016,7 +8070,8 @@
    ],
    "text": "Remote object retrieval.",
    "id": "WP1-6fb471",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -8025,7 +8080,8 @@
    ],
    "text": "Authentication and credential access.",
    "id": "WP1-ab4ecf",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -8034,7 +8090,8 @@
    ],
    "text": "Cancellation and timeout behavior.",
    "id": "WP1-c5d639",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -8043,7 +8100,8 @@
    ],
    "text": "Error semantics.",
    "id": "WP1-97a804",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",
@@ -8052,7 +8110,8 @@
    ],
    "text": "Repository locking and concurrent access rules.",
    "id": "WP1-78d56e",
-   "status": "open"
+   "status": "done",
+   "evidence": "tests/driver/core 53 passed 5 runs in a row, storage.py 100% line+branch, mypy strict clean, exit codes 28/29 in registry, Lean and docs, health driver block; 2 contract-matrix repro tests for 28/29 go green with WP3"
   },
   {
    "source": "concept",

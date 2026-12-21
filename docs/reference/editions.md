@@ -224,3 +224,5 @@ What a repository can contain, and which edition uses it. Neither edition delete
 | 25 | `format_unsupported` | The repository was written by a newer av |
 | 26 | `integrity_failed` | Stored or received data does not match its hash |
 | 27 | `edition_required` | The command needs AV Main |
+| 28 | `driver_required` | AV Driver or one of its parts is missing, off or switched off |
+| 29 | `mount_failed` | A mount could not be made or kept |

@@ -1,0 +1,46 @@
+CONTRACT_VERSION = (1, 0)
+class CancelToken
+  cancel(self) -> 'None'
+  check(self) -> 'None'
+class Capabilities
+class FileEntry
+  piece_at(self, offset: 'int') -> 'Piece | None'
+class LocalObjects
+  capabilities(self) -> 'Capabilities'
+  fetch(self, digest: 'str', dest: 'Path', *, cancel: 'CancelToken | None' = None, progress: 'Callable[[int], None] | None' = None) -> 'Path'
+  has(self, digest: 'str') -> 'bool'
+  local_path(self, digest: 'str') -> 'Path'
+  put(self, digest: 'str', data: 'bytes') -> 'bool'
+  raw_path_or_none(self, digest: 'str') -> 'Path | None'
+  read(self, digest: 'str', start: 'int' = 0, end: 'int | None' = None, cancel: 'CancelToken | None' = None) -> 'Iterator[bytes]'
+class ObjectSource
+  capabilities(self) -> 'Capabilities'
+  fetch(self, digest: 'str', dest: 'Path', *, cancel: 'CancelToken | None' = None, progress: 'Callable[[int], None] | None' = None) -> 'Path'
+  has(self, digest: 'str') -> 'bool'
+  read(self, digest: 'str', start: 'int' = 0, end: 'int | None' = None, cancel: 'CancelToken | None' = None) -> 'Iterator[bytes]'
+class Piece
+class RemoteObjects
+  capabilities(self) -> 'Capabilities'
+  fetch(self, digest: 'str', dest: 'Path', *, cancel: 'CancelToken | None' = None, progress: 'Callable[[int], None] | None' = None) -> 'Path'
+  has(self, digest: 'str') -> 'bool'
+  read(self, digest: 'str', start: 'int' = 0, end: 'int | None' = None, cancel: 'CancelToken | None' = None) -> 'Iterator[bytes]'
+class RemoteRepository
+  branches(self) -> 'dict[str, str]'
+  capabilities(self) -> 'Capabilities'
+  close(self) -> 'None'
+  resolve(self, ref: 'str', allow_unverified: 'bool' = False) -> 'Snapshot'
+class Repository
+  branches(self) -> 'dict[str, str]'
+  resolve(self, ref: 'str') -> 'Snapshot'
+class Snapshot
+  entry(self, path: 'str') -> 'FileEntry | None'
+class StorageError
+def credential_for(url: 'str', account: 'str | None' = None) -> 'str | None'
+def frame_decode(read: 'Callable[[int], bytes]') -> 'dict[str, Any]'
+def frame_encode(message: 'dict[str, Any]') -> 'bytes'
+def open_remote(url: 'str', project: 'str', credential: 'str | None' = None) -> 'RemoteRepository'
+def open_repository(path: 'str | os.PathLike[str]') -> 'Repository'
+def pieces_of(path: 'str', entry: 'Mapping[str, object]') -> 'tuple[str, tuple[Piece, ...]]'
+def snapshot_from_commit(commit: 'Mapping[str, object]', requested: 'str', verified: 'bool' = True) -> 'Snapshot'
+def user_runtime_dir() -> 'Path'
+def verify_file(path: 'Path', digest: 'str', cancel: 'CancelToken | None' = None) -> 'bool'

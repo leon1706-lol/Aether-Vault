@@ -980,7 +980,8 @@ def health_check() -> dict:
     NOT add any dependency check here — VaultClient.server_available() and every CI
     probe key off this staying reachable even when the server is otherwise unhealthy
     (e.g. an unwritable AV_DATA_DIR — see /api/ready for that check)."""
-    return {"status": "ok", "version": _installed_version(), "object_encodings": [objcodec.ENCODING]}
+    return {"status": "ok", "version": _installed_version(), "object_encodings": [objcodec.ENCODING],
+            "driver": {"range_reads": True, "batch_download": True, "workload_tokens": False, "driver_policy": False}}
 
 
 @app.get("/api/ready")

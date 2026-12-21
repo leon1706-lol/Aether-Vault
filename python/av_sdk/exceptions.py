@@ -23,6 +23,8 @@ EXIT_CODES = {
     "format_unsupported": 25,
     "integrity_failed": 26,
     "edition_required": 27,
+    "driver_required": 28,
+    "mount_failed": 29,
 }
 
 
@@ -116,6 +118,14 @@ class EditionRequiredError(SDKError):
     code = "edition_required"
 
 
+class DriverRequiredError(SDKError):
+    code = "driver_required"
+
+
+class MountFailedError(SDKError):
+    code = "mount_failed"
+
+
 _CODE_TO_CLASS: dict[str, type[SDKError]] = {
     "not_a_repo": NotARepoError,
     "nothing_to_commit": NothingToCommitError,
@@ -135,6 +145,8 @@ _CODE_TO_CLASS: dict[str, type[SDKError]] = {
     "format_unsupported": FormatUnsupportedError,
     "integrity_failed": IntegrityError,
     "edition_required": EditionRequiredError,
+    "driver_required": DriverRequiredError,
+    "mount_failed": MountFailedError,
 }
 
 

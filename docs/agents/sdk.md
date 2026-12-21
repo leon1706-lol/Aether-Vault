@@ -40,6 +40,40 @@ with Repo.init("my-project") as repo:
     print(repo.verify())
 ```
 
+## The storage contract (`av_sdk.storage`)
+
+The one module that system-level readers (AV Driver, other file-system or loader code) may import. It is version `1.0`
+(`storage.CONTRACT_VERSION`), works on a Lite-only install and pulls in no server package. Everything is read-only
+except `LocalObjects.put`; commits still go through the single commit writer.
+
+```python
+from av_sdk import storage
+
+repo = storage.open_repository("path/inside/a/repo")
+snap = repo.resolve("main")                      # a commit, read once and pinned: nothing about it changes later
+entry = snap.files["model.safetensors"]          # FileEntry: size, hash, kind (whole/layered/chunked), pieces
+data = b"".join(repo.objects.read(entry.pieces[1].digest, 0, 4096))   # a byte range of one object, unverified
+repo.objects.fetch(entry.pieces[1].digest, dest)                      # the whole object, verified, atomic
+
+with storage.open_remote("https://registry.example", "my-project", storage.credential_for("https://registry.example")) as remote:
+    snap = remote.resolve("v1.2.0")              # branch, tag or full hash; refused when it cannot be re-hashed
+    remote.capabilities()                        # range_reads, batch_download, resume, ...
+```
+
+* **Pieces.** A file is one piece, its layers, or its chunks. Layers carry no offsets (they are the running sum in list
+  order, the first being the `__header__`); chunks carry offsets. A gap, an overlap or a total that is not the file size is
+  `integrity_failed`. A commit with the old `code`/`artifacts` tree is `format_unsupported`; a path that could escape is
+  `integrity_failed`.
+* **Trust.** `resolve` re-hashes a commit (`verified=False` when a registry row came without its payload; a remote refuses
+  such a row unless `allow_unverified=True`). `read` returns unverified bytes; `fetch` and `verify_file` hash.
+* **Compressed objects** (`avz1`) have no random access: `raw_path_or_none` returns `None` for them and `read` decodes.
+* **Errors** are `StorageError` (a `SDKError`) with the published `code`, the matching `exit_code` and a stable `reason`
+  such as `unknown_revision`, `unavailable_offline`, `hash_mismatch`, `cancelled`.
+* **Locks.** The contract never holds the repository lock while data is served. Commits, refs and objects are immutable, and
+  `av gc --local` keeps every object a commit still names, so a mounted commit stays readable.
+* **Stability.** `tests/driver/core/storage_signatures.txt` snapshots the public signatures; a change that is not additive
+  needs a new `CONTRACT_VERSION`.
+
 ## Every method and its edition
 
 <!-- AV:SDK_EDITIONS_START -->

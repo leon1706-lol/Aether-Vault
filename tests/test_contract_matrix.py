@@ -151,6 +151,8 @@ EXIT_CODE_REGISTRY = {
     "format_unsupported": 25,
     "integrity_failed": 26,
     "edition_required": 27,
+    "driver_required": 28,
+    "mount_failed": 29,
 }
 
 # 13 (unreachable_queued) is real in the registry but `commit`/`push` deliberately exit 0
