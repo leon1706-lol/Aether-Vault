@@ -196,3 +196,17 @@ def test_readahead_and_mountstate_edges():
     assert m.begin_unmount(m.ACTIVE, False, False) == m.DRAINING and m.begin_unmount(m.DRAINING, False, False) == m.DRAINING
     assert m.finish_unmount(m.DRAINING, 3, False) == (m.DRAINING, 3) and m.finish_unmount(m.DRAINING, 3, True) == (m.UNMOUNTED, 0)
     assert m.finish_unmount(m.DRAINING, 0, False) == (m.UNMOUNTED, 0) and m.finish_unmount(m.ACTIVE, 2, True) == (m.ACTIVE, 2)
+
+
+def test_overlay_edges():
+    from av_driver.rules import overlay as o
+
+    base = {"a": 1, "b": 2}
+    view = o.run(base, [(o.WRITE, "c", 3), (o.RENAME, "a", "z"), (o.DELETE, "b", None), (o.RENAME, "ghost", "q"), (o.RENAME, "c", "c")])
+    assert view == {"c": 3, "z": 1} and base == {"a": 1, "b": 2}
+    assert o.diff(base, view) == {"c": 3, "z": 1, "a": None, "b": None}
+    assert o.apply(base, o.diff(base, view)) == view and o.diff(base, base) == {} and o.apply(base, {}) == base
+    assert o.apply({"a": 1}, {"a": None, "x": 5}) == {"x": 5} and o.apply({}, {"gone": None}) == {}
+    assert o.diff({"a": None}, {"a": None}) == {} and o.diff({}, {"a": None}) == {"a": None}
+    assert o.step({"a": 1}, (o.DELETE, "nope", None)) == {"a": 1}
+    assert o.gate("t", "t", False) and o.gate("t", "u", True) and not o.gate("t", "u", False) and o.gate(None, None, False)

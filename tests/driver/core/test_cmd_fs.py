@@ -148,3 +148,16 @@ def test_a_folder_of_another_user_is_refused(tmp_path, monkeypatch):
     folder.mkdir()
     monkeypatch.setattr(mountpoint.os, "getuid", lambda: os.stat(folder).st_uid + 1)
     assert "another user" in mountpoint.problem(folder)
+
+
+def test_a_registry_repository_needs_a_repository_to_find_the_remote(tmp_path, monkeypatch):
+    from av_cli import driver_repo
+    from av_sdk.storage import StorageError
+
+    monkeypatch.setattr("av_cli.core.find_repo_root", lambda: None)
+    with pytest.raises(StorageError) as caught:
+        driver_repo.remote_spec("remote://x")
+    assert "inside one" in str(caught.value)
+    assert driver_repo.remote_spec("./plain") is None
+    with pytest.raises(StorageError):
+        driver_repo.remote_spec("remote://origin/", tmp_path)

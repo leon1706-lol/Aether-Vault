@@ -89,7 +89,7 @@ def fs_mount(path, repo, ref, mode, all_versions, checkpoints, diff, source, lay
     local_root = repo if repo and "://" not in repo else None
     from .driver_repo import remote_spec
 
-    repo_spec = _guard(lambda: remote_spec(repo, None)) if repo and "://" in repo else None
+    repo_spec = (lambda: remote_spec(repo, None)) if repo and "://" in repo else None  # resolved after the mount point is checked
     data = _guard(lambda: api.mount(path, local_root, **{**options, "repo": repo, "repo_spec": repo_spec, "name": name, "labels": list(labels),
                                                          "archives": archives, "rename_conflicts": rename_conflicts,
                                                          "cache_limit": cache_limit, "bandwidth": bandwidth, "system": system,

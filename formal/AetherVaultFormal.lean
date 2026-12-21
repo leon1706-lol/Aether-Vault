@@ -58,3 +58,4 @@ import AetherVaultFormal.DriverHotCopy
 import AetherVaultFormal.DriverReadahead
 import AetherVaultFormal.DriverPinned
 import AetherVaultFormal.DriverUnmount
+import AetherVaultFormal.DriverOverlay

@@ -16,10 +16,13 @@ def remote_spec(spec: str, repo_root: Path | None = None) -> dict[str, Any] | No
 
     from .core import find_repo_root, resolve_remote
 
+    root = repo_root or find_repo_root()
+    if root is None:
+        raise storage.StorageError("validation", "a remote:// repository is found through the remotes of the repository you are in: run this inside one", "no_repository")
     remote, _, name = spec[len("remote://"):].rpartition("/")
     if not name:
         raise storage.StorageError("validation", f"'{spec}' names no project: use remote://NAME or remote://REMOTE/NAME", "bad_remote")
-    url, token = resolve_remote(repo_root or find_repo_root(), None, remote or None)
+    url, token = resolve_remote(root, None, remote or None)
     if not url:
         raise storage.StorageError("validation", "this repository has no remote: see `av remote add`", "no_remote")
     return {"kind": "remote", "url": url, "project": name, "token": token}

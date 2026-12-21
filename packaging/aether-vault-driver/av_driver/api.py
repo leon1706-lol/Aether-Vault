@@ -336,14 +336,16 @@ def mount(path: str, repo_root: str | None = None, **options: Any) -> dict[str, 
         return dict(client.call("mount", spec))
 
 
-def _repo_spec(repo: str, resolved: dict[str, Any] | None) -> dict[str, Any]:
+def _repo_spec(repo: str, resolved: Any) -> dict[str, Any]:
     """The repository as the runtime opens it. A registry's address and credential are resolved by the CLI (the Driver may not
     import its credential lookup) and handed in as `resolved`."""
     if "://" not in repo:
         return {"kind": "local", "root": os.path.abspath(repo)}
+    if callable(resolved):
+        resolved = resolved()
     if not resolved:
         raise DriverError("validation", f"'{repo}' needs a resolved registry address; use the av command line or pass repo_spec")
-    return resolved
+    return dict(resolved)
 
 
 def unmount(target: str, discard: bool = False) -> dict[str, Any]:

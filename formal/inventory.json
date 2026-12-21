@@ -427,7 +427,8 @@
    "split_manifest": "excluded:third-party"
   },
   "av_cli.driver_repo": {
-   "open_spec": "excluded:io"
+   "open_spec": "excluded:io",
+   "remote_spec": "excluded:io"
   },
   "av_cli.editions": {
    "current": "excluded:tested",
@@ -1142,6 +1143,7 @@
    "driver_version": "excluded:io"
   },
   "av_driver.api": {
+   "_repo_spec": "excluded:io",
    "cache_clear": "excluded:tested",
    "cache_pin": "excluded:tested",
    "cache_priority": "excluded:tested",
@@ -1159,6 +1161,7 @@
    "logs": "excluded:tested",
    "modules": "excluded:tested",
    "mount": "excluded:tested",
+   "mounts": "excluded:io",
    "native_available": "excluded:io",
    "open_cache": "excluded:tested",
    "restart": "excluded:tested",
@@ -1168,7 +1171,8 @@
    "stop": "excluded:tested",
    "switch_off": "excluded:tested",
    "switch_on": "excluded:tested",
-   "uninstall": "excluded:io"
+   "uninstall": "excluded:io",
+   "unmount": "excluded:io"
   },
   "av_driver.cache.hydrate": {
    "hydrate_local": "excluded:io"
@@ -1253,6 +1257,20 @@
   "av_driver.errors": {
    "errno_name": "excluded:tested",
    "ntstatus_name": "excluded:tested"
+  },
+  "av_driver.fs.adapters": {
+   "default_adapter": "excluded:io"
+  },
+  "av_driver.fs.adapters.linux": {
+   "build_operations": "excluded:io",
+   "errno_of": "excluded:tested",
+   "resolve": "excluded:tested"
+  },
+  "av_driver.fs.manager": {
+   "mounts_path": "excluded:io",
+   "open_repo": "excluded:third-party",
+   "read_records": "excluded:tested",
+   "write_records": "excluded:tested"
   },
   "av_driver.fs.mountpoint": {
    "_inside": "excluded:io",
@@ -1341,6 +1359,13 @@
    "good_name": "spec:DriverPaths",
    "good_path": "spec:DriverPaths",
    "lookup": "spec:DriverPaths"
+  },
+  "av_driver.rules.overlay": {
+   "apply": "excluded:tested",
+   "diff": "excluded:tested",
+   "gate": "excluded:tested",
+   "run": "excluded:tested",
+   "step": "excluded:tested"
   },
   "av_driver.rules.protect": {
    "active": "excluded:tested",

@@ -20,6 +20,7 @@ import AetherVaultFormal.DriverHotCopy
 import AetherVaultFormal.DriverReadahead
 import AetherVaultFormal.DriverPinned
 import AetherVaultFormal.DriverUnmount
+import AetherVaultFormal.DriverOverlay
 import Lean.Data.Json
 
 /-!
@@ -555,12 +556,46 @@ def unmountCases : Gen Json := do
                                ("finish", Json.arr #[toJson f.1, toJson f.2])])]]
   return file "driver_unmount" ["AetherVaultFormal/DriverUnmount.lean"] cases
 
+/-! ### driver_overlay -/
+
+open DriverOverlay in
+def overlayCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:1600] do
+    let n := 1 + (← nextNat 5)
+    let mut base : Tree := []
+    for _ in [0:n] do
+      let present ← nextNat 2
+      let c ← nextNat 4
+      base := base ++ [if present == 1 then some c else none]
+    let k ← nextNat 7
+    let mut ops : List (Nat × Nat × Nat) := []
+    for _ in [0:k] do
+      let kind ← nextNat 3
+      let i ← nextNat n
+      let j ← nextNat n
+      let w ← nextNat 4
+      ops := ops ++ [(kind, i, if kind == 0 then w else j)]
+    let view := run base ops
+    let tip ← nextNat 3
+    let cur ← nextNat 3
+    let nw ← nextNat 2
+    let opt (x : Option Nat) : Json := match x with | some c => toJson c | none => Json.null
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("base", Json.arr (base.map opt).toArray),
+                            ("ops", Json.arr (ops.map (fun o => Json.arr #[toJson o.1, toJson o.2.1, toJson o.2.2])).toArray),
+                            ("tip", toJson tip), ("current", toJson cur), ("is_new", toJson (nw == 1))]),
+      ("expected", Json.mkObj [("view", Json.arr (view.map opt).toArray),
+                               ("diff", Json.arr ((diff base view).map (fun c => match c with | none => Json.null | some v => Json.arr #[opt v])).toArray),
+                               ("gate", toJson (gate tip cur (nw == 1)))])]]
+  return file "driver_overlay" ["AetherVaultFormal/DriverOverlay.lean"] cases
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
    ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases),
    ("driver_retry", retryCases), ("driver_bandwidth", bandwidthCases),
    ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases),
-   ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases), ("driver_readahead", readaheadCases), ("driver_pinned", pinnedCases), ("driver_unmount", unmountCases)]
+   ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases), ("driver_readahead", readaheadCases), ("driver_pinned", pinnedCases), ("driver_unmount", unmountCases), ("driver_overlay", overlayCases)]
 
 end AetherVaultFormal.GenDriverCases
 

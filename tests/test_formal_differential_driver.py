@@ -267,3 +267,21 @@ def test_readahead_pinned_unmount_match_the_lean_model():
         assert mountstate.may_start_read(g["state"]) is want["read"], (index, g)
         assert mountstate.begin_unmount(g["state"], g["dirty"], g["discard"]) == want["begin"], (index, g)
         assert list(mountstate.finish_unmount(g["state"], g["running"], g["deadline"])) == want["finish"], (index, g)
+
+
+def test_overlay_matches_the_lean_model():
+    from av_driver.rules import overlay
+
+    cases = load_cases("driver_overlay")["cases"]
+    assert len(cases) >= 1500
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        names = [f"p{i}" for i in range(len(g["base"]))]
+        base = {n: c for n, c in zip(names, g["base"]) if c is not None}
+        ops = [(k, names[i], names[j] if k == overlay.RENAME else j) for k, i, j in g["ops"]]
+        view = overlay.run(base, ops)
+        assert view == {n: c for n, c in zip(names, want["view"]) if c is not None}, (index, g)
+        expected_diff = {n: (None if c == [None] else c[0]) for n, c in zip(names, want["diff"]) if c is not None}
+        assert overlay.diff(base, view) == expected_diff, (index, g)
+        assert overlay.apply(base, expected_diff) == view, (index, g)
+        assert overlay.gate(str(g["tip"]), str(g["current"]), g["is_new"]) is want["gate"], (index, g)
