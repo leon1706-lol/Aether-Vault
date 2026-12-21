@@ -51,3 +51,6 @@ import AetherVaultFormal.DriverCoalesce
 import AetherVaultFormal.DriverEvict
 import AetherVaultFormal.DriverGrants
 import AetherVaultFormal.DriverBlocks
+import AetherVaultFormal.DriverVerifyLevel
+import AetherVaultFormal.DriverIndexRebuild
+import AetherVaultFormal.DriverJobExpiry

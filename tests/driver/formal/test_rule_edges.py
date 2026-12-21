@@ -152,3 +152,24 @@ def test_blocks_edges():
     assert blocks.serve_ok(["a", "b"], 1, "b") and not blocks.serve_ok(["a", "b"], 1, "a")
     assert not blocks.serve_ok(["a", "b"], 2, "b") and not blocks.serve_ok(["a", "b"], -1, "b") and blocks.serve_ok(["a"], 0, "a")
     assert blocks.list_ok("x", "x") and not blocks.list_ok("x", "y")
+
+
+def test_verifylevel_edges():
+    from av_driver.rules import verifylevel as v
+
+    assert (v.STAMP, v.SESSION, v.ALWAYS) == (0, 1, 2)
+    assert v.effective(0, 2, 1) == 2 and v.effective(1, 0, 0) == 1 and v.effective(0, 0, 0) == 0
+    assert v.must_verify(0, True, True, True) and v.must_verify(2, False, True, True)
+    assert not v.must_verify(1, False, True, True) and v.must_verify(1, False, False, True) and v.must_verify(1, False, True, False)
+    assert not v.must_verify(0, False, False, True) and v.must_verify(0, False, True, False)
+
+
+def test_cacheindex_and_protect_edges():
+    from av_driver.rules import cacheindex, protect
+
+    assert cacheindex.rebuild([(1, 64, True), (2, 63, True), (3, 64, False), (4, 64, True)]) == [1, 4]
+    assert cacheindex.grants_after_rebuild([("a", 1)]) == [] and not cacheindex.usable(64, True, False) and cacheindex.usable(64, True, True)
+    assert not cacheindex.usable(65, True, True) and not cacheindex.usable(64, False, True)
+    assert protect.kept(5, [(10, False, 1), (3, False, 2), (10, True, 3), (9, False, 1)]) == [1, 1]
+    assert protect.kept(10, [(10, False, 1)]) == [] and protect.kept(9, [(10, False, 1)]) == [1]
+    assert protect.active(0, 1, False) and not protect.active(0, 1, True) and not protect.active(1, 1, False)

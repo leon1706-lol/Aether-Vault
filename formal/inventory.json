@@ -124,8 +124,11 @@
    "verify_manifest": "excluded:tested"
   },
   "av_cli.blocklist": {
+   "_block_hashes": "excluded:io",
+   "_targets": "excluded:tested",
    "build": "excluded:third-party",
    "canonical": "excluded:tested",
+   "check_lists": "excluded:io",
    "entry_digests": "excluded:tested",
    "hash_region": "excluded:io",
    "parse": "excluded:tested",
@@ -188,6 +191,7 @@
    "_ref_contains": "excluded:io",
    "_replace_or_accept_concurrent_publish": "excluded:io",
    "_stage_buffer_cap_bytes": "excluded:io",
+   "_start_blocklist": "excluded:io",
    "_status_full": "excluded:io",
    "_stream_piece": "excluded:io",
    "_strip_ignore_trailing_spaces": "spec:IgnoreRules",
@@ -1163,6 +1167,9 @@
    "switch_on": "excluded:tested",
    "uninstall": "excluded:io"
   },
+  "av_driver.cache.ranged": {
+   "parse_list": "excluded:tested"
+  },
   "av_driver.cache.store": {
    "_hash_file": "excluded:io"
   },
@@ -1266,6 +1273,12 @@
    "list_ok": "excluded:tested",
    "serve_ok": "excluded:tested"
   },
+  "av_driver.rules.cacheindex": {
+   "grants_after_rebuild": "excluded:tested",
+   "listed": "excluded:tested",
+   "rebuild": "excluded:tested",
+   "usable": "excluded:tested"
+  },
   "av_driver.rules.capability": {
    "effective": "spec:DriverCapability",
    "negotiate": "spec:DriverCapability"
@@ -1308,6 +1321,10 @@
    "good_path": "spec:DriverPaths",
    "lookup": "spec:DriverPaths"
   },
+  "av_driver.rules.protect": {
+   "active": "excluded:tested",
+   "kept": "excluded:tested"
+  },
   "av_driver.rules.readplan": {
    "plan_read": "spec:DriverReadPlan"
   },
@@ -1315,6 +1332,10 @@
    "ceiling": "excluded:tested",
    "retryable": "excluded:tested",
    "schedule": "excluded:tested"
+  },
+  "av_driver.rules.verifylevel": {
+   "effective": "excluded:tested",
+   "must_verify": "excluded:tested"
   },
   "av_plugins._shared": {
    "commit_scoped": "excluded:io",

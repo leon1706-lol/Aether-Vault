@@ -206,3 +206,30 @@ def test_blocks_match_the_lean_model():
         assert blocks.serve_ok([str(h) for h in g["hashes"]], g["index"], str(g["digest"])) is want["serve"], (index, g)
         assert blocks.list_ok(str(g["expected"]), str(g["actual"])) is want["list"], (index, g)
     assert any(c["expected"]["serve"] for c in cases) and any(not c["expected"]["serve"] for c in cases)
+
+
+def test_verifylevel_matches_the_lean_model():
+    from av_driver.rules import verifylevel
+
+    cases = load_cases("driver_verifylevel")["cases"]
+    assert len(cases) >= 1500
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        assert verifylevel.effective(g["user"], g["company"], g["mount"]) == want["effective"], (index, g)
+        assert verifylevel.must_verify(g["level"], g["first"], g["checked"], g["stamp"]) is want["verify"], (index, g)
+
+
+def test_cacheindex_and_protect_match_the_lean_model():
+    from av_driver.rules import cacheindex, protect
+
+    cases = load_cases("driver_indexrebuild")["cases"]
+    assert len(cases) >= 1500
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        assert cacheindex.rebuild([tuple(f) for f in g["files"]]) == want["rebuild"], (index, g)
+        assert cacheindex.usable(g["len"], g["is_file"], g["intact"]) is want["usable"], (index, g)
+    cases = load_cases("driver_jobexpiry")["cases"]
+    assert len(cases) >= 1500
+    for index, case in enumerate(cases):
+        g = case["input"]
+        assert protect.kept(g["now"], [tuple(h) for h in g["holds"]]) == case["expected"]["kept"], (index, g)

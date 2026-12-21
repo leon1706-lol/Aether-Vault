@@ -17,16 +17,18 @@ from pathlib import Path
 from typing import Any
 
 from av_driver.errors import DriverError
-from av_driver.rules import eviction, grants
+from av_driver.rules import cacheindex, eviction, grants, protect, verifylevel
 
 HIGH, LOW = 0.95, 0.85  # start dropping at 95% of the budget, stop at 85%
 GRANT_SECONDS = 7 * 24 * 3600
 VERIFY_MODES = ("session", "always", "stamp")
+_FOREVER = 1 << 62
+_LEVEL = {"stamp": verifylevel.STAMP, "session": verifylevel.SESSION, "always": verifylevel.ALWAYS}
 _SCHEMA = """
 create table if not exists objects(digest text primary key, size integer not null, atime real not null, hits integer not null default 0,
   priority integer not null default 0, mtime_ns integer not null default 0);
 create table if not exists grants(scope text not null, digest text not null, expires integer not null, primary key(scope, digest));
-create table if not exists pins(name text not null, digest text not null, primary key(name, digest));
+create table if not exists pins(name text not null, digest text not null, expires integer, primary key(name, digest));
 create table if not exists quotas(scope text primary key, bytes integer not null);
 """
 
@@ -105,7 +107,7 @@ class Cache:
             found = 0
             for path in (self.root / "objects").glob("*/*"):
                 digest = path.parent.name + path.name
-                if path.is_file() and len(digest) == 64:
+                if cacheindex.listed(len(digest), path.is_file()):
                     info = path.stat()
                     self._db.execute("insert or replace into objects(digest,size,atime,mtime_ns) values(?,?,?,?)",
                                      (digest, info.st_size, self._clock(), info.st_mtime_ns))
@@ -210,9 +212,8 @@ class Cache:
         info = path.stat()
         if info.st_size != row[0]:
             return False
-        if self.verify == "stamp" and info.st_mtime_ns == row[1] and digest not in self._checked:
-            return True
-        if self.verify == "session" and digest in self._checked:
+        level = verifylevel.effective(_LEVEL[self.verify], 0, 0)
+        if not verifylevel.must_verify(level, False, digest in self._checked, info.st_mtime_ns == row[1]):
             return True
         ok = _hash_file(path) == digest
         if ok:
@@ -242,8 +243,10 @@ class Cache:
 
     # -- pins and priorities ------------------------------------------------------------------------------------
 
-    def pin(self, name: str, digest: str) -> None:
-        self._db.execute("insert or ignore into pins(name,digest) values(?,?)", (name, digest))
+    def pin(self, name: str, digest: str, ttl: float | None = None) -> None:
+        """Keeps `digest` from eviction under `name` until unpinned, or for `ttl` seconds when given (a job's hold ends by itself)."""
+        expires = None if ttl is None else int(self._clock() + ttl)
+        self._db.execute("insert or replace into pins(name,digest,expires) values(?,?,?)", (name, digest, expires))
 
     def unpin(self, name: str, digest: str | None = None) -> None:
         if digest is None:
@@ -264,7 +267,9 @@ class Cache:
         entries read repeatedly (segmented LRU: a one-time scan cannot push out a shard that is used again and again), oldest
         first. Pinned and leased entries are never dropped."""
         with self._lock:
-            pinned = {row[0] for row in self._db.execute("select digest from pins")}
+            rows_pins = self._db.execute("select digest, expires from pins").fetchall()
+            holds = [(_FOREVER if expires is None else expires, False, i) for i, (_d, expires) in enumerate(rows_pins)]
+            pinned = {rows_pins[i][0] for i in protect.kept(int(self._clock()), holds)}
             rows = self._db.execute("select digest,size from objects order by priority, (hits>=2), atime").fetchall()
             entries = [(size, digest in pinned or digest in self._leases) for digest, size in rows]
             dropped = [rows[i][0] for i in eviction.plan(entries, target)]

@@ -85,13 +85,27 @@ def test_a_grant_ends_by_expiry_revocation_and_logout(cache, tmp_path, clock):
 def test_a_damaged_file_is_quarantined_and_never_served(cache, tmp_path):
     digest = put(cache, tmp_path, b"good" * 100)
     path = cache.path_of(digest)
+    stamp = path.stat()
     path.write_bytes(b"evil" * 100)  # same size, other bytes
+    os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))  # and the same date: only hashing can tell
     assert cache.open("a", digest) is not None  # hashed on arrival; a damaged copy is found at the next start
     cache._checked.clear()  # a new runtime
     assert cache.open("a", digest) is None
     assert not path.exists() and cache.stats()["quarantined"] == 1 and cache.stats()["objects"] == 0
     put(cache, tmp_path, b"good" * 100)  # fetched again
     assert cache.open("a", digest) is not None
+
+
+def test_a_changed_date_is_rechecked_at_once_in_every_mode(tmp_path, clock):
+    for mode in ("session", "always", "stamp"):
+        c = Cache(tmp_path / mode, budget_bytes=10_000, verify=mode, clock=clock)
+        data = b"abc" * 50
+        path, digest = make_file(tmp_path, data, f"date-{mode}")
+        c.adopt(path, digest, "a")
+        stored = c.path_of(digest)
+        stored.write_bytes(b"xyz" * 50)  # same size, new date
+        assert c.open("a", digest) is None
+        c.close()
 
 
 def test_a_file_of_the_wrong_size_is_damaged_in_every_mode(tmp_path, clock):
@@ -323,3 +337,19 @@ def test_nothing_says_an_object_is_cached_once_it_is_gone(cache, tmp_path, clock
     for digest in (gone, damaged, dropped, missing):
         assert cache.may_read("a", digest) is False
     assert cache.stats()["grants"] == 0
+
+
+def test_a_timed_pin_protects_until_it_ends(tmp_path, clock):
+    c = Cache(tmp_path / "t", budget_bytes=100_000, clock=clock)
+    path, digest = make_file(tmp_path, b"job" * 100, "job")
+    c.adopt(path, digest, "a")
+    c.pin("job", digest, ttl=50)
+    assert c.evict(0) == []
+    clock.now += 51
+    assert c.evict(0) == [digest]  # the job's hold ended by itself
+    path, digest = make_file(tmp_path, b"keep" * 100, "keep")
+    c.adopt(path, digest, "a")
+    c.pin("forever", digest)
+    clock.now += 10**9
+    assert c.evict(0) == []
+    c.close()
