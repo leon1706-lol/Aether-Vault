@@ -1,0 +1,90 @@
+"""AV Driver's pure rules against their Lean models: every generated case runs through the Python rule."""
+from __future__ import annotations
+
+from av_cli.formal import load_cases
+
+
+def test_read_plan_matches_the_lean_model():
+    from av_driver.rules.readplan import plan_read
+
+    cases = load_cases("driver_read_plan")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        g = case["input"]
+        got = [list(e) for e in plan_read(g["sizes"], g["offset"], g["length"])]
+        assert got == case["expected"]["plan"], (index, g)
+    assert any(c["expected"]["plan"] for c in cases) and any(not c["expected"]["plan"] for c in cases)
+
+
+def test_snapshot_cover_matches_the_lean_model():
+    from av_sdk.storage import cover_problem
+
+    cases = load_cases("driver_snapshot")["cases"]
+    assert len(cases) >= 1500
+    for index, case in enumerate(cases):
+        g = case["input"]
+        assert cover_problem(g["size"], [tuple(s) for s in g["spans"]]) == case["expected"]["problem"], (index, g)
+    seen = {c["expected"]["problem"] for c in cases}
+    assert seen == {None, "piece_gap", "piece_sum"}
+
+
+def test_serve_matches_the_lean_model():
+    from av_driver.rules import hydration
+
+    cases = load_cases("driver_serve")["cases"]
+    assert len(cases) >= 1800
+    for index, case in enumerate(cases):
+        g = case["input"]
+        state = hydration.run(g["key"], [tuple(e) for e in g["events"]])
+        want = case["expected"]
+        assert (state[0], state[1], hydration.can_serve(state)) == (want["phase"], want["content"], want["serve"]), (index, g)
+    assert {c["expected"]["phase"] for c in cases} == {"missing", "fetching", "checking", "ready", "failed"}
+    assert any(c["expected"]["serve"] for c in cases) and any(not c["expected"]["serve"] for c in cases)
+
+
+def test_paths_match_the_lean_model():
+    from av_driver.rules import names
+
+    cases = load_cases("driver_paths")["cases"]
+    assert len(cases) >= 1500
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        tree = [tuple(p) for p in g["tree"]]
+        found = names.lookup(tree, g["request"])
+        assert (list(found) if found is not None else None) == want["found"], (index, g)
+        assert names.good_path(g["request"]) == want["good"], (index, g)
+        pairs = names.case_collisions(str.lower, tree)
+        assert [[list(a), list(b)] for a, b in pairs] == want["collisions"], (index, g)
+    assert any(c["expected"]["found"] for c in cases) and any(c["expected"]["collisions"] for c in cases)
+    assert any(not c["expected"]["good"] for c in cases)
+
+
+def test_lifecycle_matches_the_lean_model():
+    from av_driver.rules import lifecycle
+
+    cases = load_cases("driver_lifecycle")["cases"]
+    assert len(cases) >= 1800
+    for index, case in enumerate(cases):
+        phase, running, off = lifecycle.run(case["input"]["events"])
+        want = case["expected"]
+        assert (phase, running, off) == (want["phase"], want["running"], want["off"]), (index, case["input"])
+    assert any(c["expected"]["running"] for c in cases) and any(c["expected"]["off"] for c in cases)
+    assert {c["expected"]["phase"] for c in cases} == {"not_installed", "inactive", "active"}
+
+
+def test_ipc_auth_matches_the_lean_model():
+    from av_driver.rules import ipcauth
+
+    cases = load_cases("driver_ipc_auth")["cases"]
+    assert len(cases) >= 1500
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        seen: list = []
+        verdicts = []
+        for r in g["requests"]:
+            verdict, seen = ipcauth.decide(g["window"], g["cap"], seen, r["nonce"], r["ts"], r["now"], r["mac_ok"])
+            verdicts.append(verdict)
+        assert verdicts == want["verdicts"], (index, g)
+        assert [list(e) for e in seen] == want["seen"], (index, g)
+    flat = {v for c in cases for v in c["expected"]["verdicts"]}
+    assert flat == {"accept", "bad_mac", "stale", "replay", "busy"}

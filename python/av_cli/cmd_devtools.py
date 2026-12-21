@@ -755,11 +755,13 @@ def benchmark(
 @click.command(name="prove")
 @click.option("--regen-cases", is_flag=True, default=False,
               help="Also rewrite tests/formal_cases/ from the Lean models (needed after any spec edit).")
+@click.option("--driver-only", is_flag=True, default=False,
+              help="With --regen-cases: rewrite only the AV Driver cases (about 5 seconds instead of 4 minutes).")
 @click.option("--check-sorry", is_flag=True, default=False,
               help="Only scan formal/ for sorry/admit; needs no Lean install.")
 @click.option("--module", default=None, help="Build one spec (e.g. Merge) instead of the whole library.")
 @click.option("--list", "list_specs", is_flag=True, default=False, help="List the spec files and exit.")
-def prove_cmd(regen_cases: bool, check_sorry: bool, module: str | None, list_specs: bool) -> None:
+def prove_cmd(regen_cases: bool, driver_only: bool, check_sorry: bool, module: str | None, list_specs: bool) -> None:
     """Build the Lean 4 proofs in formal/ and (with --regen-cases) their differential test cases.
 
     Needs elan: set AV_ELAN_HOME to its install (kept out of PATH so its `lean` cannot shadow the
@@ -795,10 +797,12 @@ def prove_cmd(regen_cases: bool, check_sorry: bool, module: str | None, list_spe
         raise SystemExit(code)
     out = formal.cases_dir()
     out.mkdir(parents=True, exist_ok=True)
-    code = subprocess.run([lake, "env", "lean", "--run", "AetherVaultFormal/GenCases.lean", str(out)],
-                          cwd=root / "formal", env=env, check=False).returncode
-    if code:
-        raise SystemExit(code)
+    for generator in (("AetherVaultFormal/GenDriverCases.lean",) if driver_only
+                      else ("AetherVaultFormal/GenCases.lean", "AetherVaultFormal/GenDriverCases.lean")):
+        code = subprocess.run([lake, "env", "lean", "--run", generator, str(out)],
+                              cwd=root / "formal", env=env, check=False).returncode
+        if code:
+            raise SystemExit(code)
     import json
 
     for path in sorted(out.glob("*.json")):

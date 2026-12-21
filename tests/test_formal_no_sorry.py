@@ -23,5 +23,5 @@ def test_specs_are_complete():
 def test_every_spec_is_imported_by_the_root_module():
     root = (_ROOT / "AetherVaultFormal.lean").read_text(encoding="utf-8")
     for f in (_ROOT / "AetherVaultFormal").glob("*.lean"):
-        if f.stem != "GenCases":
+        if f.stem not in ("GenCases", "GenDriverCases"):
             assert f"AetherVaultFormal.{f.stem}" in root, f.name

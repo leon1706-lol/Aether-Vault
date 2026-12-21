@@ -35,6 +35,7 @@ class Repository
 class Snapshot
   entry(self, path: 'str') -> 'FileEntry | None'
 class StorageError
+def cover_problem(size: 'int', spans: 'Sequence[tuple[int, int]]') -> 'str | None'
 def credential_for(url: 'str', account: 'str | None' = None) -> 'str | None'
 def frame_decode(read: 'Callable[[int], bytes]') -> 'dict[str, Any]'
 def frame_encode(message: 'dict[str, Any]') -> 'bytes'

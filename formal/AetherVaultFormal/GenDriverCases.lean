@@ -1,0 +1,218 @@
+import AetherVaultFormal.DriverReadPlan
+import AetherVaultFormal.DriverSnapshot
+import AetherVaultFormal.DriverServe
+import AetherVaultFormal.DriverPaths
+import AetherVaultFormal.DriverLifecycle
+import AetherVaultFormal.DriverIpcAuth
+import Lean.Data.Json
+
+/-!
+# Differential cases for AV Driver
+
+`lake env lean --run AetherVaultFormal/GenDriverCases.lean <out-dir>` (run by `av prove --regen-cases`, or alone with
+`--driver-only`) evaluates every Driver model on seeded pseudo-random inputs plus fixed edge cases and writes
+`<out-dir>/driver_<target>.json`. `tests/test_formal_differential_driver.py` feeds the same inputs to the Python rules
+(and, for the C++ ones, to the native module).
+-/
+
+open Lean
+
+namespace AetherVaultFormal.GenDriverCases
+
+abbrev Gen := StateM Nat
+
+def nextNat (bound : Nat) : Gen Nat := do
+  let s ← get
+  let s' := (s * 6364136223846793005 + 1442695040888963407) % 18446744073709551616
+  set s'
+  return (s' / 8589934592) % (max bound 1)
+
+def randBool : Gen Bool := do return (← nextNat 2) == 1
+
+def pick {β : Type} [Inhabited β] (xs : List β) : Gen β := do
+  return xs.getD (← nextNat xs.length) default
+
+def file (target : String) (specs : List String) (cases : List Json) : Json :=
+  Json.mkObj [("target", target), ("spec_files", toJson specs), ("cases", Json.arr cases.toArray)]
+
+def optJ : Option Nat → Json
+  | some n => toJson n
+  | none => Json.null
+
+/-! ### driver_read_plan -/
+
+open DriverReadPlan in
+def readPlanCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:2200] do
+    let n ← nextNat 9
+    let mut sizes : List Nat := []
+    for _ in [0:n] do
+      let big ← nextNat 8
+      let k ← nextNat 9
+      sizes := sizes ++ [if big == 0 then 0 else k + 1]
+    let total := sizes.foldl (· + ·) 0
+    let off ← nextNat (total + 4)
+    let len ← nextNat (total + 4)
+    let es := plan sizes off len
+    cases := cases ++ [Json.mkObj [("input", Json.mkObj [("sizes", toJson sizes), ("offset", toJson off), ("length", toJson len)]),
+      ("expected", Json.mkObj [("plan", Json.arr (es.map fun e => toJson [e.1, e.2.1, e.2.2]).toArray)])]]
+  for (sizes, off, len) in [([], 0, 0), ([], 3, 3), ([0], 0, 1), ([5], 0, 5), ([5], 5, 1), ([5], 4, 1), ([0, 0, 3, 0], 0, 3),
+      ([1, 1, 1], 1, 1), ([1, 1, 1], 0, 99), ([4, 4], 2, 4), ([4, 4], 0, 0)] do
+    let es := plan sizes off len
+    cases := cases ++ [Json.mkObj [("input", Json.mkObj [("sizes", toJson sizes), ("offset", toJson off), ("length", toJson len)]),
+      ("expected", Json.mkObj [("plan", Json.arr (es.map fun e => toJson [e.1, e.2.1, e.2.2]).toArray)])]]
+  return file "driver_read_plan" ["AetherVaultFormal/DriverReadPlan.lean"] cases
+
+
+/-! ### driver_snapshot -/
+
+open DriverSnapshot in
+def snapshotCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:1500] do
+    let n ← nextNat 6
+    let mut spans : List (Nat × Nat) := []
+    let mut next := 0
+    for _ in [0:n] do
+      let roll ← nextNat 12
+      let sz ← nextNat 6
+      let off := if roll == 0 then next + 1 else if roll == 1 then next - (min next 1) else next
+      spans := spans ++ [(off, sz)]
+      next := off + sz
+    let sumTotal := total spans
+    let wrong ← nextNat 6
+    let size := if wrong == 0 then sumTotal + 1 else if wrong == 1 then sumTotal - (min sumTotal 1) else sumTotal
+    let out := match problem size spans with
+      | none => Json.null
+      | some .gap => Json.str "piece_gap"
+      | some .sum => Json.str "piece_sum"
+    cases := cases ++ [Json.mkObj [("input", Json.mkObj [("size", toJson size), ("spans", toJson (spans.map fun p => [p.1, p.2]))]),
+      ("expected", Json.mkObj [("problem", out)])]]
+  return file "driver_snapshot" ["AetherVaultFormal/DriverSnapshot.lean"] cases
+
+/-! ### driver_serve -/
+
+open DriverServe in
+def serveCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:1800] do
+    let key ← nextNat 3
+    let n ← nextNat 14
+    let mut evs : List Event := []
+    for _ in [0:n] do
+      let k ← nextNat 8
+      let d ← nextNat 3
+      evs := evs ++ [match k with
+        | 0 => Event.fetch | 1 => Event.fetch | 2 => Event.arrive d | 3 => Event.arrive d | 4 => Event.check
+        | 5 => Event.check | 6 => (if d == 0 then Event.evict else if d == 1 then Event.fail else Event.retry) | _ => Event.fetch]
+    let s := run key init evs
+    let phase := match s.phase with
+      | .missing => "missing" | .fetching => "fetching" | .checking => "checking" | .ready => "ready" | .failed => "failed"
+    let evJ := evs.map fun e => match e with
+      | .fetch => toJson ["fetch"] | .arrive d => Json.arr #[Json.str "arrive", toJson d] | .check => toJson ["check"]
+      | .evict => toJson ["evict"] | .fail => toJson ["fail"] | .retry => toJson ["retry"]
+    cases := cases ++ [Json.mkObj [("input", Json.mkObj [("key", toJson key), ("events", Json.arr evJ.toArray)]),
+      ("expected", Json.mkObj [("phase", Json.str phase), ("content", optJ s.content), ("serve", Json.bool (canServe s))])]]
+  return file "driver_serve" ["AetherVaultFormal/DriverServe.lean"] cases
+
+/-! ### driver_paths -/
+
+open DriverPaths in
+def pathsCases : Gen Json := do
+  let names : List String := ["a", "b", "A", "B", "ab", "Ab", "..", ".", "", "a/b", "x", "X"]
+  let mut cases : List Json := []
+  for _ in [0:1500] do
+    let tn ← nextNat 7
+    let mut tree : List Path := []
+    for _ in [0:tn] do
+      let pn ← nextNat 4
+      let mut p : Path := []
+      for _ in [0:pn] do
+        let nm ← pick names
+        p := p ++ [nm.toList]
+      tree := tree ++ [p]
+    let rn ← nextNat 4
+    let mut req : Path := []
+    for _ in [0:rn] do
+      let nm ← pick names
+      req := req ++ [nm.toList]
+    let useMember ← randBool
+    let which ← nextNat tree.length
+    let req2 := if useMember && !tree.isEmpty then tree.getD which [] else req
+    let fold : List Char → List Char := fun n => n.map Char.toLower
+    let strs : Path → Json := fun p => toJson (p.map String.ofList)
+    let found := lookup tree req2
+    cases := cases ++ [Json.mkObj [("input", Json.mkObj [("tree", Json.arr (tree.map strs).toArray), ("request", strs req2)]),
+      ("expected", Json.mkObj [("found", match found with | some r => strs r | none => Json.null),
+        ("good", Json.bool (goodPath req2)),
+        ("collisions", Json.arr ((collisions fold tree).map fun c => Json.arr #[strs c.1, strs c.2]).toArray)])]]
+  return file "driver_paths" ["AetherVaultFormal/DriverPaths.lean"] cases
+
+/-! ### driver_lifecycle -/
+
+open DriverLifecycle in
+def lifecycleCases : Gen Json := do
+  let all : List (String × Event) := [("install", .install), ("enable", .enable), ("disable", .disable), ("uninstall", .uninstall),
+    ("start", .start), ("stop", .stop), ("crash", .crash), ("idle_exit", .idleExit), ("switch_off", .switchOff), ("switch_on", .switchOn)]
+  let mut cases : List Json := []
+  for _ in [0:1800] do
+    let n ← nextNat 16
+    let mut evs : List (String × Event) := []
+    for _ in [0:n] do
+      let k ← nextNat 12
+      -- weight the useful events higher so that active, running states are reached often
+      let idx := if k == 10 then 0 else if k == 11 then 1 else k
+      evs := evs ++ [all.getD idx ("install", .install)]
+    let s := run init (evs.map Prod.snd)
+    let phase := match s.phase with | .notInstalled => "not_installed" | .inactive => "inactive" | .active => "active"
+    cases := cases ++ [Json.mkObj [("input", Json.mkObj [("events", toJson (evs.map Prod.fst))]),
+      ("expected", Json.mkObj [("phase", Json.str phase), ("running", Json.bool s.running), ("off", Json.bool s.off)])]]
+  return file "driver_lifecycle" ["AetherVaultFormal/DriverLifecycle.lean"] cases
+
+/-! ### driver_ipc_auth -/
+
+open DriverIpcAuth in
+def ipcAuthCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:1500] do
+    let w ← nextNat 6
+    let c ← nextNat 5
+    let n ← nextNat 14
+    let mut now := 0
+    let mut seen : Seen := []
+    let mut reqs : List Json := []
+    let mut verdicts : List Json := []
+    for _ in [0:n] do
+      now := now + (← nextNat 4)
+      let nonce ← nextNat 6
+      let skew ← nextNat 9
+      let ts := now + skew - (min now 4)
+      let mac ← nextNat 8
+      let r : Req := ⟨nonce, ts, now, mac != 0⟩
+      let (v, seen') := decide' w c seen r
+      seen := seen'
+      reqs := reqs ++ [Json.mkObj [("nonce", toJson nonce), ("ts", toJson ts), ("now", toJson now), ("mac_ok", Json.bool r.macOk)]]
+      verdicts := verdicts ++ [Json.str (match v with | .accept => "accept" | .badMac => "bad_mac" | .stale => "stale" | .replay => "replay" | .busy => "busy")]
+    cases := cases ++ [Json.mkObj [("input", Json.mkObj [("window", toJson w), ("cap", toJson c), ("requests", Json.arr reqs.toArray)]),
+      ("expected", Json.mkObj [("verdicts", Json.arr verdicts.toArray), ("seen", toJson (seen.map fun e => [e.1, e.2]))])]]
+  return file "driver_ipc_auth" ["AetherVaultFormal/DriverIpcAuth.lean"] cases
+
+def all : List (String × Gen Json) :=
+  [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
+   ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases)]
+
+end AetherVaultFormal.GenDriverCases
+
+open AetherVaultFormal.GenDriverCases in
+def main (args : List String) : IO UInt32 := do
+  let outDir : System.FilePath := args.headD "cases"
+  IO.FS.createDirAll outDir
+  let mut seed := 20261221
+  for (name, gen) in all do
+    let (json, _) := gen.run seed
+    IO.FS.writeFile (outDir / (s!"{name}.json")) (json.pretty 120 ++ "
+")
+    IO.println (s!"wrote {name}.json")
+    seed := seed + 1
+  return 0

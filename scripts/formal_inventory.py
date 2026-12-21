@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 INVENTORY = ROOT / "formal" / "inventory.json"
 LEAN_DIR = ROOT / "formal" / "AetherVaultFormal"
 PACKAGES = ("av_cli", "av_sdk", "av_server", "av_plugins")
+# (source root, packages below it): AV Driver is a separate distribution under packaging/.
+SOURCES = ((ROOT / "python", PACKAGES), (ROOT / "packaging" / "aether-vault-driver", ("av_driver",)))
 REASONS = {"io", "crypto-primitive", "third-party", "transcendental", "presentation", "platform", "tested"}
 
 _IO_NAMES = {"open", "Path", "os", "subprocess", "shutil", "socket", "requests", "httpx", "urllib", "sys", "time", "datetime",
@@ -26,19 +28,21 @@ _THIRD = {"np", "numpy", "torch", "sympy", "pandas", "pyarrow", "scipy", "pint",
 
 def modules() -> list[Path]:
     out: list[Path] = []
-    for pkg in PACKAGES:
-        for path in sorted((ROOT / "python" / pkg).rglob("*.py")):
-            rel = path.relative_to(ROOT / "python")
-            if "migrations" in rel.parts or "__pycache__" in rel.parts:
-                continue
-            if path.name.startswith("cmd_") or path.name == "__init__.py" and not path.read_text(encoding="utf-8").strip():
-                continue
-            out.append(path)
+    for base, packages in SOURCES:
+        for pkg in packages:
+            for path in sorted((base / pkg).rglob("*.py")):
+                rel = path.relative_to(base)
+                if "migrations" in rel.parts or "__pycache__" in rel.parts:
+                    continue
+                if path.name.startswith("cmd_") or path.name == "__init__.py" and not path.read_text(encoding="utf-8").strip():
+                    continue
+                out.append(path)
     return out
 
 
 def dotted(path: Path) -> str:
-    parts = list(path.relative_to(ROOT / "python").with_suffix("").parts)
+    base = next(root for root, _ in SOURCES if root in path.parents)
+    parts = list(path.relative_to(base).with_suffix("").parts)
     return ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
 
 

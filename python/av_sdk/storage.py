@@ -17,7 +17,7 @@ import threading
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Iterator, Mapping
+from typing import Any, Callable, Iterator, Mapping, Sequence
 
 from av_cli import fsutil, integrity, objstore, pathsafe, refs, repoformat
 from av_cli.exceptions import AetherVaultException
@@ -107,6 +107,17 @@ class Snapshot:
         return self.files.get(path)
 
 
+def cover_problem(size: int, spans: Sequence[tuple[int, int]]) -> str | None:
+    """Why `spans` (offset, size) do not cover a file of `size` bytes exactly once, or None. Each span must start where
+    the previous one ended; a gap is reported before a wrong total. (Lean model: `DriverSnapshot`.)"""
+    expected = 0
+    for offset, span in spans:
+        if offset != expected:
+            return "piece_gap"
+        expected += span
+    return None if expected == size else "piece_sum"
+
+
 def pieces_of(path: str, entry: Mapping[str, object]) -> tuple[str, tuple[Piece, ...]]:
     """(kind, pieces) of one tree entry, with the contiguity checks. Raises `integrity_failed` on any gap, overlap
     or a total that is not the file's size.
@@ -129,18 +140,15 @@ def pieces_of(path: str, entry: Mapping[str, object]) -> tuple[str, tuple[Piece,
             offset += piece_size
         kind = "layered"
     elif chunks:
-        out = []
-        offset = 0
-        for piece_hash, piece_size, piece_offset, _ in sorted(_rows(path, chunks, offsets=True), key=lambda r: r[2]):
-            if piece_offset != offset:
-                raise _fail("integrity_failed", f"'{path}' pieces leave a gap or overlap at byte {offset}", "piece_gap")
-            out.append(Piece(piece_hash, piece_offset, piece_size))
-            offset += piece_size
+        out = [Piece(h, o, s) for h, s, o, _ in sorted(_rows(path, chunks, offsets=True), key=lambda r: r[2])]
         kind = "chunked"
     else:
         return "whole", (Piece(digest, 0, size),)
-    if offset != size:
-        raise _fail("integrity_failed", f"'{path}' pieces add up to {offset} bytes, the file has {size}", "piece_sum")
+    problem = cover_problem(size, [(p.offset, p.size) for p in out])
+    if problem == "piece_gap":
+        raise _fail("integrity_failed", f"'{path}' pieces leave a gap or overlap", problem)
+    if problem == "piece_sum":
+        raise _fail("integrity_failed", f"'{path}' pieces do not add up to the file's {size} bytes", problem)
     return kind, tuple(out)
 
 
@@ -648,7 +656,7 @@ def dump_signatures() -> str:
 
 
 __all__ = [
-    "CONTRACT_VERSION", "StorageError", "CancelToken", "Piece", "FileEntry", "Snapshot", "Capabilities",
+    "CONTRACT_VERSION", "StorageError", "cover_problem", "CancelToken", "Piece", "FileEntry", "Snapshot", "Capabilities",
     "ObjectSource", "LocalObjects", "Repository", "open_repository", "RemoteObjects", "RemoteRepository", "open_remote",
     "credential_for", "frame_encode", "frame_decode", "user_runtime_dir", "pieces_of", "snapshot_from_commit", "verify_file",
 ]

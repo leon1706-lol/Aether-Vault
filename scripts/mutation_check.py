@@ -55,11 +55,15 @@ TARGETS: dict[str, tuple[str, ...]] = {
     "python/av_server/billing/service.py": ("tests/test_boundaries_money.py", "tests/test_billing.py", "tests/test_gap_billing.py"),
     "python/av_server/accounts.py": ("tests/test_boundaries_money.py", "tests/test_accounts.py", "tests/test_gap_accounts_server.py"),
     "python/av_cli/core.py": ("tests/test_ignore_rules.py", "tests/test_formal_differential_ignore_rules.py"),
+    "python/av_sdk/storage.py": ("tests/test_formal_differential_driver.py", "tests/driver/core/test_storage_contract.py"),
+    **{f"packaging/aether-vault-driver/av_driver/rules/{name}.py": ("tests/test_formal_differential_driver.py", "tests/driver")
+       for name in ("readplan", "hydration", "names", "lifecycle", "ipcauth")},
 }
 # core.py is large; only its ignore-rule functions are in scope.
 ONLY_FUNCTIONS: dict[str, frozenset[str]] = {
     "python/av_cli/core.py": frozenset({"_strip_ignore_trailing_spaces", "_fn_match", "_glob_segments_match", "_parse_gitignore_lines",
                                         "_gitignore_rule_matches", "_is_gitignored", "_matches_avignore"}),
+    "python/av_sdk/storage.py": frozenset({"cover_problem"}),
 }
 COMPARE = {ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE, ast.GtE: ast.Gt, ast.Eq: ast.NotEq, ast.NotEq: ast.Eq}
 ARITHMETIC = {ast.Add: ast.Sub, ast.Sub: ast.Add}
@@ -166,7 +170,7 @@ def run_tests(tests: tuple[str, ...], timeout: float) -> bool:
     """True when the tests pass (the change went unnoticed). A timeout or a crash counts as noticed."""
     command = [sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", "-p", "no:randomly", "--no-header", *[t for t in tests if (ROOT / t).exists()]]
     # The copy must win over the editable install, which points at the real checkout.
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(ROOT), str(ROOT / "python")]), "AV_NO_DAEMON": "1"}
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(ROOT), str(ROOT / "python"), str(ROOT / "packaging" / "aether-vault-driver")]), "AV_NO_DAEMON": "1"}
     try:
         result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, timeout=timeout, check=False)
     except subprocess.TimeoutExpired:

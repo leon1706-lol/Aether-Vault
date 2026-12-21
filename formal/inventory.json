@@ -1114,6 +1114,33 @@
    "stage_tracked": "excluded:io",
    "unstage": "excluded:io"
   },
+  "av_driver": {
+   "driver_version": "excluded:io"
+  },
+  "av_driver.rules.hydration": {
+   "can_serve": "spec:DriverServe",
+   "run": "spec:DriverServe",
+   "step": "spec:DriverServe"
+  },
+  "av_driver.rules.ipcauth": {
+   "classify": "spec:DriverIpcAuth",
+   "decide": "spec:DriverIpcAuth",
+   "prune": "spec:DriverIpcAuth"
+  },
+  "av_driver.rules.lifecycle": {
+   "may_start": "spec:DriverLifecycle",
+   "run": "spec:DriverLifecycle",
+   "step": "spec:DriverLifecycle"
+  },
+  "av_driver.rules.names": {
+   "case_collisions": "spec:DriverPaths",
+   "good_name": "spec:DriverPaths",
+   "good_path": "spec:DriverPaths",
+   "lookup": "spec:DriverPaths"
+  },
+  "av_driver.rules.readplan": {
+   "plan_read": "spec:DriverReadPlan"
+  },
   "av_plugins._shared": {
    "commit_scoped": "excluded:io",
    "filter_existing_files": "excluded:io",
@@ -1148,10 +1175,13 @@
    "_count": "excluded:tested",
    "_epoch": "excluded:tested",
    "_fail": "excluded:tested",
+   "_guarded": "excluded:tested",
    "_is_full_hash": "excluded:tested",
    "_read_range": "excluded:io",
    "_remote_error": "excluded:tested",
    "_rows": "excluded:tested",
+   "_slice_decoded": "excluded:tested",
+   "cover_problem": "spec:DriverSnapshot",
    "credential_for": "excluded:tested",
    "dump_signatures": "excluded:tested",
    "frame_decode": "excluded:tested",

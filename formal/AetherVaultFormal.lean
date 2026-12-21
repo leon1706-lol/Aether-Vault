@@ -36,3 +36,9 @@ import AetherVaultFormal.LeanInventory
 import AetherVaultFormal.Cdc
 import AetherVaultFormal.Plans
 import AetherVaultFormal.Real
+import AetherVaultFormal.DriverReadPlan
+import AetherVaultFormal.DriverSnapshot
+import AetherVaultFormal.DriverServe
+import AetherVaultFormal.DriverPaths
+import AetherVaultFormal.DriverLifecycle
+import AetherVaultFormal.DriverIpcAuth

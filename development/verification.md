@@ -37,6 +37,12 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | signing_canonical | SigningCanonical | test_formal_differential_signing_canonical.py | python/av_cli/signing.py | boundary + mutation |
 | stage_workers | StageWorkers | test_formal_differential_stage_workers.py | python/av_cli/stage_math.py | |
 | update_check | UpdateCheck | test_formal_differential_update_check.py | python/av_cli/update_check.py | |
+| driver_read_plan | DriverReadPlan | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/readplan.py | mutation |
+| driver_snapshot | DriverSnapshot | test_formal_differential_driver.py | python/av_sdk/storage.py (cover_problem) | mutation |
+| driver_serve | DriverServe | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/hydration.py | mutation |
+| driver_paths | DriverPaths | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/names.py | mutation |
+| driver_lifecycle | DriverLifecycle | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/lifecycle.py | mutation |
+| driver_ipc_auth | DriverIpcAuth | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/ipcauth.py | mutation |
 <!-- /AV:MATRIX -->
 
 Specs without a generated-case differential test (their Python is checked by property tests instead, listed in

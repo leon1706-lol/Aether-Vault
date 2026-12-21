@@ -148,7 +148,7 @@ disallow_incomplete_defs = false
 warn_return_any = false
 
 [tool.coverage.run]
-source = ["python", "scripts"]
+source = ["python", "scripts", "packaging/aether-vault-driver/av_driver"]
 # Branch coverage is measured and ratcheted; line coverage is the gate (see `fail_under`).
 branch = true
 # The server awaits the database through greenlets; without this the older tracer (Python < 3.14) loses those lines.
@@ -169,6 +169,7 @@ omit = [
 # Subprocess data records absolute paths (runner checkout dirs); `coverage combine` folds them onto the repo-relative names.
 python = ["python/", "*/python/", "*\\python\\"]
 scripts = ["scripts/", "*/scripts/", "*\\scripts\\"]
+driver = ["packaging/aether-vault-driver/av_driver/", "*/packaging/aether-vault-driver/av_driver/", "*\\packaging\\aether-vault-driver\\av_driver\\"]
 
 [tool.coverage.report]
 # Data from other checkouts can still name generated files that do not exist here; keep them out of the reports.
