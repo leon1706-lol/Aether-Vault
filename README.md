@@ -858,7 +858,7 @@ Optional AV Driver: open any version as a folder, with a shared verified cache. 
 - **`capabilities`:** What AV Driver can do here, by layer: the Driver, the edition, this repository and its remote.
 - **`configure`:** Choose a profile or set single limits.
 - **`disable`:** Disable the named modules, or all of AV Driver without names.
-- **`doctor`:** Check this machine and say what to do about each problem.
+- **`doctor`:** Check this machine in seven areas (repository, remote, permissions, cache, filesystem adapter, versions, storage...
 - **`enable`:** Enable AV Driver, or only the named modules.
 - **`install`:** Install AV Driver.
 - **`logs`:** Show the end of the runtime's log.

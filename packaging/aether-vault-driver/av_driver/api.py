@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import shutil
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
 from av_driver import driver_version
 from av_driver.core import config as config_mod
+from av_driver.core import autostart, ipc
 from av_driver.core import modules as catalogue
 from av_driver.core import runtime as runtime_mod
 from av_driver.core import state as state_mod
@@ -26,7 +29,7 @@ def status() -> dict[str, Any]:
                limits=config_mod.effective_limits(config), settings=config_mod.effective_settings(config),
                native=native_available(), filesystem=filesystem_drivers())
     endpoint = runtime_mod.running()
-    out.update(running=endpoint is not None, pid=endpoint["pid"] if endpoint else None)
+    out.update(running=endpoint is not None, pid=endpoint["pid"] if endpoint else None, login_entry=autostart.is_enabled())
     return out
 
 
@@ -61,6 +64,7 @@ def uninstall(purge_cache: bool = False) -> dict[str, Any]:
     import shutil
 
     runtime_mod.stop_runtime()
+    autostart.remove()
     state_mod.uninstall()
     home = driver_home()
     removed = []
@@ -140,7 +144,12 @@ def switch_on() -> dict[str, Any]:
 
 
 def configure(profile: str | None = None, sets: dict[str, str] | None = None) -> dict[str, Any]:
-    config_mod.configure(profile=profile, sets=sets)
+    config = config_mod.configure(profile=profile, sets=sets)
+    if sets and "start_at_login" in sets:
+        if config["settings"].get("start_at_login"):
+            autostart.enable()
+        else:
+            autostart.remove()
     return status()
 
 
@@ -175,34 +184,106 @@ def capabilities(edition: str = "lite", repository_ok: bool | None = None, remot
     out = []
     for name, layers, note in rows:
         present = {k: v for k, v in layers.items() if v is not None}
-        if repo_level is not None and "repository" not in present and name == "mount":
-            present["repository"] = repo_level
         out.append({"name": name, "layers": present, "effective": capability.effective(list(present.values())), "note": note})
     return {"driver": {"version": driver_version(), "state": state_mod.summary(state)["state"], "modules": list(state["modules"]),
                        "native": native_available(), "filesystem": filesystem_drivers()}, "capabilities": out}
 
 
-def doctor() -> dict[str, Any]:
-    """Named checks with the next step for each failure. `ok` is true when nothing that matters is wrong."""
+CLASSES = ("local repository", "remote connectivity", "permissions", "cache", "filesystem adapter", "version compatibility", "storage format")
+
+
+def doctor(context: dict[str, Any] | None = None, fix: bool = False) -> dict[str, Any]:
+    """Named checks in the seven problem classes, each with the next step. `context` is what the command line knows and the
+    Driver may not look up itself: `repository` (None, or {compatible, problem}), `remote` (None, or {status, url, version}),
+    `lite_version`. `fix` clears what is safe to clear: a stale runtime endpoint and lock, and old partial downloads.
+    `ok` is true when nothing that matters is wrong."""
+    context = context or {}
     checks: list[dict[str, Any]] = []
 
-    def check(name: str, ok: bool, detail: str, fix: str = "") -> None:
-        checks.append({"name": name, "ok": ok, "detail": detail, "fix": fix})
+    def check(kind: str, name: str, ok: bool, detail: str, fixit: str = "", blocking: bool = True) -> None:
+        checks.append({"class": kind, "name": name, "ok": ok, "detail": detail, "fix": fixit, "blocking": blocking})
 
     state = state_mod.load()
     installed = state["phase"] != "not_installed"
-    check("installed", installed, "AV Driver is installed" if installed else "AV Driver is not enabled on this machine",
-          "" if installed else "av driver install")
+    check("version compatibility", "installed", installed, "AV Driver is installed" if installed else "AV Driver is not enabled on this machine",
+          "" if installed else "av driver install", blocking=False)
     try:
-        config_mod.load()
-        check("configuration", True, "configuration is valid")
+        config = config_mod.load()
+        check("version compatibility", "configuration", True, "configuration is valid")
     except DriverError as error:
-        check("configuration", False, str(error), "pip install -U aether-vault-driver")
-    check("native", native_available(), "the compiled part is present" if native_available() else "the compiled part is missing",
-          "" if native_available() else "reinstall aether-vault-driver from a wheel for this platform")
+        config = config_mod.default_config()
+        check("version compatibility", "configuration", False, str(error), "pip install -U aether-vault-driver")
+    check("version compatibility", "switch", not state["off"], "switched on" if not state["off"] else "switched off", "" if not state["off"] else "av driver on")
+    lite = context.get("lite_version")
+    if lite and lite != "dev":
+        parts = [int(p) for p in lite.split(".")[:2] if p.isdigit()]
+        fits = len(parts) == 2 and (parts[0], parts[1]) >= (1, 15) and parts[0] < 2
+        check("version compatibility", "AV Lite", fits, f"AV Lite {lite} is inside this Driver's range" if fits else f"AV Lite {lite} is outside >=1.15,<2",
+              "" if fits else "pip install -U aether-vault-lite", blocking=False)
+    endpoint = runtime_mod.running()
+    if endpoint is not None:
+        same = endpoint.get("driver") == driver_version() and endpoint.get("protocol") == 1
+        check("version compatibility", "runtime", same, "the running runtime matches this Driver" if same else
+              f"the running runtime is {endpoint.get('driver')} (protocol {endpoint.get('protocol')}), this is {driver_version()}", "" if same else "av driver restart")
+    from av_sdk.storage import CONTRACT_VERSION
+
+    check("storage format", "storage contract", True, f"storage contract {CONTRACT_VERSION[0]}.{CONTRACT_VERSION[1]}", blocking=False)
+    repository = context.get("repository")
+    if repository is None:
+        check("local repository", "repository", True, "no repository here; nothing to check", blocking=False)
+    else:
+        check("local repository", "repository", bool(repository.get("compatible")), "the repository is readable" if repository.get("compatible") else str(repository.get("problem")),
+              "" if repository.get("compatible") else "update aether-vault to open this repository")
+        check("storage format", "repository format", bool(repository.get("compatible")), "the repository's storage format is supported" if repository.get("compatible")
+              else "the repository uses a storage-format capability this version does not know", "" if repository.get("compatible") else "pip install -U aether-vault-lite")
+    remote = context.get("remote")
+    if remote is None:
+        check("remote connectivity", "remote", True, "no remote configured", blocking=False)
+    else:
+        reachable = remote.get("status") == "reachable"
+        check("remote connectivity", "remote", reachable, f"{remote.get('url')} answers" if reachable else f"{remote.get('url')} did not answer",
+              "" if reachable else "check the network or the registry; cached data keeps working offline", blocking=False)
+        if reachable and "driver" in remote:
+            has = bool(remote["driver"])
+            check("storage format", "registry support", has, "the registry reads single ranges and batches" if has else "the registry is older: pieces are read whole",
+                  "" if has else "update the registry for partial reads", blocking=False)
+    home = driver_home()
+    home.mkdir(parents=True, exist_ok=True)
+    try:
+        probe = home / ".probe"
+        probe.write_bytes(b"x")
+        probe.unlink()
+        check("permissions", "driver folder", True, f"{home} is writable")
+    except OSError as error:
+        check("permissions", "driver folder", False, f"{home} is not writable: {error}", "fix the folder's permissions")
+    secret = ipc.run_dir() / "secret"
+    if secret.is_file() and sys.platform != "win32":
+        mode = secret.stat().st_mode & 0o077
+        check("permissions", "runtime secret", mode == 0, "only you can read the runtime secret" if mode == 0 else "other users can read the runtime secret",
+              "" if mode == 0 else f"chmod 600 {secret}")
+    cache = home / "cache"
+    free_gb = shutil.disk_usage(home).free / 2**30
+    need = config_mod.effective_limits(config).get("min_free_gb", 0)
+    check("cache", "free disk", free_gb >= need, f"{free_gb:.0f} GB free", "" if free_gb >= need else f"free at least {need} GB", blocking=False)
+    quarantine = cache / "quarantine"
+    damaged = len(list(quarantine.iterdir())) if quarantine.is_dir() else 0
+    check("cache", "quarantine", damaged == 0, "no damaged cache entries" if not damaged else f"{damaged} damaged cache entries were set aside",
+          "" if not damaged else "av driver cache verify", blocking=False)
     drivers = filesystem_drivers()
     found = [name for name, there in drivers.items() if there]
-    check("filesystem driver", bool(found), f"found: {', '.join(found)}" if found else f"none of {', '.join(drivers)} is installed",
-          "" if found else "av driver install --filesystem")
-    check("switch", not state["off"], "switched on" if not state["off"] else "switched off", "" if not state["off"] else "av driver on")
-    return {"ok": all(c["ok"] for c in checks if c["name"] in ("configuration", "switch")), "checks": checks}
+    check("filesystem adapter", "filesystem driver", bool(found), f"found: {', '.join(found)}" if found else f"none of {', '.join(drivers)} is installed",
+          "" if found else "av driver install --filesystem", blocking=False)
+    check("filesystem adapter", "compiled part", native_available(), "the compiled part is present" if native_available() else "the compiled part is missing",
+          "" if native_available() else "reinstall aether-vault-driver from a wheel for this platform", blocking=False)
+    fixed: list[str] = []
+    if fix:
+        if endpoint is None and ((ipc.run_dir() / "endpoint.json").exists() or runtime_mod.lock_path().exists()):
+            runtime_mod.stop_runtime()
+            fixed.append("removed a stale runtime endpoint and lock")
+        partial = cache / "partial"
+        old = [p for p in partial.iterdir() if time.time() - p.stat().st_mtime > 3600] if partial.is_dir() else []
+        for item in old:
+            item.unlink()
+        if old:
+            fixed.append(f"removed {len(old)} old partial downloads")
+    return {"ok": all(c["ok"] for c in checks if c["blocking"]), "classes": list(CLASSES), "checks": checks, "fixed": fixed}

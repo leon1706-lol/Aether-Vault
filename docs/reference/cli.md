@@ -2066,7 +2066,7 @@ Commands:
   capabilities  What AV Driver can do here, by layer: the Driver, the edition, this repository...
   configure     Choose a profile or set single limits.
   disable       Disable the named modules, or all of AV Driver without names.
-  doctor        Check this machine and say what to do about each problem.
+  doctor        Check this machine in seven areas (repository, remote, permissions, cache,...
   enable        Enable AV Driver, or only the named modules.
   install       Install AV Driver.
   logs          Show the end of the runtime's log.
@@ -2129,9 +2129,11 @@ Edition: AV Lite
 ```text
 Usage: av driver doctor [OPTIONS]
 
-  Check this machine and say what to do about each problem.
+  Check this machine in seven areas (repository, remote, permissions, cache, filesystem adapter,
+  versions, storage format) and say what to do about each problem.
 
 Options:
+  --fix   Clear what is safe to clear: a stale runtime endpoint and old partial downloads.
   --help  Show this message and exit.
 ```
 

@@ -3968,8 +3968,18 @@
     "driver",
     "doctor"
    ],
-   "help": "Check this machine and say what to do about each problem.",
-   "params": [],
+   "help": "Check this machine in seven areas (repository, remote, permissions, cache, filesystem adapter, versions, storage format) and say what to do about each problem.",
+   "params": [
+    {
+     "name": "fix",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--fix",
+     "help": "Clear what is safe to clear: a stale runtime endpoint and old partial downloads."
+    }
+   ],
    "destructive": false,
    "bridge": true,
    "section": "Operations",

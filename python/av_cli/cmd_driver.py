@@ -254,8 +254,24 @@ def _remote_driver_block(url: str) -> dict:
 
 
 @driver.command("doctor")
-def driver_doctor() -> None:
-    """Check this machine and say what to do about each problem."""
-    data = require_driver().doctor()
-    lines = [f"{'ok  ' if c['ok'] else 'FAIL'} {c['name']}: {c['detail']}" + (f"  -> {c['fix']}" if c["fix"] else "") for c in data["checks"]]
+@click.option("--fix", is_flag=True, help="Clear what is safe to clear: a stale runtime endpoint and old partial downloads.")
+def driver_doctor(fix: bool) -> None:
+    """Check this machine in seven areas (repository, remote, permissions, cache, filesystem adapter, versions, storage
+    format) and say what to do about each problem."""
+    from .cmd_capabilities import remote_layer, repository_layer
+    from .fsutil import get_version
+
+    api = require_driver()
+    repo_root = find_repo_root()
+    remote = remote_layer(repo_root)
+    context = {"repository": repository_layer(repo_root), "remote": remote, "lite_version": get_version()}
+    if remote is not None and remote["status"] == "reachable":
+        context["remote"] = {**remote, "driver": _remote_driver_block(remote["url"])}
+    data = _guard(lambda: api.doctor(context, fix=fix))
+    lines = []
+    for kind in data["classes"]:
+        rows = [c for c in data["checks"] if c["class"] == kind]
+        lines.append(f"{kind}:")
+        lines += [f"  {'ok  ' if c['ok'] else 'FAIL'} {c['name']}: {c['detail']}" + (f"  -> {c['fix']}" if c["fix"] else "") for c in rows]
+    lines += [f"fixed: {item}" for item in data["fixed"]]
     _show(data, "driver doctor", lines)

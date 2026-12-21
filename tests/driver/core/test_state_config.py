@@ -198,3 +198,57 @@ def test_api_configure_returns_the_new_status_and_doctor_names_a_newer_config(dr
     config.config_path().write_text('{"version": 9}')
     report = {c["name"]: c for c in api.doctor()["checks"]}
     assert not report["configuration"]["ok"] and "newer" in report["configuration"]["detail"]
+
+
+@pytest.fixture
+def fake_home(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setattr("pathlib.Path.home", lambda: home)
+    calls = []
+    from av_driver.core import autostart
+
+    monkeypatch.setattr(autostart.subprocess, "run", lambda command, **kw: calls.append(command))
+    return home, calls
+
+
+@pytest.mark.parametrize("platform", ["linux", "darwin"])
+def test_start_at_login_writes_one_user_file_and_removes_it(fake_home, monkeypatch, platform):
+    from av_driver.core import autostart
+
+    home, calls = fake_home
+    monkeypatch.setattr(autostart.sys, "platform", platform)
+    assert autostart.is_enabled() is False and autostart.remove() is False
+    assert api.configure(sets={"start_at_login": "true"})["login_entry"] is True
+    path = autostart.agent_path() if platform == "darwin" else autostart.unit_path()
+    text = path.read_text()
+    assert "av_driver.core.runtime" in text and str(home) in str(path)
+    assert ("RunAtLoad" in text) == (platform == "darwin")
+    assert (any("enable" in c for c in calls)) == (platform != "darwin")
+    assert api.configure(sets={"start_at_login": "false"})["login_entry"] is False and not path.exists()
+    api.configure(sets={"start_at_login": "true"})
+    api.uninstall()
+    assert not path.exists() and api.status()["login_entry"] is False
+
+
+def test_a_missing_systemctl_does_not_break_start_at_login(fake_home, monkeypatch):
+    from av_driver.core import autostart
+
+    monkeypatch.setattr(autostart.sys, "platform", "linux")
+    monkeypatch.setattr(autostart.subprocess, "run", lambda *a, **k: (_ for _ in ()).throw(FileNotFoundError("systemctl")))
+    autostart.enable()
+    assert autostart.is_enabled() is True
+    assert autostart.remove() is True
+
+
+def test_the_login_command_uses_the_windowless_python_on_windows(tmp_path, monkeypatch):
+    from av_driver.core import autostart
+
+    python = tmp_path / "python.exe"
+    python.write_bytes(b"")
+    (tmp_path / "pythonw.exe").write_bytes(b"")
+    monkeypatch.setattr(autostart.sys, "executable", str(python))
+    monkeypatch.setattr(autostart.sys, "platform", "win32")
+    assert autostart.command()[0].endswith("pythonw.exe")
+    (tmp_path / "pythonw.exe").unlink()
+    assert autostart.command()[0].endswith("python.exe")

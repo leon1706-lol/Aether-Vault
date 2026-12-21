@@ -1138,6 +1138,17 @@
    "switch_on": "excluded:tested",
    "uninstall": "excluded:io"
   },
+  "av_driver.core.autostart": {
+   "_launchd_text": "excluded:tested",
+   "_systemctl": "excluded:io",
+   "_systemd_text": "excluded:tested",
+   "agent_path": "excluded:io",
+   "command": "excluded:io",
+   "enable": "excluded:io",
+   "is_enabled": "excluded:io",
+   "remove": "excluded:io",
+   "unit_path": "excluded:io"
+  },
   "av_driver.core.config": {
    "_valid_limit": "spec:DriverConfig",
    "_valid_setting": "excluded:tested",
