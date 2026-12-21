@@ -309,3 +309,17 @@ def test_rebuilding_ignores_leftovers_that_are_not_objects(cache, tmp_path):
     (cache.path_of(digest).parent / "half.tmp.1.2").write_bytes(b"x")
     (cache.root / "objects" / "ab" / "dir").mkdir(parents=True)
     assert cache.rebuild_index() == 1
+
+
+def test_nothing_says_an_object_is_cached_once_it_is_gone(cache, tmp_path, clock):
+    """Found by a real run: grants outlived the object, so a warm-up believed damaged data was still there."""
+    gone, damaged, dropped, missing = (put(cache, tmp_path, bytes([k]) * 600) for k in (1, 2, 3, 4))
+    cache.path_of(damaged).write_bytes(b"\x09" * 600)
+    cache.path_of(missing).unlink()
+    cache._checked.clear()
+    assert cache.verify_all()["damaged"] == [damaged]
+    assert cache.open("a", missing) is None
+    cache.evict(0)
+    for digest in (gone, damaged, dropped, missing):
+        assert cache.may_read("a", digest) is False
+    assert cache.stats()["grants"] == 0

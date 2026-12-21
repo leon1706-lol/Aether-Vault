@@ -197,7 +197,7 @@ class Cache:
             path = self.path_of(digest)
             row = self._db.execute("select size,mtime_ns from objects where digest=?", (digest,)).fetchone()
             if row is None or not path.is_file():
-                self._db.execute("delete from objects where digest=?", (digest,))
+                self._forget(digest)
                 return None
             if not self._trusted(digest, path, row):
                 self._quarantine(digest, path)
@@ -219,6 +219,11 @@ class Cache:
             self._checked.add(digest)
         return ok
 
+    def _forget(self, digest: str) -> None:
+        """The object is gone from disk: its row and every grant for it go too, so nobody is told it is cached."""
+        self._db.execute("delete from objects where digest=?", (digest,))
+        self._db.execute("delete from grants where digest=?", (digest,))
+
     def _release(self, digest: str) -> None:
         with self._lock:
             left = self._leases.get(digest, 0) - 1
@@ -233,7 +238,7 @@ class Cache:
         with contextlib.suppress(OSError):
             path.replace(target)
         path.unlink(missing_ok=True)
-        self._db.execute("delete from objects where digest=?", (digest,))
+        self._forget(digest)
 
     # -- pins and priorities ------------------------------------------------------------------------------------
 
@@ -266,7 +271,7 @@ class Cache:
             for digest in dropped:
                 self.path_of(digest).unlink(missing_ok=True)
                 self._checked.discard(digest)
-                self._db.execute("delete from objects where digest=?", (digest,))
+                self._forget(digest)
             return dropped
 
     # -- upkeep -------------------------------------------------------------------------------------------------
@@ -280,7 +285,7 @@ class Cache:
             with self._lock:
                 path = self.path_of(digest)
                 if not path.is_file():
-                    self._db.execute("delete from objects where digest=?", (digest,))
+                    self._forget(digest)
                     report["missing"].append(digest)
                     continue
                 report["checked"] += 1
