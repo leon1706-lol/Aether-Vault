@@ -14,6 +14,7 @@ pytestmark = pytest.mark.skipif(
 from click.testing import CliRunner  # noqa: E402
 
 from av_cli.main import cli  # noqa: E402
+from av_driver.errors import DriverError  # noqa: E402
 from av_driver.fs.adapters.windows import DokanAdapter  # noqa: E402
 from av_driver.fs.manager import MountManager  # noqa: E402
 
@@ -75,3 +76,32 @@ def test_overlay_mount_edits_and_commits(project):
     assert sorted(os.listdir(point)) == ["a.txt", "new.txt", "sub"] and open(point / "new.txt", "rb").read() == b"created on windows"
     assert (repo / "a.txt").read_bytes() == b"hello vault\n" and done["branch"] == "ovl"
     manager.unmount("rw")
+
+
+def test_names_windows_cannot_show_fail_the_mount_or_are_renamed(project):
+    manager, repo, point = project
+    import json
+
+    commit = json.loads(next((repo / ".av" / "commits").glob("*.json")).read_text())
+    entry = commit["tree"]["a.txt"]
+    from av_sdk import storage
+
+    tree = storage.open_repository(repo)
+    snapshot = tree.resolve("HEAD")
+    one = snapshot.files["a.txt"]
+    from dataclasses import replace
+
+    odd = replace(snapshot, files={"a.txt": one, "A.TXT": one, "nul": one})
+    spec = {"path": str(point), "repo": {"kind": "local", "root": str(repo)}, "name": "odd"}
+    assert entry["size"] == 12
+    with pytest.MonkeyPatch.context() as patched:
+        patched.setattr(type(tree), "resolve", lambda self, ref, **kw: odd)
+        with pytest.raises(DriverError) as caught:
+            manager.mount(spec)
+        assert caught.value.reason == "mount_failed" and "--rename-conflicts" in str(caught.value)
+        with pytest.raises(DriverError):
+            manager.mount({**spec, "mode": "overlay", "rename_conflicts": True})
+        done = manager.mount({**spec, "rename_conflicts": True})
+    assert done["renamed"] == 2 and sorted(os.listdir(point)) == ["A.TXT", "a (2).txt", "nul_"]
+    assert open(point / "nul_", "rb").read() == b"hello vault\n"
+    manager.unmount("odd")

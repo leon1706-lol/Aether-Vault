@@ -342,6 +342,7 @@ def operations_for(host: MountHost, ready: Callable[[], None], load: Any = None)
 
 class DokanAdapter:
     name = "dokany"
+    naming = "windows"
 
     def __init__(self) -> None:
         self._handles: dict[str, Any] = {}

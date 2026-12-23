@@ -7,6 +7,7 @@ import os
 import threading
 import time
 import uuid
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +18,7 @@ from av_driver.cache.store import Cache
 from av_driver.core import config as config_mod
 from av_driver.core.files import atomic_write_json, driver_home, read_versioned
 from av_driver.errors import DriverError
-from av_driver.fs import mountpoint
+from av_driver.fs import mountpoint, naming
 from av_driver.fs.adapters import Adapter, default_adapter
 from av_driver.fs.host import MountHost
 from av_driver.fs.overlay import Overlay
@@ -52,6 +53,19 @@ def open_repo(repo: dict[str, Any]) -> tuple[Any, str]:  # noqa: D401
         who = hashlib.sha256(f"{repo['url']}|{remote.project_id}|{token or ''}".encode()).hexdigest()[:24]
         return remote, f"remote:{who}"
     raise DriverError("validation", "the repository must be a local folder or a registry project")
+
+
+def _showable(snapshot: Any, system: str, rename: bool, mode: str) -> tuple[Any, int]:
+    """The snapshot with the names this system can show, and how many were changed. Without `rename` a name that cannot be
+    shown fails the mount; an overlay never renames, because its commit would carry the changed names."""
+    shown, problems = naming.plan(snapshot.files, system)
+    if not problems:
+        return snapshot, 0
+    if not rename or mode != "read-only":
+        hint = "add --rename-conflicts to show them under changed names" if mode == "read-only" else "a writable mount cannot rename them"
+        more = f" and {len(problems) - 10} more" if len(problems) > 10 else ""
+        raise DriverError("mount_failed", f"this system cannot show the version as it is: {'; '.join(problems[:10])}{more}. {hint[0].upper()}{hint[1:]}.")
+    return replace(snapshot, files={shown[path]: entry for path, entry in snapshot.files.items()}), len(problems)
 
 
 class Mounted:
@@ -92,6 +106,7 @@ class MountManager:
         ref = spec.get("ref") or "HEAD"
         snapshot = (repository.resolve(ref, allow_unverified=bool(spec.get("allow_unverified_commit")))
                     if repo.get("kind") == "remote" else repository.resolve(ref))
+        snapshot, renamed = _showable(snapshot, getattr(adapter, "naming", "posix"), bool(spec.get("rename_conflicts")), mode)
         config = config_mod.load()
         limits, settings = config_mod.effective_limits(config), config_mod.effective_settings(config)
         cache = Cache(driver_home() / "cache", budget_bytes=int(limits["disk_cache_gb"] * 2**30), verify=str(settings["cache.verify"]),
@@ -109,7 +124,7 @@ class MountManager:
             host = MountHost(snapshot, service, ranged)
         record = {"id": mount_id, "path": os.path.abspath(path), "name": spec.get("name"), "labels": spec.get("labels") or [],
                   "repo": repo.get("root") or repo.get("url"), "project": repo.get("project"), "ref": spec.get("ref") or "HEAD",
-                  "commit": snapshot.commit, "mode": mode, "adapter": adapter.name, "started": time.time()}
+                  "commit": snapshot.commit, "mode": mode, "adapter": adapter.name, "renamed": renamed, "started": time.time()}
         mounted = Mounted(record, host, engine, cache, repository, adapter)
         mounted.local_root = repo.get("root") if repo.get("kind") == "local" else spec.get("into")
 

@@ -33,6 +33,37 @@ create table if not exists quotas(scope text primary key, bytes integer not null
 """
 
 
+class _Rows(list):  # type: ignore[type-arg]
+    """A statement's rows, already fetched, so no cursor is ever shared between threads."""
+
+    def fetchone(self) -> Any:
+        return self[0] if self else None
+
+    def fetchall(self) -> list[Any]:
+        return list(self)
+
+
+class _Index:
+    """The cache's one SQLite connection. Every statement runs and fetches under the lock: a connection used by two threads at
+    once raises `InterfaceError` or returns another statement's rows."""
+
+    def __init__(self, path: Path, lock: threading.RLock) -> None:
+        self._lock = lock
+        self._connection = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
+
+    def execute(self, sql: str, parameters: tuple[Any, ...] = ()) -> _Rows:
+        with self._lock:
+            return _Rows(self._connection.execute(sql, parameters).fetchall())
+
+    def executescript(self, script: str) -> None:
+        with self._lock:
+            self._connection.executescript(script)
+
+    def close(self) -> None:
+        with self._lock:
+            self._connection.close()
+
+
 def _hash_file(path: Path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as handle:
@@ -73,7 +104,7 @@ class Cache:
         self.root.mkdir(parents=True, exist_ok=True)
         for sub in ("objects", "partial", "quarantine"):
             (self.root / sub).mkdir(exist_ok=True)
-        self._db = sqlite3.connect(self.root / "index.sqlite", check_same_thread=False, isolation_level=None)
+        self._db = _Index(self.root / "index.sqlite", self._lock)
         try:
             self._db.execute("pragma journal_mode=wal")
             self._db.executescript(_SCHEMA)
@@ -94,7 +125,7 @@ class Cache:
         self._db.close()
         for suffix in ("", "-wal", "-shm"):
             (self.root / f"index.sqlite{suffix}").unlink(missing_ok=True)
-        self._db = sqlite3.connect(self.root / "index.sqlite", check_same_thread=False, isolation_level=None)
+        self._db = _Index(self.root / "index.sqlite", self._lock)
         self._db.execute("pragma journal_mode=wal")
         self._db.executescript(_SCHEMA)
 

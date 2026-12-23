@@ -1281,6 +1281,7 @@
    "to_filetime": "excluded:tested"
   },
   "av_driver.fs.manager": {
+   "_showable": "excluded:tested",
    "mounts_path": "excluded:io",
    "open_repo": "excluded:third-party",
    "read_records": "excluded:tested",
@@ -1290,6 +1291,12 @@
    "_inside": "excluded:io",
    "_is_link": "excluded:io",
    "problem": "excluded:io"
+  },
+  "av_driver.fs.naming": {
+   "_fold": "excluded:tested",
+   "_numbered": "excluded:tested",
+   "_shown": "excluded:tested",
+   "plan": "excluded:tested"
   },
   "av_driver.fs.overlay": {
    "_join": "excluded:tested",

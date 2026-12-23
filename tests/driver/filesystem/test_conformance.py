@@ -1,0 +1,207 @@
+"""One behaviour on every filesystem adapter, checked through ordinary file calls: Dokany on Windows, FUSE on Linux and macOS.
+Runs wherever an adapter is installed."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import random
+import struct
+import subprocess
+import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
+
+import pytest
+from click.testing import CliRunner
+
+from av_cli.main import cli
+from av_driver.fs.adapters import default_adapter
+from av_driver.fs.manager import MountManager
+
+adapter_found = default_adapter()
+pytestmark = pytest.mark.skipif(adapter_found is None, reason="needs a filesystem driver (Dokany or fuse3)")
+
+LONG = "/".join([f"long-folder-{n}-" + "x" * 25 for n in range(3)]) + "/leaf.txt"  # deep, within Windows' classic 260 characters
+NAMES = ["caf\u00e9.txt", "\u65e5\u672c\u8a9e.txt", "with space & (brackets).txt", LONG]
+
+
+def av(*args):
+    result = CliRunner().invoke(cli, list(args))
+    assert result.exit_code == 0, result.output
+
+
+def safetensors(layers: dict[str, bytes]) -> bytes:
+    header, offset = {}, 0
+    for name, data in layers.items():
+        header[name] = {"dtype": "U8", "shape": [len(data)], "data_offsets": [offset, offset + len(data)]}
+        offset += len(data)
+    text = json.dumps(header).encode()
+    return struct.pack("<Q", len(text)) + text + b"".join(layers.values())
+
+
+@pytest.fixture(scope="module")
+def committed(tmp_path_factory):
+    """A repository with a layered file, a chunked file, an empty file, many small files and awkward names."""
+    repo = tmp_path_factory.mktemp("conformance")
+    rng = random.Random(7)
+    files = {
+        "model.safetensors": safetensors({f"layer{n}": rng.randbytes(200_000 + n) for n in range(12)}),
+        "weights.pt": rng.randbytes(9_000_000),
+        "empty.txt": b"",
+        **{f"many/{n:04d}.txt": f"file {n}\n".encode() for n in range(1000)},
+        **{name: name.encode("utf-8") for name in NAMES},
+    }
+    with pytest.MonkeyPatch.context() as patched:
+        patched.chdir(repo)
+        patched.setenv("AV_NO_DAEMON", "1")
+        av("init", "--mode", "local", "--yes", "--no-repl")
+        config = json.loads((repo / ".av" / "config").read_text())
+        config["lfs_threshold_mb"] = 1
+        (repo / ".av" / "config").write_text(json.dumps(config))
+        for name, data in files.items():
+            (repo / name).parent.mkdir(parents=True, exist_ok=True)
+            (repo / name).write_bytes(data)
+        av("add", ".")
+        av("commit", "-m", "one", "--no-upload")
+    return repo, files
+
+
+@pytest.fixture
+def mounted(committed, tmp_path_factory, monkeypatch):
+    repo, files = committed
+    monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path_factory.mktemp("home")))
+    point = tmp_path_factory.mktemp("point")
+    manager = MountManager(default_adapter(), wait=30)
+    manager.mount({"path": str(point), "repo": {"kind": "local", "root": str(repo)}, "name": "c"})
+    yield manager, point, files, repo
+    manager.unmount_all()
+
+
+def read(path) -> bytes:
+    with open(path, "rb") as handle:
+        return handle.read()
+
+
+def test_every_file_is_listed_with_its_size_and_exact_content(mounted):
+    _manager, point, files, _repo = mounted
+    found = {os.path.relpath(os.path.join(base, name), point).replace(os.sep, "/")
+             for base, _dirs, names in os.walk(point) for name in names}
+    assert found == set(files)
+    for name, data in files.items():
+        assert os.stat(point / name).st_size == len(data), name
+        assert read(point / name) == data, name
+
+
+def test_reads_at_every_piece_boundary_and_past_the_end(mounted):
+    _manager, point, files, repo = mounted
+    from av_sdk import storage
+
+    snapshot = storage.open_repository(repo).resolve("HEAD")
+    for name in ("model.safetensors", "weights.pt"):
+        data, pieces = files[name], snapshot.files[name].pieces
+        assert len(pieces) > 1, name
+        with open(point / name, "rb", buffering=0) as handle:
+            for piece in pieces:
+                for at in (piece.offset - 1, piece.offset, piece.offset + 1):
+                    for length in (1, 7):
+                        if at < 0:
+                            continue
+                        handle.seek(at)
+                        assert handle.read(length) == data[at:at + length], (name, at, length)
+            handle.seek(len(data) - 3)
+            assert handle.read(100) == data[-3:]
+            handle.seek(len(data) + 5)
+            assert handle.read(10) == b""
+
+
+def test_many_threads_and_another_process_read_at_once(mounted):
+    _manager, point, files, _repo = mounted
+    data = files["weights.pt"]
+
+    def slice_of(seed: int) -> bool:
+        rng = random.Random(seed)
+        with open(point / "weights.pt", "rb") as handle:
+            for _ in range(5):
+                at, length = rng.randrange(len(data)), rng.randrange(1, 300_000)
+                handle.seek(at)
+                if handle.read(length) != data[at:at + length]:
+                    return False
+        return True
+
+    with ThreadPoolExecutor(64) as pool:
+        assert all(pool.map(slice_of, range(64)))
+    code = "import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())"
+    out = subprocess.run([sys.executable, "-I", "-c", code, str(point / "weights.pt")], capture_output=True, text=True, timeout=120, check=True)
+    assert out.stdout.strip() == hashlib.sha256(data).hexdigest()
+
+
+def test_a_memory_mapped_file_reads_the_same_bytes(mounted):
+    """Mapped from another process, as any program is: Python keeps its lock while mapping, so the process that serves the mount
+    must not be the one that maps from it."""
+    _manager, point, files, _repo = mounted
+    data = files["model.safetensors"]
+    code = ("import hashlib,mmap,sys\n"
+            "with open(sys.argv[1],'rb') as h, mmap.mmap(h.fileno(),0,access=mmap.ACCESS_READ) as v:\n"
+            "    print(hashlib.sha256(v[:100]+v[-100:]+v[1000000:1000100]+v[:]).hexdigest())\n")
+    out = subprocess.run([sys.executable, "-I", "-c", code, str(point / "model.safetensors")], capture_output=True, text=True, timeout=120)
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.strip() == hashlib.sha256(data[:100] + data[-100:] + data[1_000_000:1_000_100] + data).hexdigest()
+
+
+def test_errors_are_the_ordinary_ones(mounted):
+    _manager, point, _files, _repo = mounted
+    with pytest.raises(FileNotFoundError):
+        read(point / "nothing.txt")
+    with pytest.raises(OSError):
+        os.listdir(point / "empty.txt")
+    with pytest.raises(OSError):
+        read(point / "many")
+    for change in (lambda: (point / "new").write_bytes(b"x"), lambda: os.remove(point / "empty.txt"), lambda: os.mkdir(point / "d")):
+        with pytest.raises(OSError):
+            change()
+
+
+def test_a_branch_that_moves_never_changes_an_open_file(mounted, monkeypatch):
+    _manager, point, files, repo = mounted
+    before = files["many/0001.txt"]
+    with open(point / "many" / "0001.txt", "rb", buffering=0) as handle:
+        monkeypatch.chdir(repo)
+        monkeypatch.setenv("AV_NO_DAEMON", "1")
+        (repo / "many" / "0001.txt").write_bytes(b"changed on the branch\n")
+        try:
+            av("add", "many/0001.txt")
+            av("commit", "-m", "moved", "--no-upload")
+            assert handle.read() == before and read(point / "many" / "0001.txt") == before
+        finally:
+            (repo / "many" / "0001.txt").write_bytes(before)
+            av("add", "many/0001.txt")
+            av("commit", "-m", "back", "--no-upload")
+
+
+def test_unmounting_while_programs_read_ends_cleanly(mounted):
+    manager, point, files, _repo = mounted
+    data, stop, wrong = files["weights.pt"], threading.Event(), []
+
+    def reader():
+        while not stop.is_set():
+            try:
+                got = read(point / "weights.pt")
+            except OSError:
+                return
+            if got != data and got:
+                wrong.append(len(got))
+                return
+
+    threads = [threading.Thread(target=reader, daemon=True) for _ in range(4)]
+    for thread in threads:
+        thread.start()
+    try:
+        manager.unmount("c")
+    finally:
+        stop.set()
+    for thread in threads:
+        thread.join(60)
+    assert not any(thread.is_alive() for thread in threads)
+    assert all(data.startswith(data[:n]) for n in wrong)
+    assert not wrong, f"short reads were returned as whole files: {wrong}"

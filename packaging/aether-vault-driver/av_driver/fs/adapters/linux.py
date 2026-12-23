@@ -134,6 +134,7 @@ def build_operations(host: MountHost) -> Any:
 
 class FuseAdapter:
     name = "fuse3"
+    naming = "macos" if sys.platform == "darwin" else "posix"
 
     def available(self) -> bool:
         import importlib.util
