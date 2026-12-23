@@ -296,3 +296,18 @@ def test_journal_matches_the_lean_model():
         log = [tuple(r) for r in case["input"]["log"]]
         assert ovjournal.recover(log) == case["expected"]["recover"], (index, log)
         assert [list(r) for r in ovjournal.canon(log)] == case["expected"]["canon"], (index, log)
+
+
+def test_gguf_layout_matches_the_lean_model_in_python_and_cpp():
+    import aether_core
+
+    from av_driver.rules.gguflayout import piece_sizes
+
+    cases = load_cases("gguf_layout")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        g = case["input"]
+        args = (g["header_end"], g["alignment"], g["total"], g["offsets"])
+        assert piece_sizes(*args) == case["expected"], (index, g)
+        assert aether_core.gguf_layout(*args) == case["expected"], (index, g)
+    assert any(c["expected"] for c in cases) and any(c["expected"] is None for c in cases)

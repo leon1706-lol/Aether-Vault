@@ -486,6 +486,9 @@
    "narrowed_status": "excluded:io",
    "reset": "excluded:tested"
   },
+  "av_cli.gguf_header": {
+   "tensors": "excluded:tested"
+  },
   "av_cli.graph": {
    "add_parents": "excluded:tested",
    "ensure_external_note": "excluded:io",
@@ -1322,31 +1325,31 @@
    "upload_all": "excluded:io"
   },
   "av_driver.rules.admission": {
-   "admit": "excluded:tested",
-   "pick": "excluded:tested"
+   "admit": "spec:DriverAdmission",
+   "pick": "spec:DriverAdmission"
   },
   "av_driver.rules.bandwidth": {
-   "run": "excluded:tested",
-   "step": "excluded:tested"
+   "run": "spec:DriverBandwidth",
+   "step": "spec:DriverBandwidth"
   },
   "av_driver.rules.blocks": {
-   "layout": "excluded:tested",
-   "list_ok": "excluded:tested",
-   "serve_ok": "excluded:tested"
+   "layout": "spec:DriverBlocks",
+   "list_ok": "spec:DriverBlocks",
+   "serve_ok": "spec:DriverBlocks"
   },
   "av_driver.rules.cacheindex": {
-   "grants_after_rebuild": "excluded:tested",
-   "listed": "excluded:tested",
-   "rebuild": "excluded:tested",
-   "usable": "excluded:tested"
+   "grants_after_rebuild": "spec:DriverIndexRebuild",
+   "listed": "spec:DriverIndexRebuild",
+   "rebuild": "spec:DriverIndexRebuild",
+   "usable": "spec:DriverIndexRebuild"
   },
   "av_driver.rules.capability": {
    "effective": "spec:DriverCapability",
    "negotiate": "spec:DriverCapability"
   },
   "av_driver.rules.coalesce": {
-   "run": "excluded:tested",
-   "step": "excluded:tested"
+   "run": "spec:DriverCoalesce",
+   "step": "spec:DriverCoalesce"
   },
   "av_driver.rules.config": {
    "all_ok": "spec:DriverConfig",
@@ -1354,17 +1357,20 @@
    "limit_ok": "spec:DriverConfig"
   },
   "av_driver.rules.eviction": {
-   "plan": "excluded:tested"
+   "plan": "spec:DriverEvict"
+  },
+  "av_driver.rules.gguflayout": {
+   "piece_sizes": "spec:GgufLayout"
   },
   "av_driver.rules.grants": {
-   "allowed": "excluded:tested",
-   "expire": "excluded:tested",
-   "revoke": "excluded:tested"
+   "allowed": "spec:DriverGrants",
+   "expire": "spec:DriverGrants",
+   "revoke": "spec:DriverGrants"
   },
   "av_driver.rules.hotcopy": {
-   "may_remove": "excluded:tested",
-   "visible": "excluded:tested",
-   "wanted": "excluded:tested"
+   "may_remove": "spec:DriverHotCopy",
+   "visible": "spec:DriverHotCopy",
+   "wanted": "spec:DriverHotCopy"
   },
   "av_driver.rules.hydration": {
    "can_serve": "spec:DriverServe",
@@ -1382,11 +1388,11 @@
    "step": "spec:DriverLifecycle"
   },
   "av_driver.rules.mountstate": {
-   "begin_unmount": "excluded:tested",
-   "finish_unmount": "excluded:tested",
-   "may_start_read": "excluded:tested",
-   "run": "excluded:tested",
-   "step": "excluded:tested"
+   "begin_unmount": "spec:DriverUnmount",
+   "finish_unmount": "spec:DriverUnmount",
+   "may_start_read": "spec:DriverUnmount",
+   "run": "spec:DriverUnmount",
+   "step": "spec:DriverUnmount"
   },
   "av_driver.rules.names": {
    "case_collisions": "spec:DriverPaths",
@@ -1395,34 +1401,34 @@
    "lookup": "spec:DriverPaths"
   },
   "av_driver.rules.overlay": {
-   "apply": "excluded:tested",
-   "diff": "excluded:tested",
-   "gate": "excluded:tested",
-   "run": "excluded:tested",
-   "step": "excluded:tested"
+   "apply": "spec:DriverOverlay",
+   "diff": "spec:DriverOverlay",
+   "gate": "spec:DriverOverlay",
+   "run": "spec:DriverOverlay",
+   "step": "spec:DriverOverlay"
   },
   "av_driver.rules.ovjournal": {
-   "canon": "excluded:tested",
-   "recover": "excluded:tested"
+   "canon": "spec:DriverJournal",
+   "recover": "spec:DriverJournal"
   },
   "av_driver.rules.protect": {
-   "active": "excluded:tested",
-   "kept": "excluded:tested"
+   "active": "spec:DriverJobExpiry",
+   "kept": "spec:DriverJobExpiry"
   },
   "av_driver.rules.readahead": {
-   "window": "excluded:tested"
+   "window": "spec:DriverReadahead"
   },
   "av_driver.rules.readplan": {
    "plan_read": "spec:DriverReadPlan"
   },
   "av_driver.rules.retry": {
-   "ceiling": "excluded:tested",
-   "retryable": "excluded:tested",
-   "schedule": "excluded:tested"
+   "ceiling": "spec:DriverRetry",
+   "retryable": "spec:DriverRetry",
+   "schedule": "spec:DriverRetry"
   },
   "av_driver.rules.verifylevel": {
-   "effective": "excluded:tested",
-   "must_verify": "excluded:tested"
+   "effective": "spec:DriverVerifyLevel",
+   "must_verify": "spec:DriverVerifyLevel"
   },
   "av_plugins._shared": {
    "commit_scoped": "excluded:io",

@@ -17,7 +17,7 @@ so a commit is tamper-evident. Commits can be signed (ed25519) with `av registry
 Objects live under `.av/objects/<hash[:2]>/<hash[2:]>` and are written once. Staging splits artifacts so a small change moves a small
 amount of data:
 
-- **safetensors** files are split per tensor (**layers**), so changing one layer stores one layer.
+- **safetensors** and **GGUF** files are split per tensor (**layers**), so changing one layer stores one layer.
 - **opaque checkpoints** (`.pt`, `.pth`, `.ckpt`) use **content-defined chunking** (CDC, a gear hash): cut points depend only on the bytes
   around them, so inserting data shifts only nearby chunks. The cutter is specified in Lean and checked against the C++ in the test suite.
 - everything else is stored whole, or **pointer-tracked** when above the LFS threshold (`av config`).

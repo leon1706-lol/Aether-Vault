@@ -220,3 +220,18 @@ def test_journal_edges():
     assert j.recover(log + [(1, 0)]) == [1, 2, 3] and j.canon(log) == [(0, 1), (1, 0), (0, 2), (1, 0)]
     assert j.recover(j.canon(log)) == j.recover(log) and j.canon(j.canon(log)) == j.canon(log)
     assert all(j.recover(log[:k]) == j.recover(log)[:len(j.recover(log[:k]))] for k in range(len(log) + 1))
+
+
+def test_gguf_layout_edges():
+    import aether_core
+
+    from av_driver.rules.gguflayout import piece_sizes
+
+    top = 2**64 - 1
+    for args, want in (((40, 32, 200, [0]), [64, 136]), ((64, 32, 200, [0]), [64, 136]), ((40, 32, 200, [64, 0]), [64, 64, 72]),
+                       ((40, 32, 64, [0]), None), ((40, 32, 65, [0]), [64, 1]), ((40, 32, 200, [128]), [192, 8]), ((40, 32, 200, [160]), None),
+                       ((40, 32, 200, [0, 0]), None), ((40, 32, 200, []), None), ((40, 0, 200, [0]), None), ((40, 1, 200, [0]), [40, 160]),
+                       ((0, 32, 200, [0]), None), ((0, 32, 200, [32]), [32, 168]), ((300, 32, 200, [0]), None),
+                       ((40, 32, 200, [1]), None), ((40, 32, top, [top - 31]), None), ((top - 4, 32, top, [0]), None)):
+        assert piece_sizes(*args) == want, args
+        assert aether_core.gguf_layout(*args) == want, args

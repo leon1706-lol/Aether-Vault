@@ -22,6 +22,7 @@ import AetherVaultFormal.DriverPinned
 import AetherVaultFormal.DriverUnmount
 import AetherVaultFormal.DriverOverlay
 import AetherVaultFormal.DriverJournal
+import AetherVaultFormal.GgufLayout
 import Lean.Data.Json
 
 /-!
@@ -609,12 +610,41 @@ def journalCases : Gen Json := do
       ("expected", Json.mkObj [("recover", toJson (recover log)), ("canon", rec2 (canon log))])]]
   return file "driver_journal" ["AetherVaultFormal/DriverJournal.lean"] cases
 
+/-! ### gguf_layout -/
+
+open GgufLayout in
+def ggufCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:2000] do
+    let pick ← nextNat 8
+    let alignment := [1, 2, 4, 8, 32, 0, 3, 32].getD pick 32
+    let headerEnd := (← nextNat 120) + 1
+    let count ← nextNat 6
+    let bend ← nextNat 5
+    let mut offsets : List Nat := []
+    let mut at_ := 0
+    for _ in [0:count] do
+      let step ← nextNat 4
+      let odd ← nextNat 12
+      at_ := at_ + (if bend == 0 then 0 else (step + 1)) * (if alignment == 0 then 1 else alignment)
+      offsets := (if odd == 0 then at_ + 1 else at_) :: offsets
+    let slack ← nextNat 90
+    let total := if bend == 1 then slack * 2 else dataStart headerEnd (if alignment == 0 then 1 else alignment) + at_ + slack
+    let expected := match pieceSizes headerEnd alignment total offsets with
+      | some sizes => toJson sizes
+      | none => Json.null
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("header_end", toJson headerEnd), ("alignment", toJson alignment), ("total", toJson total), ("offsets", toJson offsets)]),
+      ("expected", expected)]]
+  return file "gguf_layout" ["AetherVaultFormal/GgufLayout.lean"] cases
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
    ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases),
    ("driver_retry", retryCases), ("driver_bandwidth", bandwidthCases),
    ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases),
-   ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases), ("driver_readahead", readaheadCases), ("driver_pinned", pinnedCases), ("driver_unmount", unmountCases), ("driver_overlay", overlayCases), ("driver_journal", journalCases)]
+   ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases), ("driver_readahead", readaheadCases), ("driver_pinned", pinnedCases), ("driver_unmount", unmountCases), ("driver_overlay", overlayCases), ("driver_journal", journalCases),
+   ("gguf_layout", ggufCases)]
 
 end AetherVaultFormal.GenDriverCases
 

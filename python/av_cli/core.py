@@ -1807,16 +1807,15 @@ def _compute_stage_result(
         chunks: list[dict] = []
 
         aether_core = _get_aether_core()
-        if (
-            rel_path.endswith(".safetensors")
-            and "no-layer-split" not in attr_flags
-            and aether_core
-        ):
-            if _fused_staging_enabled() and hasattr(aether_core, "stage_safetensors"):
-                logger.info(f"Splitting safetensors layers (fused) for {rel_path}...")
+        kind = {".safetensors": "safetensors", ".gguf": "gguf"}.get(Path(rel_path).suffix.lower())
+        if kind and "no-layer-split" not in attr_flags and aether_core:
+            stage_layers = getattr(aether_core, f"stage_{kind}", None)
+            split_layers = getattr(aether_core, f"split_and_hash_{kind}", None)
+            if _fused_staging_enabled() and stage_layers:
+                logger.info(f"Splitting {kind} layers (fused) for {rel_path}...")
                 try:
                     objects_dir = repo_root / ".av" / "objects"
-                    stage_result = aether_core.stage_safetensors(
+                    stage_result = stage_layers(
                         str(fpath), str(objects_dir), _stage_buffer_cap_bytes()
                     )
                     file_hash = stage_result["whole_hash"]
@@ -1830,10 +1829,10 @@ def _compute_stage_result(
                     layers = []
                     file_hash = None  # must fall through to hash_file_safe() below
 
-            if not layers and hasattr(aether_core, "split_and_hash_safetensors"):
-                logger.info(f"Splitting safetensors layers for {rel_path}...")
+            if not layers and split_layers:
+                logger.info(f"Splitting {kind} layers for {rel_path}...")
                 try:
-                    layer_results = aether_core.split_and_hash_safetensors(str(fpath))
+                    layer_results = split_layers(str(fpath))
                     for lr in layer_results:
                         l_hash = lr["hash"]
                         l_size = lr["size"]
