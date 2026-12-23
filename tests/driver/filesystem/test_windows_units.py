@@ -44,3 +44,45 @@ def test_the_operation_table_has_every_callback_alive(mount):  # noqa: F811
     host, _ = mount
     operations, keep = w.operations_for(host, lambda: None)
     assert len(keep) == 18 and operations.ZwCreateFile and operations.FindFilesWithPattern is None
+
+
+def test_projfs_draining_refuses_data_and_waits_until_windows_is_quiet(mount):  # noqa: F811
+    from av_driver.fs.adapters import projfs
+
+    host, _ = mount
+    provider = projfs.Provider(host)
+    assert provider.find("MODELS\\Deep\\B.TXT")[0] == provider.find("models\\deep\\b.txt")[0]
+    assert provider.notify("models\\deep\\b.txt", projfs.NOTIFY_PRE_DELETE) == projfs.ACCESS_DENIED
+    assert provider.notify("mine.txt", projfs.NOTIFY_PRE_DELETE) == 0 and not provider.added
+    assert provider.notify("mine.txt", projfs.NOTIFY_NEW_FILE) == 0 and provider.added == {"mine.txt"}
+    assert provider.drain(quiet=0.05, limit=5) and provider.draining
+    with pytest.raises(DriverError):
+        provider.read("README.md", 0, 1)
+
+    def busy(_seconds):  # Windows keeps asking
+        import time as _time
+
+        provider.last_call = _time.monotonic()
+
+    assert provider.drain(quiet=0.05, limit=0.05, sleep=busy) is False
+
+
+def test_projfs_removes_only_paths_of_the_version_deepest_first():
+    from av_driver.fs.adapters import projfs
+
+    calls = []
+
+    class System:
+        def SetFileAttributesW(self, path, attributes):
+            return 1
+
+        def DeleteFileW(self, path):
+            calls.append(("file", path))
+            return 0 if path.endswith("dir") else 1
+
+        def RemoveDirectoryW(self, path):
+            calls.append(("dir", path))
+            return 1
+
+    projfs.remove_ours("R", ["dir", "dir\\a"], System())
+    assert [kind for kind, _ in calls] == ["file", "file", "dir"] and calls[0][1].endswith("a") and calls[2][1].endswith("dir")

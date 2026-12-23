@@ -19,8 +19,8 @@ from av_cli.main import cli
 from av_driver.fs.adapters import default_adapter
 from av_driver.fs.manager import MountManager
 
-adapter_found = default_adapter()
-pytestmark = pytest.mark.skipif(adapter_found is None, reason="needs a filesystem driver (Dokany or fuse3)")
+ADAPTERS = [name for name in ("fuse3", "dokany", "projfs") if default_adapter(name) is not None]
+pytestmark = pytest.mark.skipif(not ADAPTERS, reason="needs a filesystem driver (Dokany, ProjFS or fuse3)")
 
 LONG = "/".join([f"long-folder-{n}-" + "x" * 25 for n in range(3)]) + "/leaf.txt"  # deep, within Windows' classic 260 characters
 NAMES = ["caf\u00e9.txt", "\u65e5\u672c\u8a9e.txt", "with space & (brackets).txt", LONG]
@@ -67,12 +67,12 @@ def committed(tmp_path_factory):
     return repo, files
 
 
-@pytest.fixture
-def mounted(committed, tmp_path_factory, monkeypatch):
+@pytest.fixture(params=ADAPTERS)
+def mounted(request, committed, tmp_path_factory, monkeypatch):
     repo, files = committed
     monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path_factory.mktemp("home")))
     point = tmp_path_factory.mktemp("point")
-    manager = MountManager(default_adapter(), wait=30)
+    manager = MountManager(default_adapter(request.param), wait=30)
     manager.mount({"path": str(point), "repo": {"kind": "local", "root": str(repo)}, "name": "c"})
     yield manager, point, files, repo
     manager.unmount_all()
@@ -150,16 +150,21 @@ def test_a_memory_mapped_file_reads_the_same_bytes(mounted):
 
 
 def test_errors_are_the_ordinary_ones(mounted):
-    _manager, point, _files, _repo = mounted
+    manager, point, _files, _repo = mounted
     with pytest.raises(FileNotFoundError):
         read(point / "nothing.txt")
     with pytest.raises(OSError):
         os.listdir(point / "empty.txt")
     with pytest.raises(OSError):
         read(point / "many")
-    for change in (lambda: (point / "new").write_bytes(b"x"), lambda: os.remove(point / "empty.txt"), lambda: os.mkdir(point / "d")):
-        with pytest.raises(OSError):
-            change()
+    # from another process, as any program would: Windows sends ProjFS nothing about the serving process's own changes
+    changes = ["os.remove('empty.txt')", "os.rename('many/0002.txt', 'moved.txt')", "open('many/0003.txt', 'wb').write(b'x')"]
+    if manager.listing()[0]["adapter"] != "projfs":  # ProjFS cannot refuse a program's own new files: a named limit
+        changes += ["open('new', 'wb').write(b'x')", "os.mkdir('d')"]
+    for change in changes:
+        code = f"import os,sys\nos.chdir(sys.argv[1])\ntry:\n    {change}\nexcept OSError:\n    sys.exit(7)\n"
+        out = subprocess.run([sys.executable, "-I", "-c", code, str(point)], capture_output=True, text=True, timeout=60)
+        assert out.returncode == 7, (change, out.returncode, out.stderr)
 
 
 def test_a_branch_that_moves_never_changes_an_open_file(mounted, monkeypatch):
@@ -205,3 +210,27 @@ def test_unmounting_while_programs_read_ends_cleanly(mounted):
     assert not any(thread.is_alive() for thread in threads)
     assert all(data.startswith(data[:n]) for n in wrong)
     assert not wrong, f"short reads were returned as whole files: {wrong}"
+
+
+@pytest.mark.skipif("projfs" not in ADAPTERS, reason="needs Windows Projected File System")
+def test_projfs_leaves_only_what_programs_put_there(committed, tmp_path_factory, monkeypatch):
+    repo, files = committed
+    monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path_factory.mktemp("home")))
+    point = tmp_path_factory.mktemp("projected")
+    manager = MountManager(default_adapter("projfs"), wait=30)
+    spec = {"path": str(point), "repo": {"kind": "local", "root": str(repo)}, "name": "p"}
+    from av_driver.errors import DriverError
+
+    with pytest.raises(DriverError):
+        manager.mount({**spec, "mode": "overlay"})
+    manager.mount(spec)
+    assert read(point / "many" / "0004.txt") == files["many/0004.txt"]
+    (point / "many" / "mine.txt").write_bytes(b"mine")
+    manager.unmount("p")
+    assert os.listdir(point) == ["many"] and os.listdir(point / "many") == ["mine.txt"]
+    os.remove(point / "many" / "mine.txt")
+    os.rmdir(point / "many")
+    manager.mount(spec)  # the folder can be used again
+    assert read(point / "empty.txt") == b""
+    manager.unmount("p")
+    assert os.listdir(point) == []

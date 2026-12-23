@@ -99,6 +99,8 @@ class MountManager:
         adapter = self._adapter or default_adapter(spec.get("adapter"))
         if adapter is None:
             raise DriverError("driver_required", "no filesystem driver is installed. Install it with: av driver install --filesystem")
+        if mode == "overlay" and not getattr(adapter, "writable", True):
+            raise DriverError("mount_failed", f"{adapter.name} mounts are read-only: use the default adapter for an overlay")
         with self._lock:
             if any(m.record["path"] == path or (spec.get("name") and m.record.get("name") == spec["name"]) for m in self._mounted.values()):
                 raise DriverError("name_conflict", f"{spec.get('name') or path} is already mounted")
@@ -124,7 +126,8 @@ class MountManager:
             host = MountHost(snapshot, service, ranged)
         record = {"id": mount_id, "path": os.path.abspath(path), "name": spec.get("name"), "labels": spec.get("labels") or [],
                   "repo": repo.get("root") or repo.get("url"), "project": repo.get("project"), "ref": spec.get("ref") or "HEAD",
-                  "commit": snapshot.commit, "mode": mode, "adapter": adapter.name, "renamed": renamed, "started": time.time()}
+                  "commit": snapshot.commit, "mode": mode, "adapter": adapter.name, "renamed": renamed,
+                  "limits": list(getattr(adapter, "limits", ())), "started": time.time()}
         mounted = Mounted(record, host, engine, cache, repository, adapter)
         mounted.local_root = repo.get("root") if repo.get("kind") == "local" else spec.get("into")
 

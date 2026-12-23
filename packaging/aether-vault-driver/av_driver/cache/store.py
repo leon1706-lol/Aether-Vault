@@ -99,6 +99,7 @@ class Cache:
         self._clock = clock
         self._free = free_bytes or (lambda p: shutil.disk_usage(p).free)
         self._lock = threading.RLock()
+        self._storing = [threading.Lock() for _ in range(64)]  # one writer per object; different objects hash side by side
         self._leases: dict[str, int] = {}
         self._checked: set[str] = set()
         self.root.mkdir(parents=True, exist_ok=True)
@@ -177,7 +178,15 @@ class Cache:
     def adopt(self, source: Path, digest: str, scope: str, *, ttl: int = GRANT_SECONDS, move: bool = False) -> Path:
         """Takes a file the engine already verified, stores it under its digest and grants `scope` the right to read it.
         The bytes are hashed here again, because this is the one place that writes into the store. `move` takes the file
-        itself instead of copying it."""
+        itself instead of copying it; several readers of one shared download may all ask for that, and the first moves it."""
+        with self._storing[int(digest[:4], 16) % len(self._storing)]:
+            target = self.path_of(digest)
+            if move and not source.is_file() and target.is_file():
+                self.grant(scope, digest, ttl)  # this scope's own download, already stored by another of its readers
+                return target
+            return self._store(source, digest, scope, ttl, move)
+
+    def _store(self, source: Path, digest: str, scope: str, ttl: int, move: bool) -> Path:
         target = self.path_of(digest)
         if _hash_file(source) != digest:
             raise DriverError("integrity_failed", f"object {digest[:12]} does not match its hash")

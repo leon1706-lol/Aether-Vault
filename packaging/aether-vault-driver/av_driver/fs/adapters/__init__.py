@@ -26,6 +26,11 @@ def default_adapter(name: str | None = None) -> Adapter | None:
 
         adapter: Adapter = FuseAdapter()
         return adapter if (name in (None, adapter.name)) and adapter.available() else None
+    if sys.platform == "win32" and name == "projfs":  # only on request: ProjFS has limits Dokany does not have
+        from av_driver.fs.adapters.projfs import ProjfsAdapter
+
+        projected: Adapter = ProjfsAdapter()
+        return projected if projected.available() else None
     if sys.platform == "win32":
         from av_driver.fs.adapters.windows import DokanAdapter
 

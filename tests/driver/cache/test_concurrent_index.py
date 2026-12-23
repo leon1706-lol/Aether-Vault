@@ -39,3 +39,29 @@ def test_many_threads_use_the_index_at_once(tmp_path):
         thread.join(120)
     assert not failures, failures[:3]
     cache.close()
+
+
+def test_readers_that_share_one_download_all_store_it(tmp_path):
+    """The engine hands every waiting reader the same file; all of them move it into the cache."""
+    cache = Cache(tmp_path / "cache", budget_bytes=1 << 30)
+    for round_ in range(20):
+        data = bytes([round_]) * 300_000
+        digest = hashlib.sha256(data).hexdigest()
+        source = tmp_path / f"download{round_}"
+        source.write_bytes(data)
+        failures: list[BaseException] = []
+
+        def store(source=source, digest=digest, data=data, failures=failures) -> None:
+            try:
+                assert cache.adopt(source, digest, "scope", move=True).read_bytes() == data
+            except BaseException as exc:
+                failures.append(exc)
+
+        threads = [threading.Thread(target=store) for _ in range(8)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(60)
+        assert not failures, failures[:2]
+        assert not source.exists() and cache.may_read("scope", digest)
+    cache.close()

@@ -1271,6 +1271,13 @@
    "errno_of": "excluded:tested",
    "resolve": "excluded:tested"
   },
+  "av_driver.fs.adapters.projfs": {
+   "_system": "excluded:io",
+   "_win32": "excluded:io",
+   "remove_ours": "excluded:io",
+   "renew": "excluded:io",
+   "status_of": "excluded:tested"
+  },
   "av_driver.fs.adapters.windows": {
    "_filetime": "excluded:tested",
    "operations_for": "excluded:io",
