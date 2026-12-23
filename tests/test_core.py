@@ -946,3 +946,30 @@ def test_stage_safetensors_hashes_a_large_file_on_two_threads(tmp_path, buffer_c
     result = aether_core.stage_safetensors(str(model), str(tmp_path / "objects"), buffer_cap)
     assert result["whole_hash"] == hashlib.sha256(data).hexdigest()
     assert [part["hash"] for part in result["parts"][1:]] == [hashlib.sha256(x).hexdigest() for x in (first, second)]
+
+
+@pytest.mark.parametrize("backend", ["scalar", "sse2", "avx2", "neon", "auto"])
+@pytest.mark.parametrize("stride", [1, 2, 3, 4, 8])
+def test_every_ungroup_backend_inverts_grouping(backend, stride):
+    """Lengths around the 16 and 32 byte vector widths, with every remainder."""
+    from av_server import objcodec
+
+    for size in [0, 1, 2, 3, 31, 32, 33, 63, 64, 65, 127, 128, 130, 255, 1000, 4099]:
+        block = os.urandom(size)
+        try:
+            assert aether_core.ungroup(objcodec.group(block, stride), stride, backend) == block, size
+        except ValueError:
+            assert backend in ("sse2", "avx2", "neon") and backend != aether_core.ungroup_backend()
+            return
+
+
+def test_ungroup_names_an_unknown_backend_and_the_python_fallback_agrees(monkeypatch):
+    from av_server import objcodec
+
+    with pytest.raises(ValueError):
+        aether_core.ungroup(b"ab", 2, "quantum")
+    with pytest.raises(ValueError):
+        aether_core.ungroup(b"ab", 4096)
+    block = os.urandom(1001)
+    monkeypatch.setattr(objcodec, "_native_ungroup", lambda: None)
+    assert objcodec.ungroup(objcodec.group(block, 4), 4) == block

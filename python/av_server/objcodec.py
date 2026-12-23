@@ -12,7 +12,7 @@ import hashlib
 import os
 import secrets
 from pathlib import Path
-from typing import BinaryIO, Iterator
+from typing import BinaryIO, Callable, Iterator
 
 MAGIC = b"AVZ\x01"
 HEADER_LEN = 14
@@ -57,10 +57,22 @@ def group(block: bytes, stride: int) -> bytes:
     return block if stride == 1 else b"".join(block[lane::stride] for lane in range(stride))
 
 
+def _native_ungroup() -> Callable[[bytes, int], bytes] | None:
+    """The C++ kernel when the compiled core is installed (the registry may run without it)."""
+    try:
+        import aether_core
+    except ImportError:
+        return None
+    return getattr(aether_core, "ungroup", None)
+
+
 def ungroup(block: bytes, stride: int) -> bytes:
     """Inverse of `group` for a block of any length."""
     if stride == 1:
         return block
+    native = _native_ungroup()
+    if native is not None:
+        return native(bytes(block), stride)
     out = bytearray(len(block))
     at = 0
     for lane in range(stride):

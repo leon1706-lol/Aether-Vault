@@ -349,3 +349,24 @@ def test_cpu_plan_matches_the_lean_model():
         g, want = case["input"], case["expected"]
         assert list(cpuplan.workers(*g["workers"])) == want["workers"], (index, g)
         assert cpuplan.affinity(g["groups"], g["big"], g["allowed"], g["on_big"]) == want["affinity"], (index, g)
+
+
+def test_object_codec_matches_the_lean_model_in_python_and_cpp():
+    import aether_core
+
+    from av_server import objcodec
+
+    cases = load_cases("object_codec")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        block, stride, grouped = bytes(g["block"]), g["stride"], bytes(want["group"])
+        assert objcodec.group(block, stride) == grouped, (index, g)
+        assert objcodec.ungroup(grouped, stride) == block, (index, g)
+        assert aether_core.ungroup(grouped, stride) == block, (index, g)
+        try:
+            parsed = list(objcodec.parse_header(bytes(g["header"])))
+        except objcodec.CodecError:
+            parsed = None
+        assert parsed == want["parse"], (index, g)
+    assert any(c["expected"]["parse"] for c in cases) and any(c["expected"]["parse"] is None for c in cases)

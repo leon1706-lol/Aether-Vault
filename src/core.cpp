@@ -18,6 +18,7 @@
 #include "net_http.h"
 #include "inflate.h"
 #include "py_json.h"
+#include "ungroup.h"
 
 using json = nlohmann::json;
 
@@ -1463,6 +1464,22 @@ PYBIND11_MODULE(aether_core, m) {
         if (sizes.empty()) return py::none();
         return py::cast(sizes);
     }, py::arg("header_end"), py::arg("alignment"), py::arg("total"), py::arg("offsets"));
+    m.def("ungroup", [](const py::bytes& block, unsigned stride, const std::string& backend) -> py::bytes {
+        char* data = nullptr;
+        Py_ssize_t size = 0;
+        PyBytes_AsStringAndSize(block.ptr(), &data, &size);
+        std::string out(static_cast<size_t>(size), '\0');
+        bool done;
+        {
+            py::gil_scoped_release release;
+            done = av_ungroup(reinterpret_cast<const uint8_t*>(data), reinterpret_cast<uint8_t*>(out.data()),
+                              static_cast<size_t>(size), stride, backend.c_str());
+        }
+        if (!done) throw std::invalid_argument("this build or processor has no '" + backend + "' byte ungrouping for stride " +
+                                               std::to_string(stride));
+        return py::bytes(out);
+    }, py::arg("block"), py::arg("stride"), py::arg("backend") = "auto", "Inverse of objcodec.group");
+    m.def("ungroup_backend", [] { return std::string(av_ungroup_backend()); });
     m.def("chunk_and_hash_file", &chunk_and_hash_file, py::arg("path"),
           py::arg("min_chunk") = 512 * 1024, py::arg("avg_chunk") = 2ULL * 1024 * 1024,
           py::arg("max_chunk") = 8ULL * 1024 * 1024,

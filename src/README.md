@@ -40,12 +40,11 @@ pybind11 boundary lives in `python/`.
   reviewed but not execution-verified on real SHA-NI hardware** (this project's reference
   machine predates SHA-NI by several CPU generations) -- see the file's own top-of-file
   caution comment before removing it.
-- `sha256_arm.cpp` - ARMv8-A crypto-extension backend. Capability detection
-  (`sha256_arm_supported()`'s underlying check) is real; the accelerated kernel itself is
-  **deliberately not implemented yet** (`sha256_arm_supported()` returns `false`
-  unconditionally) -- this development environment has no ARM toolchain to compile-check
-  even a syntax error against, let alone verify correctness. ARM64 builds run scalar until
-  this lands on real ARM64 hardware or CI; see the file's top-of-file comment.
+- `sha256_arm.cpp` - ARMv8-A crypto-extension backend, chosen when the processor reports
+  SHA-2 and the self-test passes. Checked against the scalar kernel on an emulated arm64
+  system with GCC; clang builds it on the macOS runners, MSVC ARM64 is not built anywhere.
+- `ungroup.cpp` - puts the byte lanes of an `avz1` block back in order (SSE2, AVX2, NEON
+  or scalar, chosen at run time); used by `av_server.objcodec.ungroup`.
 - `thread_pool.h` - C++11 future-based pool, capped at `kMaxPoolThreads` (16, `core.cpp`)
   regardless of `hardware_concurrency()`; shared by the parallel hasher, safetensors
   splitter, and CDC pass 2. `release_pool()` frees it between requests (an idle daemon).

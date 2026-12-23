@@ -26,6 +26,7 @@ import AetherVaultFormal.GgufLayout
 import AetherVaultFormal.DriverTensorView
 import AetherVaultFormal.DriverTune
 import AetherVaultFormal.DriverCpuPlan
+import AetherVaultFormal.ObjectCodec
 import Lean.Data.Json
 
 /-!
@@ -733,13 +734,42 @@ def cpuPlanCases : Gen Json := do
       ("expected", Json.mkObj [("workers", toJson [a, b, c]), ("affinity", toJson (affinity groups bigOpt mine (onBig == 1)))])]]
   return file "driver_cpu_plan" ["AetherVaultFormal/DriverCpuPlan.lean"] cases
 
+/-! ### object_codec -/
+
+def codecCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:2000] do
+    let n ← nextNat 70
+    let s ← nextNat 6
+    let stride := [1, 2, 4, 3, 2, 4].getD s 2
+    let mut block : List Nat := []
+    for _ in [0:n] do
+      let b ← nextNat 256
+      block := block ++ [b]
+    let codec ← nextNat 3
+    let hs ← nextNat 6
+    let raw ← nextNat 1000000
+    let flip ← nextNat 6
+    let at_ ← nextNat 14
+    let value ← nextNat 256
+    let len ← nextNat 20
+    let good := ObjectCodec.header codec ([1, 2, 4, 3, 0, 2].getD hs 1) (raw * (if flip == 5 then 1000000007 else 1))
+    let buf := if flip == 0 then good.set at_ value else if flip == 1 then good.take len else good
+    let parsed : Json := match ObjectCodec.parse buf with
+      | some (c, st, r) => toJson [c, st, r]
+      | none => Json.null
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("block", toJson block), ("stride", toJson stride), ("header", toJson buf)]),
+      ("expected", Json.mkObj [("group", toJson (ObjectCodec.group stride block)), ("parse", parsed)])]]
+  return file "object_codec" ["AetherVaultFormal/ObjectCodec.lean"] cases
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
    ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases),
    ("driver_retry", retryCases), ("driver_bandwidth", bandwidthCases),
    ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases),
    ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases), ("driver_readahead", readaheadCases), ("driver_pinned", pinnedCases), ("driver_unmount", unmountCases), ("driver_overlay", overlayCases), ("driver_journal", journalCases),
-   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases)]
+   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases)]
 
 end AetherVaultFormal.GenDriverCases
 
