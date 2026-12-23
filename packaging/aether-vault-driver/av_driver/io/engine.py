@@ -59,6 +59,7 @@ class Engine:
         self._cond = threading.Condition()
         self._jobs: dict[str, Job] = {}
         self._queue: list[Job] = []
+        self._busy: set[str] = set()  # digests a worker is writing: a cancelled transfer keeps its `.part` until it has stopped
         self._running = 0
         self._inflight = 0
         self._seq = 0
@@ -160,11 +161,13 @@ class Engine:
         """Blocks until a job may start (rules.admission) and returns it, or None when the engine is closed."""
         with self._cond:
             while not self._closed:
-                index = admission.pick([job.cls for job in self._queue])
+                ready = [job for job in self._queue if job.digest not in self._busy]
+                index = admission.pick([job.cls for job in ready])
                 if index is not None:
-                    job = self._queue[index]
+                    job = ready[index]
                     if admission.admit(self.workers, self.inflight_limit, self._running, self._inflight, job.size):
-                        self._queue.pop(index)
+                        self._queue.remove(job)
+                        self._busy.add(job.digest)
                         job.running = True
                         self._running += 1
                         self._inflight += job.size
@@ -185,6 +188,7 @@ class Engine:
             except BaseException as exc:  # reported to every waiter below
                 error = exc
             with self._cond:
+                self._busy.discard(job.digest)
                 self._running -= 1
                 self._inflight -= job.size
                 if self._jobs.get(job.digest) is job:

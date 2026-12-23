@@ -1,6 +1,8 @@
 """Random submit/cancel sequences never break the engine's limits, and every reader ends with data or an error."""
 from __future__ import annotations
 
+import threading
+import time
 from concurrent.futures import CancelledError
 
 from hypothesis import HealthCheck, given, settings
@@ -40,4 +42,35 @@ def test_limits_hold_and_every_reader_finishes(tmp_path_factory, ops, workers, l
     assert source.max_active <= workers
     snap = engine.snapshot()
     assert snap["running"] == 0 and snap["inflight_bytes"] == 0 and snap["queued"] == 0
+    engine.close()
+
+
+def test_a_new_request_waits_for_the_cancelled_transfer_to_let_go_of_the_file(tmp_path):
+    """Cancelling every reader does not stop the worker at once; a second writer to the same `.part` must not start before it has."""
+    entered, leave = threading.Event(), threading.Event()
+    writers, most = [], []
+
+    class Slow(FaultySource):
+        def read(self, digest, start=0, end=None, cancel=None):
+            writers.append(1)
+            most.append(len(writers))
+            try:
+                entered.set()
+                assert leave.wait(20)
+                yield from super().read(digest, start, end, None)
+            finally:
+                writers.pop()
+
+    source = Slow(block=500)
+    data = b"q" * 4000
+    digest = source.add(data)
+    engine = Engine(source, tmp_path / "c", workers=4, inflight_bytes=1 << 20, sleep=lambda s: None)
+    first = engine.submit(digest, len(data))
+    assert entered.wait(20)
+    engine.cancel(first)
+    second = engine.submit(digest, len(data))
+    time.sleep(0.3)  # the second job must still be queued
+    assert engine.snapshot()["queued"] == 1 and engine.snapshot()["running"] == 1
+    leave.set()
+    assert second.result(20).read_bytes() == data and max(most) == 1
     engine.close()
