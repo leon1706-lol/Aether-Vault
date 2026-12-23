@@ -476,7 +476,25 @@ class Repository:
         return snapshot_from_commit(commit, ref, verified=state == "ok")
 
     def branches(self) -> dict[str, str]:
-        return {name: tip for name, tip in integrity.ref_targets(self.root) if name}
+        """Branch name -> its newest commit."""
+        return {name: tip for name, tip in refs.list_branches(self.root).items() if _is_full_hash(tip)}
+
+    def tags(self) -> dict[str, str]:
+        """Tag name -> the commit it names."""
+        found = {}
+        for name in refs.tag_names(self.root):
+            tag = refs.read_tag(self.root, name)
+            if tag and _is_full_hash(str(tag["target"])):
+                found[name] = str(tag["target"])
+        return found
+
+    def recent_commits(self, limit: int = 1000) -> list[str]:
+        """The newest commits first, by the time their file was written."""
+        folder = self.root / ".av" / "commits"
+        if not folder.is_dir():
+            return []
+        stamped = sorted(((p.stat().st_mtime_ns, p.stem) for p in folder.glob("*.json")), reverse=True)
+        return [stem for _time, stem in stamped if _is_full_hash(stem)][:limit]
 
 
 def open_repository(path: str | os.PathLike[str]) -> Repository:
@@ -630,8 +648,24 @@ class RemoteRepository:
 
     def branches(self) -> dict[str, str]:
         prefix = f"{self.project_id}/"
-        return {k[len(prefix):]: v for k, v in self.client.list_refs(project_id=self.project_id).items()
-                if k.startswith(prefix) and "/tags/" not in k}
+        return {k[len(prefix):]: v for k, v in self._refs().items() if k.startswith(prefix) and not k.startswith(prefix + "tags/")}
+
+    def tags(self) -> dict[str, str]:
+        prefix = f"{self.project_id}/tags/"
+        return {k[len(prefix):]: v for k, v in self._refs().items() if k.startswith(prefix)}
+
+    def recent_commits(self, limit: int = 1000) -> list[str]:
+        try:
+            rows = self.client.list_commits(self.project_id, limit=limit)
+        except Exception as exc:
+            raise _remote_error(exc) from exc
+        return [str(row.get("hash") or row.get("commit_hash")) for row in rows][:limit]
+
+    def _refs(self) -> dict[str, str]:
+        try:
+            return dict(self.client.list_refs(project_id=self.project_id))
+        except Exception as exc:
+            raise _remote_error(exc) from exc
 
     def close(self) -> None:
         self.client.close()

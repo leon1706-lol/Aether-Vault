@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from av_driver.cache.ranged import RangedReader
 from av_driver.cache.service import ObjectService
 from av_driver.errors import DriverError
-from av_driver.fs.tree import DIR, FILE, Tree
+from av_driver.fs.tree import DIR, FILE, Node, Tree
 from av_driver.rules import mountstate, readplan
 from av_sdk.storage import FileEntry, Snapshot
 
@@ -51,8 +51,18 @@ class MountHost:
             raise DriverError("not_found", f"{name!r} is not in this version")
         return ino
 
+    def node(self, ino: int) -> Node | None:
+        return self.tree.node(ino)
+
+    def total_size(self) -> int:
+        """The bytes this mount shows, for the volume's size."""
+        return sum(n.size for n in self.tree._nodes.values())
+
+    def entry_count(self) -> int:
+        return len(self.tree)
+
     def getattr(self, ino: int) -> Stat:
-        node = self.tree.node(ino)
+        node = self.node(ino)
         if node is None:
             raise DriverError("not_found", "no such entry")
         if node.kind == DIR:
@@ -68,7 +78,7 @@ class MountHost:
     # -- opening and reading --------------------------------------------------------------------------------------
 
     def open(self, ino: int, flags: int = 0) -> int:
-        node = self.tree.node(ino)
+        node = self.node(ino)
         if node is None:
             raise DriverError("not_found", "no such entry")
         if flags & WRITE_FLAGS:
@@ -104,7 +114,7 @@ class MountHost:
                 raise DriverError("switched_off" if ino is not None else "not_found", "this handle is closed or the mount is going away")
             self._running += 1
         try:
-            node = self.tree.node(ino)
+            node = self.node(ino)
             assert node is not None and node.entry is not None
             return self._read(node.entry, max(0, offset), max(0, length))
         finally:

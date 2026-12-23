@@ -28,10 +28,14 @@ class RemoteRepository
   branches(self) -> 'dict[str, str]'
   capabilities(self) -> 'Capabilities'
   close(self) -> 'None'
+  recent_commits(self, limit: 'int' = 1000) -> 'list[str]'
   resolve(self, ref: 'str', allow_unverified: 'bool' = False) -> 'Snapshot'
+  tags(self) -> 'dict[str, str]'
 class Repository
   branches(self) -> 'dict[str, str]'
+  recent_commits(self, limit: 'int' = 1000) -> 'list[str]'
   resolve(self, ref: 'str') -> 'Snapshot'
+  tags(self) -> 'dict[str, str]'
 class Snapshot
   entry(self, path: 'str') -> 'FileEntry | None'
 class StorageError

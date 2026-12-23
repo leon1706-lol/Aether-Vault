@@ -1409,6 +1409,11 @@
    "expire": "spec:DriverGrants",
    "revoke": "spec:DriverGrants"
   },
+  "av_driver.rules.history": {
+   "decode": "spec:DriverHistory",
+   "encode": "spec:DriverHistory",
+   "folders": "spec:DriverHistory"
+  },
   "av_driver.rules.hotcopy": {
    "may_remove": "spec:DriverHotCopy",
    "visible": "spec:DriverHotCopy",

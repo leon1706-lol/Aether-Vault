@@ -112,7 +112,7 @@ def fs_mounts() -> None:
     """List the mounts that are active now."""
     api = require_driver()
     data = _guard(api.mounts)
-    lines = [f"{m['path']}  {m['commit'][:12]}  {m['mode']}  ({m['open_files']} open)" for m in data] or ["Nothing is mounted."]
+    lines = [f"{m['path']}  {m['commit'][:12] or m['ref']}  {m['mode']}  ({m['open_files']} open)" for m in data] or ["Nothing is mounted."]
     _show({"mounts": data}, "fs mounts", lines)
 
 
@@ -129,7 +129,7 @@ def fs_status(target) -> None:
         if not found:
             fail(None, "validation", f"nothing is mounted as {target}")
         data = found
-    lines = [f"{m['path']}: {m['repo']} @ {m['commit'][:12]} ({m['mode']}, {m['adapter']}), {m['open_files']} open"
+    lines = [f"{m['path']}: {m['repo']} @ {m['commit'][:12] or m['ref']} ({m['mode']}, {m['adapter']}), {m['open_files']} open"
              + "".join(f"\n  limit: {limit}" for limit in m.get("limits", [])) for m in data] or ["Nothing is mounted."]
     _show({"mounts": data}, "fs status", lines)
 

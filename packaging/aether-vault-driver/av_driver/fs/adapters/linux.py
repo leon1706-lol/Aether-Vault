@@ -80,7 +80,7 @@ def build_operations(host: MountHost) -> Any:
             return 0
 
         def statfs(self, path: str) -> dict[str, int]:
-            return {"f_bsize": 4096, "f_frsize": 4096, "f_blocks": 0, "f_bfree": 0, "f_bavail": 0, "f_files": len(host.tree),
+            return {"f_bsize": 4096, "f_frsize": 4096, "f_blocks": 0, "f_bfree": 0, "f_bavail": 0, "f_files": host.entry_count(),
                     "f_ffree": 0, "f_namemax": 255}
 
         def _split(self, path: str) -> tuple[int, str]:

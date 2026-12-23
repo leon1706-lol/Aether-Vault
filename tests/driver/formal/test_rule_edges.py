@@ -271,3 +271,12 @@ def test_cpu_plan_edges():
     assert cpuplan.affinity(two, 0, [0, 1, 2, 3], False) == [0, 1] and cpuplan.affinity(two, 0, [0, 1, 2, 3], True) == [2, 3]
     assert cpuplan.affinity(two, 0, [0, 1], True) == [0, 1] and cpuplan.affinity(two, -1, [3], False) == [3]
     assert cpuplan.affinity([], -1, [5], True) == [5] and cpuplan.affinity([[9]], -1, [1], False) == [1]
+
+
+def test_history_edges():
+    from av_driver.rules import history
+
+    assert history.encode("") == "" and history.decode("100%") == "100%" and history.decode("%4") == "%4"
+    assert history.encode("a b") == "a b" and history.encode("lpt9") == "%6Cpt9" and history.encode("lpt10") == "lpt10"
+    assert history.encode(chr(127)) == "%7F" and history.encode(chr(31) + "a") == "%1Fa" and history.encode("a.") == "a%2E"
+    assert history.folders(["a", "A", "a~1"], True) == ["a~", "A~1", "a%7E1"]

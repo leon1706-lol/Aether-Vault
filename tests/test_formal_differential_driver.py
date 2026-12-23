@@ -370,3 +370,21 @@ def test_object_codec_matches_the_lean_model_in_python_and_cpp():
             parsed = None
         assert parsed == want["parse"], (index, g)
     assert any(c["expected"]["parse"] for c in cases) and any(c["expected"]["parse"] is None for c in cases)
+
+
+def test_driver_history_matches_the_lean_model():
+    from av_driver.rules import history
+
+    cases = load_cases("driver_history")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        encoded = [history.encode(name) for name in g["names"]]
+        assert encoded == want["encoded"], (index, g)
+        assert [history.decode(folder) for folder in encoded] == g["names"], (index, g)
+        folders = history.folders(g["names"], g["fold_case"])
+        assert folders == want["folders"], (index, g)
+        seen = [f.casefold() if g["fold_case"] else f for f in folders]
+        # the model folds ASCII only; casefold may merge more, never less
+        assert len(set(seen)) == len(seen), (index, g)
+    assert any("~" in f for c in cases for f in c["expected"]["folders"])

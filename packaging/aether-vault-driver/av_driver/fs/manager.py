@@ -20,6 +20,7 @@ from av_driver.core.files import atomic_write_json, driver_home, read_versioned
 from av_driver.errors import DriverError
 from av_driver.fs import mountpoint, naming
 from av_driver.fs.adapters import Adapter, default_adapter
+from av_driver.fs.history import HistoryHost
 from av_driver.fs.host import MountHost
 from av_driver.fs.overlay import Overlay
 from av_driver.io.engine import Engine
@@ -105,10 +106,16 @@ class MountManager:
             if any(m.record["path"] == path or (spec.get("name") and m.record.get("name") == spec["name"]) for m in self._mounted.values()):
                 raise DriverError("name_conflict", f"{spec.get('name') or path} is already mounted")
         repository, scope = open_repo(repo)
-        ref = spec.get("ref") or "HEAD"
-        snapshot = (repository.resolve(ref, allow_unverified=bool(spec.get("allow_unverified_commit")))
-                    if repo.get("kind") == "remote" else repository.resolve(ref))
-        snapshot, renamed = _showable(snapshot, getattr(adapter, "naming", "posix"), bool(spec.get("rename_conflicts")), mode)
+        every = bool(spec.get("all_versions"))
+        if every and mode != "read-only":
+            raise DriverError("mount_failed", "a mount of every version is read-only")
+        system, rename = getattr(adapter, "naming", "posix"), bool(spec.get("rename_conflicts"))
+        ref = "all versions" if every else spec.get("ref") or "HEAD"
+        snapshot, renamed = None, 0
+        if not every:
+            snapshot = (repository.resolve(ref, allow_unverified=bool(spec.get("allow_unverified_commit")))
+                        if repo.get("kind") == "remote" else repository.resolve(ref))
+            snapshot, renamed = _showable(snapshot, system, rename, mode)
         config = config_mod.load()
         limits, settings = config_mod.effective_limits(config), config_mod.effective_settings(config)
         cache = Cache(driver_home() / "cache", budget_bytes=int(limits["disk_cache_gb"] * 2**30), verify=str(settings["cache.verify"]),
@@ -119,14 +126,19 @@ class MountManager:
         ranged = RangedReader(service, repository.objects, memory)
         mount_id = uuid.uuid4().hex[:12]
         host: MountHost
-        if mode == "overlay":
+        if every:
+            host = HistoryHost(repository, service, ranged, fold_case=system == "windows",
+                               prepare=lambda found: _showable(found, system, rename, "read-only")[0])
+        elif snapshot is None:  # pragma: no cover - only the all-versions mount has none
+            raise DriverError("mount_failed", "no version to mount")
+        elif mode == "overlay":
             host = Overlay(snapshot, service, driver_home() / "overlays" / str(spec.get("name") or mount_id), ranged,
                            temporary=bool(spec.get("temporary")))
         else:
             host = MountHost(snapshot, service, ranged)
         record = {"id": mount_id, "path": os.path.abspath(path), "name": spec.get("name"), "labels": spec.get("labels") or [],
-                  "repo": repo.get("root") or repo.get("url"), "project": repo.get("project"), "ref": spec.get("ref") or "HEAD",
-                  "commit": snapshot.commit, "mode": mode, "adapter": adapter.name, "renamed": renamed,
+                  "repo": repo.get("root") or repo.get("url"), "project": repo.get("project"), "ref": ref,
+                  "commit": host.snapshot.commit, "mode": mode, "adapter": adapter.name, "renamed": renamed,
                   "limits": list(getattr(adapter, "limits", ())), "started": time.time()}
         mounted = Mounted(record, host, engine, cache, repository, adapter)
         mounted.local_root = repo.get("root") if repo.get("kind") == "local" else spec.get("into")

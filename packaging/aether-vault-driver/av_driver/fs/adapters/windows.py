@@ -282,7 +282,7 @@ def operations_for(host: MountHost, ready: Callable[[], None], load: Any = None)
     def disk_free(free: Any, total: Any, free_total: Any, _info: Any) -> int:
         space = shutil.disk_usage(getattr(host, "root", os.getcwd())) if writable else None
         free[0] = space.free if space else 0
-        total[0] = space.total if space else sum(n.size for n in host.tree._nodes.values()) if hasattr(host, "tree") else 0
+        total[0] = space.total if space else host.total_size()
         free_total[0] = free[0]
         return 0
 

@@ -93,11 +93,13 @@ class Provider:
         self.draining = False  # unmounting: every new request for data is refused
         self.last_call = time.monotonic()
         self._lock = threading.Lock()
-        self._folded: dict[str, tuple[str, int]] = {path.casefold(): (path, ino) for path, ino in self._walk(ROOT, "")}
+        self.lazy = bool(getattr(host, "lazy", False))  # versions that load when opened are not walked in advance
+        self._folded: dict[str, tuple[str, int]] = ({"": ("", ROOT)} if self.lazy else
+                                                    {path.casefold(): (path, ino) for path, ino in self._walk(ROOT, "")})
 
     def _walk(self, ino: int, prefix: str) -> Any:
         yield prefix, ino
-        for name, child, _kind in self.host.tree.readdir(ino):
+        for name, child, _kind in self.host.readdir(ino) if self.host.getattr(ino).kind == DIR else ():
             yield from self._walk(child, f"{prefix}\\{name}" if prefix else name)
 
     def drain(self, quiet: float = QUIET_SECONDS, limit: float = DRAIN_SECONDS, sleep: Callable[[float], None] = time.sleep) -> bool:
@@ -115,9 +117,29 @@ class Provider:
     def find(self, path: str) -> tuple[str, int]:
         """(the version's own spelling, inode) of a Windows path, ignoring case."""
         found = self._folded.get((path or "").casefold())
+        if found is None and self.lazy and path:
+            found = self._search(path)
         if found is None:
             raise DriverError("not_found", "no such entry")
         return found
+
+    def _search(self, path: str) -> tuple[str, int] | None:
+        head, _, leaf = path.rpartition("\\")
+        own, ino = self.find(head)
+        if self.host.getattr(ino).kind != DIR:
+            return None
+        wanted = leaf.casefold()
+        listed = {name.casefold(): (name, child) for name, child, _kind in self.host.readdir(ino)}
+        if wanted in listed:
+            name, child = listed[wanted]
+        else:
+            try:  # a folder that exists but is not listed (an older commit under commits/)
+                child, name = self.host.lookup(ino, leaf), leaf
+            except DriverError:
+                return None
+        spelled = f"{own}\\{name}" if own else name
+        self._folded[spelled.casefold()] = (spelled, child)
+        return spelled, child
 
     def paths(self) -> list[str]:
         return [path for path, ino in self._folded.values() if ino != ROOT]
