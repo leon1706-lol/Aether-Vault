@@ -110,6 +110,7 @@ def test_filesystem_help_elsewhere_prints_the_command_instead_of_running_it(monk
 
 def test_filesystem_help_on_windows_asks_then_runs_winget(monkeypatch):
     monkeypatch.setattr(cmd_driver.sys, "platform", "win32")
+    monkeypatch.setattr("av_driver.core.autostart.is_enabled", lambda: False)  # reads the registry
     ran = []
     monkeypatch.setattr(cmd_driver.subprocess, "run", lambda command, check: ran.append(command) or _Done(0))
     out = run("install", "--filesystem", input="n\n")
@@ -138,6 +139,7 @@ def test_install_runs_pip_in_text_mode_and_goes_on_when_it_works(monkeypatch):
 
 def test_the_windows_filesystem_step_in_json_mode_only_explains(monkeypatch):
     monkeypatch.setattr(cmd_driver.sys, "platform", "win32")
+    monkeypatch.setattr("av_driver.core.autostart.is_enabled", lambda: False)  # reads the registry
     monkeypatch.setattr(cmd_driver.subprocess, "run", lambda *a, **k: pytest.fail("must not run anything"))
     out = run("install", "--filesystem", "--yes", json_mode=True)
     assert out.exit_code == 0 and "Run this yourself: winget install dokan-dev.Dokany" in data(out)["filesystem_help"]

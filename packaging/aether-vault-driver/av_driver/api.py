@@ -412,7 +412,7 @@ def doctor(context: dict[str, Any] | None = None, fix: bool = False) -> dict[str
         check("version compatibility", "configuration", False, str(error), "pip install -U aether-vault-driver")
     check("version compatibility", "switch", not state["off"], "switched on" if not state["off"] else "switched off", "" if not state["off"] else "av driver on")
     lite = context.get("lite_version")
-    if lite and lite != "dev":
+    if lite and lite != "dev" and ".dev" not in lite:
         parts = [int(p) for p in lite.split(".")[:2] if p.isdigit()]
         fits = len(parts) == 2 and (parts[0], parts[1]) >= (1, 15) and parts[0] < 2
         check("version compatibility", "AV Lite", fits, f"AV Lite {lite} is inside this Driver's range" if fits else f"AV Lite {lite} is outside >=1.15,<2",

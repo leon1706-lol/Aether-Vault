@@ -203,6 +203,7 @@
    "commit_author": "excluded:io",
    "commit_scoped_paths": "excluded:io",
    "commit_staged": "excluded:io",
+   "commit_tree_changes": "excluded:io",
    "compare_meta_safe": "excluded:tested",
    "compression_option": "excluded:io",
    "compute_status": "excluded:io",
@@ -1143,6 +1144,7 @@
    "driver_version": "excluded:io"
   },
   "av_driver.api": {
+   "_call": "excluded:io",
    "_repo_spec": "excluded:io",
    "cache_clear": "excluded:tested",
    "cache_pin": "excluded:tested",
@@ -1164,6 +1166,9 @@
    "mounts": "excluded:io",
    "native_available": "excluded:io",
    "open_cache": "excluded:tested",
+   "overlay_commit": "excluded:tested",
+   "overlay_diff": "excluded:tested",
+   "overlay_discard": "excluded:tested",
    "restart": "excluded:tested",
    "runtime_info": "excluded:io",
    "start": "excluded:tested",
@@ -1266,6 +1271,15 @@
    "errno_of": "excluded:tested",
    "resolve": "excluded:tested"
   },
+  "av_driver.fs.adapters.windows": {
+   "_filetime": "excluded:tested",
+   "operations_for": "excluded:io",
+   "parts_of": "excluded:tested",
+   "resolve": "excluded:tested",
+   "split": "excluded:tested",
+   "status_of": "excluded:tested",
+   "to_filetime": "excluded:tested"
+  },
   "av_driver.fs.manager": {
    "mounts_path": "excluded:io",
    "open_repo": "excluded:third-party",
@@ -1276,6 +1290,12 @@
    "_inside": "excluded:io",
    "_is_link": "excluded:io",
    "problem": "excluded:io"
+  },
+  "av_driver.fs.overlay": {
+   "_join": "excluded:tested",
+   "_parent": "excluded:tested",
+   "_pread": "excluded:io",
+   "_pwrite": "excluded:io"
   },
   "av_driver.io.cli_bridge": {
    "download": "excluded:io"
@@ -1430,6 +1450,7 @@
    "_remote_error": "excluded:tested",
    "_rows": "excluded:tested",
    "_slice_decoded": "excluded:tested",
+   "commit_changes": "excluded:io",
    "cover_problem": "spec:DriverSnapshot",
    "credential_for": "excluded:tested",
    "dump_signatures": "excluded:tested",

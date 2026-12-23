@@ -42,6 +42,7 @@ ROWS = st.lists(st.builds(
     st.one_of(st.none(), st.sampled_from(["o1", "o2", "o3"])),
     st.one_of(st.none(), st.lists(st.fixed_dictionaries({"hash": st.sampled_from(["l1", "l2"])}), max_size=2)),
     st.one_of(st.none(), st.lists(st.fixed_dictionaries({"hash": st.sampled_from(["c1", "c2"])}), max_size=2)),
+    st.one_of(st.none(), st.sampled_from(["b1", "b2"])),
 ), max_size=12)
 ROOTS = st.lists(st.tuples(st.sampled_from(["t1", "t2"]), st.one_of(st.none(), st.sampled_from(["r0", "r1", "r2", "r3"]))), max_size=4)
 
@@ -60,7 +61,7 @@ def test_gc_never_marks_across_tenants(rows, roots):
     alive, _, _ = mark_alive(rows, roots)
     for tenant, objs in alive.items():
         own = {h for r in rows if r.tenant_id == tenant for h in ([r.object_hash] if r.object_hash else [])
-               + [x["hash"] for x in (r.layers or [])] + [x["hash"] for x in (r.chunks or [])]}
+               + [x["hash"] for x in (r.layers or [])] + [x["hash"] for x in (r.chunks or [])] + ([r.blocks] if r.blocks else [])}
         assert objs <= own
 
 

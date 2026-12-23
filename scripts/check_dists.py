@@ -22,6 +22,16 @@ LITE_RANGE = "aether-vault-lite>=1.15,<2"
 MAIN_DEPS = json.loads((ROOT / "packaging" / "aether-vault" / "deps.json").read_text(encoding="utf-8"))["main"]
 
 
+def _is_lite_range(requirement: str) -> bool:
+    """`aether-vault-lite>=1.15,<2`; a build before the 1.15 tag asks for its own unreleased AV Lite instead."""
+    text = requirement.replace(" ", "")
+    if not text.startswith("aether-vault-lite"):
+        return False
+    bounds = set(text[len("aether-vault-lite"):].split(","))
+    floors = [b[2:] for b in bounds if b.startswith(">=")]
+    return len(bounds) == 2 and "<2" in bounds and len(floors) == 1 and (floors[0] == "1.15" or ".dev" in floors[0])
+
+
 def _name(requirement: str) -> str:
     return re.match(r"[A-Za-z0-9._-]+", requirement).group(0).lower().replace("_", "-")
 
@@ -76,8 +86,7 @@ def problems(dist_dir: Path) -> list[str]:
         if DRIVER_RANGE in [r.replace(" ", "") for r in lite_requires]:
             found.append("aether-vault-lite requires the driver; it must stay optional (extra `driver`)")
     for _, _, driver_requires, driver_installed in driver:
-        names = [r.replace(" ", "") for r in driver_requires]
-        if LITE_RANGE not in names:
+        if not any(_is_lite_range(r) for r in driver_requires):
             found.append(f"aether-vault-driver does not require {LITE_RANGE}: {driver_requires}")
         if any(_name(r) == "aether-vault" for r in driver_requires):
             found.append("aether-vault-driver requires AV Main; it must depend on AV Lite only")

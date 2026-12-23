@@ -4,10 +4,11 @@ from __future__ import annotations
 import importlib.util
 import subprocess
 import sys
-import tomllib
 from pathlib import Path
 
 import pytest
+
+tomllib = pytest.importorskip("tomllib", reason="Python 3.11 reads pyproject.toml; 3.10 runs skip this file")
 
 ROOT = Path(__file__).resolve().parents[3]
 DRIVER = ROOT / "packaging" / "aether-vault-driver"
@@ -39,7 +40,7 @@ def test_main_requires_lite_at_its_own_version_and_the_driver_in_its_range():
 
 def test_the_driver_requires_lite_only_and_takes_its_version_from_its_own_file(monkeypatch):
     text = (DRIVER / "setup.py").read_text(encoding="utf-8")
-    assert "aether-vault-lite>=1.15,<2" in text and "aether-vault>=" not in text and "aether-vault==" not in text
+    assert 'RELEASED_FLOOR = "1.15"' in text and "aether-vault-lite>={lite_floor()},<2" in text and "aether-vault>=" not in text and "aether-vault==" not in text
     assert (DRIVER / "VERSION").read_text(encoding="utf-8").strip() == "1.0.0"
     project = tomllib.loads((DRIVER / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     assert project["name"] == "aether-vault-driver" and "version" in project.get("dynamic", [])

@@ -1,6 +1,8 @@
 """The Dokany adapter's pure parts, on every platform."""
 from __future__ import annotations
 
+import sys
+
 import pytest
 
 from av_driver.errors import DriverError
@@ -37,6 +39,7 @@ def test_resolution_ignores_case_but_never_escapes(mount):  # noqa: F811
         w.split(host, "\\")
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="ctypes.WINFUNCTYPE exists only on Windows")
 def test_the_operation_table_has_every_callback_alive(mount):  # noqa: F811
     host, _ = mount
     operations, keep = w.operations_for(host, lambda: None)
