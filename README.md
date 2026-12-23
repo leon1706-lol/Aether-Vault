@@ -52,7 +52,7 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 | At a glance | Count | Where to look |
 |---|---|---|
 | Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->52<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
-| Commands / exit codes | <!--fact:cli.commands-->395<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
+| Commands / exit codes | <!--fact:cli.commands-->396<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
 | Published JSON schemas | <!--fact:schemas.count-->18<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
 | Test files | <!--fact:tests.files-->348<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
 | Formal specs / theorems | <!--fact:formal.specs-->66<!--/fact--> / <!--fact:formal.theorems-->531<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
@@ -862,6 +862,7 @@ Optional AV Driver: open any version as a folder, with a shared verified cache. 
 - **`disable`:** Disable the named modules, or all of AV Driver without names.
 - **`doctor`:** Check this machine in seven areas (repository, remote, permissions, cache, filesystem adapter, versions, storage...
 - **`enable`:** Enable AV Driver, or only the named modules.
+- **`hardware`:** Show this machine's processor, memory and graphics card, and what AV Driver uses them for.
 - **`install`:** Install AV Driver.
 - **`logs`:** Show the end of the runtime's log.
 - **`modules`:** List the modules and whether each is enabled.

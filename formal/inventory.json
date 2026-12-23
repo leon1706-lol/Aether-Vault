@@ -1165,6 +1165,7 @@
    "doctor": "excluded:tested",
    "enable": "excluded:tested",
    "filesystem_drivers": "excluded:io",
+   "hardware": "excluded:tested",
    "install": "excluded:tested",
    "logs": "excluded:tested",
    "modules": "excluded:tested",
@@ -1196,6 +1197,19 @@
   },
   "av_driver.cache.warm": {
    "pieces_for": "excluded:tested"
+  },
+  "av_driver.compute.pools": {
+   "low_memory": "excluded:tested"
+  },
+  "av_driver.compute.topology": {
+   "_linux_caches": "excluded:io",
+   "_linux_nodes": "excluded:io",
+   "_windows_caches": "excluded:io",
+   "allowed_cpus": "excluded:io",
+   "detect": "excluded:io",
+   "parse_cpu_list": "excluded:tested",
+   "parse_windows_caches": "excluded:tested",
+   "quota_of": "excluded:tested"
   },
   "av_driver.core.autostart": {
    "_launchd_text": "excluded:tested",
@@ -1466,6 +1480,21 @@
    "effective": "spec:DriverVerifyLevel",
    "must_verify": "spec:DriverVerifyLevel"
   },
+  "av_driver.tune.jobs": {
+   "hashing": "excluded:io",
+   "measure": "excluded:io",
+   "reading": "excluded:io",
+   "ungrouping": "excluded:io"
+  },
+  "av_driver.tune.select": {
+   "_reason": "excluded:tested",
+   "choice": "excluded:tested",
+   "fingerprint": "excluded:third-party",
+   "load": "excluded:tested",
+   "path": "excluded:io",
+   "run": "excluded:io",
+   "tune_machine": "excluded:io"
+  },
   "av_plugins._shared": {
    "commit_scoped": "excluded:io",
    "filter_existing_files": "excluded:io",
@@ -1506,6 +1535,7 @@
    "_remote_error": "excluded:tested",
    "_rows": "excluded:tested",
    "_slice_decoded": "excluded:tested",
+   "available_memory_mb": "excluded:tested",
    "commit_changes": "excluded:io",
    "cover_problem": "spec:DriverSnapshot",
    "credential_for": "excluded:tested",
@@ -1513,10 +1543,14 @@
    "frame_decode": "excluded:tested",
    "frame_encode": "excluded:tested",
    "gguf_tensors": "excluded:tested",
+   "hardware_facts": "excluded:tested",
    "open_remote": "excluded:io",
    "open_repository": "excluded:io",
    "pieces_of": "excluded:tested",
+   "prefer_ungroup": "excluded:tested",
    "snapshot_from_commit": "excluded:tested",
+   "ungroup": "excluded:tested",
+   "ungroup_backends": "excluded:tested",
    "user_runtime_dir": "excluded:io",
    "verify_file": "excluded:io"
   },

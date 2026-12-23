@@ -132,6 +132,51 @@ def gguf_tensors(header: bytes) -> tuple[int, list[tuple[str, str, tuple[int, ..
                    for name, kind, shape, offset in found]
 
 
+def hardware_facts() -> dict[str, Any]:
+    """What `av hardware show` reports: system, processor, memory, graphics card, tools."""
+    from av_cli import machine
+
+    return dict(machine.detect_hardware())
+
+
+def available_memory_mb() -> float | None:
+    """RAM the system could hand out now without swapping; None when it cannot be asked."""
+    from av_cli import sysres
+
+    value = sysres.available_mb()
+    return None if value is None else float(value)
+
+
+def ungroup_backends() -> list[str]:
+    """The byte-ungrouping kernels of this build that run on this processor, the portable one first."""
+    try:
+        import aether_core  # type: ignore[import-not-found]
+    except ImportError:
+        return ["python"]
+    found = ["scalar"]
+    for name in ("sse2", "avx2", "neon"):
+        try:
+            aether_core.ungroup(b"abcd", 2, name)
+        except ValueError:
+            continue
+        found.append(name)
+    return found
+
+
+def prefer_ungroup(backend: str) -> None:
+    """The kernel compressed objects are decoded with from now on in this process; an unknown one keeps the automatic choice."""
+    objcodec.PREFERRED_UNGROUP = backend if backend in ungroup_backends() and backend != "python" else "auto"
+
+
+def ungroup(block: bytes, stride: int, backend: str = "auto") -> bytes:
+    """The inverse of the compressed-object byte grouping, with a chosen kernel."""
+    if backend == "python" or (backend == "auto" and ungroup_backends() == ["python"]):
+        return bytes(objcodec.ungroup(block, stride))
+    import aether_core
+
+    return bytes(aether_core.ungroup(block, stride, backend))
+
+
 def pieces_of(path: str, entry: Mapping[str, object]) -> tuple[str, tuple[Piece, ...]]:
     """(kind, pieces) of one tree entry, with the contiguity checks. Raises `integrity_failed` on any gap, overlap
     or a total that is not the file's size.
@@ -673,7 +718,7 @@ __all__ = [
     "CONTRACT_VERSION", "StorageError", "cover_problem", "CancelToken", "Piece", "FileEntry", "Snapshot", "Capabilities",
     "ObjectSource", "LocalObjects", "Repository", "open_repository", "RemoteObjects", "RemoteRepository", "open_remote",
     "credential_for", "frame_encode", "frame_decode", "user_runtime_dir", "pieces_of", "snapshot_from_commit", "verify_file",
-    "gguf_tensors",
+    "gguf_tensors", "hardware_facts", "available_memory_mb", "ungroup", "ungroup_backends", "prefer_ungroup",
 ]
 
 

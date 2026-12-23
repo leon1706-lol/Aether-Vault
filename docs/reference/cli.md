@@ -2069,6 +2069,7 @@ Commands:
   disable       Disable the named modules, or all of AV Driver without names.
   doctor        Check this machine in seven areas (repository, remote, permissions, cache,...
   enable        Enable AV Driver, or only the named modules.
+  hardware      Show this machine's processor, memory and graphics card, and what AV Driver...
   install       Install AV Driver.
   logs          Show the end of the runtime's log.
   modules       List the modules and whether each is enabled.
@@ -2296,6 +2297,21 @@ Usage: av driver enable [OPTIONS] [MODULES]...
 
 Options:
   --help  Show this message and exit.
+```
+
+### `av driver hardware`
+
+Edition: AV Lite
+
+```text
+Usage: av driver hardware [OPTIONS]
+
+  Show this machine's processor, memory and graphics card, and what AV Driver uses them for.
+
+Options:
+  --tune          Measure this machine (under a minute) and keep the fastest correct choices.
+  --show-choices  Say in plain words what was chosen for each job and why.
+  --help          Show this message and exit.
 ```
 
 ### `av driver install`

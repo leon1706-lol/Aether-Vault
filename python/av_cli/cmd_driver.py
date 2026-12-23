@@ -356,6 +356,27 @@ def cache_warm_command(repo: str, ref: str | None, paths: tuple, layers: tuple) 
     _show(data, "driver cache warm", [f"{data['commit'][:12]}: {data['pieces']} pieces, {data['already_cached']} already cached, {data['fetched']} fetched."])
 
 
+@driver.command("hardware")
+@click.option("--tune", is_flag=True, help="Measure this machine (under a minute) and keep the fastest correct choices.")
+@click.option("--show-choices", is_flag=True, help="Say in plain words what was chosen for each job and why.")
+def driver_hardware(tune: bool, show_choices: bool) -> None:
+    """Show this machine's processor, memory and graphics card, and what AV Driver uses them for."""
+    data = _guard(lambda: require_driver().hardware(tune=tune))
+    cpu, gpu = data["cpu"] or {}, data["gpu"]
+    topology, workers = data["topology"], data["workers"]
+    lines = [f"Processor: {cpu.get('name', 'unknown')} ({cpu.get('physical', '?')} cores, {cpu.get('logical', '?')} threads)",
+             f"Memory: {data['ram_gb']} GB",
+             "Graphics card: " + (f"{gpu['name']} ({gpu['vram_gb']} GB, driver {gpu['driver']})" if gpu else "none found"),
+             f"Workers: {workers['hash']} checksum, {workers['decode']} decompression, {workers['disk']} disk"]
+    if len(topology["groups"]) > 1:
+        lines.append(f"{len(topology['groups'])} groups of cores with their own cache ({', '.join(f'{m} MB' for m in topology['cache_mb'])}).")
+    if not data["tuned"]:
+        lines.append("Not tuned yet. Measure this machine with: av driver hardware --tune")
+    elif show_choices or tune:
+        lines.extend(f"{c['title']}: {c['reason']}" for c in data["choices"].values())
+    _show(data, "driver hardware", lines)
+
+
 @driver.command("capabilities")
 def driver_capabilities() -> None:
     """What AV Driver can do here, by layer: the Driver, the edition, this repository and its remote."""

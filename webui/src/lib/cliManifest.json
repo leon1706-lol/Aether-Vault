@@ -4252,6 +4252,38 @@
   {
    "path": [
     "driver",
+    "hardware"
+   ],
+   "help": "Show this machine's processor, memory and graphics card, and what AV Driver uses them for.",
+   "params": [
+    {
+     "name": "tune",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--tune",
+     "help": "Measure this machine (under a minute) and keep the fastest correct choices."
+    },
+    {
+     "name": "show_choices",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--show-choices",
+     "help": "Say in plain words what was chosen for each job and why."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
     "install"
    ],
    "help": "Install AV Driver.",

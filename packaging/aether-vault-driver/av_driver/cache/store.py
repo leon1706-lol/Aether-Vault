@@ -13,6 +13,7 @@ import sqlite3
 import threading
 import time
 from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -64,10 +65,10 @@ class _Index:
             self._connection.close()
 
 
-def _hash_file(path: Path) -> str:
+def _hash_file(path: Path, block_size: int = 1 << 20) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as handle:
-        while block := handle.read(1 << 20):
+        while block := handle.read(block_size):
             h.update(block)
     return h.hexdigest()
 
@@ -92,11 +93,13 @@ class Lease:
 
 class Cache:
     def __init__(self, root: Path, *, budget_bytes: int, verify: str = "session", min_free_bytes: int = 0,
-                 clock: Callable[[], float] = time.time, free_bytes: Callable[[Path], int] | None = None) -> None:
+                 clock: Callable[[], float] = time.time, free_bytes: Callable[[Path], int] | None = None,
+                 read_block: int = 1 << 20, hash_workers: int = 1) -> None:
         if verify not in VERIFY_MODES:
             raise DriverError("validation", f"verify must be one of {', '.join(VERIFY_MODES)}")
         self.root, self.budget, self.verify, self.min_free = Path(root), budget_bytes, verify, min_free_bytes
         self._clock = clock
+        self.read_block, self.hash_workers = max(4096, read_block), max(1, hash_workers)  # from tuning
         self._free = free_bytes or (lambda p: shutil.disk_usage(p).free)
         self._lock = threading.RLock()
         self._storing = [threading.Lock() for _ in range(64)]  # one writer per object; different objects hash side by side
@@ -328,21 +331,31 @@ class Cache:
     def verify_all(self, cancelled: Callable[[], bool] | None = None) -> dict[str, Any]:
         """Hashes every entry; damaged ones are quarantined and objects missing from disk are forgotten."""
         report: dict[str, Any] = {"checked": 0, "damaged": [], "missing": []}
-        for (digest,) in self._db.execute("select digest from objects").fetchall():
-            if cancelled is not None and cancelled():
-                break
+        digests = [digest for (digest,) in self._db.execute("select digest from objects").fetchall()]
+
+        def check(digest: str) -> None:
+            path = self.path_of(digest)
+            try:
+                found = _hash_file(path, self.read_block)  # hashed outside the lock, so reads go on meanwhile
+            except FileNotFoundError:
+                found = None
             with self._lock:
-                path = self.path_of(digest)
                 if not path.is_file():
                     self._forget(digest)
                     report["missing"].append(digest)
-                    continue
+                    return
                 report["checked"] += 1
-                if _hash_file(path) == digest:
+                if found == digest:
                     self._checked.add(digest)
                 else:
                     self._quarantine(digest, path)
                     report["damaged"].append(digest)
+
+        with ThreadPoolExecutor(self.hash_workers) as pool:
+            for start in range(0, len(digests), self.hash_workers):
+                if cancelled is not None and cancelled():
+                    break
+                list(pool.map(check, digests[start:start + self.hash_workers]))
         return report
 
     def stats(self) -> dict[str, Any]:

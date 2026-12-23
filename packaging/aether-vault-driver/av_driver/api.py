@@ -18,12 +18,17 @@ from av_driver.core import runtime as runtime_mod
 from av_driver.core import state as state_mod
 from av_driver.core.files import driver_home
 from av_driver.cache import warm as warm_mod
+from av_driver.compute import pools as pools_mod
+from av_driver.compute import topology as topology_mod
+from av_driver.rules import cpuplan
+from av_driver.tune import select as select_mod
 from av_driver.cache.memory import MemoryCache
 from av_driver.cache.service import ObjectService
 from av_driver.cache.store import Cache
 from av_driver.errors import DriverError
 from av_driver.io.engine import Engine
 from av_driver.fs import mountpoint
+from av_sdk import storage
 
 
 def status() -> dict[str, Any]:
@@ -198,12 +203,28 @@ def capabilities(edition: str = "lite", repository_ok: bool | None = None, remot
 CLASSES = ("local repository", "remote connectivity", "permissions", "cache", "filesystem adapter", "version compatibility", "storage format")
 
 
+def hardware(tune: bool = False) -> dict[str, Any]:
+    """What this machine has and what the Driver uses for which job. `tune` measures it (under a minute)."""
+    facts = storage.hardware_facts()
+    topology = topology_mod.detect()
+    config = config_mod.load()
+    workers = int(config_mod.effective_limits(config)["workers"])
+    plan = cpuplan.workers(len(topology.allowed), topology.quota, workers, False, pools_mod.low_memory(storage.available_memory_mb()))
+    tuning = select_mod.tune_machine(facts) if tune else select_mod.load(facts)
+    return {"cpu": facts.get("cpu"), "ram_gb": facts.get("ram_gb"), "gpu": facts.get("gpu"), "sha": facts.get("sha"),
+            "topology": topology.to_dict(), "workers": dict(zip(pools_mod.KINDS, plan)),
+            "transfer_cpus": cpuplan.affinity(topology.groups, topology.big, topology.allowed, False),
+            "tuned": bool(tuning.get("choices")), "choices": tuning.get("choices", {})}
+
+
 def open_cache() -> Cache:
     """The disk cache with the configured budget, free-space floor and verification mode."""
     config = config_mod.load()
     limits, settings = config_mod.effective_limits(config), config_mod.effective_settings(config)
+    storage.prefer_ungroup(select_mod.choice("ungroup", "auto"))
     return Cache(driver_home() / "cache", budget_bytes=int(limits["disk_cache_gb"] * 2**30), min_free_bytes=int(limits.get("min_free_gb", 0) * 2**30),
-                 verify=str(settings["cache.verify"]))
+                 verify=str(settings["cache.verify"]), read_block=int(select_mod.choice("read_block", str(1 << 20))),
+                 hash_workers=int(select_mod.choice("hash_workers", str(min(4, os.cpu_count() or 1)))))
 
 
 def cache_stats() -> dict[str, Any]:
