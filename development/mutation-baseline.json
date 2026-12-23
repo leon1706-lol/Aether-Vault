@@ -190,6 +190,98 @@
     "python/av_cli/sandbox/replay_policy.py": {
       "tried": 10,
       "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/readplan.py": {
+      "tried": 7,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/hydration.py": {
+      "tried": 19,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/names.py": {
+      "tried": 7,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/lifecycle.py": {
+      "tried": 26,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/ipcauth.py": {
+      "tried": 11,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/config.py": {
+      "tried": 2,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/capability.py": {
+      "tried": 2,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/retry.py": {
+      "tried": 9,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/bandwidth.py": {
+      "tried": 4,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/admission.py": {
+      "tried": 10,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/coalesce.py": {
+      "tried": 14,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/eviction.py": {
+      "tried": 2,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/grants.py": {
+      "tried": 7,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/blocks.py": {
+      "tried": 6,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/verifylevel.py": {
+      "tried": 8,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/cacheindex.py": {
+      "tried": 4,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/protect.py": {
+      "tried": 3,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/hotcopy.py": {
+      "tried": 5,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/readahead.py": {
+      "tried": 4,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/mountstate.py": {
+      "tried": 12,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/overlay.py": {
+      "tried": 8,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/ovjournal.py": {
+      "tried": 1,
+      "survivors": []
+    },
+    "python/av_sdk/storage.py": {
+      "tried": 2,
+      "survivors": []
     }
   }
 }
