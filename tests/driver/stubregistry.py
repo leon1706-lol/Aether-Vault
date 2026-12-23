@@ -91,9 +91,11 @@ class StubRegistry:
                 if stub.status_for_objects:
                     return self._send(stub.status_for_objects)
                 if stub.redirect_objects_to:
-                    return self._send(302, b"", {"Location": stub.redirect_objects_to + "/" + digest})
-                file = objstore.object_file(stub.repo, digest)
-                if not file.is_file():
+                    clean = digest.replace("\r", "").replace("\n", "")
+                    return self._send(302, b"", {"Location": stub.redirect_objects_to + "/" + clean})
+                # only files the repository already holds are served: the request never becomes part of a path
+                file = {f.parent.name + f.name: f for f in (stub.repo / ".av" / "objects").glob("??/*")}.get(digest)
+                if file is None:
                     return self._send(404)
                 data = b"".join(objstore.iter_object(file))
                 if digest in stub.flip_byte_in and data:
@@ -119,8 +121,8 @@ class StubRegistry:
         return commits[-1].stem if commits else ""
 
     def commit_row(self, digest: str) -> dict | None:
-        path = self.repo / ".av" / "commits" / f"{digest}.json"
-        if not path.is_file():
+        path = {f.stem: f for f in (self.repo / ".av" / "commits").glob("*.json")}.get(digest)
+        if path is None:
             return None
         commit = json.loads(path.read_text(encoding="utf-8"))
         row = {"hash": digest, "tree": commit["tree"], "parents": commit.get("parents", []), "timestamp": commit["timestamp"],
