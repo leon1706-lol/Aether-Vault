@@ -235,3 +235,39 @@ def test_gguf_layout_edges():
                        ((40, 32, 200, [1]), None), ((40, 32, top, [top - 31]), None), ((top - 4, 32, top, [0]), None)):
         assert piece_sizes(*args) == want, args
         assert aether_core.gguf_layout(*args) == want, args
+
+
+def test_tensor_view_edges():
+    from av_driver.rules.tensorview import problem
+
+    assert problem(8, 8, []) is None and problem(9, 8, []) == "bad_range"
+    assert problem(8, 16, [(0, 8, 2, 4)]) is None and problem(8, 15, [(0, 8, 2, 4)]) == "bad_range"
+    assert problem(0, 8, [(4, 4, 0, 4)]) is None and problem(0, 8, [(5, 4, 0, 0)]) == "bad_range"
+    assert problem(0, 8, [(0, 8, 3, 4)]) == "bad_size" and problem(0, 8, [(0, 7, 9, 0)]) is None
+    assert problem(0, 9, [(4, 9, 0, 0), (0, 4, 0, 0)]) is None and problem(0, 9, [(3, 9, 0, 0), (0, 4, 0, 0)]) == "overlap"
+    assert problem(0, 8, [(0, 4, 0, 0), (4, 4, 0, 0), (4, 8, 0, 0)]) is None
+
+
+def test_tune_edges():
+    from av_driver.rules import tune
+
+    base = (True, True, 100, 0)
+    assert tune.choose([]) is None and tune.choose([(False, True, 1, 0), (True, False, 1, 0)]) is None
+    assert tune.choose([base, (True, True, 105, 0)]) == 1 and tune.choose([base, (True, True, 104, 0)]) == 0
+    assert tune.choose([(True, True, 100, 3), (True, True, 110, 7)]) == 0 and tune.choose([(True, True, 100, 3), (True, True, 111, 7)]) == 1
+    assert tune.clamp(50, 16, 0, 32) == 16 and tune.clamp(50, 64, 8, 32) == 8 and tune.clamp(50, 64, 0, 32) == 32
+    assert tune.clamp(0, 4, 4, 4) == 1 and tune.clamp(3, 9, 1, 9) == 1
+    assert tune.verify_choice(0, 0, 0, False) == 1 and tune.verify_choice(0, 0, 0, True) == 0
+    assert tune.verify_choice(2, 1, 0, True) == 2 and tune.verify_choice(0, 1, 2, True) == 2 and tune.verify_choice(0, 2, 0, True) == 2
+
+
+def test_cpu_plan_edges():
+    from av_driver.rules import cpuplan
+
+    assert cpuplan.workers(32, 0, 8, False, False) == (8, 4, 4) and cpuplan.workers(32, 2, 8, False, False) == (2, 1, 2)
+    assert cpuplan.workers(32, 1, 8, False, False) == (1, 1, 1) and cpuplan.workers(3, 0, 8, True, False) == (1, 1, 1)
+    assert cpuplan.workers(8, 0, 8, False, True) == (4, 2, 4) and cpuplan.workers(0, 0, 0, False, False) == (1, 1, 1)
+    two = [[0, 1], [2, 3]]
+    assert cpuplan.affinity(two, 0, [0, 1, 2, 3], False) == [0, 1] and cpuplan.affinity(two, 0, [0, 1, 2, 3], True) == [2, 3]
+    assert cpuplan.affinity(two, 0, [0, 1], True) == [0, 1] and cpuplan.affinity(two, -1, [3], False) == [3]
+    assert cpuplan.affinity([], -1, [5], True) == [5] and cpuplan.affinity([[9]], -1, [1], False) == [1]

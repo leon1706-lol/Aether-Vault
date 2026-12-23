@@ -84,3 +84,14 @@ def test_doctor_names_the_driver_when_it_is_installed(monkeypatch):
     monkeypatch.setattr(editions, "describe", lambda: {"edition": "lite", "source": "test", "main_installed": False, "note": ""})
     cmd_maintenance._edition_checks(Path("."), {}, lines.append, lines.append)
     assert any("AV Driver 1.0.0 is installed" in line and "av driver enable" in line for line in lines)
+
+
+def test_every_folder_with_code_is_part_of_the_distribution():
+    """A listed package set that misses a folder ships a Driver that cannot import itself."""
+    setuptools = pytest.importorskip("setuptools")
+    tomllib = pytest.importorskip("tomllib")
+    root = Path(__file__).resolve().parents[3] / "packaging" / "aether-vault-driver"
+    find = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["setuptools"]["packages"]["find"]
+    found = set(setuptools.find_packages(str(root), include=find["include"]))
+    folders = {".".join(path.parent.relative_to(root).parts) for path in (root / "av_driver").rglob("*.py")}
+    assert folders <= found, folders - found

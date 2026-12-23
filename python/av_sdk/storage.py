@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterator, Mapping, Sequence
 
-from av_cli import fsutil, integrity, objstore, pathsafe, refs, repoformat
+from av_cli import fsutil, gguf_header, integrity, objstore, pathsafe, refs, repoformat
 from av_cli.exceptions import AetherVaultException
 from av_server import objcodec
 
@@ -116,6 +116,20 @@ def cover_problem(size: int, spans: Sequence[tuple[int, int]]) -> str | None:
             return "piece_gap"
         expected += span
     return None if expected == size else "piece_sum"
+
+
+def gguf_tensors(header: bytes) -> tuple[int, list[tuple[str, str, tuple[int, ...], int, int | None]]]:
+    """(data start, [(name, type, shape, offset in the file, bytes or None when the type's size is unknown)]) of a GGUF
+    header; `integrity_failed` when it is incomplete or broken."""
+    try:
+        end, alignment, found = gguf_header.layout(header)
+        if alignment <= 0 or alignment & (alignment - 1):
+            raise ValueError("GGUF alignment is not a power of two")
+    except ValueError as exc:  # UnicodeDecodeError is one too
+        raise _fail("integrity_failed", f"not a readable GGUF header: {exc}", "bad_header") from exc
+    start = (end + alignment - 1) // alignment * alignment
+    return start, [(name, gguf_header.type_name(kind), tuple(shape), start + offset, gguf_header.data_bytes(kind, shape))
+                   for name, kind, shape, offset in found]
 
 
 def pieces_of(path: str, entry: Mapping[str, object]) -> tuple[str, tuple[Piece, ...]]:
@@ -659,6 +673,7 @@ __all__ = [
     "CONTRACT_VERSION", "StorageError", "cover_problem", "CancelToken", "Piece", "FileEntry", "Snapshot", "Capabilities",
     "ObjectSource", "LocalObjects", "Repository", "open_repository", "RemoteObjects", "RemoteRepository", "open_remote",
     "credential_for", "frame_encode", "frame_decode", "user_runtime_dir", "pieces_of", "snapshot_from_commit", "verify_file",
+    "gguf_tensors",
 ]
 
 

@@ -487,7 +487,10 @@
    "reset": "excluded:tested"
   },
   "av_cli.gguf_header": {
-   "tensors": "excluded:tested"
+   "data_bytes": "excluded:tested",
+   "layout": "excluded:tested",
+   "tensors": "excluded:tested",
+   "type_name": "excluded:tested"
   },
   "av_cli.graph": {
    "add_parents": "excluded:tested",
@@ -1262,6 +1265,27 @@
    "switch_on": "excluded:tested",
    "uninstall": "excluded:tested"
   },
+  "av_driver.data.checkpoints": {
+   "_pickle_facts": "excluded:tested",
+   "checkpoint_info": "excluded:tested",
+   "open_sharded": "excluded:tested"
+  },
+  "av_driver.data.chunks": {
+   "changed": "excluded:tested",
+   "reuse": "excluded:tested"
+  },
+  "av_driver.data.gguf": {
+   "open_gguf": "excluded:tested"
+  },
+  "av_driver.data.safetensors": {
+   "_broken": "excluded:tested",
+   "_count": "excluded:tested",
+   "_unique": "excluded:tested",
+   "open_tensors": "excluded:tested"
+  },
+  "av_driver.data.tensorfile": {
+   "entry_of": "excluded:tested"
+  },
   "av_driver.errors": {
    "errno_name": "excluded:tested",
    "ntstatus_name": "excluded:tested"
@@ -1356,6 +1380,10 @@
    "entry_ok": "spec:DriverConfig",
    "limit_ok": "spec:DriverConfig"
   },
+  "av_driver.rules.cpuplan": {
+   "affinity": "spec:DriverCpuPlan",
+   "workers": "spec:DriverCpuPlan"
+  },
   "av_driver.rules.eviction": {
    "plan": "spec:DriverEvict"
   },
@@ -1426,6 +1454,14 @@
    "retryable": "spec:DriverRetry",
    "schedule": "spec:DriverRetry"
   },
+  "av_driver.rules.tensorview": {
+   "problem": "spec:DriverTensorView"
+  },
+  "av_driver.rules.tune": {
+   "choose": "spec:DriverTune",
+   "clamp": "spec:DriverTune",
+   "verify_choice": "spec:DriverTune"
+  },
   "av_driver.rules.verifylevel": {
    "effective": "spec:DriverVerifyLevel",
    "must_verify": "spec:DriverVerifyLevel"
@@ -1476,6 +1512,7 @@
    "dump_signatures": "excluded:tested",
    "frame_decode": "excluded:tested",
    "frame_encode": "excluded:tested",
+   "gguf_tensors": "excluded:tested",
    "open_remote": "excluded:io",
    "open_repository": "excluded:io",
    "pieces_of": "excluded:tested",

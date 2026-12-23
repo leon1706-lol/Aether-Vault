@@ -1109,8 +1109,9 @@ std::vector<LayerSpec> gguf_layers(const std::string& path) {
         if (dims > 4) throw std::runtime_error("GGUF tensor has too many dimensions: " + path);
         in.skip(dims * 8);
         const uint64_t kind = in.number(4);
-        if (kind > 30 && kind != 34 && kind != 35) throw std::runtime_error("Unknown GGUF tensor type in " + path);
-        if (kind == 4 || kind == 5) throw std::runtime_error("Unknown GGUF tensor type in " + path);
+        // the ggml types `av_cli/gguf_header.py` knows; 4, 5, 31-33 and 36-38 were removed or never assigned
+        if (kind > 41 || kind == 4 || kind == 5 || (kind > 30 && kind < 34) || (kind > 35 && kind < 39))
+            throw std::runtime_error("Unknown GGUF tensor type in " + path);
         const uint64_t offset = in.number(8);
         if (!names.insert(name).second) throw std::runtime_error("Repeated GGUF tensor name in " + path);
         found.emplace_back(offset, std::move(name));

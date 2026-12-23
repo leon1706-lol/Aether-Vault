@@ -23,6 +23,9 @@ import AetherVaultFormal.DriverUnmount
 import AetherVaultFormal.DriverOverlay
 import AetherVaultFormal.DriverJournal
 import AetherVaultFormal.GgufLayout
+import AetherVaultFormal.DriverTensorView
+import AetherVaultFormal.DriverTune
+import AetherVaultFormal.DriverCpuPlan
 import Lean.Data.Json
 
 /-!
@@ -638,13 +641,105 @@ def ggufCases : Gen Json := do
       ("expected", expected)]]
   return file "gguf_layout" ["AetherVaultFormal/GgufLayout.lean"] cases
 
+/-! ### driver_tensor_view -/
+
+open DriverTensorView in
+def tensorViewCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:2000] do
+    let start ← nextNat 16
+    let count ← nextNat 5
+    let bend ← nextNat 6
+    let mut tensors : List T := []
+    let mut at_ := 0
+    for _ in [0:count] do
+      let gap ← nextNat 3
+      let n ← nextNat 4
+      let w ← nextNat 3
+      let odd ← nextNat 14
+      let b := at_ + gap
+      let len := if w == 0 then n * 3 else n * w
+      let t : T := if odd == 0 then ⟨b, b + len + 1, n, w⟩ else if odd == 1 then ⟨b + len, b, n, w⟩
+        else if odd == 2 then ⟨b - 2, b - 2 + len, n, w⟩ else ⟨b, b + len, n, w⟩
+      tensors := (if bend % 2 == 0 then tensors ++ [t] else t :: tensors)
+      at_ := b + len
+    let slack ← nextNat 6
+    let total := if bend == 0 then slack * 3 else start + at_ + slack
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("start", toJson start), ("total", toJson total),
+        ("tensors", Json.arr (tensors.map (fun t => Json.arr #[toJson t.b, toJson t.e, toJson t.n, toJson t.w])).toArray)]),
+      ("expected", match problem start total tensors with | some c => toJson c | none => Json.null)]]
+  return file "driver_tensor_view" ["AetherVaultFormal/DriverTensorView.lean"] cases
+
+/-! ### driver_tune, driver_cpu_plan -/
+
+open DriverTune in
+def tuneCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:2000] do
+    let count ← nextNat 5
+    let mut rows : List DriverTune.C := []
+    for _ in [0:count] do
+      let p ← nextNat 6
+      let u ← nextNat 6
+      let m ← nextNat 14
+      let s ← nextNat 4
+      rows := rows ++ [⟨p != 0, u != 0, 100 + m, s⟩]
+    let chosen : Json := match DriverTune.pick rows with
+      | some c => Json.arr #[toJson (DriverTune.C.median c), toJson (DriverTune.C.spread c)]
+      | none => Json.null
+    let w ← nextNat 70
+    let user ← nextNat 64
+    let company ← nextNat 8
+    let machine ← nextNat 64
+    let wanted ← nextNat 3
+    let u ← nextNat 3
+    let co ← nextNat 3
+    let opt ← nextNat 2
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("rows", Json.arr (rows.map (fun (c : DriverTune.C) => Json.arr #[toJson c.passed, toJson c.usable, toJson c.median, toJson c.spread])).toArray),
+        ("clamp", toJson [w, user + 1, company * 8, machine + 1]), ("verify", Json.arr #[toJson wanted, toJson u, toJson co, toJson (opt == 1)])]),
+      ("expected", Json.mkObj [("chosen", chosen), ("clamp", toJson (clamp w (user + 1) (company * 8) (machine + 1))),
+        ("verify", toJson (verifyChoice wanted u co (opt == 1)))])]]
+  return file "driver_tune" ["AetherVaultFormal/DriverTune.lean"] cases
+
+open DriverCpuPlan in
+def cpuPlanCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:2000] do
+    let allowed ← nextNat 40
+    let quota ← nextNat 12
+    let limit ← nextNat 40
+    let busy ← nextNat 3
+    let low ← nextNat 4
+    let groupCount ← nextNat 4
+    let mut groups : List (List Nat) := []
+    let mut at_ := 0
+    for _ in [0:groupCount] do
+      let size ← nextNat 4
+      groups := groups ++ [(List.range size).map (· + at_)]
+      at_ := at_ + size
+    let mut mine : List Nat := []
+    for c in List.range (at_ + 1) do
+      let k ← nextNat 3
+      if k != 0 then mine := mine ++ [c]
+    let big ← nextNat 5
+    let onBig ← nextNat 2
+    let bigOpt : Option Nat := if big < 3 then some big else none
+    let (a, b, c) := workers allowed quota limit (busy == 0) (low == 0)
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("workers", Json.arr #[toJson allowed, toJson quota, toJson limit, toJson (busy == 0), toJson (low == 0)]),
+        ("groups", toJson groups), ("big", toJson (if big < 3 then (big : Int) else -1)), ("allowed", toJson mine), ("on_big", toJson (onBig == 1))]),
+      ("expected", Json.mkObj [("workers", toJson [a, b, c]), ("affinity", toJson (affinity groups bigOpt mine (onBig == 1)))])]]
+  return file "driver_cpu_plan" ["AetherVaultFormal/DriverCpuPlan.lean"] cases
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
    ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases),
    ("driver_retry", retryCases), ("driver_bandwidth", bandwidthCases),
    ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases),
    ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases), ("driver_readahead", readaheadCases), ("driver_pinned", pinnedCases), ("driver_unmount", unmountCases), ("driver_overlay", overlayCases), ("driver_journal", journalCases),
-   ("gguf_layout", ggufCases)]
+   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases)]
 
 end AetherVaultFormal.GenDriverCases
 

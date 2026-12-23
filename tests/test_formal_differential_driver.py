@@ -311,3 +311,41 @@ def test_gguf_layout_matches_the_lean_model_in_python_and_cpp():
         assert piece_sizes(*args) == case["expected"], (index, g)
         assert aether_core.gguf_layout(*args) == case["expected"], (index, g)
     assert any(c["expected"] for c in cases) and any(c["expected"] is None for c in cases)
+
+
+def test_tensor_view_matches_the_lean_model():
+    from av_driver.rules.tensorview import problem
+
+    cases = load_cases("driver_tensor_view")["cases"]
+    assert len(cases) >= 2000
+    codes = {None: None, "bad_range": 1, "bad_size": 2, "overlap": 3}
+    for index, case in enumerate(cases):
+        g = case["input"]
+        assert codes[problem(g["start"], g["total"], [tuple(t) for t in g["tensors"]])] == case["expected"], (index, g)
+    assert {c["expected"] for c in cases} == {None, 1, 2, 3}
+
+
+def test_tune_matches_the_lean_model():
+    from av_driver.rules import tune
+
+    cases = load_cases("driver_tune")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        rows = [tuple(row) for row in g["rows"]]
+        chosen = tune.choose(rows)
+        assert (None if chosen is None else list(rows[chosen][2:])) == want["chosen"], (index, g)
+        assert tune.clamp(*g["clamp"]) == want["clamp"], (index, g)
+        assert tune.verify_choice(*g["verify"]) == want["verify"], (index, g)
+    assert any(c["expected"]["chosen"] is None for c in cases) and any(c["expected"]["chosen"] for c in cases)
+
+
+def test_cpu_plan_matches_the_lean_model():
+    from av_driver.rules import cpuplan
+
+    cases = load_cases("driver_cpu_plan")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        assert list(cpuplan.workers(*g["workers"])) == want["workers"], (index, g)
+        assert cpuplan.affinity(g["groups"], g["big"], g["allowed"], g["on_big"]) == want["affinity"], (index, g)
