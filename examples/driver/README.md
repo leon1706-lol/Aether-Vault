@@ -9,3 +9,4 @@ project; `tests/driver/core/test_examples.py` runs every one against a scratch r
 | `inference_server.py` | A small HTTP server whose weights come from one pinned version, tensor by tensor | nothing more |
 | `process_data.py` | A pandas job that reads and aggregates CSV files straight from a version | `pandas`, `fsspec` |
 | `ci_job.py` | A CI step that mounts exactly one commit, runs a command in it and keeps the receipt | a filesystem driver |
+| `ci/` | The same with sealed inputs (`av driver job`): pinned, verified, receipted | a filesystem driver |

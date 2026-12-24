@@ -2074,6 +2074,7 @@ Commands:
   explorer      Entries in the file manager's right-click menu (opt-in, only for you).
   hardware      Show this machine's processor, memory and graphics card, and what AV Driver...
   install       Install AV Driver.
+  job           Sealed job inputs: pin the exact files, run against them, and check afterwards...
   learn         Fetch ahead what a workload read last time.
   logs          Show the end of the runtime's log.
   metrics       Numbers for operators in Prometheus form.
@@ -2519,6 +2520,89 @@ Options:
                 administrator rights).
   --yes         Do not ask for confirmation.
   --help        Show this message and exit.
+```
+
+### `av driver job`
+
+Edition: AV Lite
+
+```text
+Usage: av driver job [OPTIONS] COMMAND [ARGS]...
+
+  Sealed job inputs: pin the exact files, run against them, and check afterwards what was read.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  release  Free the protected space.
+  run      Run COMMAND against exactly the sealed files: av driver job run job.json -- python...
+  seal     Pin a version, download and verify its files, protect them, and write the job file.
+  verify   Check the job file and the receipt beside it.
+```
+
+#### `av driver job release`
+
+Edition: AV Lite
+
+```text
+Usage: av driver job release [OPTIONS] BUNDLE
+
+  Free the protected space. A released job cannot run again.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver job run`
+
+Edition: AV Lite
+
+```text
+Usage: av driver job run [OPTIONS] BUNDLE COMMAND...
+
+  Run COMMAND against exactly the sealed files: av driver job run job.json -- python train.py
+  {mount}
+
+Options:
+  --repo TEXT          Where to read from, when it is not where the job was sealed.
+  --at DIRECTORY       Mount folder. Default: a folder of the Driver's own.
+  --require-signed
+  --signer PUBLIC_KEY  Run only a job signed with this key.
+  --help               Show this message and exit.
+```
+
+#### `av driver job seal`
+
+Edition: AV Lite
+
+```text
+Usage: av driver job seal [OPTIONS]
+
+  Pin a version, download and verify its files, protect them, and write the job file.
+
+Options:
+  --repo TEXT     A local folder or remote://NAME.  [required]
+  --ref TEXT      [required]
+  -o, --out FILE  The job file to write.  [required]
+  --days FLOAT    The job expires after this long.  [default: 30]
+  --help          Show this message and exit.
+```
+
+#### `av driver job verify`
+
+Edition: AV Lite
+
+```text
+Usage: av driver job verify [OPTIONS] BUNDLE
+
+  Check the job file and the receipt beside it.
+
+Options:
+  --repo TEXT          Also check the version against this repository.
+  --require-signed
+  --signer PUBLIC_KEY
+  --help               Show this message and exit.
 ```
 
 ### `av driver learn`

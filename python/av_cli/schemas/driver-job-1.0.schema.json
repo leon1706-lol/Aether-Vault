@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "driver-job-1.0",
+  "title": "Sealed job inputs",
+  "description": "The exact files a job may read. `digest` is the SHA-256 of the canonical JSON of every field except `digest` and `signature`. Without a signature a change is only noticed on the computer that sealed it.",
+  "type": "object",
+  "required": ["version", "schema", "job", "repo", "commit", "files", "created", "expires", "digest"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"const": 1},
+    "schema": {"const": "driver-job-1.0"},
+    "job": {"type": "string", "pattern": "^[0-9a-f]{16}$"},
+    "repo": {"type": "string"},
+    "commit": {"type": "string"},
+    "files": {"type": "array", "items": {
+      "type": "object",
+      "required": ["path", "hash", "size"],
+      "additionalProperties": false,
+      "properties": {"path": {"type": "string"}, "hash": {"type": "string"}, "size": {"type": "integer", "minimum": 0}}
+    }},
+    "created": {"type": "integer"},
+    "expires": {"type": "integer"},
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "signature": {"type": "object"}
+  }
+}

@@ -537,6 +537,91 @@ python/av_server/server.py::_change_set_to_dict(). A structured self-edit propos
     }
     ```
 
+## `driver-access-1.0`
+
+An agent gets a mode only if a rule allows it, and a deny wins. Only the hash of a token is kept.
+
+??? note "Raw schema"
+
+    ```json
+    {
+      "$id": "driver-access-1.0",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "An agent gets a mode only if a rule allows it, and a deny wins. Only the hash of a token is kept.",
+      "properties": {
+        "agents": {
+          "additionalProperties": {
+            "additionalProperties": false,
+            "properties": {
+              "created": {
+                "type": "number"
+              },
+              "expires": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "hash": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "hash",
+              "created",
+              "expires"
+            ],
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "rules": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "agent": {
+                "type": "string"
+              },
+              "allow": {
+                "type": "boolean"
+              },
+              "mode": {
+                "enum": [
+                  "read-only",
+                  "overlay",
+                  "commit",
+                  null
+                ]
+              },
+              "mount": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "agent",
+              "mount",
+              "allow",
+              "mode"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "version": {
+          "const": 1
+        }
+      },
+      "required": [
+        "version",
+        "agents",
+        "rules"
+      ],
+      "title": "Agents and their access rules (agents.json)",
+      "type": "object"
+    }
+    ```
+
 ## `driver-capabilities-1.0`
 
 What AV Driver can do here, by layer. `level` is 0 (not at all), 1 (through a fallback) or 2 (fully); `effective` is the lowest level of all layers that apply.
@@ -804,6 +889,89 @@ Length-prefixed JSON frames (the daemon's framing) over loopback TCP. `mac` is h
           "timeout_s": 30
         }
       }
+    }
+    ```
+
+## `driver-job-1.0`
+
+The exact files a job may read. `digest` is the SHA-256 of the canonical JSON of every field except `digest` and `signature`. Without a signature a change is only noticed on the computer that sealed it.
+
+??? note "Raw schema"
+
+    ```json
+    {
+      "$id": "driver-job-1.0",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "The exact files a job may read. `digest` is the SHA-256 of the canonical JSON of every field except `digest` and `signature`. Without a signature a change is only noticed on the computer that sealed it.",
+      "properties": {
+        "commit": {
+          "type": "string"
+        },
+        "created": {
+          "type": "integer"
+        },
+        "digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "expires": {
+          "type": "integer"
+        },
+        "files": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "hash": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "size": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "path",
+              "hash",
+              "size"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "job": {
+          "pattern": "^[0-9a-f]{16}$",
+          "type": "string"
+        },
+        "repo": {
+          "type": "string"
+        },
+        "schema": {
+          "const": "driver-job-1.0"
+        },
+        "signature": {
+          "type": "object"
+        },
+        "version": {
+          "const": 1
+        }
+      },
+      "required": [
+        "version",
+        "schema",
+        "job",
+        "repo",
+        "commit",
+        "files",
+        "created",
+        "expires",
+        "digest"
+      ],
+      "title": "Sealed job inputs",
+      "type": "object"
     }
     ```
 

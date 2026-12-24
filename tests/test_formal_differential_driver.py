@@ -673,3 +673,15 @@ def test_driver_archive_matches_the_lean_model():
         extents = [tuple(e) for e in given["extents"]]
         got = archive.problem(extents, given["size"], given["members"], given["ratio"]) is None
         assert got == case["expected"], (index, given)
+
+
+def test_driver_seal_matches_the_lean_model():
+    from av_driver.rules import seal
+
+    cases = load_cases("driver_seal")["cases"]
+    assert len(cases) >= 2000 and sum(c["expected"] for c in cases) > 100
+    for index, case in enumerate(cases):
+        given = case["input"]
+        got = seal.runnable(given["unchanged"], given["released"], given["now"], given["expires"],
+                            [tuple(f) for f in given["sealed"]], [tuple(f) for f in given["tree"]])
+        assert got == case["expected"], (index, given)

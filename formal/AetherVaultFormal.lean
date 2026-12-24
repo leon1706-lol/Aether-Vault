@@ -85,3 +85,4 @@ import AetherVaultFormal.DriverProvenance
 import AetherVaultFormal.DriverHint
 import AetherVaultFormal.DriverAgent
 import AetherVaultFormal.DriverArchive
+import AetherVaultFormal.DriverSeal

@@ -489,3 +489,13 @@ def test_archive_edges():
     assert rule.safe_name(["a", "b.txt"]) and not rule.safe_name([])
     for bad in ([""], ["."], [".."], ["a/b"], ["a\\b"], ["c:"], ["a\0"]):
         assert not rule.safe_name(bad), bad
+
+
+def test_seal_edges():
+    from av_driver.rules import seal
+
+    one = [(1, 1)]
+    assert seal.runnable(True, False, 1, 2, one, one) and not seal.runnable(True, False, 2, 2, one, one)
+    assert not seal.runnable(False, False, 1, 2, one, one) and not seal.runnable(True, True, 1, 2, one, one)
+    assert not seal.runnable(True, False, 1, 2, one, [(1, 1), (2, 2)]) and not seal.runnable(True, False, 1, 2, [(1, 1), (2, 2)], one)
+    assert seal.within([], one) and not seal.within(one, [])

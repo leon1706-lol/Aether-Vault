@@ -89,3 +89,17 @@ def test_ci_job(project, capfd):
     assert recipe("ci_job").main(str(repo), commit, command) == 7
     out = capfd.readouterr().out
     assert "39" in out and f'"commit": "{commit}"' in out and '"tables/b.csv"' in out
+
+
+def test_sealed_ci_job(project, tmp_path, capfd, monkeypatch):
+    if not any(api.filesystem_drivers().values()):  # pragma: no cover - a runner without Dokany or FUSE
+        pytest.skip("needs a filesystem driver")
+    repo, _base, commit = project
+    api.enable(None)
+    api.enable(["fs"])
+    monkeypatch.chdir(tmp_path)
+    command = [sys.executable, "-c", "import sys; print(open(sys.argv[1] + '/tables/b.csv').read().split()[1])", "{mount}"]
+    assert recipe("ci/sealed_job").main(str(repo), commit, command) == 0
+    assert "39" in capfd.readouterr().out
+    assert [f["path"] for f in json.loads((tmp_path / "job.receipt.json").read_text())["files"]] == ["tables/b.csv"]
+    assert recipe("ci/sealed_job").main(str(repo), "nothing-like-this", command) != 0

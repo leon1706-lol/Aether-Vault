@@ -1287,6 +1287,11 @@
    "hardware": "excluded:tested",
    "hint": "excluded:tested",
    "install": "excluded:tested",
+   "job_release": "excluded:io",
+   "job_run": "excluded:io",
+   "job_seal": "excluded:io",
+   "job_source": "excluded:io",
+   "job_verify": "excluded:io",
    "learning": "excluded:tested",
    "logs": "excluded:tested",
    "metrics": "excluded:io",
@@ -1635,6 +1640,22 @@
    "fetch_batch": "excluded:io",
    "upload_all": "excluded:io"
   },
+  "av_driver.jobs": {
+   "_pairs": "excluded:tested",
+   "_record": "excluded:tested",
+   "_record_path": "excluded:io",
+   "admit": "excluded:io",
+   "build": "excluded:io",
+   "checked": "excluded:tested",
+   "compare_receipt": "excluded:tested",
+   "digest_of": "excluded:third-party",
+   "finish": "excluded:io",
+   "load": "excluded:io",
+   "pin_name": "excluded:tested",
+   "receipt_path": "excluded:io",
+   "release": "excluded:tested",
+   "run_command": "excluded:io"
+  },
   "av_driver.public": {
    "_remove_empty": "excluded:io"
   },
@@ -1821,6 +1842,10 @@
   "av_driver.rules.save": {
    "decide": "spec:DriverSave",
    "step": "spec:DriverSave"
+  },
+  "av_driver.rules.seal": {
+   "runnable": "excluded:tested",
+   "within": "excluded:tested"
   },
   "av_driver.rules.share": {
    "join": "spec:DriverShare",

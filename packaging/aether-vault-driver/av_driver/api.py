@@ -19,7 +19,7 @@ from av_driver.core import modules as catalogue
 from av_driver.core import runtime as runtime_mod
 from av_driver.core import safemode as safemode_mod
 from av_driver.core import state as state_mod
-from av_driver.core.files import driver_home
+from av_driver.core.files import atomic_write_json, driver_home
 from av_driver.cache import warm as warm_mod
 from av_driver.cache.hydrate import source_of
 from av_driver.compute import pools as pools_mod
@@ -357,6 +357,130 @@ def cache_warm(repository: Any, scope: str, ref: str, paths: list[str] | None = 
     finally:
         engine.close()
         cache.close()
+
+
+def job_seal(repository: Any, scope: str, ref: str, repo: str, out: str, days: float = 30) -> dict[str, Any]:
+    """Pins `ref`, downloads and verifies its files, protects them from eviction until release or expiry, and writes the
+    job file."""
+    from av_driver import jobs
+
+    modules = state_mod.load()["modules"]
+    if modules and "cache" not in modules:
+        raise DriverError("module_disabled", "a sealed job keeps its files in the cache: av driver enable cache")
+    snapshot = repository.resolve(ref)
+    bundle = jobs.build(snapshot, repo if "://" in repo else os.path.abspath(repo), days)
+    pieces = {p.digest: p.size for entry in snapshot.files.values() for p in entry.pieces}
+    cache = open_cache()
+    if sum(pieces.values()) > cache.budget:
+        cache.close()
+        raise DriverError("validation", f"the job needs {sum(pieces.values())} bytes of cache and the limit is {cache.budget}")
+    limits = config_mod.effective_limits(config_mod.load())
+    engine = Engine(source_of(repository), cache.partial_dir(), workers=int(limits["workers"]), inflight_bytes=int(limits["inflight_mb"]) << 20)
+    try:
+        for digest in pieces:  # before the download, so nothing that arrived is evicted by what comes next
+            cache.pin(jobs.pin_name(bundle["job"]), digest, days * 86400)
+        service = ObjectService(cache, engine, scope, MemoryCache(0))
+        for future in service.warm(pieces):
+            future.result()
+        for digest, size in pieces.items():
+            with service.get(digest, size):
+                pass
+        jobs.finish(bundle, getattr(repository, "root", None), Path(out))
+    except BaseException:
+        cache.unpin(jobs.pin_name(bundle["job"]))
+        raise
+    finally:
+        engine.close()
+        cache.close()
+    return {"job": bundle["job"], "commit": bundle["commit"], "files": len(bundle["files"]), "bytes": sum(pieces.values()),
+            "expires": bundle["expires"], "signed": "signature" in bundle, "path": os.path.abspath(out)}
+
+
+def job_source(bundle_path: str, repo: str | None = None) -> str:
+    """The repository a job reads from: the one given, else the one it was sealed from."""
+    from av_driver import jobs
+
+    return repo or str(jobs.load(Path(bundle_path))["repo"])
+
+
+def job_run(bundle_path: str, command: list[str], repository: Any, at: str | None = None, require_signed: bool = False,
+            signer: str | None = None, repo: str | None = None, repo_spec: Any = None) -> dict[str, Any]:
+    """Mounts exactly the sealed version (`--guarantee complete`), runs `command` and writes the receipt beside the job file.
+    `exit_code` is the command's own."""
+    from av_driver import jobs
+
+    source = Path(bundle_path)
+    bundle = jobs.load(source)
+    trust = jobs.checked(bundle, require_signed, signer)
+    jobs.admit(bundle, repository.resolve(str(bundle["commit"])), trust["released"])
+    made = None
+    if at is None:
+        made = driver_home() / "jobs" / f"mnt-{bundle['job']}-{os.getpid()}"
+        made.mkdir(parents=True, exist_ok=True)
+    path = os.path.abspath(at or str(made))
+    try:
+        record = mount(path, getattr(repository, "root", None), repo=job_source(bundle_path, repo), repo_spec=repo_spec,
+                       ref=str(bundle["commit"]), mode="read-only", guarantee="complete")
+        try:
+            code = jobs.run_command(command, path)
+        finally:
+            try:
+                served = receipt(record["id"])
+            finally:
+                unmount(record["id"])
+            document = {**served, "job": bundle["job"]}
+            document.pop("signature", None)
+            document["complete"] = True
+            signature = None if getattr(repository, "root", None) is None else storage.sign_document(document, repository.root)
+            if signature is not None:
+                document["signature"] = signature
+            atomic_write_json(jobs.receipt_path(source), document)
+    finally:
+        if made is not None and made.is_dir() and not any(made.iterdir()):
+            made.rmdir()
+    return {"job": bundle["job"], "exit_code": code, "receipt": str(jobs.receipt_path(source).resolve()),
+            "files_read": len(document["files"]), "signed": trust["signed"]}
+
+
+def job_verify(bundle_path: str, repository: Any | None, require_signed: bool = False, signer: str | None = None) -> dict[str, Any]:
+    """Checks the job file, the version it names (when a repository is given) and the receipt beside it (when there is one)."""
+    from av_driver import jobs
+
+    source = Path(bundle_path)
+    bundle = jobs.load(source)
+    trust = jobs.checked(bundle, require_signed, signer)
+    problems: list[str] = []
+    if repository is not None:
+        try:  # released or expired says nothing about whether the files still match
+            jobs.admit(bundle, repository.resolve(str(bundle["commit"])), released=False, now=0)
+        except (DriverError, storage.StorageError) as error:
+            problems.append(str(error))
+    ran = jobs.receipt_path(source)
+    files_read = None
+    if ran.is_file():
+        served = receipts_mod.load(ran)
+        files_read = len(served.get("files", []))
+        problems += jobs.compare_receipt(bundle, served)
+        if "signature" in served:
+            valid, reason = storage.verify_document(served)
+            if not valid:
+                problems.append(f"the receipt's signature does not hold: {reason}")
+    return {"job": bundle["job"], "commit": bundle["commit"], "ok": not problems, "problems": problems,
+            "signed": trust["signed"], "signer": trust["signer"], "released": trust["released"],
+            "expired": time.time() >= int(bundle["expires"]), "files": len(bundle["files"]), "files_read": files_read}
+
+
+def job_release(bundle_path: str) -> dict[str, Any]:
+    from av_driver import jobs
+
+    bundle = jobs.load(Path(bundle_path))
+    jobs.checked(bundle)
+    cache = open_cache()
+    try:
+        jobs.release(bundle, cache)
+    finally:
+        cache.close()
+    return {"job": bundle["job"], "released": True}
 
 
 def open_address(url: str, repo: str | None = None, ref: str | None = None, require_pinned: bool = False) -> Any:

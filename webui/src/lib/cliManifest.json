@@ -4549,6 +4549,193 @@
   {
    "path": [
     "driver",
+    "job",
+    "release"
+   ],
+   "help": "Free the protected space.",
+   "params": [
+    {
+     "name": "bundle",
+     "kind": "argument",
+     "type": "path",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "job",
+    "run"
+   ],
+   "help": "Run COMMAND against exactly the sealed files: av driver job run job.json -- python train.py {mount}",
+   "params": [
+    {
+     "name": "bundle",
+     "kind": "argument",
+     "type": "path",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "command",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": true
+    },
+    {
+     "name": "repo",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--repo",
+     "help": "Where to read from, when it is not where the job was sealed."
+    },
+    {
+     "name": "at",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--at",
+     "help": "Mount folder. Default: a folder of the Driver's own."
+    },
+    {
+     "name": "require_signed",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--require-signed",
+     "help": ""
+    },
+    {
+     "name": "signer",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--signer",
+     "help": "Run only a job signed with this key."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "job",
+    "seal"
+   ],
+   "help": "Pin a version, download and verify its files, protect them, and write the job file.",
+   "params": [
+    {
+     "name": "repo",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--repo",
+     "help": "A local folder or remote://NAME."
+    },
+    {
+     "name": "ref",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--ref",
+     "help": ""
+    },
+    {
+     "name": "out",
+     "kind": "option",
+     "type": "path",
+     "required": true,
+     "multiple": false,
+     "flag": "--out",
+     "help": "The job file to write."
+    },
+    {
+     "name": "days",
+     "kind": "option",
+     "type": "float",
+     "required": false,
+     "multiple": false,
+     "flag": "--days",
+     "help": "The job expires after this long."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "job",
+    "verify"
+   ],
+   "help": "Check the job file and the receipt beside it.",
+   "params": [
+    {
+     "name": "bundle",
+     "kind": "argument",
+     "type": "path",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "repo",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--repo",
+     "help": "Also check the version against this repository."
+    },
+    {
+     "name": "require_signed",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--require-signed",
+     "help": ""
+    },
+    {
+     "name": "signer",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--signer",
+     "help": ""
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
     "learn"
    ],
    "help": "Fetch ahead what a workload read last time.",
