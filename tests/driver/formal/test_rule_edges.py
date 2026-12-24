@@ -442,3 +442,13 @@ def test_guarantee_edges():
     assert rule.MODES == ("on-demand", "strict", "offline", "complete") and rule.LEVELS == ("stamp", "session", "always")
     assert rule.ready("complete", [], []) and not rule.ready("complete", ["a"], []) and rule.ready("strict", ["a"], [])
     assert rule.missing([("x", []), ("y", ["a", "b"])], ["a"]) == ["y"] and rule.missing([], []) == []
+
+
+def test_difftree_edges():
+    from av_driver.rules import difftree as rule
+
+    assert rule.split_range("a..b") == ("a", "b", False) and rule.split_range("v1...v2") == ("v1", "v2", True)
+    assert rule.split_range("HEAD~1..team/x.y") == ("HEAD~1", "team/x.y", False)
+    for bad in ("a", "..b", "a..", "...b", "a...", "a....b", "a..b..c", ""):
+        assert rule.split_range(bad) is None, bad
+    assert rule.renames({"a": "1", "b": "1"}, {"c": "1"}, ["c"], ["a", "b"]) == [("a", "c")]

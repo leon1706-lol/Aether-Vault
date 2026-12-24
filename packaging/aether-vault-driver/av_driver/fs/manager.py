@@ -27,7 +27,7 @@ from av_driver.errors import DriverError
 from av_driver.cache.area import open_area
 from av_driver.cache.store import ROLLING
 from av_driver.core import workloads
-from av_driver.fs import checkpoints, layouts, learn, mountpoint, naming, repair
+from av_driver.fs import checkpoints, difftree, layouts, learn, mountpoint, naming, repair
 from av_driver.fs.adapters import Adapter, default_adapter
 from av_driver.fs.history import HistoryHost
 from av_driver.fs.host import MountHost
@@ -175,6 +175,9 @@ class MountManager:
             mode = "overlay"
             if not getattr(adapter, "writable", True):
                 raise DriverError("mount_failed", f"{adapter.name} mounts are read-only: use the default adapter for checkpoints")
+        compared = spec.get("diff")
+        if compared and (mode != "read-only" or spec.get("layout") or spec.get("all_versions") or spec.get("checkpoints")):
+            raise DriverError("validation", "--diff shows two versions, read-only: not with another kind of mount")
         every = bool(spec.get("all_versions"))
         if every and mode != "read-only":
             raise DriverError("mount_failed", "a mount of every version is read-only")
@@ -189,8 +192,16 @@ class MountManager:
         made: dict[str, bytes] = {}
         if not every:
             allowed = bool(spec.get("allow_unverified_commit"))
-            snapshot = (repository.resolve(ref, allow_unverified=allowed)
-                        if repo.get("kind") == "remote" else repository.resolve(ref))
+
+            def pinned(name: str) -> Any:
+                return (repository.resolve(name, allow_unverified=allowed) if repo.get("kind") == "remote"
+                        else repository.resolve(name))
+
+            if compared:
+                arranged = difftree.build(str(compared), pinned)
+                snapshot, made, ref = arranged.snapshot, arranged.made, str(compared)
+            else:
+                snapshot = pinned(ref)
             if repo.get("kind") == "remote" and not guarantee.accepts_commit(promise, snapshot.verified, allowed):
                 raise DriverError("integrity_failed", f"commit {snapshot.commit[:12]} cannot be verified: not with --guarantee {promise}")
             if repo.get("kind") == "local" and promise in (guarantee.STRICT, guarantee.COMPLETE) and not snapshot.verified:

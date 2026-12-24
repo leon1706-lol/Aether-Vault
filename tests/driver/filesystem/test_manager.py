@@ -1,6 +1,7 @@
 """The mount manager with a stand-in adapter: records, name conflicts, unmounting and what happens when the adapter fails."""
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import threading
@@ -320,3 +321,80 @@ def test_strict_verifies_on_every_open_and_takes_no_unverified_commit(home, repo
         manager.mount(spec(home, repo, guarantee="hopeful"))
     with pytest.raises(DriverError, match="one version"):
         manager.mount(spec(home, repo, guarantee="complete", all_versions=True))
+
+
+def commit_all(repo, message, *paths):
+    for args in (["add", *paths], ["commit", "-m", message, "--no-upload"]):
+        result = CliRunner().invoke(cli, args)
+        assert result.exit_code == 0, result.output
+
+
+def test_a_difference_mount_shows_only_what_changed(home, repo):
+    (repo / "same.txt").write_bytes(b"same\n")
+    commit_all(repo, "two", "same.txt")
+    first = storage.open_repository(repo).resolve("HEAD").commit
+    (repo / "a.txt").write_bytes(b"beta\n")
+    (repo / "added.txt").write_bytes(b"new\n")
+    commit_all(repo, "three", "a.txt", "added.txt")
+    adapter = FakeAdapter()
+    manager = MountManager(adapter, wait=5)
+    record = manager.mount(spec(home, repo, diff=f"{first}..HEAD"))
+    host = adapter.hosts[record["path"]]
+    assert record["ref"] == f"{first}..HEAD"
+    listed = sorted(host.snapshot.files)
+    assert listed == ["CHANGES.json", "new/a.txt", "new/added.txt", "old/a.txt"]
+
+    def at(path):
+        node = 1
+        for part in path.split("/"):
+            node = host.lookup(node, part)
+        handle = host.open(node)
+        try:
+            return host.read(handle, 0, 1 << 20)
+        finally:
+            host.release(handle)
+
+    assert at("old/a.txt") == b"alpha\n" and at("new/a.txt") == b"beta\n"
+    changes = json.loads(at("CHANGES.json"))
+    assert changes["added"] == ["added.txt"] and changes["removed"] == [] and changes["changed"] == ["a.txt"]
+    assert changes["from"] == first
+    manager.unmount("m")
+    # A...B starts where the histories part
+    record = manager.mount(spec(home, repo, diff=f"{first}...HEAD"))
+    assert sorted(adapter.hosts[record["path"]].snapshot.files) == listed
+    manager.unmount("m")
+    for bad in ({"diff": "HEAD"}, {"diff": "a..b", "mode": "overlay"}, {"diff": "a..b", "all_versions": True}):
+        with pytest.raises(DriverError):
+            manager.mount(spec(home, repo, **bad))
+    assert manager.count() == 0
+
+
+def test_changed_tensors_are_named(tmp_path):
+    from av_driver.fs import difftree as built
+
+    def entry(pieces, kind="layers"):
+        return storage.FileEntry("m", 1, "h", "", kind, tuple(storage.Piece(d, 0, 1, n) for n, d in pieces))
+
+    old = entry([("__header__", "1"), ("w", "2"), ("b", "3")])
+    new = entry([("__header__", "9"), ("w", "4"), ("c", "5")])
+    assert built._parts(old, new) == {"added": ["c"], "removed": ["b"], "changed": ["w"]}
+    assert built._parts(old, entry([("", "4")], "whole")) is None
+
+
+def test_two_histories_without_a_common_commit():
+    from av_driver.fs import difftree as built
+
+    first = storage.Snapshot("a" * 64, "a", 0.0, {})
+    second = storage.Snapshot("b" * 64, "b", 0.0, {})
+    with pytest.raises(DriverError, match="no common ancestor"):
+        built.common_ancestor(first, second, lambda commit: first)
+
+
+def test_the_report_tells_removed_and_renamed_files_apart():
+    from av_driver.fs import difftree as built
+
+    def version(commit, **files):
+        return storage.Snapshot(commit * 64, commit, 0.0, {n: storage.FileEntry(n, 1, h, "", "whole", ()) for n, h in files.items()})
+
+    found = built.report(version("a", move="1", gone="2", same="3"), version("b", moved="1", same="3", more="4"))
+    assert found["renamed"] == [{"from": "move", "to": "moved"}] and found["removed"] == ["gone"] and found["added"] == ["more"]

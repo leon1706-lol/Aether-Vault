@@ -1523,14 +1523,20 @@
    "shard_groups": "excluded:io",
    "valid": "excluded:io"
   },
+  "av_driver.fs.difftree": {
+   "_parts": "excluded:tested",
+   "build": "excluded:tested",
+   "common_ancestor": "excluded:tested",
+   "report": "excluded:tested"
+  },
   "av_driver.fs.host": {
    "read_entry": "excluded:tested"
   },
   "av_driver.fs.layouts": {
    "_ollama": "excluded:io",
-   "_synthetic": "excluded:third-party",
    "arrange": "excluded:io",
-   "clean_name": "excluded:tested"
+   "clean_name": "excluded:tested",
+   "synthetic": "excluded:third-party"
   },
   "av_driver.fs.learn": {
    "clear": "excluded:tested",
@@ -1648,6 +1654,11 @@
   "av_driver.rules.cpuplan": {
    "affinity": "spec:DriverCpuPlan",
    "workers": "spec:DriverCpuPlan"
+  },
+  "av_driver.rules.difftree": {
+   "renames": "excluded:tested",
+   "sides": "excluded:tested",
+   "split_range": "excluded:tested"
   },
   "av_driver.rules.eviction": {
    "plan": "spec:DriverEvict"

@@ -610,3 +610,19 @@ def test_driver_guarantee_matches_the_lean_model():
         assert guarantee.verify_level(mode, given["level"]) == want["level"], (index, given)
         assert guarantee.ready(mode, [p for _n, pieces in files for p in pieces], present) == want["ready"], (index, given)
         assert guarantee.missing(files, present) == [str(n) for n in want["missing"]], (index, given)
+
+
+def test_driver_difftree_matches_the_lean_model():
+    from av_driver.rules import difftree
+
+    cases = load_cases("driver_difftree")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        given, want = case["input"], case["expected"]
+        before = {f"f{p}": str(h) for p, h in given["before"]}
+        after = {f"f{p}": str(h) for p, h in given["after"]}
+        added, removed, changed = difftree.sides(before, after)
+        assert added == [f"f{p}" for p in want["added"]], (index, given)
+        assert removed == [f"f{p}" for p in want["removed"]], (index, given)
+        assert changed == [f"f{p}" for p in want["changed"]], (index, given)
+        assert difftree.renames(before, after, added, removed) == [(f"f{a}", f"f{b}") for a, b in want["renamed"]], (index, given)

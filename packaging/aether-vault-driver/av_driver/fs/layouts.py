@@ -34,7 +34,7 @@ def clean_name(text: str, *, lower: bool = False) -> str:
     return out.lower() if lower else out
 
 
-def _synthetic(path: str, content: bytes, made: dict[str, bytes]) -> storage.FileEntry:
+def synthetic(path: str, content: bytes, made: dict[str, bytes]) -> storage.FileEntry:
     digest = hashlib.sha256(content).hexdigest()
     made[digest] = content
     return storage.FileEntry(path, len(content), digest, "layout", "whole", (storage.Piece(digest, 0, len(content)),))
@@ -55,12 +55,12 @@ def arrange(snapshot: storage.Snapshot, layout: str, name: str, mount_path: str)
         files = {target: replace(snapshot.files[source], path=target) for target, source in shown}
         if layout == layouts.HUGGINGFACE and files:
             ref = next(iter(files)).split("/snapshots/")[0] + "/refs/main"
-            files[ref] = _synthetic(ref, snapshot.commit.encode(), made)
+            files[ref] = synthetic(ref, snapshot.commit.encode(), made)
         if layout == layouts.COMFYUI and files:
             folders = sorted({path.split("/")[1] for path in files})
             base = Path(os.path.abspath(mount_path), "models").as_posix()
             text = "av_driver:\n" + f"  base_path: {json.dumps(base)}\n" + "".join(f"  {f}: {f}/\n" for f in folders)
-            files["extra_model_paths.yaml"] = _synthetic("extra_model_paths.yaml", text.encode(), made)
+            files["extra_model_paths.yaml"] = synthetic("extra_model_paths.yaml", text.encode(), made)
     if not files:
         raise DriverError("mount_failed", f"this version has no file the {layout} layout shows")
     return Arranged(replace(snapshot, files=files), made)
@@ -88,6 +88,6 @@ def _ollama(files: Mapping[str, storage.FileEntry], name: str, made: dict[str, b
         blob, config_path = f"blobs/sha256-{entry.hash}", f"blobs/sha256-{config_digest}"
         target = f"manifests/registry.ollama.ai/library/{name}/{tag}"
         out[blob] = replace(entry, path=blob)
-        out[config_path] = _synthetic(config_path, config, made)
-        out[target] = _synthetic(target, manifest, made)
+        out[config_path] = synthetic(config_path, config, made)
+        out[target] = synthetic(target, manifest, made)
     return out
