@@ -29,6 +29,7 @@ from av_driver.core import config as config_mod
 from av_driver.core.files import atomic_write_json, driver_home, read_versioned
 from av_driver.core import safemode
 from av_driver.errors import DriverError
+from av_driver.rules import refresh as refresh_rule
 from av_driver.cache.area import open_area
 from av_driver.cache.store import ROLLING
 from av_driver.core import workloads
@@ -528,9 +529,11 @@ class MountManager:
         if mounted.spec is None:  # pragma: no cover - every mount made by this manager keeps its spec
             raise DriverError("validation", "this mount cannot be refreshed")
         spec, before = mounted.spec, mounted.record["commit"]
+        held = [piece.digest for entry in mounted.host.snapshot.files.values() for piece in entry.pieces]
         self.unmount(mounted.record["id"])
         record = self.mount(spec)
-        return {**record, "previous_commit": before}
+        new = [piece.digest for entry in self._find(record["id"]).host.snapshot.files.values() for piece in entry.pieces]
+        return {**record, "previous_commit": before, "changed_pieces": len(refresh_rule.to_fetch(held, new))}
 
     def _find(self, key: str) -> Mounted:
         with self._lock:

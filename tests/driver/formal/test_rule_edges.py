@@ -612,3 +612,10 @@ def test_quiet_edges():
     assert q.seen(True, 7, 3) == 7 and q.seen(False, 7, 3) == 3
     assert q.limits(True, 5, 6, 300, 0) == (0, 0, 0) and q.limits(True, 5, 6, 300, 1) == (0, 0, 300)
     assert q.limits(False, 5, 6, 300, 0) == (5, 6, 300)
+
+
+def test_refresh_edges():
+    from av_driver.rules import refresh
+
+    assert refresh.to_fetch(["a"], ["b", "a", "b", "c"]) == ["b", "c"]
+    assert refresh.to_fetch([], []) == [] and refresh.to_fetch(["a"], ["a", "a"]) == []

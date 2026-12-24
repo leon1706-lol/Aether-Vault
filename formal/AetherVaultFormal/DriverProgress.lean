@@ -1,0 +1,70 @@
+import AetherVaultFormal.DriverAdmission
+
+/-!
+# Whole system: no deadlock, and waiting work ends
+
+`waiting` holds the sizes of queued transfers, `running` those in flight. Fairness is stated as an assumption inside the
+theorem: a scheduler that takes some enabled step whenever one exists.
+-/
+
+namespace AetherVaultFormal.DriverProgress
+
+structure State where
+  waiting : List Nat
+  running : List Nat
+
+inductive Step : Nat → Nat → State → State → Prop
+  | start (w l size : Nat) (rest running : List Nat)
+      (ok : DriverAdmission.mayStart w l running.length running.sum size = true) :
+      Step w l ⟨size :: rest, running⟩ ⟨rest, size :: running⟩
+  | finish (w l size : Nat) (waiting before after : List Nat) :
+      Step w l ⟨waiting, before ++ size :: after⟩ ⟨waiting, before ++ after⟩
+
+/-- While there is work, some step is possible: nothing can deadlock. -/
+theorem some_step_possible (w l : Nat) (hw : 0 < w) (s : State) (work : s.waiting ≠ [] ∨ s.running ≠ []) :
+    ∃ t, Step w l s t := by
+  obtain ⟨waiting, running⟩ := s
+  cases running with
+  | cons r rs => exact ⟨_, Step.finish w l r waiting [] rs⟩
+  | nil =>
+    cases waiting with
+    | nil => simp at work
+    | cons size rest =>
+      exact ⟨_, Step.start w l size rest [] (DriverAdmission.no_deadlock w l 0 size hw)⟩
+
+def measure (s : State) : Nat := 2 * s.waiting.length + s.running.length
+
+/-- Every step brings the end closer. -/
+theorem step_decreases {w l : Nat} {s t : State} (h : Step w l s t) : measure t < measure s := by
+  cases h with
+  | start size rest running ok => simp [measure]; omega
+  | finish size waiting before after => simp [measure]
+
+/-- The state after `k` turns of the scheduler. -/
+def after (next : State → State) : Nat → State → State
+  | 0, s => s
+  | k + 1, s => after next k (next s)
+
+/-- A fair scheduler: `next` takes an enabled step whenever there is work. Then all work is done within `measure s`
+    steps, so every admitted read ends. -/
+theorem all_work_ends (w l : Nat) (next : State → State)
+    (fair : ∀ s : State, s.waiting ≠ [] ∨ s.running ≠ [] → Step w l s (next s)) :
+    ∀ n s, measure s ≤ n → ∃ k ≤ n, (after next k s).waiting = [] ∧ (after next k s).running = [] := by
+  intro n
+  induction n with
+  | zero =>
+    intro s h
+    refine ⟨0, Nat.le_refl _, ?_⟩
+    have hw : s.waiting.length = 0 := by unfold measure at h; omega
+    have hr : s.running.length = 0 := by unfold measure at h; omega
+    exact ⟨List.length_eq_zero_iff.mp hw, List.length_eq_zero_iff.mp hr⟩
+  | succ n ih =>
+    intro s h
+    by_cases work : s.waiting ≠ [] ∨ s.running ≠ []
+    · have smaller := step_decreases (fair s work)
+      obtain ⟨k, hk, done⟩ := ih (next s) (by omega)
+      exact ⟨k + 1, by omega, done⟩
+    · simp only [not_or, not_not] at work
+      exact ⟨0, Nat.zero_le _, work⟩
+
+end AetherVaultFormal.DriverProgress

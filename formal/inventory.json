@@ -2072,6 +2072,9 @@
    "covered": "spec:DriverReceipt",
    "status": "spec:DriverReceipt"
   },
+  "av_driver.rules.refresh": {
+   "to_fetch": "excluded:tested"
+  },
   "av_driver.rules.repair": {
    "due": "spec:DriverRepair",
    "first_sound": "spec:DriverRepair",

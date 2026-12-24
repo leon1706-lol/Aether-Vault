@@ -91,6 +91,8 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | driver_kernelpath | DriverKernel | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/kernelpath.py | mutation |
 | driver_lazyblocks | DriverLazyBlocks | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/lazyblocks.py | mutation |
 | driver_quiet | DriverQuiet | test_formal_differential_driver.py | python/av_cli/quiet_rules.py | mutation |
+| driver_refresh | DriverRefresh | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/refresh.py | mutation |
+| driver_ipcframe | DriverIpcFrame | test_formal_differential_driver.py | python/av_cli/daemon_protocol.py | differential |
 | object_codec | ObjectCodec | test_formal_differential_driver.py | python/av_server/objcodec.py + src/ungroup.cpp | |
 | driver_readahead | DriverReadahead | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/readahead.py | mutation |
 | driver_pinned | DriverPinned | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/mountstate.py | mutation |
@@ -120,3 +122,8 @@ policy_pack, sweep_spec, scim_filter, env_file, ref_name, rev_parse, safetensors
 | `mutation.yml` | the tests notice a changed operator in the modules above; survivors never grow past `development/mutation-baseline.json` |
 | `tests.yml` `cpp-sanitizers` | the native core under ASan, UBSan and TSan |
 | `tests.yml` `formal-differential` | the differential tests, without needing Lean |
+
+The whole-system specs join the single ones and have no code or cases of their own: `DriverEndToEnd` (every successful read
+returns the mounted commit's bytes), `DriverConcurrent` (under every interleaving a piece in use is verified and untouched),
+`DriverProgress` (no deadlock, waiting work ends under a fair scheduler), `DriverCrash` (a crash at any step leaves a sound
+repository), `DriverIsolation` (non-interference) and `DriverFailClosed` (a failed or missing check gives an error).

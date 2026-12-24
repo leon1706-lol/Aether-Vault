@@ -817,3 +817,37 @@ def test_driver_quiet_matches_the_lean_model():
         assert answer == expected["quiet"], (index, given)
         limits = quiet_rules.limits(answer, given["prefetch"], given["memory"], given["idle"], given["mounts"])
         assert list(limits) == expected["limits"], (index, given)
+
+
+def test_driver_refresh_matches_the_lean_model():
+    from av_driver.rules import refresh
+
+    cases = load_cases("driver_refresh")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        assert refresh.to_fetch(case["input"]["held"], case["input"]["new"]) == case["expected"], (index, case["input"])
+
+
+def test_driver_ipcframe_matches_the_lean_model(monkeypatch):
+    from av_cli import daemon_protocol
+
+    cases = load_cases("driver_ipcframe")["cases"]
+    assert len(cases) >= 2000
+    monkeypatch.setattr(daemon_protocol.json, "loads", lambda text: text)  # the framing alone, whatever the payload says
+    for index, case in enumerate(cases):
+        given, expected = case["input"], case["expected"]
+        monkeypatch.setattr(daemon_protocol, "MAX_FRAME_BYTES", given["limit"])
+        stream = bytearray(given["stream"])
+
+        def read(n):
+            chunk = bytes(stream[: min(n, 3)])
+            del stream[: len(chunk)]
+            return chunk
+
+        try:
+            payload = daemon_protocol.decode_frame(read)
+        except daemon_protocol.ProtocolError:
+            assert expected is None, (index, given)
+            continue
+        assert expected is not None, (index, given)
+        assert payload == bytes(expected["payload"]).decode("utf-8") and bytes(stream) == bytes(expected["rest"]), (index, given)
