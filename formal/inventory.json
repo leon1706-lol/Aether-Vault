@@ -1598,6 +1598,11 @@
    "decide": "spec:DriverIpcAuth",
    "prune": "spec:DriverIpcAuth"
   },
+  "av_driver.rules.layouts": {
+   "arrange": "spec:DriverLayout",
+   "place": "spec:DriverLayout",
+   "safe": "spec:DriverLayout"
+  },
   "av_driver.rules.lifecycle": {
    "may_start": "spec:DriverLifecycle",
    "run": "spec:DriverLifecycle",
@@ -1671,6 +1676,19 @@
    "crash": "spec:DriverSafeMode",
    "leave": "spec:DriverSafeMode",
    "watch": "spec:DriverSafeMode"
+  },
+  "av_driver.rules.save": {
+   "decide": "spec:DriverSave",
+   "step": "spec:DriverSave"
+  },
+  "av_driver.rules.share": {
+   "join": "spec:DriverShare",
+   "leave": "spec:DriverShare",
+   "reap": "spec:DriverShare"
+  },
+  "av_driver.rules.swap": {
+   "outcome": "spec:DriverSwap",
+   "plan": "spec:DriverSwap"
   },
   "av_driver.rules.tensorview": {
    "problem": "spec:DriverTensorView"

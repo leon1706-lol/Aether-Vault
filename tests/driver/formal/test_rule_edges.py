@@ -362,3 +362,49 @@ def test_gpubatch_edges():
     assert rule.pack([64], 64) == [[(0, 0, 64)]] and rule.pack([1, 64, 1], 64) == [[(0, 0, 1)], [(1, 0, 64)], [(2, 0, 1)]]
     assert rule.pack([1, 1], 64) == [[(0, 0, 1), (1, 16, 1)]] and rule.pack([48, 16], 64) == [[(0, 0, 48), (1, 48, 16)]]
     assert rule.pack([48, 17], 64) == [[(0, 0, 48)], [(1, 0, 17)]] and rule.pack([3, 3], 64, 1) == [[(0, 0, 3), (1, 3, 3)]]
+
+
+def test_swap_edges():
+    from av_driver.rules import swap as rule
+
+    old, new = {"a": "1", "b": "2", "gone": "3"}, {"a": "1", "b": "9", "c": "4"}
+    assert rule.plan(old, new) == (["b", "c"], ["b", "gone"])
+    assert rule.outcome(old, new, {"b", "c"}, True) == (new, True)
+    assert rule.outcome(old, new, {"b"}, False) == (old, True)
+    assert rule.outcome(old, new, {"c"}, True) == ({"a": "1", "c": "4"}, False)
+
+
+def test_save_edges():
+    from av_driver.rules import save as rule
+
+    state = rule.step(rule.step(rule.step(rule.NEW, "save"), "write"), "copied")
+    assert state == (rule.WRITING, 1, 1, 0) and rule.step(state, "save") == state
+    state = rule.step(rule.step(state, "write"), "committed")
+    assert state == (rule.SAVED, 2, 1, 1) and rule.step(state, "save")[0] == rule.COPYING
+    assert rule.step(rule.step(rule.NEW, "save"), "error")[0] == rule.FAILED and rule.step(rule.NEW, "error") == rule.NEW
+    assert [rule.decide(False, "skip"), rule.decide(True, "skip"), rule.decide(True, "wait")] == ["start", "skip", "wait"]
+
+
+def test_share_edges():
+    from av_driver.rules import share as rule
+
+    one, joined = rule.join(rule.NEW, 1)
+    assert joined and rule.leave(one, 2) == one and rule.leave(one, 1) == (frozenset(), True)
+    assert rule.join(rule.leave(one, 1), 3) == ((frozenset(), True), False)
+    assert rule.reap(rule.NEW, set()) == rule.NEW and rule.reap(one, set()) == (frozenset(), True)
+    two = rule.join(one, 2)[0]
+    assert rule.reap(two, {2, 5}) == (frozenset({2}), False)
+
+
+def test_layout_edges():
+    from av_driver.rules import layouts as rule
+
+    assert rule.place("huggingface", "sub/a.json", "org--m", "c1") == "hub/models--org--m/snapshots/c1/sub/a.json"
+    assert rule.place("comfyui", "loras/x.safetensors", "r", "c") == "models/loras/x.safetensors"
+    assert rule.place("comfyui", "models/vae/v.pt", "r", "c") == "models/vae/v.pt"
+    assert rule.place("comfyui", "weights/Big.SafeTensors", "r", "c") == "models/checkpoints/weights/Big.SafeTensors"
+    assert rule.place("comfyui", "loras", "r", "c") == "" and rule.place("comfyui", "readme.md", "r", "c") == ""
+    assert rule.place("comfyui", "models", "r", "c") == ""
+    assert rule.arrange("comfyui", ["vae/a.pt", "models/vae/a.pt"], "r", "c") == ([], "two files would appear at 'models/vae/a.pt'")
+    assert rule.arrange("huggingface", ["../x"], "r", "c")[0] == [] and rule.arrange("comfyui", ["a.md"], "r", "c") == ([], "")
+    assert not rule.safe("a//b") and not rule.safe("a\\b") and rule.safe("a/b")

@@ -36,6 +36,10 @@ import AetherVaultFormal.DriverSafeMode
 import AetherVaultFormal.DriverRepair
 import AetherVaultFormal.DriverRing
 import AetherVaultFormal.DriverGpuBatch
+import AetherVaultFormal.DriverSwap
+import AetherVaultFormal.DriverSave
+import AetherVaultFormal.DriverShare
+import AetherVaultFormal.DriverLayout
 import Lean.Data.Json
 
 /-!
@@ -1027,13 +1031,142 @@ def gpubatchCases : Gen Json := do
   return file "driver_gpubatch" ["AetherVaultFormal/DriverGpuBatch.lean"] cases
 
 
+/-! ### driver_swap -/
+
+def swapModel : Gen DriverSwap.Model := do
+  let count ← nextNat 5
+  let mut m : DriverSwap.Model := []
+  for i in [0:count + 1] do
+    let skip ← nextNat 4
+    let key ← nextNat 3
+    if skip != 0 then m := m ++ [(i, key)]
+  return m
+
+def swapCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:2500] do
+    let old ← swapModel
+    let new ← swapModel
+    let mut loaded : List Nat := []
+    let all ← nextNat 3
+    for n in DriverSwap.load old new do
+      let r ← nextNat 3
+      if all == 0 || r != 0 then loaded := loaded ++ [n]
+    let p ← nextNat 2
+    let out := DriverSwap.outcome old new loaded (p == 1)
+    let pairs := fun (m : DriverSwap.Model) => m.map (fun q => [q.1, q.2])
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("old", toJson (pairs old)), ("new", toJson (pairs new)), ("loaded", toJson loaded),
+        ("inPlace", toJson (p == 1))]),
+      ("expected", Json.mkObj [("load", toJson (DriverSwap.load old new)), ("free", toJson (DriverSwap.free old new)),
+        ("held", toJson (pairs out.1)), ("usable", toJson out.2)])]]
+  return file "driver_swap" ["AetherVaultFormal/DriverSwap.lean"] cases
+
+
+/-! ### driver_save -/
+
+def saveCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:2500] do
+    let count ← nextNat 14
+    let mut s : DriverSave.State := {}
+    let mut events : List Json := []
+    let mut seen : List Json := []
+    for _ in [0:count] do
+      let k ← nextNat 8
+      let (e, name) := match k with
+        | 0 => (DriverSave.Event.write, "write")
+        | 1 => (.write, "write")
+        | 2 => (.save, "save")
+        | 3 => (.save, "save")
+        | 4 => (.copied, "copied")
+        | 5 => (.committed, "committed")
+        | 6 => (.committed, "committed")
+        | _ => (.error, "error")
+      s := DriverSave.step s e
+      let phase := match s.phase with
+        | .idle => "idle" | .copying => "copying" | .writing => "writing" | .saved => "saved" | .failed => "failed"
+      events := events ++ [toJson name]
+      seen := seen ++ [Json.mkObj [("phase", toJson phase), ("live", toJson s.live), ("captured", toJson s.captured),
+        ("stored", toJson s.stored)]]
+    cases := cases ++ [Json.mkObj [("input", Json.mkObj [("events", toJson events)]), ("expected", Json.mkObj [("states", toJson seen)])]]
+  return file "driver_save" ["AetherVaultFormal/DriverSave.lean"] cases
+
+
+/-! ### driver_share -/
+
+def shareCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:2500] do
+    let count ← nextNat 12
+    let mut s : DriverShare.State := {}
+    let mut ops : List Json := []
+    let mut seen : List Json := []
+    for _ in [0:count] do
+      let kind ← nextNat 3
+      let p ← nextNat 4
+      let mut ok := true
+      let mut alive : List Nat := []
+      if kind == 0 then
+        let (t, a) := DriverShare.join s p
+        s := t
+        ok := a
+      else if kind == 1 then s := DriverShare.leave s p
+      else
+        for i in [0:4] do
+          let r ← nextNat 3
+          if r != 0 then alive := alive ++ [i]
+        s := DriverShare.reap s alive
+      ops := ops ++ [Json.mkObj [("kind", toJson kind), ("pid", toJson p), ("alive", toJson alive)]]
+      seen := seen ++ [Json.mkObj [("users", toJson s.users.mergeSort), ("freed", toJson s.freed), ("ok", toJson ok)]]
+    cases := cases ++ [Json.mkObj [("input", Json.mkObj [("ops", toJson ops)]), ("expected", Json.mkObj [("states", toJson seen)])]]
+  return file "driver_share" ["AetherVaultFormal/DriverShare.lean"] cases
+
+
+/-! ### driver_layouts -/
+
+def layoutCases : Gen Json := do
+  let names : List (List Char) := [['a'], ['b'], ['.'], ['.', '.'], [], ['x', '\\'], ['c']]
+  let mut cases : List Json := []
+  for _ in [0:2500] do
+    let count ← nextNat 6
+    let mut paths : List DriverLayout.Path := []
+    let mut targets : List Json := []
+    let mut places : List (DriverLayout.Path × Option DriverLayout.Path) := []
+    for _ in [0:count] do
+      let depth ← nextNat 3
+      let mut p : DriverLayout.Path := []
+      for _ in [0:depth + 1] do
+        let r ← nextNat 20
+        p := p ++ [names[if r < 7 then r else r % 2]!]
+      if paths.contains p then pure () else
+        paths := paths ++ [p]
+        let kind ← nextNat 8
+        let other ← nextNat 3
+        let t : Option DriverLayout.Path :=
+          if kind == 0 then none else if kind == 1 then some [['t'], names[other]!] else if kind == 2 then some (['m'] :: ['.', '.'] :: p)
+          else some (['m'] :: p)
+        places := places ++ [(p, t)]
+    let place := fun p => (places.find? (fun q => q.1 == p)).bind (·.2)
+    let text := fun (p : DriverLayout.Path) => "/".intercalate (p.map String.ofList)
+    for q in places do
+      targets := targets ++ [Json.mkObj [("path", toJson (text q.1)),
+        ("target", match q.2 with | some t => toJson (text t) | none => Json.str "")]]
+    let out := DriverLayout.arrange place paths []
+    let shown : Json := match out with
+      | some l => toJson (l.map (fun e => [text e.1, text e.2]))
+      | none => Json.null
+    cases := cases ++ [Json.mkObj [("input", Json.mkObj [("files", toJson targets)]), ("expected", Json.mkObj [("shown", shown)])]]
+  return file "driver_layouts" ["AetherVaultFormal/DriverLayout.lean"] cases
+
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
    ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases),
    ("driver_retry", retryCases), ("driver_bandwidth", bandwidthCases),
    ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases),
    ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases), ("driver_readahead", readaheadCases), ("driver_pinned", pinnedCases), ("driver_unmount", unmountCases), ("driver_overlay", overlayCases), ("driver_journal", journalCases),
-   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases), ("driver_history", historyCases), ("driver_receipt", receiptCases), ("driver_checkpoint", checkpointCases), ("driver_replay", replayCases), ("driver_restorepoint", restorePointCases), ("driver_safemode", safeModeCases), ("driver_repair", repairCases), ("driver_ring", ringCases), ("driver_gpubatch", gpubatchCases)]
+   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases), ("driver_history", historyCases), ("driver_receipt", receiptCases), ("driver_checkpoint", checkpointCases), ("driver_replay", replayCases), ("driver_restorepoint", restorePointCases), ("driver_safemode", safeModeCases), ("driver_repair", repairCases), ("driver_ring", ringCases), ("driver_gpubatch", gpubatchCases), ("driver_swap", swapCases), ("driver_save", saveCases), ("driver_share", shareCases), ("driver_layouts", layoutCases)]
 
 end AetherVaultFormal.GenDriverCases
 

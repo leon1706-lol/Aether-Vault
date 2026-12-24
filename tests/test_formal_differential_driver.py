@@ -509,3 +509,64 @@ def test_driver_gpubatch_matches_the_lean_model():
         got = [[list(slot) for slot in batch] for batch in gpubatch.pack(g["sizes"], g["capacity"], g["align"])]
         assert got == case["expected"]["batches"], (index, g)
     assert any(len(b) > 2 for c in cases for b in c["expected"]["batches"])
+
+
+def test_driver_swap_matches_the_lean_model():
+    from av_driver.rules import swap
+
+    cases = load_cases("driver_swap")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        old, new = {f"t{n}": str(k) for n, k in g["old"]}, {f"t{n}": str(k) for n, k in g["new"]}
+        assert swap.plan(old, new) == ([f"t{n}" for n in want["load"]], [f"t{n}" for n in want["free"]]), (index, g)
+        held, usable = swap.outcome(old, new, {f"t{n}" for n in g["loaded"]}, g["inPlace"])
+        assert usable == want["usable"] and held == {f"t{n}": str(k) for n, k in want["held"]}, (index, g)
+    assert any(not c["expected"]["usable"] for c in cases) and any(not c["expected"]["load"] for c in cases)
+
+
+def test_driver_save_matches_the_lean_model():
+    from av_driver.rules import save
+
+    cases = load_cases("driver_save")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        state = save.NEW
+        for event, want in zip(case["input"]["events"], case["expected"]["states"]):
+            state = save.step(state, event)
+            assert state == (want["phase"], want["live"], want["captured"], want["stored"]), (index, case["input"])
+    assert any(s["phase"] == "saved" for c in cases for s in c["expected"]["states"])
+
+
+def test_driver_share_matches_the_lean_model():
+    from av_driver.rules import share
+
+    cases = load_cases("driver_share")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        state = share.NEW
+        for op, want in zip(case["input"]["ops"], case["expected"]["states"]):
+            ok = True
+            if op["kind"] == 0:
+                state, ok = share.join(state, op["pid"])
+            elif op["kind"] == 1:
+                state = share.leave(state, op["pid"])
+            else:
+                state = share.reap(state, set(op["alive"]))
+            assert (sorted(state[0]), state[1], ok) == (want["users"], want["freed"], want["ok"]), (index, case["input"])
+    assert any(s["freed"] and not s["ok"] for c in cases for s in c["expected"]["states"])
+
+
+def test_driver_layouts_matches_the_lean_model(monkeypatch):
+    from av_driver.rules import layouts
+
+    cases = load_cases("driver_layouts")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        files = {f["path"]: f["target"] for f in case["input"]["files"]}
+        monkeypatch.setattr(layouts, "place", lambda layout, path, repo, commit, files=files: files[path])
+        shown, problem = layouts.arrange("any", list(files), "r", "c")
+        want = case["expected"]["shown"]
+        assert (problem == "") == (want is not None), (index, case["input"])
+        assert shown == ([] if want is None else [tuple(e) for e in want]), (index, case["input"])
+    assert any(c["expected"]["shown"] is None for c in cases) and any(c["expected"]["shown"] for c in cases)
