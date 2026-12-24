@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 import warnings
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, NoReturn
 
 from av_driver.accel import twins
 from av_driver.errors import DriverError
@@ -30,24 +30,27 @@ class Session:
 
     device: Device
 
+    def _missing(self, what: str) -> NoReturn:
+        raise DriverError("driver_required", f"the {self.device.kind} backend has no {what}")
+
     def pci_bus(self) -> str:
         return ""
 
     def alloc(self, size: int) -> int:
-        raise NotImplementedError
+        self._missing("alloc")
 
     def free(self, address: int) -> None:
-        raise NotImplementedError
+        self._missing("free")
 
     def pinned(self, size: int) -> tuple[Any, memoryview]:
         """(handle, writable view) of page-locked host memory, which the card copies from at full speed."""
-        raise NotImplementedError
+        self._missing("pinned")
 
     def unpin(self, handle: Any) -> None:
-        raise NotImplementedError
+        self._missing("unpin")
 
     def stream(self) -> Any:
-        raise NotImplementedError
+        self._missing("stream")
 
     def lanes(self, count: int) -> list[Any]:
         """`count` streams that live as long as the session: a new stream per load would stay on the card."""
@@ -58,17 +61,17 @@ class Session:
 
     def copy_in(self, address: int, source: memoryview, stream: Any) -> Any:
         """Starts a copy to the card and returns the event that says it is done."""
-        raise NotImplementedError
+        self._missing("copy_in")
 
     def wait(self, event: Any) -> None:
-        raise NotImplementedError
+        self._missing("wait")
 
     def copy_out(self, address: int, size: int) -> bytes:
-        raise NotImplementedError
+        self._missing("copy_out")
 
     def launch(self, name: str, args: list[Arg], items: int, stream: Any = None) -> None:
         """Runs a kernel over `items` work items and waits for it."""
-        raise NotImplementedError
+        self._missing("launch")
 
     def run(self, name: str, args: list[Arg], items: int) -> None:
         """A kernel, or its processor twin when the card cannot run it: missing or failing kernels never fail the work."""
@@ -92,22 +95,22 @@ class Session:
 
     def export(self, address: int) -> bytes:
         """A handle another process of this user can open the allocation with."""
-        raise NotImplementedError
+        self._missing("export")
 
     def open_exported(self, handle: bytes) -> int:
-        raise NotImplementedError
+        self._missing("open_exported")
 
     def close_exported(self, address: int) -> None:
-        raise NotImplementedError
+        self._missing("close_exported")
 
     def sync(self) -> None:
-        raise NotImplementedError
+        self._missing("sync")
 
     def free_bytes(self) -> int:
-        raise NotImplementedError
+        self._missing("free_bytes")
 
     def close(self) -> None:
-        raise NotImplementedError
+        self._missing("close")
 
 
 class _Through:

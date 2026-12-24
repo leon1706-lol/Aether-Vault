@@ -29,6 +29,8 @@ def unfinished_markers(root: Path = ROOT) -> list[str]:
         for path in files:
             if path.suffix not in (".py", ".cpp", ".h", ".hpp", ".cu", ".rs", ".ts", ".tsx") or not path.is_file():
                 continue
+            if path.name.endswith(("_pb2.py", "_pb2_grpc.py")):  # written by protoc, not by hand
+                continue
             for number, line in enumerate(path.read_text(encoding="utf-8", errors="replace").split("\n"), 1):
                 if UNFINISHED.search(line):
                     found.append(f"{path.relative_to(root).as_posix()}:{number}: {line.strip()[:80]}")

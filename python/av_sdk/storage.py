@@ -443,19 +443,19 @@ class ObjectSource:
     """Access to the bytes of objects by digest. Local and remote sources share this interface."""
 
     def capabilities(self) -> Capabilities:
-        raise NotImplementedError
+        raise _fail("validation", "this object source has no capabilities", "unsupported")
 
     def has(self, digest: str) -> bool:
-        raise NotImplementedError
+        raise _fail("validation", "this object source has no has", "unsupported")
 
     def read(self, digest: str, start: int = 0, end: int | None = None, cancel: CancelToken | None = None) -> Iterator[bytes]:
         """Raw bytes of the object between `start` and `end` (exclusive; None = to the end), unverified."""
-        raise NotImplementedError
+        raise _fail("validation", "this object source has no read", "unsupported")
 
     def fetch(self, digest: str, dest: Path, *, cancel: CancelToken | None = None,
               progress: Callable[[int], None] | None = None) -> Path:
         """Writes the whole object to `dest`, verified. Nothing wrong is ever published at `dest`."""
-        raise NotImplementedError
+        raise _fail("validation", "this object source has no fetch", "unsupported")
 
 
 class LocalObjects(ObjectSource):

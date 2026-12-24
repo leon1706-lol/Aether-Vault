@@ -37,10 +37,10 @@ def _digest_text(value: object) -> str:
 
 class Service:
     def handle(self, shown: bytes | None, request: dict[str, Any]) -> Answer:
-        raise NotImplementedError
+        raise DriverError("validation", "this service has no handle")
 
     def trusted(self) -> str:
-        raise NotImplementedError
+        raise DriverError("validation", "this service has no trusted")
 
 
 class Paired(Service):
