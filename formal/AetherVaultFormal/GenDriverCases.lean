@@ -43,6 +43,7 @@ import AetherVaultFormal.DriverLayout
 import AetherVaultFormal.DriverUrl
 import AetherVaultFormal.DriverGuarantee
 import AetherVaultFormal.DriverDiffTree
+import AetherVaultFormal.DriverProvenance
 import Lean.Data.Json
 
 /-!
@@ -1282,13 +1283,38 @@ def diffTreeCases : Gen Json := do
   return file "driver_difftree" ["AetherVaultFormal/DriverDiffTree.lean"] cases
 
 
+/-! ### driver_provenance -/
+
+def provenanceCases : Gen Json := do
+  let word := fun (s : DriverProvenance.State) => match s with
+    | .verified => "verified" | .partly => "partly verified" | .unread => "not read yet"
+  let mut cases : List Json := []
+  for _ in [0:2500] do
+    let mut pieces : List Nat := []
+    for _ in [0:(← nextNat 4)] do
+      let d ← nextNat 3
+      pieces := pieces ++ [d]
+    let mut seen : List (Nat × Nat × Bool) := []
+    for _ in [0:(← nextNat 6)] do
+      let i ← nextNat 4
+      let d ← nextNat 3
+      let w ← nextNat 2
+      seen := seen ++ [(i, d, w == 1)]
+    let observations := seen.map (fun s => (⟨s.1, s.2.1, s.2.2⟩ : DriverProvenance.Seen))
+    let states := (List.range pieces.length).map (fun i => word (DriverProvenance.state i (pieces.getD i 0) observations))
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("pieces", toJson pieces), ("seen", toJson (seen.map (fun s => [toJson s.1, toJson s.2.1, toJson s.2.2])))]),
+      ("expected", Json.mkObj [("states", toJson states), ("all", toJson (DriverProvenance.allVerified pieces observations))])]]
+  return file "driver_provenance" ["AetherVaultFormal/DriverProvenance.lean"] cases
+
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
    ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases),
    ("driver_retry", retryCases), ("driver_bandwidth", bandwidthCases),
    ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases),
    ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases), ("driver_readahead", readaheadCases), ("driver_pinned", pinnedCases), ("driver_unmount", unmountCases), ("driver_overlay", overlayCases), ("driver_journal", journalCases),
-   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases), ("driver_history", historyCases), ("driver_receipt", receiptCases), ("driver_checkpoint", checkpointCases), ("driver_replay", replayCases), ("driver_restorepoint", restorePointCases), ("driver_safemode", safeModeCases), ("driver_repair", repairCases), ("driver_ring", ringCases), ("driver_gpubatch", gpubatchCases), ("driver_swap", swapCases), ("driver_save", saveCases), ("driver_share", shareCases), ("driver_layouts", layoutCases), ("driver_urls", urlCases), ("driver_guarantee", guaranteeCases), ("driver_difftree", diffTreeCases)]
+   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases), ("driver_history", historyCases), ("driver_receipt", receiptCases), ("driver_checkpoint", checkpointCases), ("driver_replay", replayCases), ("driver_restorepoint", restorePointCases), ("driver_safemode", safeModeCases), ("driver_repair", repairCases), ("driver_ring", ringCases), ("driver_gpubatch", gpubatchCases), ("driver_swap", swapCases), ("driver_save", saveCases), ("driver_share", shareCases), ("driver_layouts", layoutCases), ("driver_urls", urlCases), ("driver_guarantee", guaranteeCases), ("driver_difftree", diffTreeCases), ("driver_provenance", provenanceCases)]
 
 end AetherVaultFormal.GenDriverCases
 

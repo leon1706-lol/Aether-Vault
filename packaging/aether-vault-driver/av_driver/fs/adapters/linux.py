@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import errno
+import json
 import os
 import stat
 import sys
@@ -74,6 +75,25 @@ def build_operations(host: MountHost) -> Any:
 
         def read(self, path: str, size: int, offset: int, fh: int) -> bytes:
             return bytes(self._wrap(lambda: host.read(fh, offset, size)))
+
+        def _attributes(self, path: str) -> dict[str, bytes]:
+            ino = resolve(host, path)
+            if host.getattr(ino).kind == DIR:
+                return {}
+            found = host.provenance_of(ino)
+            values = {"user.av.commit": found["commit"], "user.av.object": found.get("object", "")}
+            attributes = {name: str(value).encode() for name, value in values.items() if value}
+            attributes["user.av.provenance"] = json.dumps(found).encode()
+            return attributes
+
+        def listxattr(self, path: str) -> list[str]:
+            return list(self._wrap(lambda: self._attributes(path)))
+
+        def getxattr(self, path: str, name: str, position: int = 0) -> bytes:
+            found = self._wrap(lambda: self._attributes(path))
+            if name not in found:
+                raise mfusepy.FuseOSError(errno.ENODATA)
+            return bytes(found[name][position:])
 
         def release(self, path: str, fh: int) -> int:
             host.release(fh)

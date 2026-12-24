@@ -4,17 +4,19 @@ An adapter (FUSE, Dokany, ProjFS) only translates its callbacks into these calls
 numbers. Every byte returned was verified by the cache layer first; nothing here ever serves another commit's data."""
 from __future__ import annotations
 
+import json
 import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 from av_driver.cache.ranged import RangedReader
 from av_driver.cache.service import ObjectService
 from av_driver.errors import DriverError, as_driver_error
-from av_driver.fs import learn, why
+from av_driver.fs import learn, provenance, why
 from av_driver.fs.receipts import Receipt
-from av_driver.fs.tree import DIR, FILE, Node, Tree
+from av_driver.fs.tree import DIR, FILE, ROOT, Node, Tree
 from av_driver.rules import mountstate, readplan
 from av_sdk.storage import FileEntry, Snapshot, StorageError
 
@@ -22,7 +24,7 @@ WRITE_FLAGS = 0o3 | 0o100 | 0o1000 | 0o2000  # O_WRONLY|O_RDWR, O_CREAT, O_TRUNC
 
 
 def read_entry(entry: FileEntry, service: ObjectService, ranged: RangedReader | None, offset: int, length: int,
-               touched: Callable[[int], None] | None = None) -> bytes:
+               touched: Callable[[int], None] | None = None, verified: Callable[[int, bool], None] | None = None) -> bytes:
     """`length` verified bytes of the file from `offset`, fetching only the pieces (or blocks) the range touches."""
     pieces = entry.pieces
     out = bytearray()
@@ -33,8 +35,12 @@ def read_entry(entry: FileEntry, service: ObjectService, ranged: RangedReader | 
                 touched(index)
             if ranged is not None and len(pieces) == 1 and entry.blocks:
                 out += ranged.read(piece.digest, piece.size, start, count, entry.blocks, 0)
+                whole = False
             else:
                 out += service.read(piece.digest, piece.size, start, count)
+                whole = True
+            if verified is not None:
+                verified(index, whole)
     except StorageError as error:
         raise as_driver_error(error) from error
     return bytes(out)
@@ -50,8 +56,12 @@ class Stat:
     nlink: int
 
 
+VIRTUAL = 1 << 48  # inodes of the unlisted `.av-provenance` folder: VIRTUAL | the inode of the folder or file they describe
+
+
 class MountHost:
     writable = False
+    provenance_folder = True
 
     def __init__(self, snapshot: Snapshot, service: ObjectService, ranged: RangedReader | None = None,
                  on_idle: Callable[[], None] | None = None) -> None:
@@ -60,6 +70,8 @@ class MountHost:
         self.trace: learn.Trace | None = None
         self.times: dict[str, why.FileTimes] = {}
         self.tree = Tree.from_snapshot(snapshot)
+        self.seen: dict[str, dict[tuple[int, str], tuple[bool, float]]] = {}
+        self._documents: dict[int, bytes] = {}
         self.state = mountstate.ACTIVE
         self._lock = threading.Lock()
         self._next = 0
@@ -71,13 +83,62 @@ class MountHost:
     # -- names and attributes -------------------------------------------------------------------------------------
 
     def lookup(self, parent: int, name: str) -> int:
-        ino = self.tree.lookup(parent, name)
+        ino = self.tree.lookup(parent, name) if parent < VIRTUAL else None
+        if ino is None:
+            ino = self._virtual(parent, name)
         if ino is None:
             raise DriverError("not_found", f"{name!r} is not in this version")
         return ino
 
+    def _virtual(self, parent: int, name: str) -> int | None:
+        """`.av-provenance/PATH.json`: found by name, never listed at the root, and never in place of a real entry."""
+        if not self.provenance_folder:
+            return None
+        if parent == ROOT and name == provenance.FOLDER:
+            return VIRTUAL | ROOT
+        if parent < VIRTUAL:
+            return None
+        under = parent - VIRTUAL
+        folder = self.tree.lookup(under, name)
+        if folder is not None and self._kind_of(folder) == DIR:
+            return VIRTUAL | folder
+        described = self.tree.lookup(under, name[:-5]) if name.endswith(".json") else None
+        if described is None or self._kind_of(described) != FILE:
+            return None
+        self._documents.pop(VIRTUAL | described, None)  # asked for again: written from what is known now
+        return VIRTUAL | described
+
+    def _kind_of(self, ino: int) -> str:
+        node = self.tree.node(ino)
+        return "" if node is None else node.kind
+
+    def provenance_stream(self, ino: int) -> int:
+        """The virtual file describing the file `ino` (Windows: the stream `FILE:av.provenance`)."""
+        if not self.provenance_folder or self._kind_of(ino) != FILE:
+            raise DriverError("not_found", "no provenance for this entry")
+        self._documents.pop(VIRTUAL | ino, None)
+        return VIRTUAL | ino
+
+    def provenance_of(self, ino: int) -> dict[str, Any]:
+        node = self.node(ino)
+        if node is None or node.entry is None:
+            raise DriverError("not_found", "not a file of this version")
+        return provenance.document(self._commit_of(ino), node.entry, self.seen.get(node.entry.path, {}))
+
+    def _virtual_node(self, ino: int) -> Node | None:
+        real = self.tree.node(ino - VIRTUAL)
+        if real is None:
+            return None
+        if real.kind == DIR:
+            name = provenance.FOLDER if real.ino == ROOT else real.name
+            return Node(ino, ROOT, name, DIR)
+        document = self._documents.get(ino)
+        if document is None:
+            document = self._documents[ino] = json.dumps(self.provenance_of(real.ino), indent=2).encode()
+        return Node(ino, VIRTUAL | real.parent, real.name + ".json", FILE, len(document))
+
     def node(self, ino: int) -> Node | None:
-        return self.tree.node(ino)
+        return self.tree.node(ino) if ino < VIRTUAL else self._virtual_node(ino)
 
     def total_size(self) -> int:
         """The bytes this mount shows, for the volume's size."""
@@ -95,9 +156,13 @@ class MountHost:
         return Stat(ino, FILE, node.size, 0o444, self.tree.timestamp, 1)
 
     def readdir(self, ino: int, offset: int = 0, count: int = 1 << 30) -> list[tuple[str, int, str]]:
-        node = self.tree.node(ino)
+        node = self.node(ino)
         if node is None or node.kind != DIR:
             raise DriverError("not_found", "not a folder of this version")
+        if ino >= VIRTUAL:
+            entries = self.tree.readdir(ino - VIRTUAL)
+            return [(name if kind == DIR else name + ".json", VIRTUAL | child, kind)
+                    for name, child, kind in entries][offset:offset + count]
         return self.tree.readdir(ino, offset, count)
 
     # -- opening and reading --------------------------------------------------------------------------------------
@@ -140,6 +205,8 @@ class MountHost:
             self._running += 1
         try:
             node = self.node(ino)
+            if self.provenance_folder and ino >= VIRTUAL:
+                return self._documents[ino][max(0, offset):max(0, offset) + max(0, length)]
             assert node is not None and node.entry is not None
             data = self._read(node.entry, max(0, offset), max(0, length))
             if self.receipt is not None:
@@ -160,8 +227,14 @@ class MountHost:
             return b""
         started = time.perf_counter()
         trace = self.trace
+        def verified(index: int, whole: bool) -> None:
+            key = (index, entry.pieces[index].digest)
+            found = self.seen.setdefault(entry.path, {})
+            if key not in found or (whole and not found[key][0]):
+                found[key] = (whole, time.time())
+
         out = read_entry(entry, self.service, self.ranged, offset, length,
-                         None if trace is None else lambda index: trace.note(entry, index))
+                         None if trace is None else lambda index: trace.note(entry, index), verified)
         self.times.setdefault(entry.path, why.FileTimes()).note(started, time.perf_counter(), len(out))
         return out
 

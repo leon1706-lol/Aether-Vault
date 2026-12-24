@@ -8,6 +8,7 @@ import pytest
 from click.testing import CliRunner
 
 from av_cli import main, refs
+from av_driver import api
 from av_driver.cache.memory import MemoryCache
 from av_driver.cache.ranged import RangedReader
 from av_driver.cache.service import ObjectService
@@ -153,3 +154,19 @@ def test_all_versions_on_a_real_mount(adapter, repository, tmp_path, monkeypatch
         manager.unmount_all()
     with pytest.raises(DriverError):
         manager.mount({"path": str(point), "repo": {"kind": "local", "root": str(root)}, "all_versions": True, "mode": "overlay"})
+
+
+def test_provenance_of_a_file_names_the_commit_of_its_folder(repository):  # noqa: F811
+    root, commits = repository
+    opened = storage.open_repository(root)
+    cache = api.open_cache()
+    engine = Engine(opened.objects, cache.partial_dir())
+    try:
+        host = HistoryHost(opened, ObjectService(cache, engine, "t"))
+        branch = opened.current_branch()
+        ino = host.lookup(host.lookup(host.lookup(1, "branches"), branch), "sub")
+        found = host.provenance_of(host.lookup(ino, "note.txt"))
+        assert found["commit"] == opened.branches()[branch] and found["file"] == "sub/note.txt"
+    finally:
+        engine.close()
+        cache.close()

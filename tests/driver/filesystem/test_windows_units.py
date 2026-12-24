@@ -102,3 +102,14 @@ def test_projfs_does_not_stop_while_a_program_holds_an_unfetched_file():
     assert waited == [0.01, 0.02, 0.03] and len(removed) == 4
     assert projfs.clear("p", lambda: [], lambda point, paths: None, state, waited.append) == 0
     assert [projfs.unfetched(s) for s in (0, 1, 3, 4, 8, 16, 5)] == [False, True, False, True, False, False, True]
+
+
+def test_the_provenance_stream_of_a_file(mount):  # noqa: F811
+    host, _ = mount
+    plain = w.resolve(host, "\\models\\deep\\b.txt")
+    assert w.resolve(host, "\\models\\deep\\b.txt::$DATA") == plain
+    described = w.resolve(host, "\\models\\deep\\b.txt:av.provenance:$DATA")
+    assert host.node(described).name == "b.txt.json" and described != plain
+    for bad in ("\\models\\deep\\b.txt:other", "\\models:av.provenance"):
+        with pytest.raises(DriverError):
+            w.resolve(host, bad)

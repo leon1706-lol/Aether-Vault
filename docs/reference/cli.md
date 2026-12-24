@@ -3187,6 +3187,7 @@ Commands:
   discard        Throw away an overlay's changes.
   mount          Mount a version of a repository (or other data) at PATH, as an ordinary folder.
   mounts         List the mounts that are active now.
+  provenance     Show which commit and pieces a mounted file came from, and which were verified.
   receipt        Write down what a mount served: `av fs receipt PATH`, or check one: `av fs...
   restore-point  Earlier states of an editable folder: a mount in overlay or checkpoint mode.
   status         Show one mount, or all of them.
@@ -3288,6 +3289,19 @@ Edition: AV Lite
 Usage: av fs mounts [OPTIONS]
 
   List the mounts that are active now.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av fs provenance`
+
+Edition: AV Lite
+
+```text
+Usage: av fs provenance [OPTIONS] FILE
+
+  Show which commit and pieces a mounted file came from, and which were verified.
 
 Options:
   --help  Show this message and exit.

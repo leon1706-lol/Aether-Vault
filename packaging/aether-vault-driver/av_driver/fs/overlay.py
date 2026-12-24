@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from av_driver.errors import DriverError
+from av_driver.fs import provenance
 from av_driver.fs.host import WRITE_FLAGS, MountHost, Stat
 from av_driver.fs.tree import DIR, FILE, ROOT
 from av_driver.rules import mountstate, names, ovjournal
@@ -41,6 +42,7 @@ def _parent(path: str) -> tuple[str, str]:
 
 class Overlay(MountHost):
     writable = True
+    provenance_folder = False  # a changed file is not the commit's: asked for with `av fs provenance`
 
     def __init__(self, snapshot: Snapshot, service: Any, root: Path, ranged: Any = None, *, temporary: bool = False,
                  adopt: bool = False) -> None:
@@ -255,6 +257,17 @@ class Overlay(MountHost):
             raise DriverError("not_found", "not a folder")
         listing = sorted(self._children.get(path, ()))
         return [(n, self._ino_for(_join(path, n)), self._kind(_join(path, n)) or FILE) for n in listing[offset:offset + count]]
+
+    def provenance_of(self, ino: int) -> dict[str, Any]:
+        path = self._path_of(ino)
+        if self._kind(path) != FILE:
+            raise DriverError("not_found", "not a file")
+        kind, ref = self.view[path]
+        if kind != "b":
+            return {"schema": provenance.SCHEMA, "file": path, "commit": self.snapshot.commit, "verified": False, "pieces": [],
+                    "changed": True}
+        entry = self.snapshot.files[ref]
+        return provenance.document(self.snapshot.commit, entry, self.seen.get(entry.path, {}))
 
     # -- opening and reading -----------------------------------------------------------------------------------
 

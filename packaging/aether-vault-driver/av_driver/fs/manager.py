@@ -426,6 +426,14 @@ class MountManager:
         return explain_mod.explain(entry, mounted.host.times.get(file), list(mounted.engine.recent),
                                    str(mounted.record.get("repo", "")).startswith(("http:", "https:")))
 
+    def provenance(self, key: str, file: str) -> dict[str, Any]:
+        """Where `file` of this mount came from. Looks the name up; reads nothing."""
+        mounted = self._find(key)
+        ino = 1
+        for part in file.split("/"):
+            ino = mounted.host.lookup(ino, part)
+        return mounted.host.provenance_of(ino)
+
     def busy(self) -> bool:
         """Some program has a file of a mount open: background work waits."""
         return any(m.host.open_count() for m in list(self._mounted.values()))

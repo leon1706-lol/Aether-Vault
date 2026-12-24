@@ -148,6 +148,10 @@
     "why": {
       "timeout_s": 30,
       "agents": true
+    },
+    "provenance": {
+      "timeout_s": 30,
+      "agents": true
     }
   }
 }

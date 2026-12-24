@@ -5947,6 +5947,27 @@
   {
    "path": [
     "fs",
+    "provenance"
+   ],
+   "help": "Show which commit and pieces a mounted file came from, and which were verified.",
+   "params": [
+    {
+     "name": "file",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "fs",
     "receipt"
    ],
    "help": "Write down what a mount served: `av fs receipt PATH`, or check one: `av fs receipt verify FILE`.",

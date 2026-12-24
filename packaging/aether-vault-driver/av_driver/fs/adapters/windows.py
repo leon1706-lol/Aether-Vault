@@ -20,7 +20,8 @@ from av_driver.fs.host import MountHost
 from av_driver.fs.tree import DIR, ROOT
 
 DOKAN_VERSION = 231
-OPT_WRITE_PROTECT, OPT_MOUNT_MANAGER, OPT_CURRENT_SESSION = 1 << 3, 1 << 6, 1 << 7
+OPT_ALT_STREAM, OPT_WRITE_PROTECT, OPT_MOUNT_MANAGER, OPT_CURRENT_SESSION = 1 << 2, 1 << 3, 1 << 6, 1 << 7
+STREAM = "av.provenance"  # `FILE:av.provenance` names where the file's bytes came from
 ATTR_READONLY, ATTR_DIRECTORY, ATTR_NORMAL = 0x1, 0x10, 0x80
 FILE_SUPERSEDE, FILE_OPEN, FILE_CREATE, FILE_OPEN_IF, FILE_OVERWRITE, FILE_OVERWRITE_IF = range(6)
 FILE_DIRECTORY_FILE, FILE_NON_DIRECTORY_FILE = 0x1, 0x40
@@ -57,7 +58,11 @@ def parts_of(path: str) -> list[str]:
 def resolve(host: MountHost, path: str) -> int:
     """The inode of a Windows path. Names match exactly first, then ignoring case (Windows folders are case-insensitive)."""
     ino = ROOT
-    for part in parts_of(path):
+    parts = parts_of(path)
+    stream = ""
+    if parts and ":" in parts[-1]:
+        parts[-1], _, stream = parts[-1].partition(":")
+    for part in parts:
         try:
             ino = host.lookup(ino, part)
         except DriverError:
@@ -66,6 +71,10 @@ def resolve(host: MountHost, path: str) -> int:
             if not match:
                 raise
             ino = match[0]
+    if stream not in ("", ":$DATA"):
+        if stream.removesuffix(":$DATA").casefold() != STREAM:
+            raise DriverError("not_found", f"there is no stream {stream!r}")
+        ino = host.provenance_stream(ino)
     return ino
 
 
@@ -404,7 +413,7 @@ class DokanAdapter:
             operations, keep = operations_for(host, ready)
             options = Options()
             options.Version = DOKAN_VERSION
-            options.Options = OPT_MOUNT_MANAGER | OPT_CURRENT_SESSION | (0 if getattr(host, "writable", False) else OPT_WRITE_PROTECT)
+            options.Options = OPT_MOUNT_MANAGER | OPT_CURRENT_SESSION | OPT_ALT_STREAM | (0 if getattr(host, "writable", False) else OPT_WRITE_PROTECT)
             options.MountPoint = point
             options.Timeout = 30_000
             options.AllocationUnitSize = options.SectorSize = 4096

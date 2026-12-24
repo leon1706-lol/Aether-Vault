@@ -227,6 +227,22 @@ def fs_why(file: str) -> None:
     _show(data, "fs why", lines)
 
 
+@fs.command("provenance")
+@click.argument("file")
+def fs_provenance(file: str) -> None:
+    """Show which commit and pieces a mounted file came from, and which were verified."""
+    api = require_driver()
+    data = _guard(lambda: api.provenance(file))
+    lines = [f"{data['file']} of commit {data['commit'][:12]}"]
+    if data.get("changed"):
+        lines.append("Changed in this folder: these bytes are not part of the commit.")
+    lines += [f"  {p['name'] or p['digest'][:12]}: {p['size']} bytes, {p['state']}" + (f" at {p['verified_at']}" if p["verified_at"] else "")
+              for p in data["pieces"][:50]]
+    if len(data["pieces"]) > 50:
+        lines.append(f"  and {len(data['pieces']) - 50} more pieces (--output json lists all)")
+    _show(data, "fs provenance", lines)
+
+
 @fs.group("restore-point")
 def fs_restore_point() -> None:
     """Earlier states of an editable folder: a mount in overlay or checkpoint mode. They stay on this PC."""

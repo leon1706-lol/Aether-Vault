@@ -35,6 +35,7 @@ class Version:
 
 
 class HistoryHost(MountHost):
+    provenance_folder = False
     lazy = True
 
     def __init__(self, repository: Any, service: ObjectService, ranged: RangedReader | None = None, *, fold_case: bool = False,
@@ -43,7 +44,7 @@ class HistoryHost(MountHost):
         self.started = time.time()
         self.state = mountstate.ACTIVE
         self.receipt = self.trace = None
-        self.times = {}
+        self.times, self.seen = {}, {}
         self._lock, self._loading, self._adding = threading.Lock(), threading.Lock(), threading.Lock()
         self._next, self._open, self._quiet, self._running, self._on_idle = 0, {}, set(), 0, None
         self._versions: list[Version] = []  # position n is version number n + 1

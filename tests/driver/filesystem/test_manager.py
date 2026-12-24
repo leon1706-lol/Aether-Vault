@@ -398,3 +398,70 @@ def test_the_report_tells_removed_and_renamed_files_apart():
 
     found = built.report(version("a", move="1", gone="2", same="3"), version("b", moved="1", same="3", more="4"))
     assert found["renamed"] == [{"from": "move", "to": "moved"}] and found["removed"] == ["gone"] and found["added"] == ["more"]
+
+
+def test_provenance_says_verified_only_for_what_was_read(home, repo):
+    big(repo)
+    adapter = FakeAdapter()
+    manager = MountManager(adapter, wait=5)
+    record = manager.mount(spec(home, repo))
+    host = adapter.hosts[record["path"]]
+    before = manager.provenance("m", "w.bin")
+    assert before["schema"] == "driver-provenance-1.0" and before["commit"] == record["commit"] and not before["verified"]
+    assert [p["state"] for p in before["pieces"]] == ["not read yet"] and before["pieces"][0]["verified_at"] is None
+    content = read_file(host, "w.bin")
+    after = manager.provenance("m", "w.bin")
+    assert after["verified"] and after["pieces"][0]["verified_at"] and after["object"] and after["size"] == len(content)
+    # the same through the unlisted folder
+    assert ".av-provenance" not in [name for name, _i, _k in host.readdir(1)]
+    folder = host.lookup(1, ".av-provenance")
+    assert host.getattr(folder).kind == "dir"
+    assert [name for name, _i, _k in host.readdir(folder)] == ["a.txt.json", "w.bin.json"]
+    ino = host.lookup(folder, "w.bin.json")
+    size = host.getattr(ino).size
+    handle = host.open(ino)
+    assert json.loads(host.read(handle, 0, size)) == after and host.read(handle, 1, 3) == json.dumps(after, indent=2).encode()[1:4]
+    host.release(handle)
+    assert host.node(host.provenance_stream(host.lookup(1, "a.txt"))).name == "a.txt.json"
+    for parent, name in ((folder, "w.bin"), (folder, "nope.json"), (1, ".av-other")):
+        with pytest.raises(DriverError, match="not in this version"):
+            host.lookup(parent, name)
+    with pytest.raises(DriverError, match="no provenance"):
+        host.provenance_stream(1)
+    with pytest.raises(DriverError, match="read-only"):
+        host.open(ino, 1)
+    with pytest.raises(DriverError):
+        manager.provenance("m", "missing.bin")
+    manager.unmount("m")
+
+
+def test_provenance_of_an_overlay_says_what_was_changed(home, repo):
+    big(repo)
+    adapter = FakeAdapter()
+    manager = MountManager(adapter, wait=5)
+    record = manager.mount(spec(home, repo, mode="overlay"))
+    host = adapter.hosts[record["path"]]
+    read_file(host, "w.bin")
+    assert manager.provenance("m", "w.bin")["verified"]
+    handle = host.open(host.lookup(1, "a.txt"), 1)
+    host.write(handle, 0, b"new")
+    host.release(handle)
+    changed = manager.provenance("m", "a.txt")
+    assert changed["changed"] and not changed["verified"] and changed["pieces"] == []
+    with pytest.raises(DriverError, match="not a file"):
+        host.provenance_of(1)
+    manager.unmount("m", discard=True)
+
+
+def test_a_nested_file_has_its_provenance_under_the_same_folders(home, repo):
+    (repo / "sub").mkdir()
+    (repo / "sub" / "n.txt").write_bytes(b"nested\n")
+    commit_all(repo, "nested", "sub")
+    adapter = FakeAdapter()
+    manager = MountManager(adapter, wait=5)
+    record = manager.mount(spec(home, repo))
+    host = adapter.hosts[record["path"]]
+    inner = host.lookup(host.lookup(1, ".av-provenance"), "sub")
+    assert host.getattr(inner).kind == "dir" and [n for n, _i, _k in host.readdir(inner)] == ["n.txt.json"]
+    assert host.getattr(host.lookup(inner, "n.txt.json")).size > 0 and manager.provenance("m", "sub/n.txt")["file"] == "sub/n.txt"
+    manager.unmount("m")

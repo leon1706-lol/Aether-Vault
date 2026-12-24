@@ -1297,6 +1297,7 @@
    "overlay_commit": "excluded:tested",
    "overlay_diff": "excluded:tested",
    "overlay_discard": "excluded:tested",
+   "provenance": "excluded:io",
    "receipt": "excluded:io",
    "repair": "excluded:tested",
    "restart": "excluded:tested",
@@ -1576,6 +1577,9 @@
    "_pread": "excluded:io",
    "_pwrite": "excluded:io"
   },
+  "av_driver.fs.provenance": {
+   "document": "excluded:io"
+  },
   "av_driver.fs.receipts": {
    "load": "excluded:io",
    "verify": "excluded:tested"
@@ -1738,6 +1742,10 @@
   "av_driver.rules.protect": {
    "active": "spec:DriverJobExpiry",
    "kept": "spec:DriverJobExpiry"
+  },
+  "av_driver.rules.provenance": {
+   "all_verified": "excluded:tested",
+   "piece_state": "excluded:tested"
   },
   "av_driver.rules.readahead": {
    "window": "spec:DriverReadahead"

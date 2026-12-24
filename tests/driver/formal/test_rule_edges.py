@@ -452,3 +452,11 @@ def test_difftree_edges():
     for bad in ("a", "..b", "a..", "...b", "a...", "a....b", "a..b..c", ""):
         assert rule.split_range(bad) is None, bad
     assert rule.renames({"a": "1", "b": "1"}, {"c": "1"}, ["c"], ["a", "b"]) == [("a", "c")]
+
+
+def test_provenance_edges():
+    from av_driver.rules import provenance as rule
+
+    assert rule.all_verified([], []) and not rule.all_verified(["a"], [])
+    assert rule.piece_state(0, "a", iter([(0, "a", False), (0, "a", True)])) == "verified"
+    assert rule.piece_state(1, "a", [(0, "a", True)]) == "not read yet"

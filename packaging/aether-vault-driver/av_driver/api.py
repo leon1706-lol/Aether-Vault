@@ -436,6 +436,16 @@ def overlay_discard(target: str) -> dict[str, Any]:
     return dict(_call("discard", {"target": target}))
 
 
+def provenance(path: str) -> dict[str, Any]:
+    """Where the bytes of the mounted file at `path` came from (`driver-provenance-1.0`). Asking reads nothing."""
+    wanted = Path(os.path.abspath(path))
+    for mounted in mounts():
+        point = Path(mounted["path"])
+        if point in wanted.parents:
+            return dict(_call("provenance", {"target": mounted["id"], "file": wanted.relative_to(point).as_posix()}))
+    raise DriverError("not_found", f"'{path}' is not a file in a mounted folder")
+
+
 def why(path: str) -> dict[str, Any]:
     """Why reading the mounted file at `path` was slow. Asking reads nothing."""
     wanted = Path(os.path.abspath(path))

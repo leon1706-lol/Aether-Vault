@@ -626,3 +626,16 @@ def test_driver_difftree_matches_the_lean_model():
         assert removed == [f"f{p}" for p in want["removed"]], (index, given)
         assert changed == [f"f{p}" for p in want["changed"]], (index, given)
         assert difftree.renames(before, after, added, removed) == [(f"f{a}", f"f{b}") for a, b in want["renamed"]], (index, given)
+
+
+def test_driver_provenance_matches_the_lean_model():
+    from av_driver.rules import provenance
+
+    cases = load_cases("driver_provenance")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        given, want = case["input"], case["expected"]
+        pieces = [str(d) for d in given["pieces"]]
+        seen = [(place, str(d), whole) for place, d, whole in given["seen"]]
+        assert [provenance.piece_state(i, d, seen) for i, d in enumerate(pieces)] == want["states"], (index, given)
+        assert provenance.all_verified(pieces, seen) == want["all"], (index, given)

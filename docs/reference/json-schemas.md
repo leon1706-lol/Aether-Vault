@@ -771,6 +771,10 @@ Length-prefixed JSON frames (the daemon's framing) over loopback TCP. `mac` is h
           "agents": true,
           "timeout_s": 5
         },
+        "provenance": {
+          "agents": true,
+          "timeout_s": 30
+        },
         "receipt": {
           "agents": false,
           "timeout_s": 30
@@ -792,6 +796,94 @@ Length-prefixed JSON frames (the daemon's framing) over loopback TCP. `mac` is h
           "timeout_s": 30
         }
       }
+    }
+    ```
+
+## `driver-provenance-1.0`
+
+A piece is `verified` only when the whole piece was read through the verifying cache of this mount. Asking reads nothing.
+
+??? note "Raw schema"
+
+    ```json
+    {
+      "$id": "driver-provenance-1.0",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "description": "A piece is `verified` only when the whole piece was read through the verifying cache of this mount. Asking reads nothing.",
+      "properties": {
+        "changed": {
+          "description": "Written in an overlay: these bytes are not part of the commit.",
+          "type": "boolean"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "object": {
+          "type": "string"
+        },
+        "pieces": {
+          "items": {
+            "properties": {
+              "digest": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "offset": {
+                "type": "integer"
+              },
+              "size": {
+                "type": "integer"
+              },
+              "state": {
+                "enum": [
+                  "verified",
+                  "partly verified",
+                  "not read yet"
+                ]
+              },
+              "verified_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "digest",
+              "offset",
+              "size",
+              "state",
+              "verified_at"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "const": "driver-provenance-1.0"
+        },
+        "size": {
+          "type": "integer"
+        },
+        "verified": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schema",
+        "file",
+        "commit",
+        "verified",
+        "pieces"
+      ],
+      "title": "Where the bytes of a mounted file came from",
+      "type": "object"
     }
     ```
 
