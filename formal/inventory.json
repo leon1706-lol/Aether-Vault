@@ -1774,7 +1774,8 @@
    "_join": "excluded:tested",
    "_parent": "excluded:tested",
    "_pread": "excluded:io",
-   "_pwrite": "excluded:io"
+   "_pwrite": "excluded:io",
+   "folder_for": "excluded:io"
   },
   "av_driver.fs.provenance": {
    "document": "excluded:io"

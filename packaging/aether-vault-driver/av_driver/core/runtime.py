@@ -104,6 +104,7 @@ class Runtime:
         from av_driver.fs.manager import MountManager
 
         self.manager = MountManager()
+        self.beats = Heartbeat(self.manager)
         from av_driver.peer.host import Host
 
         self.peers = Host()
@@ -233,7 +234,9 @@ class Runtime:
         def mount(params: dict[str, Any]) -> dict[str, Any]:
             if "fs" not in state.load()["modules"]:
                 raise DriverError("module_disabled", "the fs module is not enabled. Enable it with: av driver enable fs")
-            return self.manager.mount(params)
+            mounted = self.manager.mount(params)
+            self.beats.beat()  # the watchdog must be there before anyone is told the folder is
+            return mounted
 
         def unmount(params: dict[str, Any]) -> dict[str, Any]:
             return self.manager.unmount(str(params["target"]), discard=bool(params.get("discard")))
@@ -299,7 +302,7 @@ class Runtime:
             self.server = ipc.Server(self.methods(), secret, self.touch, self.gate)
             threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.2}, daemon=True).start()
             ipc.write_endpoint(self.server.port, os.getpid(), driver_version())
-            self.heart = threading.Thread(target=Heartbeat(self.manager).run, args=(self.stop,), daemon=True)
+            self.heart = threading.Thread(target=self.beats.run, args=(self.stop,), daemon=True)
             self.heart.start()
             try:
                 self.apply_metrics()
@@ -402,8 +405,13 @@ class Heartbeat:
         self._spawn = spawn_watchdog or start_watchdog
         self._dog: Any = None
         self._starts = 0
+        self._lock = threading.Lock()  # the heartbeat thread and a mount request both beat
 
     def beat(self) -> None:
+        with self._lock:
+            self._beat()
+
+    def _beat(self) -> None:
         mounts = self.manager.responsive()
         if mounts is None:
             return

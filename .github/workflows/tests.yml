@@ -760,6 +760,9 @@ jobs:
       - name: Short soak
         run: python scripts/driver_soak.py --minutes 5
 
+      - name: Kill and freeze drill
+        run: python scripts/watchdog_drill.py --rounds 20
+
   # The same with real Dokany mounts.
   driver-windows:
     runs-on: windows-latest
@@ -803,6 +806,9 @@ jobs:
 
       - name: Short soak
         run: python scripts/driver_soak.py --minutes 5
+
+      - name: Kill and freeze drill
+        run: python scripts/watchdog_drill.py --rounds 20
 
   driver-arm:
     runs-on: ubuntu-24.04-arm

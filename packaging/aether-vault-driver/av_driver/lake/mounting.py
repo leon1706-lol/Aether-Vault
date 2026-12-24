@@ -18,6 +18,7 @@ from av_driver.errors import DriverError
 from av_driver.fs import mountpoint, naming
 from av_driver.fs.writeback import SETTLE_SECONDS, UNSENT_LIMIT
 from av_driver.fs.receipts import Receipt
+from av_driver.fs.overlay import folder_for
 from av_driver.io.limiter import Limiter
 from av_driver.lake import NOTE
 from av_driver.lake.blocks import BLOCK, Blocks, as_driver_error
@@ -156,8 +157,12 @@ def mount(manager: Any, spec: dict[str, Any]) -> dict[str, Any]:
             files = {p: entry_of(p, size, version) for p, size, version in listing.files()}
             snapshot = Snapshot("", shown, listing.timestamp, files, verified=False)
             name = f"{mark}-wb" if mode == "writeback" else f"{mark}-{spec.get('name') or mount_id}"
-            host = LakeOverlay(shown, blocks, snapshot, driver_home() / "overlays" / f"lake-{name}")
-            host.temporary = bool(spec.get("temporary")) and mode == "overlay"
+            temporary = bool(spec.get("temporary")) and mode == "overlay"
+            root = driver_home() / "overlays" / f"lake-{name}"
+            if mode == "overlay" and not (spec.get("name") or temporary):
+                root = folder_for(root.parent, path, shown, f"lake-{name}")
+            host = LakeOverlay(shown, blocks, snapshot, root)
+            host.temporary = temporary
         if promise == guarantee.COMPLETE:
             _hold(listing, blocks, mount_id)
         record: dict[str, Any] = {"id": mount_id, "path": os.path.abspath(path), "name": spec.get("name"),

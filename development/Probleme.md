@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 310. A frozen runtime could leave a new mount stuck, and unsaved changes were unreachable after a crash
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** The watchdog started up to a second after a mount, so a runtime that froze at once left the folder stuck for good. After a crash, the changes of an unnamed editable mount stayed on disk but no mount could reach them. Found by the new kill drill, before release.
+**Fix:** A mount request starts the watchdog before it answers, and an editable mount at the same place picks up its unsaved changes again.
+**Verification:** `scripts/watchdog_drill.py --rounds 100` on Windows and Linux; `tests/driver/filesystem/test_overlay.py`.
+
+---
+
 ### 309. Committing an editable folder failed after a large file was changed and then deleted
 
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-24)

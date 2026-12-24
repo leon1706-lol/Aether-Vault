@@ -42,6 +42,21 @@ def _parent(path: str) -> tuple[str, str]:
     return head, tail
 
 
+def folder_for(base: Path, point: str, source: str, new: str) -> Path:
+    """Where an unnamed editable mount keeps its changes. Changes an earlier mount of `source` at the same place never
+    committed or discarded (its runtime died) come back; otherwise the folder is `new`."""
+    owner = {"point": os.path.normcase(os.path.abspath(point)), "source": source}
+    for found in sorted(base.glob("*/owner.json")):
+        try:
+            if json.loads(found.read_bytes()) == owner and (found.parent / "journal.log").stat().st_size:
+                return found.parent
+        except (OSError, ValueError):
+            continue
+    (base / new).mkdir(parents=True, exist_ok=True)
+    (base / new / "owner.json").write_bytes(json.dumps(owner).encode("utf-8"))
+    return base / new
+
+
 class Overlay(MountHost):
     writable = True
     provenance_folder = False  # a changed file is not the commit's: asked for with `av fs provenance`
@@ -62,8 +77,10 @@ class Overlay(MountHost):
             known = json.loads(meta.read_bytes().decode("utf-8")).get("commit")
         except (OSError, ValueError):
             known = None
-        if known and known != snapshot.commit and not adopt:  # a checkpoint folder keeps its files across commits
-            raise DriverError("validation", f"the overlay in {self.root} belongs to version {str(known)[:12]}; discard it before mounting another version")
+        changed = self._journal.is_file() and self._journal.stat().st_size > 0
+        if known and known != snapshot.commit and not adopt and changed:  # a checkpoint folder keeps its files across commits
+            raise DriverError("validation", f"the folder holds unsaved changes made on version {known}: mount it with "
+                                            f"--ref {known} to get them back, then commit or discard them")
         meta.write_bytes(json.dumps({"version": 1, "commit": snapshot.commit}).encode("utf-8"))
         self._oplock = threading.RLock()
         self._fds: dict[int, int] = {}

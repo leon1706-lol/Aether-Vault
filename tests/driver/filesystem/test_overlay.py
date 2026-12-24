@@ -244,6 +244,29 @@ def test_an_overlay_of_another_version_is_refused(env, tmp_path):
         Overlay(other, host.service, tmp / "ov")
 
 
+def test_unsaved_changes_come_back_at_the_same_place(env, tmp_path):
+    """The runtime died with an unnamed editable mount: the next mount there must show the changes again."""
+    from av_driver.fs.overlay import folder_for
+
+    make, snap, tmp = env
+    base, point = tmp_path / "overlays", str(tmp_path / "m")
+    first = folder_for(base, point, "repo", "one")
+    host = Overlay(snap, make().service, first)
+    assert folder_for(base, point, "repo", "two") == base / "two"  # nothing was changed yet: a fresh folder
+    host.release(host.create(ROOT, "n"))
+    assert folder_for(base, point, "repo", "three") == first
+    assert folder_for(base, point, "another repo", "four") == base / "four"
+    assert folder_for(base, str(tmp_path / "elsewhere"), "repo", "five") == base / "five"
+    (base / "two" / "owner.json").write_bytes(b"{torn")  # a damaged record is passed over
+    assert folder_for(base, point, "repo", "six") == first
+    other = Snapshot("d" * 64, "main", 1.0, snap.files)
+    with pytest.raises(DriverError, match=f"--ref {snap.commit}"):
+        Overlay(other, host.service, first)
+    host.discard()  # nothing left to keep: the folder serves any version
+    Overlay(other, host.service, first)
+    assert folder_for(base, point, "repo", "seven") == base / "seven"
+
+
 def test_a_large_file_is_copied_only_where_it_is_written(env, monkeypatch):
     from av_driver.fs import lazyfile
 

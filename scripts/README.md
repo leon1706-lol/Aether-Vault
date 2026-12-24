@@ -25,6 +25,7 @@ you run by hand, occasionally, while working on the codebase.
   `docs_facts.py` keeps the `<!--fact:NAME-->` values in the docs true (`--write`, `--list`).
 - `build_gpu_kernels.py` - rebuilds the AV Driver's GPU kernels (PTX plus checksums) in a container; `--check` is the CI guard.
 - `driver_ledger.py` / `driver_complete.py` - the AV Driver phase's ledger (one row per requirement, closed per work package with gate evidence) and the gate that fails while a row is open or Driver code carries an unfinished marker.
+- `driver_soak.py` - random mounts, reads, edits, commits, damaged objects and killed runtimes, checking every byte. `watchdog_drill.py` - kills or freezes the runtime under load and measures how soon the folder is free, checking that no change is lost.
 - `formal_inventory.py` / `check_axioms.py` - the formal inventory (`--draft` proposes entries) and the Lean axiom allow-list check.
 - `mutation_check.py` - one AST change at a time over the safety modules; survivors are compared with `development/mutation-baseline.json`.
 - `typecheck.py` - `mypy --strict` over the SDK and the pure decision modules.

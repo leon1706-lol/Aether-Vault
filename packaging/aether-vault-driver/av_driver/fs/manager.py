@@ -39,7 +39,7 @@ from av_driver.fs.adapters.kernel import KernelAdapter
 from av_driver.fs.history import HistoryHost
 from av_driver.fs.archives import Archives
 from av_driver.fs.host import MountHost, read_entry
-from av_driver.fs.overlay import POINT_EVERY, Overlay
+from av_driver.fs.overlay import POINT_EVERY, Overlay, folder_for
 from av_driver.fs.readahead import ReadAhead
 from av_driver.fs import why as explain_mod
 from av_driver.fs.receipts import Receipt
@@ -369,12 +369,15 @@ class MountManager:
             raise DriverError("mount_failed", "no version to mount")
         elif mode in ("overlay", "writeback"):
             folder = str(spec.get("name") or mount_id)
+            temporary = bool(spec.get("temporary")) and not (branch or back)
             if branch:  # one folder per repository and branch, so files that are still waiting come back
                 folder = "checkpoints-" + hashlib.sha256(f"{repo['root']}|{branch}".encode()).hexdigest()[:16]
             if back:
                 folder = "writeback-" + hashlib.sha256(f"{repo['root']}|{back}".encode()).hexdigest()[:16]
-            host = Overlay(snapshot, service, driver_home() / "overlays" / folder, ranged,
-                           temporary=bool(spec.get("temporary")) and not (branch or back), adopt=bool(branch or back))
+            root = driver_home() / "overlays" / folder
+            if not (spec.get("name") or branch or back or temporary):
+                root = folder_for(root.parent, str(spec["path"]), "|".join(str(repo.get(k) or "") for k in ("root", "url", "project")), mount_id)
+            host = Overlay(snapshot, service, root, ranged, temporary=temporary, adopt=bool(branch or back))
         else:
             host = MountHost(snapshot, service, ranged)
         absent: list[str] = []
