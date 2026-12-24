@@ -344,3 +344,33 @@ def test_main_serves_metrics_with_the_token(tmp_path, monkeypatch):
     assert entry.main(["--node-id", "n", "--state", str(tmp_path / "s"), "--endpoint", "127.0.0.1:1",
                        "--metrics", f"0.0.0.0:{port}"], stop) == 0
     assert "av_driver_mounts 0" in answers[0]
+
+
+def test_main_tells_the_mounts_about_neighbours_and_stops_them(tmp_path, monkeypatch):
+    seen = []
+
+    class Server:
+        def start(self):
+            pass
+
+        def stop(self, grace):
+            return type("E", (), {"wait": lambda self: None})()
+
+    class Neighbours:
+        def stop(self):
+            seen.append("stopped")
+
+    for name in (entry.cluster.SERVICE, entry.cluster.PORT, entry.cluster.AUTHORITY):
+        monkeypatch.setenv(name, "")
+    monkeypatch.setattr(entry, "build", lambda endpoint, **kw: Server())
+    monkeypatch.setattr(entry.cluster, "serve", lambda registry: seen.append(registry) or Neighbours())
+    monkeypatch.setattr(entry.storage, "allow_insecure", lambda url: seen.append(url))
+    monkeypatch.setattr(entry.config, "configure", lambda sets: seen.append(sets["disk_cache_gb"]))
+    stop = threading.Event()
+    stop.set()
+    base = ["--node-id", "n", "--state", str(tmp_path / "s"), "--endpoint", "127.0.0.1:1"]
+    assert entry.main(base + ["--allow-insecure", "http://inside", "--cache-gb", "3", "--peers", "svc", "--peer-ca", "ca",
+                              "--peer-registry", "https://registry"], stop) == 0
+    assert seen == ["http://inside", "3", "https://registry", "stopped"]
+    with pytest.raises(SystemExit):
+        entry.main(base + ["--peers", "svc"], stop)

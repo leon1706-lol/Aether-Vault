@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import struct
 
 import pytest
@@ -159,3 +160,19 @@ def test_the_preferred_kernel_is_only_a_known_one():
         assert storage.available_memory_mb() is None or storage.available_memory_mb() > 0
     finally:
         objcodec.PREFERRED_UNGROUP = "auto"
+
+
+def test_a_processor_layout_that_cannot_be_read_is_left_unknown(tmp_path, monkeypatch):
+    node = tmp_path / "node" / "node0" / "cpulist"
+    node.mkdir(parents=True)  # a folder: reading it fails
+    assert topo._linux_nodes(tmp_path) == ()
+
+    def broken(*args):
+        raise OSError("no such call")
+
+    monkeypatch.setattr(topo, "_linux_caches", broken)
+    monkeypatch.setattr(topo, "_windows_caches", broken)
+    monkeypatch.delattr(topo.os, "sched_getaffinity", raising=False)
+    monkeypatch.setattr(topo.sys, "platform", "linux")
+    found = topo.detect(tmp_path, tmp_path / "missing")
+    assert found.allowed == tuple(range(os.cpu_count() or 1)) and found.groups == ()
