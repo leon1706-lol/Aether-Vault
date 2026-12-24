@@ -1,9 +1,9 @@
-fastapi>=0.109.1
+fastapi>=0.162.5
 uvicorn[standard]>=0.24.0
 requests>=2.33.0
 click>=8.1.0
 pybind11>=3.0.0
-sqlalchemy[asyncio]>=2.0.0
+sqlalchemy[asyncio]>=2.0.59
 alembic>=1.13
 asyncpg>=0.29.0
 redis>=5.0.0
