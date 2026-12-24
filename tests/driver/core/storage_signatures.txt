@@ -52,6 +52,7 @@ def open_remote(url: 'str', project: 'str', credential: 'str | None' = None) -> 
 def open_repository(path: 'str | os.PathLike[str]') -> 'Repository'
 def pieces_of(path: 'str', entry: 'Mapping[str, object]') -> 'tuple[str, tuple[Piece, ...]]'
 def prefer_ungroup(backend: 'str') -> 'None'
+def reader_scope(url: 'str', project_id: 'str', token: 'str | None') -> 'str'
 def sign_document(document: 'Mapping[str, object]', root: 'str | os.PathLike[str]') -> 'dict[str, object] | None'
 def snapshot_from_commit(commit: 'Mapping[str, object]', requested: 'str', verified: 'bool' = True) -> 'Snapshot'
 def ungroup(block: 'bytes', stride: 'int', backend: 'str' = 'auto') -> 'bytes'

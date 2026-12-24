@@ -56,8 +56,7 @@ def open_repo(repo: dict[str, Any]) -> tuple[Any, str]:  # noqa: D401
     if repo.get("kind") == "remote":
         token = repo.get("token")
         remote = storage.open_remote(repo["url"], repo["project"], token)
-        who = hashlib.sha256(f"{repo['url']}|{remote.project_id}|{token or ''}".encode()).hexdigest()[:24]
-        return remote, f"remote:{who}"
+        return remote, storage.reader_scope(repo["url"], remote.project_id, token)
     raise DriverError("validation", "the repository must be a local folder or a registry project")
 
 

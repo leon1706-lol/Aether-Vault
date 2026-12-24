@@ -132,6 +132,13 @@ def gguf_tensors(header: bytes) -> tuple[int, list[tuple[str, str, tuple[int, ..
                    for name, kind, shape, offset in found]
 
 
+def reader_scope(url: str, project_id: str, token: str | None) -> str:
+    """Names who is reading a registry, so a cache never hands one credential's data to another. The name is stored on disk:
+    it is derived with a deliberately slow function, so it gives nothing away about the credential."""
+    digest = hashlib.scrypt((token or "").encode(), salt=f"av-reader|{url}|{project_id}".encode(), n=2**14, r=8, p=1, dklen=12)
+    return f"remote:{digest.hex()}"
+
+
 def sign_document(document: Mapping[str, object], root: str | os.PathLike[str]) -> dict[str, object] | None:
     """A signature over `document` with the repository's signing key, or None when it has none (signing is opt-in)."""
     from av_cli import casobj
@@ -779,7 +786,7 @@ __all__ = [
     "CONTRACT_VERSION", "StorageError", "cover_problem", "CancelToken", "Piece", "FileEntry", "Snapshot", "Capabilities",
     "ObjectSource", "LocalObjects", "Repository", "open_repository", "RemoteObjects", "RemoteRepository", "open_remote",
     "credential_for", "frame_encode", "frame_decode", "user_runtime_dir", "pieces_of", "snapshot_from_commit", "verify_file",
-    "gguf_tensors", "hardware_facts", "available_memory_mb", "ungroup", "ungroup_backends", "prefer_ungroup", "sign_document", "verify_document",
+    "gguf_tensors", "hardware_facts", "available_memory_mb", "ungroup", "ungroup_backends", "prefer_ungroup", "sign_document", "verify_document", "reader_scope",
 ]
 
 

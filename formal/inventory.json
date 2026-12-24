@@ -1578,6 +1578,7 @@
    "open_repository": "excluded:io",
    "pieces_of": "excluded:tested",
    "prefer_ungroup": "excluded:tested",
+   "reader_scope": "excluded:third-party",
    "sign_document": "excluded:io",
    "snapshot_from_commit": "excluded:tested",
    "ungroup": "excluded:tested",

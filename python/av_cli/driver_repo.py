@@ -3,7 +3,6 @@
 Lives in av_cli because it needs the credential and remote resolution the Driver is not allowed to import."""
 from __future__ import annotations
 
-import hashlib
 from pathlib import Path
 from typing import Any
 
@@ -47,5 +46,4 @@ def open_spec(spec: str, repo_root: Path | None = None) -> tuple[Any, str]:
     if not url:
         raise storage.StorageError("validation", "this repository has no remote: see `av remote add`", "no_remote")
     repository = storage.open_remote(url, name, token)
-    who = hashlib.sha256(f"{url}|{repository.project_id}|{token or ''}".encode()).hexdigest()[:24]
-    return repository, f"remote:{who}"
+    return repository, storage.reader_scope(url, repository.project_id, token)

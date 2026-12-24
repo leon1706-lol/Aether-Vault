@@ -56,14 +56,14 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | driver_indexrebuild | DriverIndexRebuild | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/cacheindex.py | mutation |
 | driver_jobexpiry | DriverJobExpiry | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/protect.py | mutation |
 | driver_hotcopy | DriverHotCopy | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/hotcopy.py | mutation |
-| gguf_layout | GgufLayout | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/gguflayout.py, src/core.cpp::gguf_piece_sizes | mutation |
+| gguf_layout | GgufLayout | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/gguflayout.py + src/core.cpp | mutation |
 | driver_tensor_view | DriverTensorView | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/tensorview.py | mutation |
 | driver_tune | DriverTune | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/tune.py | mutation |
 | driver_cpu_plan | DriverCpuPlan | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/cpuplan.py | mutation |
 | driver_history | DriverHistory | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/history.py | mutation |
 | driver_receipt | DriverReceipt | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/receipt.py | mutation |
 | driver_checkpoint | DriverCheckpoint | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/checkpoint.py | mutation |
-| object_codec | ObjectCodec | test_formal_differential_driver.py | python/av_server/objcodec.py, src/ungroup.cpp | |
+| object_codec | ObjectCodec | test_formal_differential_driver.py | python/av_server/objcodec.py + src/ungroup.cpp | |
 | driver_readahead | DriverReadahead | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/readahead.py | mutation |
 | driver_pinned | DriverPinned | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/mountstate.py | mutation |
 | driver_unmount | DriverUnmount | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/mountstate.py | mutation |

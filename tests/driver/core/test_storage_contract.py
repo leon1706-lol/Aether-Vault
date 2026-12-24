@@ -615,3 +615,11 @@ def test_the_token_is_not_sent_to_another_host_after_a_redirect(vault, stub):
         stub.redirect_objects_to = ""
         cdn.shutdown()
     assert seen == [None] and "Bearer secret-token" in stub.auth_seen  # the registry got it, the other host did not
+
+
+def test_reader_scopes_are_stable_and_differ_by_credential_project_and_registry():
+    first = storage.reader_scope("https://r", "p", "token")
+    assert first == storage.reader_scope("https://r", "p", "token") and first.startswith("remote:") and "token" not in first
+    others = [storage.reader_scope("https://r", "p", "other"), storage.reader_scope("https://r", "q", "token"),
+              storage.reader_scope("https://s", "p", "token"), storage.reader_scope("https://r", "p", None)]
+    assert len({first, *others}) == 5
