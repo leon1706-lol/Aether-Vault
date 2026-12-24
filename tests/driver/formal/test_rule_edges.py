@@ -408,3 +408,29 @@ def test_layout_edges():
     assert rule.arrange("comfyui", ["vae/a.pt", "models/vae/a.pt"], "r", "c") == ([], "two files would appear at 'models/vae/a.pt'")
     assert rule.arrange("huggingface", ["../x"], "r", "c")[0] == [] and rule.arrange("comfyui", ["a.md"], "r", "c") == ([], "")
     assert not rule.safe("a//b") and not rule.safe("a\\b") and rule.safe("a/b")
+
+
+def test_url_edges():
+    from av_driver.rules import urls
+
+    digest = "a" * 64
+    address = urls.Address(remote="origin", project="team/llama", ref="feature/x", path=("w.safetensors",), tensor="a#b")
+    assert urls.render(address) == "av://origin/team%2Fllama@feature%2Fx/w.safetensors#tensor=a%23b"
+    assert urls.parse(urls.render(address)) == address and urls.valid(address)
+    assert urls.parse("av://p@main") == urls.Address(project="p", ref="main")
+    assert urls.parse(f"av://@sha256:{digest}#tensor=t") == urls.Address(digest=digest, tensor="t")
+    for bad in ("p@main", "av://p", "av://p@", "av://@main", "av://p@main/", "av://p@main//a", "av://p@main/..", "av://p@main/%2F",
+                "av://u:pw@host/p@main", "av://host:80/p@main", "av://a/b/c@main", "av:///p@main", "av://p@main#x", "av://p@main#tensor=",
+                "av://p@main#tensor=%", "av://p@main/a?b", "av://p@main/%41", "av://p@main/a%2", "av://p@ma\nin", "av://p@main/a\\b",
+                f"av://@sha256:{digest[:-1]}", f"av://@sha256:{digest.upper()}", f"av://@sha256:{digest}/a"):
+        assert urls.parse(bad) is None, bad
+    assert urls.name(" ") and urls.name("~") and not urls.name("\x1f") and not urls.name("\x7f")
+    with pytest.raises(AttributeError):
+        address.ref = "other"  # type: ignore[misc]
+    assert not urls.valid(urls.Address(project="p", ref="m", tensor="\x01"))
+    assert not urls.valid(urls.Address(digest=digest, project="p")) and not urls.valid(urls.Address(digest="x"))
+    assert not urls.valid(urls.Address(project="p", ref="m", path=("a/b",)))
+    assert urls.pinned(urls.Address(digest=digest)) and urls.pinned(urls.Address(project="p", ref=digest))
+    assert not urls.pinned(urls.Address(project="p", ref="main"))
+    assert urls.answer(True, True) == "found"
+    assert urls.answer(False, True) == urls.answer(False, False) == urls.answer(True, False) == "not_found"

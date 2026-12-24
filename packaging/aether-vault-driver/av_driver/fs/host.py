@@ -21,6 +21,22 @@ from av_sdk.storage import FileEntry, Snapshot
 WRITE_FLAGS = 0o3 | 0o100 | 0o1000 | 0o2000  # O_WRONLY|O_RDWR, O_CREAT, O_TRUNC, O_APPEND (POSIX values)
 
 
+def read_entry(entry: FileEntry, service: ObjectService, ranged: RangedReader | None, offset: int, length: int,
+               touched: Callable[[int], None] | None = None) -> bytes:
+    """`length` verified bytes of the file from `offset`, fetching only the pieces (or blocks) the range touches."""
+    pieces = entry.pieces
+    out = bytearray()
+    for index, start, count in readplan.plan_read([p.size for p in pieces], offset, length):
+        piece = pieces[index]
+        if touched is not None:
+            touched(index)
+        if ranged is not None and len(pieces) == 1 and entry.blocks:
+            out += ranged.read(piece.digest, piece.size, start, count, entry.blocks, 0)
+        else:
+            out += service.read(piece.digest, piece.size, start, count)
+    return bytes(out)
+
+
 @dataclass(frozen=True)
 class Stat:
     ino: int
@@ -140,18 +156,11 @@ class MountHost:
         if offset >= entry.size or length == 0:
             return b""
         started = time.perf_counter()
-        pieces = entry.pieces
-        out = bytearray()
-        for index, start, count in readplan.plan_read([p.size for p in pieces], offset, length):
-            piece = pieces[index]
-            if self.trace is not None:
-                self.trace.note(entry, index)
-            if self.ranged is not None and len(pieces) == 1 and entry.blocks:
-                out += self.ranged.read(piece.digest, piece.size, start, count, entry.blocks, 0)
-            else:
-                out += self.service.read(piece.digest, piece.size, start, count)
+        trace = self.trace
+        out = read_entry(entry, self.service, self.ranged, offset, length,
+                         None if trace is None else lambda index: trace.note(entry, index))
         self.times.setdefault(entry.path, why.FileTimes()).note(started, time.perf_counter(), len(out))
-        return bytes(out)
+        return out
 
     # -- writing: refused on a plain mount, implemented by the overlay -----------------------------------------------
 

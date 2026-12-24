@@ -673,7 +673,11 @@ Length-prefixed JSON frames (the daemon's framing) over loopback TCP. `mac` is h
             "ok": {
               "type": "boolean"
             },
-            "result": {}
+            "result": {},
+            "text": {
+              "description": "with `raw`: the canonical JSON the MAC covers, instead of result or error",
+              "type": "string"
+            }
           },
           "required": [
             "ok",
@@ -701,6 +705,10 @@ Length-prefixed JSON frames (the daemon's framing) over loopback TCP. `mac` is h
             },
             "params": {
               "type": "object"
+            },
+            "raw": {
+              "description": "ask for the signed payload as `text`",
+              "type": "boolean"
             },
             "ts": {
               "minimum": 0,
@@ -735,7 +743,27 @@ Length-prefixed JSON frames (the daemon's framing) over loopback TCP. `mac` is h
       ],
       "title": "AV Driver runtime IPC (v1.15.0): one request and one answer frame",
       "x-methods": {
+        "commit": {
+          "agents": false,
+          "timeout_s": 600
+        },
+        "diff": {
+          "agents": false,
+          "timeout_s": 30
+        },
+        "discard": {
+          "agents": false,
+          "timeout_s": 30
+        },
         "info": {
+          "agents": true,
+          "timeout_s": 5
+        },
+        "mount": {
+          "agents": false,
+          "timeout_s": 120
+        },
+        "mounts": {
           "agents": true,
           "timeout_s": 5
         },
@@ -743,9 +771,25 @@ Length-prefixed JSON frames (the daemon's framing) over loopback TCP. `mac` is h
           "agents": true,
           "timeout_s": 5
         },
+        "receipt": {
+          "agents": false,
+          "timeout_s": 30
+        },
+        "restore": {
+          "agents": false,
+          "timeout_s": 120
+        },
         "shutdown": {
           "agents": false,
           "timeout_s": 5
+        },
+        "unmount": {
+          "agents": false,
+          "timeout_s": 60
+        },
+        "why": {
+          "agents": true,
+          "timeout_s": 30
         }
       }
     }

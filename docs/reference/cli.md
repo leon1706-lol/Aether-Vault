@@ -2078,7 +2078,9 @@ Commands:
   modules       List the modules and whether each is enabled.
   off           Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av...
   on            Switch AV Driver on again; the earlier modules and settings come back.
+  open          Fetch the file (or tensor) an av:// address names, verified, without a mount.
   repair        Re-check the cache and mounted repositories and repair what is damaged.
+  resolve       Say what an av:// address names, pinned to its commit.
   restart       Stop the runtime and start it again.
   safe-mode     Safe mode starts after three crashes in ten minutes: mounts are read-only and...
   start         Start the runtime now.
@@ -2519,6 +2521,24 @@ Options:
   --help  Show this message and exit.
 ```
 
+### `av driver open`
+
+Edition: AV Lite
+
+```text
+Usage: av driver open [OPTIONS] URL
+
+  Fetch the file (or tensor) an av:// address names, verified, without a mount.
+
+Options:
+  -o, --output FILE  Write to this file instead of the standard output.
+  --repo TEXT        The repository to use: a folder or remote://NAME (default: this folder's, else
+                     origin).
+  --ref TEXT         For a digest in a registry project: the version to look in (default main).
+  --require-pinned   Refuse addresses that can move (branches and tags).
+  --help             Show this message and exit.
+```
+
 ### `av driver repair`
 
 Edition: AV Lite
@@ -2589,6 +2609,23 @@ Usage: av driver repair status [OPTIONS]
 
 Options:
   --help  Show this message and exit.
+```
+
+### `av driver resolve`
+
+Edition: AV Lite
+
+```text
+Usage: av driver resolve [OPTIONS] URL
+
+  Say what an av:// address names, pinned to its commit. Downloads no file content.
+
+Options:
+  --repo TEXT       The repository to use: a folder or remote://NAME (default: this folder's, else
+                    origin).
+  --ref TEXT        For a digest in a registry project: the version to look in (default main).
+  --require-pinned  Refuse addresses that can move (branches and tags).
+  --help            Show this message and exit.
 ```
 
 ### `av driver restart`

@@ -7,7 +7,7 @@ import json
 import os
 import sys
 import threading
-from multiprocessing.connection import Client, Listener
+from multiprocessing.connection import AuthenticationError, Client, Listener
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +17,8 @@ from av_driver.core.runtime import pid_alive
 from av_driver.errors import DriverError
 
 NAME_LIMIT = 64
+REQUEST_WAIT = 10.0  # for a caller to send what it wants, so a silent one does not hold the channel
+ANSWER_WAIT = 660.0  # for the program to answer: a switch loads tensors first
 
 
 def _folder() -> Path:
@@ -85,7 +87,8 @@ class Controller:
                 if self.closed.is_set():
                     return
                 try:
-                    connection.send(self._answer(connection.recv()))
+                    if connection.poll(REQUEST_WAIT):
+                        connection.send(self._answer(connection.recv()))
                 except (EOFError, OSError):
                     pass
 
@@ -109,13 +112,18 @@ class Controller:
         if self.closed.is_set():
             return
         self.closed.set()
-        try:  # wakes the accepting thread
-            Client(self.address, authkey=self.key).close()
-        except (OSError, EOFError):
-            pass
+        # Not waited for: when the listener is busy it sees `closed` and never accepts, and the handshake of this call would
+        # not return. Closing the listener ends it.
+        threading.Thread(target=self._wake, daemon=True).start()
         self.thread.join(timeout=10)
         self.listener.close()
         self.path.unlink(missing_ok=True)
+
+    def _wake(self) -> None:
+        try:
+            Client(self.address, authkey=self.key).close()
+        except (OSError, EOFError, AuthenticationError):
+            pass
 
 
 def ask(name: str, request: dict[str, Any]) -> dict[str, Any]:
@@ -126,6 +134,8 @@ def ask(name: str, request: dict[str, Any]) -> dict[str, Any]:
     try:
         with Client(record["address"], authkey=secret()) as connection:
             connection.send(request)
+            if not connection.poll(ANSWER_WAIT):
+                raise OSError(f"no answer within {ANSWER_WAIT:.0f} s")
             answer = connection.recv()
     except (OSError, EOFError) as exc:
         raise DriverError("validation", f"the program holding '{name}' does not answer: {exc}") from exc

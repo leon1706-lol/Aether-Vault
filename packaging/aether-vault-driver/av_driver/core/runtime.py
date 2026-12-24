@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from av_driver import driver_version
+from av_driver.cache import area
 from av_driver.core import ipc, state
 from av_driver.core.files import driver_home
 from av_driver.errors import DriverError
@@ -127,6 +128,8 @@ class Runtime:
             return {"stopping": True}
 
         def mount(params: dict[str, Any]) -> dict[str, Any]:
+            if "fs" not in state.load()["modules"]:
+                raise DriverError("module_disabled", "the fs module is not enabled. Enable it with: av driver enable fs")
             return self.manager.mount(params)
 
         def unmount(params: dict[str, Any]) -> dict[str, Any]:
@@ -166,6 +169,7 @@ class Runtime:
         if not take_lock():
             return 0
         try:
+            area.sweep(pid_alive)
             secret = ipc.load_secret(create=True)
             self.server = ipc.Server(self.methods(), secret, self.touch)
             threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.2}, daemon=True).start()

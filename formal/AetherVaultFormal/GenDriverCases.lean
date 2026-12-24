@@ -40,6 +40,7 @@ import AetherVaultFormal.DriverSwap
 import AetherVaultFormal.DriverSave
 import AetherVaultFormal.DriverShare
 import AetherVaultFormal.DriverLayout
+import AetherVaultFormal.DriverUrl
 import Lean.Data.Json
 
 /-!
@@ -1159,13 +1160,69 @@ def layoutCases : Gen Json := do
   return file "driver_layouts" ["AetherVaultFormal/DriverLayout.lean"] cases
 
 
+/-! ### driver_urls -/
+
+def urlCases : Gen Json := do
+  let pieces : List (List Char) := [['a'], ['b'], ['m'], ['.'], ['.', '.'], ['/'], ['@'], ['#'], ['?'], [':'], ['%'], ['\\'], [' '],
+    ['é'], ['\n'], "%2F".toList, "%40".toList, "%23".toList, "%25".toList, "%3A".toList, "%2f".toList, "%41".toList,
+    "tensor=".toList, "@sha256:".toList, "av://".toList]
+  let word : Nat → Gen (List Char) := fun most => do
+    let n ← nextNat most
+    let mut w : List Char := []
+    for _ in [0:n + 1] do
+      let r ← nextNat 30
+      w := w ++ pieces[if r < 18 then r % 3 else r % pieces.length]!
+    pure w
+  let text := fun (s : List Char) => String.ofList s
+  let shown : Option DriverUrl.Address → Json := fun a => match a with
+    | none => Json.null
+    | some ⟨target, tensor⟩ =>
+      let t : String := match tensor with | some n => String.ofList n | none => ""
+      match target with
+      | .object d => Json.mkObj [("digest", toJson (text d)), ("tensor", toJson t)]
+      | .named who ref path => Json.mkObj [("who", toJson (who.map text)), ("ref", toJson (text ref)),
+          ("path", toJson (path.map text)), ("tensor", toJson t)]
+  let mut cases : List Json := []
+  for _ in [0:4000] do
+    let kind ← nextNat 8
+    let mut input : List Char := []
+    if kind == 0 then
+      let r ← nextNat 2
+      let odd ← nextNat 5
+      let d := List.replicate (if r == 0 then 64 else 63) (if odd == 0 then 'g' else 'a')
+      let frag ← nextNat 3
+      let extra ← word 2
+      input := "av://@sha256:".toList ++ d ++ (if frag == 0 then "#tensor=".toList ++ extra else [])
+    else if kind == 1 then
+      input := "av://".toList ++ (← word 8)
+    else
+      let mut who : List (List Char) := [← word 2]
+      if (← nextNat 2) == 0 then who := who ++ [← word 2]
+      let ref ← word 2
+      let mut path : List (List Char) := []
+      for _ in [0:(← nextNat 3)] do path := path ++ [← word 2]
+      let pick ← nextNat 4
+      let named ← word 2
+      let tensor : Option (List Char) := if pick == 0 then some named else none
+      if kind < 6 then
+        input := DriverUrl.render ⟨.named who ref path, tensor⟩
+      else
+        input := "av://".toList ++ DriverUrl.join who ++ '@' :: DriverUrl.join (ref :: path)
+    let spelled : Json := match DriverUrl.parse input with
+      | some a => toJson (text (DriverUrl.render a))
+      | none => Json.null
+    cases := cases ++ [Json.mkObj [("input", Json.mkObj [("text", toJson (text input))]),
+      ("expected", Json.mkObj [("address", shown (DriverUrl.parse input)), ("spelled", spelled)])]]
+  return file "driver_urls" ["AetherVaultFormal/DriverUrl.lean"] cases
+
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
    ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases),
    ("driver_retry", retryCases), ("driver_bandwidth", bandwidthCases),
    ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases),
    ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases), ("driver_readahead", readaheadCases), ("driver_pinned", pinnedCases), ("driver_unmount", unmountCases), ("driver_overlay", overlayCases), ("driver_journal", journalCases),
-   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases), ("driver_history", historyCases), ("driver_receipt", receiptCases), ("driver_checkpoint", checkpointCases), ("driver_replay", replayCases), ("driver_restorepoint", restorePointCases), ("driver_safemode", safeModeCases), ("driver_repair", repairCases), ("driver_ring", ringCases), ("driver_gpubatch", gpubatchCases), ("driver_swap", swapCases), ("driver_save", saveCases), ("driver_share", shareCases), ("driver_layouts", layoutCases)]
+   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases), ("driver_history", historyCases), ("driver_receipt", receiptCases), ("driver_checkpoint", checkpointCases), ("driver_replay", replayCases), ("driver_restorepoint", restorePointCases), ("driver_safemode", safeModeCases), ("driver_repair", repairCases), ("driver_ring", ringCases), ("driver_gpubatch", gpubatchCases), ("driver_swap", swapCases), ("driver_save", saveCases), ("driver_share", shareCases), ("driver_layouts", layoutCases), ("driver_urls", urlCases)]
 
 end AetherVaultFormal.GenDriverCases
 

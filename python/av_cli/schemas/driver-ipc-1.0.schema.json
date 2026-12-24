@@ -39,6 +39,10 @@
         "mac": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
+        },
+        "raw": {
+          "type": "boolean",
+          "description": "ask for the signed payload as `text`"
         }
       },
       "additionalProperties": false
@@ -80,6 +84,10 @@
               "type": "string"
             }
           }
+        },
+        "text": {
+          "type": "string",
+          "description": "with `raw`: the canonical JSON the MAC covers, instead of result or error"
         }
       }
     }
@@ -104,6 +112,42 @@
     "shutdown": {
       "timeout_s": 5,
       "agents": false
+    },
+    "mount": {
+      "timeout_s": 120,
+      "agents": false
+    },
+    "unmount": {
+      "timeout_s": 60,
+      "agents": false
+    },
+    "mounts": {
+      "timeout_s": 5,
+      "agents": true
+    },
+    "diff": {
+      "timeout_s": 30,
+      "agents": false
+    },
+    "commit": {
+      "timeout_s": 600,
+      "agents": false
+    },
+    "discard": {
+      "timeout_s": 30,
+      "agents": false
+    },
+    "receipt": {
+      "timeout_s": 30,
+      "agents": false
+    },
+    "restore": {
+      "timeout_s": 120,
+      "agents": false
+    },
+    "why": {
+      "timeout_s": 30,
+      "agents": true
     }
   }
 }

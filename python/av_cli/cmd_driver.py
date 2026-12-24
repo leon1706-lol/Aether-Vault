@@ -566,6 +566,46 @@ def driver_doctor(fix: bool) -> None:
     _show(data, "driver doctor", lines)
 
 
+def _address_options(command):
+    command = click.option("--require-pinned", is_flag=True, help="Refuse addresses that can move (branches and tags).")(command)
+    command = click.option("--ref", help="For a digest in a registry project: the version to look in (default main).")(command)
+    return click.option("--repo", help="The repository to use: a folder or remote://NAME (default: this folder's, else origin).")(command)
+
+
+def _opened(url: str, repo: str | None, ref: str | None, require_pinned: bool):
+    return _guard(lambda: require_driver().open_address(url, repo, ref, require_pinned))
+
+
+@driver.command("resolve")
+@click.argument("url")
+@_address_options
+def driver_resolve(url: str, repo: str | None, ref: str | None, require_pinned: bool) -> None:
+    """Say what an av:// address names, pinned to its commit. Downloads no file content."""
+    with _opened(url, repo, ref, require_pinned) as opened:
+        data = _guard(opened.to_dict)
+    _show(data, "driver resolve", [data["address"], f"{data['kind']}, {data['files']} file(s), {data['size']} bytes"])
+
+
+@driver.command("open")
+@click.argument("url")
+@click.option("-o", "--output", "target", type=click.Path(dir_okay=False), help="Write to this file instead of the standard output.")
+@_address_options
+def driver_open(url: str, target: str | None, repo: str | None, ref: str | None, require_pinned: bool) -> None:
+    """Fetch the file (or tensor) an av:// address names, verified, without a mount."""
+    if target is None and current_output_mode() == "json":
+        fail(None, "validation", "with --output json the content needs a file: add -o FILE")
+    with _opened(url, repo, ref, require_pinned) as opened:
+        if target is None:
+            out = click.get_binary_stream("stdout")
+            content = _guard(opened.read) if opened.address.tensor or opened.entry is None else None
+            for block in [content] if content is not None else opened.version.blocks(opened.entry):
+                out.write(block)
+            return
+        written = _guard(lambda: opened.save(Path(target)))
+        data = {**_guard(opened.to_dict), "output": os.path.abspath(target), "written": written}
+    _show(data, "driver open", [f"{data['address']} -> {target} ({written} bytes)"])
+
+
 @driver.group("model")
 def driver_model() -> None:
     """Models that running programs keep on the graphics card (sessions opened with a name)."""

@@ -4544,6 +4544,63 @@
   {
    "path": [
     "driver",
+    "open"
+   ],
+   "help": "Fetch the file (or tensor) an av:// address names, verified, without a mount.",
+   "params": [
+    {
+     "name": "url",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "target",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--output",
+     "help": "Write to this file instead of the standard output."
+    },
+    {
+     "name": "repo",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--repo",
+     "help": "The repository to use: a folder or remote://NAME (default: this folder's, else origin)."
+    },
+    {
+     "name": "ref",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--ref",
+     "help": "For a digest in a registry project: the version to look in (default main)."
+    },
+    {
+     "name": "require_pinned",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--require-pinned",
+     "help": "Refuse addresses that can move (branches and tags)."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
     "repair",
     "off"
    ],
@@ -4601,6 +4658,54 @@
    ],
    "help": "When the last check ran and what it found.",
    "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "resolve"
+   ],
+   "help": "Say what an av:// address names, pinned to its commit.",
+   "params": [
+    {
+     "name": "url",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "repo",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--repo",
+     "help": "The repository to use: a folder or remote://NAME (default: this folder's, else origin)."
+    },
+    {
+     "name": "ref",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--ref",
+     "help": "For a digest in a registry project: the version to look in (default main)."
+    },
+    {
+     "name": "require_pinned",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--require-pinned",
+     "help": "Refuse addresses that can move (branches and tags)."
+    }
+   ],
    "destructive": false,
    "bridge": true,
    "section": "Operations",

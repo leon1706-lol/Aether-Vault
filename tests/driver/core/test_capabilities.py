@@ -101,7 +101,10 @@ def test_the_ipc_schema_accepts_real_frames_and_refuses_broken_ones():
     for broken in ({**request, "mac": "xyz"}, {**request, "extra": 1}, {**answer, "ok": "yes"}):
         with pytest.raises(jsonschema.ValidationError):
             jsonschema.validate(broken, schema)
-    assert set(schema["x-methods"]) == {"ping", "info", "shutdown"}
+    from av_driver.core import runtime
+
+    published = {name: {"timeout_s": method.timeout, "agents": method.agents} for name, method in runtime.Runtime().methods().items()}
+    assert schema["x-methods"] == published
 
 
 def test_av_capabilities_gets_a_driver_row(monkeypatch):

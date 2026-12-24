@@ -2,6 +2,8 @@
 in `mounts.json`, and take it down again. Runs inside the runtime process; the CLI reaches it over the authenticated IPC."""
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import hashlib
 import os
 import tempfile
@@ -21,6 +23,7 @@ from av_driver.core import config as config_mod
 from av_driver.core.files import atomic_write_json, driver_home, read_versioned
 from av_driver.core import safemode
 from av_driver.errors import DriverError
+from av_driver.cache.area import open_area
 from av_driver.cache.store import ROLLING
 from av_driver.core import workloads
 from av_driver.fs import checkpoints, layouts, learn, mountpoint, naming, repair
@@ -84,6 +87,7 @@ class Mounted:
     def __init__(self, record: dict[str, Any], host: MountHost, engine: Engine, cache: Cache, repository: Any, adapter: Adapter) -> None:
         self.record, self.host, self.engine, self.cache, self.repository, self.adapter = record, host, engine, cache, repository, adapter
         self.local_root: str | None = None
+        self.close_cache: Callable[[], None] = cache.close
         self.limit_scope = ""  # the reader that carries this mount's own cache cap
         self.committer: checkpoints.Committer | None = None
         self.workload = ""
@@ -164,9 +168,9 @@ class MountManager:
             snapshot, renamed = _showable(snapshot, system, rename, mode)
         config = config_mod.load()
         limits, settings = config_mod.effective_limits(config), config_mod.effective_settings(config)
-        cache = Cache(driver_home() / "cache", budget_bytes=int(limits["disk_cache_gb"] * 2**30), verify=str(settings["cache.verify"]),
-                      min_free_bytes=int(limits.get("min_free_gb", 0) * 2**30))
         mount_id = uuid.uuid4().hex[:12]
+        cache, close_cache = open_area(mount_id, budget_bytes=int(limits["disk_cache_gb"] * 2**30), verify=str(settings["cache.verify"]),
+                      min_free_bytes=int(limits.get("min_free_gb", 0) * 2**30))
         cache_bytes, rate = workloads.mount_limits(spec.get("workload"), spec.get("cache_limit"), spec.get("bandwidth"),
                                                    limits.get("bandwidth_mbps"))
         if cache_bytes is not None:  # its own reader, so the cap counts only what this mount or workload reads
@@ -208,6 +212,7 @@ class MountManager:
                                                         "labels": record["labels"], "workload": spec.get("workload"),
                                                         "started": record["started"]})
         mounted = Mounted(record, host, engine, cache, repository, adapter)
+        mounted.close_cache = close_cache
         if not every and not safemode.active():
             host.trace = learn.Trace()
             mounted.workload = f"{record['repo']}|{record['project'] or ''}|{spec.get('workload') or ''}"
@@ -396,7 +401,7 @@ class MountManager:
         mounted.cache.unpin(f"layout-{mounted.record['id']}")
         if mounted.limit_scope.endswith(mounted.record["id"]):  # a workload's cap stays with the workload's reader
             mounted.cache.set_quota(mounted.limit_scope, None)
-        mounted.cache.close()
+        mounted.close_cache()
 
 
 def release_stale(adapter: Adapter | None = None) -> list[str]:

@@ -223,6 +223,10 @@ class Driver:
     def open(cls) -> Driver:
         return cls()
 
+    def address(self, url: str, *, repo: str | None = None, require_pinned: bool = False) -> Any:
+        """What an `av://` address names, read without a mount: `with driver.address(url) as found: found.read()`."""
+        return api.open_address(url, repo, None, require_pinned)
+
     def status(self) -> dict[str, Any]:
         return api.status()
 

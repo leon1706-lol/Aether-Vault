@@ -46,7 +46,7 @@ plugins:
   - mkdocstrings:
       handlers:
         python:
-          paths: [python]
+          paths: [python, packaging/aether-vault-driver]
           options:
             docstring_style: google
             show_source: false

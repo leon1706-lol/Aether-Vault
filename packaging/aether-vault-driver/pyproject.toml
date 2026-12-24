@@ -30,6 +30,9 @@ Repository = "https://github.com/leon1706-lol/Aether-Vault"
 Issues = "https://github.com/leon1706-lol/Aether-Vault/issues"
 Changelog = "https://github.com/leon1706-lol/Aether-Vault/blob/master/packaging/aether-vault-driver/CHANGELOG.md"
 
+[project.entry-points."fsspec.specs"]
+av = "av_driver.integrations.fsspec:AvFileSystem"
+
 [tool.setuptools.packages.find]
 include = ["av_driver", "av_driver.*"]
 

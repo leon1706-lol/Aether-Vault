@@ -330,6 +330,9 @@ def cache_priority(digests: list[str], priority: int) -> dict[str, Any]:
 def cache_warm(repository: Any, scope: str, ref: str, paths: list[str] | None = None, layers: list[str] | None = None) -> dict[str, Any]:
     """Downloads the pieces of `ref` (all files, or the chosen paths and layers) into the cache. `repository` comes from
     `av_sdk.storage.open_repository` or `open_remote`; `scope` names who is allowed to read what arrives."""
+    modules = state_mod.load()["modules"]
+    if modules and "cache" not in modules:
+        raise DriverError("module_disabled", "the cache module is not enabled, so there is nothing to warm: av driver enable cache")
     snapshot = repository.resolve(ref)
     needed = warm_mod.pieces_for(snapshot, paths or (), layers or ())
     cache = open_cache()
@@ -352,6 +355,18 @@ def cache_warm(repository: Any, scope: str, ref: str, paths: list[str] | None = 
     finally:
         engine.close()
         cache.close()
+
+
+def open_address(url: str, repo: str | None = None, ref: str | None = None, require_pinned: bool = False) -> Any:
+    """The version and file an `av://` address names, read without a mount. Close the answer when done (`addresses.Opened`)."""
+    state = state_mod.load()
+    if state["off"]:
+        raise DriverError("switched_off", "AV Driver is switched off. Switch it on with: av driver on")
+    if not state_mod.may_start(state):
+        raise DriverError("module_disabled", "AV Driver is not enabled. Enable it with: av driver enable")
+    from av_driver import addresses
+
+    return addresses.open_address(url, repo=repo, ref=ref, require_pinned=require_pinned)
 
 
 def mount(path: str, repo_root: str | None = None, **options: Any) -> dict[str, Any]:

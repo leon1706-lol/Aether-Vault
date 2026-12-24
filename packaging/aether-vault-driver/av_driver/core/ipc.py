@@ -20,7 +20,7 @@ from typing import Any, Callable
 from av_sdk.storage import StorageError, frame_decode, frame_encode, user_runtime_dir
 
 from av_driver.core.files import atomic_write_json, driver_home
-from av_driver.errors import DriverError
+from av_driver.errors import TABLE, DriverError
 from av_driver.rules import ipcauth
 
 PROTOCOL = 1
@@ -128,22 +128,27 @@ class _Handler(socketserver.BaseRequestHandler):
 
     def _answer(self, request: dict[str, Any]) -> dict[str, Any]:
         request_id = request.get("id", 0) if isinstance(request.get("id"), int) else 0
+        raw = request.get("raw") is True
         verdict = self.server.authorize(request)
         if verdict != "accept":
-            return self._sign({"ok": False, "id": request_id, "error": {"code": "auth_failed", "reason": verdict, "message": f"request refused: {verdict}"}})
+            return self._sign({"ok": False, "id": request_id, "error": {"code": "auth_failed", "reason": verdict, "message": f"request refused: {verdict}"}}, raw)
         method = self.server.methods.get(request["method"])
         if method is None:
-            return self._sign({"ok": False, "id": request_id, "error": {"code": "validation", "reason": "unknown_method", "message": f"unknown method {request['method']}"}})
+            return self._sign({"ok": False, "id": request_id, "error": {"code": "validation", "reason": "unknown_method", "message": f"unknown method {request['method']}"}}, raw)
         try:
-            return self._sign({"ok": True, "id": request_id, "result": method.handler(request["params"])})
+            return self._sign({"ok": True, "id": request_id, "result": method.handler(request["params"])}, raw)
         except StorageError as error:
-            return self._sign({"ok": False, "id": request_id, "error": {"code": error.code, "reason": error.reason, "message": str(error)}})
+            return self._sign({"ok": False, "id": request_id, "error": {"code": error.code, "reason": error.reason, "message": str(error)}}, raw)
         except Exception as error:  # a handler bug must not take the runtime down
-            return self._sign({"ok": False, "id": request_id, "error": {"code": "validation", "reason": "internal", "message": f"{type(error).__name__}: {error}"}})
+            return self._sign({"ok": False, "id": request_id, "error": {"code": "validation", "reason": "internal", "message": f"{type(error).__name__}: {error}"}}, raw)
 
-    def _sign(self, answer: dict[str, Any]) -> dict[str, Any]:
+    def _sign(self, answer: dict[str, Any], raw: bool = False) -> dict[str, Any]:
+        """`raw`: send the signed text itself, so a client need not rebuild it byte for byte to check the MAC (the C ABI)."""
         payload = answer.get("result") if answer["ok"] else answer["error"]
         answer["mac"] = sign_answer(self.server.secret, answer["id"], answer["ok"], payload)
+        if raw:
+            answer.pop("result" if answer["ok"] else "error", None)
+            answer["text"] = json.dumps(payload, sort_keys=True, separators=(",", ":"))
         return answer
 
 
@@ -211,5 +216,8 @@ class Client:
             raise DriverError("auth_failed", "the answer on the runtime's port did not carry a valid signature; it is not the AV Driver runtime")
         if not answer["ok"]:
             failure = payload if isinstance(payload, dict) else {}
-            raise DriverError("auth_failed" if failure.get("code") == "auth_failed" else "validation", str(failure.get("message", "the runtime refused the request")))
+            reason = str(failure.get("reason", ""))
+            if failure.get("code") == "auth_failed":
+                reason = "auth_failed"
+            raise DriverError(reason if reason in TABLE else "validation", str(failure.get("message", "the runtime refused the request")))
         return payload

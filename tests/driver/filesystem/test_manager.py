@@ -8,6 +8,7 @@ import pytest
 from click.testing import CliRunner
 
 from av_cli.main import cli
+from av_driver.core.files import driver_home
 from av_driver.errors import DriverError
 from av_driver.fs import manager as manager_mod
 from av_driver.fs.host import MountHost
@@ -198,3 +199,19 @@ def test_each_mount_is_found_by_its_own_path_and_name_only(home, repo, monkeypat
         manager.unmount(str(home / "elsewhere"))
     manager.unmount(os.path.relpath(first["path"]))
     assert manager.count() == 0
+
+
+def test_with_the_cache_module_off_pieces_live_only_while_mounted(home, repo):
+    from av_driver import api
+    from av_driver.core import state
+
+    api.enable(["fs"])
+    api.disable(["cache"])
+    assert "cache" not in state.load()["modules"]
+    adapter = FakeAdapter()
+    manager = MountManager(adapter, wait=5)
+    mounted = manager.mount(spec(home, repo, "one"))
+    folders = list((driver_home() / "tmp").iterdir())
+    assert [f.name for f in folders] == [f"{os.getpid()}-{mounted['id']}"]
+    manager.unmount("one")
+    assert not folders[0].exists()

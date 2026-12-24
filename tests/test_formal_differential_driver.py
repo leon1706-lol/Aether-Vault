@@ -571,3 +571,25 @@ def test_driver_layouts_matches_the_lean_model(monkeypatch):
         assert (problem == "") == (want is not None), (index, case["input"])
         assert shown == ([] if want is None else [tuple(e) for e in want]), (index, case["input"])
     assert any(c["expected"]["shown"] is None for c in cases) and any(c["expected"]["shown"] for c in cases)
+
+
+def test_driver_urls_matches_the_lean_model():
+    from av_driver.rules import urls
+
+    cases = load_cases("driver_urls")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        text, want = case["input"]["text"], case["expected"]["address"]
+        got = urls.parse(text)
+        assert (got is None) == (want is None), (index, text)
+        if got is None:
+            continue
+        assert got.tensor == want["tensor"], (index, text)
+        if "digest" in want:
+            assert got.digest == want["digest"] and not got.project, (index, text)
+        else:
+            who = [got.remote, got.project] if got.remote else [got.project]
+            assert (who, got.ref, list(got.path)) == (want["who"], want["ref"], want["path"]), (index, text)
+        assert urls.render(got) == case["expected"]["spelled"] == text, (index, text)
+    accepted = sum(c["expected"]["address"] is not None for c in cases)
+    assert 500 <= accepted <= len(cases) - 500

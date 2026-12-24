@@ -1257,6 +1257,16 @@
    "sha256_blocks": "excluded:third-party",
    "ungroup": "excluded:tested"
   },
+  "av_driver.addresses": {
+   "_local": "excluded:tested",
+   "_names": "excluded:tested",
+   "_open": "excluded:tested",
+   "_open_digest": "excluded:tested",
+   "locate": "excluded:tested",
+   "open_address": "excluded:io",
+   "parse": "excluded:tested",
+   "select": "excluded:tested"
+  },
   "av_driver.api": {
    "_call": "excluded:io",
    "_repo_spec": "excluded:io",
@@ -1282,6 +1292,7 @@
    "mount": "excluded:tested",
    "mounts": "excluded:io",
    "native_available": "excluded:io",
+   "open_address": "excluded:tested",
    "open_cache": "excluded:tested",
    "overlay_commit": "excluded:tested",
    "overlay_diff": "excluded:tested",
@@ -1301,6 +1312,10 @@
    "unmount": "excluded:io",
    "verify_receipt": "excluded:io",
    "why": "excluded:io"
+  },
+  "av_driver.cache.area": {
+   "open_area": "excluded:io",
+   "sweep": "excluded:io"
   },
   "av_driver.cache.hydrate": {
    "hydrate_local": "excluded:io"
@@ -1453,6 +1468,11 @@
    "changed": "excluded:tested",
    "reuse": "excluded:tested"
   },
+  "av_driver.data.dataset": {
+   "open_dataset": "excluded:tested",
+   "process_place": "excluded:io",
+   "share": "excluded:tested"
+  },
   "av_driver.data.gguf": {
    "open_gguf": "excluded:tested"
   },
@@ -1501,6 +1521,9 @@
    "refusal": "excluded:tested",
    "shard_groups": "excluded:io",
    "valid": "excluded:io"
+  },
+  "av_driver.fs.host": {
+   "read_entry": "excluded:tested"
   },
   "av_driver.fs.layouts": {
    "_ollama": "excluded:io",
@@ -1563,6 +1586,12 @@
   },
   "av_driver.fs.why": {
    "explain": "excluded:tested"
+  },
+  "av_driver.integrations.fsspec": {
+   "_missing_is_file_not_found": "excluded:tested"
+  },
+  "av_driver.integrations.tensorflow": {
+   "tf_dataset": "excluded:tested"
   },
   "av_driver.io.cli_bridge": {
    "download": "excluded:io"
@@ -1751,6 +1780,19 @@
    "choose": "spec:DriverTune",
    "clamp": "spec:DriverTune",
    "verify_choice": "spec:DriverTune"
+  },
+  "av_driver.rules.urls": {
+   "_control": "excluded:tested",
+   "answer": "excluded:tested",
+   "decode": "excluded:tested",
+   "digest": "excluded:tested",
+   "encode": "excluded:tested",
+   "name": "excluded:tested",
+   "parse": "excluded:tested",
+   "pinned": "excluded:tested",
+   "render": "excluded:tested",
+   "segment": "excluded:tested",
+   "valid": "excluded:tested"
   },
   "av_driver.rules.verifylevel": {
    "effective": "spec:DriverVerifyLevel",

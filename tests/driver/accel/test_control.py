@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import threading
+import time
 from multiprocessing.connection import AuthenticationError, Client
 
 import pytest
@@ -85,3 +87,20 @@ def test_bad_names_dead_programs_and_silent_ones(tmp_path, versions):
     secret()
     with pytest.raises(DriverError, match="does not answer"):
         control.ask("gone", {"do": "release"})
+
+
+def test_a_silent_caller_and_a_busy_program_are_given_up_on(tmp_path, versions, monkeypatch):
+    one, two = versions
+    monkeypatch.setattr(control, "REQUEST_WAIT", 0.2)
+    session = models.open_model(str(tmp_path), "m.safetensors", one, "standin", name="slow")
+    try:
+        with Client(session._controller.address, authkey=secret()):  # connects and says nothing
+            assert control.ask("slow", {"do": "release"}) == {"released": "slow"}
+        monkeypatch.setattr(control, "ANSWER_WAIT", 0.2)
+        monkeypatch.setattr(session, "switch", lambda ref: threading.Event().wait(1.0) or {})
+        with pytest.raises(DriverError, match="no answer within"):
+            control.ask("slow", {"do": "switch", "ref": two})
+    finally:
+        began = time.monotonic()
+        session.close()  # while the program is still busy with that request: must not hang
+        assert time.monotonic() - began < 8 and not session._controller
