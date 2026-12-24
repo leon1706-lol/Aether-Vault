@@ -106,8 +106,11 @@ test("old links still land where they used to", async ({ page }) => {
 
 test("compact sidebar, search and switching vaults", async ({ page }) => {
   await open(page, "main");
-  await page.keyboard.press("Control+b");
-  await expect(page.locator(".sidebar")).toHaveClass(/compact/);
+  // the shortcut is heard only once the page has hydrated, so press until it takes (never twice in a row)
+  await expect(async () => {
+    if (!(await page.locator(".sidebar.compact").count())) await page.keyboard.press("Control+b");
+    await expect(page.locator(".sidebar")).toHaveClass(/compact/, { timeout: 1000 });
+  }).toPass();
   await page.reload();
   await expect(page.locator(".sidebar")).toHaveClass(/compact/);
   await page.keyboard.press("Control+b");
