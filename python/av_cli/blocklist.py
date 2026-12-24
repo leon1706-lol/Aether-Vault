@@ -19,6 +19,8 @@ MIN_SIZE = 16 << 20
 KEY = "blocks"
 VERSION = 1
 _HEX = set("0123456789abcdef")
+ARCHIVES = (".zip", ".tar")
+MEMBERS = 100_000
 
 
 # Off until the owner has seen the cost: staging a 256 MiB file is ~10% slower with lists (target: 5%). `AV_BLOCKLISTS=on` enables them.
@@ -66,6 +68,42 @@ def hash_region(path: Path, offset: int, length: int, block: int = BLOCK) -> lis
             out.append(hashlib.sha256(data).hexdigest())
             left -= len(data)
     return out  # pragma: no cover - same
+
+
+def is_archive(path: str | Path) -> bool:
+    return str(path).lower().endswith(ARCHIVES)
+
+
+def archive_index(path: Path) -> list[list[Any]] | None:
+    """[name, offset, stored size, real size, method, CRC or None] of every file in a .zip or plain .tar, so that a reader can
+    show it as a folder without scanning it. `offset` is a zip member's local header, or a tar member's data. None when the
+    archive is one a reader has to look at itself: unreadable, encrypted, sparse, unusual compression or too many members."""
+    import tarfile
+    import zipfile
+
+    found: list[list[Any]] = []
+    try:
+        if str(path).lower().endswith(".zip"):
+            with zipfile.ZipFile(path) as opened:
+                for info in opened.infolist():
+                    if info.is_dir():
+                        continue
+                    # a backslash is rewritten on Windows only, which would give another list on another system
+                    if info.flag_bits & 1 or "\\" in info.orig_filename or info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+                        return None
+                    found.append([info.filename, info.header_offset, info.compress_size, info.file_size, info.compress_type, info.CRC])
+        else:
+            with tarfile.open(path, mode="r:") as opened:
+                for member in opened:
+                    if not member.isreg():
+                        continue
+                    if member.sparse is not None or len(found) >= MEMBERS:
+                        return None
+                    name = "/".join(part for part in member.name.split("/") if part != ".")
+                    found.append([name, member.offset_data, member.size, member.size, zipfile.ZIP_STORED, None])
+    except Exception:  # an index is only a hint: whatever the file is, committing it must work
+        return None
+    return found if len(found) <= MEMBERS else None
 
 
 def parse(data: bytes, object_id: str | None = None, size: int | None = None) -> dict[str, Any] | None:

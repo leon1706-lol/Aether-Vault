@@ -356,11 +356,11 @@ class MountManager:
         service = ObjectService(cache, engine, scope, memory)
         ranged = None if strict else RangedReader(service, objects, memory)
         for digest, content in made.items():  # the small files of a layout live in the cache for as long as the mount does
-            handle, temporary = tempfile.mkstemp(dir=cache.partial_dir())
+            handle, made_file = tempfile.mkstemp(dir=cache.partial_dir())
             with os.fdopen(handle, "wb") as out:
                 out.write(content)
             cache.pin(f"layout-{mount_id}", digest)
-            cache.adopt(Path(temporary), digest, scope, move=True)
+            cache.adopt(Path(made_file), digest, scope, move=True)
         host: MountHost
         if every:
             host = HistoryHost(repository, service, ranged, fold_case=system == "windows",
@@ -396,7 +396,9 @@ class MountManager:
                 raise
         if spec.get("archives"):
             opened = host
-            host.archives = Archives(lambda entry, offset, length: read_entry(entry, opened.service, opened.ranged, offset, length))
+            host.archives = Archives(
+                lambda entry, offset, length: read_entry(entry, opened.service, opened.ranged, offset, length),
+                lambda entry: opened.ranged.archive_rows(entry.hash, entry.size, entry.blocks) if entry.blocks and opened.ranged else None)
         record = {"id": mount_id, "path": os.path.abspath(path), "name": spec.get("name"), "labels": spec.get("labels") or [],
                   "repo": repo.get("root") or repo.get("url"), "project": repo.get("project"), "ref": ref,
                   "commit": host.snapshot.commit, "mode": mode, "adapter": adapter.name, "renamed": renamed,

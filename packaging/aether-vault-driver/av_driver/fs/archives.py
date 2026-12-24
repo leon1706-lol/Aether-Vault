@@ -44,6 +44,26 @@ def is_archive(path: str) -> bool:
     return path.lower().endswith(SUFFIXES)
 
 
+def from_stored(rows: object) -> list[Member] | None:
+    """The members of a stored index, or None when anything in it is not as it should be: the archive is then read itself,
+    which also says what is wrong with it."""
+    if not isinstance(rows, list) or len(rows) > archive.MEMBERS:
+        return None
+    found = []
+    for row in rows:
+        if not isinstance(row, list) or len(row) != 6 or not isinstance(row[0], str):
+            return None
+        name, start, stored, size, method, crc = row
+        numbers = [start, stored, size, *([] if crc is None else [crc])]
+        if not all(type(n) is int and n >= 0 for n in numbers) or method not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+            return None
+        parts = tuple(name.split("/"))
+        if not archive.safe_name(parts):
+            return None
+        found.append(Member(parts, start, stored, size, method, crc))
+    return found
+
+
 class _File(io.RawIOBase):
     def __init__(self, read: ReadAt, entry: FileEntry) -> None:
         self._read, self._entry, self._at = read, entry, 0
@@ -70,8 +90,8 @@ class _File(io.RawIOBase):
 
 
 class Archives:
-    def __init__(self, read: ReadAt) -> None:
-        self._read = read
+    def __init__(self, read: ReadAt, stored: Callable[[FileEntry], object] = lambda _entry: None) -> None:
+        self._read, self._stored = read, stored
         self._indexes: dict[str, Index] = {}
         self._starts: dict[tuple[str, tuple[str, ...]], int] = {}  # where a zip member's data begins
         self._inflated: dict[tuple[str, tuple[str, ...]], list[tuple[int, int, object, int]]] = {}  # (out, in, decompressor, crc)
@@ -89,7 +109,9 @@ class Archives:
     def _build(self, entry: FileEntry) -> Index:
         source = io.BufferedReader(_File(self._read, entry), STEP)
         try:
-            members = self._zip(source) if entry.path.lower().endswith(".zip") else self._tar(source)
+            members = from_stored(self._stored(entry))
+            if members is None:
+                members = self._zip(source) if entry.path.lower().endswith(".zip") else self._tar(source)
         except (zipfile.BadZipFile, tarfile.TarError, OSError, ValueError, EOFError, struct.error, NotImplementedError,
                 RuntimeError, OverflowError, KeyError, IndexError) as error:
             if isinstance(error, DriverError):

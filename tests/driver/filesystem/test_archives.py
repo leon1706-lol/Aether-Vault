@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import json
 import os
 import tarfile
 import zipfile
@@ -161,3 +162,80 @@ def test_a_member_that_does_not_match_its_checksum_is_an_error(compression):
     member = found.index(entry).members[("a.txt",)]
     with pytest.raises(DriverError, match="checksum"):
         found.read(entry, member, 0, 800)
+
+
+def test_the_committer_stores_the_index_and_the_mount_uses_it(home, repo, monkeypatch):  # noqa: F811
+    from av_cli import blocklist
+
+    monkeypatch.setenv("AV_BLOCKLISTS", "on")
+    monkeypatch.setattr(blocklist, "MIN_SIZE", 1000)
+    (repo / "data.tar").write_bytes(tarred({"in/one.txt": b"one\n" * 400, "two": b"2"}))
+    (repo / "pack.zip").write_bytes(zipped({"d/": b"", "d/three.txt": os.urandom(3000)}))
+    (repo / "odd.zip").write_bytes(zipped({"a": b"1" * 5000}, zipfile.ZIP_BZIP2))
+    config = repo / ".av" / "config"
+    config.write_text(json.dumps({**json.loads(config.read_text(encoding="utf-8")), "lfs_threshold_mb": 0}), encoding="utf-8")
+    commit_all(repo, "archives", "data.tar", "pack.zip", "odd.zip")
+
+    def not_read(self, source):
+        raise AssertionError("the stored index was not used")
+
+    adapter = FakeAdapter()
+    manager = MountManager(adapter, wait=5)
+    record = manager.mount(spec(home, repo, archives=True))
+    host = adapter.hosts[record["path"]]
+    with monkeypatch.context() as during:
+        during.setattr(archives.Archives, "_tar", not_read)
+        during.setattr(archives.Archives, "_zip", not_read)
+        folder = host.lookup(1, "data.tar.contents")
+        assert sorted(n for n, _i, _k in host.readdir(folder)) == ["in", "two"]
+        one = host.lookup(host.lookup(folder, "in"), "one.txt")
+        handle = host.open(one)
+        assert host.read(handle, 0, 4) == b"one\n"
+        host.release(handle)
+        zipped_folder = host.lookup(1, "pack.zip.contents")
+        assert [n for n, _i, _k in host.readdir(host.lookup(zipped_folder, "d"))] == ["three.txt"]
+    with pytest.raises(DriverError, match="compression other"):  # nothing stored: the archive speaks for itself
+        host.readdir(host.lookup(1, "odd.zip.contents"))
+    manager.unmount("m")
+
+
+def test_the_index_of_the_committer_matches_the_readers_own(tmp_path):
+    from av_cli import blocklist
+
+    for name, data in (("x.zip", zipped({"a": b"alpha", "d/b": b"b" * 100, "d/": b""})),
+                       ("x.tar", tarred({"./a": b"alpha", "d/b": b"b" * 100}, "/etc"))):
+        path = tmp_path / name
+        path.write_bytes(data)
+        entry, found = entry_of(data, name)
+        assert archives.from_stored(blocklist.archive_index(path)) == list(found.index(entry).members.values())
+    for name, data in (("e.zip", zipped({"a": b"1" * 100}, zipfile.ZIP_BZIP2)), ("broken.tar", b"garbage" * 100)):
+        path = tmp_path / name
+        path.write_bytes(data)
+        assert blocklist.archive_index(path) is None
+
+
+@pytest.mark.parametrize("rows", [None, {}, [1], [["a", 0, 1, 1, 0]], [[5, 0, 1, 1, 0, None]], [["a", -1, 1, 1, 0, None]],
+                                  [["a", True, 1, 1, 0, None]], [["a", 0, 1, 1, 12, None]], [["../up", 0, 1, 1, 0, None]],
+                                  [["a", 0, 1, 1, 0, "crc"]]])
+def test_a_stored_index_that_is_not_as_it_should_be_is_ignored(rows):
+    assert archives.from_stored(rows) is None
+
+
+def test_a_chunked_archive_gets_a_list_only_when_it_can_be_indexed(tmp_path, monkeypatch):
+    from av_cli import blocklist, core
+
+    monkeypatch.setenv("AV_BLOCKLISTS", "on")
+    monkeypatch.setattr(blocklist, "MIN_SIZE", 1000)
+    (tmp_path / ".av" / "objects").mkdir(parents=True)
+    (tmp_path / ".av" / "config").write_text("{}", encoding="utf-8")
+    chunks = [{"hash": "a" * 64, "size": 1, "offset": 0}]
+    path = tmp_path / "x.tar"
+    path.write_bytes(tarred({"a": b"alpha" * 1000}))
+    digest = core._attach_blocklists(tmp_path, path, "b" * 64, path.stat().st_size, [], chunks)
+    doc = blocklist.parse((tmp_path / ".av" / "objects" / digest[:2] / digest[2:]).read_bytes(), "b" * 64, path.stat().st_size)
+    assert [row[0] for row in doc["archive"]] == ["a"]
+    path.write_bytes(b"garbage" * 1000)
+    assert core._attach_blocklists(tmp_path, path, "c" * 64, 7000, [], chunks) is None
+    other = tmp_path / "x.bin"
+    other.write_bytes(b"x" * 5000)
+    assert core._attach_blocklists(tmp_path, other, "d" * 64, 5000, [], chunks) is None

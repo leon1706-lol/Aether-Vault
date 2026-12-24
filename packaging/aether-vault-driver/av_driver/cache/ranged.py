@@ -12,7 +12,7 @@ from av_driver.cache.memory import MemoryCache
 from av_driver.cache.service import ObjectService
 from av_driver.errors import DriverError
 from av_driver.rules import blocks
-from av_sdk.storage import ObjectSource
+from av_sdk.storage import ObjectSource, StorageError
 
 
 def parse_list(data: bytes, object_id: str, size: int) -> tuple[int, list[str]] | None:
@@ -46,6 +46,17 @@ class RangedReader:
                 return None
             self._lists[key] = parsed
         return self._lists[key]
+
+    def archive_rows(self, object_id: str, size: int, list_digest: str) -> object:
+        """The member index the committer stored in the object's list, unchecked, or None."""
+        try:
+            with self.service.get(list_digest, 0) as lease:
+                doc = json.loads(lease.path.read_bytes())
+        except (DriverError, StorageError, OSError, ValueError):  # a missing list is never an error
+            return None
+        if not isinstance(doc, dict) or doc.get("av_blocks") != 1 or doc.get("object") != object_id or doc.get("size") != size:
+            return None
+        return doc.get("archive")
 
     def read(self, object_id: str, size: int, offset: int, length: int, list_digest: str | None = None, list_size: int = 0) -> bytes:
         """`length` bytes of the object from `offset`, cut at its end. Uses the cached whole object when this scope may read it,

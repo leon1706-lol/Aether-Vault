@@ -126,11 +126,13 @@
   "av_cli.blocklist": {
    "_block_hashes": "excluded:io",
    "_targets": "excluded:tested",
+   "archive_index": "excluded:io",
    "build": "excluded:third-party",
    "canonical": "excluded:tested",
    "check_lists": "excluded:io",
    "entry_digests": "excluded:tested",
    "hash_region": "excluded:io",
+   "is_archive": "excluded:io",
    "parse": "excluded:tested",
    "wanted": "excluded:io"
   },
@@ -1709,6 +1711,7 @@
    "to_filetime": "excluded:tested"
   },
   "av_driver.fs.archives": {
+   "from_stored": "excluded:tested",
    "is_archive": "excluded:tested"
   },
   "av_driver.fs.checkpoints": {

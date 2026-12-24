@@ -1975,13 +1975,15 @@ def _start_blocklist(fpath: Path, size: int):
     return future
 
 
-def _publish_blocklist(repo_root: Path, fpath: Path, object_id: str, offset: int, size: int, hashes=None) -> str | None:
+def _publish_blocklist(repo_root: Path, fpath: Path, object_id: str, offset: int, size: int, hashes=None,
+                       extra: dict | None = None) -> str | None:
     """Stores the checksum list of one object region in the CAS and returns its digest, or None when it cannot be made: a
     list is only a hint, so a failure here never fails staging. `hashes` is a started computation of the block hashes."""
     from . import blocklist
 
     try:
-        digest, data = blocklist.build(object_id, size, hashes.result() if hashes is not None else blocklist.hash_region(fpath, offset, size))
+        digest, data = blocklist.build(object_id, size, hashes.result() if hashes is not None else blocklist.hash_region(fpath, offset, size),
+                                       extra)
         _atomic_publish_object(repo_root / ".av" / "objects" / digest[:2] / digest[2:], lambda tmp: Path(tmp).write_bytes(data))
         return digest
     except Exception as exc:
@@ -1991,10 +1993,11 @@ def _publish_blocklist(repo_root: Path, fpath: Path, object_id: str, offset: int
 
 def _attach_blocklists(repo_root: Path, fpath: Path, file_hash: str, size: int, layers: list, chunks: list, pending=None) -> str | None:
     """Gives every layer over the size limit a `blocks` key and returns the list digest for a whole file, if it needs one.
-    Chunks are at most 8 MiB and never get a list."""
+    Chunks are at most 8 MiB and never get a list, but a chunked archive gets one for its member index."""
     from . import blocklist
 
-    if chunks or load_config(repo_root).get("blocklists") == "off":
+    archive = not layers and blocklist.wanted(size) and blocklist.is_archive(fpath)
+    if (chunks and not archive) or load_config(repo_root).get("blocklists") == "off":
         return None
     if layers:
         offset = 0
@@ -2005,7 +2008,12 @@ def _attach_blocklists(repo_root: Path, fpath: Path, file_hash: str, size: int, 
                     layer[blocklist.KEY] = digest
             offset += layer["size"]
         return None
-    return _publish_blocklist(repo_root, fpath, file_hash, 0, size, pending) if blocklist.wanted(size) else None
+    if not blocklist.wanted(size):
+        return None
+    index = blocklist.archive_index(fpath) if archive else None
+    if chunks and index is None:
+        return None
+    return _publish_blocklist(repo_root, fpath, file_hash, 0, size, pending, None if index is None else {"archive": index})
 
 
 def apply_stage_result(idx: Index, result: dict, quiet: bool = False) -> None:
