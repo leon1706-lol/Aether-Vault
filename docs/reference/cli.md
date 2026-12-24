@@ -4039,7 +4039,8 @@ Usage: av fs adopt [OPTIONS] TARGET
 Options:
   --into REPO         The local repository that gets the commit.  [required]
   -m, --message TEXT  [required]
-  --branch TEXT       Default: adopt/NAME. The checked-out branch is refused.
+  --branch TEXT       Default: adopt/NAME. The checked-out branch needs a folder without uncommitted
+                      changes.
   --push              Send the commit to the registry.
   --help              Show this message and exit.
 ```

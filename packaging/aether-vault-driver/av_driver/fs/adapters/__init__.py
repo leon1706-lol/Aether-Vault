@@ -29,6 +29,11 @@ def default_adapter(name: str | None = None) -> Adapter | None:
     if sys.platform.startswith("linux") or sys.platform == "darwin":
         from av_driver.fs.adapters.linux import FuseAdapter
 
+        if sys.platform == "darwin":
+            from av_driver.fs.adapters.macos import MacFuseAdapter
+
+            mac: Adapter = MacFuseAdapter()
+            return mac if (name in (None, mac.name)) and mac.available() else None
         adapter: Adapter = FuseAdapter()
         return adapter if (name in (None, adapter.name)) and adapter.available() else None
     if sys.platform == "win32" and name == "projfs":  # only on request: ProjFS has limits Dokany does not have

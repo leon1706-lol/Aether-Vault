@@ -1,4 +1,4 @@
-"""Linux (and, through macFUSE or FUSE-T, macOS) adapter on libfuse3, loaded at run time by `mfusepy`. Read-only, `nosuid,nodev`."""
+"""Linux (and, as the base of `macos.py`, macOS) adapter on libfuse3, loaded at run time by `mfusepy`. Read-only, `nosuid,nodev`."""
 from __future__ import annotations
 
 import errno

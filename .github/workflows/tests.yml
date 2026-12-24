@@ -745,6 +745,51 @@ jobs:
           if [ -e /dev/kvm ]; then device="--device /dev/kvm"; fi
           docker run --rm $device -v "$PWD:/src:ro" debian:trixie sh /src/packaging/aether-vault-kmod/tests/vm/adapter.sh
 
+  # The optional Windows filter driver: built unsigned with static analysis; it is only ever loaded in a virtual machine.
+  driver-avfltr:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Build and analyse with the driver kit package
+        shell: bash
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/wdk.nupkg" https://api.nuget.org/v3-flatcontainer/microsoft.windows.wdk.x64/10.0.26100.6584/microsoft.windows.wdk.x64.10.0.26100.6584.nupkg
+          unzip -q "$RUNNER_TEMP/wdk.nupkg" 'c/Include/*' 'c/Lib/*' -d "$RUNNER_TEMP/wdk"
+          python packaging/aether-vault-driver/native/windows-driver/build.py --wdk "$RUNNER_TEMP/wdk/c" --out "$RUNNER_TEMP/avfltr" --analyze
+
+  # A real mount on macOS through FUSE-T. Not gating: while it has not passed unattended, macOS mounts are "preview".
+  driver-macos:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "10.15"
+      FUSE_LIBRARY_PATH: /usr/local/lib/libfuse-t.dylib
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install FUSE-T
+        run: brew tap macos-fuse-t/homebrew-cask && brew install fuse-t
+
+      - name: Install Aether-Vault
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+
+      - name: Mount for real
+        timeout-minutes: 10
+        run: |
+          python -c "from av_driver.fs.adapters import default_adapter; assert default_adapter(), 'no FUSE library found'"
+          pytest tests/driver/filesystem -q -rs
+
   # Hosted identity providers (Okta, Microsoft Entra ID). Runs only when a tenant's secrets are configured; without
   # them the job passes with a warning instead of failing, so a fork or a fresh clone stays green.
   live-idp-hosted:
@@ -1973,6 +2018,8 @@ jobs:
       - opentofu
       - driver-k8s-live
       - driver-kmod
+      - driver-avfltr
+      - driver-macos
       - server-tests-windows
       - e2e-suite
       - chaos-drills

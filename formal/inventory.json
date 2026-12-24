@@ -1671,6 +1671,12 @@
    "clean_name": "excluded:tested",
    "synthetic": "excluded:third-party"
   },
+  "av_driver.fs.lazyfile": {
+   "_pread": "excluded:io",
+   "_pwrite": "excluded:io",
+   "_sparse": "excluded:io",
+   "sidecar": "excluded:io"
+  },
   "av_driver.fs.learn": {
    "clear": "excluded:tested",
    "key_of": "excluded:tested",
@@ -1785,6 +1791,11 @@
    "source_folder": "excluded:io",
    "status": "excluded:io",
    "unmount": "excluded:io"
+  },
+  "av_driver.kernel_windows": {
+   "message": "excluded:tested",
+   "nt_path": "excluded:io",
+   "offer": "excluded:tested"
   },
   "av_driver.lake.blocks": {
    "as_driver_error": "excluded:tested"
@@ -1976,6 +1987,12 @@
    "arrange": "spec:DriverLayout",
    "place": "spec:DriverLayout",
    "safe": "spec:DriverLayout"
+  },
+  "av_driver.rules.lazyblocks": {
+   "segments": "excluded:tested",
+   "shortened": "excluded:tested",
+   "to_fill": "excluded:tested",
+   "touched": "excluded:tested"
   },
   "av_driver.rules.lifecycle": {
    "may_start": "spec:DriverLifecycle",

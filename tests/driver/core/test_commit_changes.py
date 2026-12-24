@@ -60,14 +60,30 @@ def test_a_moved_branch_is_refused_and_nothing_is_written(project, tmp_path):
     assert again.commit != first.commit
 
 
-def test_the_checked_out_branch_is_refused(project, tmp_path):
+def test_the_checked_out_branch_needs_a_clean_folder_and_the_folder_follows(project, tmp_path):
     repo, repository = project
     head = (repo / ".av" / "HEAD").read_text().strip().split("refs/heads/")[1]
     new = tmp_path / "n"
     new.write_bytes(b"x")
-    with pytest.raises(storage.StorageError) as caught:
-        storage.commit_changes(repository, repository.resolve("HEAD").commit, head, {"n.txt": new}, "m")
-    assert caught.value.reason == "branch_moved"
+
+    def refused(changes):
+        with pytest.raises(storage.StorageError) as caught:
+            storage.commit_changes(repository, repository.resolve("HEAD").commit, head, changes, "m")
+        assert caught.value.reason == "branch_moved"
+        return str(caught.value)
+
+    (repo / "a.txt").write_bytes(b"edited\n")
+    assert "uncommitted" in refused({"n.txt": new})
+    (repo / "a.txt").write_bytes(b"alpha\n")
+    (repo / "n.txt").write_bytes(b"mine\n")
+    assert "in the way" in refused({"n.txt": new}) and (repo / "n.txt").read_bytes() == b"mine\n"
+    (repo / "n.txt").unlink()
+
+    result = storage.commit_changes(repository, repository.resolve("HEAD").commit, head, {"n.txt": new, "b.txt": None}, "m")
+    assert (repo / "n.txt").read_bytes() == b"x" and not (repo / "b.txt").exists() and (repo / "a.txt").read_bytes() == b"alpha\n"
+    assert repository.resolve("HEAD").commit == result.commit
+    status = json.loads(av("--output", "json", "status").output)["data"]
+    assert not any(status[key] for key in ("staged", "modified", "deleted") if key in status), status
 
 
 def test_no_change_and_bad_input(project, tmp_path):

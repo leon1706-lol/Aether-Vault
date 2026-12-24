@@ -53,6 +53,9 @@ class Writer:
         states = self.overlay.upper_states()
         changes = self.overlay.changes()
         sources = {p: self.overlay.files_dir / str(self.overlay.view[p][1]) for p in states}
+        for p, (opened, _idle, _version) in states.items():
+            if not opened or p == wanted:  # about to be read as a whole
+                self.overlay.upper(int(self.overlay.view[p][1]))
         files, quiet, size = {}, [], 0
         for path, (opened, idle, _version) in states.items():
             done = path == wanted or ready_rule.is_ready(opened, idle, 0.0 if final else min(self.settle, 1.0),
@@ -153,7 +156,7 @@ class Writer:
             return here is None and there is None
         if here[0] == "b":
             return bool(self.overlay.snapshot.files[here[1]].hash == there.hash)
-        return storage.verify_file(self.overlay.files_dir / str(here[1]), there.hash)
+        return storage.verify_file(self.overlay.upper(int(here[1])), there.hash)
 
     def _aside(self) -> str:
         stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d-%H%M%S")

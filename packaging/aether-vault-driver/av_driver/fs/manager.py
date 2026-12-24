@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 import hashlib
+import logging
 import os
 import platform
 import tempfile
@@ -16,6 +17,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from av_driver import kernel_windows
 from av_driver.cache.hydrate import source_of
 from av_driver.fabric import client as fabric
 from av_driver.peer import cluster
@@ -32,6 +34,7 @@ from av_driver.cache.store import ROLLING
 from av_driver.core import workloads
 from av_driver.fs import checkpoints, difftree, layouts, learn, mountpoint, naming, repair, writeback
 from av_driver.fs.adapters import Adapter, default_adapter
+from av_driver.fs.adapters.kernel import KernelAdapter
 from av_driver.fs.history import HistoryHost
 from av_driver.fs.archives import Archives
 from av_driver.fs.host import MountHost, read_entry
@@ -87,6 +90,9 @@ def _showable(snapshot: Any, system: str, rename: bool, mode: str) -> tuple[Any,
         more = f" and {len(problems) - 10} more" if len(problems) > 10 else ""
         raise DriverError("mount_failed", f"this system cannot show the version as it is: {'; '.join(problems[:10])}{more}. {hint[0].upper()}{hint[1:]}.")
     return replace(snapshot, files={shown[path]: entry for path, entry in snapshot.files.items()}), len(problems)
+
+
+log = logging.getLogger("av_driver")
 
 
 def _hold(snapshot: Any, service: ObjectService, pin: str) -> None:
@@ -391,6 +397,8 @@ class MountManager:
         mounted.local_root = repo.get("root") if repo.get("kind") == "local" else spec.get("into")
 
         self.serve(mounted)
+        if sys.platform == "win32" and promise == guarantee.COMPLETE and snapshot is not None and not getattr(host, "writable", False):
+            self._kernel_filter(mounted)
         if record.get("audited"):
             report(repository, "mount", record)
         if branch:
@@ -422,6 +430,24 @@ class MountManager:
             repair.remember(str(repo["root"]))
         mounted.spec = dict(spec)
         return self.listed(record)
+
+    def _kernel_filter(self, mounted: Mounted) -> None:
+        """Windows with avfltr.sys loaded: files of a complete, read-only version open straight from their copies."""
+        connection = kernel_windows.Filter.connect()
+        if connection is None:
+            return
+        try:
+            copies = KernelAdapter()._copies(mounted.host, f"complete-{mounted.record['id']}")
+            kernel_windows.offer(connection, mounted.record["path"], copies)
+        except (DriverError, OSError) as error:
+            log.warning("kernel filter: %s", error)  # the mount works without it
+        earlier = mounted.on_close
+
+        def close() -> None:
+            connection.close()
+            earlier()
+
+        mounted.on_close = close
 
     def serve(self, mounted: Mounted) -> None:
         """Starts the adapter's thread and returns once the folder is there, or raises after taking everything down."""

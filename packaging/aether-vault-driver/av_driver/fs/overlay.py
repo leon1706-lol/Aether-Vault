@@ -18,7 +18,7 @@ from typing import Any
 
 from av_driver.core import faults
 from av_driver.errors import DriverError
-from av_driver.fs import provenance
+from av_driver.fs import lazyfile, provenance
 from av_driver.fs.host import WRITE_FLAGS, MountHost, Stat
 from av_driver.fs.tree import DIR, FILE, ROOT
 from av_driver.rules import mountstate, names, ovjournal
@@ -69,6 +69,7 @@ class Overlay(MountHost):
         self._fds: dict[int, int] = {}
         self._handles: dict[int, dict[str, Any]] = {}
         self._reset_view(snapshot)
+        self._lazy: dict[int, lazyfile.LazyFile] = {}  # upper files that still take blocks from the base
         self._frozen: set[int] = set()  # upper files being committed: a writer gets its own copy
         self.points_dir = self.root / "points"
         self.points_dir.mkdir(exist_ok=True)
@@ -133,8 +134,13 @@ class Overlay(MountHost):
         self._journal.write_bytes(("\n".join(keep) + "\n" if keep else "").encode("utf-8"))
         known = {str(ref[1]) for ref in self.view.values() if ref[0] == "u"} | {str(fid) for fid in self._pinned}
         for stray in self.files_dir.iterdir():
-            if stray.name not in known:
+            if stray.name.split(".")[0] not in known or stray.name.endswith(".partial"):
                 stray.unlink()
+        for name in known:
+            if (self.files_dir / name).exists():
+                found = lazyfile.LazyFile.load(self.files_dir / name)
+                if found is not None:
+                    self._lazy[int(name)] = found
 
     def _record(self, op: dict[str, Any]) -> None:
         """Journal one namespace operation (a step and its end), durable before it is applied and acknowledged."""
@@ -297,11 +303,15 @@ class Overlay(MountHost):
             if int(ref) not in self._frozen and int(ref) not in self._pinned:
                 return int(ref)
             fid = self._new_upper()
-            shutil.copyfile(self.files_dir / str(ref), self.files_dir / str(fid))
+            shutil.copyfile(self.upper(int(ref)), self.files_dir / str(fid))
             self._record({"t": "write", "path": path, "fid": fid})
             return fid
         entry: FileEntry = self.snapshot.files[ref]
         fid = self._new_upper()
+        if entry.size >= lazyfile.LAZY_FROM:
+            self._lazy[fid] = lazyfile.LazyFile.create(self.files_dir / str(fid), ref, entry.hash, entry.size, lazyfile.BLOCK)
+            self._record({"t": "write", "path": path, "fid": fid})
+            return fid
         target = self.files_dir / str(fid)
         with open(target, "wb") as out:
             offset = 0
@@ -313,6 +323,40 @@ class Overlay(MountHost):
             os.fsync(out.fileno())
         self._record({"t": "write", "path": path, "fid": fid})
         return fid
+
+    # -- files that are not copied in full yet ------------------------------------------------------------------
+
+    def _base_of(self, found: lazyfile.LazyFile) -> Callable[[int, int], bytes]:
+        entry = self.snapshot.files.get(found.path)
+        if entry is None or entry.hash != found.digest:
+            raise DriverError("integrity_failed", f"the version {found.path} was copied from is not mounted")
+        return lambda offset, length: self._read(entry, offset, length)
+
+    def _on_lazy(self, fid: int, call: Callable[[lazyfile.LazyFile], Any]) -> tuple[bool, Any]:
+        """Runs `call` under the file's lock while it is still partial; (False, None) once it is an ordinary file."""
+        found = self._lazy.get(fid)
+        if found is not None:
+            with found.lock:
+                if self._lazy.get(fid) is found:
+                    return True, call(found)
+        return False, None
+
+    def upper(self, fid: int) -> Path:
+        """The upper file `fid` with all of its content: what anything that reads it as a whole must use."""
+
+        def fill(found: lazyfile.LazyFile) -> None:
+            found.complete(self._base_of(found))
+            del self._lazy[fid]
+
+        self._on_lazy(fid, fill)
+        return self.files_dir / str(fid)
+
+    def _keep_base(self, snapshot: Snapshot) -> None:
+        """Before the mounted version changes: whatever could not be read from `snapshot` is copied now."""
+        for fid, found in list(self._lazy.items()):
+            entry = snapshot.files.get(found.path)
+            if entry is None or entry.hash != found.digest:
+                self.upper(fid)
 
     def open(self, ino: int, flags: int = 0) -> int:
         with self._oplock:
@@ -327,7 +371,7 @@ class Overlay(MountHost):
                 fid = self._copy_up(path)
                 fd = os.open(self.files_dir / str(fid), os.O_RDWR | getattr(os, "O_BINARY", 0))
                 if flags & O_TRUNC:
-                    os.ftruncate(fd, 0)
+                    self._cut(fid, fd, 0)
             self._next += 1
             self._open[self._next] = ino
             ref = self.view[path]
@@ -368,10 +412,10 @@ class Overlay(MountHost):
             if fd is None:
                 fd = os.open(self.files_dir / str(ref), os.O_RDONLY | getattr(os, "O_BINARY", 0))
                 try:
-                    return _pread(fd, length, offset)
+                    return self._read_upper(int(ref), fd, length, offset)
                 finally:
                     os.close(fd)
-            return _pread(fd, length, offset)
+            return self._read_upper(int(ref), fd, length, offset)
         finally:
             with self._oplock:
                 self._running -= 1
@@ -386,7 +430,7 @@ class Overlay(MountHost):
             self._quiet.discard(handle)
         if info and info["fd"] is not None:
             try:
-                os.fsync(info["fd"])  # what a program closed is on the disk
+                self._sync(int(info["ref"][1]), info["fd"])  # what a program closed is on the disk
             finally:
                 os.close(info["fd"])
 
@@ -400,7 +444,20 @@ class Overlay(MountHost):
             raise DriverError("validation", "negative offset")
         if self.gate is not None:
             self.gate(len(data))
-        return _pwrite(info["fd"], data, offset)
+        partial, done = self._on_lazy(int(info["ref"][1]), lambda f: f.write(info["fd"], offset, data, self._base_of(f)))
+        return int(done) if partial else _pwrite(info["fd"], data, offset)
+
+    def _read_upper(self, fid: int, fd: int, length: int, offset: int) -> bytes:
+        partial, data = self._on_lazy(fid, lambda f: f.read(fd, offset, length, self._base_of(f)))
+        return bytes(data) if partial else _pread(fd, length, offset)
+
+    def _sync(self, fid: int, fd: int) -> None:
+        if not self._on_lazy(fid, lambda f: f.sync(fd))[0]:
+            os.fsync(fd)
+
+    def _cut(self, fid: int, fd: int, size: int) -> None:
+        if not self._on_lazy(fid, lambda f: f.truncate(fd, size))[0]:
+            os.ftruncate(fd, size)
 
     def truncate(self, ino: int, size: int) -> None:
         with self._oplock:
@@ -408,12 +465,16 @@ class Overlay(MountHost):
             if self._kind(path) != FILE:
                 raise DriverError("not_found", "not a file")
             fid = self._copy_up(path)
-            os.truncate(self.files_dir / str(fid), max(0, size))
+            fd = os.open(self.files_dir / str(fid), os.O_RDWR | getattr(os, "O_BINARY", 0))
+            try:
+                self._cut(fid, fd, max(0, size))
+            finally:
+                os.close(fd)
 
     def fsync(self, handle: int) -> None:
         info = self._handles.get(handle)
         if info and info["fd"] is not None:
-            os.fsync(info["fd"])
+            self._sync(int(info["ref"][1]), info["fd"])
             if self.on_fsync is not None:
                 self.on_fsync(info["path"])
 
@@ -475,7 +536,7 @@ class Overlay(MountHost):
         live = {str(ref[1]) for ref in self.view.values() if ref[0] == "u"} | {str(h["ref"][1]) for h in self._handles.values() if h["ref"][0] == "u"}
         live |= {str(fid) for fid in self._pinned}
         for stray in self.files_dir.iterdir():
-            if stray.name not in live:
+            if stray.name.split(".")[0] not in live:
                 try:
                     stray.unlink()
                 except OSError:
@@ -507,7 +568,7 @@ class Overlay(MountHost):
                 out[path] = None
                 continue
             kind, ref = self.view[path]
-            out[path] = self.files_dir / str(ref) if kind == "u" else {"__base_entry__": ref}
+            out[path] = self.upper(int(ref)) if kind == "u" else {"__base_entry__": ref}
         return out
 
     def discard(self) -> None:
@@ -519,8 +580,9 @@ class Overlay(MountHost):
             self.save_point("before discard")
             self._journal.write_bytes(b"")
             for stray in self.files_dir.iterdir():
-                if int(stray.name) not in self._pinned:
+                if int(stray.name.split(".")[0]) not in self._pinned:
                     stray.unlink()
+            self._lazy = {fid: found for fid, found in self._lazy.items() if fid in self._pinned}
             self._reset_view(self.snapshot)
             self._ino = {"": ROOT}
             self._path = {ROOT: ""}
@@ -530,6 +592,7 @@ class Overlay(MountHost):
         from av_driver.fs.tree import Tree
 
         with self._oplock:
+            self._keep_base(snapshot)
             self.snapshot, self.tree = snapshot, Tree.from_snapshot(snapshot)
             self.discard()
             (self.root / "meta.json").write_bytes(json.dumps({"version": 1, "commit": snapshot.commit}).encode("utf-8"))
@@ -567,7 +630,7 @@ class Overlay(MountHost):
         with self._oplock:
             found = {p: int(self.view[p][1]) for p in paths if self.view.get(p, ("b", ""))[0] == "u"}
             self._frozen.update(found.values())
-            return {p: self.files_dir / str(fid) for p, fid in found.items()}
+            return {p: self.upper(fid) for p, fid in found.items()}
 
     def thaw(self) -> None:
         with self._oplock:
@@ -587,6 +650,7 @@ class Overlay(MountHost):
             removed = [p for p in self.snapshot.files if p not in self.view and p not in committed]
             empty = [d for d in self.dirs if d and not any(p.startswith(d + "/") for p in self.view)]
             modes = dict(self.modes)
+            self._keep_base(snapshot)
             self.snapshot, self.tree = snapshot, Tree.from_snapshot(snapshot)
             self._reset_view(snapshot)
             for path in removed:
@@ -648,7 +712,7 @@ class Overlay(MountHost):
             for path, ref in list(state["view"].items()):
                 if ref[0] == "u" and str(ref[1]) in writing:  # a writer still holds it: the point needs its own copy
                     fid = self._new_upper()
-                    shutil.copyfile(self.files_dir / str(ref[1]), self.files_dir / str(fid))
+                    shutil.copyfile(self.upper(int(ref[1])), self.files_dir / str(fid))
                     state["view"][path] = ["u", fid]
             uppers = [r[1] for r in state["view"].values() if r[0] == "u"]
             size = sum((self.files_dir / str(fid)).stat().st_size for fid in uppers)
@@ -702,6 +766,7 @@ class Overlay(MountHost):
             if snapshot.commit != point["commit"]:
                 raise DriverError("validation", "that restore point belongs to another version")
             self.save_point("before restore")
+            self._keep_base(snapshot)
             self.snapshot, self.tree = snapshot, Tree.from_snapshot(snapshot)
             self._load_state(point["state"])
             (self.root / "meta.json").write_bytes(json.dumps({"version": 1, "commit": snapshot.commit}).encode("utf-8"))

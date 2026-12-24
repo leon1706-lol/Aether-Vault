@@ -7155,7 +7155,7 @@
      "required": false,
      "multiple": false,
      "flag": "--branch",
-     "help": "Default: adopt/NAME. The checked-out branch is refused."
+     "help": "Default: adopt/NAME. The checked-out branch needs a folder without uncommitted changes."
     },
     {
      "name": "push",

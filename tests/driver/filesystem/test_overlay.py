@@ -242,3 +242,51 @@ def test_an_overlay_of_another_version_is_refused(env, tmp_path):
     host = make()
     with pytest.raises(DriverError):
         Overlay(other, host.service, tmp / "ov")
+
+
+def test_a_large_file_is_copied_only_where_it_is_written(env, monkeypatch):
+    from av_driver.fs import lazyfile
+
+    monkeypatch.setattr(lazyfile, "LAZY_FROM", 1000)
+    monkeypatch.setattr(lazyfile, "BLOCK", 256)
+    make, snap, tmp = env
+    whole = b"A" * 1500 + b"B" * 1000
+    host = make()
+    ino = host.lookup(host.lookup(ROOT, "models"), "a.bin")
+    handle = host.open(ino, W)
+    assert host.write(handle, 1600, b"xy") == 2
+    expected = whole[:1600] + b"xy" + whole[1602:]
+    assert host.read(handle, 1590, 20) == expected[1590:1610]
+    host.release(handle)
+    upper = next(p for p in (tmp / "ov" / "files").iterdir() if p.name.isdigit())
+    assert lazyfile.sidecar(upper).exists() and upper.read_bytes()[:256] == bytes(256)  # nothing but block 6 was fetched
+    assert host.getattr(ino).size == 2500 and host.diff()["modified"] == ["models/a.bin"]
+
+    again = make()  # a restart: the block list and the journal are on disk
+    assert read_all(again, "models/a.bin") == expected
+    again.save_point("kept")  # pins the partial file
+    handle = again.open(again.lookup(again.lookup(ROOT, "models"), "a.bin"), W)  # the writer gets its own full copy
+    again.write(handle, 0, b"z")
+    again.release(handle)
+    assert read_all(again, "models/a.bin") == b"z" + expected[1:]
+    assert again.commit_sources()["models/a.bin"].read_bytes() == b"z" + expected[1:]
+    again.truncate(again.lookup(again.lookup(ROOT, "models"), "a.bin"), 3)
+    assert read_all(again, "models/a.bin") == b"z" + expected[1:3]
+    again.discard()
+    assert read_all(again, "models/a.bin") == whole
+
+
+def test_a_partial_file_is_completed_before_the_mounted_version_changes(env, monkeypatch):
+    from av_driver.fs import lazyfile
+
+    monkeypatch.setattr(lazyfile, "LAZY_FROM", 1000)
+    monkeypatch.setattr(lazyfile, "BLOCK", 256)
+    make, snap, tmp = env
+    host = make(adopt=True)
+    handle = host.open(host.lookup(host.lookup(ROOT, "models"), "a.bin"), W)
+    host.write(handle, 0, b"n")
+    newer = Snapshot("d" * 64, "main", snap.timestamp, {p: e for p, e in snap.files.items() if p != "models/a.bin"})
+    host.adopt_commit(newer, {})  # the new version no longer has the file it was copied from
+    assert host.read(handle, 0, 3) == b"nAA" and host.read(handle, 2499, 9) == b"B"
+    host.release(handle)
+    assert not list((tmp / "ov" / "files").glob("*.lazy"))

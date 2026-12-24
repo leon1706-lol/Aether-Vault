@@ -585,3 +585,17 @@ def test_kernel_path_edges():
     assert not kernelpath.path_accepted([]) and not kernelpath.path_accepted(["a\0b"]) and not kernelpath.path_accepted(["a/b"])
     assert kernelpath.read_length(10, 0, 4) == 4 and kernelpath.read_length(10, 8, 4) == 2
     assert kernelpath.read_length(10, 10, 4) == 0 and kernelpath.read_length(10, -1, 4) == 0 and kernelpath.read_length(10, 0, 0) == 0
+
+
+def test_lazy_block_edges():
+    from av_driver.rules import lazyblocks
+
+    assert list(lazyblocks.touched(3, 0, 4)) == [] and list(lazyblocks.touched(3, 2, 4)) == [0, 1]
+    assert list(lazyblocks.touched(4, 4, 4)) == [1]
+    assert lazyblocks.to_fill(0, 4, 4, 10, set()) == [] and lazyblocks.to_fill(8, 2, 4, 10, set()) == []
+    assert lazyblocks.to_fill(8, 1, 4, 10, set()) == [2] and lazyblocks.to_fill(8, 1, 4, 8, set()) == []
+    assert lazyblocks.to_fill(1, 1, 4, 10, {0}) == []
+    assert lazyblocks.segments(0, 12, 4, 6, set()) == [(True, 0, 6), (False, 6, 6)]
+    assert lazyblocks.segments(0, 8, 4, 100, {1}) == [(True, 0, 4), (False, 4, 4)]
+    assert lazyblocks.segments(0, 0, 4, 100, set()) == []
+    assert lazyblocks.shortened(10, 3) == 3 and lazyblocks.shortened(3, 10) == 3

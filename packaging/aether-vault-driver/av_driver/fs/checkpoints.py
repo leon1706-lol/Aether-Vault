@@ -78,6 +78,9 @@ class Committer:
     def _ready(self, final: bool) -> list[str]:
         states = self.overlay.upper_states()
         sources = {path: self.overlay.files_dir / str(self.overlay.view[path][1]) for path in states}
+        for path, (opened, _quiet, _version) in states.items():
+            if not opened:  # about to be read as a whole
+                self.overlay.upper(int(self.overlay.view[path][1]))
         files = {}
         for path, (opened, quiet, _version) in states.items():
             name = path.rpartition("/")[2]

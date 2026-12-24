@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 
+import pytest
 from hypothesis import HealthCheck, settings
 from hypothesis import strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
@@ -132,7 +133,13 @@ class OverlayMachine(RuleBasedStateMachine):
             assert self.host.getattr(ino_of(self.host, path)).size == len(data)
 
 
-def test_random_operations_match_a_plain_folder(env):  # noqa: F811
+@pytest.mark.parametrize("copied", ["whole", "lazily"])
+def test_random_operations_match_a_plain_folder(env, copied, monkeypatch):  # noqa: F811
+    if copied == "lazily":
+        from av_driver.fs import lazyfile
+
+        monkeypatch.setattr(lazyfile, "LAZY_FROM", 1)
+        monkeypatch.setattr(lazyfile, "BLOCK", 4)
     OverlayMachine.make_env = env
     OverlayMachine.service = env[0]().service
     machine = OverlayMachine.TestCase

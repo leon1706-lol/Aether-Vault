@@ -179,7 +179,7 @@ def fs_refresh(target) -> None:
 @click.argument("target")
 @click.option("--into", required=True, metavar="REPO", help="The local repository that gets the commit.")
 @click.option("-m", "--message", required=True)
-@click.option("--branch", default=None, help="Default: adopt/NAME. The checked-out branch is refused.")
+@click.option("--branch", default=None, help="Default: adopt/NAME. The checked-out branch needs a folder without uncommitted changes.")
 @click.option("--push", is_flag=True, help="Send the commit to the registry.")
 def fs_adopt(target, into, message, branch, push) -> None:
     """Commit a data folder (`fs mount --source`) into a repository."""

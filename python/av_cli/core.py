@@ -2614,8 +2614,11 @@ def commit_tree_changes(
         if tip and tip != (base or ""):
             raise BranchMovedError(f"branch '{branch}' moved since the mount saw it; commit to another branch with --branch NAME")
         head = (repo_root / ".av" / "HEAD").read_text(encoding="utf-8").strip() if (repo_root / ".av" / "HEAD").exists() else ""
-        if head == f"ref: refs/heads/{branch}":
-            raise BranchMovedError(f"branch '{branch}' is checked out here; commit to another branch with --branch NAME")
+        checked_out = head == f"ref: refs/heads/{branch}"
+        work_idx = Index(repo_root) if checked_out else None
+        if work_idx is not None and (work_idx.removed or _collect_dirty_paths(repo_root, work_idx)):
+            raise BranchMovedError(f"branch '{branch}' is checked out here and has uncommitted changes; commit or stash them, "
+                                   "or commit to another branch with --branch NAME")
         base_commit = _sync.load_local_commit(repo_root, base) if base else None
         if base and base_commit is None:
             raise ValidationError(f"the base commit {base[:12]} is not in this repository")
@@ -2664,11 +2667,19 @@ def commit_tree_changes(
         from .client import VaultClient
 
         client = VaultClient(*resolve_remote(repo_root, cfg))
-        return _finalize_commit(
+        if work_idx is not None:  # an untracked file in the way is found before anything is written
+            blocked = _collect_dirty_paths(repo_root, work_idx, tree)
+            if blocked:
+                raise BranchMovedError(f"untracked files are in the way ({', '.join(sorted(blocked)[:5])}); commit to "
+                                       "another branch with --branch NAME")
+        commit_hash = _finalize_commit(
             repo_root, cfg, client, commit_data=commit_data, tree=tree, ref_path=ref_path, head_path=repo_root / ".av" / "HEAD",
             idx=idx, tags=tuple(commit_data["tags"]), result_sink=result_sink if result_sink is not None else (lambda _r: None),
-            defer_upload=not push, changed_paths=changed or None, on_persisted=lock.release,
+            defer_upload=not push, changed_paths=changed or None, on_persisted=None if work_idx is not None else lock.release,
         )
+        if work_idx is not None:  # still under the lock: the working folder follows the branch it has checked out
+            _materialize_tree(repo_root, client, tree, work_idx)
+        return commit_hash
     finally:
         lock.release()
 

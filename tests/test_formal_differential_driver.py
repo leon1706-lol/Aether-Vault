@@ -783,3 +783,22 @@ def test_driver_kernel_matches_the_lean_model():
         offered = kernelpath.offer(given["complete"], given["verified"], given["protected"], given["writable"])
         assert offered == expected["offer"], (index, given)
         assert kernelpath.read_length(given["size"], given["offset"], given["length"]) == expected["read"], (index, given)
+
+
+def test_driver_lazyblocks_matches_the_lean_model():
+    from av_driver.rules import lazyblocks
+
+    cases = load_cases("driver_lazyblocks")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        given, expected = case["input"], case["expected"]
+        offset, length, block, limit, present = (given[k] for k in ("offset", "length", "block", "limit", "present"))
+        assert list(lazyblocks.touched(offset, length, block)) == expected["touched"], (index, given)
+        assert lazyblocks.to_fill(offset, length, block, limit, set(present)) == expected["fill"], (index, given)
+        from_base, position = [], offset
+        for base, start, count in lazyblocks.segments(offset, length, block, limit, set(present)):
+            assert start == position and count > 0, (index, given)
+            from_base += [base] * count
+            position += count
+        assert from_base == expected["from_base"], (index, given)
+        assert lazyblocks.shortened(limit, offset) == expected["shortened"], (index, given)
