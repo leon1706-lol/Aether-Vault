@@ -1,5 +1,6 @@
 import threading
 import sys
+import importlib
 import os
 import tempfile
 from pathlib import Path
@@ -102,7 +103,9 @@ def _isolate_user_config(isolated_home, monkeypatch):
         monkeypatch.delenv(var, raising=False)
     from python.av_cli import fsutil, perfprofile
 
-    monkeypatch.setattr(fsutil, "USER_CONFIG_DIR", isolated_home / ".aether-vault")
+    # `av_cli` and `python.av_cli` are separate module objects, each with its own copy of the path.
+    for module in (fsutil, importlib.import_module("av_cli.fsutil")):
+        monkeypatch.setattr(module, "USER_CONFIG_DIR", isolated_home / ".aether-vault")
     perfprofile.reset_cache()
     yield
     perfprofile.reset_cache()
