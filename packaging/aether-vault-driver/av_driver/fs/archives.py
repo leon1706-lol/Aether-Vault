@@ -74,7 +74,7 @@ class Archives:
         self._read = read
         self._indexes: dict[str, Index] = {}
         self._starts: dict[tuple[str, tuple[str, ...]], int] = {}  # where a zip member's data begins
-        self._inflated: dict[tuple[str, tuple[str, ...]], list[tuple[int, int, object]]] = {}  # (out, in, decompressor)
+        self._inflated: dict[tuple[str, tuple[str, ...]], list[tuple[int, int, object, int]]] = {}  # (out, in, decompressor, crc)
         self._lock = threading.Lock()
 
     def index(self, entry: FileEntry) -> Index:
@@ -90,7 +90,8 @@ class Archives:
         source = io.BufferedReader(_File(self._read, entry), STEP)
         try:
             members = self._zip(source) if entry.path.lower().endswith(".zip") else self._tar(source)
-        except (zipfile.BadZipFile, tarfile.TarError, OSError, ValueError, EOFError, struct.error) as error:
+        except (zipfile.BadZipFile, tarfile.TarError, OSError, ValueError, EOFError, struct.error, NotImplementedError,
+                RuntimeError, OverflowError, KeyError, IndexError) as error:
             if isinstance(error, DriverError):
                 raise
             raise DriverError("validation", f"'{entry.path}' is not a readable archive: {error}") from error
@@ -164,14 +165,22 @@ class Archives:
             return b""
         start = self._data_start(entry, member)
         if member.method == zipfile.ZIP_STORED:
-            return self._read(entry, start + offset, length)
+            data = self._read(entry, start + offset, length)
+            if member.crc is not None and length == member.size:
+                self._checksum(entry, member, zlib.crc32(data))
+            return data
         return self._inflate(entry, member, start, offset, length)
+
+    def _checksum(self, entry: FileEntry, member: Member, found: int) -> None:
+        """The zip's own CRC, checked whenever a member has been seen from its first byte to its last."""
+        if found != member.crc:
+            raise DriverError("validation", f"'{entry.path}' is damaged: {'/'.join(member.parts)} does not match its checksum")
 
     def _inflate(self, entry: FileEntry, member: Member, start: int, offset: int, length: int) -> bytes:
         key = (entry.hash, member.parts)
         with self._lock:
-            points = self._inflated.setdefault(key, [(0, 0, zlib.decompressobj(-15))])
-            done, taken, state = max((p for p in points if p[0] <= offset), key=lambda p: p[0])
+            points = self._inflated.setdefault(key, [(0, 0, zlib.decompressobj(-15), 0)])
+            done, taken, state, crc = max((p for p in points if p[0] <= offset), key=lambda p: p[0])
             stream = state.copy()  # type: ignore[attr-defined]
         out = bytearray()
         while done < offset + length:
@@ -188,8 +197,11 @@ class Archives:
             if done + len(block) > offset:
                 out += block[max(0, offset - done):offset + length - done]
             done += len(block)
+            crc = zlib.crc32(block, crc)
+            if done == member.size and block:
+                self._checksum(entry, member, crc)
             if not stream.unconsumed_tail:
                 with self._lock:
                     if done - points[-1][0] >= RESTART:
-                        points.append((done, taken, stream.copy()))
+                        points.append((done, taken, stream.copy(), crc))
         return bytes(out)

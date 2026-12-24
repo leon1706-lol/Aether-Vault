@@ -1,6 +1,7 @@
 """Archives shown as folders: members read at any offset, only what may be shown, and only with `--archives`."""
 from __future__ import annotations
 
+import hashlib
 import io
 import os
 import tarfile
@@ -144,3 +145,19 @@ def test_a_mount_shows_archive_folders_only_when_asked(home, repo):  # noqa: F81
     manager.unmount("m")
     with pytest.raises(DriverError, match="read-only mount"):
         manager.mount(spec(home, repo, archives=True, mode="overlay"))
+
+
+@pytest.mark.parametrize("compression", [zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED])
+def test_a_member_that_does_not_match_its_checksum_is_an_error(compression):
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w", compression) as opened:
+        opened.writestr("a.txt", b"abcdefgh" * 100)
+    body = bytearray(data.getvalue())
+    body[body.index(b"PK\x01\x02") + 16] ^= 1  # the checksum in the central directory
+    body = bytes(body)
+    digest = hashlib.sha256(body).hexdigest()
+    entry = storage.FileEntry("x.zip", len(body), digest, "artifact", "whole", (storage.Piece(digest, 0, len(body)),))
+    found = archives.Archives(lambda _entry, offset, length: body[offset:offset + length])
+    member = found.index(entry).members[("a.txt",)]
+    with pytest.raises(DriverError, match="checksum"):
+        found.read(entry, member, 0, 800)

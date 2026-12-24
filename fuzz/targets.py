@@ -360,11 +360,16 @@ def archive_index(data: bytes) -> None:
     body = data[1:]
     entry = _entry("a.zip" if data[:1] < b"\x80" else "a.tar", body)
     try:
-        index = Archives(lambda _entry, offset, length: body[offset:offset + length]).index(entry)
+        archives = Archives(lambda _entry, offset, length: body[offset:offset + length])
+        index = archives.index(entry)
     except DriverError:
         return
-    for parts in index.members:
+    for parts, member in index.members.items():
         assert all(part not in ("", ".", "..") for part in parts)
+        try:
+            assert len(archives.read(entry, member, 0, 1 << 16)) <= 1 << 16
+        except DriverError:
+            pass
 
 
 def job_bundle(data: bytes) -> None:
