@@ -52,10 +52,10 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 | At a glance | Count | Where to look |
 |---|---|---|
 | Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->52<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
-| Commands / exit codes | <!--fact:cli.commands-->396<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
-| Published JSON schemas | <!--fact:schemas.count-->18<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
+| Commands / exit codes | <!--fact:cli.commands-->397<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
+| Published JSON schemas | <!--fact:schemas.count-->19<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
 | Test files | <!--fact:tests.files-->348<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
-| Formal specs / theorems | <!--fact:formal.specs-->67<!--/fact--> / <!--fact:formal.theorems-->544<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
+| Formal specs / theorems | <!--fact:formal.specs-->68<!--/fact--> / <!--fact:formal.theorems-->549<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
 | Fuzz targets | <!--fact:fuzz.targets-->21<!--/fact--> Python, plus C++ libFuzzer | [`fuzz/`](fuzz/) |
 | Benchmarks | <!--fact:benchmarks.count-->9<!--/fact--> vs Git LFS, DVC, MLflow | [`BENCHMARKS.md`](development/BENCHMARKS.md) |
 <!-- AV:STATUS_END -->
@@ -447,7 +447,7 @@ with AetherVaultCheckpointer("checkpoints/", tag="experiment-1", dataset_paths="
 
 ## Formal Verification
 
-- The pure decision logic is modeled in Lean 4 + Mathlib under [`formal/`](formal/README.md): <!--fact:formal.specs-->67<!--/fact--> specs, <!--fact:formal.theorems-->544<!--/fact--> theorems.
+- The pure decision logic is modeled in Lean 4 + Mathlib under [`formal/`](formal/README.md): <!--fact:formal.specs-->68<!--/fact--> specs, <!--fact:formal.theorems-->549<!--/fact--> theorems.
 - A function inventory classifies every top-level function as modeled or explained; generated cases run against the real Python and C++.
 - `av prove` builds the specs; `av test --formal` runs the differential, drift, no-`sorry` and inventory tests without Lean.
 - What covers what: [`development/verification.md`](development/verification.md).
@@ -951,6 +951,7 @@ Mount a version of a repository as a folder (AV Driver).
 - **`discard`:** Throw away an overlay's changes.
 - **`mount`:** Mount a version of a repository (or other data) at PATH, as an ordinary folder.
 - **`mounts`:** List the mounts that are active now.
+- **`receipt`:** Write down what a mount served: `av fs receipt PATH`, or check one: `av fs receipt verify FILE`.
 - **`status`:** Show one mount, or all of them.
 - **`unmount`:** Unmount a mount (by path, name or id).
 

@@ -20,6 +20,7 @@ from av_driver.core.files import driver_home
 from av_driver.cache import warm as warm_mod
 from av_driver.compute import pools as pools_mod
 from av_driver.compute import topology as topology_mod
+from av_driver.fs import receipts as receipts_mod
 from av_driver.rules import cpuplan
 from av_driver.tune import select as select_mod
 from av_driver.cache.memory import MemoryCache
@@ -398,6 +399,22 @@ def overlay_commit(target: str, message: str, branch: str | None = None, push: b
 
 def overlay_discard(target: str) -> dict[str, Any]:
     return dict(_call("discard", {"target": target}))
+
+
+def receipt(target: str) -> dict[str, Any]:
+    """What a mount has served so far. After the unmount the mount's id still opens the stored receipt."""
+    stored = driver_home() / "receipts" / f"{Path(target).name}.json"
+    if runtime_mod.running() is None or (stored.is_file() and not any(target in (m["id"], m.get("name"), m["path"]) for m in mounts())):
+        if stored.is_file():
+            return receipts_mod.load(stored)
+    return dict(_call("receipt", {"target": target}))
+
+
+def verify_receipt(path: str, repo_root: str | None = None) -> dict[str, Any]:
+    """Checks a receipt's signature and, with a repository, that its commits hold exactly the files it names."""
+    document = receipts_mod.load(Path(path))
+    repository = storage.open_repository(repo_root) if repo_root else None
+    return receipts_mod.verify(document, repository)
 
 
 def mounts() -> list[dict[str, Any]]:

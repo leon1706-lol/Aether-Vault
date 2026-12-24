@@ -1176,6 +1176,7 @@
    "overlay_commit": "excluded:tested",
    "overlay_diff": "excluded:tested",
    "overlay_discard": "excluded:tested",
+   "receipt": "excluded:io",
    "restart": "excluded:tested",
    "runtime_info": "excluded:io",
    "start": "excluded:tested",
@@ -1184,7 +1185,8 @@
    "switch_off": "excluded:tested",
    "switch_on": "excluded:tested",
    "uninstall": "excluded:io",
-   "unmount": "excluded:io"
+   "unmount": "excluded:io",
+   "verify_receipt": "excluded:io"
   },
   "av_driver.cache.hydrate": {
    "hydrate_local": "excluded:io"
@@ -1336,6 +1338,7 @@
    "mounts_path": "excluded:io",
    "open_repo": "excluded:third-party",
    "read_records": "excluded:tested",
+   "receipt_path": "excluded:io",
    "write_records": "excluded:tested"
   },
   "av_driver.fs.mountpoint": {
@@ -1354,6 +1357,10 @@
    "_parent": "excluded:tested",
    "_pread": "excluded:io",
    "_pwrite": "excluded:io"
+  },
+  "av_driver.fs.receipts": {
+   "load": "excluded:io",
+   "verify": "excluded:tested"
   },
   "av_driver.io.cli_bridge": {
    "download": "excluded:io"
@@ -1471,6 +1478,11 @@
   "av_driver.rules.readplan": {
    "plan_read": "spec:DriverReadPlan"
   },
+  "av_driver.rules.receipt": {
+   "add": "spec:DriverReceipt",
+   "covered": "spec:DriverReceipt",
+   "status": "spec:DriverReceipt"
+  },
   "av_driver.rules.retry": {
    "ceiling": "spec:DriverRetry",
    "retryable": "spec:DriverRetry",
@@ -1556,10 +1568,12 @@
    "open_repository": "excluded:io",
    "pieces_of": "excluded:tested",
    "prefer_ungroup": "excluded:tested",
+   "sign_document": "excluded:io",
    "snapshot_from_commit": "excluded:tested",
    "ungroup": "excluded:tested",
    "ungroup_backends": "excluded:tested",
    "user_runtime_dir": "excluded:io",
+   "verify_document": "excluded:tested",
    "verify_file": "excluded:io"
   },
   "av_server.access": {

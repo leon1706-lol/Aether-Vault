@@ -134,6 +134,46 @@ def fs_status(target) -> None:
     _show({"mounts": data}, "fs status", lines)
 
 
+@fs.command("receipt")
+@click.argument("target")
+@click.argument("file", required=False)
+@click.option("--output-file", "-o", "out", default=None, help="Write the receipt to this file.")
+@click.option("--sign", is_flag=True, help="Fail when the repository has no signing key (it is signed anyway when there is one).")
+@click.option("--repo", default=None, help="With verify: the repository to check the files against.")
+def fs_receipt(target, file, out, sign, repo) -> None:
+    """Write down what a mount served: `av fs receipt PATH`, or check one: `av fs receipt verify FILE`."""
+    api = require_driver()
+    import json as _json
+    import os as _os
+
+    if target == "verify" and file:
+        result = _guard(lambda: api.verify_receipt(file, repo))
+        lines = [f"{'Valid' if result['ok'] else 'NOT valid'}: {result['files']} files, signature {result['signature']}",
+                 *result["problems"]]
+        if not result["ok"]:
+            fail(None, "integrity_failed", "; ".join(result["problems"]))
+        _show(result, "fs receipt", lines)
+        return
+    if file:
+        fail(None, "validation", "use: av fs receipt PATH, or av fs receipt verify FILE")
+    document = _guard(lambda: api.receipt(target))
+    root = document.get("repository")
+    if root and _os.path.isdir(root) and "signature" not in document:
+        from av_sdk import storage
+
+        signature = storage.sign_document(document, root)
+        if signature is not None:
+            document = {**document, "signature": signature}
+    if sign and "signature" not in document:
+        fail(None, "validation", "there is no signing key: create one with `av registry keygen`")
+    if out:
+        with open(out, "w", encoding="utf-8", newline="\n") as handle:
+            _json.dump(document, handle, indent=2, sort_keys=True)
+    lines = [f"{f['read']:<7} {f['path']}  {f['hash'][:12]}" for f in document["files"]] or ["Nothing has been read."]
+    lines.append("signed" if "signature" in document else "not signed")
+    _show(document, "fs receipt", lines)
+
+
 @fs.command("diff")
 @click.argument("target")
 def fs_diff(target) -> None:

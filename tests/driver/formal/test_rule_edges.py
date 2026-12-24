@@ -280,3 +280,11 @@ def test_history_edges():
     assert history.encode("a b") == "a b" and history.encode("lpt9") == "%6Cpt9" and history.encode("lpt10") == "lpt10"
     assert history.encode(chr(127)) == "%7F" and history.encode(chr(31) + "a") == "%1Fa" and history.encode("a.") == "a%2E"
     assert history.folders(["a", "A", "a~1"], True) == ["a~", "A~1", "a%7E1"]
+
+
+def test_receipt_edges():
+    from av_driver.rules import receipt
+
+    assert receipt.add([(2, 4)], 3, 3) == [(2, 4)] and receipt.add([(5, 6)], 1, 2) == [(1, 2), (5, 6)]
+    assert receipt.add([(1, 2)], 2, 3) == [(1, 3)] and receipt.add([(1, 2), (4, 5), (8, 9)], 2, 8) == [(1, 9)]
+    assert receipt.status([], 0) == "full" and receipt.status([(0, 3)], 4) == "partial"

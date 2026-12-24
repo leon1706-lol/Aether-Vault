@@ -132,6 +132,22 @@ def gguf_tensors(header: bytes) -> tuple[int, list[tuple[str, str, tuple[int, ..
                    for name, kind, shape, offset in found]
 
 
+def sign_document(document: Mapping[str, object], root: str | os.PathLike[str]) -> dict[str, object] | None:
+    """A signature over `document` with the repository's signing key, or None when it has none (signing is opt-in)."""
+    from av_cli import casobj
+
+    signature = casobj.sign_object(dict(document), Path(root))
+    return None if signature is None else dict(signature)
+
+
+def verify_document(document: Mapping[str, object]) -> tuple[bool, str]:
+    """(valid, reason) for a document carrying a `signature` made by `sign_document`."""
+    from av_cli import casobj
+
+    ok, reason = casobj.verify_object(dict(document))
+    return bool(ok), str(reason)
+
+
 def hardware_facts() -> dict[str, Any]:
     """What `av hardware show` reports: system, processor, memory, graphics card, tools."""
     from av_cli import machine
@@ -752,7 +768,7 @@ __all__ = [
     "CONTRACT_VERSION", "StorageError", "cover_problem", "CancelToken", "Piece", "FileEntry", "Snapshot", "Capabilities",
     "ObjectSource", "LocalObjects", "Repository", "open_repository", "RemoteObjects", "RemoteRepository", "open_remote",
     "credential_for", "frame_encode", "frame_decode", "user_runtime_dir", "pieces_of", "snapshot_from_commit", "verify_file",
-    "gguf_tensors", "hardware_facts", "available_memory_mb", "ungroup", "ungroup_backends", "prefer_ungroup",
+    "gguf_tensors", "hardware_facts", "available_memory_mb", "ungroup", "ungroup_backends", "prefer_ungroup", "sign_document", "verify_document",
 ]
 
 

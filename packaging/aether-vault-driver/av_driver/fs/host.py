@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from av_driver.cache.ranged import RangedReader
 from av_driver.cache.service import ObjectService
 from av_driver.errors import DriverError
+from av_driver.fs.receipts import Receipt
 from av_driver.fs.tree import DIR, FILE, Node, Tree
 from av_driver.rules import mountstate, readplan
 from av_sdk.storage import FileEntry, Snapshot
@@ -34,6 +35,7 @@ class MountHost:
     def __init__(self, snapshot: Snapshot, service: ObjectService, ranged: RangedReader | None = None,
                  on_idle: Callable[[], None] | None = None) -> None:
         self.snapshot, self.service, self.ranged = snapshot, service, ranged
+        self.receipt: Receipt | None = None
         self.tree = Tree.from_snapshot(snapshot)
         self.state = mountstate.ACTIVE
         self._lock = threading.Lock()
@@ -116,13 +118,19 @@ class MountHost:
         try:
             node = self.node(ino)
             assert node is not None and node.entry is not None
-            return self._read(node.entry, max(0, offset), max(0, length))
+            data = self._read(node.entry, max(0, offset), max(0, length))
+            if self.receipt is not None:
+                self.receipt.note(self._commit_of(ino), node.entry, max(0, offset), len(data))
+            return data
         finally:
             with self._lock:
                 self._running -= 1
                 idle = self._running == 0
             if idle and self._on_idle is not None:
                 self._on_idle()
+
+    def _commit_of(self, ino: int) -> str:
+        return self.snapshot.commit
 
     def _read(self, entry: FileEntry, offset: int, length: int) -> bytes:
         if offset >= entry.size or length == 0:

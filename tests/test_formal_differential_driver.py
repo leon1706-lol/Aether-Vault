@@ -388,3 +388,21 @@ def test_driver_history_matches_the_lean_model():
         # the model folds ASCII only; casefold may merge more, never less
         assert len(set(seen)) == len(seen), (index, g)
     assert any("~" in f for c in cases for f in c["expected"]["folders"])
+
+
+def test_driver_receipt_matches_the_lean_model():
+    from av_driver.rules import receipt
+
+    cases = load_cases("driver_receipt")["cases"]
+    assert len(cases) >= 2000
+    seen = set()
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        ranges: list = []
+        for start, end in g["steps"]:
+            ranges = receipt.add(ranges, start, end)
+        assert [list(r) for r in ranges] == want["ranges"], (index, g)
+        assert receipt.status(ranges, g["size"]) == want["status"], (index, g)
+        assert receipt.covered(ranges) == len({x for s, e in g["steps"] for x in range(s, e)}), (index, g)
+        seen.add(want["status"])
+    assert seen == {"full", "partial", "none"}

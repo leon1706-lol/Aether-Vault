@@ -23,6 +23,7 @@ from av_driver.fs.adapters import Adapter, default_adapter
 from av_driver.fs.history import HistoryHost
 from av_driver.fs.host import MountHost
 from av_driver.fs.overlay import Overlay
+from av_driver.fs.receipts import Receipt
 from av_driver.io.engine import Engine
 from av_sdk import storage
 
@@ -31,6 +32,10 @@ MOUNTS_VERSION = 1
 
 def mounts_path() -> Path:
     return driver_home() / "mounts.json"
+
+
+def receipt_path(mount_id: str) -> Path:
+    return driver_home() / "receipts" / f"{mount_id}.json"
 
 
 def read_records() -> list[dict[str, Any]]:
@@ -140,6 +145,10 @@ class MountManager:
                   "repo": repo.get("root") or repo.get("url"), "project": repo.get("project"), "ref": ref,
                   "commit": host.snapshot.commit, "mode": mode, "adapter": adapter.name, "renamed": renamed,
                   "limits": list(getattr(adapter, "limits", ())), "started": time.time()}
+        host.receipt = Receipt(receipt_path(mount_id), {"mount": mount_id, "repository": record["repo"], "project": record["project"],
+                                                        "ref": ref, "commit": record["commit"], "name": record["name"],
+                                                        "labels": record["labels"], "workload": spec.get("workload"),
+                                                        "started": record["started"]})
         mounted = Mounted(record, host, engine, cache, repository, adapter)
         mounted.local_root = repo.get("root") if repo.get("kind") == "local" else spec.get("into")
 
@@ -240,7 +249,15 @@ class MountManager:
             self._mounted.pop(mount_id, None)
         write_records([r for r in read_records() if r.get("id") != mount_id])
 
+    def receipt(self, key: str) -> dict[str, Any]:
+        mounted = self._find(key)
+        assert mounted.host.receipt is not None
+        mounted.host.receipt.flush()
+        return mounted.host.receipt.document()
+
     def _cleanup(self, mounted: Mounted) -> None:
+        if mounted.host.receipt is not None:
+            mounted.host.receipt.flush(complete=mounted.error is None)
         self._forget(mounted.record["id"], mounted)
         mounted.engine.close()
         mounted.cache.close()

@@ -62,6 +62,7 @@ import AetherVaultFormal.DriverTune
 import AetherVaultFormal.DriverCpuPlan
 import AetherVaultFormal.ObjectCodec
 import AetherVaultFormal.DriverHistory
+import AetherVaultFormal.DriverReceipt
 import AetherVaultFormal.DriverPinned
 import AetherVaultFormal.DriverUnmount
 import AetherVaultFormal.DriverOverlay

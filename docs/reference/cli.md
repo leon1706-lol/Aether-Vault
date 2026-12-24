@@ -2820,6 +2820,7 @@ Commands:
   discard  Throw away an overlay's changes.
   mount    Mount a version of a repository (or other data) at PATH, as an ordinary folder.
   mounts   List the mounts that are active now.
+  receipt  Write down what a mount served: `av fs receipt PATH`, or check one: `av fs receipt...
   status   Show one mount, or all of them.
   unmount  Unmount a mount (by path, name or id).
 ```
@@ -2917,6 +2918,23 @@ Usage: av fs mounts [OPTIONS]
 
 Options:
   --help  Show this message and exit.
+```
+
+### `av fs receipt`
+
+Edition: AV Lite
+
+```text
+Usage: av fs receipt [OPTIONS] TARGET [FILE]
+
+  Write down what a mount served: `av fs receipt PATH`, or check one: `av fs receipt verify FILE`.
+
+Options:
+  -o, --output-file TEXT  Write the receipt to this file.
+  --sign                  Fail when the repository has no signing key (it is signed anyway when
+                          there is one).
+  --repo TEXT             With verify: the repository to check the files against.
+  --help                  Show this message and exit.
 ```
 
 ### `av fs status`

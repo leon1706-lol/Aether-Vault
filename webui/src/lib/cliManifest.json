@@ -5421,6 +5421,61 @@
   {
    "path": [
     "fs",
+    "receipt"
+   ],
+   "help": "Write down what a mount served: `av fs receipt PATH`, or check one: `av fs receipt verify FILE`.",
+   "params": [
+    {
+     "name": "target",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "file",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": false
+    },
+    {
+     "name": "out",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--output-file",
+     "help": "Write the receipt to this file."
+    },
+    {
+     "name": "sign",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--sign",
+     "help": "Fail when the repository has no signing key (it is signed anyway when there is one)."
+    },
+    {
+     "name": "repo",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--repo",
+     "help": "With verify: the repository to check the files against."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "fs",
     "status"
    ],
    "help": "Show one mount, or all of them.",

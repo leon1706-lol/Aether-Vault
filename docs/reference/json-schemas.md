@@ -751,6 +751,154 @@ Length-prefixed JSON frames (the daemon's framing) over loopback TCP. `mac` is h
     }
     ```
 
+## `driver-receipt-1.0`
+
+Proves what the mount handed out, not what a program did with it. `complete` is false for a running or crashed mount.
+
+??? note "Raw schema"
+
+    ```json
+    {
+      "$id": "driver-receipt-1.0",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "description": "Proves what the mount handed out, not what a program did with it. `complete` is false for a running or crashed mount.",
+      "properties": {
+        "commit": {
+          "type": "string"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "files": {
+          "items": {
+            "properties": {
+              "bytes": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "commit": {
+                "type": "string"
+              },
+              "first": {
+                "type": "number"
+              },
+              "hash": {
+                "type": "string"
+              },
+              "last": {
+                "type": "number"
+              },
+              "path": {
+                "type": "string"
+              },
+              "ranges": {
+                "items": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "read": {
+                "enum": [
+                  "full",
+                  "partial"
+                ]
+              },
+              "size": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "commit",
+              "path",
+              "hash",
+              "size",
+              "read",
+              "bytes"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "labels": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "mount": {
+          "type": "string"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "project": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repository": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema": {
+          "const": "driver-receipt-1.0"
+        },
+        "signature": {
+          "required": [
+            "algo",
+            "public_key",
+            "sig"
+          ],
+          "type": "object"
+        },
+        "started": {
+          "type": "number"
+        },
+        "version": {
+          "const": 1
+        },
+        "workload": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "written": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "version",
+        "schema",
+        "mount",
+        "repository",
+        "commit",
+        "complete",
+        "files"
+      ],
+      "title": "What an AV Driver mount served",
+      "type": "object"
+    }
+    ```
+
 ## `envelope-1.0`
 
 The one response shape every `av --output json <command>` invocation returns, built by python/av_cli/core.py::json_envelope(). See docs/agents/contracts.md.

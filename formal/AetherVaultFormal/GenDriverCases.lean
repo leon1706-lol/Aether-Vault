@@ -28,6 +28,7 @@ import AetherVaultFormal.DriverTune
 import AetherVaultFormal.DriverCpuPlan
 import AetherVaultFormal.ObjectCodec
 import AetherVaultFormal.DriverHistory
+import AetherVaultFormal.DriverReceipt
 import Lean.Data.Json
 
 /-!
@@ -791,13 +792,34 @@ def historyCases : Gen Json := do
         ("folders", toJson ((DriverHistory.folders fold encoded).map String.ofList))])]]
   return file "driver_history" ["AetherVaultFormal/DriverHistory.lean"] cases
 
+/-! ### driver_receipt -/
+
+def receiptCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:2500] do
+    let size ← nextNat 30
+    let count ← nextNat 8
+    let mut ranges : DriverReceipt.Ranges := []
+    let mut steps : List (List Nat) := []
+    for _ in [0:count] do
+      let s ← nextNat (size + 1)
+      let l ← nextNat 9
+      let e := min (s + l) size
+      steps := steps ++ [[s, e]]
+      ranges := DriverReceipt.add ranges s e
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("size", toJson size), ("steps", toJson steps)]),
+      ("expected", Json.mkObj [("ranges", toJson (ranges.map (fun r => [r.1, r.2]))),
+        ("status", toJson (DriverReceipt.status ranges size))])]]
+  return file "driver_receipt" ["AetherVaultFormal/DriverReceipt.lean"] cases
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
    ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases),
    ("driver_retry", retryCases), ("driver_bandwidth", bandwidthCases),
    ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases),
    ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases), ("driver_readahead", readaheadCases), ("driver_pinned", pinnedCases), ("driver_unmount", unmountCases), ("driver_overlay", overlayCases), ("driver_journal", journalCases),
-   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases), ("driver_history", historyCases)]
+   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases), ("driver_history", historyCases), ("driver_receipt", receiptCases)]
 
 end AetherVaultFormal.GenDriverCases
 
