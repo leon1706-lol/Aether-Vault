@@ -148,8 +148,14 @@ class Overlay(MountHost):
         self._apply(op)
         self.last_change = time.time()
 
+    def _there(self, path: str) -> bool:
+        return path in self.view or path in self.dirs or any(p.startswith(path + "/") for p in self.view)
+
     def _apply(self, op: dict[str, Any]) -> None:
         kind = op["t"]
+        # a base can lose a file between runs (a data source changed): replaying a step on it changes nothing
+        if kind in ("delete", "rename") and not self._there(op["path"] if kind == "delete" else op["src"]):
+            return
         if kind == "write":
             self.view[op["path"]] = ("u", op["fid"])
             self._link(op["path"])
@@ -300,7 +306,7 @@ class Overlay(MountHost):
         with open(target, "wb") as out:
             offset = 0
             while offset < entry.size:
-                data = MountHost._read(self, entry, offset, CHUNK)
+                data = self._read(entry, offset, CHUNK)
                 out.write(data)
                 offset += len(data)
             out.flush()
@@ -537,6 +543,11 @@ class Overlay(MountHost):
 
     # -- committing part of the folder (checkpoint folders) ----------------------------------------------------
 
+    def materialize(self, path: str) -> None:
+        """A renamed or unchanged base file gets its own copy, so its content can be sent somewhere else."""
+        with self._oplock:
+            self._copy_up(path)
+
     def upper_states(self) -> dict[str, tuple[int, float, str]]:
         """path -> (open handles, seconds since the last write, version) of every file written here."""
         with self._oplock:
@@ -573,7 +584,7 @@ class Overlay(MountHost):
             keep = {p: ref for p, ref in self.view.items()
                     if (ref[0] == "u" and (p not in committed or states[p][2] != committed[p] or str(ref[1]) in writing))
                     or (ref[0] == "b" and ref[1] != p and p not in committed)}
-            removed = [p for p in self.snapshot.files if p not in self.view]
+            removed = [p for p in self.snapshot.files if p not in self.view and p not in committed]
             empty = [d for d in self.dirs if d and not any(p.startswith(d + "/") for p in self.view)]
             modes = dict(self.modes)
             self.snapshot, self.tree = snapshot, Tree.from_snapshot(snapshot)

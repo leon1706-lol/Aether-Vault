@@ -61,6 +61,7 @@ def fs() -> None:
 @click.option("--settle", type=click.FloatRange(min=0), default=None, help="With --checkpoints: seconds a file must be unchanged.")
 @click.option("--diff", default=None, metavar="A..B", help="Show only what changed between two versions.")
 @click.option("--source", default=None, metavar="URL", help="Mount data that is not in a repository (s3://, az://, gs://, https://, or a folder).")
+@click.option("--allow-private", is_flag=True, help="With --source: the address may be an internal one.")
 @click.option("--layout", type=click.Choice(["huggingface", "comfyui", "ollama"]), default=None, help="Show the version the way an app expects it.")
 @click.option("--layout-name", default=None, help="With --layout: the model's name in the app (Hugging Face: org--model).")
 @click.option("--workload", default=None, help="The workload this mount is for: it takes the workload's limits.")
@@ -82,7 +83,7 @@ def fs() -> None:
 @click.pass_context
 def fs_mount(ctx, path, repo, ref, mode, all_versions, checkpoints, settle, diff, source, layout, layout_name, workload, guarantee, adapter, allow_unverified_commit,
              name, labels, archives, rename_conflicts, cache_limit, bandwidth, system, temporary, sync, profile_name,
-             allow_protected, unsent_limit) -> None:
+             allow_protected, unsent_limit, allow_private) -> None:
     """Mount a version of a repository (or other data) at PATH, as an ordinary folder."""
     options = dict(ref=ref, mode=mode, all_versions=all_versions, checkpoints=checkpoints, diff=diff, source=source, layout=layout,
                    guarantee=guarantee, adapter=adapter, allow_unverified_commit=allow_unverified_commit)
@@ -94,6 +95,10 @@ def fs_mount(ctx, path, repo, ref, mode, all_versions, checkpoints, settle, diff
             fail(None, "validation", f"--label needs KEY=VALUE with a simple key, got '{label}'")
     if not repo and not source:
         fail(None, "validation", "--repo is required (a folder, remote://NAME, or use --source)")
+    if repo and source:
+        fail(None, "validation", "--source shows data outside a repository: not together with --repo")
+    if allow_private and not source:
+        fail(None, "validation", "--allow-private belongs to --source")
     api = require_driver()
     local_root = repo if repo and "://" not in repo else None
     from .driver_repo import remote_spec
@@ -115,8 +120,11 @@ def fs_mount(ctx, path, repo, ref, mode, all_versions, checkpoints, settle, diff
                                                          "cache_limit": cache_limit, "bandwidth": bandwidth, "system": system,
                                                          "temporary": temporary, "sync": sync, "settle": settle,
                                                          "layout_name": layout_name, "workload": workload,
+                                                         "allow_private": allow_private,
                                                          "allow_protected": allow_protected, "unsent_limit": unsent_limit}))
     lines = [f"Mounted {path}"]
+    if data.get("note"):
+        lines.append(f"This is {data['note']}: there is no commit behind it.")
     if data.get("missing"):
         lines.append(f"Not on this computer, so not readable while offline: {data['missing']} file(s)")
         lines += [f"  {name}" for name in data["missing_files"][:20]]
@@ -153,11 +161,39 @@ def fs_sync(target, wait) -> None:
     _show(data, "fs sync", _writeback_lines(data).strip().split("\n"))
 
 
+@fs.command("refresh")
+@click.argument("target")
+def fs_refresh(target) -> None:
+    """Look the ref (or the source's listing) up again. Refused while files of the mount are open."""
+    api = require_driver()
+    data = _guard(lambda: api.refresh(target))
+    now = data["commit"][:12] or data["ref"]
+    line = f"Refreshed {data['path']}: {now}" + (" (unchanged)" if data["commit"] and data["commit"] == data["previous_commit"] else "")
+    _show(data, "fs refresh", [line])
+
+
+@fs.command("adopt")
+@click.argument("target")
+@click.option("--into", required=True, metavar="REPO", help="The local repository that gets the commit.")
+@click.option("-m", "--message", required=True)
+@click.option("--branch", default=None, help="Default: adopt/NAME. The checked-out branch is refused.")
+@click.option("--push", is_flag=True, help="Send the commit to the registry.")
+def fs_adopt(target, into, message, branch, push) -> None:
+    """Commit a data folder (`fs mount --source`) into a repository."""
+    api = require_driver()
+    data = _guard(lambda: api.adopt(target, into, message, branch, push))
+    _show(data, "fs adopt", [f"Committed {data['files']} file(s) as {data['commit'][:12]} on {data['branch']}"])
+
+
 def _writeback_lines(status) -> str:
     if not status:
         return ""
-    lines = (f"\n  write-back to {status['branch']}: {len(status['local'])} file(s) not committed, "
-             f"{status['unsent_commits']} commit(s) not sent" + ("" if status["online"] else " (offline)"))
+    if "branch" in status:
+        lines = (f"\n  write-back to {status['branch']}: {len(status['local'])} file(s) not committed, "
+                 f"{status['unsent_commits']} commit(s) not sent")
+    else:  # a data folder: no commits
+        lines = f"\n  write-back to the source: {len(status['local'])} file(s) not uploaded, {status['uploaded']} uploaded"
+    lines += "" if status["online"] else " (offline)"
     lines += "".join(f"\n  conflict: {c['message']}" for c in status["conflicts"])
     return lines + (f"\n  last problem: {status['last_error']}" if status["last_error"] else "")
 

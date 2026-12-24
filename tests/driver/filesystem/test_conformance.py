@@ -68,13 +68,25 @@ def committed(tmp_path_factory):
     return repo, files
 
 
-@pytest.fixture(params=ADAPTERS)
-def mounted(request, committed, tmp_path_factory, monkeypatch):
+@pytest.fixture(scope="module")
+def plain_folder(committed, tmp_path_factory):
+    """The same files outside any repository: a data source."""
+    folder = tmp_path_factory.mktemp("plain")
+    for name, data in committed[1].items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_bytes(data)
+    return folder
+
+
+@pytest.fixture(params=[(adapter, kind) for adapter in ADAPTERS for kind in ("version", "source")], ids="-".join)
+def mounted(request, committed, plain_folder, tmp_path_factory, monkeypatch):
     repo, files = committed
+    adapter, kind = request.param
     monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path_factory.mktemp("home")))
     point = tmp_path_factory.mktemp("point")
-    manager = MountManager(default_adapter(request.param), wait=30)
-    manager.mount({"path": str(point), "repo": {"kind": "local", "root": str(repo)}, "name": "c"})
+    manager = MountManager(default_adapter(adapter), wait=30)
+    what = {"repo": {"kind": "local", "root": str(repo)}} if kind == "version" else {"source": str(plain_folder)}
+    manager.mount({"path": str(point), "name": "c", **what})
     yield manager, point, files, repo
     manager.unmount_all()
 
@@ -169,7 +181,9 @@ def test_errors_are_the_ordinary_ones(mounted):
 
 
 def test_a_branch_that_moves_never_changes_an_open_file(mounted, monkeypatch):
-    _manager, point, files, repo = mounted
+    manager, point, files, repo = mounted
+    if manager.record("c")["commit"] == "":
+        pytest.skip("a data source has no branch; a changed source file is refused (tests/driver/lake)")
     before = files["many/0001.txt"]
     with open(point / "many" / "0001.txt", "rb", buffering=0) as handle:
         monkeypatch.chdir(repo)

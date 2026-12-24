@@ -7048,6 +7048,63 @@
   {
    "path": [
     "fs",
+    "adopt"
+   ],
+   "help": "Commit a data folder (`fs mount --source`) into a repository.",
+   "params": [
+    {
+     "name": "target",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "into",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--into",
+     "help": "The local repository that gets the commit."
+    },
+    {
+     "name": "message",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--message",
+     "help": ""
+    },
+    {
+     "name": "branch",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--branch",
+     "help": "Default: adopt/NAME. The checked-out branch is refused."
+    },
+    {
+     "name": "push",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--push",
+     "help": "Send the commit to the registry."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "fs",
     "commit"
    ],
    "help": "Turn an overlay's changes into one commit; the overlay then starts clean on it.",
@@ -7243,6 +7300,15 @@
      "multiple": false,
      "flag": "--source",
      "help": "Mount data that is not in a repository (s3://, az://, gs://, https://, or a folder)."
+    },
+    {
+     "name": "allow_private",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--allow-private",
+     "help": "With --source: the address may be an internal one."
     },
     {
      "name": "layout",
@@ -7509,6 +7575,27 @@
      "multiple": false,
      "flag": "--repo",
      "help": "With verify: the repository to check the files against."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "fs",
+    "refresh"
+   ],
+   "help": "Look the ref (or the source's listing) up again.",
+   "params": [
+    {
+     "name": "target",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
     }
    ],
    "destructive": false,

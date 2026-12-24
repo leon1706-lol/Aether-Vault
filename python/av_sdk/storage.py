@@ -326,6 +326,13 @@ def workload_may_read(url: str, credential: str, commit: str, digest: str) -> bo
     return answer.status_code == 200
 
 
+def data_sources() -> Any:
+    """The sources of data that is not in a repository (folders, S3, Azure, GCS, HTTP): `av_cli.remotes_io`."""
+    from av_cli import remotes_io
+
+    return remotes_io
+
+
 def fabric_authority() -> Any:
     """What a cache fabric's authority does: certificates and grants (`av_sdk.fabric`)."""
     from av_sdk import fabric

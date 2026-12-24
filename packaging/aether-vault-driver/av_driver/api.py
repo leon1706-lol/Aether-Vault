@@ -511,11 +511,18 @@ def mount(path: str, repo_root: str | None = None, **options: Any) -> dict[str, 
         raise DriverError("module_disabled", "the fs module is not enabled. Enable it with: av driver enable fs")
     if not any(filesystem_drivers().values()):
         raise DriverError("driver_required", "no filesystem driver is installed. Install it with: av driver install --filesystem")
-    repo = options.get("repo")
-    if not repo:
-        raise DriverError("validation", "a mount needs --repo")
-    spec = {"path": path, "repo": _repo_spec(str(repo), options.get("repo_spec")),
-            **{k: v for k, v in options.items() if k not in ("repo", "repo_spec")}}
+    repo, source = options.get("repo"), options.get("source")
+    if not repo and not source:
+        raise DriverError("validation", "a mount needs --repo or --source")
+    spec = {"path": os.path.abspath(path),
+            **{k: v for k, v in options.items() if k not in ("repo", "repo_spec", "source", "allow_private")}}
+    if source:
+        # the runtime is another process: it gets this program's credentials over the authenticated channel, in memory only
+        names = storage.data_sources().VARIABLES
+        spec.update(source=source if "://" in source else os.path.abspath(source), allow_private=bool(options.get("allow_private")),
+                    env={name: os.environ[name] for name in names if os.environ.get(name)})
+    else:
+        spec["repo"] = _repo_spec(str(repo), options.get("repo_spec"))
     runtime_mod.ensure_runtime()
     from av_driver.core import ipc
 
@@ -565,6 +572,17 @@ def overlay_commit(target: str, message: str, branch: str | None = None, push: b
 def sync(target: str) -> dict[str, Any]:
     """Commits and sends what a write-back mount holds, now."""
     return dict(_call("sync", {"target": target}, 620))
+
+
+def refresh(target: str) -> dict[str, Any]:
+    """Looks the ref or the source's listing up again; refused while files of the mount are open."""
+    return dict(_call("refresh", {"target": target}, 130))
+
+
+def adopt(target: str, into: str, message: str, branch: str | None = None, push: bool = False) -> dict[str, Any]:
+    """Commits a data folder into a repository."""
+    return dict(_call("adopt", {"target": target, "into": os.path.abspath(into), "message": message, "branch": branch,
+                                "push": push}, 3600))
 
 
 def overlay_discard(target: str) -> dict[str, Any]:

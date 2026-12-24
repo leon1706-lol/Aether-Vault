@@ -757,3 +757,16 @@ def test_driver_writeback_matches_the_lean_model():
         assert writeback.due(given["quiet"], given["settle"], given["pending"], given["group"]) == expected["due"], (index, given)
         assert writeback.may_write(given["unsent"], given["incoming"], given["limit"]) == expected["write"], (index, given)
         assert writeback.advance(given["state"], given["event"]) == expected["advance"], (index, given)
+
+
+def test_driver_lake_matches_the_lean_model():
+    from av_driver.rules import lake
+
+    cases = load_cases("driver_lake")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        given, expected = case["input"], case["expected"]
+        assert lake.may_serve(given["pinned"], given["now"]) == expected["serve"], (index, given)
+        assert lake.may_upload(given["seen"], given["current"]) == expected["upload"], (index, given)
+        assert lake.record_holds(given["seen"], given["now"]) == expected["record"], (index, given)
+        assert lake.conflict_name(given["path"], "S") == expected["conflict"], (index, given)

@@ -383,6 +383,10 @@
       "tried": 18,
       "survivors": []
     },
+    "packaging/aether-vault-driver/av_driver/rules/lake.py": {
+      "tried": 7,
+      "survivors": []
+    },
     "packaging/aether-vault-driver/av_driver/rules/urls.py": {
       "tried": 40,
       "survivors": []

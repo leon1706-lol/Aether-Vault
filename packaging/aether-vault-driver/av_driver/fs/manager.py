@@ -173,9 +173,11 @@ class Mounted:
     def __init__(self, record: dict[str, Any], host: MountHost, engine: Engine, cache: Cache, repository: Any, adapter: Adapter) -> None:
         self.record, self.host, self.engine, self.cache, self.repository, self.adapter = record, host, engine, cache, repository, adapter
         self.local_root: str | None = None
+        self.spec: dict[str, Any] | None = None  # in memory only: it can hold credentials
+        self.on_close: Callable[[], None] = lambda: None
         self.close_cache: Callable[[], None] = cache.close
         self.limit_scope = ""  # the reader that carries this mount's own cache cap
-        self.committer: checkpoints.Committer | writeback.Writer | None = None
+        self.committer: Any = None
         self.workload = ""
         self.predicted: list[str] = []
         self.thread: threading.Thread | None = None
@@ -204,6 +206,10 @@ class MountManager:
             return len(self._mounted)
 
     def mount(self, spec: dict[str, Any]) -> dict[str, Any]:
+        if spec.get("source"):
+            from av_driver.lake import mounting
+
+            return mounting.mount(self, spec)
         path = str(spec["path"])
         repo = spec["repo"]
         problem = mountpoint.problem(path, repo.get("root") if repo.get("kind") == "local" else None)
@@ -384,26 +390,7 @@ class MountManager:
         mounted.limit_scope = scope if cache_bytes is not None else ""
         mounted.local_root = repo.get("root") if repo.get("kind") == "local" else spec.get("into")
 
-        def run() -> None:
-            try:
-                adapter.serve(host, record["path"], mounted.ready.set)
-            except BaseException as exc:  # reported to the caller waiting below, or logged if the mount was already up
-                mounted.error = exc
-            finally:
-                mounted.ready.set()
-                self._forget(record["id"], mounted)
-
-        mounted.thread = threading.Thread(target=run, name=f"avfs-{record['id']}", daemon=True)
-        with self._lock:
-            self._mounted[record["id"]] = mounted
-        mounted.thread.start()
-        mounted.ready.wait(self._wait)
-        if mounted.error is not None or not mounted.thread.is_alive():
-            self._cleanup(mounted)
-            raise DriverError("mount_failed", f"could not mount {path}: {mounted.error or 'the adapter ended at once'}")
-        if not mounted.ready.is_set():
-            self.unmount(record["id"])
-            raise DriverError("mount_failed", f"{path} did not become ready in {self._wait:.0f}s")
+        self.serve(mounted)
         if record.get("audited"):
             report(repository, "mount", record)
         if branch:
@@ -433,9 +420,64 @@ class MountManager:
             mounted.committer.start()
         if repo.get("kind") == "local":
             repair.remember(str(repo["root"]))
-        records = [r for r in read_records() if r["path"] != record["path"]] + [record]
-        write_records(records)
+        mounted.spec = dict(spec)
+        return self.listed(record)
+
+    def serve(self, mounted: Mounted) -> None:
+        """Starts the adapter's thread and returns once the folder is there, or raises after taking everything down."""
+        record, path = mounted.record, mounted.record["path"]
+
+        def run() -> None:
+            try:
+                mounted.adapter.serve(mounted.host, path, mounted.ready.set)
+            except BaseException as exc:  # reported to the caller waiting below, or logged if the mount was already up
+                mounted.error = exc
+            finally:
+                mounted.ready.set()
+                self._forget(record["id"], mounted)
+
+        mounted.thread = threading.Thread(target=run, name=f"avfs-{record['id']}", daemon=True)
+        with self._lock:
+            self._mounted[record["id"]] = mounted
+        mounted.thread.start()
+        mounted.ready.wait(self._wait)
+        if mounted.error is not None or not mounted.thread.is_alive():
+            self._cleanup(mounted)
+            raise DriverError("mount_failed", f"could not mount {path}: {mounted.error or 'the adapter ended at once'}")
+        if not mounted.ready.is_set():
+            self.unmount(record["id"])
+            raise DriverError("mount_failed", f"{path} did not become ready in {self._wait:.0f}s")
+
+    def listed(self, record: dict[str, Any]) -> dict[str, Any]:
+        write_records([r for r in read_records() if r["path"] != record["path"]] + [record])
         return record
+
+    def refusals(self, spec: dict[str, Any]) -> Adapter:
+        """What every kind of mount checks first; returns the adapter that will serve it."""
+        adapter = self._adapter or default_adapter(spec.get("adapter"))
+        if adapter is None:
+            raise DriverError("driver_required", "no filesystem driver is installed. Install it with: av driver install --filesystem")
+        if spec.get("mode", "read-only") != "read-only" and not getattr(adapter, "writable", True):
+            raise DriverError("mount_failed", f"{adapter.name} mounts are read-only: use the default adapter for an overlay")
+        with self._lock:
+            if any(m.record["path"] == str(spec["path"]) or (spec.get("name") and m.record.get("name") == spec["name"])
+                   for m in self._mounted.values()):
+                raise DriverError("name_conflict", f"{spec.get('name') or spec['path']} is already mounted")
+        return adapter
+
+    def refresh(self, key: str) -> dict[str, Any]:
+        """The ref or listing is looked up again: the folder is taken down and put back, so nothing changes under an open file."""
+        mounted = self._find(key)
+        if mounted.host.open_count():
+            raise DriverError("validation", f"{mounted.host.open_count()} file(s) are open in {mounted.record['path']}: close them first")
+        if isinstance(mounted.host, Overlay) and mounted.host.dirty() and mounted.committer is None:
+            raise DriverError("validation", "the folder has changes: commit or discard them before refreshing")
+        if mounted.spec is None:  # pragma: no cover - every mount made by this manager keeps its spec
+            raise DriverError("validation", "this mount cannot be refreshed")
+        spec, before = mounted.spec, mounted.record["commit"]
+        self.unmount(mounted.record["id"])
+        record = self.mount(spec)
+        return {**record, "previous_commit": before}
 
     def _find(self, key: str) -> Mounted:
         with self._lock:
@@ -452,10 +494,10 @@ class MountManager:
     def sync(self, key: str) -> dict[str, Any]:
         """Commits what is finished and sends it now; says what is left."""
         mounted = self._find(key)
-        if not isinstance(mounted.committer, writeback.Writer):
+        if mounted.committer is None or not hasattr(mounted.committer, "sync_file"):
             raise DriverError("validation", f"{key} is not a write-back mount")
         mounted.committer.run_once(final=True)
-        return mounted.committer.status()
+        return dict(mounted.committer.status())
 
     def renew(self, key: str, credential: str) -> None:
         """A new short-lived credential for a mount of a registry project."""
@@ -467,7 +509,7 @@ class MountManager:
         left: dict[str, Any] = {}
         if mounted.committer is not None:
             mounted.committer.stop(final=not discard)
-            if isinstance(mounted.committer, writeback.Writer):
+            if hasattr(mounted.committer, "sync_file"):
                 left = mounted.committer.pending()
         mounted.host.unmount(discard=discard)
         while mounted.host.finish_unmount(time.time() >= end) != 2:  # pragma: no branch - ends by the deadline at the latest
@@ -498,7 +540,8 @@ class MountManager:
         if mounted.record.get("layout"):
             raise DriverError("validation", "a layout shows other names than the version has: its changes cannot be committed, only discarded")
         if not mounted.local_root:
-            raise DriverError("validation", "committing needs a local repository: clone the project (`av clone`) and mount that")
+            raise DriverError("validation", "committing needs a local repository: clone the project (`av clone`) and mount that"
+                              if mounted.repository is not None else "a data folder has no commits: use `av fs adopt PATH --into REPO`")
         if host.open_count() and not allow_open:
             raise DriverError("validation", f"{host.open_count()} file(s) are still open in {mounted.record['path']}: close them or use --allow-open")
         sources = host.commit_sources()
@@ -518,6 +561,48 @@ class MountManager:
         write_records([r for r in read_records() if r.get("id") != mounted.record["id"]] + [mounted.record])
         return {"commit": result.commit, "branch": target, "base": result.base, "mount": mounted.record["path"]}
 
+    def adopt(self, key: str, into: str, message: str, branch: str | None = None, push: bool = False) -> dict[str, Any]:
+        """A data folder as it is now becomes one commit of the repository `into`, through the single commit writer. What is
+        cached is not downloaded again."""
+        mounted = self._find(key)
+        if mounted.repository is not None:
+            raise DriverError("validation", "adopt is for data folders; a repository mount has `av fs commit`")
+        host = mounted.host
+        local = storage.open_repository(into)
+        target = branch or f"adopt/{mounted.record.get('name') or mounted.record['id']}"
+        tip = local.branches().get(target)
+        changes: dict[str, Any] = {}
+        if tip:
+            changes = {name: None for name in local.resolve(tip).files}
+        with tempfile.TemporaryDirectory(prefix="adopt-", dir=os.path.join(str(local.root), ".av")) as scratch:
+            waiting = [(1, "")]
+            count = 0
+            while waiting:
+                folder, prefix = waiting.pop()
+                for name, ino, kind in host.readdir(folder):
+                    if kind == "dir":
+                        waiting.append((ino, f"{prefix}{name}/"))
+                        continue
+                    count += 1
+                    copy = Path(scratch) / str(count)
+                    handle = host.open(ino)
+                    try:
+                        with open(copy, "wb") as out:
+                            offset = 0
+                            while data := host.read(handle, offset, 4 << 20):
+                                out.write(data)
+                                offset += len(data)
+                    finally:
+                        host.release(handle)
+                    changes[prefix + name] = copy
+            if not count:
+                raise DriverError("validation", "the folder is empty: there is nothing to adopt")
+            try:
+                result = storage.commit_changes(local, tip, target, changes, message, push)
+            except storage.StorageError as error:
+                raise DriverError("validation", str(error)) from error
+        return {"commit": result.commit, "branch": target, "files": count, "repository": str(local.root)}
+
     def _editable(self, key: str) -> tuple[Mounted, Overlay]:
         mounted = self._find(key)
         if not isinstance(mounted.host, Overlay):
@@ -529,7 +614,7 @@ class MountManager:
         if action == "create":
             host.save_point("asked for")
         elif action == "restore":
-            snapshot = mounted.repository.resolve(host.point_commit(number))
+            snapshot = host.snapshot if mounted.repository is None else mounted.repository.resolve(host.point_commit(number))
             host.restore_point(number, snapshot)
             mounted.record["commit"] = snapshot.commit
             write_records([r for r in read_records() if r.get("id") != mounted.record["id"]] + [mounted.record])
@@ -552,18 +637,25 @@ class MountManager:
         """Why reading `file` of this mount was slow."""
         mounted = self._find(key)
         entry = mounted.host.snapshot.files.get(file)
+        if entry is None and mounted.repository is None:
+            node = mounted.host.node(self._ino(mounted, file))
+            entry = None if node is None else node.entry
         if entry is None:
             raise DriverError("not_found", f"'{file}' is not a file of that version")
         return explain_mod.explain(entry, mounted.host.times.get(file), list(mounted.engine.recent),
-                                   str(mounted.record.get("repo", "")).startswith(("http:", "https:")))
+                                   "://" in str(mounted.record.get("repo", "")))
+
+    @staticmethod
+    def _ino(mounted: Mounted, file: str) -> int:
+        ino = 1
+        for part in file.split("/"):
+            ino = mounted.host.lookup(ino, part)
+        return ino
 
     def provenance(self, key: str, file: str) -> dict[str, Any]:
         """Where `file` of this mount came from. Looks the name up; reads nothing."""
         mounted = self._find(key)
-        ino = 1
-        for part in file.split("/"):
-            ino = mounted.host.lookup(ino, part)
-        return mounted.host.provenance_of(ino)
+        return mounted.host.provenance_of(self._ino(mounted, file))
 
     def hint(self, key: str, pattern: str | None, shards: str | None = None) -> dict[str, Any]:
         """Changes how a running mount fetches ahead."""
@@ -616,7 +708,7 @@ class MountManager:
         with self._lock:
             return [{**m.record, "open_files": m.host.open_count(), "state": m.host.state,
                      **({} if m.committer is None else
-                        {"writeback_status" if isinstance(m.committer, writeback.Writer) else "checkpoint_status": m.committer.status()})} for m in self._mounted.values()]
+                        {"writeback_status" if hasattr(m.committer, "sync_file") else "checkpoint_status": m.committer.status()})} for m in self._mounted.values()]
 
     def _forget(self, mount_id: str, mounted: Mounted) -> None:
         with self._lock:
@@ -639,6 +731,7 @@ class MountManager:
             learn.record(mounted.workload, mounted.host.trace.parts(), mounted.predicted)
             mounted.host.trace = None
         mounted.engine.close()
+        mounted.on_close()
         with self._lock:
             for name, value in self._counters(mounted).items():
                 self._retired[name] = self._retired.get(name, 0) + value

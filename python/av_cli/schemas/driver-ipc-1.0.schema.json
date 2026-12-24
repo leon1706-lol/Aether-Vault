@@ -141,6 +141,14 @@
       "timeout_s": 600,
       "agents": true
     },
+    "refresh": {
+      "timeout_s": 120,
+      "agents": true
+    },
+    "adopt": {
+      "timeout_s": 3600,
+      "agents": true
+    },
     "receipt": {
       "timeout_s": 30,
       "agents": true

@@ -829,6 +829,13 @@
    "rename_remote": "excluded:tested",
    "set_url": "excluded:tested"
   },
+  "av_cli.remotes_io": {
+   "_http_answer": "excluded:io",
+   "check_endpoint": "excluded:io",
+   "fingerprint": "excluded:third-party",
+   "good_path": "excluded:tested",
+   "open_source": "excluded:tested"
+  },
   "av_cli.repl": {
    "_prompt_label": "excluded:io",
    "run_repl": "excluded:io"
@@ -1275,6 +1282,7 @@
    "_peers": "excluded:io",
    "_repo_spec": "excluded:io",
    "_started": "excluded:tested",
+   "adopt": "excluded:io",
    "cache_clear": "excluded:tested",
    "cache_pin": "excluded:tested",
    "cache_priority": "excluded:tested",
@@ -1325,6 +1333,7 @@
    "peer_unshare": "excluded:io",
    "provenance": "excluded:io",
    "receipt": "excluded:io",
+   "refresh": "excluded:tested",
    "repair": "excluded:tested",
    "restart": "excluded:tested",
    "restore_points": "excluded:tested",
@@ -1757,6 +1766,20 @@
    "release": "excluded:tested",
    "run_command": "excluded:io"
   },
+  "av_driver.lake.blocks": {
+   "as_driver_error": "excluded:tested"
+  },
+  "av_driver.lake.listing": {
+   "entry_of": "excluded:tested",
+   "version_of": "excluded:tested"
+  },
+  "av_driver.lake.mounting": {
+   "_hold": "excluded:tested",
+   "_listing": "excluded:io",
+   "identity": "excluded:third-party",
+   "mount": "excluded:io",
+   "shown_url": "excluded:io"
+  },
   "av_driver.peer.client": {
    "my_identity": "excluded:tested",
    "pair": "excluded:io",
@@ -1917,6 +1940,12 @@
    "classify": "spec:DriverIpcAuth",
    "decide": "spec:DriverIpcAuth",
    "prune": "spec:DriverIpcAuth"
+  },
+  "av_driver.rules.lake": {
+   "conflict_name": "excluded:tested",
+   "may_serve": "excluded:tested",
+   "may_upload": "excluded:tested",
+   "record_holds": "excluded:tested"
   },
   "av_driver.rules.layouts": {
    "arrange": "spec:DriverLayout",
@@ -2158,6 +2187,7 @@
    "commit_changes": "excluded:io",
    "cover_problem": "spec:DriverSnapshot",
    "credential_for": "excluded:tested",
+   "data_sources": "excluded:tested",
    "dump_signatures": "excluded:tested",
    "fabric_authority": "excluded:tested",
    "fabric_registry": "excluded:io",
@@ -2615,10 +2645,12 @@
    "_tenant": "excluded:tested",
    "utcnow_naive": "excluded:io"
   },
+  "av_server.netaddress": {
+   "is_public": "excluded:tested"
+  },
   "av_server.netguard": {
    "_client": "excluded:io",
    "check_url": "excluded:io",
-   "is_public": "excluded:io",
    "pinned": "excluded:io",
    "resolve": "excluded:io",
    "send": "excluded:io"

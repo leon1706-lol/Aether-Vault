@@ -561,3 +561,13 @@ def test_writeback_edges():
     assert w.advance(w.LOCAL, w.COMMIT) == w.COMMITTED and w.advance(w.LOCAL, w.SENT) == w.LOCAL
     assert w.advance(w.COMMITTED, w.SENT) == w.UPLOADED and w.advance(w.UPLOADED, w.COMMIT) == w.UPLOADED
     assert w.advance(w.UPLOADED, w.WRITE) == w.LOCAL
+
+
+def test_lake_edges():
+    from av_driver.rules import lake
+
+    assert lake.may_serve("1", "1") and not lake.may_serve("1", "2")
+    assert lake.may_upload(None, None) and not lake.may_upload(None, "1") and not lake.may_upload("1", None)
+    assert lake.record_holds(None, "x") and lake.record_holds("x", "x") and not lake.record_holds("x", "y")
+    assert lake.conflict_name("a/b.tar", "S") == "a/b.conflict-S.tar"
+    assert lake.conflict_name(".env", "S") == ".env.conflict-S" and lake.conflict_name("d/noext", "S") == "d/noext.conflict-S"

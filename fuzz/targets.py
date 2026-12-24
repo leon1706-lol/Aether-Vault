@@ -268,8 +268,36 @@ def peer_message(data: bytes) -> None:
     assert fabric.grant_is_signed("00" * 32, _json(data)) is False  # nobody can forge a grant
 
 
+def source_listing(data: bytes) -> None:
+    """A data source's answer to "what is there": no name from it may leave the folder that shows it."""
+    driver = str(Path(__file__).resolve().parents[1] / "packaging" / "aether-vault-driver")
+    if driver not in sys.path:
+        sys.path.append(driver)
+    from av_cli import remotes_io
+    from av_driver.errors import DriverError
+    from av_driver.lake.listing import ListingTree
+
+    class Answer:
+        content = data
+
+    found = remotes_io.HttpSource._listed(Answer(), "http://host/dir/")
+    names = [name for name, _folder in found] + _text(data).split("\n")[:50]
+    good = [remotes_io.Entry(name, 1, "v", 0.0) for name in dict.fromkeys(names) if remotes_io.good_path(name)]
+    with tempfile.TemporaryDirectory() as tmp:
+        tree = ListingTree(Path(tmp) / "l.sqlite", 0.0)
+        try:
+            tree.fill(good, fold_case=True)
+            for path, _size, _version in tree.files():
+                assert all(part not in ("", ".", "..") for part in path.split("/")) and "\\" not in path
+        except DriverError:
+            pass
+        finally:
+            tree.close()
+
+
 TARGETS = {fn.__name__: fn for fn in (
     pointer, gitignore, avignore, avattributes, daemon_frame, handoff_avh, json_envelope, commit_json,
     casobj_verify, audit_export_verify, policy_pack, sweep_spec, scim_filter, env_file, ref_name, rev_parse,
     safetensors_header, rel_path, objcodec_decode, tree_validate, read_object, peer_message,
+    source_listing,
 )}

@@ -155,7 +155,7 @@ class Runtime:
         else:
             mounted = self.manager.record(str(params.get("target")))
             record, root = mounted, mounted.get("repo")
-            wanted = (agents.COMMIT if method in ("commit", "sync") else
+            wanted = (agents.COMMIT if method in ("commit", "sync", "adopt") else
                       agents.OVERLAY if method in ("discard", "restore") or (method == "unmount" and params.get("discard")) else
                       agents.READ)
         frozen = False
@@ -227,6 +227,13 @@ class Runtime:
         def sync(params: dict[str, Any]) -> dict[str, Any]:
             return self.manager.sync(str(params["target"]))
 
+        def refresh(params: dict[str, Any]) -> dict[str, Any]:
+            return self.manager.refresh(str(params["target"]))
+
+        def adopt(params: dict[str, Any]) -> dict[str, Any]:
+            return self.manager.adopt(str(params["target"]), str(params["into"]), str(params["message"]), params.get("branch"),
+                                      bool(params.get("push")))
+
         def discard(params: dict[str, Any]) -> dict[str, Any]:
             return self.manager.discard(str(params["target"]))
 
@@ -255,7 +262,7 @@ class Runtime:
         return {"ping": ipc.Method(ping, 5, True), "info": ipc.Method(info, 5, True), "shutdown": ipc.Method(shutdown, 5, False),
                 "mount": ipc.Method(mount, 120, True), "unmount": ipc.Method(unmount, 60, True), "mounts": ipc.Method(mounts, 5, True),
                 "diff": ipc.Method(diff, 30, True), "commit": ipc.Method(commit, 600, True), "discard": ipc.Method(discard, 30, True),
-                "sync": ipc.Method(sync, 600, True),
+                "sync": ipc.Method(sync, 600, True), "refresh": ipc.Method(refresh, 120, True), "adopt": ipc.Method(adopt, 3600, True),
                 "receipt": ipc.Method(receipt, 30, True), "restore": ipc.Method(restore, 120, True),
                 "why": ipc.Method(why, 30, True), "provenance": ipc.Method(provenance, 30, True), "hint": ipc.Method(hint, 30, True),
                 "metrics": ipc.Method(show_metrics, 30, False)}

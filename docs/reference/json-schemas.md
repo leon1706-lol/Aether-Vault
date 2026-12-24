@@ -831,6 +831,10 @@ Length-prefixed JSON frames (the daemon's framing) over loopback TCP. `mac` is h
       ],
       "title": "AV Driver runtime IPC (v1.15.0): one request and one answer frame",
       "x-methods": {
+        "adopt": {
+          "agents": true,
+          "timeout_s": 3600
+        },
         "commit": {
           "agents": true,
           "timeout_s": 600
@@ -874,6 +878,10 @@ Length-prefixed JSON frames (the daemon's framing) over loopback TCP. `mac` is h
         "receipt": {
           "agents": true,
           "timeout_s": 30
+        },
+        "refresh": {
+          "agents": true,
+          "timeout_s": 120
         },
         "restore": {
           "agents": true,

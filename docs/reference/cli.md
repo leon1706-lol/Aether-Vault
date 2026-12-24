@@ -3950,6 +3950,7 @@ Options:
   --help  Show this message and exit.
 
 Commands:
+  adopt          Commit a data folder (`fs mount --source`) into a repository.
   commit         Turn an overlay's changes into one commit; the overlay then starts clean on it.
   diff           List what an overlay has added, changed and removed since it was mounted.
   discard        Throw away an overlay's changes.
@@ -3957,11 +3958,29 @@ Commands:
   mounts         List the mounts that are active now.
   provenance     Show which commit and pieces a mounted file came from, and which were verified.
   receipt        Write down what a mount served: `av fs receipt PATH`, or check one: `av fs...
+  refresh        Look the ref (or the source's listing) up again.
   restore-point  Earlier states of an editable folder: a mount in overlay or checkpoint mode.
   status         Show one mount, or all of them.
   sync           Commit and send what a write-back mount holds, now.
   unmount        Unmount a mount (by path, name or id).
   why            Explain the last slow reads of a mounted file.
+```
+
+### `av fs adopt`
+
+Edition: AV Lite
+
+```text
+Usage: av fs adopt [OPTIONS] TARGET
+
+  Commit a data folder (`fs mount --source`) into a repository.
+
+Options:
+  --into REPO         The local repository that gets the commit.  [required]
+  -m, --message TEXT  [required]
+  --branch TEXT       Default: adopt/NAME. The checked-out branch is refused.
+  --push              Send the commit to the registry.
+  --help              Show this message and exit.
 ```
 
 ### `av fs commit`
@@ -4028,6 +4047,7 @@ Options:
   --diff A..B                     Show only what changed between two versions.
   --source URL                    Mount data that is not in a repository (s3://, az://, gs://,
                                   https://, or a folder).
+  --allow-private                 With --source: the address may be an internal one.
   --layout [huggingface|comfyui|ollama]
                                   Show the version the way an app expects it.
   --layout-name TEXT              With --layout: the model's name in the app (Hugging Face: org--
@@ -4096,6 +4116,19 @@ Options:
                           there is one).
   --repo TEXT             With verify: the repository to check the files against.
   --help                  Show this message and exit.
+```
+
+### `av fs refresh`
+
+Edition: AV Lite
+
+```text
+Usage: av fs refresh [OPTIONS] TARGET
+
+  Look the ref (or the source's listing) up again. Refused while files of the mount are open.
+
+Options:
+  --help  Show this message and exit.
 ```
 
 ### `av fs restore-point`
