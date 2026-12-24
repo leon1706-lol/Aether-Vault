@@ -26,6 +26,10 @@
 
 #include "avfs_uapi.h"
 
+#ifndef AVFS_MODULE /* the module under test; anything with the same interface passes the same suite */
+#define AVFS_MODULE "avfs_lite"
+#endif
+
 static const char *where = "start";
 
 #define CHECK(condition)                                                                                          \
@@ -481,9 +485,9 @@ static void modules_again_and_again(int times)
 	for (int i = 0; i < times; i++) {
 		CHECK(syscall(SYS_init_module, image, (unsigned long)size, "") == 0);
 		CHECK(mount("none", "/mnt", "avfs_lite", 0, NULL) == 0);
-		FAILS(syscall(SYS_delete_module, "avfs_lite", O_NONBLOCK), EWOULDBLOCK); /* in use */
+		FAILS(syscall(SYS_delete_module, AVFS_MODULE, O_NONBLOCK), EWOULDBLOCK); /* in use */
 		CHECK(umount("/mnt") == 0);
-		CHECK(syscall(SYS_delete_module, "avfs_lite", O_NONBLOCK) == 0);
+		CHECK(syscall(SYS_delete_module, AVFS_MODULE, O_NONBLOCK) == 0);
 	}
 	CHECK(syscall(SYS_init_module, image, (unsigned long)size, "") == 0);
 }
@@ -509,8 +513,19 @@ int main(void)
 	write_file("/tmp/copy", content, SIZE);
 	fuzz(200000);
 	soak(seconds);
+	where = "further test";
+	if (access("/extra", X_OK) == 0) { /* a module's own further test; it prints its own lines */
+		pid_t child = fork();
+		int status;
+
+		if (!child) {
+			execl("/extra", "/extra", (char *)0);
+			_exit(127);
+		}
+		CHECK(child > 0 && waitpid(child, &status, 0) == child && WIFEXITED(status) && !WEXITSTATUS(status));
+	}
 	where = "kernel log";
-	CHECK(syscall(SYS_delete_module, "avfs_lite", O_NONBLOCK) == 0);
+	CHECK(syscall(SYS_delete_module, AVFS_MODULE, O_NONBLOCK) == 0);
 	printf("AVFS: PASS\n");
 	fflush(stdout);
 	sync();

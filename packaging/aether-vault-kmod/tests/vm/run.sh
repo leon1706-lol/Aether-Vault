@@ -1,8 +1,11 @@
 #!/bin/sh
 # Inside a Debian or Ubuntu container with the module's folder at /kmod (read only): builds it for that distribution's
 # kernel, boots the kernel in QEMU and runs avfs_test.c as init. Usage: run.sh [soak seconds]
+# Another module with the same interface: AVFS_SRC=its source folder, AVFS_MODULE=its name, AVFS_TEST=a further test.
 set -eu
 seconds=${1:-20}
+source=${AVFS_SRC:-/kmod/src}
+module_name=${AVFS_MODULE:-avfs_lite}
 if command -v dnf >/dev/null; then
 	# Fedora's debug kernel is built with KASAN and lockdep
 	dnf install -y -q kernel-debug-core kernel-debug-modules-core kernel-debug-devel make gcc glibc-static qemu-system-x86-core cpio e2fsprogs kmod zstd xz >/dev/null 2>&1
@@ -20,13 +23,17 @@ else
 	memory=2048
 fi
 work=$(mktemp -d)
-cp -r /kmod/src /kmod/tests "$work/"
+cp -r /kmod/tests "$work/"
+cp -r "$source" "$work/src"
 make -s -C /lib/modules/$version/build M="$work/src" modules >/dev/null
-gcc -O2 -Wall -Wextra -Werror -static -pthread -I"$work/src" "$work/tests/vm/avfs_test.c" -o "$work/init"
+gcc -O2 -Wall -Wextra -Werror -static -pthread -I"$work/src" -DAVFS_MODULE="\"$module_name\"" "$work/tests/vm/avfs_test.c" -o "$work/init"
 root="$work/root"
 mkdir -p "$root/proc" "$root/dev" "$root/tmp" "$root/mnt" "$root/mnt2" "$root/disk" "$root/mod"
 cp "$work/init" "$root/init"
-cp "$work/src/avfs_lite.ko" "$root/avfs_lite.ko"
+cp "$work/src/$module_name.ko" "$root/avfs_lite.ko"
+if [ -n "${AVFS_TEST:-}" ]; then # runs after the common suite
+	gcc -O2 -Wall -Wextra -Werror -static -pthread -I"$work/src" "$AVFS_TEST" -o "$root/extra"
+fi
 truncate -s 64M "$work/disk.img"
 mkfs.ext4 -q -F -b 4096 -O verity "$work/disk.img"
 # ext4 and the virtio disk may be modules: a small first stage loads them before the test
@@ -73,7 +80,9 @@ echo "kernel $version, accel $accel"
 for config in "/lib/modules/$version/config" "/boot/config-$version"; do
 	[ -f "$config" ] && grep -E "^CONFIG_(KASAN|LOCKDEP|PROVE_LOCKING|DEBUG_ATOMIC_SLEEP)=y" "$config" | tr '\n' ' ' && echo && break
 done
-timeout $((seconds + 1500)) qemu-system-x86_64 -accel $accel -cpu max -smp 4 -m $memory -nographic -no-reboot \
+limit=$((seconds + 1500))
+[ -z "${AVFS_TEST:-}" ] || limit=$((limit + seconds)) # the further test soaks too
+timeout $limit qemu-system-x86_64 -accel $accel -cpu max -smp 4 -m $memory -nographic -no-reboot \
 	-kernel "$image" -initrd "$work/initrd" -drive file="$work/disk.img",format=raw,if=virtio \
 	-append "console=ttyS0 panic=-1 loglevel=4 avfs.seconds=$seconds" 2>&1 | tee "$work/console" | grep -aE "AVFS|BUG|Oops|WARNING|Call Trace|panic|KASAN|possible circular|unable to handle" || true
 grep -aq "AVFS: PASS" "$work/console"
