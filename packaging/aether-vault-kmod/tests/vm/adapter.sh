@@ -29,7 +29,8 @@ export HOME=/tmp AV_DRIVER_HOME=/var/lib/avdriver AV_NO_DAEMON=1 PYTHONDONTWRITE
 /sbin/rmmod avfs_lite && echo "AVFS: unloaded"
 sync
 echo o > /proc/sysrq-trigger
-sleep 30
+# the disk goes away while the machine powers off: starting a program (sleep) then would fail and panic it
+while :; do :; done
 INIT
 chmod +x /opt/init.sh
 # the root image: this container's files
