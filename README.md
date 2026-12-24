@@ -67,6 +67,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
 | What | Try it |
 |---|---|
 | Start local with AV Lite: no server, no account, upgrade in place | `pip install aether-vault-lite` |
+| Open any version as a folder (AV Driver) | `av fs mount ./data --repo . --ref main` |
 | One commit for code, weights and data; offline-safe | `av commit -m "baseline" --metric val_loss=0.034` |
 | Several accounts on one computer, each with a PIN | `av account create work` |
 | A free shared project for three people on your own server | join code, then `av account add --url URL` |
@@ -88,6 +89,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
 - [Headline features](#headline-features)
 - [Known Limitations](#known-limitations)
 - [AV Lite](#av-lite)
+- [AV Driver](#av-driver)
 - [Install](#install)
 - [Quickstart](#quickstart)
 - [Pricing](#pricing)
@@ -251,11 +253,41 @@ change. Guide: [`docs/lite/`](docs/lite/index.md). Full command split: [Editions
 
 ---
 
+## AV Driver
+
+An optional part that shows any version as an ordinary folder. Programs read it like any other files; only what is read is
+downloaded, and every byte is checked against the commit. It stays off until you enable it, uses no memory when nothing is
+mounted, and `av driver off` switches it off completely.
+
+| Command | AV Lite | AV Main | AV Driver |
+|---|---|---|---|
+| `pip install aether-vault-lite` | yes | no | no |
+| `pip install "aether-vault-lite[driver]"` | yes | no | yes |
+| `pip install aether-vault` | yes | yes | yes, inactive |
+| `pip install "aether-vault[all]"` | yes | yes | yes, with the compute and container extras |
+
+```bash
+av driver enable fs
+av fs mount ./data --repo . --ref main
+av fs unmount ./data
+```
+
+| Platform | Mounts through | State |
+|---|---|---|
+| Windows | Dokany, or Projected File System (read-only) | tested |
+| Linux | FUSE; optional GPL-2.0 kernel module | tested |
+| macOS | macFUSE or FUSE-T | preview |
+
+Limits: AMD graphics cards are untested, the Windows filter driver is not released, and agent rules cannot stop a program of
+your own user from opening a mounted folder. Guide: [`docs/driver/`](docs/driver/index.md).
+
+---
+
 ## Install
 
 ```bash
 pip install aether-vault-lite                                 # AV Lite: local, no server
-pip install aether-vault                                      # AV Lite + AV Main: registry, research, enterprise
+pip install aether-vault                                      # AV Lite + AV Main + AV Driver: registry, research, enterprise
 pip install "aether-vault[all]"                               # everything, with all integrations
 docker pull ghcr.io/leon1706-lol/aether-vault-engine:latest   # engine image (registry + dashboard)
 docker pull 12leon/aether-vault-engine:latest                 # same image on Docker Hub
@@ -1992,6 +2024,7 @@ Show the identity the currently configured registry resolves you as.
 ## Roadmap
 
 - Evaluate whether the shared engine can be licensed more permissively, after the legal review (decides AV Lite's licence long-term).
+- AV Driver: test AMD graphics cards and macOS on real hardware, and sign the Windows filter driver.
 - Shipped milestones live in the [CHANGELOG](development/CHANGELOG.md) and GitHub Releases.
 - **Enterprise surface** (SSO, SCIM, RBAC, multi-tenancy, audit chain, HA, DR, metrics) is a functional demo of the architecture, not a sold or operated product. Still missing: Terraform/OpenTofu module, a drilled Kubernetes story (the Helm chart is schema-verified only), a hosted offering, and billing.
 

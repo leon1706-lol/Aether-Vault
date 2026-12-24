@@ -25,3 +25,8 @@ pip install aether-vault
 If `av` already fails after an in-place upgrade: `pip install --force-reinstall --no-deps aether-vault-lite`.
 
 Documentation: <https://leon1706-lol.github.io/Aether-Vault/>. License: PolyForm Noncommercial 1.0.0.
+
+## AV Driver
+
+Installing `aether-vault` also installs AV Driver, which shows any version as an ordinary folder. It stays off until you
+run `av driver enable`. See https://github.com/leon1706-lol/Aether-Vault/blob/master/docs/driver/index.md
