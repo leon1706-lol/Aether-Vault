@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from av_driver.cache.hydrate import source_of
+from av_driver.fabric import client as fabric
 from av_driver.peer import cluster
 from av_driver.cache.memory import MemoryCache
 from av_driver.cache.ranged import RangedReader
@@ -260,6 +261,7 @@ class MountManager:
         objects = source_of(repository, guarantee.may_fetch(promise))
         if snapshot is not None and guarantee.may_fetch(promise):
             objects = cluster.around(objects, repository, snapshot.commit)
+            objects = fabric.around(objects, repository.project_id, snapshot.commit)
         engine = Engine(objects, cache.partial_dir(), workers=int(limits["workers"]), inflight_bytes=int(limits["inflight_mb"]) << 20,
                         bytes_per_second=rate)
         strict = promise == guarantee.STRICT  # checked on every open: nothing answered from memory, no partial pieces

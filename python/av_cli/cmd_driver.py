@@ -476,6 +476,69 @@ def driver_peer_revoke(name: str) -> None:
     _show(data, "driver peer revoke", [f"{data['name']} can no longer ask for anything."])
 
 
+@driver.group("fabric")
+def driver_fabric() -> None:
+    """One cache across a group of computers. Off until you enable the fabric module."""
+
+
+def _fabric_lines(data: dict) -> list[str]:
+    if not data["joined"]:
+        return ["This computer is in no group."]
+    lines = [f"{data['name']} ({data['role']}) on {data['listen']}, {data['copies']} copies of each object"]
+    lines += [PAUSED_NOTE] if data["paused"] else []
+    return lines + [f"  {m['name']}  {m['address']}  {m['state']}" for m in data["members"]]
+
+
+@driver_fabric.command("create")
+@click.option("--listen", required=True, metavar="ADDRESS:PORT", help="Where the other nodes reach this computer.")
+@click.option("--name", default="", help="This node's name. Default: the computer's name.")
+@click.option("--copies", default=2, show_default=True, type=click.IntRange(1, 3), help="Homes of each object.")
+def driver_fabric_create(listen: str, name: str, copies: int) -> None:
+    """Start a group with this computer as its authority. It serves the projects you share (av driver peer share)."""
+    data = _guard(lambda: require_driver().fabric_create(listen, name, copies))
+    _show(data, "driver fabric create", _fabric_lines(data) + ["Add a computer with: av driver fabric token"])
+
+
+@driver_fabric.command("token")
+def driver_fabric_token() -> None:
+    """A one-time token with which another computer joins, valid for ten minutes."""
+    data = _guard(lambda: require_driver().fabric_token())
+    _show(data, "driver fabric token", ["On the other computer:", f"  av driver fabric join {data['token']} --listen ADDRESS:PORT"])
+
+
+@driver_fabric.command("join")
+@click.argument("token", required=False, default="")
+@click.option("--listen", required=True, metavar="ADDRESS:PORT", help="Where the other nodes reach this computer.")
+@click.option("--registry", default="", metavar="URL", help="Join the group a registry keeps (AV Main), as an admin.")
+@click.option("--name", default="", help="This node's name. Default: the computer's name.")
+def driver_fabric_join(token: str, listen: str, registry: str, name: str) -> None:
+    """Join a group with its TOKEN, or the registry's group with --registry."""
+    data = _guard(lambda: require_driver().fabric_join(listen, token, registry, name))
+    _show(data, "driver fabric join", _fabric_lines(data))
+
+
+@driver_fabric.command("status")
+def driver_fabric_status() -> None:
+    """This computer's place in the group and the health of the others."""
+    data = _guard(lambda: require_driver().fabric_status())
+    _show(data, "driver fabric status", _fabric_lines(data))
+
+
+@driver_fabric.command("revoke")
+@click.argument("name")
+def driver_fabric_revoke(name: str) -> None:
+    """Put a node out of the group at once."""
+    data = _guard(lambda: require_driver().fabric_revoke(name))
+    _show(data, "driver fabric revoke", [f"{data['name']} is out of the group."])
+
+
+@driver_fabric.command("leave")
+def driver_fabric_leave() -> None:
+    """Leave the group and drop its certificate. When the owner leaves, the group has no authority any more."""
+    data = _guard(lambda: require_driver().fabric_leave())
+    _show(data, "driver fabric leave", ["Left the group."])
+
+
 @driver.group("explorer")
 def driver_explorer() -> None:
     """Entries in the file manager's right-click menu (opt-in, only for you)."""

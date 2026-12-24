@@ -2,7 +2,7 @@
 
 # HTTP API
 
-The registry's 311 operations, from the OpenAPI document (`av_server.server.app.openapi()`), grouped by the first path segment after `/api`.
+The registry's 317 operations, from the OpenAPI document (`av_server.server.app.openapi()`), grouped by the first path segment after `/api`.
 
 ## account
 
@@ -228,6 +228,17 @@ The registry's 311 operations, from the OpenAPI document (`av_server.server.app.
 |---|---|---|
 | DELETE | `/api/events` | Prune Events |
 | GET | `/api/events` | List Events |
+
+## fabric
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/fabric/commits/{commit}` | Commit Objects |
+| POST | `/api/fabric/grant` | Grant |
+| POST | `/api/fabric/heartbeat` | Heartbeat |
+| POST | `/api/fabric/join` | Join |
+| GET | `/api/fabric/members` | Members |
+| DELETE | `/api/fabric/members/{name}` | Revoke |
 
 ## freeze
 

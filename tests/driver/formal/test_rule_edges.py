@@ -538,3 +538,15 @@ def test_peer_edges():
     assert peer.may_answer(True, False, True, True) and not peer.may_answer(True, True, True, True)
     assert peer.may_listen(True, False, False) and peer.may_listen(False, True, False)
     assert not peer.may_listen(False, False, False) and not peer.may_listen(True, True, True)
+
+
+def test_fabric_edges():
+    from av_driver.rules import fabric
+
+    assert fabric.owners({"b": 1, "a": 1, "c": 2}, 2) == ["c", "a"] and fabric.owners({"a": 1}, -1) == []
+    assert [fabric.member_state(s) for s in (14, 15, 59, 60)] == ["alive", "suspect", "suspect", "gone"]
+    ok = (True, 5, 5, 905, True, True)
+    assert fabric.may_serve(*ok) and not fabric.may_serve(True, 905, 5, 905, True, True)
+    assert not fabric.may_serve(True, 4, 5, 100, True, True) and not fabric.may_serve(True, 6, 5, 906, True, True)
+    assert not fabric.may_serve(False, 5, 5, 900, True, True) and not fabric.may_serve(True, 5, 5, 900, False, True)
+    assert not fabric.may_serve(True, 5, 5, 900, True, False)

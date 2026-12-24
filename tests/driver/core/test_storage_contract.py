@@ -569,7 +569,7 @@ def test_the_registry_advertises_what_the_driver_may_ask_for():
     from av_server import server
 
     body = server.health_check()
-    assert body["driver"] == {"range_reads": True, "batch_download": True, "workload_tokens": True, "driver_policy": True}
+    assert body["driver"] == {"range_reads": True, "batch_download": True, "workload_tokens": True, "driver_policy": True, "fabric": True}
     assert body["object_encodings"] == ["avz1"] and body["status"] == "ok"
 
 

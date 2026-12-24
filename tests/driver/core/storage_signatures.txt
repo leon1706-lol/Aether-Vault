@@ -40,6 +40,7 @@ class RemoteRepository
 class Repository
   branches(self) -> 'dict[str, str]'
   check_objects(self) -> 'Iterator[tuple[str, bool]]'
+  commit_digests(self, commit: 'str') -> 'frozenset[str]'
   committed_digests(self) -> 'frozenset[str]'
   current_branch(self) -> 'str | None'
   frozen(self) -> 'tuple[bool, str]'

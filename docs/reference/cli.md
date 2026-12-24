@@ -2073,6 +2073,7 @@ Commands:
   doctor        Check this machine in seven areas (repository, remote, permissions, cache,...
   enable        Enable AV Driver, or only the named modules.
   explorer      Entries in the file manager's right-click menu (opt-in, only for you).
+  fabric        One cache across a group of computers.
   hardware      Show this machine's processor, memory and graphics card, and what AV Driver...
   install       Install AV Driver.
   job           Sealed job inputs: pin the exact files, run against them, and check afterwards...
@@ -2576,6 +2577,113 @@ Edition: AV Lite
 Usage: av driver explorer run [OPTIONS] {mount|differences|unmount} PATH
 
   What a menu entry runs. It waits for Enter, so that the window can be read.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver fabric`
+
+Edition: AV Lite
+
+```text
+Usage: av driver fabric [OPTIONS] COMMAND [ARGS]...
+
+  One cache across a group of computers. Off until you enable the fabric module.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  create  Start a group with this computer as its authority.
+  join    Join a group with its TOKEN, or the registry's group with --registry.
+  leave   Leave the group and drop its certificate.
+  revoke  Put a node out of the group at once.
+  status  This computer's place in the group and the health of the others.
+  token   A one-time token with which another computer joins, valid for ten minutes.
+```
+
+#### `av driver fabric create`
+
+Edition: AV Lite
+
+```text
+Usage: av driver fabric create [OPTIONS]
+
+  Start a group with this computer as its authority. It serves the projects you share (av driver
+  peer share).
+
+Options:
+  --listen ADDRESS:PORT   Where the other nodes reach this computer.  [required]
+  --name TEXT             This node's name. Default: the computer's name.
+  --copies INTEGER RANGE  Homes of each object.  [default: 2; 1<=x<=3]
+  --help                  Show this message and exit.
+```
+
+#### `av driver fabric join`
+
+Edition: AV Lite
+
+```text
+Usage: av driver fabric join [OPTIONS] [TOKEN]
+
+  Join a group with its TOKEN, or the registry's group with --registry.
+
+Options:
+  --listen ADDRESS:PORT  Where the other nodes reach this computer.  [required]
+  --registry URL         Join the group a registry keeps (AV Main), as an admin.
+  --name TEXT            This node's name. Default: the computer's name.
+  --help                 Show this message and exit.
+```
+
+#### `av driver fabric leave`
+
+Edition: AV Lite
+
+```text
+Usage: av driver fabric leave [OPTIONS]
+
+  Leave the group and drop its certificate. When the owner leaves, the group has no authority any
+  more.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver fabric revoke`
+
+Edition: AV Lite
+
+```text
+Usage: av driver fabric revoke [OPTIONS] NAME
+
+  Put a node out of the group at once.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver fabric status`
+
+Edition: AV Lite
+
+```text
+Usage: av driver fabric status [OPTIONS]
+
+  This computer's place in the group and the health of the others.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver fabric token`
+
+Edition: AV Lite
+
+```text
+Usage: av driver fabric token [OPTIONS]
+
+  A one-time token with which another computer joins, valid for ten minutes.
 
 Options:
   --help  Show this message and exit.

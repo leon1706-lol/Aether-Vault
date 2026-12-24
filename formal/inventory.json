@@ -1270,8 +1270,11 @@
   },
   "av_driver.api": {
    "_call": "excluded:io",
+   "_fabric": "excluded:io",
+   "_listen_checked": "excluded:io",
    "_peers": "excluded:io",
    "_repo_spec": "excluded:io",
+   "_started": "excluded:tested",
    "cache_clear": "excluded:tested",
    "cache_pin": "excluded:tested",
    "cache_priority": "excluded:tested",
@@ -1285,6 +1288,12 @@
    "doctor": "excluded:tested",
    "enable": "excluded:tested",
    "explorer": "excluded:tested",
+   "fabric_create": "excluded:io",
+   "fabric_join": "excluded:io",
+   "fabric_leave": "excluded:tested",
+   "fabric_revoke": "excluded:io",
+   "fabric_status": "excluded:tested",
+   "fabric_token": "excluded:tested",
    "filesystem_drivers": "excluded:io",
    "hardware": "excluded:tested",
    "hint": "excluded:tested",
@@ -1562,6 +1571,39 @@
    "errno_name": "excluded:tested",
    "ntstatus_name": "excluded:tested"
   },
+  "av_driver.fabric.client": {
+   "around": "excluded:tested",
+   "authority": "excluded:tested",
+   "give": "excluded:io",
+   "heartbeat": "excluded:tested",
+   "homes": "excluded:tested",
+   "join": "excluded:io",
+   "own_copy": "excluded:io",
+   "replicate_later": "excluded:io",
+   "score": "excluded:third-party"
+  },
+  "av_driver.fabric.group": {
+   "_by_name": "excluded:tested",
+   "_hash": "excluded:third-party",
+   "_path": "excluded:io",
+   "_write_node": "excluded:tested",
+   "changing": "excluded:tested",
+   "create": "excluded:tested",
+   "folder": "excluded:io",
+   "forget": "excluded:io",
+   "join_registry": "excluded:tested",
+   "load": "excluded:tested",
+   "member_list": "excluded:io",
+   "members": "excluded:io",
+   "new_token": "excluded:io",
+   "node_identity": "excluded:tested",
+   "read_token": "excluded:tested",
+   "remember": "excluded:tested",
+   "save": "excluded:tested"
+  },
+  "av_driver.fabric.service": {
+   "keep_copy": "excluded:io"
+  },
   "av_driver.fs.adapters": {
    "default_adapter": "excluded:io"
   },
@@ -1724,19 +1766,15 @@
    "wanted": "excluded:io"
   },
   "av_driver.peer.identity": {
-   "_builder": "excluded:io",
    "_key_bytes": "excluded:tested",
-   "_name": "excluded:tested",
    "_self_signed": "excluded:tested",
-   "_signed": "excluded:tested",
-   "_write_private": "excluded:io",
    "check_address": "excluded:tested",
    "client_context": "excluded:tested",
    "fingerprint_of": "excluded:third-party",
    "make": "excluded:io",
-   "make_authority": "excluded:io",
    "pem_fingerprint": "excluded:tested",
-   "server_context": "excluded:tested"
+   "server_context": "excluded:tested",
+   "write_private": "excluded:io"
   },
   "av_driver.peer.server": {
    "_digest_text": "excluded:tested",
@@ -1744,6 +1782,7 @@
   },
   "av_driver.peer.source": {
    "active": "excluded:tested",
+   "pieces": "excluded:io",
    "scratch": "excluded:io"
   },
   "av_driver.peer.store": {
@@ -1824,6 +1863,11 @@
   },
   "av_driver.rules.eviction": {
    "plan": "spec:DriverEvict"
+  },
+  "av_driver.rules.fabric": {
+   "may_serve": "excluded:tested",
+   "member_state": "excluded:tested",
+   "owners": "excluded:tested"
   },
   "av_driver.rules.gguflayout": {
    "piece_sizes": "spec:GgufLayout"
@@ -2062,6 +2106,20 @@
   "av_sdk.exceptions": {
    "error_from_code": "spec:ExitCodes"
   },
+  "av_sdk.fabric": {
+   "_body": "excluded:tested",
+   "_builder": "excluded:io",
+   "_name": "excluded:tested",
+   "_pem": "excluded:tested",
+   "_private_pem": "excluded:tested",
+   "certify": "excluded:tested",
+   "fingerprint": "excluded:third-party",
+   "grant_is_signed": "excluded:tested",
+   "new_authority": "excluded:tested",
+   "new_node_key": "excluded:tested",
+   "new_signer": "excluded:third-party",
+   "sign_grant": "excluded:third-party"
+  },
   "av_sdk.repo": {
    "_needs_main": "excluded:tested",
    "_record_agent_methods": "excluded:tested",
@@ -2086,6 +2144,8 @@
    "cover_problem": "spec:DriverSnapshot",
    "credential_for": "excluded:tested",
    "dump_signatures": "excluded:tested",
+   "fabric_authority": "excluded:tested",
+   "fabric_registry": "excluded:io",
    "frame_decode": "excluded:tested",
    "frame_encode": "excluded:tested",
    "gguf_tensors": "excluded:tested",
@@ -2427,6 +2487,17 @@
    "seat_limit": "excluded:tested",
    "settings_of": "excluded:io",
    "with_entitlements": "excluded:tested"
+  },
+  "av_server.fabric_routes": {
+   "_authority": "excluded:io",
+   "_commit_of": "excluded:io",
+   "_members": "excluded:io",
+   "commit_objects": "excluded:io",
+   "grant": "excluded:io",
+   "heartbeat": "excluded:io",
+   "join": "excluded:io",
+   "members": "excluded:io",
+   "revoke": "excluded:io"
   },
   "av_server.gc_mark": {
    "_mark_from_root": "spec:GcMark",

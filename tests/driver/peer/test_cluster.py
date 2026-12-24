@@ -8,18 +8,18 @@ import pytest
 
 from av_driver.core.files import driver_home
 from av_driver.errors import DriverError
-from av_driver.peer import cluster, identity, source
+from av_driver.peer import cluster, source
 from av_sdk import storage
 
 HOST = "127.0.0.1"
 
 
 def _env(tmp_path, port: int) -> dict[str, str]:
-    cert, key = identity.make_authority(tmp_path / "ca")
+    cert, key = storage.fabric_authority().new_authority()
     folder = tmp_path / "secret"
     folder.mkdir()
-    (folder / "tls.crt").write_bytes(cert.read_bytes())
-    (folder / "tls.key").write_bytes(key.read_bytes())
+    (folder / "tls.crt").write_bytes(cert.encode())
+    (folder / "tls.key").write_bytes(key.encode())
     return {cluster.SERVICE: "nodes.test", cluster.PORT: str(port), cluster.AUTHORITY: str(folder), cluster.POD_IP: HOST}
 
 

@@ -22,6 +22,19 @@ def scratch() -> Path:
     return driver_home() / "peer" / "incoming"
 
 
+def pieces(path: Path, start: int = 0, end: int | None = None) -> Iterator[bytes]:
+    """The bytes of `path` from `start` to `end`, a megabyte at a time."""
+    with open(path, "rb") as handle:
+        handle.seek(start)
+        left = None if end is None else end - start
+        while left is None or left > 0:
+            block = handle.read(1 << 20 if left is None else min(1 << 20, left))
+            if not block:
+                return
+            left = None if left is None else left - len(block)
+            yield block
+
+
 class Neighbourly(ObjectSource):
     """`inner` with the paired computers in front of it, for one project."""
 
@@ -41,15 +54,7 @@ class Neighbourly(ObjectSource):
             yield from self.inner.read(digest, start, end, cancel)
             return
         try:
-            with open(part, "rb") as handle:
-                handle.seek(start)
-                left = None if end is None else end - start
-                while left is None or left > 0:
-                    block = handle.read(1 << 20 if left is None else min(1 << 20, left))
-                    if not block:
-                        return
-                    left = None if left is None else left - len(block)
-                    yield block
+            yield from pieces(part, start, end)
         finally:
             part.unlink(missing_ok=True)
 

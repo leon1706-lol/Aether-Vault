@@ -23,6 +23,7 @@ from av_driver.rules import peer as rules
 from av_sdk import storage
 
 CONNECTIONS, TIMEOUT, WANTED = 8, 30.0, 1000
+PUT_LIMIT = 1 << 34  # the largest copy a node takes
 MISSING: tuple[dict[str, Any], None] = ({"found": False}, None)
 Answer = tuple[dict[str, Any], "Iterator[bytes] | None"]
 
@@ -155,7 +156,17 @@ class PeerServer:
                         stream = cast("IO[bytes]", secure.makefile("rwb"))
                         shown = secure.getpeercert(binary_form=True)
                         while True:
-                            answer, blocks = outer.service.handle(shown, wire.receive(stream))
+                            request = wire.receive(stream)
+                            if request.get("op") == "put" and hasattr(outer.service, "receive"):
+                                incoming = wire.blocks(stream, PUT_LIMIT)
+                                answer, blocks = outer.service.receive(shown, request, incoming)
+                                for _ in incoming:  # what was not wanted is read past
+                                    pass
+                            else:
+                                try:
+                                    answer, blocks = outer.service.handle(shown, request)
+                                except (DriverError, storage.StorageError):
+                                    answer, blocks = MISSING  # "not allowed" looks like "not here"
                             wire.send(stream, answer, None if blocks is None else paced(blocks))
                 except (OSError, ssl.SSLError, DriverError, storage.StorageError, ValueError):
                     pass  # a hostile or broken peer only loses its own connection

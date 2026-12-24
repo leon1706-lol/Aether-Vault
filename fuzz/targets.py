@@ -263,6 +263,9 @@ def peer_message(data: bytes) -> None:
         assert set(store.read_code(_text(data))) == {"address", "fingerprint", "secret"}
     except DriverError:
         pass
+    from av_sdk import fabric
+
+    assert fabric.grant_is_signed("00" * 32, _json(data)) is False  # nobody can forge a grant
 
 
 TARGETS = {fn.__name__: fn for fn in (

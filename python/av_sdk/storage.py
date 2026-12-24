@@ -326,6 +326,34 @@ def workload_may_read(url: str, credential: str, commit: str, digest: str) -> bo
     return answer.status_code == 200
 
 
+def fabric_authority() -> Any:
+    """What a cache fabric's authority does: certificates and grants (`av_sdk.fabric`)."""
+    from av_sdk import fabric
+
+    return fabric
+
+
+def fabric_registry(url: str, token: str | None, path: str, body: Mapping[str, object] | None = None, method: str = "POST",
+                    params: Mapping[str, str] | None = None) -> Any:
+    """A call to the registry's fabric routes, and to nothing else there."""
+    import requests
+
+    if not path.startswith("/api/fabric/") or ".." in path:
+        raise _fail("validation", f"'{path}' is not a fabric route", "bad_route")
+    check_transport(url, token)
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    try:
+        answer = requests.request(method, url.rstrip("/") + path, json=None if body is None else dict(body), headers=headers,
+                                  params=params, timeout=30, allow_redirects=False)
+    except requests.RequestException as exc:
+        raise _fail("unreachable_queued", f"the registry {url} cannot be asked: {exc}", "offline") from exc
+    if answer.status_code in (401, 403):
+        raise _fail("auth_failed", "the registry refused this credential for the fabric", "access_denied")
+    if answer.status_code >= 300:
+        raise _fail("validation", f"the registry refused: {answer.text[:200]}", "bad_request")
+    return answer.json()
+
+
 def snapshot_from_commit(commit: Mapping[str, object], requested: str, verified: bool = True) -> Snapshot:
     """The contract's view of a commit dict, from a local file or a registry row. Refuses legacy and unsafe trees."""
     tree = commit.get("tree")
@@ -555,19 +583,28 @@ class Repository:
         """Why a newer repository cannot be written by this av, or None. Reading is always allowed."""
         return repoformat.problem(self.config)
 
+    def commit_digests(self, commit: str) -> frozenset[str]:
+        """Every object one commit holds: files, layers, chunks and checksum lists. Empty when this repository has no
+        such commit or cannot read it."""
+        if not _is_full_hash(commit):
+            return frozenset()
+        try:
+            data = json.loads((self.root / ".av" / "commits" / f"{commit}.json").read_bytes())
+            snapshot = snapshot_from_commit(data, commit, verified=False)
+        except (OSError, ValueError, AttributeError, StorageError):
+            return frozenset()
+        found: set[str] = set()
+        for entry in snapshot.files.values():
+            found.update(piece.digest for piece in entry.pieces)
+            if entry.blocks:
+                found.add(entry.blocks)
+        return frozenset(found)
+
     def committed_digests(self) -> frozenset[str]:
-        """Every object a commit of this repository holds: files, layers, chunks and checksum lists. A commit that cannot
-        be read adds nothing."""
+        """Every object a commit of this repository holds."""
         found: set[str] = set()
         for path in (self.root / ".av" / "commits").glob("*.json"):
-            try:
-                snapshot = snapshot_from_commit(json.loads(path.read_bytes()), path.stem, verified=False)
-            except (OSError, ValueError, AttributeError, StorageError):
-                continue
-            for entry in snapshot.files.values():
-                found.update(piece.digest for piece in entry.pieces)
-                if entry.blocks:
-                    found.add(entry.blocks)
+            found.update(self.commit_digests(path.stem))
         return frozenset(found)
 
     def check_objects(self) -> Iterator[tuple[str, bool]]:

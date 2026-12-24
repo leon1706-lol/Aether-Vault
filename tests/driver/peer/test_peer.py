@@ -210,8 +210,10 @@ def test_messages_are_bounded():
 
 
 def test_cluster_nodes_answer_only_what_the_registry_allows(tmp_path):
-    cert, key = identity.make_authority(tmp_path / "ca")
-    assert identity.make_authority(tmp_path / "ca") == (cert, key)
+    made = storage.fabric_authority().new_authority()
+    cert, key = tmp_path / "ca.pem", tmp_path / "ca-key.pem"
+    cert.write_bytes(made[0].encode())
+    key.write_bytes(made[1].encode())
     node = identity.make(tmp_path / "node", (cert, key))
     piece = tmp_path / "piece"
     piece.write_bytes(b"cluster piece")

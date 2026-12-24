@@ -867,3 +867,79 @@ def peer_revoke(name: str) -> dict[str, str]:
     """Takes effect at once: the running listener reads the list on every connection."""
     _peers()[1].revoke(name)
     return {"name": name}
+
+
+# -- a cache across a group of computers -----------------------------------------------------------------------------
+
+def _fabric() -> tuple[Any, Any]:
+    from av_driver.fabric import client, group
+
+    if "fabric" not in state_mod.load()["modules"]:
+        raise DriverError("module_disabled", "the fabric module is not enabled. Enable it with: av driver enable fabric")
+    return client, group
+
+
+def _listen_checked(listen: str) -> str:
+    from av_driver.peer import client, identity
+
+    identity.check_address(client.split_address(listen)[0])
+    return listen
+
+
+def _started() -> None:
+    runtime_mod.ensure_runtime()
+
+
+def fabric_create(listen: str, name: str = "", copies: int = 2) -> dict[str, Any]:
+    _client, group = _fabric()
+    group.create(name or platform.node() or "node", _listen_checked(listen), copies)
+    _started()
+    return fabric_status()
+
+
+def fabric_join(listen: str, token: str = "", registry: str = "", name: str = "", copies: int = 2) -> dict[str, Any]:
+    client, group = _fabric()
+    if bool(token) == bool(registry):
+        raise DriverError("validation", "join with a token, or with --registry URL")
+    name = name or platform.node() or "node"
+    if registry:
+        group.join_registry(registry, name, _listen_checked(listen), copies)
+    else:
+        client.join(token, name, _listen_checked(listen))
+    _started()
+    return fabric_status()
+
+
+def fabric_leave() -> dict[str, Any]:
+    _client, group = _fabric()
+    state = group.load()
+    if state is None:
+        raise DriverError("validation", "this computer is in no group")
+    group.forget()
+    return {"left": True, "role": state["role"]}
+
+
+def fabric_token() -> dict[str, Any]:
+    _client, group = _fabric()
+    return {"token": group.new_token(), "valid_seconds": group.TOKEN_SECONDS}
+
+
+def fabric_status() -> dict[str, Any]:
+    from av_driver.peer import host
+
+    _client, group = _fabric()
+    state = group.load()
+    if state is None:
+        return {"joined": False, "members": []}
+    return {"joined": True, "role": state["role"], "name": state["name"], "listen": state["listen"], "copies": state["copies"],
+            "registry": state.get("registry", ""), "paused": host.paused_for(state["listen"]),
+            "members": [{k: m[k] for k in ("name", "address", "state", "silent_seconds")} for m in group.members(state)]}
+
+
+def fabric_revoke(name: str) -> dict[str, str]:
+    client, group = _fabric()
+    state = group.load()
+    if state is None or state["role"] == "member":
+        raise DriverError("validation", "a node is revoked by the computer that made the group, or through the registry")
+    client.authority(state).revoke(name)
+    return {"name": name}

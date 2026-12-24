@@ -4789,6 +4789,161 @@
   {
    "path": [
     "driver",
+    "fabric",
+    "create"
+   ],
+   "help": "Start a group with this computer as its authority.",
+   "params": [
+    {
+     "name": "listen",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--listen",
+     "help": "Where the other nodes reach this computer."
+    },
+    {
+     "name": "name",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--name",
+     "help": "This node's name. Default: the computer's name."
+    },
+    {
+     "name": "copies",
+     "kind": "option",
+     "type": "int",
+     "required": false,
+     "multiple": false,
+     "flag": "--copies",
+     "help": "Homes of each object."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "fabric",
+    "join"
+   ],
+   "help": "Join a group with its TOKEN, or the registry's group with --registry.",
+   "params": [
+    {
+     "name": "token",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": false
+    },
+    {
+     "name": "listen",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--listen",
+     "help": "Where the other nodes reach this computer."
+    },
+    {
+     "name": "registry",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--registry",
+     "help": "Join the group a registry keeps (AV Main), as an admin."
+    },
+    {
+     "name": "name",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--name",
+     "help": "This node's name. Default: the computer's name."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "fabric",
+    "leave"
+   ],
+   "help": "Leave the group and drop its certificate.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "fabric",
+    "revoke"
+   ],
+   "help": "Put a node out of the group at once.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "fabric",
+    "status"
+   ],
+   "help": "This computer's place in the group and the health of the others.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "fabric",
+    "token"
+   ],
+   "help": "A one-time token with which another computer joins, valid for ten minutes.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
     "hardware"
    ],
    "help": "Show this machine's processor, memory and graphics card, and what AV Driver uses them for.",

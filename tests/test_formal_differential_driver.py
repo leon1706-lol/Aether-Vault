@@ -730,3 +730,17 @@ def test_driver_peer_matches_the_lean_model():
         p, r, s, i = given["paired"], given["revoked"], given["shared"], given["inProject"]
         assert peer.may_answer(p, r, s, i) == expected["answer"], (index, given)
         assert peer.may_listen(p, r, s) == expected["listen"], (index, given)
+
+
+def test_driver_fabric_matches_the_lean_model():
+    from av_driver.rules import fabric
+
+    cases = load_cases("driver_fabric")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        given, expected = case["input"], case["expected"]
+        scores = {name: score for name, score in given["members"]}
+        assert sorted(fabric.owners(scores, given["copies"])) == sorted(expected["owners"]), (index, given)
+        assert fabric.member_state(given["silent"]) == expected["state"], (index, given)
+        assert fabric.may_serve(given["signed"], given["now"], given["issued"], given["expires"], given["same"],
+                                given["inside"]) == expected["serve"], (index, given)

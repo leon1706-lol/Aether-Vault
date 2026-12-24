@@ -998,7 +998,7 @@ def health_check() -> dict:
     probe key off this staying reachable even when the server is otherwise unhealthy
     (e.g. an unwritable AV_DATA_DIR — see /api/ready for that check)."""
     return {"status": "ok", "version": _installed_version(), "object_encodings": [objcodec.ENCODING],
-            "driver": {"range_reads": True, "batch_download": True, "workload_tokens": True, "driver_policy": True}}
+            "driver": {"range_reads": True, "batch_download": True, "workload_tokens": True, "driver_policy": True, "fabric": True}}
 
 
 @app.get("/api/ready")
@@ -5970,6 +5970,10 @@ app.include_router(billing_programs.router)
 from . import licenses  # noqa: E402
 
 app.include_router(licenses.router)
+
+from . import fabric_routes  # noqa: E402
+
+app.include_router(fabric_routes.router)
 
 from . import platform_admin, support  # noqa: E402
 

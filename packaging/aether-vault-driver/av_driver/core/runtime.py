@@ -104,6 +104,9 @@ class Runtime:
         from av_driver.peer.host import Host
 
         self.peers = Host()
+        from av_driver.fabric.service import Host as FabricHost
+
+        self.fabric = FabricHost()
 
     def mounts(self) -> int:
         return self.manager.count()
@@ -269,9 +272,9 @@ class Runtime:
                 self.apply_metrics()
             except DriverError as error:  # a busy port must not keep the Driver from starting
                 print(f"metrics: {error}", file=sys.stderr)
-            sharing = self.peers.tick()
+            sharing = any([self.peers.tick(), self.fabric.tick()])
             while not self.stop.wait(TICK):
-                sharing = self.peers.tick()
+                sharing = any([self.peers.tick(), self.fabric.tick()])
                 if not state.may_start():
                     self.request_stop("switched off")
                 elif not sharing and self.mounts() == 0 and time.time() - self.last_activity > idle_seconds():
@@ -291,6 +294,7 @@ class Runtime:
         if self.heart is not None:
             self.heart.join(timeout=5)
         self.peers.stop()
+        self.fabric.stop()
         self.manager.unmount_all()
         if self.heart is not None:  # tells a watchdog that this end is intended
             beat_path().write_bytes(b"0 0")

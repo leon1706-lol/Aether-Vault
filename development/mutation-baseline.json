@@ -375,6 +375,10 @@
       "tried": 5,
       "survivors": []
     },
+    "packaging/aether-vault-driver/av_driver/rules/fabric.py": {
+      "tried": 10,
+      "survivors": []
+    },
     "packaging/aether-vault-driver/av_driver/rules/urls.py": {
       "tried": 40,
       "survivors": []

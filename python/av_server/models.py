@@ -1447,6 +1447,29 @@ class DBWorkloadProfile(Base):
     created_at = _created()
 
 
+class DBFabricAuthority(Base):
+    """A tenant's cache fabric: its certificate authority and the key that signs grants (both encrypted)."""
+    __tablename__ = "fabric_authorities"
+
+    tenant_id = Column(String, ForeignKey("tenants.id"), primary_key=True)
+    ca_cert = Column(Text, nullable=False)
+    ca_key = Column(Text, nullable=False)
+    signer = Column(Text, nullable=False)
+    signer_public = Column(String, nullable=False)
+
+
+class DBFabricMember(Base):
+    __tablename__ = "fabric_members"
+
+    tenant_id = Column(String, ForeignKey("tenants.id"), primary_key=True)
+    name = Column(String, primary_key=True)
+    address = Column(String, nullable=False)
+    fingerprint = Column(String, nullable=False)
+    seen_at = Column(DateTime, nullable=False)
+    revoked = Column(Boolean, nullable=False, default=False)
+    created_by = Column(String, nullable=False)
+
+
 class DBWorkloadToken(Base):
     """A read-only credential made from a cluster token; only its hash is kept."""
     __tablename__ = "workload_tokens"
@@ -1472,4 +1495,5 @@ WORKSPACE_TABLES = (
     "tenant_usage", "usage_daily", "discounts", "comments", "mentions", "notification_rules", "storage_backends",
     "object_locations", "trash", "public_pages", "org_rules",
     "workload_issuers", "workload_bindings", "workload_profiles", "workload_tokens",
+    "fabric_authorities", "fabric_members",
 )
