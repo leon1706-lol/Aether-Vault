@@ -32,6 +32,8 @@ os.environ["AV_APP_DATABASE_URL"] = os.environ.get("AV_TEST_APP_DATABASE_URL", u
 # braces). tests/test_daemon.py drives daemon_client/daemon.py directly and needs the real
 # path enabled for that, so it clears this per-test via its own autouse fixture.
 os.environ.setdefault("AV_NO_DAEMON", "1")
+# Quiet mode looks at the real machine (a game, the battery); tests decide for themselves.
+os.environ.setdefault("AV_QUIET", "off")
 
 # No background job loop in tests: they call the jobs themselves with a fixed clock.
 os.environ.setdefault("AV_JOBS", "0")

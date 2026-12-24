@@ -860,6 +860,20 @@ class Repository:
         return [stem for _time, stem in stamped if _is_full_hash(stem)][:limit]
 
 
+def quiet_mode() -> bool:
+    """Whether quiet mode asks background work to stop now (a game, a battery, little memory, or the user)."""
+    from av_cli import quiet
+
+    return quiet.active()
+
+
+def quiet_limits(quiet_now: bool, prefetch: int, memory: int, idle_after: int, mounts: int) -> tuple[int, int, int]:
+    """(read-ahead budget, memory cache, seconds an unused runtime stays) under quiet mode; never higher than given."""
+    from av_cli import quiet_rules
+
+    return quiet_rules.limits(quiet_now, prefetch, memory, idle_after, mounts)
+
+
 def open_repository(path: str | os.PathLike[str]) -> Repository:
     """Opens the repository whose root is `path` or the nearest folder above it with an `.av` directory."""
     start = Path(path).resolve()

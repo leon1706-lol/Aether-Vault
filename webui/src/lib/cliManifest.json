@@ -12298,6 +12298,87 @@
   },
   {
    "path": [
+    "quiet",
+    "auto"
+   ],
+   "help": "Quiet by itself when something asks for it (the default).",
+   "params": [
+    {
+     "name": "added",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--add",
+     "help": "A program that asks for quiet while it runs, for example game.exe."
+    },
+    {
+     "name": "removed",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--remove",
+     "help": "Take a program off the list."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "quiet",
+    "off"
+   ],
+   "help": "Never quiet.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "quiet",
+    "on"
+   ],
+   "help": "Quiet now, until `av quiet auto` or `off`, or for the time given.",
+   "params": [
+    {
+     "name": "duration",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--for",
+     "help": "Only this long, for example 30m or 2h."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "quiet",
+    "status"
+   ],
+   "help": "Whether quiet mode is active, and why.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
     "reflog"
    ],
    "help": "Show where HEAD (or a branch) has pointed, newest first: the way back after a reset.",

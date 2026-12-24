@@ -72,6 +72,7 @@ class DaemonServer:
         self.repo_root = Path(repo_root).resolve()
         self.cli_version = cli_version
         self.idle_timeout = idle_timeout
+        self._quiet_looked = time.monotonic()
         self.token = secrets.token_hex(32)
         self._exec_lock = threading.Lock()
         self._last_activity = time.monotonic()
@@ -285,7 +286,17 @@ class DaemonServer:
             return True
         if self.idle_seconds() > self.idle_timeout:
             return True
-        return False
+        return self._quiet_wanted()
+
+    def _quiet_wanted(self) -> bool:
+        """Quiet mode ends an idle helper; looked up every ten seconds at most."""
+        now = time.monotonic()
+        if self._exec_lock.locked() or now - self._quiet_looked < 10:  # never in the middle of a command
+            return False
+        self._quiet_looked = now
+        from . import quiet
+
+        return quiet.active()
 
     def write_state_file(self, endpoint: str) -> None:
         self._endpoint = endpoint

@@ -52,6 +52,7 @@ AV Lite and AV Main share one engine and one repository format. They differ in w
 | `av merge` | Merge another branch or commit into the current branch. |
 | `av pull` | Fetch the current branch from the registry and fast-forward onto it. |
 | `av push` | Retry pushing locally committed but not-yet-synced commits (and tags) to the registry. |
+| `av quiet` | Keep background work and memory use down. |
 | `av reflog` | Show where HEAD (or a branch) has pointed, newest first: the way back after a reset. |
 | `av remote` | Manage named registries (origin is the repo's own). |
 | `av reset` | Move the current branch to REV. |

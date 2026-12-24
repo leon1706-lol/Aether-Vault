@@ -6439,6 +6439,81 @@ Options:
   --help                Show this message and exit.
 ```
 
+## `av quiet`
+
+Edition: AV Lite
+
+```text
+Usage: av quiet [OPTIONS] COMMAND [ARGS]...
+
+  Keep background work and memory use down. `auto` (the default) does it by itself for full-screen
+  programs, low memory and battery power.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  auto    Quiet by itself when something asks for it (the default).
+  off     Never quiet.
+  on      Quiet now, until `av quiet auto` or `off`, or for the time given.
+  status  Whether quiet mode is active, and why.
+```
+
+### `av quiet auto`
+
+Edition: AV Lite
+
+```text
+Usage: av quiet auto [OPTIONS]
+
+  Quiet by itself when something asks for it (the default).
+
+Options:
+  --add TEXT     A program that asks for quiet while it runs, for example game.exe.
+  --remove TEXT  Take a program off the list.
+  --help         Show this message and exit.
+```
+
+### `av quiet off`
+
+Edition: AV Lite
+
+```text
+Usage: av quiet off [OPTIONS]
+
+  Never quiet.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av quiet on`
+
+Edition: AV Lite
+
+```text
+Usage: av quiet on [OPTIONS]
+
+  Quiet now, until `av quiet auto` or `off`, or for the time given.
+
+Options:
+  --for TEXT  Only this long, for example 30m or 2h.
+  --help      Show this message and exit.
+```
+
+### `av quiet status`
+
+Edition: AV Lite
+
+```text
+Usage: av quiet status [OPTIONS]
+
+  Whether quiet mode is active, and why.
+
+Options:
+  --help  Show this message and exit.
+```
+
 ## `av reflog`
 
 Edition: AV Lite

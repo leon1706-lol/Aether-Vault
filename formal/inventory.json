@@ -678,6 +678,7 @@
    "_load_maintenance": "excluded:io",
    "_load_plan": "excluded:io",
    "_load_policy": "excluded:io",
+   "_load_quiet": "excluded:io",
    "_load_registry": "excluded:io",
    "_load_remote": "excluded:io",
    "_load_repo": "excluded:io",
@@ -792,6 +793,23 @@
   "av_cli.policy_gate": {
    "_is_number": "excluded:tested",
    "evaluate": "spec:PolicyGate"
+  },
+  "av_cli.quiet": {
+   "_full_screen": "excluded:io",
+   "active": "excluded:tested",
+   "load": "excluded:tested",
+   "on_battery": "excluded:io",
+   "path": "excluded:io",
+   "running_programs": "excluded:io",
+   "save": "excluded:io",
+   "signals": "excluded:tested",
+   "status": "excluded:io"
+  },
+  "av_cli.quiet_rules": {
+   "effective": "excluded:tested",
+   "limits": "excluded:tested",
+   "quiet": "excluded:tested",
+   "seen": "excluded:tested"
   },
   "av_cli.recording": {
    "record_report": "excluded:io"
@@ -1505,6 +1523,7 @@
    "idle_seconds": "excluded:io",
    "lock_path": "excluded:io",
    "log_path": "excluded:io",
+   "low_priority": "excluded:io",
    "main": "excluded:tested",
    "pid_alive": "excluded:io",
    "running": "excluded:tested",
@@ -2241,6 +2260,8 @@
    "open_repository": "excluded:io",
    "pieces_of": "excluded:tested",
    "prefer_ungroup": "excluded:tested",
+   "quiet_limits": "excluded:tested",
+   "quiet_mode": "excluded:tested",
    "reader_scope": "excluded:third-party",
    "remote_spec": "excluded:io",
    "safe_paths": "excluded:tested",

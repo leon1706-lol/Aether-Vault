@@ -338,6 +338,11 @@ def maybe_auto_spawn(repo_root, cli_version: str, idle_timeout: float | None = N
     os.close(fd)
 
     try:
+        from . import quiet
+
+        if quiet.active():  # commands run without a background process meanwhile
+            lock_path.unlink()
+            return False
         args = [sys.executable, "-m", "av_cli.daemon", str(repo_root), cli_version]
         if idle_timeout is not None:
             args.append(str(idle_timeout))

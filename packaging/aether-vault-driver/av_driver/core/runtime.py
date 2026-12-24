@@ -25,6 +25,8 @@ from av_sdk import storage
 
 IDLE_SECONDS = 300.0
 TICK = 1.0
+QUIET_EVERY = 10.0
+QUIET_IDLE = 5.0  # in quiet mode an unused runtime ends this soon after its last request
 
 
 def idle_seconds() -> float:
@@ -97,6 +99,7 @@ class Runtime:
         self.heart: threading.Thread | None = None
         self.repairing: threading.Thread | None = None
         self._repair_looked = 0.0
+        self.quiet, self._quiet_looked = False, 0.0
         self.exporter: ThreadingHTTPServer | None = None
         from av_driver.fs.manager import MountManager
 
@@ -118,10 +121,28 @@ class Runtime:
         self.reason = self.reason or reason
         self.stop.set()
 
+    def check_quiet(self, now: float | None = None) -> None:
+        """Every ten seconds: whether quiet mode began or ended."""
+        now = time.time() if now is None else now
+        if now - self._quiet_looked < QUIET_EVERY:
+            return
+        self._quiet_looked = now
+        quiet = storage.quiet_mode()
+        if quiet != self.quiet:
+            self.quiet = quiet
+            low_priority(quiet)
+        self.manager.set_quiet(quiet)
+
+    def unused(self, now: float, sharing: bool) -> bool:
+        if sharing or self.mounts():
+            return False
+        after = QUIET_IDLE if self.quiet else idle_seconds()
+        return now - self.last_activity > after
+
     def self_repair(self, now: float | None = None) -> None:
         """Once an hour: starts the weekly background check when the PC is idle, on mains power, and safe mode is off."""
         now = time.time() if now is None else now
-        if now - self._repair_looked < 3600 or (self.repairing and self.repairing.is_alive()):
+        if self.quiet or now - self._repair_looked < 3600 or (self.repairing and self.repairing.is_alive()):
             return
         self._repair_looked = now
         from av_driver.core import safemode
@@ -289,8 +310,9 @@ class Runtime:
                 sharing = any([self.peers.tick(), self.fabric.tick()])
                 if not state.may_start():
                     self.request_stop("switched off")
-                elif not sharing and self.mounts() == 0 and time.time() - self.last_activity > idle_seconds():
-                    self.request_stop("idle")
+                elif self.unused(time.time(), sharing):
+                    self.request_stop("quiet" if self.quiet else "idle")
+                self.check_quiet()
                 self.manager.tick()
                 self.self_repair()
             return 0
@@ -314,6 +336,15 @@ class Runtime:
             self.server.shutdown()
             self.server.server_close()
         clear_files()
+
+
+def low_priority(low: bool) -> None:
+    """Windows: below normal while quiet. Elsewhere a process could not raise itself again, so only the work pauses."""
+    if sys.platform == "win32":  # pragma: no cover - the combined run is on Linux; test_runtime covers it on Windows
+        import ctypes
+
+        kernel = ctypes.windll.kernel32
+        kernel.SetPriorityClass(ctypes.c_void_p(kernel.GetCurrentProcess()), 0x4000 if low else 0x20)
 
 
 def log_path() -> Path:

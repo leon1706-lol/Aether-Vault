@@ -199,6 +199,12 @@ def _load_driver(group: click.Group) -> None:
     group.add_command(driver)
 
 
+def _load_quiet(group: click.Group) -> None:
+    from .cmd_quiet import quiet
+
+    group.add_command(quiet)
+
+
 def _load_fs(group: click.Group) -> None:
     from .cmd_fs import fs
 
@@ -664,6 +670,7 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("capabilities",), _load_capabilities),
     (("driver",), _load_driver),
     (("fs",), _load_fs),
+    (("quiet",), _load_quiet),
     (("upgrade",), _load_upgrade),
     (("fsck",), _load_fsck),
     (("clone", "pull", "merge", "fetch"), _load_sync),

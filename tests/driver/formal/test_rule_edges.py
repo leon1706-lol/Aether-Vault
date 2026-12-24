@@ -599,3 +599,16 @@ def test_lazy_block_edges():
     assert lazyblocks.segments(0, 8, 4, 100, {1}) == [(True, 0, 4), (False, 4, 4)]
     assert lazyblocks.segments(0, 0, 4, 100, set()) == []
     assert lazyblocks.shortened(10, 3) == 3 and lazyblocks.shortened(3, 10) == 3
+
+
+def test_quiet_edges():
+    from av_cli import quiet_rules as q
+
+    assert q.effective("on", 0, 10**9) == "on" and q.effective("on", 10, 9) == "on" and q.effective("on", 10, 10) == "auto"
+    assert q.effective("off", 10, 11) == "off"
+    assert not q.quiet("off", 0, 5, True, 5) and q.quiet("on", 0, 5, False, 0)
+    assert q.quiet("auto", 0, 5, True, 0) and not q.quiet("auto", 0, 5, False, 0)
+    assert q.quiet("auto", 0, 60, False, 1) and not q.quiet("auto", 0, 61, False, 1) and not q.quiet("auto", 0, 1, False, 0)
+    assert q.seen(True, 7, 3) == 7 and q.seen(False, 7, 3) == 3
+    assert q.limits(True, 5, 6, 300, 0) == (0, 0, 0) and q.limits(True, 5, 6, 300, 1) == (0, 0, 300)
+    assert q.limits(False, 5, 6, 300, 0) == (5, 6, 300)

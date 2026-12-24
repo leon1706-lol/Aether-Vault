@@ -3,6 +3,10 @@
   "max_per_file": 40,
   "note": "Survivors that are tolerated. Counts are per (file, mutation kind) so edits that move line numbers do not matter. Only ever shrinks.",
   "files": {
+    "python/av_cli/quiet_rules.py": {
+      "tried": 15,
+      "survivors": []
+    },
     "python/av_cli/merge.py": {
       "tried": 10,
       "survivors": []

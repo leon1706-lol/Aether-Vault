@@ -40,6 +40,7 @@ class Writer:
         self.online = True
         self._unsent = 0  # bytes of commits the registry lacks
         self._stop = threading.Event()
+        self.paused = False  # quiet mode: uploads wait, unless the room for unsent data is half used
         self._lock = threading.RLock()
         self._thread: threading.Thread | None = None
         overlay.gate = self.gate
@@ -210,9 +211,11 @@ class Writer:
 
     def start(self, every: float = 1.0) -> None:
         def loop() -> None:
-            self.run_once()  # what an earlier run could not send goes first
+            if not self.paused:
+                self.run_once()  # what an earlier run could not send goes first
             while not self._stop.wait(every):
-                self.run_once()
+                if not self.paused or self.unsent_bytes() * 2 >= self.limit:
+                    self.run_once()
 
         self._thread = threading.Thread(target=loop, name="write-back", daemon=True)
         self._thread.start()

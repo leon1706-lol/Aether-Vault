@@ -802,3 +802,18 @@ def test_driver_lazyblocks_matches_the_lean_model():
             position += count
         assert from_base == expected["from_base"], (index, given)
         assert lazyblocks.shortened(limit, offset) == expected["shortened"], (index, given)
+
+
+def test_driver_quiet_matches_the_lean_model():
+    from av_cli import quiet_rules
+
+    cases = load_cases("driver_quiet")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        given, expected = case["input"], case["expected"]
+        state = (given["mode"], given["until"], given["now"], given["triggered"], given["last"])
+        assert quiet_rules.seen(given["triggered"], given["now"], given["last"]) == expected["seen"], (index, given)
+        answer = quiet_rules.quiet(*state)
+        assert answer == expected["quiet"], (index, given)
+        limits = quiet_rules.limits(answer, given["prefetch"], given["memory"], given["idle"], given["mounts"])
+        assert list(limits) == expected["limits"], (index, given)

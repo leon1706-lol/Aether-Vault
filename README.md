@@ -51,11 +51,11 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 <!-- AV:STATUS_START -->
 | At a glance | Count | Where to look |
 |---|---|---|
-| Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->52<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
-| Commands / exit codes | <!--fact:cli.commands-->465<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
+| Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->53<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
+| Commands / exit codes | <!--fact:cli.commands-->469<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
 | Published JSON schemas | <!--fact:schemas.count-->22<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
-| Test files | <!--fact:tests.files-->350<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
-| Formal specs / theorems | <!--fact:formal.specs-->96<!--/fact--> / <!--fact:formal.theorems-->747<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
+| Test files | <!--fact:tests.files-->351<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
+| Formal specs / theorems | <!--fact:formal.specs-->97<!--/fact--> / <!--fact:formal.theorems-->753<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
 | Fuzz targets | <!--fact:fuzz.targets-->23<!--/fact--> Python, plus C++ libFuzzer | [`fuzz/`](fuzz/) |
 | Benchmarks | <!--fact:benchmarks.count-->9<!--/fact--> vs Git LFS, DVC, MLflow | [`BENCHMARKS.md`](development/BENCHMARKS.md) |
 <!-- AV:STATUS_END -->
@@ -173,6 +173,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
     - [`av pull`](#av-pull)
     - [`av push`](#av-push)
     - [`av quant`](#av-quant)
+    - [`av quiet`](#av-quiet)
     - [`av reflog`](#av-reflog)
     - [`av registry`](#av-registry)
     - [`av remote`](#av-remote)
@@ -447,7 +448,7 @@ with AetherVaultCheckpointer("checkpoints/", tag="experiment-1", dataset_paths="
 
 ## Formal Verification
 
-- The pure decision logic is modeled in Lean 4 + Mathlib under [`formal/`](formal/README.md): <!--fact:formal.specs-->96<!--/fact--> specs, <!--fact:formal.theorems-->747<!--/fact--> theorems.
+- The pure decision logic is modeled in Lean 4 + Mathlib under [`formal/`](formal/README.md): <!--fact:formal.specs-->97<!--/fact--> specs, <!--fact:formal.theorems-->753<!--/fact--> theorems.
 - A function inventory classifies every top-level function as modeled or explained; generated cases run against the real Python and C++.
 - `av prove` builds the specs; `av test --formal` runs the differential, drift, no-`sorry` and inventory tests without Lean.
 - What covers what: [`development/verification.md`](development/verification.md).
@@ -1336,6 +1337,19 @@ Quantitative research: metrics, look-ahead audits, CV splits, overfitting contro
 - **`dsr`:** Deflated Sharpe ratio of the best of N trials, and optionally the probability of backtest overfitting.
 - **`leakage`:** Audit features against labels for look-ahead; exit 15 if a feature was observed after its decision time.
 - **`metrics`:** Sharpe, Sortino, drawdown, Calmar, hit rate, turnover, information ratio and IC from a returns file.
+
+#### `av quiet`
+
+```text
+av quiet [OPTIONS] COMMAND [ARGS]...
+```
+
+Keep background work and memory use down. `auto` (the default) does it by itself for full-screen programs, low memory and battery power.
+
+- **`auto`:** Quiet by itself when something asks for it (the default).
+- **`off`:** Never quiet.
+- **`on`:** Quiet now, until `av quiet auto` or `off`, or for the time given.
+- **`status`:** Whether quiet mode is active, and why.
 
 #### `av reflog`
 

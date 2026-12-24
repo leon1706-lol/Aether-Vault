@@ -30,7 +30,7 @@ SECTIONS: dict[str, tuple[str, ...]] = {
              "comment", "alerts"),
     "Cloud and billing": ("cloud", "billing", "trial", "license", "support", "support-bundle", "device", "account",
                           "whoami", "logout", "project", "trash", "storage", "page"),
-    "Operations": ("admin", "backend", "daemon", "driver", "fs", "secrets", "webhooks", "registry", "audit", "compliance"),
+    "Operations": ("admin", "backend", "daemon", "driver", "fs", "quiet", "secrets", "webhooks", "registry", "audit", "compliance"),
     "Research": ("inspect", "card", "units", "aero", "physics", "math", "quant", "migrate", "import-lightning",
                  "import-mlflow", "import-pytorch", "import-transformers", "ask", "prove", "docs"),
 }

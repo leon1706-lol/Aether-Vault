@@ -189,6 +189,7 @@ class Mounted:
         self.thread: threading.Thread | None = None
         self.error: BaseException | None = None
         self.ready = threading.Event()
+        self.normal: tuple[int, int] | None = None  # (read-ahead, memory cache) while quiet mode lowers them
 
 
 class MountManager:
@@ -197,6 +198,32 @@ class MountManager:
         self._lock = threading.Lock()
         self._mounted: dict[str, Mounted] = {}
         self._retired: dict[str, float] = {}  # counters of mounts that ended, so that no total ever goes down
+        self.quiet = False
+
+    def set_quiet(self, quiet: bool) -> None:
+        """Quiet mode: no fetching ahead, no memory cache, uploads wait. Reads and the user's own commands go on."""
+        self.quiet = quiet
+        for mounted in list(self._mounted.values()):
+            self._quieten(mounted)
+
+    def _quieten(self, mounted: Mounted) -> None:
+        ahead = getattr(mounted.host, "readahead", None)  # a data folder's host has neither of the two
+        memory = getattr(getattr(mounted.host, "service", None), "memory", None)
+        if self.quiet and mounted.normal is None:
+            mounted.normal = (ahead.budget if ahead else 0, memory.budget if memory else 0)
+            prefetch, held, _idle = storage.quiet_limits(True, *mounted.normal, 0, 1)
+        elif not self.quiet and mounted.normal is not None:
+            (prefetch, held), mounted.normal = mounted.normal, None
+        else:
+            return
+        if ahead:
+            ahead.budget = prefetch
+        if memory:
+            memory.budget = held
+            if not held:
+                memory.clear()
+        if mounted.committer is not None:
+            mounted.committer.paused = self.quiet
 
     def responsive(self, timeout: float = 1.0) -> int | None:
         """The number of mounts, or None when the mount table cannot be locked (something is stuck while holding it)."""
@@ -385,7 +412,7 @@ class MountManager:
         mounted = Mounted(record, host, engine, cache, repository, adapter)
         mounted.close_cache = close_cache
         workload = workloads.load().get(spec.get("workload") or "", {})
-        budget = int(limits.get("prefetch_mb", 0)) << 20
+        budget = 0 if self.quiet else int(limits.get("prefetch_mb", 0)) << 20
         if not every and not safemode.active():
             host.readahead = ReadAhead(host.snapshot, service, budget, workload.get("pattern"), workload.get("shards"))
             host.trace = learn.Trace()

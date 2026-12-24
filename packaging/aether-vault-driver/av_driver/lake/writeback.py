@@ -68,6 +68,7 @@ class Uploader:
         self.last_error: str | None = None
         self.online = True
         self._stop = threading.Event()
+        self.paused = False  # quiet mode: uploads wait, unless the room for unsent data is half used
         self._lock = threading.RLock()
         self._thread: threading.Thread | None = None
         self.seen = Seen(overlay.root / "seen.sqlite")
@@ -216,7 +217,8 @@ class Uploader:
     def start(self, every: float = 1.0) -> None:
         def loop() -> None:
             while not self._stop.wait(every):
-                self.run_once()
+                if not self.paused or self.unsent_bytes() * 2 >= self.limit:
+                    self.run_once()
 
         self._thread = threading.Thread(target=loop, name="lake-upload", daemon=True)
         self._thread.start()
