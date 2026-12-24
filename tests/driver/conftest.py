@@ -24,15 +24,17 @@ def harmless_run_key(monkeypatch):
 def no_real_registry(monkeypatch):
     """A repository a Driver test initialises points at a closed port. `av init` would otherwise name localhost:8000, where the
     developer's own registry may be running, and a push from a test would land in it."""
-    from av_cli import cmd_repo, cmd_sync, core
+    import importlib
 
-    real = core._init_repo_structure
+    # the suite imports the CLI under two names, which are two sets of modules
+    for root in ("av_cli", "python.av_cli"):
+        core = importlib.import_module(f"{root}.core")
 
-    def isolated(repo_root, extra_config=None):
-        real(repo_root, {**(extra_config or {}), "remote_url": "http://127.0.0.1:9"})
+        def isolated(repo_root, extra_config=None, real=core._init_repo_structure):
+            real(repo_root, {**(extra_config or {}), "remote_url": "http://127.0.0.1:9"})
 
-    for module in (core, cmd_repo, cmd_sync):  # the commands bound the name at import
-        monkeypatch.setattr(module, "_init_repo_structure", isolated)
+        for name in ("core", "cmd_repo", "cmd_sync"):  # the commands bound the name at import
+            monkeypatch.setattr(importlib.import_module(f"{root}.{name}"), "_init_repo_structure", isolated)
 
 
 @pytest.fixture(autouse=True)
