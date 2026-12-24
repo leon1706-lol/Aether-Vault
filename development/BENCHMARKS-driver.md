@@ -75,6 +75,8 @@ One 256 MiB file read in 1 MiB steps by another process, unbuffered, four times 
 
 Plain local files read at about 4,400 MB/s on this machine, so the goal of 50% for a Windows mount is out of reach through Dokany and met by ProjFS, at the price of a second copy on disk.
 
+**Measured and not used:** memory-mapping cached pieces in the mount. Reading one 256 MiB file through the mount host in 64 KiB steps, mapped pieces gave 1,450 MB/s against 2,000 to 2,100 MB/s with plain reads: each newly mapped piece costs a page fault for every page.
+
 ## Mounts, full data set (2026-12-24: 5,000 files of 4 KiB, 1 GiB, 300 tensors of 8 MiB)
 
 `av driver benchmark --runs 3`. Two 8-hour soak containers were running on the machine at the same time.
