@@ -20,7 +20,7 @@ ARG VCS_REF=unknown
 ARG BUILD_DATE=unknown
 
 # ── Stage 1: py-builder — C++17 core + wheel (unchanged logic) ──────────────
-FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS py-builder
+FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2 AS py-builder
 ARG AV_VERSION
 # setuptools-scm reads this in preference to deriving a version from VCS state, which
 # always fails with no .git/ in the build context.
@@ -44,10 +44,10 @@ RUN apt-get install -y --no-install-recommends libxml2-dev libxmlsec1-dev pkg-co
     && pip wheel --no-deps --no-build-isolation ./packaging/aether-vault-driver -w /wheels
 
 # ── Stage 1b: node-runtime — source of the `node` binary shipped in the engine stage ──
-FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS node-runtime
+FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS node-runtime
 
 # ── Stage 2: web-builder — Next.js standalone output ────────────────────────
-FROM node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS web-builder
+FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS web-builder
 WORKDIR /build/webui
 COPY webui/package.json webui/package-lock.json ./
 RUN npm ci
@@ -59,7 +59,7 @@ RUN npm run build
 # ── Runtime: BOTH runtimes, one image ───────────────────────────────────────
 # Named so every caller can pin `--target engine` explicitly: Docker builds the last stage
 # when no target is given, which would silently change if a stage were ever appended.
-FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS engine
+FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2 AS engine
 # ARGs declared before the first FROM (top of file) do NOT automatically carry into any
 # stage -- each stage that wants one must re-declare it (Docker's own scoping rule).
 ARG AV_VERSION
