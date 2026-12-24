@@ -11,7 +11,7 @@ import threading
 import time
 from collections import deque
 from collections.abc import Callable
-from concurrent.futures import CancelledError, Future
+from concurrent.futures import CancelledError, Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -19,11 +19,12 @@ from typing import Any
 from av_driver.errors import DriverError
 from av_driver.io.limiter import Limiter
 from av_driver.io.stats import Stats
-from av_driver.rules import admission, coalesce, retry
+from av_driver.rules import admission, coalesce, connections, retry
 from av_sdk.storage import CancelToken, ObjectSource, StorageError
 
 RETRY_ATTEMPTS, RETRY_BASE_MS, RETRY_CAP_MS, RETRY_TOTAL_MS = 5, 250, 8000, 60000
 BLOCK = 1 << 20
+PARALLEL_BYTES, RANGE_BYTES = 64 << 20, 16 << 20  # from this size on, an object is fetched in ranges of this size
 RECENT = 500
 
 
@@ -49,6 +50,7 @@ class Job:
     asked: float = 0.0
     waited: float = 0.0
     checking: float = 0.0
+    done: set[tuple[int, int]] = field(default_factory=set)  # ranges already written, kept across retries
 
 
 class Engine:
@@ -60,6 +62,9 @@ class Engine:
         self.limiter = Limiter(bytes_per_second, clock=clock, sleep=sleep)
         self.stats = Stats()
         self.recent: deque[dict[str, Any]] = deque(maxlen=RECENT)  # what was fetched lately and where its time went
+        self.connections = connections.start(self.workers)  # ranges asked for at once, learned as large objects arrive
+        self._requests = threading.Semaphore(self.workers)  # every request to the source holds one
+        self._clock = clock
         self._sleep = sleep
         self._jitter = jitter or (lambda ceiling: random.uniform(0, ceiling))
         self._cond = threading.Condition()
@@ -224,6 +229,8 @@ class Engine:
                                         "fetching": max(0.0, time.monotonic() - started - job.checking),
                                         "compressed": self._compressed(job.digest)})
                 self._cond.notify_all()
+            if error is not None:
+                self._ranges(job).unlink(missing_ok=True)
 
     def _transfer(self, job: Job) -> Path:
         """Downloads, retrying with jittered backoff. A hash mismatch is tried once more from scratch, then it is a failure."""
@@ -272,9 +279,12 @@ class Engine:
             return dest
         self.dest_dir.mkdir(parents=True, exist_ok=True)
         part = self._part(job)
+        can = self.source.capabilities()
+        if job.size >= PARALLEL_BYTES and self.workers > 1 and can.range_reads and not can.local and not part.is_file():
+            return self._in_ranges(job, dest)
         h = hashlib.sha256()
         have = 0
-        if part.is_file() and self.source.capabilities().range_reads:
+        if part.is_file() and can.range_reads:
             with open(part, "rb") as old:
                 while block := old.read(BLOCK):
                     h.update(block)
@@ -282,7 +292,7 @@ class Engine:
             self.stats.add("resumed_bytes", have)
         else:
             part.unlink(missing_ok=True)
-        with open(part, "ab" if have else "wb") as out:
+        with self._requests, open(part, "ab" if have else "wb") as out:
             for block in self.source.read(job.digest, have, None, job.token):
                 if not self.limiter.acquire(len(block), lambda: job.token.cancelled):
                     job.token.check()
@@ -297,4 +307,64 @@ class Engine:
             part.unlink(missing_ok=True)
             raise StorageError("integrity_failed", f"object {job.digest[:12]} does not match its hash", "hash_mismatch")
         part.replace(dest)
+        return dest
+
+    # -- large objects in parallel ranges -------------------------------------------------------------------------
+
+    def _ranges(self, job: Job) -> Path:
+        return self.dest_dir / (job.digest + ".ranges")
+
+    def _range(self, job: Job, whole: Path, low: int, high: int) -> None:
+        with self._requests, open(whole, "r+b") as out:
+            out.seek(low)
+            got = 0
+            for block in self.source.read(job.digest, low, high, job.token):
+                if not self.limiter.acquire(len(block), lambda: job.token.cancelled):
+                    job.token.check()
+                out.write(block)
+                got += len(block)
+                self.stats.add("bytes", len(block))
+        if got != high - low:
+            raise StorageError("validation", f"object {job.digest[:12]}: a range arrived incomplete", "remote_error")
+
+    def _in_ranges(self, job: Job, dest: Path) -> Path:
+        """Ranges in rounds; how many per round follows `rules.connections`. The whole file is hashed before it is published."""
+        whole = self._ranges(job)
+        if not whole.is_file() or not job.done:
+            job.done = set()
+            with open(whole, "wb") as out:
+                out.truncate(job.size)
+        todo = [r for r in connections.ranges(job.size, RANGE_BYTES) if r not in job.done]
+        before = 0
+        with ThreadPoolExecutor(self.workers, thread_name_prefix="av-driver-range") as pool:
+            while todo:
+                round_, todo = todo[:self.connections], todo[self.connections:]
+                began = self._clock()
+                asked = [(r, pool.submit(self._range, job, whole, *r)) for r in round_]
+                error: BaseException | None = None
+                arrived = 0
+                for r, future in asked:
+                    try:
+                        future.result()
+                        job.done.add(r)
+                        arrived += r[1] - r[0]
+                    except (StorageError, OSError) as exc:
+                        error = exc
+                rate = int(arrived / max(self._clock() - began, 1e-6))
+                self.connections = connections.after(self.connections, self.workers, before, rate, error is not None)
+                before = rate
+                if error is not None:
+                    raise error
+        h = hashlib.sha256()
+        started = time.perf_counter()
+        with open(whole, "r+b") as written:
+            while block := written.read(BLOCK):
+                h.update(block)
+            os.fsync(written.fileno())
+        job.checking += time.perf_counter() - started
+        if h.hexdigest() != job.digest:
+            job.done = set()
+            whole.unlink(missing_ok=True)
+            raise StorageError("integrity_failed", f"object {job.digest[:12]} does not match its hash", "hash_mismatch")
+        whole.replace(dest)
         return dest

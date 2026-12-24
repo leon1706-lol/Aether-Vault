@@ -46,6 +46,7 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | driver_config | DriverConfig | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/config.py | mutation |
 | driver_capability | DriverCapability | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/capability.py | mutation |
 | driver_retry | DriverRetry | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/retry.py | mutation |
+| driver_connections | DriverConnections | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/connections.py | mutation |
 | driver_bandwidth | DriverBandwidth | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/bandwidth.py | mutation |
 | driver_admission | DriverAdmission | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/admission.py | mutation |
 | driver_coalesce | DriverCoalesce | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/coalesce.py | mutation |

@@ -1986,6 +1986,11 @@
    "entry_ok": "spec:DriverConfig",
    "limit_ok": "spec:DriverConfig"
   },
+  "av_driver.rules.connections": {
+   "after": "excluded:tested",
+   "ranges": "excluded:tested",
+   "start": "excluded:tested"
+  },
   "av_driver.rules.cpuplan": {
    "affinity": "spec:DriverCpuPlan",
    "workers": "spec:DriverCpuPlan"

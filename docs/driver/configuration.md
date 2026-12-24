@@ -19,7 +19,7 @@ faster paths leave; the repository setting `io_use_for_cli` does the same for on
 
 With the `performance` profile, or `cache.hot_copies=true`, a layered file that a mount has served in full twice also gets one
 contiguous verified copy, inside the cache budget; later reads come from it. Strict mounts and quiet mode make no copies.
-Transfers that run at once are the smaller of `workers` and `requests`.
+Transfers that run at once are the smaller of `workers` and `requests`. From a registry that answers ranges, an object of 64 MiB or more arrives in 16 MiB ranges: four at once to start, one more while that is at least 5% faster, half as many after an error.
 
 `av driver modules` lists the modules. `core`, `io` and `security` are required; `cache`, `data`, `fs`, `compute`, `accel`,
 `container`, `peer` and `fabric` can each be off. Without `cache`, verified pieces live in a temporary folder that goes with

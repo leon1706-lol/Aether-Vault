@@ -119,6 +119,19 @@ def test_capability_matches_the_lean_model():
     assert any(c["expected"]["negotiated"] is None for c in cases) and any(c["expected"]["negotiated"] for c in cases)
 
 
+def test_connections_match_the_lean_model():
+    from av_driver.rules import connections
+
+    cases = load_cases("driver_connections")["cases"]
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        assert [list(r) for r in connections.ranges(g["size"], g["piece"])] == want["ranges"], (index, g)
+        assert connections.start(g["ceiling"]) == want["start"], (index, g)
+        got = connections.after(g["count"], g["ceiling"], g["before"], g["rate"], g["failed"])
+        assert got == want["after"], (index, g)
+    assert any(c["expected"]["ranges"] for c in cases) and any(c["input"]["failed"] for c in cases)
+
+
 def test_retry_matches_the_lean_model():
     from av_driver.rules import retry
 
