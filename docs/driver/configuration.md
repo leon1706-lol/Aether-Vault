@@ -34,3 +34,16 @@ fast kernels out when results look wrong.
 
 `av config --blocklists off` stops new commits of this repository from storing the 1 MiB block checksums of large files.
 Those files are then downloaded whole before the first byte can be read.
+
+## Environment variables
+
+| Variable | Effect |
+|---|---|
+| `AV_DRIVER_HOME` | Where settings, cache and state live (default `~/.aether-vault/driver`) |
+| `AV_DRIVER=off` | As if switched off |
+| `AV_DRIVER_CPU=scalar` | Portable processor kernels only |
+| `AV_DRIVER_GPU` | `off` loads on the processor; `cuda` or `hip` picks the backend; `auto` is the default |
+| `AV_DRIVER_ADAPTER` | Filesystem adapter when `--adapter` is not given (`dokany`, `projfs`, `kernel`, `fuse3`) |
+| `AV_DRIVER_LOG` | Log level of the runtime (`debug`, `info`, `warning`) |
+| `AV_DRIVER_TRACE`, `AV_DRIVER_FAULT` | For tests: record steps for the model checker; make a named step fail |
+| `AV_AGENT_TOKEN` | Identifies an agent (see `av driver agent create`) |

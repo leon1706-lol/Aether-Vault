@@ -1225,6 +1225,7 @@
    "_load_on_card": "excluded:io",
    "_load_on_processor": "excluded:third-party",
    "_local_gguf": "excluded:io",
+   "_named": "excluded:io",
    "_selected": "excluded:tested",
    "_sources": "excluded:tested",
    "_target_types": "excluded:tested",

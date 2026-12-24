@@ -5,6 +5,7 @@ off, and exits after `AV_DRIVER_IDLE_SECONDS` (default 300) with no request and 
 from __future__ import annotations
 
 import fnmatch
+import logging
 import os
 import subprocess
 import sys
@@ -509,6 +510,8 @@ def stop_runtime(wait: float = 10.0) -> bool:
 
 
 def main() -> int:
+    level = logging.getLevelName(os.environ.get("AV_DRIVER_LOG", "").upper() or "WARNING")
+    logging.basicConfig(level=level if isinstance(level, int) else logging.WARNING, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     return Runtime().run()
 
 

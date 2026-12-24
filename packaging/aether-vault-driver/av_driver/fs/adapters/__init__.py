@@ -1,6 +1,7 @@
 """Filesystem adapters: each only translates the OS's callbacks into `MountHost` calls and `DriverError` reasons into its errors."""
 from __future__ import annotations
 
+import os
 import sys
 from collections.abc import Callable
 from typing import Protocol
@@ -20,7 +21,10 @@ class Adapter(Protocol):
 
 
 def default_adapter(name: str | None = None) -> Adapter | None:
-    """The adapter for this platform (or the one asked for by name), or None when no filesystem driver is usable."""
+    """The adapter for this platform (or the one asked for by name), or None when no filesystem driver is usable.
+    `AV_DRIVER_ADAPTER` asks for one when the caller does not."""
+    name = name or os.environ.get("AV_DRIVER_ADAPTER", "").lower() or None
+    name = None if name == "auto" else name
     if sys.platform.startswith("linux") and name == "kernel":  # only on request: it downloads everything first
         from av_driver.fs.adapters.kernel import KernelAdapter
 

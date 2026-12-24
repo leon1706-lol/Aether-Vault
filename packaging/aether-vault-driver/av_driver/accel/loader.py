@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import queue
 import struct
+import os
 import threading
 import time
 import warnings
@@ -34,9 +35,19 @@ _sessions: dict[tuple[str, int], backend.Session] = {}
 _lock = threading.Lock()
 
 
+def _named(device: str) -> tuple[str, str]:
+    """(kind, number) of a device name, as `AV_DRIVER_GPU` (off, cuda, hip or auto) has it: "off" loads on the processor,
+    "cuda" or "hip" picks which of our two backends serves a card."""
+    kind, _, number = device.partition(":")
+    wanted = os.environ.get("AV_DRIVER_GPU", "").lower()
+    if kind in ("cuda", "hip"):
+        kind = "cpu" if wanted == "off" else wanted if wanted in ("cuda", "hip") else kind
+    return kind, number
+
+
 def session_for(device: str) -> backend.Session | None:
     """The session of "cuda:N", "hip:N" or "standin"; None for "cpu"."""
-    kind, _, number = device.partition(":")
+    kind, number = _named(device)
     if kind == "cpu":
         return None
     index = int(number or 0)
@@ -61,7 +72,7 @@ def session_for(device: str) -> backend.Session | None:
 
 def _forget(device: str) -> None:
     """Drops the session of a card that failed, so the next load starts over."""
-    kind, _, number = device.partition(":")
+    kind, number = _named(device)
     with _lock:
         session = _sessions.pop((kind, int(number or 0)), None)
     if session is not None:
