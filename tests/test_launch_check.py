@@ -1,4 +1,5 @@
 """`av owner launch-check`: the gate before real money."""
+from pathlib import Path
 import os
 import time
 
@@ -83,6 +84,7 @@ def test_the_command_reports_every_check_and_stores_the_result(wired, inbox, mon
 
 
 def test_legal_gaps_come_from_the_checkout(monkeypatch):
+    monkeypatch.chdir(Path(__file__).resolve().parents[1])  # another test may have left the process elsewhere
     assert "name" in cmd_owner._legal_gaps()
 
     def outside(start=None):

@@ -7,6 +7,7 @@ Run by `open_shared`: `python -m av_driver.accel.sharing SPEC.json`."""
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 import os
 import secrets
@@ -119,13 +120,15 @@ class Owner:
         self.ended = threading.Event()
         self.listening = threading.Event()  # set once programs can connect
         self.first_user = first_user
+        self._attachments = itertools.count(1)
 
     def _serve_one(self, connection: Connection, listener: Listener) -> None:
-        pid = 0
+        user = 0  # one per connection: one program may hold the model twice
         try:
-            pid = int(connection.recv()["pid"])
+            int(connection.recv()["pid"])
             with self.lock:
-                self.state, joined = share.join(self.state, pid)
+                user = next(self._attachments)
+                self.state, joined = share.join(self.state, user)
             connection.send(self.message if joined else {"gone": True})
             while joined:
                 connection.recv()  # only the end of the connection matters: it ends when the program does
@@ -134,7 +137,7 @@ class Owner:
         finally:
             connection.close()
             with self.lock:
-                self.state = share.leave(self.state, pid)
+                self.state = share.leave(self.state, user)
                 freed = self.state[1]
             if freed:
                 self.end(listener)

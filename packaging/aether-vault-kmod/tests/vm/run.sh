@@ -86,4 +86,5 @@ timeout $limit qemu-system-x86_64 -accel $accel -cpu max -smp 4 -m $memory -nogr
 	-kernel "$image" -initrd "$work/initrd" -drive file="$work/disk.img",format=raw,if=virtio \
 	-append "console=ttyS0 panic=-1 loglevel=4 avfs.seconds=$seconds" 2>&1 | tee "$work/console" | grep -aE "AVFS|BUG|Oops|WARNING|Call Trace|panic|KASAN|possible circular|unable to handle" || true
 grep -aq "AVFS: PASS" "$work/console"
-! grep -aqE "BUG:|Oops|WARNING: |Kernel panic|KASAN|possible circular locking|possible recursive locking" "$work/console"
+# warnings about the CPU the virtual machine was given are not the module's
+! grep -avE "RETBleed|Spectre|mitigation" "$work/console" | grep -aqE "BUG:|Oops|WARNING: |Kernel panic|KASAN|possible circular locking|possible recursive locking"

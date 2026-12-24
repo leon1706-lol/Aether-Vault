@@ -60,7 +60,8 @@ def test_users_share_one_copy_and_the_owner_ends_with_the_last(tmp_path, card):
     with first:
         pass
     first.close()
-    assert thread.is_alive()
+    wait_for(lambda: len(owner.state[0]) == 1)  # one program holding it twice: the other hold still counts
+    assert thread.is_alive() and not owner.state[1]
     with second:
         pass
     thread.join(20)
