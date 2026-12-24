@@ -7,7 +7,7 @@ import queue
 import struct
 import threading
 import warnings
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -179,7 +179,7 @@ def _target_types(model: Model, names: Sequence[str], dtype: str | None) -> list
 
 def load_safetensors(source: Any, device: str = "cuda:0", names: Sequence[str] | None = None, dtype: str | None = None, *,
                      path: str | None = None, read: Any = None, verify_device: bool = False, chunk: int | None = None,
-                     buffers: int = pipeline.BUFFERS) -> dict[str, Any]:
+                     buffers: int = pipeline.BUFFERS, cancelled: Callable[[], bool] = lambda: False) -> dict[str, Any]:
     """name -> tensor on `device`: PyTorch tensors, or `DeviceTensor` (DLPack) without PyTorch. `dtype` is a safetensors type
     name such as "F16". When the card is out of memory smaller buffers are tried, then the processor, with a warning."""
     chunk = chunk or int(select.choice("gpu_chunk", str(pipeline.CHUNK)))
@@ -195,7 +195,7 @@ def load_safetensors(source: Any, device: str = "cuda:0", names: Sequence[str] |
             session = session_for(device)
             if session is None:
                 return _load_on_processor(model, wanted, types)
-            return _load_on_card(session, model, wanted, types, size, count, verify_device)
+            return _load_on_card(session, model, wanted, types, size, count, verify_device, cancelled)
         except DriverError as error:
             if error.reason != "disk_full":
                 raise
@@ -205,7 +205,7 @@ def load_safetensors(source: Any, device: str = "cuda:0", names: Sequence[str] |
 
 
 def _load_on_card(session: backend.Session, model: Model, names: list[str], types: list[str], chunk: int, buffers: int,
-                  verify: bool) -> dict[str, Any]:
+                  verify: bool, cancelled: Callable[[], bool]) -> dict[str, Any]:
     torch = _torch() if session.device.kind != "standin" else None
     out: dict[str, Any] = {}
     staged: list[tuple[int, int, str, str]] = []  # (raw address, target address, from, to)
@@ -231,7 +231,7 @@ def _load_on_card(session: backend.Session, model: Model, names: list[str], type
                 addresses.append(raw)
             else:
                 addresses.append(address)
-        pipeline.run(session, _sources(model, names), addresses, chunk=chunk, buffers=buffers, verify=verify)
+        pipeline.run(session, _sources(model, names), addresses, chunk=chunk, buffers=buffers, verify=verify, cancelled=cancelled)
         for raw, address, have, target in staged:
             elements = model.tensors[names[addresses.index(raw)]][2] // WIDTHS[have]
             _convert(session, raw, address, elements, CONVERSIONS[(have, target)])

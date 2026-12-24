@@ -117,7 +117,7 @@ def test_a_model_arrives_bit_identical_and_repeated_loads_leak_nothing(tmp_path)
             assert got[name].dtype == want.dtype and torch.equal(got[name].cpu(), want), (dtype, name)
         del got
     before = torch.cuda.memory_allocated()
-    for _ in range(200):
+    for _ in range(1000):
         loader.load_safetensors(path, "cuda:0", names=["layer0", "small0"], dtype="F16")
     assert torch.cuda.memory_allocated() == before
     session = loader.session_for("cuda:0")
@@ -177,3 +177,49 @@ def test_a_model_is_bit_identical_on_an_amd_card(tmp_path, monkeypatch):
     for tensor in got.values():
         tensor.free()
     session.close()
+
+
+def test_more_memory_than_the_card_has_and_a_cancelled_load(tmp_path, card, monkeypatch):
+    from tests.driver.accel.test_pipeline import model_file
+
+    with pytest.raises(DriverError) as caught:
+        card.alloc(card.device.total_bytes * 2)
+    assert caught.value.reason == "disk_full"
+    model_file(tmp_path / "m.safetensors", {"a": ("F32", [4_000_000])})
+    monkeypatch.setattr(loader, "_torch", lambda: None)
+    loader.load_safetensors(tmp_path / "m.safetensors", "cuda:0")  # the streams and the module exist now
+    session = loader.session_for("cuda:0")
+    free = session.free_bytes()
+    for _ in range(20):
+        answers = iter([False, False, True])
+        with pytest.raises(DriverError, match="cancelled"):
+            loader.load_safetensors(tmp_path / "m.safetensors", "cuda:0", chunk=1 << 20, cancelled=lambda: next(answers))
+    assert free - session.free_bytes() < 8 << 20
+    loader.close_sessions()
+
+
+def test_two_programs_share_the_card(tmp_path):
+    import subprocess
+    import sys
+
+    from tests.driver.accel.test_pipeline import model_file
+
+    model_file(tmp_path / "m.safetensors", {"a": ("F32", [2_000_000]), "b": ("I64", [1000])})
+    program = ("import hashlib,sys\n"
+               "from av_driver.accel import loader\n"
+               "loader._torch = lambda: None\n"
+               "for _ in range(20):\n"
+               "    got = loader.load_safetensors(sys.argv[1], 'cuda:0', verify_device=True)\n"
+               "    digest = hashlib.sha256(got['a'].tobytes() + got['b'].tobytes()).hexdigest()\n"
+               "    for tensor in got.values():\n"
+               "        tensor.free()\n"
+               "print(digest)\n")
+    try:
+        cuda.CudaSession(0).close()
+    except (DriverError, AttributeError) as error:
+        pytest.skip(f"no NVIDIA card: {error}")
+    started = [subprocess.Popen([sys.executable, "-c", program, str(tmp_path / "m.safetensors")], stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE) for _ in range(2)]
+    results = [p.communicate(timeout=300) for p in started]
+    assert [p.returncode for p in started] == [0, 0], results
+    assert results[0][0] == results[1][0] and len(results[0][0].split()[-1]) == 64
