@@ -9,6 +9,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
+from av_driver.core import faults
 from av_driver.errors import DriverError
 from av_driver.fs import checkpoints
 from av_driver.fs.overlay import Overlay
@@ -106,7 +107,9 @@ class Writer:
         tip = repository.branches().get(self.branch) or self.overlay.snapshot.commit
         base = self.overlay.snapshot.commit
         ours = list(self.overlay.changes())
-        theirs = repository.changed_paths(base, tip) if tip != base else set()
+        # A path both sides brought to the same content is no difference (a crash can leave our own commit unadopted).
+        theirs = ({p for p in repository.changed_paths(base, tip) if p not in ours or not self._same(repository, tip, p)}
+                  if tip != base else set())
         verdict = rule.decide(tip != base, ours, sorted(theirs))
         if verdict == rule.CONFLICT:
             self._step_aside(repository, base)
@@ -126,18 +129,31 @@ class Writer:
         self.overlay.freeze(list(versions))
         names = ", ".join(sorted(versions)[:3]) + (f" and {len(versions) - 3} more" if len(versions) > 3 else "")
         try:
+            faults.point("writeback.before-commit")
             result = storage.commit_changes(repository, tip, self.branch, chosen, f"write-back: {names}", push=True)
             commit = result.commit
+            faults.point("writeback.after-commit")
         except storage.StorageError as error:
             if error.reason != "nothing_to_commit":
                 raise
             commit = ""  # written, but equal to what is there
         self.overlay.adopt_commit(repository.resolve(commit or tip), versions)
+        faults.point("writeback.after-adopt")
         self.last_error = None
         self._count(repository)
         if commit:
             self.commits.append(commit)
         return commit or None
+
+    def _same(self, repository: Any, tip: str, path: str) -> bool:
+        """True when the folder's `path` is exactly what `tip` holds."""
+        there = repository.resolve(tip).files.get(path)
+        here = self.overlay.view.get(path)
+        if here is None or there is None:
+            return here is None and there is None
+        if here[0] == "b":
+            return bool(self.overlay.snapshot.files[here[1]].hash == there.hash)
+        return storage.verify_file(self.overlay.files_dir / str(here[1]), there.hash)
 
     def _aside(self) -> str:
         stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d-%H%M%S")

@@ -16,6 +16,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from av_driver.core import faults
 from av_driver.errors import DriverError
 from av_driver.fs import provenance
 from av_driver.fs.host import WRITE_FLAGS, MountHost, Stat
@@ -138,10 +139,12 @@ class Overlay(MountHost):
     def _record(self, op: dict[str, Any]) -> None:
         """Journal one namespace operation (a step and its end), durable before it is applied and acknowledged."""
         line = json.dumps({"k": ovjournal.STEP, "a": op}) + "\n" + json.dumps({"k": ovjournal.END}) + "\n"
+        faults.point("overlay.before-journal")
         with open(self._journal, "ab") as handle:
             handle.write(line.encode("utf-8"))
             handle.flush()
             os.fsync(handle.fileno())
+        faults.point("overlay.after-journal")
         self._apply(op)
         self.last_change = time.time()
 
@@ -376,7 +379,10 @@ class Overlay(MountHost):
             self._open.pop(handle, None)
             self._quiet.discard(handle)
         if info and info["fd"] is not None:
-            os.close(info["fd"])
+            try:
+                os.fsync(info["fd"])  # what a program closed is on the disk
+            finally:
+                os.close(info["fd"])
 
     # -- writing -----------------------------------------------------------------------------------------------
 
@@ -594,6 +600,7 @@ class Overlay(MountHost):
             handle.write(line.encode("utf-8"))
             handle.flush()
             os.fsync(handle.fileno())
+        faults.point("overlay.before-rewrite")
         os.replace(partial, self._journal)
         self._load_state(state)
 

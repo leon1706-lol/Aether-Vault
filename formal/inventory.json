@@ -1448,6 +1448,9 @@
    "windows_command": "excluded:io",
    "workflow": "excluded:tested"
   },
+  "av_driver.core.faults": {
+   "point": "excluded:io"
+  },
   "av_driver.core.files": {
    "atomic_write_json": "excluded:io",
    "driver_home": "excluded:io",
