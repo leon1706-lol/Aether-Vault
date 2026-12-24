@@ -1680,6 +1680,7 @@
    "default_adapter": "excluded:io"
   },
   "av_driver.fs.adapters.linux": {
+   "_run_without_the_lock": "excluded:io",
    "build_operations": "excluded:io",
    "errno_of": "excluded:tested",
    "resolve": "excluded:tested"
