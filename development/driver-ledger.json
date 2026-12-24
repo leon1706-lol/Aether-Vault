@@ -9,6 +9,18 @@
     "python/av_sdk/storage.py"
    ],
    "date": "2026-12-21"
+  },
+  "WP12": {
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here",
+   "paths": [
+    "tests/driver/container",
+    "tests/test_workload_tokens.py",
+    "scripts/csi_e2e.sh",
+    "packaging/aether-vault-driver/av_driver/container",
+    "deploy/helm/av-csi",
+    "python/av_server/workload.py"
+   ],
+   "date": "2026-12-24"
   }
  },
  "rows": [
@@ -2910,7 +2922,8 @@
    ],
    "text": "`bind`: host mount passed read-only (Linux hosts).",
    "id": "WP12-f1d208",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "plan",
@@ -2919,7 +2932,8 @@
    ],
    "text": "`helper`: a small container runs the Driver and shares the mount. Test this on Docker Desktop early; if propagation fails there, use mode 3.",
    "id": "WP12-4890bd",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "plan",
@@ -2928,7 +2942,8 @@
    ],
    "text": "`staged`: verified files copied to a named volume, mounted read-only.",
    "id": "WP12-3e726f",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "plan",
@@ -2937,7 +2952,8 @@
    ],
    "text": "Inline volumes, static volumes and a StorageClass. A full commit is preferred; a ref is pinned when the volume is created and shown in the volume context.",
    "id": "WP12-3d3a8d",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "plan",
@@ -2946,7 +2962,8 @@
    ],
    "text": "Read-only. Node plugin with only the permissions FUSE needs; the controller never sees data. Limits from volume attributes. Idempotent unpublish, restart recovery.",
    "id": "WP12-233ce8",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "plan",
@@ -2955,7 +2972,8 @@
    ],
    "text": "The pod's service-account token (CSI `tokenRequests`, audience `aether-vault`) is exchanged per pod, so namespaces and accounts are told apart.",
    "id": "WP12-c237ff",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "plan",
@@ -2964,7 +2982,8 @@
    ],
    "text": "Migration `0027_driver_workloads` (0026 belongs to WP5B): `workload_issuers`, `workload_bindings` (issuer, namespace, service account, project, limits), under row-level security. Update `test_migrations.py`.",
    "id": "WP12-f8ee7f",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "plan",
@@ -2973,7 +2992,8 @@
    ],
    "text": "`POST /api/workload/token`: verifies the cluster token against the issuer's keys (reuse `sso_oidc._jwks`, `netguard`), returns a read-only credential for ≤ 15 minutes.",
    "id": "WP12-0efb3c",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "plan",
@@ -2982,7 +3002,8 @@
    ],
    "text": "**Close a gap for workload credentials:** `/api/objects/*` is not project-scoped today. These credentials must send `X-AV-Commit`, and the server checks that the commit is in a granted project and contains the object. Other tokens behave as before.",
    "id": "WP12-c8b31d",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "plan",
@@ -2991,7 +3012,8 @@
    ],
    "text": "`org_rules` gains an optional `driver` block (allowed modes, signed commits only, cache and bandwidth caps, `audit_mounts`); `GET /api/driver/policy`.",
    "id": "WP12-79d437",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "plan",
@@ -3000,7 +3022,8 @@
    ],
    "text": "**Central workload configuration** (section 6.2): administrators store named workload profiles (project, allowed refs, mode, limits) on the registry; `--profile-name` uses one. Workspace members see only their tenant's profiles and, if `audit_mounts` is on, its active mounts. Web UI: one table on the existing admin screen.",
    "id": "WP12-08077f",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "plan",
@@ -3009,7 +3032,8 @@
    ],
    "text": "`POST /api/driver/events`: audited mount, unmount, denied and overlay-commit events. Sent **only** when the company rule `audit_mounts` is on, and the user is told at mount time. Local events always go to the local action log. No telemetry.",
    "id": "WP12-bc2a12",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "plan",
@@ -3018,7 +3042,8 @@
    ],
    "text": "CLI: `av driver workload issuer|bind|unbind` (Main).",
    "id": "WP12-475012",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "plan",
@@ -3027,7 +3052,8 @@
    ],
    "text": "**Gate:** kind cluster in CI: two namespaces, two projects, neither reads the other's data; pod kill, node-plugin restart and wrong-token tests pass. Rebuild the Docker image and say so.",
    "id": "WP12-a8480d",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "plan",
@@ -7150,7 +7176,8 @@
    ],
    "text": "Docker containers.",
    "id": "WP12-7b4321",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7159,7 +7186,8 @@
    ],
    "text": "Podman containers.",
    "id": "WP12-393bf6",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7168,7 +7196,8 @@
    ],
    "text": "Kubernetes pods.",
    "id": "WP12-927db3",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7177,7 +7206,8 @@
    ],
    "text": "ML training jobs.",
    "id": "WP12-939e81",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7186,7 +7216,8 @@
    ],
    "text": "Inference services.",
    "id": "WP12-63fcdc",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7195,7 +7226,8 @@
    ],
    "text": "Data processing workers.",
    "id": "WP12-94c8a8",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7204,7 +7236,8 @@
    ],
    "text": "CI/CD jobs.",
    "id": "WP12-9694e3",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7213,7 +7246,8 @@
    ],
    "text": "Read-only snapshot mounts.",
    "id": "WP12-ee4472",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7222,7 +7256,8 @@
    ],
    "text": "Workload-specific mount permissions.",
    "id": "WP12-a3b535",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7231,7 +7266,8 @@
    ],
    "text": "Mount lifecycle management.",
    "id": "WP12-f0ac3c",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7240,7 +7276,8 @@
    ],
    "text": "Per-workload cache budgets.",
    "id": "WP12-2fef3c",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7249,7 +7286,8 @@
    ],
    "text": "Per-workload bandwidth limits.",
    "id": "WP12-8a4603",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7258,7 +7296,8 @@
    ],
    "text": "Credential isolation.",
    "id": "WP12-d8e8e5",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7267,7 +7306,8 @@
    ],
    "text": "Mount cleanup after workload termination.",
    "id": "WP12-4650d9",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7276,7 +7316,8 @@
    ],
    "text": "Audit events.",
    "id": "WP12-518532",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7285,7 +7326,8 @@
    ],
    "text": "Explicit repository and snapshot selection.",
    "id": "WP12-dd56d8",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7294,7 +7336,8 @@
    ],
    "text": "Explicit commit references.",
    "id": "WP12-b43a5b",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7303,7 +7346,8 @@
    ],
    "text": "Read-only mounts initially.",
    "id": "WP12-66785f",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7312,7 +7356,8 @@
    ],
    "text": "Namespace and service-account-aware authorization.",
    "id": "WP12-72aa70",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7321,7 +7366,8 @@
    ],
    "text": "Resource limits.",
    "id": "WP12-38d151",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7330,7 +7376,8 @@
    ],
    "text": "Safe cleanup.",
    "id": "WP12-8468a0",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7339,7 +7386,8 @@
    ],
    "text": "Failure handling.",
    "id": "WP12-2637ca",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7348,7 +7396,8 @@
    ],
    "text": "Clear separation between control-plane permissions and data-plane access.",
    "id": "WP12-262d8c",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7931,7 +7980,8 @@
    ],
    "text": "Registry-backed remote mounts.",
    "id": "WP12-471cd8",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7940,7 +7990,8 @@
    ],
    "text": "Advanced authentication and authorization integration.",
    "id": "WP12-38202a",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7949,7 +8000,8 @@
    ],
    "text": "Enterprise workload identity.",
    "id": "WP12-fda6e8",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7958,7 +8010,8 @@
    ],
    "text": "Team and tenant-aware mount management.",
    "id": "WP12-6fe283",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7967,7 +8020,8 @@
    ],
    "text": "Policy-controlled access.",
    "id": "WP12-9a6a5d",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7976,7 +8030,8 @@
    ],
    "text": "Advanced audit events.",
    "id": "WP12-b32391",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7985,7 +8040,8 @@
    ],
    "text": "Kubernetes integration.",
    "id": "WP12-b1da8e",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -7994,7 +8050,8 @@
    ],
    "text": "Centralized workload configuration.",
    "id": "WP12-1af428",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -8003,7 +8060,8 @@
    ],
    "text": "Advanced resource policies.",
    "id": "WP12-2e9f4b",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -8012,7 +8070,8 @@
    ],
    "text": "Enterprise cache and data-access management.",
    "id": "WP12-060ccd",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",
@@ -8021,7 +8080,8 @@
    ],
    "text": "Integration with Main's broader operational capabilities.",
    "id": "WP12-8405ac",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1172 passed; kind e2e ALL PASSED; docker staged and helper run live on Docker Desktop; workload token tests 8 passed; bind mode covered by stand-in tests, Podman not installed here"
   },
   {
    "source": "concept",

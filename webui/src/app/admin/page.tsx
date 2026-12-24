@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/States";
 
 type Row = Record<string, unknown>;
 
-const TABS = ["Overview", "Customers", "Workspaces", "Prices", "Trials and licenses", "Discounts", "Tickets", "Staff", "Audit"] as const;
+const TABS = ["Overview", "Customers", "Workspaces", "Prices", "Trials and licenses", "Discounts", "Tickets", "Staff", "Audit", "Driver"] as const;
 type Tab = (typeof TABS)[number];
 
 function Loaded({ path, render }: { path: string; render?: (data: never, reload: () => void) => React.ReactNode }) {
@@ -302,6 +302,20 @@ function Staff() {
   );
 }
 
+// AV Driver's central settings of the signed-in workspace (`av driver workload`); mounts are listed only where the company records them.
+function Driver() {
+  return (
+    <>
+      <Section title="Workload profiles">
+        <Loaded path="/api/driver/profiles" />
+      </Section>
+      <Section title="Active mounts">
+        <Loaded path="/api/driver/mounts" />
+      </Section>
+    </>
+  );
+}
+
 const PANELS: Record<Tab, () => React.ReactNode> = {
   Overview: () => <Overview />,
   Customers: () => <Customers />,
@@ -311,6 +325,7 @@ const PANELS: Record<Tab, () => React.ReactNode> = {
   Discounts: () => <Discounts />,
   Tickets: () => <Tickets />,
   Staff: () => <Staff />,
+  Driver: () => <Driver />,
   Audit: () => (
     <Section title="Audit">
       <Loaded path="/api/platform/audit" />
