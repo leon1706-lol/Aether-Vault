@@ -564,7 +564,7 @@ jobs:
         run: |
           # The file list is meant to split into one argument per file.
           # shellcheck disable=SC2046
-          pytest tests/test_server.py $(grep -lE "from test_(server|accounts) import" tests/test_*.py) -v --cov=python --cov-fail-under=0
+          pytest tests/test_server.py $(grep -lE "from test_(server|accounts) import" tests/test_*.py tests/driver/writeback/test_*.py) -v --cov=python --cov=packaging/aether-vault-driver/av_driver --cov-fail-under=0
 
       # pytest-cov leaves one combined `.coverage`, which the upload pattern would miss.
       - name: Name the coverage data for upload
