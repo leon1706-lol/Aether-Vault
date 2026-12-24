@@ -550,3 +550,14 @@ def test_fabric_edges():
     assert not fabric.may_serve(True, 4, 5, 100, True, True) and not fabric.may_serve(True, 6, 5, 906, True, True)
     assert not fabric.may_serve(False, 5, 5, 900, True, True) and not fabric.may_serve(True, 5, 5, 900, False, True)
     assert not fabric.may_serve(True, 5, 5, 900, True, False)
+
+
+def test_writeback_edges():
+    from av_driver.rules import writeback as w
+
+    assert [w.decide(False, ["a"], ["a"]), w.decide(True, ["a"], ["b"]), w.decide(True, ["a"], ["a"])] == [0, 1, 2]
+    assert w.due(5, 5, 0, 10) and w.due(0, 5, 10, 10) and not w.due(4, 5, 9, 10)
+    assert w.may_write(0, 99, 1) and w.may_write(1, 9, 10) and not w.may_write(1, 10, 10)
+    assert w.advance(w.LOCAL, w.COMMIT) == w.COMMITTED and w.advance(w.LOCAL, w.SENT) == w.LOCAL
+    assert w.advance(w.COMMITTED, w.SENT) == w.UPLOADED and w.advance(w.UPLOADED, w.COMMIT) == w.UPLOADED
+    assert w.advance(w.UPLOADED, w.WRITE) == w.LOCAL

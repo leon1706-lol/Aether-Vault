@@ -137,6 +137,10 @@
       "timeout_s": 30,
       "agents": true
     },
+    "sync": {
+      "timeout_s": 600,
+      "agents": true
+    },
     "receipt": {
       "timeout_s": 30,
       "agents": true

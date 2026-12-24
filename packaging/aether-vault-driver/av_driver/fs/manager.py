@@ -30,7 +30,7 @@ from av_driver.errors import DriverError
 from av_driver.cache.area import open_area
 from av_driver.cache.store import ROLLING
 from av_driver.core import workloads
-from av_driver.fs import checkpoints, difftree, layouts, learn, mountpoint, naming, repair
+from av_driver.fs import checkpoints, difftree, layouts, learn, mountpoint, naming, repair, writeback
 from av_driver.fs.adapters import Adapter, default_adapter
 from av_driver.fs.history import HistoryHost
 from av_driver.fs.archives import Archives
@@ -134,13 +134,48 @@ def company_rules(repository: Any, mode: str, commit: str) -> dict[str, Any]:
     return dict(rules)
 
 
+def _writeback_branch(spec: dict[str, Any], repository: Any, repo: dict[str, Any], promise: str) -> str:
+    """The branch a write-back mount sends to, after every reason to refuse it."""
+    branch = str(spec.get("ref") or "")
+    if repo.get("kind") != "local":
+        raise DriverError("validation", "write-back needs a local repository: clone the project (`av clone`) and mount that")
+    if promise == guarantee.OFFLINE:
+        raise DriverError("validation", "--mode writeback cannot be combined with --guarantee offline")
+    if spec.get("checkpoints") or spec.get("diff") or spec.get("all_versions") or spec.get("layout"):
+        raise DriverError("validation", "--mode writeback shows one branch: not with --checkpoints, --diff, --all-versions or --layout")
+    followed = repository.follow(branch) if branch else None
+    if followed is None or followed.local is None:
+        raise DriverError("validation", "--mode writeback needs --ref with a branch name")
+    if branch == repository.current_branch():
+        raise DriverError("validation", f"'{branch}' is checked out in this repository: choose another branch")
+    protected = branch in checkpoints.PROTECTED
+    if protected and not spec.get("allow_protected"):
+        raise DriverError("access_denied", f"'{branch}' is protected: write-back to it needs --allow-protected")
+    try:
+        rules = repository.driver_policy()
+    except storage.StorageError:
+        if protected:
+            raise DriverError("access_denied", "the registry cannot be asked whether the company allows this") from None
+        rules = {}
+    if rules:
+        modes = rules.get("modes")
+        if modes is not None and "writeback" not in modes:
+            raise DriverError("access_denied", "your company's rules do not allow write-back")
+        if protected and not rules.get("protected_writeback"):
+            raise DriverError("access_denied", f"your company's rules do not allow write-back to '{branch}'")
+    frozen, reason = repository.frozen()
+    if frozen:
+        raise DriverError("validation", f"the project is frozen ({reason or 'no reason given'})")
+    return branch
+
+
 class Mounted:
     def __init__(self, record: dict[str, Any], host: MountHost, engine: Engine, cache: Cache, repository: Any, adapter: Adapter) -> None:
         self.record, self.host, self.engine, self.cache, self.repository, self.adapter = record, host, engine, cache, repository, adapter
         self.local_root: str | None = None
         self.close_cache: Callable[[], None] = cache.close
         self.limit_scope = ""  # the reader that carries this mount's own cache cap
-        self.committer: checkpoints.Committer | None = None
+        self.committer: checkpoints.Committer | writeback.Writer | None = None
         self.workload = ""
         self.predicted: list[str] = []
         self.thread: threading.Thread | None = None
@@ -177,8 +212,11 @@ class MountManager:
         mode = spec.get("mode", "read-only")
         if mode != "read-only" or spec.get("checkpoints"):
             safemode.require("write", "an editable mount")
-        if mode not in ("read-only", "overlay"):
+        if mode not in ("read-only", "overlay", "writeback"):
             raise DriverError("mount_failed", f"mode {mode} is not available in this build")
+        sync = bool(spec.get("sync"))
+        if sync and mode != "writeback":
+            raise DriverError("validation", "--sync belongs to --mode writeback")
         promise = str(spec.get("guarantee") or guarantee.ON_DEMAND)
         if promise not in guarantee.MODES:
             raise DriverError("validation", f"--guarantee is one of {', '.join(guarantee.MODES)}")
@@ -189,7 +227,7 @@ class MountManager:
         adapter = self._adapter or default_adapter(spec.get("adapter"))
         if adapter is None:
             raise DriverError("driver_required", "no filesystem driver is installed. Install it with: av driver install --filesystem")
-        if mode == "overlay" and not getattr(adapter, "writable", True):
+        if mode != "read-only" and not getattr(adapter, "writable", True):
             raise DriverError("mount_failed", f"{adapter.name} mounts are read-only: use the default adapter for an overlay")
         with self._lock:
             if any(m.record["path"] == path or (spec.get("name") and m.record.get("name") == spec["name"]) for m in self._mounted.values()):
@@ -205,6 +243,11 @@ class MountManager:
             mode = "overlay"
             if not getattr(adapter, "writable", True):
                 raise DriverError("mount_failed", f"{adapter.name} mounts are read-only: use the default adapter for checkpoints")
+        back = None
+        if mode == "writeback":
+            back = _writeback_branch(spec, repository, repo, promise)
+            if not getattr(adapter, "writable", True):  # pragma: no cover - refused above
+                raise DriverError("mount_failed", f"{adapter.name} mounts are read-only")
         compared = spec.get("diff")
         if compared and (mode != "read-only" or spec.get("layout") or spec.get("all_versions") or spec.get("checkpoints")):
             raise DriverError("validation", "--diff shows two versions, read-only: not with another kind of mount")
@@ -218,6 +261,8 @@ class MountManager:
         ref = "all versions" if every else spec.get("ref") or "HEAD"
         if spec.get("archives") and (mode != "read-only" or every or layout):
             raise DriverError("validation", "--archives needs a read-only mount of one version")
+        if back:
+            ref = back
         if branch:
             ref = str(branch) if str(branch) in repository.branches() else spec.get("ref") or "HEAD"
         snapshot, renamed = None, 0
@@ -280,12 +325,14 @@ class MountManager:
                                prepare=lambda found: _showable(found, system, rename, "read-only")[0])
         elif snapshot is None:  # pragma: no cover - only the all-versions mount has none
             raise DriverError("mount_failed", "no version to mount")
-        elif mode == "overlay":
+        elif mode in ("overlay", "writeback"):
             folder = str(spec.get("name") or mount_id)
             if branch:  # one folder per repository and branch, so files that are still waiting come back
                 folder = "checkpoints-" + hashlib.sha256(f"{repo['root']}|{branch}".encode()).hexdigest()[:16]
+            if back:
+                folder = "writeback-" + hashlib.sha256(f"{repo['root']}|{back}".encode()).hexdigest()[:16]
             host = Overlay(snapshot, service, driver_home() / "overlays" / folder, ranged,
-                           temporary=bool(spec.get("temporary")) and not branch, adopt=bool(branch))
+                           temporary=bool(spec.get("temporary")) and not (branch or back), adopt=bool(branch or back))
         else:
             host = MountHost(snapshot, service, ranged)
         absent: list[str] = []
@@ -370,6 +417,20 @@ class MountManager:
             mounted.committer = checkpoints.Committer(host, str(repo["root"]), str(branch), settle, committed)
             record["checkpoints"] = str(branch)
             mounted.committer.start()
+        if back:
+            assert isinstance(host, Overlay)
+
+            def sent(commit: str, onto: str) -> None:
+                record.update(commit=commit, ref=onto, writeback=onto)
+                write_records([r for r in read_records() if r.get("id") != record["id"]] + [record])
+
+            unsent = spec.get("unsent_limit")
+            mounted.committer = writeback.Writer(
+                host, str(repo["root"]), back, name=str(spec.get("name") or os.path.basename(record["path"])), sync=sync,
+                settle=float(spec["settle"]) if spec.get("settle") is not None else writeback.SETTLE_SECONDS,
+                limit=workloads.amount(unsent, "--unsent-limit") if unsent else writeback.UNSENT_LIMIT, changed=sent)
+            record["writeback"] = back
+            mounted.committer.start()
         if repo.get("kind") == "local":
             repair.remember(str(repo["root"]))
         records = [r for r in read_records() if r["path"] != record["path"]] + [record]
@@ -388,6 +449,14 @@ class MountManager:
     def record(self, key: str) -> dict[str, Any]:
         return self._find(key).record
 
+    def sync(self, key: str) -> dict[str, Any]:
+        """Commits what is finished and sends it now; says what is left."""
+        mounted = self._find(key)
+        if not isinstance(mounted.committer, writeback.Writer):
+            raise DriverError("validation", f"{key} is not a write-back mount")
+        mounted.committer.run_once(final=True)
+        return mounted.committer.status()
+
     def renew(self, key: str, credential: str) -> None:
         """A new short-lived credential for a mount of a registry project."""
         self._find(key).repository.renew(credential)
@@ -395,8 +464,11 @@ class MountManager:
     def unmount(self, key: str, *, discard: bool = False, deadline: float = 10.0) -> dict[str, Any]:
         mounted = self._find(key)
         end = time.time() + deadline
+        left: dict[str, Any] = {}
         if mounted.committer is not None:
             mounted.committer.stop(final=not discard)
+            if isinstance(mounted.committer, writeback.Writer):
+                left = mounted.committer.pending()
         mounted.host.unmount(discard=discard)
         while mounted.host.finish_unmount(time.time() >= end) != 2:  # pragma: no branch - ends by the deadline at the latest
             time.sleep(0.05)
@@ -404,7 +476,7 @@ class MountManager:
         if mounted.thread is not None:
             mounted.thread.join(deadline)
         self._cleanup(mounted)
-        return mounted.record
+        return {**mounted.record, **({"not_sent": left} if left.get("local") or left.get("unsent_commits") else {})}
 
     def _overlay(self, key: str) -> tuple[Mounted, Overlay]:
         mounted = self._find(key)
@@ -543,7 +615,8 @@ class MountManager:
     def listing(self) -> list[dict[str, Any]]:
         with self._lock:
             return [{**m.record, "open_files": m.host.open_count(), "state": m.host.state,
-                     **({"checkpoint_status": m.committer.status()} if m.committer is not None else {})} for m in self._mounted.values()]
+                     **({} if m.committer is None else
+                        {"writeback_status" if isinstance(m.committer, writeback.Writer) else "checkpoint_status": m.committer.status()})} for m in self._mounted.values()]
 
     def _forget(self, mount_id: str, mounted: Mounted) -> None:
         with self._lock:

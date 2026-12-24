@@ -566,6 +566,20 @@ def _read_range(path: Path, start: int, end: int | None) -> Iterator[bytes]:
             yield block
 
 
+@dataclass(frozen=True)
+class Followed:
+    online: bool
+    local: str | None
+    remote: str | None
+
+
+@dataclass(frozen=True)
+class Reconciled:
+    branch: str  # where our changes are now
+    tip: str | None
+    conflict: bool
+
+
 class Repository:
     """An opened local repository. Holds no lock and no open files."""
 
@@ -681,6 +695,146 @@ class Repository:
         frozen, reason = cmd_freeze.project_frozen(self.root)
         return bool(frozen), str(reason or "")
 
+    # -- the registry's copy of a branch (write-back) ------------------------------------------------------
+
+    def follow(self, branch: str) -> Followed:
+        """Asks the registry where `branch` is, fetches the commits this repository lacks, and moves the local branch forward
+        when the registry is simply ahead. Nothing local is ever overwritten."""
+        from av_cli import core, sync
+        from av_cli.client import VaultClient
+
+        local = self.branches().get(branch)
+        try:
+            client = VaultClient(*core.resolve_remote(self.root))
+            if not client.server_available():
+                return Followed(False, local, None)
+            remote = client.get_ref(f"{self.project_id}/{branch}")
+            waiting = [remote] if remote else []
+            while waiting:
+                current = waiting.pop()
+                if not _is_full_hash(current):
+                    raise _fail("integrity_failed", f"the registry names no commit for {branch}", "bad_ref")
+                if sync.load_local_commit(self.root, current) is None:
+                    row = client.get_commit(current)
+                    if row is None:
+                        return Followed(False, local, None)
+                    commit = sync.normalize_commit_row(row)
+                    sync.write_fetched_commit(self.root, commit)
+                    waiting.extend(commit.get("parents") or [])
+        except StorageError:
+            raise
+        except Exception as exc:
+            raise _remote_error(exc) from exc
+        if remote and remote != local and (local is None or sync.is_ancestor(
+                lambda h: sync.load_local_commit(self.root, h), local, remote)):
+            self._point(branch, remote)
+            local = remote
+        return Followed(True, local, remote)
+
+    def _point(self, branch: str, commit: str) -> None:
+        from av_cli.fsutil import RepoLock
+
+        with RepoLock(self.root):
+            refs.write_ref(self.root, f"refs/heads/{branch}", commit, "write-back")
+
+    def driver_policy(self) -> dict[str, object]:
+        """The company rules of the registry this repository pushes to; empty without one. Raises when it can't be asked."""
+        from av_cli import core
+        from av_cli.client import VaultClient
+
+        if core.configured_remote(core.load_config(self.root)) is None:
+            return {}
+        return _driver_policy(VaultClient(*core.resolve_remote(self.root)))
+
+    def queued(self) -> set[str]:
+        """Commits the registry doesn't have yet."""
+        from av_cli import core
+
+        return {str(e["commit_hash"]) for e in core.load_pending_push(self.root) if not e.get("remote")}
+
+    def push_queued(self) -> set[str]:
+        """Sends what is queued, oldest first, and returns what is still waiting."""
+        from av_cli import core
+        from av_cli.client import VaultClient
+
+        try:
+            core.flush_pending_push(self.root, VaultClient(*core.resolve_remote(self.root)))
+        except Exception as exc:
+            raise _remote_error(exc) from exc
+        return self.queued()
+
+    def point_new_branch(self, branch: str, commit: str) -> None:
+        """A branch that doesn't exist yet, at `commit`."""
+        if branch in self.branches():
+            raise _fail("validation", f"branch '{branch}' exists", "branch_exists")
+        self._point(branch, commit)
+
+    def added_bytes(self, commit: str) -> int:
+        """The size of the files `commit` added or changed."""
+        from av_cli import sync
+
+        data = sync.load_local_commit(self.root, commit) or {}
+        before = self._tree(next(iter(data.get("parents") or []), None))
+        return sum(int(e.get("size") or 0) for p, e in (data.get("tree") or {}).items() if before.get(p) != e)
+
+    def changed_paths(self, base: str | None, commit: str) -> set[str]:
+        """The paths that differ between two local commits."""
+        before, after = self._tree(base), self._tree(commit)
+        return {p for p in set(before) | set(after) if before.get(p) != after.get(p)}
+
+    def _tree(self, commit: str | None) -> dict[str, Any]:
+        from av_cli import sync
+
+        data = sync.load_local_commit(self.root, commit) if commit else None
+        if commit and data is None:
+            raise _fail("validation", f"commit {commit[:12]} is not in this repository", "unknown_revision")
+        return dict((data or {}).get("tree") or {})
+
+    def reconcile(self, branch: str, remote: str, aside: str, message: str) -> Reconciled:
+        """For a branch that moved both here (not sent yet) and on the registry. Changes to different files: ours are
+        replayed on top of the registry's. The same file on both sides: ours go to the branch `aside` as they are, and
+        `branch` follows the registry. Both sides are kept either way."""
+        from av_cli import core, merge, sync
+
+        def load(commit: str) -> dict[str, Any] | None:
+            return sync.load_local_commit(self.root, commit)
+
+        local = self.branches().get(branch)
+        if local is None or sync.is_ancestor(load, remote, local):
+            return Reconciled(branch, local, False)
+        common = merge.find_merge_base(load, local, remote)
+        ours = self.changed_paths(common, local)
+        theirs = self.changed_paths(common, remote)
+        mine: set[str] = set()
+        waiting = [local]
+        while waiting:
+            current = waiting.pop()
+            if current != common and current not in mine and not sync.is_ancestor(load, current, remote):
+                mine.add(current)
+                waiting.extend((load(current) or {}).get("parents") or [])
+        entries = [e for e in core.load_pending_push(self.root) if e.get("commit_hash") in mine and not e.get("remote")]
+        if ours & theirs:
+            self._point(aside, local)
+            core.remove_pending_push(self.root, mine)
+            for entry in entries:
+                core.queue_pending_push(self.root, entry["commit_hash"], f"{self.project_id}/{aside}")
+            self._point(branch, remote)
+            return Reconciled(aside, local, True)
+        tree = self._tree(local)
+        changes = {p: ({"__entry__": tree[p]} if p in tree else None) for p in ours}
+        core.remove_pending_push(self.root, mine)
+        self._point(branch, remote)
+        try:
+            tip = commit_changes(self, remote, branch, changes, message, push=True).commit  # type: ignore[arg-type]
+        except StorageError as error:
+            if error.reason != "nothing_to_commit":
+                self._point(branch, local)
+                for entry in entries:
+                    core.queue_pending_push(self.root, entry["commit_hash"], entry.get("ref_name"))
+                raise
+            tip = remote
+        return Reconciled(branch, tip, False)
+
     def tags(self) -> dict[str, str]:
         """Tag name -> the commit it names."""
         found = {}
@@ -723,6 +877,17 @@ def credential_for(url: str, account: str | None = None) -> str | None:
     if found is accounts_store.LOCKED:
         raise _fail("account_locked", "the account is locked: run `av account unlock`", "account_locked")
     return str(found)
+
+
+def _driver_policy(client: Any) -> dict[str, object]:
+    try:
+        response = client.session.get(f"{client.server_url}/api/driver/policy", timeout=client._timeout)
+        if response.status_code == 404:
+            return {}
+        response.raise_for_status()
+        return dict(response.json().get("policy") or {})
+    except Exception as exc:
+        raise _remote_error(exc) from exc
 
 
 def _remote_error(exc: BaseException) -> StorageError:
@@ -864,14 +1029,7 @@ class RemoteRepository:
 
     def driver_policy(self) -> dict[str, object]:
         """The company's rules for AV Driver mounts; empty when it has none or the registry predates them."""
-        try:
-            response = self.client.session.get(f"{self.client.server_url}/api/driver/policy", timeout=self.client._timeout)
-            if response.status_code == 404:
-                return {}
-            response.raise_for_status()
-            return dict(response.json().get("policy") or {})
-        except Exception as exc:
-            raise _remote_error(exc) from exc
+        return _driver_policy(self.client)
 
     def driver_profiles(self) -> list[dict[str, Any]]:
         """The mount settings the company keeps on the registry."""

@@ -148,13 +148,14 @@ class Runtime:
 
             return visible
         if method == "mount":
-            wanted = agents.OVERLAY if params.get("mode") == "overlay" or params.get("checkpoints") else agents.READ
+            wanted = (agents.COMMIT if params.get("mode") == "writeback" else
+                      agents.OVERLAY if params.get("mode") == "overlay" or params.get("checkpoints") else agents.READ)
             record: dict[str, Any] = params
             root = params.get("repo", {}).get("root")
         else:
             mounted = self.manager.record(str(params.get("target")))
             record, root = mounted, mounted.get("repo")
-            wanted = (agents.COMMIT if method == "commit" else
+            wanted = (agents.COMMIT if method in ("commit", "sync") else
                       agents.OVERLAY if method in ("discard", "restore") or (method == "unmount" and params.get("discard")) else
                       agents.READ)
         frozen = False
@@ -223,6 +224,9 @@ class Runtime:
             return self.manager.commit(str(params["target"]), str(params["message"]), params.get("branch"), bool(params.get("push")),
                                        bool(params.get("allow_open")))
 
+        def sync(params: dict[str, Any]) -> dict[str, Any]:
+            return self.manager.sync(str(params["target"]))
+
         def discard(params: dict[str, Any]) -> dict[str, Any]:
             return self.manager.discard(str(params["target"]))
 
@@ -251,6 +255,7 @@ class Runtime:
         return {"ping": ipc.Method(ping, 5, True), "info": ipc.Method(info, 5, True), "shutdown": ipc.Method(shutdown, 5, False),
                 "mount": ipc.Method(mount, 120, True), "unmount": ipc.Method(unmount, 60, True), "mounts": ipc.Method(mounts, 5, True),
                 "diff": ipc.Method(diff, 30, True), "commit": ipc.Method(commit, 600, True), "discard": ipc.Method(discard, 30, True),
+                "sync": ipc.Method(sync, 600, True),
                 "receipt": ipc.Method(receipt, 30, True), "restore": ipc.Method(restore, 120, True),
                 "why": ipc.Method(why, 30, True), "provenance": ipc.Method(provenance, 30, True), "hint": ipc.Method(hint, 30, True),
                 "metrics": ipc.Method(show_metrics, 30, False)}

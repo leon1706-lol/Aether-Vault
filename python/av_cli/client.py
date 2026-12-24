@@ -486,14 +486,17 @@ class VaultClient:
         except requests.exceptions.RequestException:
             return None
 
-    def update_ref(self, ref_name: str, commit_hash: str, expected_hash: str | None = None) -> bool:
+    def update_ref(self, ref_name: str, commit_hash: str, expected_hash: str | None = None, create: bool = False) -> bool:
         """Advances `ref_name` to `commit_hash`. `expected_hash` (optional) requests
         compare-and-swap; a lost race (server returns 409) raises `RefRaceError` rather
-        than a bare False, so it's distinguishable from an ordinary network failure."""
+        than a bare False, so it's distinguishable from an ordinary network failure. A branch
+        the registry doesn't have yet is created, whatever `expected_hash` says."""
         url = f"{self.server_url}/api/refs/{ref_name}"
         payload: dict = {"commit_hash": commit_hash}
         if expected_hash is not None:
             payload["expected_hash"] = expected_hash
+        if create:
+            payload["create"] = True
         try:
             resp = self.session.put(url, json=payload, timeout=self._timeout)
             self._raise_for_auth(resp)
@@ -503,6 +506,9 @@ class VaultClient:
                     detail = resp.json().get("detail") or {}
                 except ValueError:
                     pass
+                if expected_hash is not None and detail.get("error") == "ref_race" and detail.get("current") is None:
+                    # A new branch: its parent is on another one. `create` keeps a second writer from being overwritten.
+                    return self.update_ref(ref_name, commit_hash, create=True)
                 raise RefRaceError(ref_name, detail.get("current"), expected_hash or "")
             return resp.status_code == 200
         except requests.exceptions.RequestException:

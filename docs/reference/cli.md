@@ -3959,6 +3959,7 @@ Commands:
   receipt        Write down what a mount served: `av fs receipt PATH`, or check one: `av fs...
   restore-point  Earlier states of an editable folder: a mount in overlay or checkpoint mode.
   status         Show one mount, or all of them.
+  sync           Commit and send what a write-back mount holds, now.
   unmount        Unmount a mount (by path, name or id).
   why            Explain the last slow reads of a mounted file.
 ```
@@ -4048,6 +4049,9 @@ Options:
   --sync                          Write-back: fsync returns only when the registry has the data.
   --profile-name TEXT             Mount with the settings the registry keeps under this name (AV
                                   Main).
+  --allow-protected               Write-back to main or master (a company must allow it too).
+  --unsent-limit TEXT             Write-back: writes wait when this much is not sent yet, for
+                                  example 10GB.
   --help                          Show this message and exit.
 ```
 
@@ -4163,6 +4167,20 @@ Usage: av fs status [OPTIONS] [TARGET]
   Show one mount, or all of them.
 
 Options:
+  --help  Show this message and exit.
+```
+
+### `av fs sync`
+
+Edition: AV Lite
+
+```text
+Usage: av fs sync [OPTIONS] TARGET
+
+  Commit and send what a write-back mount holds, now.
+
+Options:
+  --wait  Return only when the registry has everything.
   --help  Show this message and exit.
 ```
 

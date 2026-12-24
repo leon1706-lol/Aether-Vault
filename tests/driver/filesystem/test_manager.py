@@ -118,7 +118,7 @@ def test_an_adapter_that_never_becomes_ready_times_out(home, repo):
 def test_refusals_before_anything_is_opened(home, repo, monkeypatch):
     manager = MountManager(FakeAdapter(), wait=1)
     with pytest.raises(DriverError) as caught:
-        manager.mount({**spec(home, repo), "mode": "writeback"})
+        manager.mount({**spec(home, repo), "mode": "bogus"})
     assert caught.value.reason == "mount_failed"
     with pytest.raises(DriverError) as caught:
         manager.mount({**spec(home, repo), "path": str(repo / "inside")})

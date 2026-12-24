@@ -12,6 +12,7 @@ import os
 import shutil
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -49,6 +50,9 @@ class Overlay(MountHost):
         super().__init__(snapshot, service, ranged)
         self.root, self.temporary = Path(root), temporary
         self.keeps_changes = adopt  # a checkpoint folder unmounts with files still waiting; they are there next time
+        self.last_change = 0.0  # the last rename, delete or create, for write-back's grouping
+        self.gate: Callable[[int], None] | None = None  # asked before each write
+        self.on_fsync: Callable[[str], None] | None = None
         self.files_dir = self.root / "files"
         self.files_dir.mkdir(parents=True, exist_ok=True)
         self._journal = self.root / "journal.log"
@@ -139,6 +143,7 @@ class Overlay(MountHost):
             handle.flush()
             os.fsync(handle.fileno())
         self._apply(op)
+        self.last_change = time.time()
 
     def _apply(self, op: dict[str, Any]) -> None:
         kind = op["t"]
@@ -316,7 +321,10 @@ class Overlay(MountHost):
                     os.ftruncate(fd, 0)
             self._next += 1
             self._open[self._next] = ino
-            self._handles[self._next] = {"fd": fd, "ref": self.view[path]}
+            ref = self.view[path]
+            # The entry as it was opened: the base may move under an open file (write-back, checkpoints).
+            self._handles[self._next] = {"fd": fd, "ref": ref, "path": path,
+                                         "entry": self.snapshot.files[ref[1]] if ref[0] == "b" else None}
             return self._next
 
     def create(self, parent: int, name: str, mode: int = 0o644) -> int:
@@ -346,7 +354,7 @@ class Overlay(MountHost):
             offset, length = max(0, offset), max(0, length)
             kind, ref = info["ref"]
             if kind == "b":
-                return self._read(self.snapshot.files[ref], offset, length)
+                return self._read(info["entry"], offset, length)
             fd = info["fd"]
             if fd is None:
                 fd = os.open(self.files_dir / str(ref), os.O_RDONLY | getattr(os, "O_BINARY", 0))
@@ -378,6 +386,8 @@ class Overlay(MountHost):
             raise DriverError("read_only", "this handle was opened for reading")
         if offset < 0:
             raise DriverError("validation", "negative offset")
+        if self.gate is not None:
+            self.gate(len(data))
         return _pwrite(info["fd"], data, offset)
 
     def truncate(self, ino: int, size: int) -> None:
@@ -392,6 +402,8 @@ class Overlay(MountHost):
         info = self._handles.get(handle)
         if info and info["fd"] is not None:
             os.fsync(info["fd"])
+            if self.on_fsync is not None:
+                self.on_fsync(info["path"])
 
     def unlink(self, parent: int, name: str) -> None:
         with self._oplock:
@@ -550,8 +562,11 @@ class Overlay(MountHost):
 
         with self._oplock:
             states = self.upper_states()
+            # A file still open for writing stays in the overlay: its handle keeps writing there.
+            writing = {str(h["ref"][1]) for h in self._handles.values() if h["ref"][0] == "u" and h["fd"] is not None}
             keep = {p: ref for p, ref in self.view.items()
-                    if (ref[0] == "u" and (p not in committed or states[p][2] != committed[p])) or (ref[0] == "b" and ref[1] != p)}
+                    if (ref[0] == "u" and (p not in committed or states[p][2] != committed[p] or str(ref[1]) in writing))
+                    or (ref[0] == "b" and ref[1] != p and p not in committed)}
             removed = [p for p in self.snapshot.files if p not in self.view]
             empty = [d for d in self.dirs if d and not any(p.startswith(d + "/") for p in self.view)]
             modes = dict(self.modes)

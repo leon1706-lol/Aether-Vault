@@ -13,6 +13,26 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 299. A branch with a slash was pushed under its last part
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** `av branch` allows no slash, but overlay and checkpoint commits make branches such as `overlay/x`, and pushing one updated the registry's branch `x`, possibly an unrelated one.
+**Fix:** The commit path names the registry ref by the branch's full path under `refs/heads`. Found before AV Driver was released.
+**Verification:** `tests/driver/writeback/test_writeback.py::test_a_branch_with_a_slash_keeps_its_name_on_the_registry`.
+
+---
+
+### 298. A new branch could never be pushed
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** The first commit on a branch the registry did not have yet sent its parent as the expected tip, got `ref_race` against no tip, and stayed queued through every `av push`.
+**Fix:** `VaultClient.update_ref` then creates the branch with the new, additive `create` flag, which the registry refuses if the branch exists by now.
+**Verification:** A real CLI run that branches, commits and pushes against the registry app, kept as `tests/test_server.py::test_a_new_branch_is_pushed_and_a_second_creator_loses`.
+
+---
+
 ### 297. The website and docs said GGUF files are split into tensors
 
 **Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-21)

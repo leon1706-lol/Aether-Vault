@@ -883,6 +883,10 @@ Length-prefixed JSON frames (the daemon's framing) over loopback TCP. `mac` is h
           "agents": false,
           "timeout_s": 5
         },
+        "sync": {
+          "agents": true,
+          "timeout_s": 600
+        },
         "unmount": {
           "agents": true,
           "timeout_s": 60

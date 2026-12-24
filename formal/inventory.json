@@ -1335,6 +1335,7 @@
    "stop": "excluded:tested",
    "switch_off": "excluded:tested",
    "switch_on": "excluded:tested",
+   "sync": "excluded:tested",
    "uninstall": "excluded:io",
    "unmount": "excluded:io",
    "verify_receipt": "excluded:io",
@@ -1669,6 +1670,7 @@
   "av_driver.fs.manager": {
    "_hold": "excluded:tested",
    "_showable": "excluded:tested",
+   "_writeback_branch": "excluded:tested",
    "company_rules": "excluded:tested",
    "mounts_path": "excluded:io",
    "open_repo": "excluded:third-party",
@@ -1716,6 +1718,9 @@
   },
   "av_driver.fs.why": {
    "explain": "excluded:tested"
+  },
+  "av_driver.fs.writeback": {
+   "temporary": "excluded:tested"
   },
   "av_driver.integrations.fsspec": {
    "_missing_is_file_not_found": "excluded:tested"
@@ -2046,6 +2051,12 @@
    "effective": "spec:DriverVerifyLevel",
    "must_verify": "spec:DriverVerifyLevel"
   },
+  "av_driver.rules.writeback": {
+   "advance": "excluded:tested",
+   "decide": "excluded:tested",
+   "due": "excluded:tested",
+   "may_write": "excluded:tested"
+  },
   "av_driver.security.access": {
    "_digest": "excluded:third-party",
    "_load": "excluded:tested",
@@ -2128,6 +2139,7 @@
   "av_sdk.storage": {
    "_check_digest": "excluded:tested",
    "_count": "excluded:tested",
+   "_driver_policy": "excluded:io",
    "_epoch": "excluded:tested",
    "_fail": "excluded:tested",
    "_fetch_from_registry": "excluded:io",

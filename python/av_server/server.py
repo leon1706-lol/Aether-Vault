@@ -796,6 +796,8 @@ class RefUpdate(BaseModel):
     kind: Optional[str] = None
     meta: Optional[Dict[str, Any]] = None
     force: bool = False
+    # v1.15.0, additive: advance only if the ref does not exist yet; otherwise 409 ref_race.
+    create: bool = False
 
 
 # Ref names end up as filesystem paths in the legacy CASStorage fallback
@@ -1706,7 +1708,7 @@ async def update_ref(
         await db.commit()
         raise HTTPException(status_code=409, detail={"error": "tag_exists", "ref": ref_name,
                                                      "current": current_hash})
-    if payload.expected_hash is not None and current_hash != payload.expected_hash:
+    if (payload.create and ref is not None) or (payload.expected_hash is not None and current_hash != payload.expected_hash):
         _audit(db, _identity(request), "ref.update", project_id,
                {"ref": ref_name, "commit_hash": payload.commit_hash,
                 "expected_hash": payload.expected_hash, "current_hash": current_hash},

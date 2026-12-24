@@ -744,3 +744,16 @@ def test_driver_fabric_matches_the_lean_model():
         assert fabric.member_state(given["silent"]) == expected["state"], (index, given)
         assert fabric.may_serve(given["signed"], given["now"], given["issued"], given["expires"], given["same"],
                                 given["inside"]) == expected["serve"], (index, given)
+
+
+def test_driver_writeback_matches_the_lean_model():
+    from av_driver.rules import writeback
+
+    cases = load_cases("driver_writeback")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        given, expected = case["input"], case["expected"]
+        assert writeback.decide(given["moved"], given["ours"], given["theirs"]) == expected["decide"], (index, given)
+        assert writeback.due(given["quiet"], given["settle"], given["pending"], given["group"]) == expected["due"], (index, given)
+        assert writeback.may_write(given["unsent"], given["incoming"], given["limit"]) == expected["write"], (index, given)
+        assert writeback.advance(given["state"], given["event"]) == expected["advance"], (index, given)

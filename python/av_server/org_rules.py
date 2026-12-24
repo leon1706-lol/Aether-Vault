@@ -52,10 +52,12 @@ DRIVER_MODES = ("read-only", "overlay", "commit", "writeback")
 
 def validate_driver(block) -> dict:
     """What AV Driver clients must keep to: allowed modes, signed commits only, cache and bandwidth caps, mount audit."""
-    wrong = ValueError("driver may hold modes (a list), signed_only, audit_mounts, cache_gb and bandwidth_mbps (numbers over 0)")
-    if not isinstance(block, dict) or set(block) - {"modes", "signed_only", "audit_mounts", "cache_gb", "bandwidth_mbps"}:
+    wrong = ValueError("driver may hold modes (a list), signed_only, audit_mounts, protected_writeback, cache_gb and "
+                       "bandwidth_mbps (numbers over 0)")
+    flags = ("signed_only", "audit_mounts", "protected_writeback")
+    if not isinstance(block, dict) or set(block) - {"modes", "cache_gb", "bandwidth_mbps", *flags}:
         raise wrong
-    out: dict = {flag: bool(block[flag]) for flag in ("signed_only", "audit_mounts") if flag in block}
+    out: dict = {flag: bool(block[flag]) for flag in flags if flag in block}
     if "modes" in block:
         modes = block["modes"]
         if not isinstance(modes, list) or not modes or not all(m in DRIVER_MODES for m in modes):

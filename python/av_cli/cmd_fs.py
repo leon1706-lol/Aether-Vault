@@ -2,6 +2,7 @@
 
 All click definitions live here; the work is done by `av_driver`, imported lazily."""
 import re
+import time
 
 from .cmd_driver import _guard, _show, require_driver
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
@@ -76,9 +77,12 @@ def fs() -> None:
 @click.option("--temporary", is_flag=True, help="Delete overlay changes when unmounted.")
 @click.option("--sync", is_flag=True, help="Write-back: fsync returns only when the registry has the data.")
 @click.option("--profile-name", default=None, help="Mount with the settings the registry keeps under this name (AV Main).")
+@click.option("--allow-protected", is_flag=True, help="Write-back to main or master (a company must allow it too).")
+@click.option("--unsent-limit", default=None, help="Write-back: writes wait when this much is not sent yet, for example 10GB.")
 @click.pass_context
 def fs_mount(ctx, path, repo, ref, mode, all_versions, checkpoints, settle, diff, source, layout, layout_name, workload, guarantee, adapter, allow_unverified_commit,
-             name, labels, archives, rename_conflicts, cache_limit, bandwidth, system, temporary, sync, profile_name) -> None:
+             name, labels, archives, rename_conflicts, cache_limit, bandwidth, system, temporary, sync, profile_name,
+             allow_protected, unsent_limit) -> None:
     """Mount a version of a repository (or other data) at PATH, as an ordinary folder."""
     options = dict(ref=ref, mode=mode, all_versions=all_versions, checkpoints=checkpoints, diff=diff, source=source, layout=layout,
                    guarantee=guarantee, adapter=adapter, allow_unverified_commit=allow_unverified_commit)
@@ -110,7 +114,8 @@ def fs_mount(ctx, path, repo, ref, mode, all_versions, checkpoints, settle, diff
                                                          "archives": archives, "rename_conflicts": rename_conflicts,
                                                          "cache_limit": cache_limit, "bandwidth": bandwidth, "system": system,
                                                          "temporary": temporary, "sync": sync, "settle": settle,
-                                                         "layout_name": layout_name, "workload": workload}))
+                                                         "layout_name": layout_name, "workload": workload,
+                                                         "allow_protected": allow_protected, "unsent_limit": unsent_limit}))
     lines = [f"Mounted {path}"]
     if data.get("missing"):
         lines.append(f"Not on this computer, so not readable while offline: {data['missing']} file(s)")
@@ -127,7 +132,34 @@ def fs_unmount(target, discard) -> None:
     """Unmount a mount (by path, name or id). Running reads finish first."""
     api = require_driver()
     data = _guard(lambda: api.unmount(target, discard))
-    _show(data, "fs unmount", [f"Unmounted {data['path']}"])
+    lines = [f"Unmounted {data['path']}"]
+    left = data.get("not_sent")
+    if left:
+        lines.append(f"NOT sent yet: {left['unsent_commits']} commit(s) and {len(left['local'])} changed file(s). They are kept: "
+                     "mount the branch again, or run `av push`.")
+    _show(data, "fs unmount", lines)
+
+
+@fs.command("sync")
+@click.argument("target")
+@click.option("--wait", is_flag=True, help="Return only when the registry has everything.")
+def fs_sync(target, wait) -> None:
+    """Commit and send what a write-back mount holds, now."""
+    api = require_driver()
+    data = _guard(lambda: api.sync(target))
+    while wait and (data["local"] or data["unsent_commits"]):
+        time.sleep(1.0)
+        data = _guard(lambda: api.sync(target))
+    _show(data, "fs sync", _writeback_lines(data).strip().split("\n"))
+
+
+def _writeback_lines(status) -> str:
+    if not status:
+        return ""
+    lines = (f"\n  write-back to {status['branch']}: {len(status['local'])} file(s) not committed, "
+             f"{status['unsent_commits']} commit(s) not sent" + ("" if status["online"] else " (offline)"))
+    lines += "".join(f"\n  conflict: {c['message']}" for c in status["conflicts"])
+    return lines + (f"\n  last problem: {status['last_error']}" if status["last_error"] else "")
 
 
 @fs.command("mounts")
@@ -155,7 +187,7 @@ def fs_status(target) -> None:
         data = found
     lines = [f"{m['path']}: {m['repo']} @ {m['commit'][:12] or m['ref']} ({m['mode']}, {m['adapter']}), {m['open_files']} open"
              + "".join(f"\n  limit: {limit}" for limit in m.get("limits", []))
-             + _checkpoint_lines(m.get("checkpoint_status")) for m in data] or ["Nothing is mounted."]
+             + _checkpoint_lines(m.get("checkpoint_status")) + _writeback_lines(m.get("writeback_status")) for m in data] or ["Nothing is mounted."]
     _show({"mounts": data}, "fs status", lines)
 
 

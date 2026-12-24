@@ -7402,6 +7402,24 @@
      "multiple": false,
      "flag": "--profile-name",
      "help": "Mount with the settings the registry keeps under this name (AV Main)."
+    },
+    {
+     "name": "allow_protected",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--allow-protected",
+     "help": "Write-back to main or master (a company must allow it too)."
+    },
+    {
+     "name": "unsent_limit",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--unsent-limit",
+     "help": "Write-back: writes wait when this much is not sent yet, for example 10GB."
     }
    ],
    "destructive": false,
@@ -7596,6 +7614,36 @@
      "type": "text",
      "required": false,
      "multiple": false
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "fs",
+    "sync"
+   ],
+   "help": "Commit and send what a write-back mount holds, now.",
+   "params": [
+    {
+     "name": "target",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "wait",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--wait",
+     "help": "Return only when the registry has everything."
     }
    ],
    "destructive": false,

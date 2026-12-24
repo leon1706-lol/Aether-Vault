@@ -562,6 +562,11 @@ def overlay_commit(target: str, message: str, branch: str | None = None, push: b
     return dict(_call("commit", {"target": target, "message": message, "branch": branch, "push": push, "allow_open": allow_open}, 620))
 
 
+def sync(target: str) -> dict[str, Any]:
+    """Commits and sends what a write-back mount holds, now."""
+    return dict(_call("sync", {"target": target}, 620))
+
+
 def overlay_discard(target: str) -> dict[str, Any]:
     return dict(_call("discard", {"target": target}))
 

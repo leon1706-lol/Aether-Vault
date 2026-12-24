@@ -2226,7 +2226,8 @@ def _finalize_commit(
 
     # Refs are namespaced as "<project_id>/<branch>" on the shared registry so two projects
     # can each have a branch named "main" without overwriting each other's ref.
-    remote_ref_name = f"{cfg['project_id']}/{ref_path.name}" if ref_path else None
+    branch_name = ref_path.relative_to(repo_root / ".av" / "refs" / "heads").as_posix() if ref_path else None
+    remote_ref_name = f"{cfg['project_id']}/{branch_name}" if ref_path else None
 
     # --- Persist locally ---
     local_only = configured_remote(cfg) is None  # nothing to queue or upload until a remote is added
@@ -2388,7 +2389,7 @@ def _finalize_commit(
                                 if result["ref_race"].get("current_run_id") else ""
                             click.secho(
                                 f"  Another agent{who} updated "
-                                f"'{ref_path.name if ref_path else remote_ref_name}' "
+                                f"'{branch_name or remote_ref_name}' "
                                 "first — commit queued for retry (run `av pull` then `av push`)",
                                 fg="yellow",
                             )
@@ -2628,6 +2629,10 @@ def commit_tree_changes(
             validate_tree_paths([rel])
             if source is None:
                 tree.pop(rel, None)
+                continue
+            if isinstance(source, dict) and "__entry__" in source:  # an entry of another local commit, replayed as it was
+                tree[rel] = dict(source["__entry__"])
+                changed.add(rel)
                 continue
             if isinstance(source, dict):  # a file of the base kept under a new name: its tree entry as it was
                 kept = ((base_commit or {}).get("tree") or {}).get(source["__base_entry__"])

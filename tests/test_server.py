@@ -23,6 +23,7 @@ import time
 from urllib.parse import urlsplit, urlunsplit
 
 import pytest
+import requests
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
@@ -4228,3 +4229,49 @@ def test_user_delete_frees_username_and_hides_user(db):
     assert uid not in {u["id"] for u in db.get("/api/users").json()["users"]}
     assert db.delete(f"/api/users/{uid}").status_code == 404
     assert db.post("/api/users", json={"username": "temp-user"}).status_code == 200
+
+
+def test_a_new_branch_is_pushed_and_a_second_creator_loses(db, repo, monkeypatch):
+    from click.testing import CliRunner
+
+    from python.av_cli.main import cli
+
+    class Answer:
+        def __init__(self, r):
+            self.r, self.status_code, self.headers, self.content, self.text = r, r.status_code, r.headers, r.content, r.text
+
+        def json(self):
+            return self.r.json()
+
+        def raise_for_status(self):
+            self.r.raise_for_status()
+
+        def close(self):
+            pass
+
+    def request(self, method, url, params=None, data=None, headers=None, json=None, files=None, **_):
+        if data is not None and not isinstance(data, (bytes, str, dict)):
+            data = data.read() if hasattr(data, "read") else b"".join(data)
+        return Answer(db.request(method, "/" + url.split("/", 3)[3], params=params, content=data, headers=headers, json=json,
+                                 files=files))
+
+    monkeypatch.setattr(requests.Session, "request", request)
+
+    def av(*args):
+        result = CliRunner().invoke(cli, list(args))
+        assert result.exit_code == 0, result.output
+        return result.output
+
+    (repo / "a.txt").write_text("1")
+    av("add", ".")
+    av("commit", "-m", "one")
+    av("branch", "feature")
+    av("checkout", "feature")
+    (repo / "b.txt").write_text("2")
+    av("add", ".")
+    assert "Another agent" not in av("commit", "-m", "two")
+    project = json.loads((repo / ".av" / "config").read_text())["project_id"]
+    tip = (repo / ".av" / "refs" / "heads" / "feature").read_text().strip()
+    assert db.get(f"/api/refs/{project}/feature").json()["commit_hash"] == tip
+    lost = db.put(f"/api/refs/{project}/feature", json={"commit_hash": tip, "create": True})
+    assert lost.status_code == 409 and lost.json()["detail"]["error"] == "ref_race"
