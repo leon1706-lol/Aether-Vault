@@ -191,8 +191,8 @@ describe("working", () => {
     await click("Tune for this PC");
     await click("Run the doctor");
     expect(await screen.findByText(/adapter: missing — install it/)).toBeTruthy();
-    await click("Models on the GPU");
-    expect(await screen.findByLabelText("Models on the GPU")).toHaveTextContent("sessions");
+    await click("Learned loading");
+    expect(await screen.findByLabelText("Learned loading")).toHaveTextContent("{}");
   });
 
   it("reloads only when the state file changes while visible", async () => {

@@ -11,6 +11,7 @@ import { EmptyState, ErrorState } from "@/components/States";
 import { Power } from "@/components/driver/Power";
 import { Mounts, type Start } from "@/components/driver/Mounts";
 import { Tools } from "@/components/driver/Tools";
+import { Panels } from "@/components/driver/Panels";
 
 const EVERY = 5000;
 
@@ -50,6 +51,7 @@ function Driver({ start }: { start: Start }) {
       {status.phase === "active" && !status.off && (
         <>
           <Mounts mounts={mounts} start={start} onChange={state.reload} />
+          <Panels />
           <Tools />
         </>
       )}

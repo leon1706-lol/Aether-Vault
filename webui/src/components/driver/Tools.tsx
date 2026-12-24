@@ -28,12 +28,6 @@ interface CacheStatus {
 
 // Read-only views of the rest; each runs only when asked for.
 const VIEWS: [string, string[]][] = [
-  ["Models on the GPU", ["driver", "model", "list"]],
-  ["Agents", ["driver", "agent", "list"]],
-  ["Access rules", ["driver", "access", "list"]],
-  ["Paired computers", ["driver", "peer", "list"]],
-  ["Fabric", ["driver", "fabric", "status"]],
-  ["Self-repair", ["driver", "repair", "status"]],
   ["Learned loading", ["driver", "learn", "status"]],
   ["Workloads", ["driver", "workload", "list"]],
   ["Kernel module", ["driver", "kernel", "status"]],
@@ -98,7 +92,7 @@ export function Tools() {
           ))}
         </div>
         {view && <pre className="output" aria-label={view.title}>{view.text}</pre>}
-        <p><Link href="/commands?group=Operations">Every Driver command</Link>: sealed jobs, pairing, fabric, data folders, containers.</p>
+        <p><Link href="/commands?group=Operations">Every Driver command</Link>: running sealed jobs, pairing, joining a fabric, data folders, containers.</p>
         {status}
       </Section>
     </>

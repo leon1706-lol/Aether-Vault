@@ -56,6 +56,7 @@ button explains what Main adds and installs it after you confirm.
 ## Driver screen and memory
 
 **AV Driver** (in the sidebar) switches the Driver on and off, mounts versions, commits or discards overlay changes, and shows cache,
-hardware and health. **Driver → Quiet mode** (menu and tray) pauses background work. The **Backend** menu can stop an idle
+hardware and health. It also manages agent rules, models loaded on the GPU, paired computers, the fabric group, self-repair and
+sealed jobs; each part reads its data only when you ask for it. **Driver → Quiet mode** (menu and tray) pauses background work. The **Backend** menu can stop an idle
 local registry when you close the app or after 30 minutes; it is left running while other devices or jobs used it recently.
 Closing the window ends the app. See [quiet mode](../driver/quiet-mode.md).
