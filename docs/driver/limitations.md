@@ -8,6 +8,7 @@
 - Data folders have no version history, and two writers of one file get a conflict copy.
 - A restarted Kubernetes node plugin remakes its mounts.
 - The proofs cover decision rules, not drivers, operating system calls or thread timing.
+- zstd data is decompressed on the processor, not on the graphics card.
 - No performance claim is made without a recorded benchmark.
 
 ## macOS (preview)

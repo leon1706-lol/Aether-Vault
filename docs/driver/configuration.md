@@ -15,7 +15,8 @@ and a stamp is trusted for seven days at most. `cache.verify` asks for a level o
 goes below once per start only when the limit is `stamp` or `tuned`. `av driver status` shows the level in force and who set it.
 
 `io.use_for_cli` (off by default) lets plain `av fetch` and `av pull` use the Driver's transfer engine for what their own
-faster paths leave; the repository setting `io_use_for_cli` does the same for one repository.
+faster paths leave; the repository setting `io_use_for_cli` does the same for one repository. Uploads always use the CLI's
+own parallel upload: the setting changes downloads only.
 
 With the `performance` profile, or `cache.hot_copies=true`, a layered file that a mount has served in full twice also gets one
 contiguous verified copy, inside the cache budget; later reads come from it. Strict mounts and quiet mode make no copies.
