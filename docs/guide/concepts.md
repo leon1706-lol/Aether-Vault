@@ -40,3 +40,8 @@ prefix is refused, never guessed).
 
 `av commit` always succeeds locally. `av push` drains `.av/pending_push`; if the registry is unreachable the work stays queued and the
 command reports `unreachable_queued` (exit 13), which means safe. See [Remotes and sync](remotes-and-sync.md).
+
+## Mounts
+
+With AV Driver, one commit can be shown as an ordinary folder, called a mount. It never changes while mounted; editable mounts keep
+changes in an overlay until you commit them. See [mounts](../driver/filesystem/mounts.md).

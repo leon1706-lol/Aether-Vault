@@ -75,3 +75,8 @@ automatically** is the same switch).
 av doctor            # repo and environment checks
 av doctor --resources
 ```
+
+## AV Driver
+
+`pip install aether-vault` also installs AV Driver, inactive until `av driver enable`. On Lite use
+`pip install "aether-vault-lite[driver]"`. See [Driver installation](../driver/installation.md).

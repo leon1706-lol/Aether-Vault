@@ -229,3 +229,9 @@ against a real external IdP (a Keycloak compose overlay, or a live Okta/Entra te
 Reference customers, a third-party security audit, and runtime-verified Kubernetes HA
 (the Helm chart today is `helm template`-verified, not cluster-drilled) round out the
 rest of the roadmap — tracked in `todo.md`, not represented as shipped here.
+
+## AV Driver and Kubernetes
+
+The CSI driver is deployed with `deploy/helm/av-csi/`. Workload issuers and bindings give pods short-lived read-only
+credentials, and the `driver` block of the company rules limits modes, caches and bandwidth. Set
+`AV_WORKLOAD_ISSUER_ALLOW` for a cluster issuer with a private address. See [Kubernetes](../driver/integrations/kubernetes.md).

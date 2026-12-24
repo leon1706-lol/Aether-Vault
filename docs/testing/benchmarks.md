@@ -39,3 +39,7 @@ Captures use the median of five independent runs and a regression gate that need
 overhead it would remove is 0.4% of hashing time on 6000 small files.
 
 **Daemon soak (2026-12-15, one hour, Windows).** `scripts/daemon_soak.py --hours 1` kept a daemon serving commands and sampled its memory every 30 s: it stayed between 50.6 and 51.6 MB (peak +1 MB, budget 40 MB) and the run passed. The raw series is `development/daemon-soak.json`.
+
+## AV Driver
+
+Driver measurements are recorded separately; no speed is claimed without one. See [performance](../driver/io/performance.md).

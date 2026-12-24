@@ -26,3 +26,7 @@ refuses oversized, truncated and malformed frames. See `development/architecture
 
 AV Lite does not start the daemon by itself. Opt in with `AV_DAEMON=1` or by running `av daemon start`;
 `av daemon stop` ends it. AV Main starts it automatically, as before.
+
+## Quiet mode
+
+While [quiet mode](../driver/quiet-mode.md) is active the helper process ends and is not started again; commands run without it.

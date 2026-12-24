@@ -250,3 +250,8 @@ its result under `data`; `--record`/`--commit` add `data.committed` (the commit 
 - `docs/getting-started/first-repo.md` — the full operator+agent walkthrough this page is the quick-reference for.
 - `AGENTS.md` — guidance for agents *contributing to this repo's own source*, not for
   agents *using* Aether-Vault as a dependency (this page is the latter).
+
+## AV Driver for agents
+
+Agents read data by [address](../driver/addresses.md) without a mount, or mount with their own token and rules
+([agents and access](../driver/agents-and-access.md)). Exit codes 28 and 29 belong to the Driver.

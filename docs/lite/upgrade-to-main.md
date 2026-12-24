@@ -33,3 +33,7 @@ av edition --set lite
 ```
 
 This hides the AV Main commands. It removes nothing. `av edition --set auto` follows what is installed.
+
+## AV Driver
+
+Upgrading brings the Driver with it, still inactive. Going back to Lite keeps it installed and working.
