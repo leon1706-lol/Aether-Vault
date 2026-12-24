@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 305. `av pull` and several other commands ignore a login or environment token
+
+**Severity:** 5/10 · **Status:** 🔴 `open` (2026-12-24)
+
+**Problem:** For the default remote, `av pull` and some history, maintenance and webhook commands read only the token in `.av/config`, so a repository signed in through `av login`, the keyring or `AV_ACCESS_TOKEN` gets "needs a valid access token" while `av push` works. Older than this release.
+**Fix:** Not yet; the workaround is `av auth set-token`.
+**Verification:** Reproduced by `scripts/compat_114.sh`, which sets the token for its pull.
+
+---
+
 ### 304. Storing a receipt with a run moved the branch to a commit holding only the receipt
 
 **Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-24)

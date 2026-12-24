@@ -31,6 +31,7 @@ workflows:
     driver-sanitizers: 10         # estimated
     driver-install: 15            # estimated (six clean installs)
     driver-bench: 15              # estimated
+    compat-1-14: 18               # estimated (image build + round trip)
     live-idp-hosted: 6            # estimated (Okta + Entra token calls, skipped without secrets)
     opentofu: 4                   # estimated (setup + init + validate)
     server-tests-windows: 30      # observed 25min (choco ~11min + tests ~14min, 199 items) + margin

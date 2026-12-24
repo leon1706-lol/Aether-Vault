@@ -698,6 +698,7 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 | The C ABI client under AddressSanitizer and UBSan | `driver-sanitizers` |
 | Clean install and uninstall on three OSes, Lite and Main | `driver-install` |
 | The quick Driver benchmark runs end to end; numbers are kept as an artifact, not judged | `driver-bench` |
+| Commits with checksum lists through a real 1.14 registry and client (`scripts/compat_114.sh`) | `compat-1-14` |
 | HA drill: real 2-replica compose topology, killed replica mid-load, webhook double-delivery + rate-limit proofs | `ha-drill` (`scripts/ha_drill.sh`) |
 | Peak-RSS budgets (`AV_MEMORY_GATE=1 tests/test_memory_gate.py`) + `scripts/rss_scoreboard.py` capture as an artifact and run-summary table — warn-only (`continue-on-error`), never a merge gate | `memory-budget` |
 | CI duration/budget dashboard, `.github/ci-budgets.yml`-driven, posts a PR comment | `ci-summary` |

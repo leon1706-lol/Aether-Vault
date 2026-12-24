@@ -890,6 +890,19 @@ jobs:
           name: driver-bench
           path: driver-bench.json
 
+  # Commits with checksum lists through a real AV 1.14 registry and client, both ways.
+  compat-1-14:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Build the current engine image
+        run: docker build --target engine -t aether-vault-engine:1.15.0 --build-arg AV_VERSION=1.15.0 .
+
+      - name: Round trip with 1.14.0
+        run: bash scripts/compat_114.sh
+
   # The optional Linux module: built for and booted in two long-term kernels and the newest one (a debug kernel with
   # KASAN and lockdep), then the real Driver is run against it.
   driver-kmod:
