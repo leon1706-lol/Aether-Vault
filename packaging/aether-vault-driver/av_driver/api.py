@@ -51,6 +51,7 @@ def status() -> dict[str, Any]:
     endpoint = runtime_mod.running()
     out.update(running=endpoint is not None, pid=endpoint["pid"] if endpoint else None, login_entry=autostart.is_enabled(),
                safe_mode=safemode_mod.status())
+    out["verify"] = dict(zip(("level", "chosen_by"), config_mod.repeat_check(config)))
     if (driver_home() / "saves").is_dir():
         from av_driver.accel import control
 
@@ -251,11 +252,11 @@ def hardware(tune: bool = False) -> dict[str, Any]:
 def open_cache() -> Cache:
     """The disk cache with the configured budget, free-space floor and verification mode."""
     config = config_mod.load()
-    limits, settings = config_mod.effective_limits(config), config_mod.effective_settings(config)
+    limits = config_mod.effective_limits(config)
     plain = os.environ.get("AV_DRIVER_CPU", "auto").lower() == "scalar"  # the portable kernels only
     storage.prefer_ungroup("scalar" if plain else select_mod.choice("ungroup", "auto"))
     return Cache(driver_home() / "cache", budget_bytes=int(limits["disk_cache_gb"] * 2**30), min_free_bytes=int(limits.get("min_free_gb", 0) * 2**30),
-                 verify=str(settings["cache.verify"]), read_block=int(select_mod.choice("read_block", str(1 << 20))),
+                 verify=config_mod.repeat_check(config)[0], read_block=int(select_mod.choice("read_block", str(1 << 20))),
                  hash_workers=1 if plain else int(select_mod.choice("hash_workers", str(min(4, os.cpu_count() or 1)))))
 
 

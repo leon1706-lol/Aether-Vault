@@ -62,6 +62,8 @@ def _status_lines(data: dict) -> list[str]:
         lines.append("Installed but not enabled. Enable it with: av driver enable")
     if data.get("safe_mode", {}).get("safe"):
         lines.append(f"SAFE MODE: {data['safe_mode']['reason']}. Leave it with: av driver safe-mode leave")
+    if data.get("verify"):
+        lines.append(f"Cached data is re-checked: {data['verify']['level']} (set by {data['verify']['chosen_by']}).")
     for save in data.get("saves", []):
         end = {"committed": f"committed as {save['commit'][:12]}", "failed": f"FAILED: {save['error']}",
                "writing": "not committed yet", "interrupted": "NOT committed: the program ended first"}.get(save["phase"], save["phase"])

@@ -128,10 +128,10 @@ def mount(manager: Any, spec: dict[str, Any]) -> dict[str, Any]:
     if mode == "writeback" and any(r.get("repo") == shown and r.get("mode") == mode for r in read_records()):
         raise DriverError("name_conflict", f"{shown} is already mounted for write-back")
     config = config_mod.load()
-    limits, settings = config_mod.effective_limits(config), config_mod.effective_settings(config)
+    limits = config_mod.effective_limits(config)
     mount_id = uuid.uuid4().hex[:12]
     cache, close_cache = open_area(mount_id, budget_bytes=int(limits["disk_cache_gb"] * 2**30),
-                                   verify=guarantee.verify_level(promise, str(settings["cache.verify"])),
+                                   verify=guarantee.verify_level(promise, config_mod.repeat_check(config)[0]),
                                    min_free_bytes=int(limits.get("min_free_gb", 0) * 2**30))
     cache_bytes, rate = workloads.mount_limits(spec.get("workload"), spec.get("cache_limit"), spec.get("bandwidth"),
                                                limits.get("bandwidth_mbps"))

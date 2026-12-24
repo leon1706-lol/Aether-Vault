@@ -49,3 +49,15 @@ def test_the_cli_uses_the_engine_only_when_asked(vault, stub, monkeypatch):  # n
     monkeypatch.delattr(av_driver.io, "cli_bridge")
     monkeypatch.setitem(__import__("sys").modules, "av_driver.io.cli_bridge", None)  # the Driver is not installed
     assert sync._fetch_with_driver_engine(vault, VaultClient(stub.url), wanted) == set()
+
+
+def test_the_driver_setting_turns_it_on_too(tmp_path, monkeypatch):
+    from av_cli import sync
+
+    (tmp_path / ".av").mkdir()
+    (tmp_path / ".av" / "config").write_text("{}", encoding="utf-8")
+    monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path / "driver"))
+    assert not sync._driver_engine_wanted(tmp_path)
+    (tmp_path / "driver").mkdir()
+    (tmp_path / "driver" / "config.json").write_text('{"settings": {"io.use_for_cli": true}}', encoding="utf-8")
+    assert sync._driver_engine_wanted(tmp_path)

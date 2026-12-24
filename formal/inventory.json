@@ -1055,6 +1055,7 @@
   },
   "av_cli.sync": {
    "_download_and_pack": "excluded:io",
+   "_driver_engine_wanted": "excluded:io",
    "_fetch_natively": "excluded:io",
    "_fetch_small_in_batches": "excluded:io",
    "_fetch_with_driver_engine": "excluded:io",
@@ -1499,6 +1500,7 @@
    "effective_limits": "excluded:tested",
    "effective_settings": "excluded:tested",
    "load": "excluded:tested",
+   "repeat_check": "excluded:tested",
    "save": "excluded:tested",
    "validate": "excluded:tested"
   },

@@ -4,6 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from av_driver.rules import tune
 from av_driver.core.files import atomic_write_json, driver_home, read_versioned
 from av_driver.errors import DriverError
 from av_driver.rules import config as rules
@@ -100,6 +101,23 @@ def effective_limits(config: dict[str, Any]) -> dict[str, int]:
     base = dict(PROFILES.get(config["profile"], PROFILES["balanced"]))
     base.update(config["limits"])
     return base
+
+
+_LEVELS = ("stamp", "session", "always")  # weakest first, as in `rules/verifylevel`
+
+
+def repeat_check(config: dict[str, Any]) -> tuple[str, str]:
+    """How often cached bytes are checked again, and who decided it. `cache.verify` is what the user asks for and
+    `verify.limit` the weakest level that may be used; only `tuned` or `stamp` there lets it go below once per start."""
+    settings = effective_settings(config)
+    asked = config["settings"].get("cache.verify")
+    limit = str(settings["verify.limit"])
+    opted_in = limit in ("tuned", "stamp")
+    wanted = _LEVELS.index(str(asked)) if asked else (0 if opted_in else 1)
+    level = _LEVELS[tune.verify_choice(wanted, _LEVELS.index(limit) if limit in _LEVELS else 0, 0, opted_in)]
+    if level != (asked or "session"):
+        return level, "verify.limit"
+    return level, "cache.verify" if asked else "default"
 
 
 def effective_settings(config: dict[str, Any]) -> dict[str, Any]:

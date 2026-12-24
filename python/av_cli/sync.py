@@ -356,12 +356,25 @@ def _fetch_natively(repo_root: Path, client, hashes: list[str]) -> None:
         pass
 
 
-def _fetch_with_driver_engine(repo_root: Path, client, wanted: list[tuple[str, str, int]]) -> set[str]:
-    """Opt-in (`io_use_for_cli` in the repository config, off by default): the AV Driver's transfer engine downloads what the
-    faster paths above left. Returns the digests that arrived; nothing happens without the setting or without the Driver."""
+def _driver_engine_wanted(repo_root: Path) -> bool:
+    """`io_use_for_cli` in the repository config, or the Driver setting `io.use_for_cli`, read from its file so that an
+    ordinary command imports nothing of the Driver."""
     from .core import load_config
 
-    if not load_config(repo_root).get("io_use_for_cli") or not wanted:
+    if load_config(repo_root).get("io_use_for_cli"):
+        return True
+    home = os.environ.get("AV_DRIVER_HOME")
+    try:
+        stored = json.loads((Path(home) if home else Path.home() / ".aether-vault" / "driver").joinpath("config.json").read_bytes())
+        return stored["settings"]["io.use_for_cli"] is True
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
+def _fetch_with_driver_engine(repo_root: Path, client, wanted: list[tuple[str, str, int]]) -> set[str]:
+    """Opt-in (off by default): the AV Driver's transfer engine downloads what the faster paths above left. Returns the
+    digests that arrived; nothing happens without the setting or without the Driver."""
+    if not wanted or not _driver_engine_wanted(repo_root):
         return set()
     try:
         from av_driver.io import cli_bridge

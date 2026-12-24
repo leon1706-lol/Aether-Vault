@@ -10,7 +10,12 @@ saved in `~/.aether-vault/driver/config.json` (`AV_DRIVER_HOME` moves the folder
 | performance | 2 GB | 200 GB | 32 / 64 | 1 GB | 512 MB |
 
 `verify.limit` says how often already cached data may be re-checked: `always`, `session` (default, once per start), `stamp`
-(trust size and date) or `tuned` (tuning decides; asks for confirmation). Data is always verified when it first arrives.
+(trust size and date) or `tuned` (the fastest correct level; asks for confirmation). Data is always verified when it first arrives,
+and a stamp is trusted for seven days at most. `cache.verify` asks for a level of its own; it never goes below the limit, and it
+goes below once per start only when the limit is `stamp` or `tuned`. `av driver status` shows the level in force and who set it.
+
+`io.use_for_cli` (off by default) lets plain `av fetch` and `av pull` use the Driver's transfer engine for what their own
+faster paths leave; the repository setting `io_use_for_cli` does the same for one repository.
 
 `av driver modules` lists the modules. `core`, `io` and `security` are required; `cache`, `data`, `fs`, `compute`, `accel`,
 `container`, `peer` and `fabric` can each be off. Without `cache`, verified pieces live in a temporary folder that goes with

@@ -93,6 +93,7 @@ class Lease:
 
 
 FLUSH_SECONDS, FLUSH_ENTRIES = 2.0, 256
+STAMP_TRUSTED = 7 * 86_400  # seconds after a check for which size and date are taken for the content
 ROLLING = "#limit:"  # a mount's or workload's own reader: at its cap it drops its oldest entries instead of being refused
 
 
@@ -276,7 +277,8 @@ class Cache:
         if info.st_size != row[0]:
             return False
         level = verifylevel.effective(_LEVEL[self.verify], 0, 0)
-        if not verifylevel.must_verify(level, False, digest in self._checked, info.st_mtime_ns == row[1]):
+        recent = info.st_mtime_ns == row[1] and time.time() - info.st_mtime < STAMP_TRUSTED  # a stamp is not trusted for ever
+        if not verifylevel.must_verify(level, False, digest in self._checked, recent):
             if digest not in self._checked:
                 trace.emit("trust", digest)
             return True
@@ -285,7 +287,15 @@ class Cache:
         ok = got == digest
         if ok:
             self._checked.add(digest)
+            if time.time() - info.st_mtime >= STAMP_TRUSTED:
+                self._restamp(digest, path)
         return ok
+
+    def _restamp(self, digest: str, path: Path) -> None:
+        """The content was just checked: the week of trust starts again."""
+        with contextlib.suppress(OSError):
+            os.utime(path)
+            self._db.execute("update objects set mtime_ns=? where digest=?", (path.stat().st_mtime_ns, digest))
 
     def _flush(self) -> None:
         """Puts the remembered reads into the index, in one transaction. Losing them in a crash only ages the entries."""

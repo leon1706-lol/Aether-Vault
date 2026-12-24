@@ -29,10 +29,10 @@ class Version:
 
     def __init__(self, repository: Any, scope: str, snapshot: storage.Snapshot | None) -> None:
         config = config_mod.load()
-        limits, settings = config_mod.effective_limits(config), config_mod.effective_settings(config)
+        limits = config_mod.effective_limits(config)
         self.repository, self.snapshot = repository, snapshot
         self.cache, self._close_cache = open_area(uuid.uuid4().hex[:12], budget_bytes=int(limits["disk_cache_gb"] * 2**30),
-                                                  verify=str(settings["cache.verify"]),
+                                                  verify=config_mod.repeat_check(config)[0],
                                                   min_free_bytes=int(limits.get("min_free_gb", 0) * 2**30))
         objects = source_of(repository)
         self.engine = Engine(objects, self.cache.partial_dir(), workers=int(limits["workers"]),
