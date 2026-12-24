@@ -38,3 +38,9 @@ and FAQ pages of the website, and the `licenses` field of the PyPI metadata. A c
 
 AV Lite (`aether-vault-lite`) is under the same PolyForm Noncommercial 1.0.0 license as AV Main. It has no software
 paywall and no usage limits. Roadmap: evaluate a permissive license for the shared engine after the legal review.
+
+## AV Driver
+
+The Driver (`packaging/aether-vault-driver/`) has the same licence as Lite and Main. Dokany (Windows) and libfuse, macFUSE or
+FUSE-T (Linux, macOS) are not shipped: the user installs them, and they are loaded at run time, never linked. Dokany and
+libfuse are LGPL; macFUSE and FUSE-T have their own terms.

@@ -55,6 +55,7 @@ before starting the phase; say in the report whether the whole CI passed or what
 | Semantic diffs | `python/av_cli/semdiff.py` |
 | Agent SDK | `python/av_sdk/` (`from av_sdk import Repo`) |
 | Editions and packaging | `python/av_cli/editions.py` (what is AV Lite vs AV Main), `repoformat.py`; `packaging/aether-vault/` (the Main package) |
+| AV Driver | `packaging/aether-vault-driver/` (`av_driver`; imports only `av_sdk.storage`), commands `cmd_driver.py`, `cmd_fs.py`, `quiet.py`; docs `docs/driver/`; kernel module `packaging/aether-vault-kmod/` (GPL-2.0, that folder only) |
 | Server | `python/av_server/server.py`, models in `models.py`, migrations in `migrations/versions/` |
 | Research toolkit | General: `cmd_inspect/units/sweep/compare/card/repro/machine.py`; domain heads `cmd_aero/physics/math/quant.py` with logic in `python/av_cli/domains/`, shared readers in `python/av_cli/sci/`; results recorded via `recording.record_report` -> `commit_scoped_paths` (see `docs/guide/research-toolkit.md`) |
 | Formal specs | `formal/` (Lean 4 + Mathlib; `av prove`); cases in `tests/formal_cases/`; inventory `formal/inventory.json`; matrix `development/verification.md` |

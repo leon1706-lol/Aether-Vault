@@ -2,6 +2,24 @@
 
 Notable changes per release, newest first. Problems found along the way are logged in [Probleme.md](Probleme.md).
 
+## v1.15.0 — 2026-12-24 · Phase 86
+AV Driver 1.0.0, an optional layer that shows any version as a folder, with on-demand verified reads, a shared cache and GPU loading.
+
+### Added
+- **AV Driver.** Own package `aether-vault-driver`, installed with `pip install aether-vault` (inactive until enabled) or as `aether-vault-lite[driver]`; guide in `docs/driver/`.
+- **Mounts.** `av fs mount` on Windows (Dokany, ProjFS), Linux (FUSE) and macOS (preview), with overlays committed through the normal commit writer, write-back, data folders, difference and all-version folders.
+- **Faster data paths.** Verified cache, one scheduler, 1 MiB block checksums for large files, GGUF tensor layers, CPU tuning and CUDA/HIP loading with in-place version switching.
+- **Containers and Kubernetes.** `av driver container run`, a CSI driver and per-pod workload credentials on the registry (migrations 0026-0027).
+- **Sharing.** Paired computers and a group cache (`fabric`), both off by default, and an optional GPL-2.0 Linux kernel module.
+- **Quiet mode.** `av quiet` keeps background work out of the way during games, presentations and battery use.
+- **Desktop.** A Driver screen, a quiet switch and options to stop an idle local registry; the website has an AV Driver page.
+- **Formal specifications** for the Driver's decision rules, compared with the Python by generated cases.
+
+### Changed
+- **One install, three packages.** `aether-vault` now depends on `aether-vault-driver`; `av update` upgrades all of them together.
+- **Committing to the checked-out branch** from a tree change is allowed when the working folder is clean.
+- **`/api/health`** reports `driver` features and `others_idle_seconds`.
+
 ## v1.14.0 — 2026-12-19 · Phase 85
 AV Lite, a local-first edition on the same engine and repository format, plus native commit, clone, pull and fetch.
 

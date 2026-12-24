@@ -1585,6 +1585,18 @@ its bound role's permissions to its members, end to end.
   rebuilds the commit from them and refuses a mismatch. Object downloads go to `.part`, resume with `Range`, and are
   renamed only after their sha256 matches.
 
+## AV Driver Contract (v1.15.0)
+
+- `av_driver` imports only `av_sdk.storage` from the rest of av (an AST test enforces it). There is one commit writer: overlays
+  and write-back go through `core.commit_tree_changes`, which holds `RepoLock` and uses an in-memory index.
+- One runtime process per user, started only through `ensure_runtime()`, which checks installed, enabled and switched on. It
+  ends when idle; off and quiet states are files in `~/.aether-vault/driver/`.
+- A mount is pinned to one commit. No byte is served before its hash matched; with a block list the unit is 1 MiB, otherwise
+  the whole piece.
+- The lock order is mount table, mount, node, piece, cache index; none is held during a download or a Python call.
+- Decision rules are pure functions in `av_driver/rules/`, each modelled in `formal/AetherVaultFormal/Driver*.lean`.
+- The Driver never holds `RepoLock` while serving reads; commits are roots for `gc --local`, so mounted data is not removed.
+
 ## Testing And Verification Map
 
 | Surface | Test file(s) | Notes |
