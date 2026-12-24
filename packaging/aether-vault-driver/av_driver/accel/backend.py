@@ -3,6 +3,7 @@ pipeline can be tested on a machine without a card."""
 from __future__ import annotations
 
 import threading
+import warnings
 from dataclasses import dataclass
 from typing import Any
 
@@ -28,6 +29,9 @@ class Session:
     """One device, used from one program. Addresses are integers; host buffers for copies come from `pinned`."""
 
     device: Device
+
+    def pci_bus(self) -> str:
+        return ""
 
     def alloc(self, size: int) -> int:
         raise NotImplementedError
@@ -66,6 +70,26 @@ class Session:
         """Runs a kernel over `items` work items and waits for it."""
         raise NotImplementedError
 
+    def run(self, name: str, args: list[Arg], items: int) -> None:
+        """A kernel, or its processor twin when the card cannot run it: missing or failing kernels never fail the work."""
+        try:
+            self.launch(name, args, items)
+        except DriverError as error:
+            if error.reason != "driver_required":
+                raise
+            warnings.warn(f"the {name} kernel cannot run on this card; the processor does it ({error})", stacklevel=2)
+            twins.run(name, _Through(self), args)
+
+    def write(self, address: int, data: bytes) -> None:
+        if data:
+            handle, view = self.pinned(len(data))
+            try:
+                view[:len(data)] = data
+                self.wait(self.copy_in(address, view[:len(data)], self.lanes(1)[0]))
+            finally:
+                view.release()
+                self.unpin(handle)
+
     def sync(self) -> None:
         raise NotImplementedError
 
@@ -74,6 +98,19 @@ class Session:
 
     def close(self) -> None:
         raise NotImplementedError
+
+
+class _Through:
+    """A card's memory seen from the processor, for the twins."""
+
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def read(self, address: int, size: int) -> bytes:
+        return self.session.copy_out(address, size)
+
+    def write(self, address: int, data: bytes) -> None:
+        self.session.write(address, data)
 
 
 class StandinMemory:

@@ -25,6 +25,7 @@ CONVERSIONS: dict[tuple[str, str], tuple[tuple[int, str], ...]] = {
     ("F16", "F32"): ((twins.F16_TO_F32, "F32"),), ("BF16", "F32"): ((twins.BF16_TO_F32, "F32"),),
     ("BF16", "F16"): ((twins.BF16_TO_F32, "F32"), (twins.F32_TO_F16, "F16")),
     ("F16", "BF16"): ((twins.F16_TO_F32, "F32"), (twins.F32_TO_BF16, "BF16"))}
+TORCH_ONLY = ("mps", "xpu")  # Apple and Intel: delivery through PyTorch only (preview, not tested on such hardware)
 _sessions: dict[tuple[str, int], backend.Session] = {}
 _lock = threading.Lock()
 
@@ -77,7 +78,8 @@ class Model:
         self.tensors, self.fill = tensors, fill
 
 
-def _from_file(path: Path) -> Model:
+def _header(path: Path) -> tuple[dict[str, tuple[str, tuple[int, ...], int]], dict[str, int]]:
+    """The tensors of a local safetensors file and where each starts, from its header alone."""
     with open(path, "rb") as handle:
         head = handle.read(8)
         length = struct.unpack("<Q", head)[0] if len(head) == 8 else -1
@@ -102,6 +104,15 @@ def _from_file(path: Path) -> Model:
                 offsets[name] = start + begin
         except (ValueError, KeyError, TypeError, AttributeError) as exc:
             raise DriverError("integrity_failed", f"'{path}' is not a readable safetensors file: {exc}") from exc
+    return tensors, offsets
+
+
+def file_offsets(path: Path) -> dict[str, int]:
+    return _header(path)[1]
+
+
+def _from_file(path: Path) -> Model:
+    tensors, offsets = _header(path)
 
     def fill(name: str, view: memoryview, offset: int) -> None:
         with open(path, "rb", buffering=0) as source:
@@ -173,6 +184,10 @@ def load_safetensors(source: Any, device: str = "cuda:0", names: Sequence[str] |
     model = open_model(source, path, read)
     wanted = _selected(model, names)
     types = _target_types(model, wanted, dtype)
+    if device.partition(":")[0] in TORCH_ONLY:
+        if _torch() is None:
+            raise DriverError("driver_required", f"loading to {device} needs PyTorch")
+        return {name: tensor.to(device) for name, tensor in _load_on_processor(model, wanted, types).items()}
     for attempt, (size, count) in enumerate(((chunk, buffers), (min(chunk, 4 << 20), 2))):
         try:
             session = session_for(device)
@@ -234,7 +249,7 @@ def _convert(session: backend.Session, source: int, target: int, elements: int, 
     try:
         places = [source, *between, target]
         for number, (kernel, _) in enumerate(steps):
-            session.launch("av_convert", [("p", places[number]), ("p", places[number + 1]), ("u64", elements), ("u32", kernel),
+            session.run("av_convert", [("p", places[number]), ("p", places[number + 1]), ("u64", elements), ("u32", kernel),
                                           ("f32", 1.0)], elements)
     finally:
         for address in between:
@@ -275,12 +290,22 @@ def load_into(module: Any, source: Any, device: str = "cuda:0", **options: Any) 
     return sorted(state)
 
 
-class DeviceLoader:
-    """Iterates `dataset` and keeps the next `prefetch` batches ready on the device. Batches are tensors, or tuples, lists and
-    dicts of them; anything else is passed through unchanged."""
+def _bytes_of(item: Any) -> int:
+    if isinstance(item, dict):
+        return sum(_bytes_of(v) for v in item.values())
+    if isinstance(item, (tuple, list)):
+        return sum(_bytes_of(v) for v in item)
+    if hasattr(item, "element_size"):
+        return int(item.element_size() * item.nelement())
+    return 0
 
-    def __init__(self, dataset: Iterable[Any], device: str = "cuda:0", prefetch: int = 2) -> None:
-        self.dataset, self.device, self.prefetch = dataset, device, max(1, prefetch)
+
+class DeviceLoader:
+    """Iterates `dataset` and keeps the next `prefetch` batches ready on the device, but never more of them than fit in
+    `budget` bytes (at least one). Batches are tensors, or tuples, lists and dicts of them; anything else is passed through."""
+
+    def __init__(self, dataset: Iterable[Any], device: str = "cuda:0", prefetch: int = 2, budget: int | None = None) -> None:
+        self.dataset, self.device, self.prefetch, self.budget = dataset, device, max(1, prefetch), budget
 
     def _move(self, item: Any) -> Any:
         if isinstance(item, dict):
@@ -296,6 +321,16 @@ class DeviceLoader:
     def __iter__(self) -> Iterator[Any]:
         ready: queue.Queue[tuple[str, Any]] = queue.Queue(maxsize=self.prefetch)
         stop = threading.Event()
+        room = threading.Condition()
+        held = [0]  # bytes of the batches that wait
+
+        def wait_for_room(size: int) -> None:
+            if self.budget is None:
+                return
+            with room:
+                while held[0] and held[0] + size > self.budget and not stop.is_set():
+                    room.wait(0.1)
+                held[0] += size
 
         def put(entry: tuple[str, Any]) -> None:
             while not stop.is_set():
@@ -308,6 +343,7 @@ class DeviceLoader:
         def work() -> None:
             try:
                 for item in self.dataset:
+                    wait_for_room(_bytes_of(item))
                     put(("item", self._move(item)))
                     if stop.is_set():
                         return
@@ -324,6 +360,9 @@ class DeviceLoader:
                     return
                 if kind == "error":
                     raise value
+                with room:
+                    held[0] = max(0, held[0] - _bytes_of(value))
+                    room.notify()
                 yield value
         finally:
             stop.set()

@@ -123,6 +123,15 @@ class CudaSession(backend.Session):
         self._streams.append(stream)
         return stream
 
+    def pci_bus(self) -> str:
+        """"0000:01:00.0", to find the processor cores next to the card; empty when the driver does not say."""
+        text = ctypes.create_string_buffer(32)
+        try:
+            self.lib.check("cuDeviceGetPCIBusId", text, 32, self._device)
+        except (DriverError, AttributeError):
+            return ""
+        return text.value.decode().lower()
+
     def copy_in(self, address: int, source: memoryview, stream: Any) -> Any:
         self._use()
         pointer = ctypes.addressof((ctypes.c_ubyte * len(source)).from_buffer(source))

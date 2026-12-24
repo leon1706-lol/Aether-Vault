@@ -4,11 +4,14 @@ from __future__ import annotations
 import json
 import os
 import struct
+import sys
+import time
+import types
 import warnings
 
 import pytest
 
-from av_driver.accel import backend, cuda, dlpack, loader, pipeline, twins
+from av_driver.accel import affinity, backend, cuda, direct, dlpack, loader, pipeline, preprocess, twins
 from av_driver.errors import DriverError
 
 WIDTH = {"F32": 4, "F16": 2, "BF16": 2, "I64": 8, "BOOL": 1}
@@ -220,3 +223,187 @@ def test_twins_invert_each_other(data):
         grouped = b"".join(data[lane::stride] for lane in range(stride))
         assert twins.ungroup(grouped, stride) == data
     assert twins.compare(data, data) == 0 and twins.compare(data, data + b"1") == 1
+
+
+def device_tensor(session, dtype: str, shape: tuple[int, ...], data: bytes) -> dlpack.DeviceTensor:
+    tensor = dlpack.DeviceTensor(session, session.alloc(len(data)), dtype, shape, len(data))
+    session.write(tensor.address, data)
+    return tensor
+
+
+def test_preparing_data_on_the_card():
+    session = backend.StandinSession()
+    values = struct.pack("<6f", -300.0, -1.5, 0.0, 0.5, 2.5, 1000.0)
+    floats = device_tensor(session, "F32", (2, 3), values)
+    quantised = preprocess.convert(floats, "I8", scale=1.0)
+    assert quantised.tobytes() == struct.pack("<6b", -128, -2, 0, 0, 2, 127)
+    assert preprocess.convert(quantised, "F32", scale=2.0).tobytes() == struct.pack("<6f", -256.0, -4.0, 0.0, 0.0, 4.0, 254.0)
+    assert preprocess.convert(floats, "F16").tobytes() == twins.convert(values, twins.F32_TO_F16)
+    assert preprocess.convert(floats, "F32").tobytes() == values
+    assert preprocess.normalize(floats, 1.0, 2.0).tobytes() == twins.normalize(values, 1.0, 2.0)
+    stacked = preprocess.batch([floats, floats])
+    assert stacked.shape == (2, 2, 3) and stacked.tobytes() == values * 2
+    empty = device_tensor(session, "F32", (0,), b"")
+    assert preprocess.convert(empty, "F16").tobytes() == b"" and preprocess.normalize(empty, 0.0, 1.0).tobytes() == b""
+    for bad in (lambda: preprocess.convert(floats, "I8"), lambda: preprocess.convert(floats, "I64"),
+                lambda: preprocess.convert(quantised, "F16", scale=1.0), lambda: preprocess.normalize(quantised, 0.0, 1.0),
+                lambda: preprocess.batch([]), lambda: preprocess.batch([floats, quantised])):
+        with pytest.raises(DriverError):
+            bad()
+
+
+def test_preparing_pytorch_tensors_gives_the_same_values():
+    torch = pytest.importorskip("torch")
+    values = torch.tensor([-300.0, -1.5, 0.5, 2.5, float("nan"), float("inf")])
+    quantised = preprocess.convert(values, "I8", scale=1.0)
+    assert quantised.tolist() == [-128, -2, 0, 2, 0, 127]
+    assert preprocess.convert(quantised, "F32", scale=2.0).tolist() == [-256.0, -4.0, 0.0, 4.0, 0.0, 254.0]
+    assert preprocess.convert(values, "F32") is not values and preprocess.convert(values, "BF16").dtype == torch.bfloat16
+    assert preprocess.normalize(values[:4], 1.0, 2.0).tolist() == [-150.5, -1.25, -0.25, 0.75]
+    assert preprocess.batch([values, values]).shape == (2, 6)
+    assert preprocess.apply([values], lambda t: t.shape[0]) == 6
+    with pytest.raises(DriverError):
+        preprocess.convert(torch.zeros(1, dtype=torch.complex64), "F32")
+
+
+def test_your_own_function_needs_pytorch(monkeypatch):
+    monkeypatch.setattr(preprocess, "_torch", lambda: None)
+    with pytest.raises(DriverError, match="PyTorch"):
+        preprocess.apply([], lambda: None)
+
+
+def test_a_card_that_cannot_run_a_kernel_uses_the_processor(monkeypatch):
+    session = backend.StandinSession()
+    values = struct.pack("<2f", 1.0, 2.0)
+    floats = device_tensor(session, "F32", (2,), values)
+
+    def refused(name, args, items, stream=None):
+        raise DriverError("driver_required", "no such kernel")
+
+    monkeypatch.setattr(session, "launch", refused)
+    with pytest.warns(UserWarning, match="processor"):
+        assert preprocess.convert(floats, "F16").tobytes() == twins.convert(values, twins.F32_TO_F16)
+
+    def full(name, args, items, stream=None):
+        raise DriverError("disk_full", "no memory")
+
+    monkeypatch.setattr(session, "launch", full)
+    with pytest.raises(DriverError, match="no memory"):
+        preprocess.normalize(floats, 0.0, 1.0)
+
+
+def test_prefetch_stays_within_its_memory_budget():
+    class Sized:
+        def __init__(self, number):
+            self.number = number
+
+        def element_size(self):
+            return 4
+
+        def nelement(self):
+            return 100
+
+    moved = []
+
+    class Counting(loader.DeviceLoader):
+        def _move(self, item):
+            if isinstance(item, Sized):
+                moved.append(item.number)
+                return item
+            return super()._move(item)
+
+    seen = []
+    for item in Counting([Sized(n) for n in range(20)], "standin", prefetch=10, budget=400):
+        time.sleep(0.01)
+        seen.append(item.number)
+        assert len(moved) - len(seen) <= 1  # one batch of 400 bytes waits, no more
+    assert seen == list(range(20))
+    assert loader._bytes_of({"a": [Sized(1), "x"]}) == 400
+
+
+def test_apple_and_intel_devices_go_through_pytorch(tmp_path, monkeypatch):
+    model_file(tmp_path / "m.safetensors", {"a": ("F32", [3])})
+    torch = pytest.importorskip("torch")
+    monkeypatch.setattr(loader, "TORCH_ONLY", ("meta",))
+    assert loader.load_safetensors(tmp_path / "m.safetensors", "meta")["a"].device.type == "meta"
+    monkeypatch.setattr(loader, "_torch", lambda: None)
+    with pytest.raises(DriverError, match="needs PyTorch"):
+        loader.load_safetensors(tmp_path / "m.safetensors", "meta")
+    assert torch.__version__
+
+
+def test_readers_are_pinned_to_the_cores_next_to_the_card(tmp_path, monkeypatch):
+    assert affinity.parse_cpus("0-2,5\n") == {0, 1, 2, 5} and affinity.parse_cpus("") == set()
+    device = tmp_path / "card0"
+    device.mkdir()
+    (device / "numa_node").write_text("1")
+    (device / "local_cpulist").write_text("2-3")
+    monkeypatch.setattr(affinity, "SYSFS", tmp_path)
+    assert affinity.cpus_near("card0") == {2, 3} and affinity.cpus_near("") == set() == affinity.cpus_near("none")
+    pinned = []
+    monkeypatch.setattr(os, "sched_getaffinity", lambda pid: {0, 1, 2}, raising=False)
+    monkeypatch.setattr(os, "sched_setaffinity", lambda pid, cpus: pinned.append(cpus), raising=False)
+    affinity.near("card0")
+    affinity.near("")
+    assert pinned == [{2}]
+    (device / "numa_node").write_text("-1")
+    assert affinity.cpus_near("card0") == set()
+
+
+def test_direct_storage_access_is_opt_in_and_falls_back(tmp_path, monkeypatch):
+    expected = model_file(tmp_path / "m.safetensors", {"a": ("F32", [4]), "none": ("F32", [0])})
+    monkeypatch.setattr(sys, "platform", "win32")
+    assert "Linux only" in direct.available()
+    with pytest.warns(UserWarning, match="normal way"):
+        got = direct.load(tmp_path / "m.safetensors", "cpu")
+    assert set(got) == set(expected)
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(loader, "_torch", lambda: None)
+    assert "PyTorch" in direct.available()
+
+
+def test_direct_storage_access_reads_each_tensor_at_its_place(tmp_path, monkeypatch):
+    expected = model_file(tmp_path / "m.safetensors", {"a": ("F32", [4]), "b": ("I64", [2]), "none": ("F32", [0])})
+    wanted = []
+
+    class Future:
+        def __init__(self, size):
+            self.size = size
+
+        def get(self):
+            return self.size
+
+    class CuFile:
+        short = False
+
+        def __init__(self, path, mode):
+            self.data = open(path, "rb").read()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return None
+
+        def pread(self, target, size, file_offset):
+            wanted.append(self.data[file_offset:file_offset + size])
+            return Future(size - 1 if CuFile.short else size)
+
+    class Torch:
+        float32 = "f32"
+        int64 = "i64"
+
+        def empty(self, shape, dtype, device):
+            return (shape, dtype, device)
+
+    monkeypatch.setitem(sys.modules, "kvikio", types.SimpleNamespace(CuFile=CuFile))
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(loader, "_torch", lambda: Torch())
+    assert direct.available() == ""
+    got = direct.load(tmp_path / "m.safetensors", "cuda:0")
+    assert got["a"] == ((4,), "f32", "cuda:0") and wanted == [expected["a"], expected["b"]]
+    CuFile.short = True
+    with pytest.raises(DriverError, match="shorter"):
+        direct.load(tmp_path / "m.safetensors", "cuda:0", ["a"])
+    monkeypatch.setitem(sys.modules, "kvikio", None)
+    assert "kvikio" in direct.available()

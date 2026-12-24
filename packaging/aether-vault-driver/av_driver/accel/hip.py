@@ -15,7 +15,7 @@ from av_driver.core.files import driver_home
 from av_driver.errors import DriverError
 
 NAMES = {
-    "cuInit": "hipInit", "cuDeviceGetCount": "hipGetDeviceCount", "cuDeviceGet": "hipDeviceGet",
+    "cuInit": "hipInit", "cuDeviceGetPCIBusId": "hipDeviceGetPCIBusId", "cuDeviceGetCount": "hipGetDeviceCount", "cuDeviceGet": "hipDeviceGet",
     "cuDeviceGetName": "hipDeviceGetName", "cuDeviceTotalMem_v2": "hipDeviceTotalMem", "cuMemGetInfo_v2": "hipMemGetInfo",
     "cuMemAlloc_v2": "hipMalloc", "cuMemFree_v2": "hipFree", "cuMemHostAlloc": "hipHostMalloc", "cuMemFreeHost": "hipHostFree",
     "cuStreamCreate": "hipStreamCreateWithFlags", "cuMemcpyHtoDAsync_v2": "hipMemcpyHtoDAsync", "cuMemcpyDtoH_v2": "hipMemcpyDtoH",

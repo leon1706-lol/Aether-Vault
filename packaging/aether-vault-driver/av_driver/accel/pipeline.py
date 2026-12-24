@@ -8,6 +8,7 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any
 
+from av_driver.accel import affinity
 from av_driver.accel.backend import Session
 from av_driver.errors import DriverError
 from av_driver.rules import gpubatch, ring
@@ -75,7 +76,7 @@ def run(session: Session, sources: Sequence[Source], addresses: Sequence[int], *
 
     try:
         pinned.extend(session.pinned(size) for _ in range(buffers))
-        with ThreadPoolExecutor(max_workers=buffers) as readers:
+        with ThreadPoolExecutor(max_workers=buffers, initializer=affinity.near, initargs=(session.pci_bus(),)) as readers:
             for number, unit in enumerate(units):
                 if cancelled():
                     raise DriverError("validation", "the load was cancelled")
