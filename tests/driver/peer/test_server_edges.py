@@ -17,7 +17,7 @@ def test_a_digest_that_is_not_one_and_a_repository_that_is_gone(monkeypatch):
         raise storage.StorageError("not_a_repo", "gone", "not_a_repo")
 
     monkeypatch.setattr(storage, "open_repository", gone)
-    service = object.__new__(server.Service)
+    service = object.__new__(server.Paired)
     service._holds, service._clock = {}, lambda: 0.0
     assert service._in_project("nowhere", "a" * 64) is False
 
