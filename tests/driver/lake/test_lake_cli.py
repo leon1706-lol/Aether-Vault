@@ -7,6 +7,7 @@ import pytest
 from click.testing import CliRunner
 
 from av_cli.main import cli
+from av_driver.fs.adapters import default_adapter
 from av_driver import api
 from av_driver.core import state as state_mod
 
@@ -23,6 +24,7 @@ def test_options_that_do_not_go_together(tmp_path):
         assert answer["error"]["code"] == "validation", args
 
 
+@pytest.mark.skipif(default_adapter(None) is None, reason="needs a filesystem driver")
 def test_mount_refresh_and_adopt(tmp_path_factory, monkeypatch):
     if not any(api.filesystem_drivers().values()):
         pytest.skip("no filesystem driver on this computer")

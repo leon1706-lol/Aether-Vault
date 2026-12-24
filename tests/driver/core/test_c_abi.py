@@ -3,9 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
-import os
 import subprocess
-import sys
 import threading
 import time
 from pathlib import Path
@@ -14,6 +12,7 @@ import pytest
 from click.testing import CliRunner
 
 from av_cli.main import cli
+from av_driver.fs.adapters import default_adapter
 from av_driver import api
 from av_driver.core import runtime
 
@@ -44,7 +43,7 @@ def test_without_a_runtime_it_says_so(programs, driver_home):
         assert done.returncode == 28 and "not running" in done.stderr
 
 
-@pytest.mark.skipif(sys.platform != "win32" and not os.path.exists("/dev/fuse"), reason="needs a filesystem driver")
+@pytest.mark.skipif(default_adapter(None) is None, reason="needs a filesystem driver")
 def test_mount_status_and_errors_over_the_signed_protocol(programs, driver_home, repo, tmp_path_factory, monkeypatch):
     """Paths with non-ASCII letters: the client must sign exactly the text the runtime rebuilds."""
     if not any(api.filesystem_drivers().values()):  # pragma: no cover - a runner without Dokany or FUSE

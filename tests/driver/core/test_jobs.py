@@ -10,6 +10,7 @@ from click.testing import CliRunner
 from jsonschema import Draft202012Validator
 
 from av_cli import main
+from av_driver.fs.adapters import default_adapter
 from av_driver import api, jobs
 from av_driver.errors import DriverError
 from av_driver.security import access
@@ -106,7 +107,7 @@ def test_the_command_gets_the_mount_and_its_exit_code_is_passed_on(tmp_path):
         jobs.run_command([str(tmp_path / "nothing")], str(tmp_path))
 
 
-@pytest.mark.skipif(not any(api.filesystem_drivers().values()), reason="no filesystem driver on this machine")
+@pytest.mark.skipif(default_adapter(None) is None, reason="needs a filesystem driver")
 def test_a_job_runs_against_the_sealed_files_and_leaves_a_receipt(home, repo, tmp_path_factory):  # noqa: F811
     folder = tmp_path_factory.mktemp("job")
     out = folder / "job.json"

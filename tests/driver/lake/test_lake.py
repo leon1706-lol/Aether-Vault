@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from av_driver.fs.adapters import default_adapter
 from av_driver import api
 from av_driver.core import state as state_mod
 from av_driver.errors import DriverError
@@ -54,6 +55,7 @@ def wait_for(check, seconds: float = 20.0):
     raise AssertionError("did not happen in time")
 
 
+@pytest.mark.skipif(default_adapter(None) is None, reason="needs a filesystem driver")
 def test_a_folder_source_reads_the_listed_version_only(data, mounts):
     point, record = mounts(data, "ro")
     assert record["commit"] == "" and record["note"] == "source data, not versioned"
@@ -72,6 +74,7 @@ def test_a_folder_source_reads_the_listed_version_only(data, mounts):
     assert proof["note"] == "source data, not versioned" and len(proof["sha256"]) == 64
 
 
+@pytest.mark.skipif(default_adapter(None) is None, reason="needs a filesystem driver")
 def test_a_changed_source_file_is_refused_not_mixed(data, mounts):
     point, _record = mounts(data, "ro")
     (data / "sub" / "big.bin").write_bytes(os.urandom(9 * 1024 * 1024))
@@ -79,6 +82,7 @@ def test_a_changed_source_file_is_refused_not_mixed(data, mounts):
         (point / "sub" / "big.bin").read_bytes()
 
 
+@pytest.mark.skipif(default_adapter(None) is None, reason="needs a filesystem driver")
 def test_offline_shows_what_is_here_and_complete_fetches_all(data, mounts):
     point, record = mounts(data, "all", guarantee="complete")
     api.unmount(record["id"])
@@ -88,6 +92,7 @@ def test_offline_shows_what_is_here_and_complete_fetches_all(data, mounts):
     assert (again / "a.txt").read_bytes() == b"alpha"
 
 
+@pytest.mark.skipif(default_adapter(None) is None, reason="needs a filesystem driver")
 def test_writeback_uploads_renames_and_keeps_both_sides_of_a_conflict(data, mounts):
     point, record = mounts(data, "wb", mode="writeback", settle=0.2)
     (point / "made.txt").write_bytes(b"made here")
@@ -107,6 +112,7 @@ def test_writeback_uploads_renames_and_keeps_both_sides_of_a_conflict(data, moun
     wait_for(lambda: (point / "made.txt").read_bytes() == b"theirs, changed meanwhile")
 
 
+@pytest.mark.skipif(default_adapter(None) is None, reason="needs a filesystem driver")
 def test_adopt_makes_one_commit_of_the_folder(data, mounts, tmp_path_factory):
     from click.testing import CliRunner
 
@@ -124,6 +130,7 @@ def test_adopt_makes_one_commit_of_the_folder(data, mounts, tmp_path_factory):
     assert not (data / "extra.txt").exists()
 
 
+@pytest.mark.skipif(default_adapter(None) is None, reason="needs a filesystem driver")
 def test_refusals(data, mounts, tmp_path_factory):
     with pytest.raises(DriverError) as caught:
         mounts(data, "ro", guarantee="strict")
