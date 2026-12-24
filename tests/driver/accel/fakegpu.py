@@ -109,6 +109,13 @@ class FakeDriver:
     def _cuStreamCreate(self, out, flags):
         self._handle(out, "stream")
 
+    def _cuCtxGetStreamPriorityRange(self, least, greatest):
+        least._obj.value, greatest._obj.value = 1, -1
+
+    def _cuStreamCreateWithPriority(self, out, flags, priority):
+        assert value(priority) == 1
+        self._handle(out, "stream")
+
     def _cuStreamDestroy(self, stream):
         self.live["stream"] -= 1
 

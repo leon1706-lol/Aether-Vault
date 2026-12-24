@@ -56,6 +56,18 @@ def session_for(device: str) -> backend.Session | None:
         return found
 
 
+def _forget(device: str) -> None:
+    """Drops the session of a card that failed, so the next load starts over."""
+    kind, _, number = device.partition(":")
+    with _lock:
+        session = _sessions.pop((kind, int(number or 0)), None)
+    if session is not None:
+        try:
+            session.close()
+        except (DriverError, OSError):
+            pass  # it is gone already
+
+
 def close_sessions() -> None:
     with _lock:
         for session in _sessions.values():
@@ -190,18 +202,26 @@ def load_safetensors(source: Any, device: str = "cuda:0", names: Sequence[str] |
         if _torch() is None:
             raise DriverError("driver_required", f"loading to {device} needs PyTorch")
         return {name: tensor.to(device) for name, tensor in _load_on_processor(model, wanted, types).items()}
-    for attempt, (size, count) in enumerate(((chunk, buffers), (min(chunk, 4 << 20), 2))):
+    small, lost = False, False
+    while True:
+        session = session_for(device)  # a card that is not there is an error: only one that stops working is worked around
+        if session is None:
+            return _load_on_processor(model, wanted, types)
         try:
-            session = session_for(device)
-            if session is None:
-                return _load_on_processor(model, wanted, types)
-            return _load_on_card(session, model, wanted, types, size, count, verify_device, cancelled)
+            return _load_on_card(session, model, wanted, types, min(chunk, 4 << 20) if small else chunk, 2 if small else buffers,
+                                 verify_device, cancelled)
         except DriverError as error:
-            if error.reason != "disk_full":
+            if error.reason == "disk_full" and not small:
+                small = True
+            elif error.reason == "driver_required" and not lost:  # for example after the graphics driver was reset
+                lost = True
+                _forget(device)
+            elif error.reason in ("disk_full", "driver_required"):
+                what = "is out of memory" if error.reason == "disk_full" else f"stopped working ({error})"
+                warnings.warn(f"{device} {what}: the tensors are loaded on the processor", stacklevel=2)
+                return _load_on_processor(model, wanted, types)
+            else:
                 raise
-            if attempt:
-                warnings.warn(f"{device} is out of memory: the tensors are loaded on the processor", stacklevel=2)
-    return _load_on_processor(model, wanted, types)
 
 
 def _load_on_card(session: backend.Session, model: Model, names: list[str], types: list[str], chunk: int, buffers: int,

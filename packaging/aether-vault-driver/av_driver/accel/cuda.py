@@ -119,7 +119,12 @@ class CudaSession(backend.Session):
     def stream(self) -> Any:
         self._use()
         stream = ctypes.c_void_p()
-        self.lib.check("cuStreamCreate", ctypes.byref(stream), ctypes.c_uint(0))
+        try:  # the lowest priority the card offers: the user's own work on it goes first
+            least, greatest = ctypes.c_int(), ctypes.c_int()
+            self.lib.check("cuCtxGetStreamPriorityRange", ctypes.byref(least), ctypes.byref(greatest))
+            self.lib.check("cuStreamCreateWithPriority", ctypes.byref(stream), ctypes.c_uint(0), least)
+        except (DriverError, AttributeError):
+            self.lib.check("cuStreamCreate", ctypes.byref(stream), ctypes.c_uint(0))
         self._streams.append(stream)
         return stream
 

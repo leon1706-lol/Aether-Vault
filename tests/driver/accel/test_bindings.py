@@ -73,7 +73,7 @@ def test_errors_name_the_call_and_running_out_of_memory_is_told_apart(monkeypatc
         driver.hipGetErrorName = _Named()
         session.alloc(101)
     assert caught.value.reason == "disk_full"
-    driver.fail = {"cuStreamCreate": 3, "hipStreamCreateWithFlags": 3}
+    driver.fail = dict.fromkeys(("cuStreamCreate", "cuStreamCreateWithPriority", "hipStreamCreateWithFlags", "hipStreamCreateWithPriority"), 3)
     with pytest.raises(DriverError) as caught:
         session.stream()
     assert caught.value.reason == "driver_required"
@@ -223,3 +223,45 @@ def test_tuning_measures_the_card_when_there_is_one(monkeypatch):
     monkeypatch.setattr(probe, "card", lambda kind: {"kernels": True})
     monkeypatch.setattr(probe, "open_card", lambda kind: session)
     assert select._card() is session
+
+
+def test_a_card_that_stops_working_is_opened_again_and_then_left_out(tmp_path, monkeypatch):
+    expected = model_file(tmp_path / "m.safetensors", {"a": ("F32", [10])})
+    loader.close_sessions()
+    broken, working = FakeDriver(), FakeDriver()
+    broken.fail = {"cuMemAlloc_v2": 999, "cuCtxSynchronize": 999, "cuStreamDestroy_v2": 999}
+    drivers = [broken, working]
+    monkeypatch.setattr(ctypes, "CDLL", lambda path: drivers.pop(0) if len(drivers) > 1 else drivers[0])
+    monkeypatch.setattr(loader, "_torch", lambda: None)
+    got = loader.load_safetensors(tmp_path / "m.safetensors", "cuda:0")["a"]
+    assert got.tobytes() == expected["a"] and got.session.device.kind == "cuda" and "cuMemAlloc_v2" in working.calls
+    got.free()
+    loader.close_sessions()
+
+    working.fail = {"cuMemAlloc_v2": 999}
+    with pytest.warns(UserWarning, match="stopped working"):
+        fallback = loader.load_safetensors(tmp_path / "m.safetensors", "cuda:0")["a"]
+    assert fallback[2] == expected["a"]
+    loader.close_sessions()
+
+
+def test_a_failing_card_does_not_hide_the_first_error(monkeypatch):
+    driver = FakeDriver()
+    session = open_session("cuda", driver, monkeypatch)
+    target = session.alloc(10)
+    driver.fail = {"cuCtxSynchronize": 1}
+    with pytest.raises(OSError, match="disk"):
+        def broken(view, at):
+            raise OSError("disk gone")
+
+        pipeline.run(session, [pipeline.Source(10, broken)], [target])
+    with pytest.raises(DriverError, match="cuCtxSynchronize"):
+        pipeline.run(session, [pipeline.Source(10, lambda view, at: None)], [target])
+
+
+def test_streams_fall_back_when_the_card_offers_no_priorities(monkeypatch):
+    driver = FakeDriver()
+    driver.fail = {"cuCtxGetStreamPriorityRange": 1}
+    session = open_session("cuda", driver, monkeypatch)
+    session.stream()
+    assert "cuStreamCreate" in driver.calls

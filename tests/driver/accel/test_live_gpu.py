@@ -193,7 +193,7 @@ def test_more_memory_than_the_card_has_and_a_cancelled_load(tmp_path, card, monk
     for _ in range(20):
         answers = iter([False, False, True])
         with pytest.raises(DriverError, match="cancelled"):
-            loader.load_safetensors(tmp_path / "m.safetensors", "cuda:0", chunk=1 << 20, cancelled=lambda: next(answers))
+            loader.load_safetensors(tmp_path / "m.safetensors", "cuda:0", chunk=1 << 20, cancelled=lambda answers=answers: next(answers))
     assert free - session.free_bytes() < 8 << 20
     loader.close_sessions()
 

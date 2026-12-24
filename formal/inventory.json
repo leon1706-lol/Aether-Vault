@@ -1178,6 +1178,7 @@
   "av_driver.accel.loader": {
    "_bytes_of": "excluded:tested",
    "_convert": "excluded:io",
+   "_forget": "excluded:io",
    "_from_file": "excluded:io",
    "_from_tensor_file": "excluded:tested",
    "_header": "excluded:io",

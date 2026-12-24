@@ -22,6 +22,7 @@ NAMES = {
     "cuEventCreate": "hipEventCreateWithFlags", "cuEventRecord": "hipEventRecord", "cuEventSynchronize": "hipEventSynchronize",
     "cuEventDestroy_v2": "hipEventDestroy", "cuModuleLoadData": "hipModuleLoadData", "cuModuleGetFunction": "hipModuleGetFunction",
     "cuLaunchKernel": "hipModuleLaunchKernel", "cuStreamSynchronize": "hipStreamSynchronize", "cuCtxSynchronize": "hipDeviceSynchronize",
+    "cuCtxGetStreamPriorityRange": "hipDeviceGetStreamPriorityRange", "cuStreamCreateWithPriority": "hipStreamCreateWithPriority",
     "cuStreamDestroy_v2": "hipStreamDestroy", "cuModuleUnload": "hipModuleUnload",
 }
 # HIP has no contexts to keep: these become "use this device" or nothing

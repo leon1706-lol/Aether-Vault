@@ -74,6 +74,7 @@ def run(session: Session, sources: Sequence[Source], addresses: Sequence[int], *
             stats["bytes"] += length
         state = ring.complete(state, buffer)
 
+    failed = True
     try:
         pinned.extend(session.pinned(size) for _ in range(buffers))
         with ThreadPoolExecutor(max_workers=buffers, initializer=affinity.near, initargs=(session.pci_bus(),)) as readers:
@@ -92,9 +93,14 @@ def run(session: Session, sources: Sequence[Source], addresses: Sequence[int], *
                 start_copy()
             while copying:
                 finish_copy()
+        failed = False
     finally:
-        session.sync()
-        for handle, view in pinned:
-            view.release()
-            session.unpin(handle)
+        try:
+            session.sync()
+            for handle, view in pinned:
+                view.release()
+                session.unpin(handle)
+        except DriverError:
+            if not failed:  # a card that already failed must not hide why
+                raise
     return stats
