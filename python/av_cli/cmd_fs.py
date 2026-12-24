@@ -231,22 +231,27 @@ def fs_status(target) -> None:
 
 
 def _attach(document: dict, root: str | None, run_id: str) -> dict:
-    """Stores the receipt as `receipts/<run>.json` in the mounted repository and commits it under the run."""
+    """Commits the receipt as `receipts/<run>.json` under the run, on a branch of its own that starts at the mounted
+    commit: no branch the user works on moves."""
     import json as _json
     import os as _os
+    import tempfile
     from pathlib import Path
 
-    from .core import commit_scoped_paths
+    from .core import commit_tree_changes
 
     if not root or not _os.path.isdir(_os.path.join(root, ".av")):
         fail(None, "validation", "attaching needs a mount of a local repository")
     name = "".join(c if c.isalnum() or c in "-_" else "-" for c in run_id)
-    target = Path(root) / "receipts" / f"{name}.json"
-    target.parent.mkdir(exist_ok=True)
-    target.write_text(_json.dumps(document, indent=2, sort_keys=True), encoding="utf-8", newline="\n")
-    commit = commit_scoped_paths(Path(root), [f"receipts/{name}.json"], f"receipt: {run_id}", tags=("receipt",),
-                                 run_id=run_id, result_sink=lambda _result: None)
-    return {"run": run_id, "path": f"receipts/{name}.json", "commit": commit}
+    branch, path = f"receipts-{name}", f"receipts/{name}.json"
+    ref = Path(root) / ".av" / "refs" / "heads" / branch
+    base = ref.read_text(encoding="utf-8").strip() if ref.is_file() else document.get("commit")
+    with tempfile.TemporaryDirectory() as scratch:
+        written = Path(scratch) / "receipt.json"
+        written.write_text(_json.dumps(document, indent=2, sort_keys=True), encoding="utf-8", newline="\n")
+        commit = commit_tree_changes(Path(root), base=base, branch=branch, changes={path: written}, message=f"receipt: {run_id}",
+                                     run_id=run_id, tags=("receipt",))
+    return {"run": run_id, "path": path, "branch": branch, "commit": commit}
 
 
 @fs.command("plan")

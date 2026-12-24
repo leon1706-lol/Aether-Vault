@@ -13,6 +13,26 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 304. Storing a receipt with a run moved the branch to a commit holding only the receipt
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** `av fs receipt --attach-run` committed through the scoped-paths seam, so the checked-out branch advanced to a tree without the repository's other files. Found by the compatibility matrix test, before release.
+**Fix:** The receipt is committed on `receipts-<run>`, a branch starting at the mounted commit; no other branch moves.
+**Verification:** `tests/driver/compatibility/test_lite_main_compat.py`, `tests/driver/core/test_plan_inspect.py`.
+
+---
+
+### 303. Damaged or hostile local files reached Driver code unchecked
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** A crafted job file could make `release` write a JSON file outside the job folder, and damaged journals, access rules or zip files raised raw exceptions; zip member checksums were not checked. Found by the new fuzz targets before release.
+**Fix:** Job fields are validated on load, the other three are refused with a Driver error that leaves the files alone, and a member read to its end is compared with its CRC.
+**Verification:** `tests/driver/security/test_damaged_state.py`, `tests/driver/filesystem/test_archives.py`, `tests/test_fuzz_targets.py`.
+
+---
+
 ### 302. Mounting over an existing mount stalled the whole Driver for 30 s
 
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-24)

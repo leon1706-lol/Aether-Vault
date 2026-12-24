@@ -63,7 +63,9 @@ def test_a_receipt_is_committed_under_a_run(repo, monkeypatch):
     monkeypatch.setenv("AV_CLIENT_EDITION", "main")
     data = av("fs", "receipt", "m1", "--attach-run", "run/1")["data"]
     assert data["attached"]["path"] == "receipts/run-1.json" and data["attached"]["commit"]
-    assert (repo / "receipts" / "run-1.json").is_file()
+    assert data["attached"]["branch"] == "receipts-run-1"
+    assert (repo / ".av" / "refs" / "heads" / "receipts-run-1").read_text().strip() == data["attached"]["commit"]
+    assert not (repo / "receipts").exists()  # the working folder and its branch are left alone
     monkeypatch.setattr(api, "receipt", lambda target: {"files": [], "signature": {"s": 1}})
     av("fs", "receipt", "m1", "--attach-run", "r", code=15)
     monkeypatch.setenv("AV_CLIENT_EDITION", "lite")

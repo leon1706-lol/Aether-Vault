@@ -73,15 +73,16 @@ def test_a_lite_repository_through_main_and_back(tmp_path, driver_home):
         av("fs", "unmount", str(point), edition="main")
     finally:
         av("driver", "stop", edition="main")
-    # 10 and 11: AV Lite again: everything is there, and what Main wrote is kept
-    assert "compat-run" in json.dumps(head("lite"))
-    assert (repo / "receipts" / "compat-run.json").is_file()
+    # 10 and 11: AV Lite again: everything is there, and what Main wrote is kept, without main having moved
+    branch = attached["data"]["attached"]["branch"]
+    assert (repo / ".av" / "refs" / "heads" / branch).read_text(encoding="utf-8").strip() == attached["data"]["attached"]["commit"]
+    assert head("lite") == lite_log
     point = tmp_path / "again"
     point.mkdir()
-    av("fs", "mount", str(point), "--repo", str(repo), "--ref", "main")
+    av("fs", "mount", str(point), "--repo", str(repo), "--ref", branch)
     try:
-        assert hashes(point) == {**committed, "receipts/compat-run.json":
-                                 hashlib.sha256((repo / "receipts" / "compat-run.json").read_bytes()).hexdigest()}
+        found = hashes(point)
+        assert found.pop("receipts/compat-run.json") and found == committed
         av("fs", "unmount", str(point))
     finally:
         av("driver", "stop")

@@ -10,5 +10,6 @@ checks it. A receipt says what was handed out, not what a program did with it.
 av fs receipt ./model --attach-run train-7
 ```
 
-AV Main only. The receipt is committed as `receipts/train-7.json` under that run, so it shows in the run's lineage. The mount
-must be of a local repository.
+AV Main only. The receipt is committed as `receipts/train-7.json` under that run, so it shows in the run's lineage. It goes to
+the branch `receipts-train-7`, which starts at the mounted commit, so the branches you work on do not move. The mount must be
+of a local repository.
