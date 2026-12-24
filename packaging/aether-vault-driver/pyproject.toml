@@ -32,3 +32,6 @@ Changelog = "https://github.com/leon1706-lol/Aether-Vault/blob/master/packaging/
 
 [tool.setuptools.packages.find]
 include = ["av_driver", "av_driver.*"]
+
+[tool.setuptools.package-data]
+av_driver = ["accel/kernels/*.cu", "accel/kernels/*.ptx", "accel/kernels/*.json"]

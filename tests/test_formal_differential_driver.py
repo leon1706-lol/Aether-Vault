@@ -477,3 +477,35 @@ def test_driver_repair_matches_the_lean_model():
         assert repair.verdict(g["current"], found) == want["verdict"], (index, g)
         assert repair.due(g["now"], g["last"], g["enabled"], g["mains"], g["busy"]) == want["due"], (index, g)
     assert any(c["expected"]["due"] for c in cases) and {c["expected"]["verdict"] for c in cases} == {"keep", "repaired", "lost"}
+
+
+def test_driver_ring_matches_the_lean_model():
+    from av_driver.rules import ring
+
+    cases = load_cases("driver_ring")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        state, results = ring.new(g["buffers"]), []
+        for op, value in g["ops"]:
+            if op == 0:
+                state, got = ring.submit(state, value)
+            else:
+                state, got = ring.complete(state, value), 0
+            results.append(got)
+        assert results == want["results"], (index, g)
+        assert list(state[0]) == want["free"] and [list(p) for p in state[1]] == want["running"], (index, g)
+        assert ring.deliver(g["done"], g["next"]) == (want["delivered"], want["after"]), (index, g)
+    assert any(-1 in c["expected"]["results"] for c in cases) and any(c["expected"]["delivered"] for c in cases)
+
+
+def test_driver_gpubatch_matches_the_lean_model():
+    from av_driver.rules import gpubatch
+
+    cases = load_cases("driver_gpubatch")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        g = case["input"]
+        got = [[list(slot) for slot in batch] for batch in gpubatch.pack(g["sizes"], g["capacity"], g["align"])]
+        assert got == case["expected"]["batches"], (index, g)
+    assert any(len(b) > 2 for c in cases for b in c["expected"]["batches"])

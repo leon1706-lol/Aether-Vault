@@ -106,6 +106,7 @@ markers = [
     "serial: must not share the box with other tests (daemon, timing gates, live stack); `av test --workers` runs these alone after the parallel pass",
     "live_idp: needs a real OIDC provider (docker-compose.keycloak.yml); skipped unless AV_LIVE_IDP_URL is set",
     "live_k8s: needs a kind cluster with Calico (see the sandbox-k8s-live job); skipped unless AV_LIVE_K8S=1",
+    "gpu: needs an NVIDIA graphics card (run with -m gpu); skipped on a machine without one",
 ]
 
 # v1.3.4 (todo.md item 13, W2b): coverage gate with a real, measured minimum — see

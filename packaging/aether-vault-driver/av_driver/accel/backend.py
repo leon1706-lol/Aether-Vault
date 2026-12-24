@@ -1,0 +1,160 @@
+"""One interface for NVIDIA (CUDA), AMD (HIP) and a stand-in that keeps "device memory" in ordinary memory, so that the whole
+pipeline can be tested on a machine without a card."""
+from __future__ import annotations
+
+import threading
+from dataclasses import dataclass
+from typing import Any
+
+from av_driver.accel import twins
+from av_driver.errors import DriverError
+
+Arg = tuple[str, Any]  # ("p", device address) | ("u64", n) | ("u32", n) | ("f32", x)
+THREADS = 256
+# items per launch, so that no launch runs long on a card that also draws the screen
+PER_LAUNCH = {"av_sha256_blocks": 4096, "av_ungroup": 16 << 20, "av_convert": 4 << 20, "av_normalize": 4 << 20, "av_compare": 16 << 20}
+
+
+@dataclass(frozen=True)
+class Device:
+    index: int
+    name: str
+    total_bytes: int
+    free_bytes: int
+    kind: str  # "cuda", "hip" or "standin"
+
+
+class Session:
+    """One device, used from one program. Addresses are integers; host buffers for copies come from `pinned`."""
+
+    device: Device
+
+    def alloc(self, size: int) -> int:
+        raise NotImplementedError
+
+    def free(self, address: int) -> None:
+        raise NotImplementedError
+
+    def pinned(self, size: int) -> tuple[Any, memoryview]:
+        """(handle, writable view) of page-locked host memory, which the card copies from at full speed."""
+        raise NotImplementedError
+
+    def unpin(self, handle: Any) -> None:
+        raise NotImplementedError
+
+    def stream(self) -> Any:
+        raise NotImplementedError
+
+    def lanes(self, count: int) -> list[Any]:
+        """`count` streams that live as long as the session: a new stream per load would stay on the card."""
+        lanes = self.__dict__.setdefault("_lanes", [])
+        while len(lanes) < count:
+            lanes.append(self.stream())
+        return list(lanes[:count])
+
+    def copy_in(self, address: int, source: memoryview, stream: Any) -> Any:
+        """Starts a copy to the card and returns the event that says it is done."""
+        raise NotImplementedError
+
+    def wait(self, event: Any) -> None:
+        raise NotImplementedError
+
+    def copy_out(self, address: int, size: int) -> bytes:
+        raise NotImplementedError
+
+    def launch(self, name: str, args: list[Arg], items: int, stream: Any = None) -> None:
+        """Runs a kernel over `items` work items and waits for it."""
+        raise NotImplementedError
+
+    def sync(self) -> None:
+        raise NotImplementedError
+
+    def free_bytes(self) -> int:
+        raise NotImplementedError
+
+    def close(self) -> None:
+        raise NotImplementedError
+
+
+class StandinMemory:
+    def __init__(self) -> None:
+        self.blocks: dict[int, bytearray] = {}
+        self._next = 1
+        self._lock = threading.Lock()
+
+    def add(self, size: int) -> int:
+        with self._lock:
+            base = self._next << 40
+            self._next += 1
+            self.blocks[base] = bytearray(size)
+            return base
+
+    def _find(self, address: int, size: int) -> tuple[bytearray, int]:
+        base, offset = address >> 40 << 40, address & ((1 << 40) - 1)
+        block = self.blocks.get(base)
+        if block is None or offset + size > len(block):
+            raise DriverError("integrity_failed", "a copy would have left its buffer")
+        return block, offset
+
+    def read(self, address: int, size: int) -> bytes:
+        block, offset = self._find(address, size)
+        return bytes(block[offset:offset + size])
+
+    def write(self, address: int, data: bytes | memoryview) -> None:
+        block, offset = self._find(address, len(data))
+        block[offset:offset + len(data)] = data
+
+
+class StandinSession(Session):
+    def __init__(self, total_bytes: int = 1 << 30) -> None:
+        self.memory = StandinMemory()
+        self.total = total_bytes
+        self.device = Device(0, "stand-in", total_bytes, total_bytes, "standin")
+        self.launches: list[str] = []
+
+    def alloc(self, size: int) -> int:
+        if size > self.free_bytes():
+            raise DriverError("disk_full", "out of device memory")
+        return self.memory.add(size)
+
+    def free(self, address: int) -> None:
+        self.memory.blocks.pop(address, None)
+
+    def pinned(self, size: int) -> tuple[Any, memoryview]:
+        buffer = bytearray(size)
+        return buffer, memoryview(buffer)
+
+    def unpin(self, handle: Any) -> None:
+        pass
+
+    def stream(self) -> Any:
+        return None
+
+    def copy_in(self, address: int, source: memoryview, stream: Any) -> Any:
+        self.memory.write(address, source)
+        return None
+
+    def wait(self, event: Any) -> None:
+        pass
+
+    def copy_out(self, address: int, size: int) -> bytes:
+        return self.memory.read(address, size)
+
+    def launch(self, name: str, args: list[Arg], items: int, stream: Any = None) -> None:
+        self.launches.append(name)
+        twins.run(name, self.memory, args)
+
+    def sync(self) -> None:
+        pass
+
+    def free_bytes(self) -> int:
+        return self.total - sum(len(b) for b in self.memory.blocks.values())
+
+    def close(self) -> None:
+        self.memory.blocks.clear()
+
+
+def grids(name: str, items: int) -> list[tuple[int, int]]:
+    """(first item, number of thread blocks) of each launch of a kernel over `items`."""
+    step = PER_LAUNCH.get(name, 1 << 20)
+    return [(first, -(-min(step, items - first) // THREADS)) for first in range(0, items, step)]

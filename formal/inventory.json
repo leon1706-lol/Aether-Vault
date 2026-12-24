@@ -1149,6 +1149,54 @@
   "av_driver": {
    "driver_version": "excluded:io"
   },
+  "av_driver.accel.backend": {
+   "grids": "excluded:tested"
+  },
+  "av_driver.accel.cuda": {
+   "library_path": "excluded:io",
+   "ptx_source": "excluded:third-party"
+  },
+  "av_driver.accel.dlpack": {
+   "_delete": "excluded:tested"
+  },
+  "av_driver.accel.kernels.build_kernels": {
+   "checksums": "excluded:third-party",
+   "compile_ptx": "excluded:io",
+   "main": "excluded:io"
+  },
+  "av_driver.accel.loader": {
+   "_convert": "excluded:io",
+   "_from_file": "excluded:io",
+   "_from_tensor_file": "excluded:tested",
+   "_load_on_card": "excluded:io",
+   "_load_on_processor": "excluded:third-party",
+   "_selected": "excluded:tested",
+   "_sources": "excluded:tested",
+   "_target_types": "excluded:tested",
+   "_torch": "excluded:third-party",
+   "close_sessions": "excluded:io",
+   "load_into": "excluded:tested",
+   "load_safetensors": "excluded:io",
+   "open_model": "excluded:io",
+   "session_for": "excluded:tested"
+  },
+  "av_driver.accel.pipeline": {
+   "plan": "excluded:tested",
+   "run": "excluded:io"
+  },
+  "av_driver.accel.twins": {
+   "_f32": "excluded:tested",
+   "_int8": "excluded:tested",
+   "bfloat_from_float": "excluded:tested",
+   "compare": "excluded:tested",
+   "convert": "excluded:tested",
+   "float_from_half": "excluded:tested",
+   "half_from_float": "excluded:tested",
+   "normalize": "excluded:tested",
+   "run": "excluded:tested",
+   "sha256_blocks": "excluded:third-party",
+   "ungroup": "excluded:tested"
+  },
   "av_driver.api": {
    "_call": "excluded:io",
    "_repo_spec": "excluded:io",
@@ -1493,6 +1541,9 @@
   "av_driver.rules.gguflayout": {
    "piece_sizes": "spec:GgufLayout"
   },
+  "av_driver.rules.gpubatch": {
+   "pack": "spec:DriverGpuBatch"
+  },
   "av_driver.rules.grants": {
    "allowed": "spec:DriverGrants",
    "expire": "spec:DriverGrants",
@@ -1579,6 +1630,12 @@
    "ceiling": "spec:DriverRetry",
    "retryable": "spec:DriverRetry",
    "schedule": "spec:DriverRetry"
+  },
+  "av_driver.rules.ring": {
+   "complete": "spec:DriverRing",
+   "deliver": "spec:DriverRing",
+   "new": "spec:DriverRing",
+   "submit": "spec:DriverRing"
   },
   "av_driver.rules.safemode": {
    "allowed": "spec:DriverSafeMode",

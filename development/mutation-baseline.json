@@ -307,6 +307,14 @@
       "tried": 7,
       "survivors": []
     },
+    "packaging/aether-vault-driver/av_driver/rules/ring.py": {
+      "tried": 3,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/gpubatch.py": {
+      "tried": 8,
+      "survivors": []
+    },
     "packaging/aether-vault-driver/av_driver/rules/readahead.py": {
       "tried": 4,
       "survivors": []

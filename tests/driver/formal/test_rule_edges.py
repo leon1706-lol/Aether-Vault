@@ -341,3 +341,24 @@ def test_repair_edges():
     seen: list[int] = []
     assert rule.first_sound(seen.append(n) or n == 1 for n in range(5)) == 1 and seen == [0, 1]
     assert rule.first_sound([]) == -1 and rule.verdict(False, 0) == "repaired" and rule.verdict(False, -1) == "lost" and rule.verdict(True, -1) == "keep"
+
+
+def test_ring_edges():
+    from av_driver.rules import ring as rule
+
+    state, first = rule.submit(rule.new(1), 0)
+    assert first == 0 and rule.submit(state, 1) == (state, -1)
+    assert rule.complete(state, 7) == state and rule.complete(state, 0) == rule.new(1)
+    assert rule.submit(rule.new(0), 0) == (rule.new(0), -1)
+    two = rule.submit(rule.submit(rule.new(2), 5)[0], 6)[0]
+    assert rule.complete(two, 1) == ((1,), ((0, 5),))
+    assert rule.deliver([2, 1], 0) == ([], 0) and rule.deliver([2, 0, 1], 0) == ([0, 1, 2], 3)
+
+
+def test_gpubatch_edges():
+    from av_driver.rules import gpubatch as rule
+
+    assert rule.pack([], 64) == [] and rule.pack([0, 0], 64) == []
+    assert rule.pack([64], 64) == [[(0, 0, 64)]] and rule.pack([1, 64, 1], 64) == [[(0, 0, 1)], [(1, 0, 64)], [(2, 0, 1)]]
+    assert rule.pack([1, 1], 64) == [[(0, 0, 1), (1, 16, 1)]] and rule.pack([48, 16], 64) == [[(0, 0, 48), (1, 48, 16)]]
+    assert rule.pack([48, 17], 64) == [[(0, 0, 48)], [(1, 0, 17)]] and rule.pack([3, 3], 64, 1) == [[(0, 0, 3), (1, 3, 3)]]

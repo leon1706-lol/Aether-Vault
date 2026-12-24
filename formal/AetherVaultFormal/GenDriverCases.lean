@@ -34,6 +34,8 @@ import AetherVaultFormal.DriverReplay
 import AetherVaultFormal.DriverRestorePoint
 import AetherVaultFormal.DriverSafeMode
 import AetherVaultFormal.DriverRepair
+import AetherVaultFormal.DriverRing
+import AetherVaultFormal.DriverGpuBatch
 import Lean.Data.Json
 
 /-!
@@ -967,13 +969,71 @@ def repairCases : Gen Json := do
         ("verdict", toJson verdict), ("due", toJson (DriverRepair.due now last enabled mains busy))])]]
   return file "driver_repair" ["AetherVaultFormal/DriverRepair.lean"] cases
 
+/-! ### driver_ring -/
+
+def ringCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:2500] do
+    let n ← nextNat 5
+    let steps ← nextNat 14
+    let mut s := DriverRing.new n
+    let mut ops : List Json := []
+    let mut seen : List Json := []
+    for i in [0:steps] do
+      let kind ← nextNat 3
+      if kind < 2 then
+        let (t, got) := DriverRing.submit s i
+        s := t
+        ops := ops ++ [toJson [0, i]]
+        seen := seen ++ [toJson (match got with | some b => Int.ofNat b | none => -1)]
+      else
+        let b ← nextNat (n + 2)
+        s := DriverRing.complete s b
+        ops := ops ++ [toJson [1, b]]
+        seen := seen ++ [toJson (Int.ofNat 0)]
+    let count ← nextNat 7
+    let mut done : List Nat := []
+    for _ in [0:count] do
+      let x ← nextNat 8
+      done := done ++ [x]
+    let start ← nextNat 4
+    let out := DriverRing.deliver done 10 start
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("buffers", toJson n), ("ops", toJson ops), ("done", toJson done), ("next", toJson start)]),
+      ("expected", Json.mkObj [("results", toJson seen), ("free", toJson s.free),
+        ("running", toJson (s.running.map (fun p => [p.1, p.2]))), ("delivered", toJson out),
+        ("after", toJson (start + out.length))])]]
+  return file "driver_ring" ["AetherVaultFormal/DriverRing.lean"] cases
+
+
+/-! ### driver_gpubatch -/
+
+def gpubatchCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:2500] do
+    let capacity := 1 + (← nextNat 96)
+    let shift ← nextNat 4
+    let align := [1, 4, 16, 7][shift]!
+    let count ← nextNat 8
+    let mut sizes : List Nat := []
+    for _ in [0:count] do
+      let kind ← nextNat 5
+      let r ← nextNat 40
+      sizes := sizes ++ [if kind == 0 then 0 else if kind == 1 then capacity - 1 + r % 3 else if kind == 2 then r * 6 else r]
+    let out := DriverGpuBatch.pack capacity align sizes
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("sizes", toJson sizes), ("capacity", toJson capacity), ("align", toJson align)]),
+      ("expected", Json.mkObj [("batches", toJson (out.map (fun b => b.map (fun x => [x.index, x.offset, x.size]))))])]]
+  return file "driver_gpubatch" ["AetherVaultFormal/DriverGpuBatch.lean"] cases
+
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
    ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases),
    ("driver_retry", retryCases), ("driver_bandwidth", bandwidthCases),
    ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases),
    ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases), ("driver_readahead", readaheadCases), ("driver_pinned", pinnedCases), ("driver_unmount", unmountCases), ("driver_overlay", overlayCases), ("driver_journal", journalCases),
-   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases), ("driver_history", historyCases), ("driver_receipt", receiptCases), ("driver_checkpoint", checkpointCases), ("driver_replay", replayCases), ("driver_restorepoint", restorePointCases), ("driver_safemode", safeModeCases), ("driver_repair", repairCases)]
+   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases), ("driver_history", historyCases), ("driver_receipt", receiptCases), ("driver_checkpoint", checkpointCases), ("driver_replay", replayCases), ("driver_restorepoint", restorePointCases), ("driver_safemode", safeModeCases), ("driver_repair", repairCases), ("driver_ring", ringCases), ("driver_gpubatch", gpubatchCases)]
 
 end AetherVaultFormal.GenDriverCases
 
