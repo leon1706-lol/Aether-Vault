@@ -1,7 +1,7 @@
-"""Rebuilds `av_kernels.ptx` from `av_kernels.cu` in a container (clang's NVPTX backend; no CUDA toolkit).
+"""Rebuilds the AV Driver's `av_kernels.ptx` from `av_kernels.cu` in a container (clang's NVPTX backend; no CUDA toolkit).
 
-    python build_kernels.py            # writes the PTX and its checksums
-    python build_kernels.py --check    # rebuilds and fails when the committed PTX is not what the source gives
+    python scripts/build_gpu_kernels.py            # writes the PTX and its checksums
+    python scripts/build_gpu_kernels.py --check    # rebuilds and fails when the committed PTX is not what the source gives
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parent.parent / "packaging" / "aether-vault-driver" / "av_driver" / "accel" / "kernels"
 IMAGE = "ubuntu:24.04"
 # PTX ISA 6.0 for sm_70 (Volta): every later card compiles it.
 BUILD = ("apt-get update -qq >/dev/null && DEBIAN_FRONTEND=noninteractive apt-get install -qq -y clang-18 >/dev/null && "
@@ -34,7 +34,7 @@ def main(argv: list[str]) -> int:
     if "--check" in argv:
         recorded = json.loads((HERE / "checksums.json").read_text(encoding="utf-8"))
         if recorded != checksums(ptx):
-            print("av_kernels.ptx is stale: run build_kernels.py", file=sys.stderr)
+            print("av_kernels.ptx is stale: run python scripts/build_gpu_kernels.py", file=sys.stderr)
             return 1
         return 0
     (HERE / "av_kernels.ptx").write_bytes(ptx)

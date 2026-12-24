@@ -1,6 +1,6 @@
 // AV Driver's GPU kernels, one source for NVIDIA and AMD.
 //
-// NVIDIA: compiled to PTX by `build_kernels.py` (clang, no CUDA toolkit), committed with its checksum; the graphics
+// NVIDIA: compiled to PTX by `scripts/build_gpu_kernels.py` (clang, no CUDA toolkit), committed with its checksum; the graphics
 // driver compiles it for the card. AMD: compiled on the machine with hipRTC from this file.
 //
 // Every kernel has a CPU twin in `av_driver/accel/twins.py`, is bounds-checked against the lengths it is given, and is

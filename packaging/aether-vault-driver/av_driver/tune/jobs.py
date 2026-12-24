@@ -10,7 +10,9 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
+from av_driver.accel import pipeline
 from av_sdk import storage
 
 RUNS = 5
@@ -74,6 +76,44 @@ def ungrouping(size: int = 8 << 20) -> Job:
 
     return Job("ungroup", "Decompression: byte reordering", tuple(Candidate(n, with_backend(n), size)
                                                                   for n in storage.ungroup_backends()))
+
+
+def checksums(session: Any, size: int = 64 << 20) -> Job:
+    """Who checks the 1 MiB blocks of a large piece: the processor's cores or the graphics card."""
+    data = os.urandom(size)
+    block, count = 1 << 20, size >> 20
+
+    def processor() -> bytes:
+        with ThreadPoolExecutor(os.cpu_count() or 1) as pool:
+            return b"".join(pool.map(lambda i: hashlib.sha256(data[i * block:(i + 1) * block]).digest(), range(count)))
+
+    source, out = session.alloc(size), session.alloc(32 * count)
+
+    def card() -> bytes:
+        session.write(source, data)
+        session.launch("av_sha256_blocks", [("p", source), ("u64", size), ("u64", block), ("u64", count), ("p", out)], count)
+        return bytes(session.copy_out(out, 32 * count))
+
+    return Job("block_checksums", "Checksums of blocks: processor or graphics card",
+               (Candidate("processor", processor, size), Candidate("graphics card", card, size)))
+
+
+def transfer(session: Any, size: int = 128 << 20) -> Job:
+    """The size of the staging buffers a model is copied through."""
+    data = memoryview(os.urandom(size))
+    target = session.alloc(size)
+
+    def with_chunk(chunk: int) -> Callable[[], bytes]:
+        def run() -> bytes:
+            def fill(view: memoryview, offset: int) -> None:
+                view[:] = data[offset:offset + len(view)]
+
+            pipeline.run(session, [pipeline.Source(size, fill)], [target], chunk=chunk)
+            return b""
+        return run
+
+    return Job("gpu_chunk", "Graphics card: staging buffer size",
+               tuple(Candidate(str(chunk), with_chunk(chunk), size) for chunk in (4 << 20, 16 << 20, 64 << 20)))
 
 
 def reading(folder: Path, size: int = 32 << 20) -> Job:

@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from av_driver import driver_version
+from av_driver.accel import probe
 from av_driver.core.files import atomic_write_json, driver_home, read_versioned
 from av_driver.rules import tune
 from av_driver.tune import jobs as jobs_mod
@@ -73,9 +74,24 @@ def choice(name: str, default: str) -> str:
     return found if isinstance(found, str) else default
 
 
+def _card() -> Any:
+    """An NVIDIA card with working kernels, to measure; None otherwise."""
+    if probe.card("cuda")["kernels"]:
+        return probe.open_card("cuda")
+    return None
+
+
 def tune_machine(facts: dict[str, Any], cancelled: Callable[[], bool] = lambda: False) -> dict[str, Any]:
     driver_home().mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=driver_home()) as scratch:
-        result = run([jobs_mod.hashing(), jobs_mod.ungrouping(), jobs_mod.reading(Path(scratch))], facts, cancelled=cancelled)
+    card = _card()
+    try:
+        with tempfile.TemporaryDirectory(dir=driver_home()) as scratch:
+            jobs = [jobs_mod.hashing(), jobs_mod.ungrouping(), jobs_mod.reading(Path(scratch))]
+            if card is not None:
+                jobs += [jobs_mod.checksums(card), jobs_mod.transfer(card)]
+            result = run(jobs, facts, cancelled=cancelled)
+    finally:
+        if card is not None:
+            card.close()
     atomic_write_json(path(), result)
     return result

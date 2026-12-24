@@ -8,8 +8,9 @@ import sys
 
 import pytest
 
-from av_driver.accel import cuda, dlpack, hip, loader, pipeline, twins
+from av_driver.accel import cuda, dlpack, hip, loader, pipeline, probe, twins
 from av_driver.errors import DriverError
+from av_driver.tune import jobs, select
 from tests.driver.accel.fakegpu import FakeDriver
 from tests.driver.accel.test_pipeline import TENSORS, model_file
 
@@ -185,3 +186,40 @@ def test_dlpack_addresses_are_the_real_ones(monkeypatch):
 def test_an_empty_plan_needs_nothing(monkeypatch):
     session = open_session("cuda", FakeDriver(), monkeypatch)
     assert pipeline.run(session, [], [])["parts"] == 0
+
+
+def test_the_probe_says_what_works(monkeypatch):
+    monkeypatch.setattr(ctypes, "CDLL", lambda path: FakeDriver())
+    found = probe.card("cuda")
+    assert found["available"] and found["kernels"] and found["devices"][0]["name"] == "Fake GPU" and not found["reason"]
+
+    failing = FakeDriver()
+    failing.fail = {"cuLaunchKernel": 1}
+    monkeypatch.setattr(ctypes, "CDLL", lambda path: failing)
+    found = probe.card("cuda")
+    assert found["available"] and found["loading"] and not found["kernels"] and "processor" in found["reason"]
+
+    wrong = FakeDriver()
+    monkeypatch.setattr(ctypes, "CDLL", lambda path: wrong)
+    monkeypatch.setattr(cuda.CudaSession, "launch", lambda self, name, args, items, stream=None: self.write(args[3][1], b"\1\0\0\0"))
+    assert "wrong answer" in probe.card("cuda")["reason"]
+
+    def missing(path):
+        raise OSError("no library")
+
+    monkeypatch.setattr(ctypes, "CDLL", missing)
+    both = probe.cards()
+    assert not both["cuda"]["available"] and not both["hip"]["available"] and both["hip"]["reason"]
+    assert select._card() is None
+
+
+def test_tuning_measures_the_card_when_there_is_one(monkeypatch):
+    driver = FakeDriver()
+    session = open_session("cuda", driver, monkeypatch)
+    facts = {"cpu": {"name": "x"}, "gpu": {"name": "Fake GPU", "driver": "1"}}
+    result = select.run([jobs.checksums(session, 4 << 20), jobs.transfer(session, 8 << 20)], facts)
+    assert result["choices"]["block_checksums"]["choice"] in ("processor", "graphics card")
+    assert all(c["passed"] for job in result["choices"].values() for c in job["candidates"])
+    monkeypatch.setattr(probe, "card", lambda kind: {"kernels": True})
+    monkeypatch.setattr(probe, "open_card", lambda kind: session)
+    assert select._card() is session

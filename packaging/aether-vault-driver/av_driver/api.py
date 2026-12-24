@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from av_driver.accel import probe
 from av_driver import driver_version
 from av_driver.core import config as config_mod
 from av_driver.core import autostart, ipc
@@ -232,7 +233,7 @@ def hardware(tune: bool = False) -> dict[str, Any]:
     tuning = select_mod.tune_machine(facts) if tune else select_mod.load(facts)
     return {"cpu": facts.get("cpu"), "ram_gb": facts.get("ram_gb"), "gpu": facts.get("gpu"), "sha": facts.get("sha"),
             "topology": topology.to_dict(), "workers": dict(zip(pools_mod.KINDS, plan)),
-            "transfer_cpus": cpuplan.affinity(topology.groups, topology.big, topology.allowed, False),
+            "transfer_cpus": cpuplan.affinity(topology.groups, topology.big, topology.allowed, False), "cards": probe.cards(),
             "tuned": bool(tuning.get("choices")), "choices": tuning.get("choices", {})}
 
 

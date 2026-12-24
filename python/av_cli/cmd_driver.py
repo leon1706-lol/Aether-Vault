@@ -376,6 +376,11 @@ def driver_hardware(tune: bool, show_choices: bool) -> None:
              f"Memory: {data['ram_gb']} GB",
              "Graphics card: " + (f"{gpu['name']} ({gpu['vram_gb']} GB, driver {gpu['driver']})" if gpu else "none found"),
              f"Workers: {workers['hash']} checksum, {workers['decode']} decompression, {workers['disk']} disk"]
+    for kind, label in (("cuda", "NVIDIA"), ("hip", "AMD")):
+        card = data["cards"][kind]
+        if card["available"]:
+            names = ", ".join(d["name"] for d in card["devices"])
+            lines.append(f"{label}: loading {'and kernels work' if card['kernels'] else 'works; ' + card['reason']} on {names}")
     if len(topology["groups"]) > 1:
         lines.append(f"{len(topology['groups'])} groups of cores with their own cache ({', '.join(f'{m} MB' for m in topology['cache_mb'])}).")
     if not data["tuned"]:

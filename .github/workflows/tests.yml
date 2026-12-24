@@ -1596,6 +1596,9 @@ jobs:
       - name: Repo guards (links, facts, module-has-test, verification matrix, CI map, badges)
         run: python -m pytest tests/test_docs_links.py tests/test_docs_facts.py tests/test_module_has_test.py tests/test_verification_matrix.py tests/test_build_docs.py tests/test_badge_scripts.py tests/test_readme_badges.py tests/test_ci_map.py tests/test_ci_policy.py -q -p no:randomly
 
+      - name: The committed GPU kernels are what their source gives
+        run: python scripts/build_gpu_kernels.py --check
+
   formal-differential:
     # No Lean needed: the real code against the committed model outputs, the spec/case drift check, no sorry, the inventory.
     runs-on: ubuntu-latest

@@ -15,6 +15,7 @@ from av_driver.accel import backend, dlpack, pipeline, twins
 from av_driver.data.safetensors import MAX_HEADER, WIDTHS, open_tensors
 from av_driver.data.tensorfile import TensorFile
 from av_driver.errors import DriverError
+from av_driver.tune import select
 from av_sdk import storage
 
 TORCH_TYPES = {"BOOL": "bool", "U8": "uint8", "I8": "int8", "I16": "int16", "U16": "uint16", "F16": "float16", "BF16": "bfloat16",
@@ -177,10 +178,11 @@ def _target_types(model: Model, names: Sequence[str], dtype: str | None) -> list
 
 
 def load_safetensors(source: Any, device: str = "cuda:0", names: Sequence[str] | None = None, dtype: str | None = None, *,
-                     path: str | None = None, read: Any = None, verify_device: bool = False, chunk: int = pipeline.CHUNK,
+                     path: str | None = None, read: Any = None, verify_device: bool = False, chunk: int | None = None,
                      buffers: int = pipeline.BUFFERS) -> dict[str, Any]:
     """name -> tensor on `device`: PyTorch tensors, or `DeviceTensor` (DLPack) without PyTorch. `dtype` is a safetensors type
     name such as "F16". When the card is out of memory smaller buffers are tried, then the processor, with a warning."""
+    chunk = chunk or int(select.choice("gpu_chunk", str(pipeline.CHUNK)))
     model = open_model(source, path, read)
     wanted = _selected(model, names)
     types = _target_types(model, wanted, dtype)

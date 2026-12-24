@@ -1149,6 +1149,11 @@
   "av_driver": {
    "driver_version": "excluded:io"
   },
+  "av_driver.accel.affinity": {
+   "cpus_near": "excluded:tested",
+   "near": "excluded:io",
+   "parse_cpus": "excluded:tested"
+  },
   "av_driver.accel.backend": {
    "grids": "excluded:tested"
   },
@@ -1156,18 +1161,26 @@
    "library_path": "excluded:io",
    "ptx_source": "excluded:third-party"
   },
+  "av_driver.accel.direct": {
+   "available": "excluded:io",
+   "load": "excluded:io"
+  },
   "av_driver.accel.dlpack": {
    "_delete": "excluded:tested"
   },
-  "av_driver.accel.kernels.build_kernels": {
-   "checksums": "excluded:third-party",
-   "compile_ptx": "excluded:io",
-   "main": "excluded:io"
+  "av_driver.accel.hip": {
+   "_open": "excluded:io",
+   "compile_kernels": "excluded:io",
+   "compiler_paths": "excluded:io",
+   "kernel_image": "excluded:io",
+   "library_paths": "excluded:io"
   },
   "av_driver.accel.loader": {
+   "_bytes_of": "excluded:tested",
    "_convert": "excluded:io",
    "_from_file": "excluded:io",
    "_from_tensor_file": "excluded:tested",
+   "_header": "excluded:io",
    "_load_on_card": "excluded:io",
    "_load_on_processor": "excluded:third-party",
    "_selected": "excluded:tested",
@@ -1175,6 +1188,7 @@
    "_target_types": "excluded:tested",
    "_torch": "excluded:third-party",
    "close_sessions": "excluded:io",
+   "file_offsets": "excluded:io",
    "load_into": "excluded:tested",
    "load_safetensors": "excluded:io",
    "open_model": "excluded:io",
@@ -1183,6 +1197,20 @@
   "av_driver.accel.pipeline": {
    "plan": "excluded:tested",
    "run": "excluded:io"
+  },
+  "av_driver.accel.preprocess": {
+   "_elements": "excluded:tested",
+   "_like": "excluded:io",
+   "_name_of": "excluded:tested",
+   "apply": "excluded:third-party",
+   "batch": "excluded:io",
+   "convert": "excluded:io",
+   "normalize": "excluded:io"
+  },
+  "av_driver.accel.probe": {
+   "card": "excluded:io",
+   "cards": "excluded:tested",
+   "open_card": "excluded:tested"
   },
   "av_driver.accel.twins": {
    "_f32": "excluded:tested",
@@ -1656,12 +1684,15 @@
    "must_verify": "spec:DriverVerifyLevel"
   },
   "av_driver.tune.jobs": {
+   "checksums": "excluded:io",
    "hashing": "excluded:io",
    "measure": "excluded:io",
    "reading": "excluded:io",
+   "transfer": "excluded:io",
    "ungrouping": "excluded:io"
   },
   "av_driver.tune.select": {
+   "_card": "excluded:tested",
    "_reason": "excluded:tested",
    "choice": "excluded:tested",
    "fingerprint": "excluded:third-party",
