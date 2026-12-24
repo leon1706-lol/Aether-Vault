@@ -31,6 +31,7 @@ import AetherVaultFormal.DriverHistory
 import AetherVaultFormal.DriverReceipt
 import AetherVaultFormal.DriverCheckpoint
 import AetherVaultFormal.DriverReplay
+import AetherVaultFormal.DriverRestorePoint
 import Lean.Data.Json
 
 /-!
@@ -879,13 +880,35 @@ def replayCases : Gen Json := do
         ("useful", toJson (DriverReplay.stillUseful used predicted))])]]
   return file "driver_replay" ["AetherVaultFormal/DriverReplay.lean"] cases
 
+/-! ### driver_restorepoint -/
+
+def restorePointCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:2500] do
+    let count ← nextNat 40
+    let mut age := 0
+    let mut points : List (Nat × Nat) := []
+    for _ in [0:count] do
+      let kind ← nextNat 4
+      let gap ← nextNat (if kind == 0 then 200000 else if kind == 1 then 5000 else 30)
+      age := age + gap
+      let size ← nextNat 50
+      points := points ++ [(age, size)]
+    let maxPoints ← nextNat 30
+    let budget ← nextNat 900
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("ages", toJson (points.map (·.1))), ("sizes", toJson (points.map (·.2))),
+        ("max", toJson maxPoints), ("budget", toJson budget)]),
+      ("expected", Json.mkObj [("kept", toJson (DriverRestorePoint.kept maxPoints budget points))])]]
+  return file "driver_restorepoint" ["AetherVaultFormal/DriverRestorePoint.lean"] cases
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
    ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases),
    ("driver_retry", retryCases), ("driver_bandwidth", bandwidthCases),
    ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases),
    ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases), ("driver_readahead", readaheadCases), ("driver_pinned", pinnedCases), ("driver_unmount", unmountCases), ("driver_overlay", overlayCases), ("driver_journal", journalCases),
-   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases), ("driver_history", historyCases), ("driver_receipt", receiptCases), ("driver_checkpoint", checkpointCases), ("driver_replay", replayCases)]
+   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases), ("driver_history", historyCases), ("driver_receipt", receiptCases), ("driver_checkpoint", checkpointCases), ("driver_replay", replayCases), ("driver_restorepoint", restorePointCases)]
 
 end AetherVaultFormal.GenDriverCases
 

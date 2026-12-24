@@ -105,6 +105,7 @@ class Committer:
                 frozen, reason = repository.frozen()
                 if frozen:
                     raise DriverError("validation", f"the project is frozen ({reason or 'no reason given'}): checkpoints wait")
+                self.overlay.save_point("before commit")
                 sources: dict[str, Any] = dict(self.overlay.freeze(chosen))
                 tip = repository.branches().get(self.branch)
                 names = ", ".join(chosen[:3]) + (f" and {len(chosen) - 3} more" if len(chosen) > 3 else "")

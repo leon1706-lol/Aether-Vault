@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import os
 import threading
+import sys
 import time
 import uuid
 from dataclasses import replace
@@ -22,7 +23,7 @@ from av_driver.fs import checkpoints, learn, mountpoint, naming
 from av_driver.fs.adapters import Adapter, default_adapter
 from av_driver.fs.history import HistoryHost
 from av_driver.fs.host import MountHost
-from av_driver.fs.overlay import Overlay
+from av_driver.fs.overlay import POINT_EVERY, Overlay
 from av_driver.fs.receipts import Receipt
 from av_driver.io.engine import Engine
 from av_driver.rules import admission
@@ -258,6 +259,7 @@ class MountManager:
             raise DriverError("validation", "there is nothing to commit")
         target = branch or f"overlay/{mounted.record.get('name') or mounted.record['id']}"
         local = storage.open_repository(mounted.local_root)
+        host.save_point("before commit")
         try:
             result = storage.commit_changes(local, host.snapshot.commit, target, sources, message, push)
         except storage.StorageError as error:
@@ -268,6 +270,36 @@ class MountManager:
         mounted.record.update(commit=result.commit, ref=target)
         write_records([r for r in read_records() if r.get("id") != mounted.record["id"]] + [mounted.record])
         return {"commit": result.commit, "branch": target, "base": result.base, "mount": mounted.record["path"]}
+
+    def _editable(self, key: str) -> tuple[Mounted, Overlay]:
+        mounted = self._find(key)
+        if not isinstance(mounted.host, Overlay):
+            raise DriverError("validation", "this mount is read-only: restore points belong to editable folders")
+        return mounted, mounted.host
+
+    def restore_points(self, key: str, action: str = "list", number: int = 0) -> dict[str, Any]:
+        mounted, host = self._editable(key)
+        if action == "create":
+            host.save_point("asked for")
+        elif action == "restore":
+            snapshot = mounted.repository.resolve(host.point_commit(number))
+            host.restore_point(number, snapshot)
+            mounted.record["commit"] = snapshot.commit
+            write_records([r for r in read_records() if r.get("id") != mounted.record["id"]] + [mounted.record])
+        elif action != "list":
+            raise DriverError("validation", f"unknown restore point action '{action}'")
+        return {"path": mounted.record["path"], "points": host.points()}
+
+    def tick(self, now: float | None = None) -> None:
+        """Called by the runtime about once a second: an editable folder that changed gets a restore point every ten minutes."""
+        now = time.time() if now is None else now
+        for mounted in list(self._mounted.values()):
+            if isinstance(mounted.host, Overlay) and now - mounted.host.last_point >= POINT_EVERY:
+                try:
+                    mounted.host.save_point("automatic")
+                except (DriverError, OSError) as error:  # a full disk must not take the mount down
+                    mounted.host.last_point = now
+                    print(f"restore point for {mounted.record['path']}: {error}", file=sys.stderr)
 
     def unmount_all(self) -> None:
         """Takes every mount down when the runtime ends. Changes that were not committed stay on disk: nothing is discarded."""

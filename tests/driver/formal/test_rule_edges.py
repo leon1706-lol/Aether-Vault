@@ -308,3 +308,17 @@ def test_replay_edges():
     assert replay.predict([["a", "a"]], {"a": 1}, 10) == [] and replay.predict([["a", "b"], ["b", "a"]], {"a": 5, "b": 5}, 10) == ["b", "a"]
     assert replay.still_useful(0, 0) and replay.still_useful(6, 10) and not replay.still_useful(5, 10)
     assert not replay.still_useful(59, 99) and replay.still_useful(60, 99)
+
+
+def test_restorepoint_edges():
+    from av_driver.rules import restorepoint as rule
+
+    assert rule.bucket(0) == 0 and rule.bucket(3599) == 0 and rule.bucket(3600) == 1 and rule.bucket(86399) == 23
+    assert rule.bucket(86400) == 25 and rule.bucket(172800) == 26
+    ages = list(range(40))
+    assert rule.kept(ages, [0] * 40) == list(range(6))
+    many = [n * 3600 for n in range(40)]
+    assert rule.kept(many, [0] * 40) == list(range(24))
+    assert rule.kept([0, 1], [1, 1], budget=2) == [0, 1] and rule.kept([0], [1], max_points=0) == []
+    assert rule.kept(list(range(8)), [0] * 7 + [0]) == [0, 1, 2, 3, 4, 5]
+    assert rule.kept([0, 1], [1, (10 << 30) - 1]) == [0, 1] and rule.kept([0, 1], [1, 10 << 30]) == [0]

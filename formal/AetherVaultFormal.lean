@@ -65,6 +65,7 @@ import AetherVaultFormal.DriverHistory
 import AetherVaultFormal.DriverReceipt
 import AetherVaultFormal.DriverCheckpoint
 import AetherVaultFormal.DriverReplay
+import AetherVaultFormal.DriverRestorePoint
 import AetherVaultFormal.DriverPinned
 import AetherVaultFormal.DriverUnmount
 import AetherVaultFormal.DriverOverlay

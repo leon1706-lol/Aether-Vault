@@ -402,6 +402,16 @@ def overlay_discard(target: str) -> dict[str, Any]:
     return dict(_call("discard", {"target": target}))
 
 
+def restore_points(target: str, action: str = "list", number: int = 0) -> dict[str, Any]:
+    """The restore points of an editable folder: `list`, `create`, or `restore` to point `number` (0 = the newest one)."""
+    if action == "restore" and not number:
+        listed = _call("restore", {"target": target, "action": "list"})["points"]
+        if not listed:
+            raise DriverError("not_found", "this folder has no restore point yet")
+        number = int(listed[0]["id"])
+    return dict(_call("restore", {"target": target, "action": action, "number": number}))
+
+
 def receipt(target: str) -> dict[str, Any]:
     """What a mount has served so far. After the unmount the mount's id still opens the stored receipt."""
     stored = driver_home() / "receipts" / f"{Path(target).name}.json"

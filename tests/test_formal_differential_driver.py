@@ -434,3 +434,14 @@ def test_driver_replay_matches_the_lean_model():
         assert replay.predict(runs, sizes, g["budget"], g["min_runs"]) == [str(k) for k in want["out"]], (index, g)
         assert replay.still_useful(g["used"], g["predicted"]) == want["useful"], (index, g)
     assert any(c["expected"]["out"] for c in cases)
+
+
+def test_driver_restorepoint_matches_the_lean_model():
+    from av_driver.rules import restorepoint
+
+    cases = load_cases("driver_restorepoint")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        assert restorepoint.kept(g["ages"], g["sizes"], g["max"], g["budget"]) == want["kept"], (index, g)
+    assert any(len(c["expected"]["kept"]) > 10 for c in cases)

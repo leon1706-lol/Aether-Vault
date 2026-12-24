@@ -5512,6 +5512,90 @@
   {
    "path": [
     "fs",
+    "restore-point",
+    "create"
+   ],
+   "help": "Remember the folder as it is now.",
+   "params": [
+    {
+     "name": "target",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "fs",
+    "restore-point",
+    "list"
+   ],
+   "help": "The points of the folder, newest first.",
+   "params": [
+    {
+     "name": "target",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "fs",
+    "restore-point",
+    "restore"
+   ],
+   "help": "Put the folder back to a restore point.",
+   "params": [
+    {
+     "name": "target",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "point",
+     "kind": "option",
+     "type": "int",
+     "required": false,
+     "multiple": false,
+     "flag": "--point",
+     "help": "The number from `list`; the newest one without it."
+    },
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Confirm: the folder goes back. The present state is saved as a point first."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "fs",
     "status"
    ],
    "help": "Show one mount, or all of them.",

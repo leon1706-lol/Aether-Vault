@@ -2,7 +2,9 @@
 namespace is journaled before it is acknowledged (Lean models: `DriverOverlay`, `DriverJournal`), and a commit turns the
 difference into one commit through the single commit writer.
 
-Layout of an overlay folder: `files/<id>` upper files, `journal.log` (one JSON record per line), `meta.json`."""
+Layout of an overlay folder: `files/<id>` upper files, `journal.log` (one JSON record per line), `meta.json`,
+`points/<n>.json` restore points (Lean model: `DriverRestorePoint`). A restore point does not copy the files: it pins them,
+so that the next writer gets its own copy."""
 from __future__ import annotations
 
 import json
@@ -18,9 +20,11 @@ from av_driver.fs.host import WRITE_FLAGS, MountHost, Stat
 from av_driver.fs.tree import DIR, FILE, ROOT
 from av_driver.rules import mountstate, names, ovjournal
 from av_driver.rules import overlay as rule
+from av_driver.rules import restorepoint
 from av_sdk.storage import FileEntry, Snapshot
 
 CHUNK = 4 << 20
+POINT_EVERY = 600.0
 O_TRUNC = 0o1000
 _SEEK = threading.Lock()
 Ref = tuple[str, Any]  # ("b", base path) or ("u", upper file id)
@@ -59,6 +63,10 @@ class Overlay(MountHost):
         self._handles: dict[int, dict[str, Any]] = {}
         self._reset_view(snapshot)
         self._frozen: set[int] = set()  # upper files being committed: a writer gets its own copy
+        self.points_dir = self.root / "points"
+        self.points_dir.mkdir(exist_ok=True)
+        self._pinned: set[int] = self._pinned_files()
+        self.last_point = time.time()
         self._next_fid = 1 + max([int(p.name) for p in self.files_dir.iterdir() if p.name.isdigit()] + [0])
         self._ino: dict[str, int] = {"": ROOT}
         self._path: dict[int, str] = {ROOT: ""}
@@ -116,7 +124,7 @@ class Overlay(MountHost):
             self._apply(ops[index])
         keep = [json.dumps({"k": k, **({"a": ops[a]} if k == ovjournal.STEP else {})}) for k, a in ovjournal.canon(log)]
         self._journal.write_bytes(("\n".join(keep) + "\n" if keep else "").encode("utf-8"))
-        known = {str(ref[1]) for ref in self.view.values() if ref[0] == "u"}
+        known = {str(ref[1]) for ref in self.view.values() if ref[0] == "u"} | {str(fid) for fid in self._pinned}
         for stray in self.files_dir.iterdir():
             if stray.name not in known:
                 stray.unlink()
@@ -149,6 +157,20 @@ class Overlay(MountHost):
             self._unlink_name(op["path"])
         elif kind == "chmod":
             self.modes[op["path"]] = op["mode"]
+        elif kind == "state":
+            self._load_state(op)
+
+    def _state(self) -> dict[str, Any]:
+        """The whole namespace as one self-contained record."""
+        return {"t": "state", "view": {p: list(r) for p, r in self.view.items()}, "dirs": sorted(self.dirs), "modes": dict(self.modes)}
+
+    def _load_state(self, state: dict[str, Any]) -> None:
+        self.view = {p: (r[0], r[1]) for p, r in state["view"].items() if r[0] == "u" or r[1] in self.snapshot.files}
+        self.dirs = set(state["dirs"])
+        self.modes = dict(state["modes"])
+        self._children = {}
+        for path in list(self.view) + [d for d in self.dirs if d]:
+            self._link(path)
 
     def _rename_paths(self, src: str, dst: str) -> None:
         if src in self.view:
@@ -245,7 +267,7 @@ class Overlay(MountHost):
     def _copy_up(self, path: str) -> int:
         kind, ref = self.view[path]
         if kind == "u":
-            if int(ref) not in self._frozen:
+            if int(ref) not in self._frozen and int(ref) not in self._pinned:
                 return int(ref)
             fid = self._new_upper()
             shutil.copyfile(self.files_dir / str(ref), self.files_dir / str(fid))
@@ -414,6 +436,7 @@ class Overlay(MountHost):
     def _drop_orphans(self) -> None:
         """Upper files that no name and no open handle refers to any more."""
         live = {str(ref[1]) for ref in self.view.values() if ref[0] == "u"} | {str(h["ref"][1]) for h in self._handles.values() if h["ref"][0] == "u"}
+        live |= {str(fid) for fid in self._pinned}
         for stray in self.files_dir.iterdir():
             if stray.name not in live:
                 try:
@@ -456,9 +479,11 @@ class Overlay(MountHost):
                 self.release(quiet)
             if self._handles:
                 raise DriverError("validation", "files are open: close them first")
+            self.save_point("before discard")
             self._journal.write_bytes(b"")
             for stray in self.files_dir.iterdir():
-                stray.unlink()
+                if int(stray.name) not in self._pinned:
+                    stray.unlink()
             self._reset_view(self.snapshot)
             self._ino = {"": ROOT}
             self._path = {ROOT: ""}
@@ -512,22 +537,131 @@ class Overlay(MountHost):
 
         with self._oplock:
             states = self.upper_states()
-            keep = {p: int(ref[1]) for p, ref in self.view.items()
-                    if ref[0] == "u" and (p not in committed or states[p][2] != committed[p])}
+            keep = {p: ref for p, ref in self.view.items()
+                    if (ref[0] == "u" and (p not in committed or states[p][2] != committed[p])) or (ref[0] == "b" and ref[1] != p)}
             removed = [p for p in self.snapshot.files if p not in self.view]
             empty = [d for d in self.dirs if d and not any(p.startswith(d + "/") for p in self.view)]
             modes = dict(self.modes)
             self.snapshot, self.tree = snapshot, Tree.from_snapshot(snapshot)
             self._reset_view(snapshot)
-            ops: list[dict[str, Any]] = [{"t": "mkdir", "path": d} for d in sorted(empty)]
-            ops += [{"t": "write", "path": p, "fid": fid} for p, fid in sorted(keep.items())]
-            ops += [{"t": "delete", "path": p} for p in sorted(removed) if p in snapshot.files]
-            ops += [{"t": "chmod", "path": p, "mode": m} for p, m in sorted(modes.items()) if p in keep]
-            self._journal.write_bytes(b"")
+            for path in removed:
+                self.view.pop(path, None)
+            self.view.update(keep)
+            self.dirs.update(empty)
+            for path in keep:
+                parts = path.split("/")
+                self.dirs.update("/".join(parts[:i]) for i in range(1, len(parts)))
+            self.modes = {p: m for p, m in modes.items() if p in keep}
             (self.root / "meta.json").write_bytes(json.dumps({"version": 1, "commit": snapshot.commit}).encode("utf-8"))
-            for op in ops:
-                self._record(op)
+            self._rewrite_journal()
             self._frozen.clear()
+            self._drop_orphans()
+
+    def _rewrite_journal(self) -> None:
+        """Replaces the journal with the present state in one atomic step."""
+        state = self._state()
+        line = json.dumps({"k": ovjournal.STEP, "a": state}) + "\n" + json.dumps({"k": ovjournal.END}) + "\n"
+        partial = self._journal.with_suffix(".new")
+        with open(partial, "wb") as handle:
+            handle.write(line.encode("utf-8"))
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(partial, self._journal)
+        self._load_state(state)
+
+    # -- restore points ----------------------------------------------------------------------------------------
+
+    def _read_points(self) -> list[dict[str, Any]]:
+        """Newest first."""
+        found = []
+        for path in self.points_dir.glob("*.json"):
+            try:
+                found.append(json.loads(path.read_bytes().decode("utf-8")))
+            except (OSError, ValueError):
+                continue  # a torn write: that point never existed
+        return sorted(found, key=lambda p: p["id"], reverse=True)
+
+    def _pinned_files(self) -> set[int]:
+        return {int(ref[1]) for point in self._read_points() for ref in point["state"]["view"].values() if ref[0] == "u"}
+
+    def save_point(self, reason: str) -> dict[str, Any] | None:
+        """Remembers the folder as it is now. None when nothing differs from the newest point, or from the version itself."""
+        with self._oplock:
+            points = self._read_points()
+            writing = {str(h["ref"][1]) for h in self._handles.values() if h["ref"][0] == "u" and h["fd"] is not None}
+            state = self._state()
+            self.last_point = time.time()
+            marks = {p: self._mark(r) for p, r in self.view.items() if r[0] == "u"}
+            if not points and not self.changes():
+                return None
+            if points and points[0]["commit"] == self.snapshot.commit and points[0]["marks"] == marks and \
+                    points[0]["state"]["dirs"] == state["dirs"] and points[0]["state"]["modes"] == state["modes"] and \
+                    {p: r for p, r in points[0]["state"]["view"].items() if r[0] == "b"} == \
+                    {p: r for p, r in state["view"].items() if r[0] == "b"} and set(points[0]["state"]["view"]) == set(state["view"]):
+                return None
+            for path, ref in list(state["view"].items()):
+                if ref[0] == "u" and str(ref[1]) in writing:  # a writer still holds it: the point needs its own copy
+                    fid = self._new_upper()
+                    shutil.copyfile(self.files_dir / str(ref[1]), self.files_dir / str(fid))
+                    state["view"][path] = ["u", fid]
+            uppers = [r[1] for r in state["view"].values() if r[0] == "u"]
+            size = sum((self.files_dir / str(fid)).stat().st_size for fid in uppers)
+            point = {"version": 1, "id": (points[0]["id"] + 1) if points else 1, "time": self.last_point, "reason": reason,
+                     "commit": self.snapshot.commit, "bytes": size, "state": state, "marks": marks}
+            partial = self.points_dir / f"{point['id']}.partial"
+            partial.write_bytes(json.dumps(point).encode("utf-8"))
+            os.replace(partial, self.points_dir / f"{point['id']}.json")
+            self._pinned.update(int(fid) for fid in uppers)
+            self.prune_points()
+            return point
+
+    def _mark(self, ref: Ref) -> str:
+        found = (self.files_dir / str(ref[1])).stat()
+        return f"{found.st_mtime_ns}:{found.st_size}"
+
+    def points(self) -> list[dict[str, Any]]:
+        return [{k: p[k] for k in ("id", "time", "reason", "commit", "bytes")} for p in self._read_points()]
+
+    def point_commit(self, number: int) -> str:
+        return str(self._point(number)["commit"])
+
+    def _point(self, number: int) -> dict[str, Any]:
+        for point in self._read_points():
+            if point["id"] == number:
+                return point
+        raise DriverError("not_found", f"there is no restore point {number}")
+
+    def prune_points(self, now: float | None = None) -> int:
+        with self._oplock:
+            points = self._read_points()
+            now = time.time() if now is None else now
+            keep = set(restorepoint.kept([max(0, int(now - p["time"])) for p in points], [p["bytes"] for p in points]))
+            for index, point in enumerate(points):
+                if index not in keep:
+                    (self.points_dir / f"{point['id']}.json").unlink(missing_ok=True)
+            self._pinned = self._pinned_files()
+            self._drop_orphans()
+            return len(points) - len(keep)
+
+    def restore_point(self, number: int, snapshot: Snapshot) -> None:
+        """The folder as it was at point `number` (`snapshot` is that point's version). The present state is saved first."""
+        from av_driver.fs.tree import Tree
+
+        with self._oplock:
+            point = self._point(number)
+            for quiet in list(self._quiet):
+                self.release(quiet)
+            if self._handles:
+                raise DriverError("validation", "files are open: close them first")
+            if snapshot.commit != point["commit"]:
+                raise DriverError("validation", "that restore point belongs to another version")
+            self.save_point("before restore")
+            self.snapshot, self.tree = snapshot, Tree.from_snapshot(snapshot)
+            self._load_state(point["state"])
+            (self.root / "meta.json").write_bytes(json.dumps({"version": 1, "commit": snapshot.commit}).encode("utf-8"))
+            self._rewrite_journal()
+            self._ino = {"": ROOT}
+            self._path = {ROOT: ""}
             self._drop_orphans()
 
     def settle(self, seconds: float) -> list[str]:

@@ -2830,14 +2830,15 @@ Options:
   --help  Show this message and exit.
 
 Commands:
-  commit   Turn an overlay's changes into one commit; the overlay then starts clean on it.
-  diff     List what an overlay has added, changed and removed since it was mounted.
-  discard  Throw away an overlay's changes.
-  mount    Mount a version of a repository (or other data) at PATH, as an ordinary folder.
-  mounts   List the mounts that are active now.
-  receipt  Write down what a mount served: `av fs receipt PATH`, or check one: `av fs receipt...
-  status   Show one mount, or all of them.
-  unmount  Unmount a mount (by path, name or id).
+  commit         Turn an overlay's changes into one commit; the overlay then starts clean on it.
+  diff           List what an overlay has added, changed and removed since it was mounted.
+  discard        Throw away an overlay's changes.
+  mount          Mount a version of a repository (or other data) at PATH, as an ordinary folder.
+  mounts         List the mounts that are active now.
+  receipt        Write down what a mount served: `av fs receipt PATH`, or check one: `av fs...
+  restore-point  Earlier states of an editable folder: a mount in overlay or checkpoint mode.
+  status         Show one mount, or all of them.
+  unmount        Unmount a mount (by path, name or id).
 ```
 
 ### `av fs commit`
@@ -2951,6 +2952,65 @@ Options:
                           there is one).
   --repo TEXT             With verify: the repository to check the files against.
   --help                  Show this message and exit.
+```
+
+### `av fs restore-point`
+
+Edition: AV Lite
+
+```text
+Usage: av fs restore-point [OPTIONS] COMMAND [ARGS]...
+
+  Earlier states of an editable folder: a mount in overlay or checkpoint mode. They stay on this PC.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  create   Remember the folder as it is now.
+  list     The points of the folder, newest first.
+  restore  Put the folder back to a restore point.
+```
+
+#### `av fs restore-point create`
+
+Edition: AV Lite
+
+```text
+Usage: av fs restore-point create [OPTIONS] TARGET
+
+  Remember the folder as it is now.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av fs restore-point list`
+
+Edition: AV Lite
+
+```text
+Usage: av fs restore-point list [OPTIONS] TARGET
+
+  The points of the folder, newest first.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av fs restore-point restore`
+
+Edition: AV Lite
+
+```text
+Usage: av fs restore-point restore [OPTIONS] TARGET
+
+  Put the folder back to a restore point.
+
+Options:
+  --point INTEGER RANGE  The number from `list`; the newest one without it.  [x>=1]
+  --yes                  Confirm: the folder goes back. The present state is saved as a point first.
+  --help                 Show this message and exit.
 ```
 
 ### `av fs status`

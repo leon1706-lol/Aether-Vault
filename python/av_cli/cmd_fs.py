@@ -206,6 +206,47 @@ def fs_commit(target, message, branch, push, allow_open) -> None:
     _show(data, "fs commit", [f"[{data['commit'][:7]}] {message}  ->  {data['branch']}"])
 
 
+@fs.group("restore-point")
+def fs_restore_point() -> None:
+    """Earlier states of an editable folder: a mount in overlay or checkpoint mode. They stay on this PC."""
+
+
+def _points(name: str, data: dict) -> None:
+    import time as _time
+
+    lines = [f"{p['id']:>4}  {_time.strftime('%Y-%m-%d %H:%M:%S', _time.localtime(p['time']))}  {p['reason']:<15} {p['bytes']} bytes"
+             for p in data["points"]] or ["No restore point yet: one is made when something changed."]
+    _show(data, f"fs restore-point {name}", lines)
+
+
+@fs_restore_point.command("list")
+@click.argument("target")
+def fs_points_list(target: str) -> None:
+    """The points of the folder, newest first."""
+    api = require_driver()
+    _points("list", _guard(lambda: api.restore_points(target)))
+
+
+@fs_restore_point.command("create")
+@click.argument("target")
+def fs_points_create(target: str) -> None:
+    """Remember the folder as it is now."""
+    api = require_driver()
+    _points("create", _guard(lambda: api.restore_points(target, "create")))
+
+
+@fs_restore_point.command("restore")
+@click.argument("target")
+@click.option("--point", type=click.IntRange(min=1), default=None, help="The number from `list`; the newest one without it.")
+@click.option("--yes", is_flag=True, help="Confirm: the folder goes back. The present state is saved as a point first.")
+def fs_points_restore(target: str, point: int | None, yes: bool) -> None:
+    """Put the folder back to a restore point."""
+    api = require_driver()
+    if not yes:
+        fail(None, "validation", f"this puts {target} back to an earlier state (the present one is saved first); repeat with --yes")
+    _points("restore", _guard(lambda: api.restore_points(target, "restore", point or 0)))
+
+
 @fs.command("discard")
 @click.argument("target")
 @click.option("--yes", is_flag=True, help="Confirm: the changes are lost.")

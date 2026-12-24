@@ -1179,6 +1179,7 @@
    "overlay_discard": "excluded:tested",
    "receipt": "excluded:io",
    "restart": "excluded:tested",
+   "restore_points": "excluded:tested",
    "runtime_info": "excluded:io",
    "start": "excluded:tested",
    "status": "excluded:tested",
@@ -1508,6 +1509,10 @@
   "av_driver.rules.replay": {
    "predict": "spec:DriverReplay",
    "still_useful": "spec:DriverReplay"
+  },
+  "av_driver.rules.restorepoint": {
+   "bucket": "spec:DriverRestorePoint",
+   "kept": "spec:DriverRestorePoint"
   },
   "av_driver.rules.retry": {
    "ceiling": "spec:DriverRetry",

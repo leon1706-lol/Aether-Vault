@@ -64,6 +64,7 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | driver_receipt | DriverReceipt | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/receipt.py | mutation |
 | driver_checkpoint | DriverCheckpoint | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/checkpoint.py | mutation |
 | driver_replay | DriverReplay | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/replay.py | mutation |
+| driver_restorepoint | DriverRestorePoint | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/restorepoint.py | mutation |
 | object_codec | ObjectCodec | test_formal_differential_driver.py | python/av_server/objcodec.py + src/ungroup.cpp | |
 | driver_readahead | DriverReadahead | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/readahead.py | mutation |
 | driver_pinned | DriverPinned | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/mountstate.py | mutation |

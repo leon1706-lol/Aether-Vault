@@ -173,7 +173,9 @@ def test_discard_returns_to_the_base_and_needs_closed_files(env):
     host.release(h)
     host.unlink(ROOT, "README.md") if False else host.unlink(host.lookup(ROOT, "models"), "a.bin")
     host.discard()
-    assert not host.dirty() and names_of(host) == ["README.md", "models"] and list((tmp / "ov" / "files").iterdir()) == []
+    assert not host.dirty() and names_of(host) == ["README.md", "models"]
+    # the only file left is the one the restore point made before discarding still needs
+    assert [p["reason"] for p in host.points()] == ["before discard"] and len(list((tmp / "ov" / "files").iterdir())) == 1
     assert read_all(host, "models/a.bin")[:3] == b"AAA" and make().dirty() is False
 
 
