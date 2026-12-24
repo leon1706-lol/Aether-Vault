@@ -240,9 +240,17 @@ def test_the_services_over_grpc(tmp_path, monkeypatch):
             refused(controller.CreateVolume, pb.CreateVolumeRequest(name="x", volume_capabilities=[MANY_WRITERS]), invalid)
             refused(controller.CreateVolume, pb.CreateVolumeRequest(volume_capabilities=[READ]), invalid)
             assert controller.ValidateVolumeCapabilities(pb.ValidateVolumeCapabilitiesRequest(
-                volume_id="v", volume_capabilities=[READ])).confirmed.volume_capabilities
+                volume_id="v", volume_capabilities=[READ], volume_context=CONTEXT)).confirmed.volume_capabilities
             assert "block" in controller.ValidateVolumeCapabilities(pb.ValidateVolumeCapabilitiesRequest(
-                volume_id="v", volume_capabilities=[capability(3, block=True)])).message
+                volume_id="v", volume_capabilities=[capability(3, block=True)], volume_context=CONTEXT)).message
+            unknown = pb.ValidateVolumeCapabilitiesRequest(volume_id="never-made", volume_capabilities=[READ])
+            refused(controller.ValidateVolumeCapabilities, unknown, grpc.StatusCode.NOT_FOUND)
+            made = pb.CreateVolumeRequest(name="never-made", volume_capabilities=[READ], parameters={"server": "http://r", "commit": "c" * 64})
+            assert controller.CreateVolume(made).volume.volume_id == controller.CreateVolume(made).volume.volume_id == "never-made"
+            assert controller.ValidateVolumeCapabilities(unknown).confirmed.volume_capabilities  # now it was made here
+            made.capacity_range.required_bytes = 10
+            refused(controller.CreateVolume, made, grpc.StatusCode.ALREADY_EXISTS)
+            controller.DeleteVolume(pb.DeleteVolumeRequest(volume_id="never-made"))
             controller.DeleteVolume(pb.DeleteVolumeRequest(volume_id="v"))
 
             assert node.NodeGetInfo(pb.NodeGetInfoRequest()).node_id == "node-1"

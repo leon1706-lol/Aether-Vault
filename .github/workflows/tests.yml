@@ -757,6 +757,12 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
+      # The CSI project's own conformance suite, against the driver with a stand-in registry.
+      - name: CSI sanity
+        run: |
+          GOBIN="$RUNNER_TEMP/bin" go install github.com/kubernetes-csi/csi-test/v5/cmd/csi-sanity@v5.3.1
+          CSI_SANITY="$RUNNER_TEMP/bin/csi-sanity" python scripts/csi_sanity.py
+
       - name: Short soak
         run: python scripts/driver_soak.py --minutes 5
 

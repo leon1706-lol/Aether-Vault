@@ -18,7 +18,7 @@ from av_sdk import storage
 NAME, VERSION = "csi.aether-vault.io", "1.0.0"
 _CODES = {"validation": grpc.StatusCode.INVALID_ARGUMENT, "auth_failed": grpc.StatusCode.UNAUTHENTICATED,
           "access_denied": grpc.StatusCode.PERMISSION_DENIED, "not_found": grpc.StatusCode.NOT_FOUND,
-          "unavailable_offline": grpc.StatusCode.UNAVAILABLE}
+          "unavailable_offline": grpc.StatusCode.UNAVAILABLE, "name_conflict": grpc.StatusCode.ALREADY_EXISTS}
 READ_MODES = (pb.VolumeCapability.AccessMode.SINGLE_NODE_READER_ONLY, pb.VolumeCapability.AccessMode.MULTI_NODE_READER_ONLY,
               pb.VolumeCapability.AccessMode.SINGLE_NODE_WRITER)  # kubelet asks WRITER for inline volumes; the mount stays read-only
 
@@ -70,6 +70,9 @@ class Identity(services.IdentityServicer):
 class Controller(services.ControllerServicer):
     def __init__(self, open_remote: Callable[..., Any] = storage.open_remote) -> None:
         self._open = open_remote
+        # name -> capacity asked for. Only this process's volumes: there is nothing else to remember, a volume being no
+        # more than a name for a commit.
+        self._volumes: dict[str, int] = {}
 
     def ControllerGetCapabilities(self, request: Any, context: Any) -> Any:
         rpc = pb.ControllerServiceCapability.RPC(type=pb.ControllerServiceCapability.RPC.CREATE_DELETE_VOLUME)
@@ -82,24 +85,30 @@ class Controller(services.ControllerServicer):
         problem = _refuse_capabilities(request.volume_capabilities)
         if problem:
             raise DriverError("validation", problem)
+        if self._volumes.get(request.name, request.capacity_range.required_bytes) != request.capacity_range.required_bytes:
+            raise DriverError("name_conflict", f"the volume {request.name} exists with another capacity")
         own = check_attributes(dict(request.parameters))
         if not own.get("commit"):
             token = request.secrets.get("token")
             _require(token and own.get("project"), "to pin a ref, the parameter `project` and a provisioner secret with `token`")
             repository = self._open(own["server"], own["project"], token)
             own["commit"] = repository.resolve(own["ref"]).commit
+        self._volumes[request.name] = request.capacity_range.required_bytes
         return pb.CreateVolumeResponse(volume=pb.Volume(volume_id=request.name, volume_context=own,
                                                         capacity_bytes=request.capacity_range.required_bytes))
 
     @answering
     def DeleteVolume(self, request: Any, context: Any) -> Any:
         _require(request.volume_id, "volume_id")
+        self._volumes.pop(request.volume_id, None)
         return pb.DeleteVolumeResponse()  # a volume is a name for a commit: there is nothing to delete
 
     @answering
     def ValidateVolumeCapabilities(self, request: Any, context: Any) -> Any:
         _require(request.volume_id, "volume_id")
         _require(request.volume_capabilities, "volume_capabilities")
+        if request.volume_id not in self._volumes and not request.volume_context:
+            raise DriverError("not_found", f"this driver made no volume {request.volume_id}")
         problem = _refuse_capabilities(request.volume_capabilities)
         if problem:
             return pb.ValidateVolumeCapabilitiesResponse(message=problem)
