@@ -32,12 +32,12 @@ def _builder(subject: str, issuer: x509.Name, public: ec.EllipticCurvePublicKey)
 
 
 def _private_pem(key: Any) -> str:
-    return key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
-                             serialization.NoEncryption()).decode("ascii")
+    return str(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                                 serialization.NoEncryption()).decode("ascii"))
 
 
 def _pem(cert: x509.Certificate) -> str:
-    return cert.public_bytes(serialization.Encoding.PEM).decode("ascii")
+    return str(cert.public_bytes(serialization.Encoding.PEM).decode("ascii"))
 
 
 def new_authority() -> tuple[str, str]:

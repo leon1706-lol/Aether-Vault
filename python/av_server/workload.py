@@ -125,7 +125,8 @@ async def exchange(body: dict = Body(...)):
     if not isinstance(token, str) or len(token) > 16_384:
         raise refused
     try:
-        named = pyjwt.decode(token, options={"verify_signature": False}).get("iss")
+        # only names which keys to check against; the signature is verified below before anything is trusted
+        named = pyjwt.decode(token, options={"verify_signature": False}).get("iss")  # nosemgrep: python.jwt.security.unverified-jwt-decode.unverified-jwt-decode
     except pyjwt.PyJWTError:
         raise refused from None
     async with _system() as db:

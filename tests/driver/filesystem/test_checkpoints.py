@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import struct
 import time
 from pathlib import Path
@@ -195,6 +196,7 @@ def test_the_runtime_ending_never_discards_overlay_changes(repository, tmp_path)
 
 
 @pytest.mark.skipif(default_adapter(None) is None, reason="needs a filesystem driver")
+@pytest.mark.skipif(sys.platform == "darwin", reason="FUSE-T keeps the folder after a kill: a named limit of the macOS preview")
 def test_a_killed_runtime_leaves_no_dead_folder(repository, tmp_path):  # noqa: F811
     """The real thing: a runtime process with a mount is ended without warning, the watchdog releases the mount."""
     from av_driver import api

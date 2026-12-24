@@ -9,6 +9,7 @@ import random
 import struct
 import subprocess
 import sys
+import unicodedata
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -99,7 +100,11 @@ def read(path) -> bytes:
 
 def test_every_file_is_listed_with_its_size_and_exact_content(mounted):
     _manager, point, files, _repo = mounted
-    assert set(walk_files(point)) == set(files)
+    # FUSE-T on macOS returns names decomposed, as that system's own file systems may
+    def form(name: str) -> str:
+        return unicodedata.normalize("NFC", name) if sys.platform == "darwin" else name
+
+    assert {form(n) for n in walk_files(point)} == {form(n) for n in files}
     for name, data in files.items():
         assert os.stat(point / name).st_size == len(data), name
         assert read(point / name) == data, name

@@ -9,3 +9,8 @@
 - A restarted Kubernetes node plugin remakes its mounts.
 - The proofs cover decision rules, not drivers, operating system calls or thread timing.
 - No performance claim is made without a recorded benchmark.
+
+## macOS (preview)
+
+With FUSE-T a mounted folder can stay behind when the Driver's process is killed, and file names with accents are listed
+in their decomposed Unicode form. `av fs unmount` or `umount` removes such a folder.

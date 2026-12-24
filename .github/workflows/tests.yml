@@ -756,7 +756,7 @@ jobs:
         shell: bash
         run: |
           curl -sSfL -o "$RUNNER_TEMP/wdk.nupkg" https://api.nuget.org/v3-flatcontainer/microsoft.windows.wdk.x64/10.0.26100.6584/microsoft.windows.wdk.x64.10.0.26100.6584.nupkg
-          unzip -q "$RUNNER_TEMP/wdk.nupkg" 'c/Include/*' 'c/Lib/*' -d "$RUNNER_TEMP/wdk"
+          7z x -y -bd "$RUNNER_TEMP/wdk.nupkg" -o"$RUNNER_TEMP/wdk" 'c/Include/*' 'c/Lib/*' -r > /dev/null
           python packaging/aether-vault-driver/native/windows-driver/build.py --wdk "$RUNNER_TEMP/wdk/c" --out "$RUNNER_TEMP/avfltr" --analyze
 
   # A real mount on macOS through FUSE-T. Not gating: while it has not passed unattended, macOS mounts are "preview".
