@@ -5249,6 +5249,15 @@
      "help": "An overlay that commits each finished checkpoint to BRANCH."
     },
     {
+     "name": "settle",
+     "kind": "option",
+     "type": "float",
+     "required": false,
+     "multiple": false,
+     "flag": "--settle",
+     "help": "With --checkpoints: seconds a file must be unchanged."
+    },
+    {
      "name": "diff",
      "kind": "option",
      "type": "text",

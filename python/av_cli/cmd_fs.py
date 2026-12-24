@@ -57,6 +57,7 @@ def fs() -> None:
 @click.option("--mode", type=click.Choice(["read-only", "overlay", "writeback"]), default="read-only", show_default=True)
 @click.option("--all-versions", is_flag=True, help="Show every branch, tag and commit as folders.")
 @click.option("--checkpoints", default=None, metavar="BRANCH", help="An overlay that commits each finished checkpoint to BRANCH.")
+@click.option("--settle", type=click.FloatRange(min=0), default=None, help="With --checkpoints: seconds a file must be unchanged.")
 @click.option("--diff", default=None, metavar="A..B", help="Show only what changed between two versions.")
 @click.option("--source", default=None, metavar="URL", help="Mount data that is not in a repository (s3://, az://, gs://, https://, or a folder).")
 @click.option("--layout", type=click.Choice(["huggingface", "comfyui", "ollama"]), default=None, help="Show the version the way an app expects it.")
@@ -72,7 +73,7 @@ def fs() -> None:
 @click.option("--system", is_flag=True, help="A mount other users can see (needs an administrator).")
 @click.option("--temporary", is_flag=True, help="Delete overlay changes when unmounted.")
 @click.option("--sync", is_flag=True, help="Write-back: fsync returns only when the registry has the data.")
-def fs_mount(path, repo, ref, mode, all_versions, checkpoints, diff, source, layout, guarantee, adapter, allow_unverified_commit,
+def fs_mount(path, repo, ref, mode, all_versions, checkpoints, settle, diff, source, layout, guarantee, adapter, allow_unverified_commit,
              name, labels, archives, rename_conflicts, cache_limit, bandwidth, system, temporary, sync) -> None:
     """Mount a version of a repository (or other data) at PATH, as an ordinary folder."""
     options = dict(ref=ref, mode=mode, all_versions=all_versions, checkpoints=checkpoints, diff=diff, source=source, layout=layout,
@@ -93,7 +94,7 @@ def fs_mount(path, repo, ref, mode, all_versions, checkpoints, diff, source, lay
     data = _guard(lambda: api.mount(path, local_root, **{**options, "repo": repo, "repo_spec": repo_spec, "name": name, "labels": list(labels),
                                                          "archives": archives, "rename_conflicts": rename_conflicts,
                                                          "cache_limit": cache_limit, "bandwidth": bandwidth, "system": system,
-                                                         "temporary": temporary, "sync": sync}))
+                                                         "temporary": temporary, "sync": sync, "settle": settle}))
     _show(data, "fs mount", [f"Mounted {path}"])
 
 
@@ -130,7 +131,8 @@ def fs_status(target) -> None:
             fail(None, "validation", f"nothing is mounted as {target}")
         data = found
     lines = [f"{m['path']}: {m['repo']} @ {m['commit'][:12] or m['ref']} ({m['mode']}, {m['adapter']}), {m['open_files']} open"
-             + "".join(f"\n  limit: {limit}" for limit in m.get("limits", [])) for m in data] or ["Nothing is mounted."]
+             + "".join(f"\n  limit: {limit}" for limit in m.get("limits", []))
+             + _checkpoint_lines(m.get("checkpoint_status")) for m in data] or ["Nothing is mounted."]
     _show({"mounts": data}, "fs status", lines)
 
 
@@ -172,6 +174,13 @@ def fs_receipt(target, file, out, sign, repo) -> None:
     lines = [f"{f['read']:<7} {f['path']}  {f['hash'][:12]}" for f in document["files"]] or ["Nothing has been read."]
     lines.append("signed" if "signature" in document else "not signed")
     _show(document, "fs receipt", lines)
+
+
+def _checkpoint_lines(status) -> str:
+    if not status:
+        return ""
+    lines = f"\n  checkpoints go to {status['branch']}: {len(status['commits'])} committed, {len(status['waiting'])} waiting"
+    return lines + (f"\n  last problem: {status['last_error']}" if status["last_error"] else "")
 
 
 @fs.command("diff")

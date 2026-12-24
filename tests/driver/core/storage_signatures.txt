@@ -33,6 +33,8 @@ class RemoteRepository
   tags(self) -> 'dict[str, str]'
 class Repository
   branches(self) -> 'dict[str, str]'
+  current_branch(self) -> 'str | None'
+  frozen(self) -> 'tuple[bool, str]'
   recent_commits(self, limit: 'int' = 1000) -> 'list[str]'
   resolve(self, ref: 'str') -> 'Snapshot'
   tags(self) -> 'dict[str, str]'

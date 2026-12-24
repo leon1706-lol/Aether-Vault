@@ -18,7 +18,7 @@ from av_driver.cache.store import Cache
 from av_driver.core import config as config_mod
 from av_driver.core.files import atomic_write_json, driver_home, read_versioned
 from av_driver.errors import DriverError
-from av_driver.fs import mountpoint, naming
+from av_driver.fs import checkpoints, mountpoint, naming
 from av_driver.fs.adapters import Adapter, default_adapter
 from av_driver.fs.history import HistoryHost
 from av_driver.fs.host import MountHost
@@ -78,6 +78,7 @@ class Mounted:
     def __init__(self, record: dict[str, Any], host: MountHost, engine: Engine, cache: Cache, repository: Any, adapter: Adapter) -> None:
         self.record, self.host, self.engine, self.cache, self.repository, self.adapter = record, host, engine, cache, repository, adapter
         self.local_root: str | None = None
+        self.committer: checkpoints.Committer | None = None
         self.thread: threading.Thread | None = None
         self.error: BaseException | None = None
         self.ready = threading.Event()
@@ -111,11 +112,23 @@ class MountManager:
             if any(m.record["path"] == path or (spec.get("name") and m.record.get("name") == spec["name"]) for m in self._mounted.values()):
                 raise DriverError("name_conflict", f"{spec.get('name') or path} is already mounted")
         repository, scope = open_repo(repo)
+        branch = spec.get("checkpoints")
+        if branch:
+            if repo.get("kind") != "local":
+                raise DriverError("validation", "a checkpoint folder needs a local repository")
+            problem = checkpoints.refusal(repository, str(branch))
+            if problem:
+                raise DriverError("validation", problem)
+            mode = "overlay"
+            if not getattr(adapter, "writable", True):
+                raise DriverError("mount_failed", f"{adapter.name} mounts are read-only: use the default adapter for checkpoints")
         every = bool(spec.get("all_versions"))
         if every and mode != "read-only":
             raise DriverError("mount_failed", "a mount of every version is read-only")
         system, rename = getattr(adapter, "naming", "posix"), bool(spec.get("rename_conflicts"))
         ref = "all versions" if every else spec.get("ref") or "HEAD"
+        if branch:
+            ref = str(branch) if str(branch) in repository.branches() else spec.get("ref") or "HEAD"
         snapshot, renamed = None, 0
         if not every:
             snapshot = (repository.resolve(ref, allow_unverified=bool(spec.get("allow_unverified_commit")))
@@ -137,8 +150,11 @@ class MountManager:
         elif snapshot is None:  # pragma: no cover - only the all-versions mount has none
             raise DriverError("mount_failed", "no version to mount")
         elif mode == "overlay":
-            host = Overlay(snapshot, service, driver_home() / "overlays" / str(spec.get("name") or mount_id), ranged,
-                           temporary=bool(spec.get("temporary")))
+            folder = str(spec.get("name") or mount_id)
+            if branch:  # one folder per repository and branch, so files that are still waiting come back
+                folder = "checkpoints-" + hashlib.sha256(f"{repo['root']}|{branch}".encode()).hexdigest()[:16]
+            host = Overlay(snapshot, service, driver_home() / "overlays" / folder, ranged,
+                           temporary=bool(spec.get("temporary")) and not branch, adopt=bool(branch))
         else:
             host = MountHost(snapshot, service, ranged)
         record = {"id": mount_id, "path": os.path.abspath(path), "name": spec.get("name"), "labels": spec.get("labels") or [],
@@ -172,6 +188,17 @@ class MountManager:
         if not mounted.ready.is_set():
             self.unmount(record["id"])
             raise DriverError("mount_failed", f"{path} did not become ready in {self._wait:.0f}s")
+        if branch:
+            assert isinstance(host, Overlay)
+            settle = float(spec["settle"]) if spec.get("settle") is not None else checkpoints.SETTLE_SECONDS
+
+            def committed(commit: str) -> None:
+                record.update(commit=commit, ref=str(branch))
+                write_records([r for r in read_records() if r.get("id") != record["id"]] + [record])
+
+            mounted.committer = checkpoints.Committer(host, str(repo["root"]), str(branch), settle, committed)
+            record["checkpoints"] = str(branch)
+            mounted.committer.start()
         records = [r for r in read_records() if r["path"] != record["path"]] + [record]
         write_records(records)
         return record
@@ -187,6 +214,8 @@ class MountManager:
     def unmount(self, key: str, *, discard: bool = False, deadline: float = 10.0) -> dict[str, Any]:
         mounted = self._find(key)
         end = time.time() + deadline
+        if mounted.committer is not None:
+            mounted.committer.stop(final=not discard)
         mounted.host.unmount(discard=discard)
         while mounted.host.finish_unmount(time.time() >= end) != 2:  # pragma: no branch - ends by the deadline at the latest
             time.sleep(0.05)
@@ -234,15 +263,19 @@ class MountManager:
         return {"commit": result.commit, "branch": target, "base": result.base, "mount": mounted.record["path"]}
 
     def unmount_all(self) -> None:
-        for key in [m.record["id"] for m in list(self._mounted.values())]:
+        """Takes every mount down when the runtime ends. Changes that were not committed stay on disk: nothing is discarded."""
+        for mounted in list(self._mounted.values()):
+            if isinstance(mounted.host, Overlay):
+                mounted.host.keeps_changes = True
             try:
-                self.unmount(key, discard=True)
+                self.unmount(mounted.record["id"])
             except DriverError:
                 pass
 
     def listing(self) -> list[dict[str, Any]]:
         with self._lock:
-            return [{**m.record, "open_files": m.host.open_count(), "state": m.host.state} for m in self._mounted.values()]
+            return [{**m.record, "open_files": m.host.open_count(), "state": m.host.state,
+                     **({"checkpoint_status": m.committer.status()} if m.committer is not None else {})} for m in self._mounted.values()]
 
     def _forget(self, mount_id: str, mounted: Mounted) -> None:
         with self._lock:

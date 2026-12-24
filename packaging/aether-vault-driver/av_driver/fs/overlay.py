@@ -38,9 +38,11 @@ def _parent(path: str) -> tuple[str, str]:
 class Overlay(MountHost):
     writable = True
 
-    def __init__(self, snapshot: Snapshot, service: Any, root: Path, ranged: Any = None, *, temporary: bool = False) -> None:
+    def __init__(self, snapshot: Snapshot, service: Any, root: Path, ranged: Any = None, *, temporary: bool = False,
+                 adopt: bool = False) -> None:
         super().__init__(snapshot, service, ranged)
         self.root, self.temporary = Path(root), temporary
+        self.keeps_changes = adopt  # a checkpoint folder unmounts with files still waiting; they are there next time
         self.files_dir = self.root / "files"
         self.files_dir.mkdir(parents=True, exist_ok=True)
         self._journal = self.root / "journal.log"
@@ -49,13 +51,14 @@ class Overlay(MountHost):
             known = json.loads(meta.read_bytes().decode("utf-8")).get("commit")
         except (OSError, ValueError):
             known = None
-        if known and known != snapshot.commit:
+        if known and known != snapshot.commit and not adopt:  # a checkpoint folder keeps its files across commits
             raise DriverError("validation", f"the overlay in {self.root} belongs to version {str(known)[:12]}; discard it before mounting another version")
         meta.write_bytes(json.dumps({"version": 1, "commit": snapshot.commit}).encode("utf-8"))
         self._oplock = threading.RLock()
         self._fds: dict[int, int] = {}
         self._handles: dict[int, dict[str, Any]] = {}
         self._reset_view(snapshot)
+        self._frozen: set[int] = set()  # upper files being committed: a writer gets its own copy
         self._next_fid = 1 + max([int(p.name) for p in self.files_dir.iterdir() if p.name.isdigit()] + [0])
         self._ino: dict[str, int] = {"": ROOT}
         self._path: dict[int, str] = {ROOT: ""}
@@ -242,7 +245,12 @@ class Overlay(MountHost):
     def _copy_up(self, path: str) -> int:
         kind, ref = self.view[path]
         if kind == "u":
-            return int(ref)
+            if int(ref) not in self._frozen:
+                return int(ref)
+            fid = self._new_upper()
+            shutil.copyfile(self.files_dir / str(ref), self.files_dir / str(fid))
+            self._record({"t": "write", "path": path, "fid": fid})
+            return fid
         entry: FileEntry = self.snapshot.files[ref]
         fid = self._new_upper()
         target = self.files_dir / str(fid)
@@ -465,11 +473,62 @@ class Overlay(MountHost):
             (self.root / "meta.json").write_bytes(json.dumps({"version": 1, "commit": snapshot.commit}).encode("utf-8"))
 
     def unmount(self, *, dirty: bool = False, discard: bool = False, deadline_passed: bool = False) -> int:
-        state = super().unmount(dirty=self.dirty(), discard=discard, deadline_passed=deadline_passed)
+        state = super().unmount(dirty=self.dirty() and not self.keeps_changes, discard=discard, deadline_passed=deadline_passed)
         if discard or self.temporary:
             if self.state == mountstate.UNMOUNTED or discard:
                 shutil.rmtree(self.root, ignore_errors=True)
         return state
+
+    # -- committing part of the folder (checkpoint folders) ----------------------------------------------------
+
+    def upper_states(self) -> dict[str, tuple[int, float, str]]:
+        """path -> (open handles, seconds since the last write, version) of every file written here."""
+        with self._oplock:
+            opened: dict[str, int] = {}
+            for handle, info in self._handles.items():
+                if info["ref"][0] == "u" and info["fd"] is not None and handle not in self._quiet:
+                    opened[str(info["ref"][1])] = opened.get(str(info["ref"][1]), 0) + 1
+            out = {}
+            for path, (kind, ref) in self.view.items():
+                if kind == "u":
+                    found = (self.files_dir / str(ref)).stat()
+                    out[path] = (opened.get(str(ref), 0), time.time() - found.st_mtime, f"{ref}:{found.st_mtime_ns}:{found.st_size}")
+            return out
+
+    def freeze(self, paths: list[str]) -> dict[str, Path]:
+        """The upper files of `paths`, which no writer changes from now on."""
+        with self._oplock:
+            found = {p: int(self.view[p][1]) for p in paths if self.view.get(p, ("b", ""))[0] == "u"}
+            self._frozen.update(found.values())
+            return {p: self.files_dir / str(fid) for p, fid in found.items()}
+
+    def thaw(self) -> None:
+        with self._oplock:
+            self._frozen.clear()
+
+    def adopt_commit(self, snapshot: Snapshot, committed: dict[str, str]) -> None:
+        """`committed` (path -> version) is now part of `snapshot`, the new base. Every other change stays as it was."""
+        from av_driver.fs.tree import Tree
+
+        with self._oplock:
+            states = self.upper_states()
+            keep = {p: int(ref[1]) for p, ref in self.view.items()
+                    if ref[0] == "u" and (p not in committed or states[p][2] != committed[p])}
+            removed = [p for p in self.snapshot.files if p not in self.view]
+            empty = [d for d in self.dirs if d and not any(p.startswith(d + "/") for p in self.view)]
+            modes = dict(self.modes)
+            self.snapshot, self.tree = snapshot, Tree.from_snapshot(snapshot)
+            self._reset_view(snapshot)
+            ops: list[dict[str, Any]] = [{"t": "mkdir", "path": d} for d in sorted(empty)]
+            ops += [{"t": "write", "path": p, "fid": fid} for p, fid in sorted(keep.items())]
+            ops += [{"t": "delete", "path": p} for p in sorted(removed) if p in snapshot.files]
+            ops += [{"t": "chmod", "path": p, "mode": m} for p, m in sorted(modes.items()) if p in keep]
+            self._journal.write_bytes(b"")
+            (self.root / "meta.json").write_bytes(json.dumps({"version": 1, "commit": snapshot.commit}).encode("utf-8"))
+            for op in ops:
+                self._record(op)
+            self._frozen.clear()
+            self._drop_orphans()
 
     def settle(self, seconds: float) -> list[str]:
         """Upper files not modified for `seconds` and not open: finished writing."""

@@ -287,6 +287,10 @@
       "tried": 10,
       "survivors": []
     },
+    "packaging/aether-vault-driver/av_driver/rules/checkpoint.py": {
+      "tried": 8,
+      "survivors": []
+    },
     "packaging/aether-vault-driver/av_driver/rules/readahead.py": {
       "tried": 4,
       "survivors": []

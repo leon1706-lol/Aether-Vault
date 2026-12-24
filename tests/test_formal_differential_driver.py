@@ -406,3 +406,17 @@ def test_driver_receipt_matches_the_lean_model():
         assert receipt.covered(ranges) == len({x for s, e in g["steps"] for x in range(s, e)}), (index, g)
         seen.add(want["status"])
     assert seen == {"full", "partial", "none"}
+
+
+def test_driver_checkpoint_matches_the_lean_model():
+    from av_driver.rules import checkpoint
+
+    cases = load_cases("driver_checkpoint")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        done = {(str(p), v) for p, v in g["done"]}
+        files = {str(p): (bool(ready), (str(p), v) not in done) for p, v, ready in g["files"]}
+        groups = [[str(p) for p in group] for group in g["groups"]]
+        assert checkpoint.choose(files, groups) == sorted(str(p) for p in want["chosen"]), (index, g)
+    assert any(c["expected"]["chosen"] for c in cases) and any(c["input"]["groups"] for c in cases)

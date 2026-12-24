@@ -29,6 +29,7 @@ import AetherVaultFormal.DriverCpuPlan
 import AetherVaultFormal.ObjectCodec
 import AetherVaultFormal.DriverHistory
 import AetherVaultFormal.DriverReceipt
+import AetherVaultFormal.DriverCheckpoint
 import Lean.Data.Json
 
 /-!
@@ -813,13 +814,47 @@ def receiptCases : Gen Json := do
         ("status", toJson (DriverReceipt.status ranges size))])]]
   return file "driver_receipt" ["AetherVaultFormal/DriverReceipt.lean"] cases
 
+/-! ### driver_checkpoint -/
+
+def checkpointCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:2500] do
+    let count ← nextNat 6
+    let mut files : List DriverCheckpoint.File := []
+    for i in [0:count] do
+      let v ← nextNat 3
+      let r ← nextNat 4
+      files := files ++ [⟨i, v, r != 0⟩]
+    let groupCount ← nextNat 3
+    let mut groups : List (List Nat) := []
+    let mut used : List Nat := []
+    for _ in [0:groupCount] do
+      let a ← nextNat 7
+      let b ← nextNat 7
+      let g := [a, b].eraseDups.filter (fun p => !used.contains p)
+      if !g.isEmpty then
+        groups := groups ++ [g]
+        used := used ++ g
+    let doneCount ← nextNat 4
+    let mut done : DriverCheckpoint.Done := []
+    for _ in [0:doneCount] do
+      let p ← nextNat 6
+      let v ← nextNat 3
+      done := done ++ [(p, v)]
+    let picked := (DriverCheckpoint.choose files groups done).map (·.path)
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("files", toJson (files.map (fun f => [f.path, f.version, if f.ready then 1 else 0]))),
+        ("groups", toJson groups), ("done", toJson (done.map (fun d => [d.1, d.2])))]),
+      ("expected", Json.mkObj [("chosen", toJson picked)])]]
+  return file "driver_checkpoint" ["AetherVaultFormal/DriverCheckpoint.lean"] cases
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
    ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases),
    ("driver_retry", retryCases), ("driver_bandwidth", bandwidthCases),
    ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases),
    ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases), ("driver_readahead", readaheadCases), ("driver_pinned", pinnedCases), ("driver_unmount", unmountCases), ("driver_overlay", overlayCases), ("driver_journal", journalCases),
-   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases), ("driver_history", historyCases), ("driver_receipt", receiptCases)]
+   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases), ("driver_history", historyCases), ("driver_receipt", receiptCases), ("driver_checkpoint", checkpointCases)]
 
 end AetherVaultFormal.GenDriverCases
 

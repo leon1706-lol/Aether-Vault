@@ -288,3 +288,14 @@ def test_receipt_edges():
     assert receipt.add([(2, 4)], 3, 3) == [(2, 4)] and receipt.add([(5, 6)], 1, 2) == [(1, 2), (5, 6)]
     assert receipt.add([(1, 2)], 2, 3) == [(1, 3)] and receipt.add([(1, 2), (4, 5), (8, 9)], 2, 8) == [(1, 9)]
     assert receipt.status([], 0) == "full" and receipt.status([(0, 3)], 4) == "partial"
+
+
+def test_checkpoint_edges():
+    from av_driver.rules import checkpoint as rule
+
+    assert rule.is_ready(0, 3.0, 3.0, False, True) and not rule.is_ready(1, 9, 3, False, True) and not rule.is_ready(0, 2.9, 3, False, True)
+    assert not rule.is_ready(0, 9, 3, True, True) and not rule.is_ready(0, 9, 3, False, False)
+    for name in (".x", "a~", "A.TMP", "b.temp", "c.partial", "d.part", "e.swp", "f.crdownload"):
+        assert rule.is_temporary(name), name
+    assert not rule.is_temporary("model.safetensors") and not rule.is_temporary("tmp")
+    assert rule.choose({"a": (True, True)}, [["a", "b"]]) == [] and rule.choose({"a": (True, False)}, []) == []

@@ -495,6 +495,17 @@ class Repository:
         """Branch name -> its newest commit."""
         return {name: tip for name, tip in refs.list_branches(self.root).items() if _is_full_hash(tip)}
 
+    def current_branch(self) -> str | None:
+        """The checked-out branch, None when HEAD names a commit."""
+        return refs.head_state(self.root)[0]
+
+    def frozen(self) -> tuple[bool, str]:
+        """(True, reason) while the project is frozen (`av freeze on`): nothing should be committed by itself then."""
+        from av_cli import cmd_freeze
+
+        frozen, reason = cmd_freeze.project_frozen(self.root)
+        return bool(frozen), str(reason or "")
+
     def tags(self) -> dict[str, str]:
         """Tag name -> the commit it names."""
         found = {}

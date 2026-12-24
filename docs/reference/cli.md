@@ -2885,6 +2885,7 @@ Options:
                                   [default: read-only]
   --all-versions                  Show every branch, tag and commit as folders.
   --checkpoints BRANCH            An overlay that commits each finished checkpoint to BRANCH.
+  --settle FLOAT RANGE            With --checkpoints: seconds a file must be unchanged.  [x>=0]
   --diff A..B                     Show only what changed between two versions.
   --source URL                    Mount data that is not in a repository (s3://, az://, gs://,
                                   https://, or a folder).

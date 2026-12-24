@@ -1333,6 +1333,11 @@
    "status_of": "excluded:tested",
    "to_filetime": "excluded:tested"
   },
+  "av_driver.fs.checkpoints": {
+   "refusal": "excluded:tested",
+   "shard_groups": "excluded:io",
+   "valid": "excluded:io"
+  },
   "av_driver.fs.manager": {
    "_showable": "excluded:tested",
    "mounts_path": "excluded:io",
@@ -1394,6 +1399,11 @@
   "av_driver.rules.capability": {
    "effective": "spec:DriverCapability",
    "negotiate": "spec:DriverCapability"
+  },
+  "av_driver.rules.checkpoint": {
+   "choose": "spec:DriverCheckpoint",
+   "is_ready": "spec:DriverCheckpoint",
+   "is_temporary": "spec:DriverCheckpoint"
   },
   "av_driver.rules.coalesce": {
    "run": "spec:DriverCoalesce",
