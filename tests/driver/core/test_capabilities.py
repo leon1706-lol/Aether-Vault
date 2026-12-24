@@ -125,3 +125,12 @@ def test_av_capabilities_gets_a_driver_row(monkeypatch):
     monkeypatch.setattr(importlib.util, "find_spec", lambda name: None)
     assert cmd_capabilities.driver_status_text().startswith("Not installed")
     assert json.dumps(cmd_capabilities.software_layer())
+
+
+def test_libfuse_3_is_found_under_any_version_number(tmp_path):
+    from av_driver import api
+
+    assert not api._has_fuse3((str(tmp_path),))
+    (tmp_path / "x86_64-linux-gnu").mkdir()
+    (tmp_path / "x86_64-linux-gnu" / "libfuse3.so.4").write_bytes(b"")
+    assert api._has_fuse3((str(tmp_path),))

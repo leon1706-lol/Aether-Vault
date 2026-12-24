@@ -10,8 +10,10 @@ import hashlib
 import json
 import os
 import secrets
+import stat
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from multiprocessing.connection import Client, Connection, Listener
@@ -36,6 +38,9 @@ class SharedTensor(dlpack.DeviceTensor):
         self.address = 0
 
 
+SOCKET_PATH = 100  # AF_UNIX names are limited to about 108 bytes
+
+
 def spec_of(source: str | Path, names: list[str] | None, dtype: str | None, device: str) -> dict[str, Any]:
     path = Path(source).resolve()
     stat = path.stat()
@@ -48,8 +53,22 @@ def address_of(spec: dict[str, Any]) -> str:
     if sys.platform == "win32":
         return rf"\\.\pipe\av-driver-share-{hashlib.sha256(str(driver_home()).encode()).hexdigest()[:8]}-{key}"
     folder = driver_home() / "share"
+    if len(os.fsencode(folder / f"{key}.sock")) > SOCKET_PATH:
+        folder = _short_folder()
     folder.mkdir(parents=True, exist_ok=True, mode=0o700)
     return str(folder / f"{key}.sock")
+
+
+def _short_folder() -> Path:
+    """For a Driver folder too deep for a socket name: a private folder in the temporary directory, one per Driver folder."""
+    owner = os.getuid() if hasattr(os, "getuid") else 0
+    home = hashlib.sha256(str(driver_home()).encode()).hexdigest()[:8]
+    folder = Path(tempfile.gettempdir()) / f"av-share-{owner}-{home}"
+    folder.mkdir(exist_ok=True, mode=0o700)
+    found = os.lstat(folder)
+    if hasattr(os, "getuid") and (not stat.S_ISDIR(found.st_mode) or found.st_uid != owner or found.st_mode & 0o077):
+        raise DriverError("access_denied", f"{folder} belongs to someone else or is open to others; remove it")
+    return folder
 
 
 def secret() -> bytes:
@@ -124,7 +143,7 @@ class Owner:
 
     def serve(self, address: str, key: bytes) -> None:
         self._key = key
-        with Listener(address, authkey=key) as listener:
+        with Listener(address, backlog=16, authkey=key) as listener:  # several programs may arrive at once
             def nobody_came() -> None:
                 with self.lock:
                     unused = not self.state[0] and not self.state[1]

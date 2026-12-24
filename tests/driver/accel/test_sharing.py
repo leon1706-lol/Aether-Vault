@@ -28,8 +28,14 @@ def card(monkeypatch):
 
 def run_owner(spec, session, first_user=30.0):
     owner = sharing.Owner(spec, session, first_user)
-    thread = threading.Thread(target=owner.serve, args=(sharing.address_of(spec), sharing.secret()), daemon=True)
+    address = sharing.address_of(spec)
+    thread = threading.Thread(target=owner.serve, args=(address, sharing.secret()), daemon=True)
     thread.start()
+    if sys.platform != "win32":  # a socket that is not there yet refuses, and the test would talk to nobody
+        deadline = time.monotonic() + 20
+        while not os.path.exists(address) and time.monotonic() < deadline:
+            time.sleep(0.01)
+        time.sleep(0.05)
     return owner, thread
 
 
@@ -173,3 +179,11 @@ def test_the_secret_is_made_once_and_owners_are_started_apart(tmp_path, monkeypa
     args, kwargs = calls[0]
     assert args[1:3] == ["-m", "av_driver.accel.sharing"] and json.loads(open(args[3]).read())["file"] == "x"
     assert ("creationflags" in kwargs) == (sys.platform == "win32")
+
+
+def test_a_deep_driver_folder_still_gets_a_usable_socket_name(tmp_path, monkeypatch):
+    if sys.platform == "win32":
+        pytest.skip("Windows uses a named pipe")
+    monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path / ("d" * 120)))
+    address = sharing.address_of({"file": "x"})
+    assert len(address) <= sharing.SOCKET_PATH and os.stat(os.path.dirname(address)).st_mode & 0o077 == 0

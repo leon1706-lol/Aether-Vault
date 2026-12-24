@@ -135,10 +135,10 @@ def test_a_mount_that_arrives_after_it_was_given_up_is_taken_down(home, repo):
 
     adapter = Late()
     manager = MountManager(adapter, wait=0.3)
-    threading.Timer(1.0, released.set).start()
     with mock.patch.object(manager_mod.threading.Thread, "join", lambda self, timeout=None: None):
         with pytest.raises(DriverError):
             manager.mount(spec(home, repo))
+    released.set()  # only now does the folder appear: a loaded machine cannot make it arrive in time
     assert gone.wait(10), "the late mount stayed up"
     assert len(adapter.unmounted) >= 2 and manager.count() == 0
 

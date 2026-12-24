@@ -163,6 +163,9 @@ class Soak:
         os.kill(int(found["pid"]), signal.SIGTERM if os.name == "nt" else signal.SIGKILL)
         time.sleep(2)
         api.doctor(fix=True)
+        if api.safe_mode()["safe"]:  # three crashes in ten minutes: what only the user may leave
+            self.done["safe mode"] += 1
+            api.safe_mode("leave")
 
     # -- the run --------------------------------------------------------------------------------------------------
 

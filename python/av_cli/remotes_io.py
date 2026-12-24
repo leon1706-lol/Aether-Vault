@@ -579,13 +579,16 @@ class HttpSource(Source):
         try:
             items = json.loads(answer.content)
             return [(str(i["name"]), i.get("type") == "directory") for i in items]
-        except (ValueError, KeyError, TypeError):
+        except (ValueError, KeyError, TypeError, RecursionError):
             pass
         parser = _Links()
         parser.feed(answer.content.decode("utf-8", "replace"))
         found = []
         for href in parser.found:
-            full = urljoin(address, href)
+            try:
+                full = urljoin(address, href)
+            except ValueError:  # not a link at all, e.g. a broken IPv6 address
+                continue
             rest = full[len(address):] if full.startswith(address) else ""
             if rest and not re.search(r"[?#]", rest) and rest.rstrip("/").count("/") == 0:
                 found.append((unquote(rest.rstrip("/")), rest.endswith("/")))

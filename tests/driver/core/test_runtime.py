@@ -338,9 +338,20 @@ def test_a_shutdown_without_a_server_or_files_is_harmless_and_stop_survives_a_si
 def test_the_posix_start_and_liveness_branches(monkeypatch):
     started = []
     monkeypatch.setattr(runtime.sys, "platform", "linux")
-    monkeypatch.setattr(runtime.subprocess, "Popen", lambda command, **kw: started.append(kw))
+    class Started:
+        def __init__(self, command, **kw):
+            started.append(kw)
+
+        def wait(self):
+            started.append("reaped")
+
+    monkeypatch.setattr(runtime.subprocess, "Popen", Started)
     runtime.spawn()
+    wait_until = time.time() + 5
+    while "reaped" not in started and time.time() < wait_until:
+        time.sleep(0.01)
     assert started[0]["start_new_session"] is True and "creationflags" not in started[0]
+    assert started[1] == "reaped"  # the starter collects the runtime when it ends
     calls = []
 
     def kill(pid, sig):

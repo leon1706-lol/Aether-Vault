@@ -446,7 +446,10 @@ def spawn() -> None:
     log_path().parent.mkdir(parents=True, exist_ok=True)
     log = open(log_path(), "ab")
     flags = detached()
-    subprocess.Popen([sys.executable, "-m", "av_driver.core.runtime"], stdin=subprocess.DEVNULL, stdout=log, stderr=log, close_fds=True, **flags)
+    process = subprocess.Popen([sys.executable, "-m", "av_driver.core.runtime"], stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+                               close_fds=True, **flags)
+    # a long-lived starter must reap it: an unreaped, dead runtime still looks alive to every process id check
+    threading.Thread(target=process.wait, daemon=True, name="av-driver-reap").start()
     log.close()
 
 

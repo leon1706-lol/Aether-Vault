@@ -68,9 +68,13 @@ def filesystem_drivers() -> dict[str, bool]:
     if sys.platform == "darwin":
         return {"macfuse": Path("/usr/local/lib/libfuse.2.dylib").exists() or Path("/Library/Filesystems/macfuse.fs").exists(),
                 "fuse-t": Path("/usr/local/lib/libfuse-t.dylib").exists() or Path("/Library/Filesystems/fuse-t.fs").exists()}
-    return {"fuse3": any(Path(p).exists() for p in ("/usr/lib/libfuse3.so.3", "/usr/lib64/libfuse3.so.3",
-                                                      "/lib/x86_64-linux-gnu/libfuse3.so.3", "/usr/lib/x86_64-linux-gnu/libfuse3.so.3",
-                                                      "/usr/lib/aarch64-linux-gnu/libfuse3.so.3"))}
+    return {"fuse3": _has_fuse3()}
+
+
+def _has_fuse3(roots: tuple[str, ...] = ("/usr/lib", "/usr/lib64", "/lib")) -> bool:
+    """libfuse 3 in the usual places, whatever its version: distributions ship `.so.3` and, since 3.17, `.so.4`."""
+    return any(next(Path(root).glob(pattern), None) is not None
+               for root in roots for pattern in ("libfuse3.so.*", "*-linux-gnu*/libfuse3.so.*"))
 
 
 def install() -> dict[str, Any]:

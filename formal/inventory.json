@@ -1262,6 +1262,7 @@
    "write_file": "excluded:io"
   },
   "av_driver.accel.sharing": {
+   "_short_folder": "excluded:io",
    "address_of": "excluded:io",
    "attach": "excluded:io",
    "main": "excluded:io",
@@ -1296,6 +1297,7 @@
   "av_driver.api": {
    "_call": "excluded:io",
    "_fabric": "excluded:io",
+   "_has_fuse3": "excluded:io",
    "_listen_checked": "excluded:io",
    "_peers": "excluded:io",
    "_repo_spec": "excluded:io",
