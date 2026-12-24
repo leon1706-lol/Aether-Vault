@@ -12,6 +12,7 @@ from typing import Any
 
 from av_driver import api
 from av_driver.accel import dlpack, loader
+from av_driver.cache.hydrate import source_of
 from av_driver.cache.service import ObjectService
 from av_driver.errors import DriverError
 from av_driver.io.engine import Engine
@@ -152,7 +153,7 @@ class LocalVersions:
         self.repository = storage.open_repository(repo_root)
         self.path = path
         self.cache = api.open_cache()
-        self.engine = Engine(self.repository.objects, self.cache.partial_dir())
+        self.engine = Engine(source_of(self.repository), self.cache.partial_dir())
         self.service = ObjectService(self.cache, self.engine, f"local:{self.repository.root}")
 
     def __call__(self, ref: str) -> tuple[Any, str, Any]:

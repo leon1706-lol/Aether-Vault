@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import os
+import shutil
 import threading
+from dataclasses import replace
 
 import pytest
 from click.testing import CliRunner
@@ -11,6 +13,7 @@ from av_cli.main import cli
 from av_driver.core.files import driver_home
 from av_driver.errors import DriverError
 from av_driver.fs import manager as manager_mod
+from av_sdk import storage
 from av_driver.fs.host import MountHost
 from av_driver.fs.manager import MountManager, open_repo
 
@@ -215,3 +218,105 @@ def test_with_the_cache_module_off_pieces_live_only_while_mounted(home, repo):
     assert [f.name for f in folders] == [f"{os.getpid()}-{mounted['id']}"]
     manager.unmount("one")
     assert not folders[0].exists()
+
+
+def big(repo, name="w.bin", size=300_000):
+    (repo / name).write_bytes(os.urandom(size))
+    for args in (["add", name], ["commit", "-m", name, "--no-upload"]):
+        assert CliRunner().invoke(cli, args).exit_code == 0
+
+
+def read_file(host, name):
+    handle = host.open(host.lookup(1, name))
+    try:
+        return host.read(handle, 0, 1 << 22)
+    finally:
+        host.release(handle)
+
+
+def pieces_of(repo, name):
+    opened = storage.open_repository(repo)
+    return [opened.objects.local_path(p.digest) for p in opened.resolve("HEAD").files[name].pieces]
+
+
+def test_offline_lists_what_is_missing_and_fetches_nothing(home, repo, monkeypatch):
+    big(repo)
+    path, = pieces_of(repo, "w.bin")
+    path.chmod(0o644)
+    path.unlink()
+    monkeypatch.setattr(storage, "_fetch_from_registry", lambda *a: pytest.fail("offline used the network"))
+    adapter = FakeAdapter()
+    manager = MountManager(adapter, wait=5)
+    record = manager.mount(spec(home, repo, guarantee="offline"))
+    assert record["guarantee"] == "offline" and record["missing"] == 1 and record["missing_files"] == ["w.bin"]
+    host = adapter.hosts[record["path"]]
+    assert read_file(host, "a.txt") == b"alpha\n"
+    with pytest.raises(DriverError):
+        read_file(host, "w.bin")
+    manager.unmount("m")
+    with pytest.raises(DriverError, match="local repository") as refused:
+        manager.mount({**spec(home, repo, guarantee="offline"), "repo": {"kind": "remote", "url": "http://x", "project": "p"}})
+    assert refused.value.reason == "unavailable_offline"
+
+
+def test_a_missing_object_of_a_local_repository_comes_from_its_registry(home, repo, monkeypatch):
+    big(repo)
+    path, = pieces_of(repo, "w.bin")
+    content = (repo / "w.bin").read_bytes()
+    path.chmod(0o644)
+    path.unlink()
+
+    def fetch(root, digest, target):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(content)
+        return True
+
+    monkeypatch.setattr(storage, "_fetch_from_registry", fetch)
+    adapter = FakeAdapter()
+    manager = MountManager(adapter, wait=5)
+    record = manager.mount(spec(home, repo))
+    assert "missing" not in record and "guarantee" not in record
+    assert read_file(adapter.hosts[record["path"]], "w.bin") == content and path.read_bytes() == content
+    manager.unmount("m")
+
+
+def test_complete_holds_every_piece_before_the_mount_is_ready_or_fails(home, repo):
+    big(repo)
+    adapter = FakeAdapter()
+    manager = MountManager(adapter, wait=5)
+    record = manager.mount(spec(home, repo, guarantee="complete"))
+    path, = pieces_of(repo, "w.bin")
+    content = path.read_bytes()
+    path.chmod(0o644)
+    path.unlink()  # everything is held already: the repository is not needed any more
+    assert read_file(adapter.hosts[record["path"]], "w.bin") == (repo / "w.bin").read_bytes()
+    cache = manager._find("m").cache
+    cache.evict(0)
+    assert cache.path_of(path.name if len(path.name) == 64 else path.parent.name + path.name).is_file()  # protected
+    manager.unmount("m")
+    assert content and not path.exists()
+    with pytest.raises(DriverError, match="--guarantee complete") as failed:
+        shutil.rmtree(driver_home() / "cache", ignore_errors=True)
+        manager.mount(spec(home, repo, "n", guarantee="complete"))
+    assert failed.value.reason == "mount_failed" and manager.count() == 0
+
+
+def test_strict_verifies_on_every_open_and_takes_no_unverified_commit(home, repo, monkeypatch):
+    big(repo)
+    adapter = FakeAdapter()
+    manager = MountManager(adapter, wait=5)
+    record = manager.mount(spec(home, repo, guarantee="strict"))
+    host = adapter.hosts[record["path"]]
+    content = (repo / "w.bin").read_bytes()
+    assert read_file(host, "w.bin") == content and manager._find("m").cache.verify == "always"
+    assert host.ranged is None and host.service.memory is None
+    manager.unmount("m")
+    resolve = storage.Repository.resolve
+    monkeypatch.setattr(storage.Repository, "resolve", lambda self, ref: replace(resolve(self, ref), verified=False))
+    for mode in ("strict", "complete"):
+        with pytest.raises(DriverError, match="cannot be verified"):
+            manager.mount(spec(home, repo, guarantee=mode))
+    with pytest.raises(DriverError, match="one of"):
+        manager.mount(spec(home, repo, guarantee="hopeful"))
+    with pytest.raises(DriverError, match="one version"):
+        manager.mount(spec(home, repo, guarantee="complete", all_versions=True))

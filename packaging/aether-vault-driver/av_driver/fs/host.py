@@ -11,12 +11,12 @@ from dataclasses import dataclass
 
 from av_driver.cache.ranged import RangedReader
 from av_driver.cache.service import ObjectService
-from av_driver.errors import DriverError
+from av_driver.errors import DriverError, as_driver_error
 from av_driver.fs import learn, why
 from av_driver.fs.receipts import Receipt
 from av_driver.fs.tree import DIR, FILE, Node, Tree
 from av_driver.rules import mountstate, readplan
-from av_sdk.storage import FileEntry, Snapshot
+from av_sdk.storage import FileEntry, Snapshot, StorageError
 
 WRITE_FLAGS = 0o3 | 0o100 | 0o1000 | 0o2000  # O_WRONLY|O_RDWR, O_CREAT, O_TRUNC, O_APPEND (POSIX values)
 
@@ -26,14 +26,17 @@ def read_entry(entry: FileEntry, service: ObjectService, ranged: RangedReader | 
     """`length` verified bytes of the file from `offset`, fetching only the pieces (or blocks) the range touches."""
     pieces = entry.pieces
     out = bytearray()
-    for index, start, count in readplan.plan_read([p.size for p in pieces], offset, length):
-        piece = pieces[index]
-        if touched is not None:
-            touched(index)
-        if ranged is not None and len(pieces) == 1 and entry.blocks:
-            out += ranged.read(piece.digest, piece.size, start, count, entry.blocks, 0)
-        else:
-            out += service.read(piece.digest, piece.size, start, count)
+    try:
+        for index, start, count in readplan.plan_read([p.size for p in pieces], offset, length):
+            piece = pieces[index]
+            if touched is not None:
+                touched(index)
+            if ranged is not None and len(pieces) == 1 and entry.blocks:
+                out += ranged.read(piece.digest, piece.size, start, count, entry.blocks, 0)
+            else:
+                out += service.read(piece.digest, piece.size, start, count)
+    except StorageError as error:
+        raise as_driver_error(error) from error
     return bytes(out)
 
 

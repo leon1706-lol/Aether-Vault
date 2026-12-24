@@ -15,6 +15,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+from av_driver.cache.hydrate import source_of
 from av_driver.cache.memory import MemoryCache
 from av_driver.cache.ranged import RangedReader
 from av_driver.cache.service import ObjectService
@@ -34,7 +35,7 @@ from av_driver.fs.overlay import POINT_EVERY, Overlay
 from av_driver.fs import why as explain_mod
 from av_driver.fs.receipts import Receipt
 from av_driver.io.engine import Engine
-from av_driver.rules import admission
+from av_driver.rules import admission, guarantee
 from av_sdk import storage
 
 MOUNTS_VERSION = 1
@@ -83,6 +84,27 @@ def _showable(snapshot: Any, system: str, rename: bool, mode: str) -> tuple[Any,
     return replace(snapshot, files={shown[path]: entry for path, entry in snapshot.files.items()}), len(problems)
 
 
+def _hold(snapshot: Any, service: ObjectService, pin: str) -> None:
+    """`--guarantee complete`: every piece is fetched, verified and protected from eviction, or the mount fails."""
+    pieces = {p.digest: p.size for entry in snapshot.files.values() for p in entry.pieces}
+    total = sum(pieces.values())
+    if total > service.cache.budget:
+        raise DriverError("mount_failed", f"--guarantee complete needs {total} bytes of cache and the limit is {service.cache.budget}")
+    held = []
+    for digest, size in pieces.items():
+        service.cache.pin(pin, digest)  # before the download, so nothing that arrived is evicted by what comes next
+    try:
+        for future in service.warm(pieces, admission.FOREGROUND):
+            future.result()
+        for digest, size in pieces.items():
+            with service.get(digest, size):
+                held.append(digest)
+    except storage.StorageError as error:
+        raise DriverError("mount_failed", f"--guarantee complete: {error}") from error
+    if not guarantee.ready(guarantee.COMPLETE, pieces, held):  # pragma: no cover - `get` raises rather than skip a piece
+        raise DriverError("mount_failed", "--guarantee complete: not every piece could be protected")
+
+
 class Mounted:
     def __init__(self, record: dict[str, Any], host: MountHost, engine: Engine, cache: Cache, repository: Any, adapter: Adapter) -> None:
         self.record, self.host, self.engine, self.cache, self.repository, self.adapter = record, host, engine, cache, repository, adapter
@@ -127,6 +149,13 @@ class MountManager:
             safemode.require("write", "an editable mount")
         if mode not in ("read-only", "overlay"):
             raise DriverError("mount_failed", f"mode {mode} is not available in this build")
+        promise = str(spec.get("guarantee") or guarantee.ON_DEMAND)
+        if promise not in guarantee.MODES:
+            raise DriverError("validation", f"--guarantee is one of {', '.join(guarantee.MODES)}")
+        if not guarantee.may_fetch(promise) and repo.get("kind") != "local":
+            raise DriverError("unavailable_offline", "an offline mount needs a local repository: `av clone` or `av fetch` first")
+        if promise == guarantee.COMPLETE and spec.get("all_versions"):
+            raise DriverError("validation", "--guarantee complete needs one version, not --all-versions")
         adapter = self._adapter or default_adapter(spec.get("adapter"))
         if adapter is None:
             raise DriverError("driver_required", "no filesystem driver is installed. Install it with: av driver install --filesystem")
@@ -159,8 +188,13 @@ class MountManager:
         snapshot, renamed = None, 0
         made: dict[str, bytes] = {}
         if not every:
-            snapshot = (repository.resolve(ref, allow_unverified=bool(spec.get("allow_unverified_commit")))
+            allowed = bool(spec.get("allow_unverified_commit"))
+            snapshot = (repository.resolve(ref, allow_unverified=allowed)
                         if repo.get("kind") == "remote" else repository.resolve(ref))
+            if repo.get("kind") == "remote" and not guarantee.accepts_commit(promise, snapshot.verified, allowed):
+                raise DriverError("integrity_failed", f"commit {snapshot.commit[:12]} cannot be verified: not with --guarantee {promise}")
+            if repo.get("kind") == "local" and promise in (guarantee.STRICT, guarantee.COMPLETE) and not snapshot.verified:
+                raise DriverError("integrity_failed", f"commit {snapshot.commit[:12]} cannot be verified: not with --guarantee {promise}")
             if layout:
                 name = spec.get("layout_name") or Path(repo.get("root") or repo.get("project") or "model").name
                 arranged = layouts.arrange(snapshot, str(layout), str(name), path)
@@ -169,18 +203,21 @@ class MountManager:
         config = config_mod.load()
         limits, settings = config_mod.effective_limits(config), config_mod.effective_settings(config)
         mount_id = uuid.uuid4().hex[:12]
-        cache, close_cache = open_area(mount_id, budget_bytes=int(limits["disk_cache_gb"] * 2**30), verify=str(settings["cache.verify"]),
+        cache, close_cache = open_area(mount_id, budget_bytes=int(limits["disk_cache_gb"] * 2**30),
+                      verify=guarantee.verify_level(promise, str(settings["cache.verify"])),
                       min_free_bytes=int(limits.get("min_free_gb", 0) * 2**30))
         cache_bytes, rate = workloads.mount_limits(spec.get("workload"), spec.get("cache_limit"), spec.get("bandwidth"),
                                                    limits.get("bandwidth_mbps"))
         if cache_bytes is not None:  # its own reader, so the cap counts only what this mount or workload reads
             scope = f"{scope}{ROLLING}{spec.get('workload') or mount_id}"
             cache.set_quota(scope, cache_bytes)
-        engine = Engine(repository.objects, cache.partial_dir(), workers=int(limits["workers"]), inflight_bytes=int(limits["inflight_mb"]) << 20,
+        objects = source_of(repository, guarantee.may_fetch(promise))
+        engine = Engine(objects, cache.partial_dir(), workers=int(limits["workers"]), inflight_bytes=int(limits["inflight_mb"]) << 20,
                         bytes_per_second=rate)
-        memory = MemoryCache(int(limits["memory_cache_mb"]) << 20)
+        strict = promise == guarantee.STRICT  # checked on every open: nothing answered from memory, no partial pieces
+        memory = None if strict else MemoryCache(int(limits["memory_cache_mb"]) << 20)
         service = ObjectService(cache, engine, scope, memory)
-        ranged = RangedReader(service, repository.objects, memory)
+        ranged = None if strict else RangedReader(service, objects, memory)
         for digest, content in made.items():  # the small files of a layout live in the cache for as long as the mount does
             handle, temporary = tempfile.mkstemp(dir=cache.partial_dir())
             with os.fdopen(handle, "wb") as out:
@@ -201,12 +238,30 @@ class MountManager:
                            temporary=bool(spec.get("temporary")) and not branch, adopt=bool(branch))
         else:
             host = MountHost(snapshot, service, ranged)
+        absent: list[str] = []
+        if snapshot is not None and promise == guarantee.OFFLINE:
+            pieces = {p.digest for entry in snapshot.files.values() for p in entry.pieces}
+            present = {d for d in pieces if d in made or objects.has(d)}
+            absent = guarantee.missing(((name, [p.digest for p in entry.pieces]) for name, entry in sorted(snapshot.files.items())), present)
+        if snapshot is not None and promise == guarantee.COMPLETE:
+            try:
+                _hold(snapshot, service, f"complete-{mount_id}")
+            except BaseException:
+                engine.close()
+                cache.unpin(f"complete-{mount_id}")
+                cache.unpin(f"layout-{mount_id}")
+                close_cache()
+                raise
         record = {"id": mount_id, "path": os.path.abspath(path), "name": spec.get("name"), "labels": spec.get("labels") or [],
                   "repo": repo.get("root") or repo.get("url"), "project": repo.get("project"), "ref": ref,
                   "commit": host.snapshot.commit, "mode": mode, "adapter": adapter.name, "renamed": renamed,
                   "limits": list(getattr(adapter, "limits", ())), "started": time.time()}
         if layout:
             record["layout"] = layout
+        if promise != guarantee.ON_DEMAND:
+            record["guarantee"] = promise
+        if absent:
+            record["missing"], record["missing_files"] = len(absent), absent[:100]
         host.receipt = Receipt(receipt_path(mount_id), {"mount": mount_id, "repository": record["repo"], "project": record["project"],
                                                         "ref": ref, "commit": record["commit"], "name": record["name"],
                                                         "labels": record["labels"], "workload": spec.get("workload"),
@@ -399,6 +454,7 @@ class MountManager:
             mounted.host.trace = None
         mounted.engine.close()
         mounted.cache.unpin(f"layout-{mounted.record['id']}")
+        mounted.cache.unpin(f"complete-{mounted.record['id']}")
         if mounted.limit_scope.endswith(mounted.record["id"]):  # a workload's cap stays with the workload's reader
             mounted.cache.set_quota(mounted.limit_scope, None)
         mounted.close_cache()

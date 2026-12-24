@@ -98,7 +98,11 @@ def fs_mount(path, repo, ref, mode, all_versions, checkpoints, settle, diff, sou
                                                          "cache_limit": cache_limit, "bandwidth": bandwidth, "system": system,
                                                          "temporary": temporary, "sync": sync, "settle": settle,
                                                          "layout_name": layout_name, "workload": workload}))
-    _show(data, "fs mount", [f"Mounted {path}"])
+    lines = [f"Mounted {path}"]
+    if data.get("missing"):
+        lines.append(f"Not on this computer, so not readable while offline: {data['missing']} file(s)")
+        lines += [f"  {name}" for name in data["missing_files"][:20]]
+    _show(data, "fs mount", lines)
 
 
 @fs.command("unmount")

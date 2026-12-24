@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from av_driver.cache.area import open_area
+from av_driver.cache.hydrate import source_of
 from av_driver.cache.ranged import RangedReader
 from av_driver.cache.service import ObjectService
 from av_driver.core import config as config_mod
@@ -33,10 +34,11 @@ class Version:
         self.cache, self._close_cache = open_area(uuid.uuid4().hex[:12], budget_bytes=int(limits["disk_cache_gb"] * 2**30),
                                                   verify=str(settings["cache.verify"]),
                                                   min_free_bytes=int(limits.get("min_free_gb", 0) * 2**30))
-        self.engine = Engine(repository.objects, self.cache.partial_dir(), workers=int(limits["workers"]),
+        objects = source_of(repository)
+        self.engine = Engine(objects, self.cache.partial_dir(), workers=int(limits["workers"]),
                              inflight_bytes=int(limits["inflight_mb"]) << 20)
         self.service = ObjectService(self.cache, self.engine, scope)
-        self.ranged = RangedReader(self.service, repository.objects)
+        self.ranged = RangedReader(self.service, objects)
 
     def read(self, entry: storage.FileEntry, offset: int = 0, length: int | None = None) -> bytes:
         for piece in entry.pieces:  # found in a version this caller resolved, so cached bytes need no second download

@@ -79,3 +79,4 @@ import AetherVaultFormal.DriverUnmount
 import AetherVaultFormal.DriverOverlay
 import AetherVaultFormal.DriverJournal
 import AetherVaultFormal.DriverUrl
+import AetherVaultFormal.DriverGuarantee

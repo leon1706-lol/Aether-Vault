@@ -41,6 +41,7 @@ import AetherVaultFormal.DriverSave
 import AetherVaultFormal.DriverShare
 import AetherVaultFormal.DriverLayout
 import AetherVaultFormal.DriverUrl
+import AetherVaultFormal.DriverGuarantee
 import Lean.Data.Json
 
 /-!
@@ -1216,13 +1217,52 @@ def urlCases : Gen Json := do
   return file "driver_urls" ["AetherVaultFormal/DriverUrl.lean"] cases
 
 
+/-! ### driver_guarantee -/
+
+def guaranteeCases : Gen Json := do
+  let modes : List (DriverGuarantee.Mode × String) := [(.onDemand, "on-demand"), (.strict, "strict"), (.offline, "offline"),
+    (.complete, "complete")]
+  let levels : List (DriverGuarantee.Level × String) := [(.stamp, "stamp"), (.session, "session"), (.always, "always")]
+  let word := fun (l : DriverGuarantee.Level) => (levels.find? (fun x => x.1 == l)).map (·.2)
+  let mut cases : List Json := []
+  for _ in [0:2500] do
+    let m ← nextNat 4
+    let c ← nextNat 3
+    let v ← nextNat 2
+    let a ← nextNat 2
+    let mode : DriverGuarantee.Mode × String := modes.getD m (.onDemand, "on-demand")
+    let level : DriverGuarantee.Level × String := levels.getD c (.stamp, "stamp")
+    let count ← nextNat 4
+    let mut files : List (Nat × List Nat) := []
+    for i in [0:count] do
+      let mut pieces : List Nat := []
+      for _ in [0:(← nextNat 3)] do
+        let p ← nextNat 6
+        pieces := pieces ++ [p]
+      files := files ++ [(i, pieces)]
+    let mut present : List Nat := []
+    for _ in [0:(← nextNat 7)] do
+      let p ← nextNat 6
+      present := present ++ [p]
+    let selected := files.flatMap (·.2)
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("mode", toJson mode.2), ("level", toJson level.2), ("verified", toJson (v == 1)),
+        ("allowed", toJson (a == 1)), ("files", toJson (files.map (fun f => (f.1, f.2)))), ("present", toJson present)]),
+      ("expected", Json.mkObj [("fetch", toJson (DriverGuarantee.mayFetch mode.1)),
+        ("accepts", toJson (DriverGuarantee.acceptsCommit mode.1 (v == 1) (a == 1))),
+        ("level", toJson (word (DriverGuarantee.verifyLevel mode.1 level.1))),
+        ("ready", toJson (DriverGuarantee.ready mode.1 selected present)),
+        ("missing", toJson (DriverGuarantee.missing files present))])]]
+  return file "driver_guarantee" ["AetherVaultFormal/DriverGuarantee.lean"] cases
+
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
    ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases),
    ("driver_retry", retryCases), ("driver_bandwidth", bandwidthCases),
    ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases),
    ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases), ("driver_readahead", readaheadCases), ("driver_pinned", pinnedCases), ("driver_unmount", unmountCases), ("driver_overlay", overlayCases), ("driver_journal", journalCases),
-   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases), ("driver_history", historyCases), ("driver_receipt", receiptCases), ("driver_checkpoint", checkpointCases), ("driver_replay", replayCases), ("driver_restorepoint", restorePointCases), ("driver_safemode", safeModeCases), ("driver_repair", repairCases), ("driver_ring", ringCases), ("driver_gpubatch", gpubatchCases), ("driver_swap", swapCases), ("driver_save", saveCases), ("driver_share", shareCases), ("driver_layouts", layoutCases), ("driver_urls", urlCases)]
+   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases), ("driver_history", historyCases), ("driver_receipt", receiptCases), ("driver_checkpoint", checkpointCases), ("driver_replay", replayCases), ("driver_restorepoint", restorePointCases), ("driver_safemode", safeModeCases), ("driver_repair", repairCases), ("driver_ring", ringCases), ("driver_gpubatch", gpubatchCases), ("driver_swap", swapCases), ("driver_save", saveCases), ("driver_share", shareCases), ("driver_layouts", layoutCases), ("driver_urls", urlCases), ("driver_guarantee", guaranteeCases)]
 
 end AetherVaultFormal.GenDriverCases
 

@@ -434,3 +434,11 @@ def test_url_edges():
     assert not urls.pinned(urls.Address(project="p", ref="main"))
     assert urls.answer(True, True) == "found"
     assert urls.answer(False, True) == urls.answer(False, False) == urls.answer(True, False) == "not_found"
+
+
+def test_guarantee_edges():
+    from av_driver.rules import guarantee as rule
+
+    assert rule.MODES == ("on-demand", "strict", "offline", "complete") and rule.LEVELS == ("stamp", "session", "always")
+    assert rule.ready("complete", [], []) and not rule.ready("complete", ["a"], []) and rule.ready("strict", ["a"], [])
+    assert rule.missing([("x", []), ("y", ["a", "b"])], ["a"]) == ["y"] and rule.missing([], []) == []

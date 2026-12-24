@@ -35,6 +35,15 @@ class DriverError(StorageError):
         self.exit_code = TABLE[reason][1]  # type: ignore[misc]
 
 
+def as_driver_error(error: StorageError) -> DriverError:
+    """What a failed read of an object means to a program: missing bytes are "not reachable", never "no such file"."""
+    if isinstance(error, DriverError):
+        return error
+    reason = {"hash_mismatch": "integrity_failed", "not_found": "unavailable_offline", "remote_error": "unavailable_offline"}.get(
+        str(error.reason), str(error.reason))
+    return DriverError(reason if reason in TABLE else "validation", str(error))
+
+
 def errno_name(reason: str) -> str | None:
     return TABLE[reason][2]
 

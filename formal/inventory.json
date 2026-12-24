@@ -1318,7 +1318,7 @@
    "sweep": "excluded:io"
   },
   "av_driver.cache.hydrate": {
-   "hydrate_local": "excluded:io"
+   "source_of": "excluded:tested"
   },
   "av_driver.cache.ranged": {
    "parse_list": "excluded:tested"
@@ -1486,6 +1486,7 @@
    "entry_of": "excluded:tested"
   },
   "av_driver.errors": {
+   "as_driver_error": "excluded:tested",
    "errno_name": "excluded:tested",
    "ntstatus_name": "excluded:tested"
   },
@@ -1543,6 +1544,7 @@
    "status": "excluded:tested"
   },
   "av_driver.fs.manager": {
+   "_hold": "excluded:tested",
    "_showable": "excluded:tested",
    "mounts_path": "excluded:io",
    "open_repo": "excluded:third-party",
@@ -1660,6 +1662,13 @@
    "allowed": "spec:DriverGrants",
    "expire": "spec:DriverGrants",
    "revoke": "spec:DriverGrants"
+  },
+  "av_driver.rules.guarantee": {
+   "accepts_commit": "excluded:tested",
+   "may_fetch": "excluded:tested",
+   "missing": "excluded:tested",
+   "ready": "excluded:tested",
+   "verify_level": "excluded:tested"
   },
   "av_driver.rules.history": {
    "decode": "spec:DriverHistory",

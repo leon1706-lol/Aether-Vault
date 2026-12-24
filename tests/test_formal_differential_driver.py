@@ -593,3 +593,20 @@ def test_driver_urls_matches_the_lean_model():
         assert urls.render(got) == case["expected"]["spelled"] == text, (index, text)
     accepted = sum(c["expected"]["address"] is not None for c in cases)
     assert 500 <= accepted <= len(cases) - 500
+
+
+def test_driver_guarantee_matches_the_lean_model():
+    from av_driver.rules import guarantee
+
+    cases = load_cases("driver_guarantee")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        given, want = case["input"], case["expected"]
+        mode = given["mode"]
+        files = [(str(number), [str(p) for p in pieces]) for number, pieces in given["files"]]
+        present = [str(p) for p in given["present"]]
+        assert guarantee.may_fetch(mode) == want["fetch"], (index, given)
+        assert guarantee.accepts_commit(mode, given["verified"], given["allowed"]) == want["accepts"], (index, given)
+        assert guarantee.verify_level(mode, given["level"]) == want["level"], (index, given)
+        assert guarantee.ready(mode, [p for _n, pieces in files for p in pieces], present) == want["ready"], (index, given)
+        assert guarantee.missing(files, present) == [str(n) for n in want["missing"]], (index, given)

@@ -21,6 +21,7 @@ from av_driver.core import safemode as safemode_mod
 from av_driver.core import state as state_mod
 from av_driver.core.files import driver_home
 from av_driver.cache import warm as warm_mod
+from av_driver.cache.hydrate import source_of
 from av_driver.compute import pools as pools_mod
 from av_driver.compute import topology as topology_mod
 from av_driver.fs import learn as learn_mod
@@ -337,7 +338,7 @@ def cache_warm(repository: Any, scope: str, ref: str, paths: list[str] | None = 
     needed = warm_mod.pieces_for(snapshot, paths or (), layers or ())
     cache = open_cache()
     limits = config_mod.effective_limits(config_mod.load())
-    engine = Engine(repository.objects, cache.partial_dir(), workers=int(limits["workers"]), inflight_bytes=int(limits["inflight_mb"]) << 20,
+    engine = Engine(source_of(repository), cache.partial_dir(), workers=int(limits["workers"]), inflight_bytes=int(limits["inflight_mb"]) << 20,
                     bytes_per_second=(int(limits["bandwidth_mbps"]) * 125_000) if limits.get("bandwidth_mbps") else None)
     try:
         service = ObjectService(cache, engine, scope, MemoryCache(0))

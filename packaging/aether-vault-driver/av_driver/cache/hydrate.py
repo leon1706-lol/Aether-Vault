@@ -1,35 +1,28 @@
-"""Filling a local repository's own object store with the pieces a mount needs, like `av fetch`, so the repository stays usable
-without the Driver. Every byte comes through the verified cache first."""
+"""A local repository that lacks an object (a lazy clone, a damaged store) gets it from its registry into its own
+`.av/objects`, like `av fetch`, so the repository stays usable without the Driver."""
 from __future__ import annotations
 
-import contextlib
-import os
-import shutil
-import threading
-from collections.abc import Mapping
+from collections.abc import Iterator
 
-from av_driver.cache.service import ObjectService
-from av_driver.rules import admission
-from av_sdk.storage import LocalObjects
+from av_sdk.storage import CancelToken, LocalObjects, ObjectSource, RemoteRepository, Repository
 
 
-def hydrate_local(local: LocalObjects, service: ObjectService, pieces: Mapping[str, int], cls: int = admission.BACKGROUND) -> dict[str, int]:
-    """Copies each piece the repository lacks from the verified cache (downloading it first when needed). Existing objects are
-    never touched. Returns {"present": n, "added": n}."""
-    report = {"present": 0, "added": 0}
-    for digest, size in pieces.items():
-        target = local.local_path(digest)
-        if target.is_file():
-            report["present"] += 1
-            continue
-        target.parent.mkdir(parents=True, exist_ok=True)
-        tmp = target.with_name(target.name + f".tmp.{os.getpid()}.{threading.get_ident()}")
-        try:
-            with service.get(digest, size, cls) as lease:
-                shutil.copyfile(lease.path, tmp)
-            os.replace(tmp, target)
-        finally:
-            with contextlib.suppress(OSError):
-                tmp.unlink()
-        report["added"] += 1
-    return report
+class HydratingObjects(LocalObjects):
+    """The object store of `repository`, asked first; the registry only for what is not there. `repair_object` verifies what it
+    fetched and leaves a sound object alone. Without a registry the read fails as for any missing object."""
+
+    def __init__(self, repository: Repository) -> None:
+        super().__init__(repository.root)
+        self.repository = repository
+
+    def read(self, digest: str, start: int = 0, end: int | None = None, cancel: CancelToken | None = None) -> Iterator[bytes]:
+        if not self.has(digest):
+            self.repository.repair_object(digest)
+        yield from super().read(digest, start, end, cancel)
+
+
+def source_of(repository: Repository | RemoteRepository, network: bool = True) -> ObjectSource:
+    """Where `repository`'s objects are read from. `network=False`: only what is already on this computer."""
+    if network and isinstance(repository, Repository):
+        return HydratingObjects(repository)
+    return repository.objects
