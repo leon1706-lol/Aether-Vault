@@ -56,7 +56,7 @@ def test_branches_and_commits_that_are_not_there(repository):
         repository.point_new_branch("main", head)
     with pytest.raises(storage.StorageError, match="not in this repository"):
         repository.changed_paths(None, TIP)
-    assert repository.reconcile("nothing", head, "aside", "m").aside is False
+    assert repository.reconcile("nothing", head, "aside", "m").conflict is False
     with pytest.raises(storage.StorageError, match="not a remote"):
         storage.remote_spec("elsewhere")
 
