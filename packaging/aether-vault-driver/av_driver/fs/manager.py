@@ -400,7 +400,7 @@ class MountManager:
         record = {"id": mount_id, "path": os.path.abspath(path), "name": spec.get("name"), "labels": spec.get("labels") or [],
                   "repo": repo.get("root") or repo.get("url"), "project": repo.get("project"), "ref": ref,
                   "commit": host.snapshot.commit, "mode": mode, "adapter": adapter.name, "renamed": renamed,
-                  "limits": list(getattr(adapter, "limits", ())), "started": time.time()}
+                  "limits": list(getattr(adapter, "limits", ())), "started": time.time(), "runtime": os.getpid()}
         if layout:
             record["layout"] = layout
         if promise != guarantee.ON_DEMAND:
@@ -824,10 +824,20 @@ class MountManager:
 
 
 def release_stale(adapter: Adapter | None = None) -> list[str]:
-    """Takes down the mounts a runtime left behind when it died, so that no program waits on them. Returns their paths."""
+    """Takes down the mounts a runtime left behind when it died, so that no program waits on them. Returns their paths. A
+    runtime started in the meantime keeps its mounts, also one at the same folder."""
+    from av_driver.core.runtime import another_runtime
+
+    records = read_records()
+    kept = [record for record in records if another_runtime(int(record.get("runtime") or 0))]
+    held = {str(record.get("path", "")) for record in kept}
     released = []
-    for record in read_records():
+    for record in records:
+        if record in kept:
+            continue
         point = str(record.get("path", ""))
+        if point in held:
+            continue
         chosen = adapter or default_adapter(record.get("adapter"))
         if chosen is not None:
             try:
@@ -835,5 +845,5 @@ def release_stale(adapter: Adapter | None = None) -> list[str]:
             except (DriverError, OSError) as error:
                 print(f"release {point}: {error}", file=sys.stderr)
         released.append(point)
-    write_records([])
+    write_records(kept)
     return released

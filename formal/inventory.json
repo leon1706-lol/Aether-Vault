@@ -1550,9 +1550,11 @@
   },
   "av_driver.core.runtime": {
    "_targets": "excluded:tested",
+   "another_runtime": "excluded:io",
    "beat_path": "excluded:io",
    "clear_files": "excluded:tested",
    "detached": "excluded:io",
+   "drop_old_beats": "excluded:io",
    "ensure_runtime": "excluded:io",
    "idle_seconds": "excluded:io",
    "lock_path": "excluded:io",

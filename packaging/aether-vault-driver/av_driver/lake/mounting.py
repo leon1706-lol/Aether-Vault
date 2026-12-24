@@ -168,7 +168,7 @@ def mount(manager: Any, spec: dict[str, Any]) -> dict[str, Any]:
         record: dict[str, Any] = {"id": mount_id, "path": os.path.abspath(path), "name": spec.get("name"),
                                   "labels": spec.get("labels") or [], "repo": shown, "project": None, "ref": NOTE, "commit": "",
                                   "mode": mode, "adapter": adapter.name, "renamed": 0, "note": NOTE,
-                                  "limits": list(getattr(adapter, "limits", ())), "started": time.time()}
+                                  "limits": list(getattr(adapter, "limits", ())), "started": time.time(), "runtime": os.getpid()}
         if promise != guarantee.ON_DEMAND:
             record["guarantee"] = promise
         if offline:

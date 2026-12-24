@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 311. A quick runtime restart released the new runtime's mounts and counted a crash
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** All runtimes shared one heartbeat file, so after a stop and start within a second the old watchdog read the new runtime's beat, took the old one for dead and released every mount. The CI soak and benchmark hit it before release.
+**Fix:** One heartbeat file per runtime, and the cleanup after a crash leaves the mounts, endpoint and lock of a runtime that is alive.
+**Verification:** A restart repro in Linux mounts fails before and passes after; `tests/driver/core/test_late_cleanup.py`.
+
+---
+
 ### 310. A frozen runtime could leave a new mount stuck, and unsaved changes were unreachable after a crash
 
 **Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-24)

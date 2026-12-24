@@ -89,6 +89,11 @@ def take_lock() -> bool:
     return False  # pragma: no cover - lost the race twice in a row
 
 
+def another_runtime(pid: int) -> bool:
+    """A runtime other than this process that is still alive: its mounts and files are not left over from a crash."""
+    return pid > 0 and pid != os.getpid() and pid_alive(pid)
+
+
 class Runtime:
     def __init__(self) -> None:
         self.started = time.time()
@@ -302,6 +307,7 @@ class Runtime:
             self.server = ipc.Server(self.methods(), secret, self.touch, self.gate)
             threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.2}, daemon=True).start()
             ipc.write_endpoint(self.server.port, os.getpid(), driver_version())
+            drop_old_beats()
             self.heart = threading.Thread(target=self.beats.run, args=(self.stop,), daemon=True)
             self.heart.start()
             try:
@@ -384,12 +390,32 @@ def ensure_runtime(wait: float = 15.0) -> dict[str, Any]:
 
 
 def beat_path() -> Path:
-    return ipc.run_dir() / "heartbeat"
+    """One file per runtime: a new one must not overwrite the word with which the last one said it ended on purpose."""
+    return ipc.run_dir() / f"heartbeat-{os.getpid()}"
+
+
+def drop_old_beats(now: float | None = None, keep: float = 60.0) -> None:
+    """Heartbeat files of runtimes that are gone, once their watchdog has long read them."""
+    now = time.time() if now is None else now
+    for path in ipc.run_dir().glob("heartbeat-*"):
+        pid = path.name.partition("-")[2].partition(".")[0]
+        try:
+            if pid.isdigit() and not another_runtime(int(pid)) and now - path.stat().st_mtime > keep:
+                path.unlink()
+        except OSError:  # pragma: no cover - another starter removed it first
+            pass
 
 
 def clear_files() -> None:
-    """The endpoint and lock of a runtime that is gone."""
-    for path in (ipc.run_dir() / "endpoint.json", lock_path()):
+    """The endpoint and lock of a runtime that is gone. A late cleanup never takes those of the runtime started since."""
+    endpoint = ipc.read_endpoint()
+    try:
+        holder = int(lock_path().read_text(encoding="ascii").strip() or "0")
+    except (OSError, ValueError):
+        holder = 0
+    for path, owner in ((ipc.run_dir() / "endpoint.json", int((endpoint or {}).get("pid", 0))), (lock_path(), holder)):
+        if another_runtime(owner):
+            continue
         try:
             path.unlink()
         except OSError:
