@@ -22,6 +22,7 @@ workflows:
     live-idp: 8                   # estimated (Keycloak boot ~1min + 9 tests)
     sandbox-k8s-live: 12          # estimated (kind + Calico boot)
     driver-k8s-live: 20           # estimated (two image builds + kind)
+    driver-kmod: 30              # estimated (three kernels booted, one adapter run)
     live-idp-hosted: 6            # estimated (Okta + Entra token calls, skipped without secrets)
     opentofu: 4                   # estimated (setup + init + validate)
     server-tests-windows: 30      # observed 25min (choco ~11min + tests ~14min, 199 items) + margin

@@ -303,6 +303,84 @@ static void verity(void)
 	CHECK(umount("/mnt") == 0 && umount("/disk") == 0);
 }
 
+/* Random calls with random arguments: whatever comes in, the kernel stays sound and the tree stays readable. Paths sit
+ * against an unreadable page, so that reading one byte too many is an error. */
+static void fuzz(int calls)
+{
+	static const char alphabet[] = { 'a', 'b', '.', '.', '/', '/', 0, '\\', (char)0xc3, (char)0xbc, ' ', 'x' };
+	static const char *options[] = { "uid=0", "uid=", "uid=4294967295", "uid=-1", "uid=abc", "shared", "shared=1",
+					 "nonsense", "uid=0,uid=1,shared,shared", "" };
+	long page = sysconf(_SC_PAGESIZE);
+	char *guard = mmap(NULL, 3 * page, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+	unsigned seed = 7;
+	int dir = -1, fds[6], accepted = 0;
+
+	where = "fuzz";
+	CHECK(guard != MAP_FAILED && mprotect(guard + 2 * page, page, PROT_NONE) == 0);
+	fds[0] = open("/tmp/copy", O_RDONLY);
+	fds[1] = open("/tmp/empty", O_RDONLY);
+	fds[2] = open("/tmp", O_RDONLY);
+	fds[3] = open("/proc/cmdline", O_RDONLY);
+	fds[4] = 999;
+	fds[5] = -1;
+	CHECK(fds[0] >= 0 && fds[1] >= 0 && fds[2] >= 0);
+	for (int call = 0; call < calls; call++) {
+		if (call % 2000 == 0) {
+			if (dir >= 0) {
+				close(dir);
+				CHECK(umount("/mnt") == 0);
+			}
+			if (mount("none", "/mnt", "avfs_lite", 0, options[rand_r(&seed) % 10]))
+				CHECK(errno == EINVAL && mount("none", "/mnt", "avfs_lite", 0, "uid=0") == 0);
+			else if (access("/mnt", R_OK)) /* mounted for somebody else: start again as us */
+				CHECK(umount("/mnt") == 0 && mount("none", "/mnt", "avfs_lite", 0, "uid=0") == 0);
+			dir = open("/mnt", O_RDONLY | O_DIRECTORY);
+			CHECK(dir >= 0);
+		}
+		size_t len = rand_r(&seed) % (rand_r(&seed) % 8 ? 24 : 600);
+		char *path = guard + 2 * page - len;
+
+		for (size_t i = 0; i < len; i++)
+			path[i] = alphabet[rand_r(&seed) % sizeof(alphabet)];
+		struct avfs_add a = { .version = rand_r(&seed) % 10 ? 1 : rand_r(&seed),
+				      .flags = rand_r(&seed) % 10 ? 0 : rand_r(&seed) % 8,
+				      .backing_fd = fds[rand_r(&seed) % (rand_r(&seed) % 4 ? 2 : 6)],
+				      .path_len = rand_r(&seed) % 20 ? len : len + rand_r(&seed) % 5000,
+				      .path = rand_r(&seed) % 40 ? (uintptr_t)path : (uintptr_t)rand_r(&seed),
+				      .mtime = (int64_t)rand_r(&seed) * rand_r(&seed) - rand_r(&seed) };
+
+		a.size = a.backing_fd == fds[0] ? SIZE : 0;
+		if (rand_r(&seed) % 30 == 0)
+			a.size = (uint64_t)rand_r(&seed) << (rand_r(&seed) % 40);
+		unsigned cmd = rand_r(&seed) % 20 ? AVFS_IOC_ADD : _IOC(rand_r(&seed) % 4, 0xA7, rand_r(&seed) % 6, rand_r(&seed) % 64);
+		void *arg = rand_r(&seed) % 40 ? (void *)&a : (void *)(uintptr_t)rand_r(&seed);
+
+		if (cmd == AVFS_IOC_SEAL && rand_r(&seed) % 100)
+			continue;
+		if (ioctl(dir, cmd, arg) == 0 && cmd == AVFS_IOC_ADD)
+			accepted++;
+		if (rand_r(&seed) % 200 == 0) {
+			DIR *listing = opendir("/mnt");
+
+			CHECK(listing);
+			for (struct dirent *entry; (entry = readdir(listing));) {
+				struct stat st;
+
+				if (entry->d_name[0] != '.' || entry->d_name[1])
+					CHECK(fstatat(dirfd(listing), entry->d_name, &st, 0) == 0);
+			}
+			closedir(listing);
+		}
+	}
+	close(dir);
+	CHECK(umount("/mnt") == 0);
+	for (int i = 0; i < 4; i++)
+		close(fds[i]);
+	munmap(guard, 3 * page);
+	CHECK(accepted > 100);
+	printf("AVFS: fuzz done, %d calls, %d accepted\n", calls, accepted);
+}
+
 static volatile int stop;
 /* writers first: with readers always inside, unmounting would otherwise wait for ever */
 static pthread_rwlock_t mounted = PTHREAD_RWLOCK_WRITER_NONRECURSIVE_INITIALIZER_NP;
@@ -429,6 +507,7 @@ int main(void)
 	behaviour();
 	verity();
 	write_file("/tmp/copy", content, SIZE);
+	fuzz(200000);
 	soak(seconds);
 	where = "kernel log";
 	CHECK(syscall(SYS_delete_module, "avfs_lite", O_NONBLOCK) == 0);

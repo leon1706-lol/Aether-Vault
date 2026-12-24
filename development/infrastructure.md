@@ -681,6 +681,8 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 | Sdist compile-install smoke (Windows venv, MSVC path) | `smoke-sdist-windows` |
 | WebUI browser E2E: dashboard, weight-diff, token gate | `webui-e2e` |
 | Helm chart schema verification: `helm template \| kubeconform -strict` across 4 value permutations — NOT a real cluster deploy | `helm-lint` |
+| AV Driver on a real kind cluster: two namespaces and projects, pod and node-plugin restarts, wrong token (`scripts/csi_e2e.sh`) | `driver-k8s-live` |
+| The optional Linux module in virtual machines: two long-term kernels and the newest one with KASAN and lockdep, load cycles, refusals, fuzzing, soak, and the Driver serving through it | `driver-kmod` |
 | HA drill: real 2-replica compose topology, killed replica mid-load, webhook double-delivery + rate-limit proofs | `ha-drill` (`scripts/ha_drill.sh`) |
 | Peak-RSS budgets (`AV_MEMORY_GATE=1 tests/test_memory_gate.py`) + `scripts/rss_scoreboard.py` capture as an artifact and run-summary table — warn-only (`continue-on-error`), never a merge gate | `memory-budget` |
 | CI duration/budget dashboard, `.github/ci-budgets.yml`-driven, posts a PR comment | `ci-summary` |

@@ -717,6 +717,34 @@ jobs:
       - name: Run the Kubernetes end-to-end test
         run: bash scripts/csi_e2e.sh
 
+  # The optional Linux module: built for and booted in two long-term kernels and the newest one (a debug kernel with
+  # KASAN and lockdep), then the real Driver is run against it.
+  driver-kmod:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["debian:bookworm", "ubuntu:24.04", "fedora:latest"]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Build, boot and test the module
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          sudo chmod 666 /dev/kvm || true
+          device=""
+          if [ -e /dev/kvm ]; then device="--device /dev/kvm"; fi
+          docker run --rm $device -v "$PWD/packaging/aether-vault-kmod:/kmod:ro" "$IMAGE" sh /kmod/tests/vm/run.sh 300
+
+      - name: Serve a version through the module with the real Driver
+        if: matrix.image == 'debian:bookworm'
+        run: |
+          device=""
+          if [ -e /dev/kvm ]; then device="--device /dev/kvm"; fi
+          docker run --rm $device -v "$PWD:/src:ro" debian:trixie sh /src/packaging/aether-vault-kmod/tests/vm/adapter.sh
+
   # Hosted identity providers (Okta, Microsoft Entra ID). Runs only when a tenant's secrets are configured; without
   # them the job passes with a warning instead of failing, so a fork or a fresh clone stays green.
   live-idp-hosted:
@@ -1944,6 +1972,7 @@ jobs:
       - live-idp
       - opentofu
       - driver-k8s-live
+      - driver-kmod
       - server-tests-windows
       - e2e-suite
       - chaos-drills

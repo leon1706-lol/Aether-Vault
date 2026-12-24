@@ -3,12 +3,22 @@
 # kernel, boots the kernel in QEMU and runs avfs_test.c as init. Usage: run.sh [soak seconds]
 set -eu
 seconds=${1:-20}
-export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq >/dev/null
-if grep -q '^ID=ubuntu' /etc/os-release; then image=linux-image-generic headers=linux-headers-generic
-else image=linux-image-amd64 headers=linux-headers-amd64; fi
-apt-get install -y -qq --no-install-recommends $image $headers make gcc libc6-dev qemu-system-x86 cpio e2fsprogs kmod zstd xz-utils >/dev/null 2>&1
-version=$(ls /lib/modules | sort -V | tail -1)
+if command -v dnf >/dev/null; then
+	# Fedora's debug kernel is built with KASAN and lockdep
+	dnf install -y -q kernel-debug-core kernel-debug-modules-core kernel-debug-devel make gcc glibc-static qemu-system-x86-core cpio e2fsprogs kmod zstd xz >/dev/null 2>&1
+	version=$(ls /lib/modules | grep debug | sort -V | tail -1)
+	image=/lib/modules/$version/vmlinuz
+	memory=4096
+else
+	export DEBIAN_FRONTEND=noninteractive
+	apt-get update -qq >/dev/null
+	if grep -q '^ID=ubuntu' /etc/os-release; then packages="linux-image-generic linux-headers-generic"
+	else packages="linux-image-amd64 linux-headers-amd64"; fi
+	apt-get install -y -qq --no-install-recommends $packages make gcc libc6-dev qemu-system-x86 cpio e2fsprogs kmod zstd xz-utils >/dev/null 2>&1
+	version=$(ls /lib/modules | sort -V | tail -1)
+	image=/boot/vmlinuz-$version
+	memory=2048
+fi
 work=$(mktemp -d)
 cp -r /kmod/src /kmod/tests "$work/"
 make -s -C /lib/modules/$version/build M="$work/src" modules >/dev/null
@@ -60,8 +70,11 @@ done
 (cd "$root" && find . | cpio -o -H newc --quiet) > "$work/initrd"
 accel=tcg; [ -w /dev/kvm ] && accel=kvm
 echo "kernel $version, accel $accel"
-timeout $((seconds + 1500)) qemu-system-x86_64 -accel $accel -cpu max -smp 4 -m 2048 -nographic -no-reboot \
-	-kernel "/boot/vmlinuz-$version" -initrd "$work/initrd" -drive file="$work/disk.img",format=raw,if=virtio \
+for config in "/lib/modules/$version/config" "/boot/config-$version"; do
+	[ -f "$config" ] && grep -E "^CONFIG_(KASAN|LOCKDEP|PROVE_LOCKING|DEBUG_ATOMIC_SLEEP)=y" "$config" | tr '\n' ' ' && echo && break
+done
+timeout $((seconds + 1500)) qemu-system-x86_64 -accel $accel -cpu max -smp 4 -m $memory -nographic -no-reboot \
+	-kernel "$image" -initrd "$work/initrd" -drive file="$work/disk.img",format=raw,if=virtio \
 	-append "console=ttyS0 panic=-1 loglevel=4 avfs.seconds=$seconds" 2>&1 | tee "$work/console" | grep -aE "AVFS|BUG|Oops|WARNING|Call Trace|panic|KASAN|possible circular|unable to handle" || true
 grep -aq "AVFS: PASS" "$work/console"
 ! grep -aqE "BUG:|Oops|WARNING: |Kernel panic|KASAN|possible circular locking|possible recursive locking" "$work/console"
