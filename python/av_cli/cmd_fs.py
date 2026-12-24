@@ -230,13 +230,58 @@ def fs_status(target) -> None:
     _show({"mounts": data}, "fs status", lines)
 
 
+def _attach(document: dict, root: str | None, run_id: str) -> dict:
+    """Stores the receipt as `receipts/<run>.json` in the mounted repository and commits it under the run."""
+    import json as _json
+    import os as _os
+    from pathlib import Path
+
+    from .core import commit_scoped_paths
+
+    if not root or not _os.path.isdir(_os.path.join(root, ".av")):
+        fail(None, "validation", "attaching needs a mount of a local repository")
+    name = "".join(c if c.isalnum() or c in "-_" else "-" for c in run_id)
+    target = Path(root) / "receipts" / f"{name}.json"
+    target.parent.mkdir(exist_ok=True)
+    target.write_text(_json.dumps(document, indent=2, sort_keys=True), encoding="utf-8", newline="\n")
+    commit = commit_scoped_paths(Path(root), [f"receipts/{name}.json"], f"receipt: {run_id}", tags=("receipt",),
+                                 run_id=run_id, result_sink=lambda _result: None)
+    return {"run": run_id, "path": f"receipts/{name}.json", "commit": commit}
+
+
+@fs.command("plan")
+@click.option("--repo", default=".", show_default=True, help="A local folder, remote://NAME, or remote://REMOTE/NAME.")
+@click.option("--ref", default=None, help="Branch, tag or commit. Default: HEAD of a local folder, main of a registry project.")
+@click.option("--path", "paths", multiple=True, help="Only these files or folders (globs allowed).")
+def fs_plan(repo: str, ref: str | None, paths: tuple) -> None:
+    """Say what a mount or warm-up would download; nothing is fetched."""
+    from .driver_repo import open_spec
+
+    api = require_driver()
+
+    def run():
+        repository, scope = open_spec(repo)
+        try:
+            return api.cache_plan(repository, scope, ref or ("main" if repo.startswith("remote://") else "HEAD"), list(paths))
+        finally:
+            close = getattr(repository, "close", None)
+            if close:
+                close()
+
+    data = _guard(run)
+    _show(data, "fs plan", [f"{data['commit'][:12]}: {data['files']} files, {data['bytes']} bytes in {data['pieces']} pieces.",
+                            f"Already here: {data['cached_pieces']} cached, {data['local_pieces']} in the repository. "
+                            f"To download: {data['download_bytes']} bytes."])
+
+
 @fs.command("receipt")
 @click.argument("target")
 @click.argument("file", required=False)
 @click.option("--output-file", "-o", "out", default=None, help="Write the receipt to this file.")
 @click.option("--sign", is_flag=True, help="Fail when the repository has no signing key (it is signed anyway when there is one).")
 @click.option("--repo", default=None, help="With verify: the repository to check the files against.")
-def fs_receipt(target, file, out, sign, repo) -> None:
+@click.option("--attach-run", "run_id", default=None, metavar="ID", help="Commit the receipt under this run (AV Main).")
+def fs_receipt(target, file, out, sign, repo, run_id) -> None:
     """Write down what a mount served: `av fs receipt PATH`, or check one: `av fs receipt verify FILE`."""
     api = require_driver()
     import json as _json
@@ -252,6 +297,10 @@ def fs_receipt(target, file, out, sign, repo) -> None:
         return
     if file:
         fail(None, "validation", "use: av fs receipt PATH, or av fs receipt verify FILE")
+    if run_id:
+        from .core import require_main
+
+        require_main("Attaching a receipt to a run", "fs receipt", "av fs receipt PATH -o FILE writes it to a file.")
     document = _guard(lambda: api.receipt(target))
     root = document.get("repository")
     if root and _os.path.isdir(root) and "signature" not in document:
@@ -265,6 +314,8 @@ def fs_receipt(target, file, out, sign, repo) -> None:
     if out:
         with open(out, "w", encoding="utf-8", newline="\n") as handle:
             _json.dump(document, handle, indent=2, sort_keys=True)
+    if run_id:
+        document = {**document, "attached": _attach(document, root, run_id)}
     lines = [f"{f['read']:<7} {f['path']}  {f['hash'][:12]}" for f in document["files"]] or ["Nothing has been read."]
     lines.append("signed" if "signature" in document else "not signed")
     _show(document, "fs receipt", lines)

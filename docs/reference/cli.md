@@ -1676,6 +1676,8 @@ Options:
                           `--decompress`.
   --author TEXT           Name recorded as the author of commits in this repo (AV_AUTHOR overrides
                           it; default: anonymous).
+  --blocklists [on|off]   Store 1 MiB block checksums for large files, so a part can be verified on
+                          its own (default: on).
   --help                  Show this message and exit.
 ```
 
@@ -2065,6 +2067,7 @@ Options:
 Commands:
   access        What each agent may do.
   agent         Agents that may use mounts, each with its own token.
+  benchmark     Read the same data five ways: local files, SDK, full download, mount with an...
   cache         The verified object cache.
   capabilities  What AV Driver can do here, by layer: the Driver, the edition, this repository...
   configure     Choose a profile or set single limits.
@@ -2074,6 +2077,7 @@ Commands:
   enable        Enable AV Driver, or only the named modules.
   explorer      Entries in the file manager's right-click menu (opt-in, only for you).
   fabric        One cache across a group of computers.
+  fs            How the filesystem part sees stored files.
   hardware      Show this machine's processor, memory and graphics card, and what AV Driver...
   install       Install AV Driver.
   job           Sealed job inputs: pin the exact files, run against them, and check afterwards...
@@ -2223,6 +2227,27 @@ Usage: av driver agent revoke [OPTIONS] NAME
 
 Options:
   --help  Show this message and exit.
+```
+
+### `av driver benchmark`
+
+Edition: AV Lite
+
+```text
+Usage: av driver benchmark [OPTIONS]
+
+  Read the same data five ways: local files, SDK, full download, mount with an empty and with a warm
+  cache.
+
+  Uses a scratch repository and a Driver folder of its own; your cache and mounts are not touched.
+
+Options:
+  --quick               A small data set and 3 runs: a check, not a result to publish.
+  --runs INTEGER RANGE  Runs per measurement (default 10, quick 3).  [x>=1]
+  --save-json FILE      Keep every raw value in this file.
+  --markdown FILE       Write the tables to this file.
+  --budgets FILE        Fail when a budget of this file is missed.
+  --help                Show this message and exit.
 ```
 
 ### `av driver cache`
@@ -2688,6 +2713,37 @@ Usage: av driver fabric token [OPTIONS]
 
 Options:
   --help  Show this message and exit.
+```
+
+### `av driver fs`
+
+Edition: AV Lite
+
+```text
+Usage: av driver fs [OPTIONS] COMMAND [ARGS]...
+
+  How the filesystem part sees stored files.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  inspect  Say how one file of a version is stored and what can be read without the rest of it.
+```
+
+#### `av driver fs inspect`
+
+Edition: AV Lite
+
+```text
+Usage: av driver fs inspect [OPTIONS] PATH
+
+  Say how one file of a version is stored and what can be read without the rest of it.
+
+Options:
+  --repo TEXT  A local folder or remote://NAME.  [default: .]
+  --ref TEXT   Branch, tag or commit. Default: HEAD of a local folder, main of a registry project.
+  --help       Show this message and exit.
 ```
 
 ### `av driver hardware`
@@ -4017,6 +4073,7 @@ Commands:
   discard        Throw away an overlay's changes.
   mount          Mount a version of a repository (or other data) at PATH, as an ordinary folder.
   mounts         List the mounts that are active now.
+  plan           Say what a mount or warm-up would download; nothing is fetched.
   provenance     Show which commit and pieces a mounted file came from, and which were verified.
   receipt        Write down what a mount served: `av fs receipt PATH`, or check one: `av fs...
   refresh        Look the ref (or the source's listing) up again.
@@ -4152,6 +4209,22 @@ Options:
   --help  Show this message and exit.
 ```
 
+### `av fs plan`
+
+Edition: AV Lite
+
+```text
+Usage: av fs plan [OPTIONS]
+
+  Say what a mount or warm-up would download; nothing is fetched.
+
+Options:
+  --repo TEXT  A local folder, remote://NAME, or remote://REMOTE/NAME.  [default: .]
+  --ref TEXT   Branch, tag or commit. Default: HEAD of a local folder, main of a registry project.
+  --path TEXT  Only these files or folders (globs allowed).
+  --help       Show this message and exit.
+```
+
 ### `av fs provenance`
 
 Edition: AV Lite
@@ -4179,6 +4252,7 @@ Options:
   --sign                  Fail when the repository has no signing key (it is signed anyway when
                           there is one).
   --repo TEXT             With verify: the repository to check the files against.
+  --attach-run ID         Commit the receipt under this run (AV Main).
   --help                  Show this message and exit.
 ```
 

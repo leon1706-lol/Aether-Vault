@@ -15,3 +15,13 @@ saved in `~/.aether-vault/driver/config.json` (`AV_DRIVER_HOME` moves the folder
 `av driver modules` lists the modules. `core`, `io` and `security` are required; `cache`, `data`, `fs`, `compute`, `accel`,
 `container`, `peer` and `fabric` can each be off. Without `cache`, verified pieces live in a temporary folder that goes with
 the mount.
+
+## Portable processor kernels only
+
+`AV_DRIVER_CPU=scalar` uses the portable kernels and one hashing thread instead of what tuning chose. Use it to rule the
+fast kernels out when results look wrong.
+
+## Block checksums
+
+`av config --blocklists off` stops new commits of this repository from storing the 1 MiB block checksums of large files.
+Those files are then downloaded whole before the first byte can be read.

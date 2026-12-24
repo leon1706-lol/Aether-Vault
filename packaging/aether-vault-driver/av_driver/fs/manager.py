@@ -190,6 +190,7 @@ class Mounted:
         self.thread: threading.Thread | None = None
         self.error: BaseException | None = None
         self.ready = threading.Event()
+        self.abandoned = False  # given up on while still coming up: it is taken down the moment it arrives
         self.normal: tuple[int, int] | None = None  # (read-ahead, memory cache) while quiet mode lowers them
 
 
@@ -246,6 +247,7 @@ class MountManager:
             return mounting.mount(self, spec)
         path = str(spec["path"])
         repo = spec["repo"]
+        self._not_over_own_mount(path, spec.get("name"))
         problem = mountpoint.problem(path, repo.get("root") if repo.get("kind") == "local" else None)
         if problem:
             raise DriverError("mountpoint_invalid", problem)
@@ -481,9 +483,16 @@ class MountManager:
         """Starts the adapter's thread and returns once the folder is there, or raises after taking everything down."""
         record, path = mounted.record, mounted.record["path"]
 
+        def up() -> None:
+            with self._lock:
+                mounted.ready.set()
+                late = mounted.abandoned
+            if late:  # from another thread: this one is the filesystem driver's own
+                threading.Thread(target=mounted.adapter.unmount, args=(path,), daemon=True).start()
+
         def run() -> None:
             try:
-                mounted.adapter.serve(mounted.host, path, mounted.ready.set)
+                mounted.adapter.serve(mounted.host, path, up)
             except BaseException as exc:  # reported to the caller waiting below, or logged if the mount was already up
                 mounted.error = exc
             finally:
@@ -498,13 +507,26 @@ class MountManager:
         if mounted.error is not None or not mounted.thread.is_alive():
             self._cleanup(mounted)
             raise DriverError("mount_failed", f"could not mount {path}: {mounted.error or 'the adapter ended at once'}")
-        if not mounted.ready.is_set():
+        with self._lock:
+            mounted.abandoned = not mounted.ready.is_set()
+        if mounted.abandoned:
             self.unmount(record["id"])
             raise DriverError("mount_failed", f"{path} did not become ready in {self._wait:.0f}s")
 
     def listed(self, record: dict[str, Any]) -> dict[str, Any]:
         write_records([r for r in read_records() if r["path"] != record["path"]] + [record])
         return record
+
+    def _not_over_own_mount(self, path: str, name: str | None = None) -> None:
+        """Must run before anything looks into `path`: listing a folder this process serves stalls every request it has."""
+        wanted = os.path.normcase(os.path.abspath(path))
+        with self._lock:
+            for mounted in self._mounted.values():
+                held = os.path.normcase(os.path.abspath(mounted.record["path"]))
+                if wanted == held or (name and mounted.record.get("name") == name):
+                    raise DriverError("name_conflict", f"{name or path} is already mounted")
+                if wanted.startswith(held + os.sep):
+                    raise DriverError("mountpoint_invalid", f"{path} is inside the mount at {mounted.record['path']}")
 
     def refusals(self, spec: dict[str, Any]) -> Adapter:
         """What every kind of mount checks first; returns the adapter that will serve it."""

@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from av_driver.cache.memory import MemoryCache
+from tests.driver.listing import listdir
 from av_driver.cache.service import ObjectService
 from av_driver.cache.store import Cache
 from av_driver.errors import DriverError
@@ -169,7 +170,7 @@ def test_a_real_checkpoint_folder(repository, tmp_path):  # noqa: F811
     assert "step.bin" in committed_files(root, storage.open_repository(root).branches()["training/run-7"])
     manager.mount(spec)
     try:
-        assert sorted(os.listdir(point)) == ["half.tmp", "step.bin", "sub"]
+        assert listdir(point) == ["half.tmp", "step.bin", "sub"]
     finally:
         manager.unmount_all()
 

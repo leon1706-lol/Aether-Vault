@@ -32,3 +32,32 @@ Not measured here: Apple MPS and Intel XPU (through PyTorch, preview), direct st
 | `safetensors.torch.save_file` | 606 to 672 ms | not committed |
 
 When the card has no room for a second copy the values go to pinned memory and the pause was 130 to 140 ms.
+
+## Mounts (2026-12-24, quick data set: 200 files of 4 KiB, 32 MiB, 8 tensors of 2 MiB)
+
+AV Driver 1.0.0, Windows-11-10.0.26300-SP0, 3 runs, median ± median deviation, mixed order, quick data set. "Empty cache" means the Driver's own caches; the operating system may still hold the files.
+
+| Throughput, MB/s | many small files | one large file | safetensors file |
+|---|---|---|---|
+| Plain local files | 11.511 ± 0.291 | 4209.25 ± 109.157 | 3473.46 ± 38.754 |
+| SDK | 9.053 ± 0.221 | 3486.83 ± 273.616 | 2539.79 ± 293.637 |
+| Full download, then read | 1.782 ± 0.007 | 555.028 ± 11.191 | 472.539 ± 10.225 |
+| Mount, empty cache | 0.327 ± 0.03 | 263.771 ± 0.402 | 205.012 ± 0.097 |
+| Mount, warm cache | 4.138 ± 0.062 | 829.301 ± 21.364 | 778.021 ± 13.399 |
+
+| Measure | Value |
+|---|---|
+| Time to mount | 663.646 ms ± 5.028 |
+| First byte, plain local files | 0.174 ms ± 0.046 |
+| First byte, mount, empty cache | 59.73 ms ± 28.111 |
+| Random 4 KiB read, plain local files | 0.004 ms ± 0 |
+| Random 4 KiB read, mount, warm cache | 0.215 ms ± 0.005 |
+| Small files per second, 1 readers | 91.182 ± 0.458 |
+| Small files per second, 4 readers | 1847.96 ± 3.344 |
+| Small files per second, 16 readers | 1882.69 ± 39.285 |
+| `av version` with the Driver idle | 118.637 ms ± 0.542 |
+| `av status` with the Driver idle | 132.765 ms ± 3.18 |
+
+Rounds so far, one large file through a warm mount: 376 MB/s with an index write on every read, 829 MB/s with the writes
+batched. The goal of 50% of local speed on Windows is **not** reached (20%). Small files with one reader pay for the first
+open of each file; the 4 and 16 reader rows run after it and are served by Windows' own cache.

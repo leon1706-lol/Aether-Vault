@@ -1994,7 +1994,7 @@ def _attach_blocklists(repo_root: Path, fpath: Path, file_hash: str, size: int, 
     Chunks are at most 8 MiB and never get a list."""
     from . import blocklist
 
-    if chunks:
+    if chunks or load_config(repo_root).get("blocklists") == "off":
         return None
     if layers:
         offset = 0

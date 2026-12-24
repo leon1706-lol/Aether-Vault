@@ -28,7 +28,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 # full (name, subcommand, ...) tuple for finer-grained exemption within one group.
 _LEAKAGE_EXEMPT = {"watch", "test", "benchmark", "prove", "webui", "import-lightning",
                     "import-transformers", "import-mlflow", "import-pytorch",
-                    ("daemon", "start"), ("daemon", "restart")}
+                    ("daemon", "start"), ("daemon", "restart"),
+                    ("driver", "benchmark")}  # minutes of real reading; its envelope: tests/driver/performance
 
 
 def _iter_command_paths():

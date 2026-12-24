@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
+from av_driver.core import trace
 from av_driver.errors import DriverError
 from av_driver.rules import cacheindex, eviction, grants, protect, verifylevel
 
@@ -91,6 +92,7 @@ class Lease:
         self.close()
 
 
+FLUSH_SECONDS, FLUSH_ENTRIES = 2.0, 256
 ROLLING = "#limit:"  # a mount's or workload's own reader: at its cap it drops its oldest entries instead of being refused
 
 
@@ -108,6 +110,9 @@ class Cache:
         self._storing = [threading.Lock() for _ in range(64)]  # one writer per object; different objects hash side by side
         self._leases: dict[str, int] = {}
         self._checked: set[str] = set()
+        #: digest -> [last read, reads] not yet in the index: writing on every read cost more than the read itself
+        self._touched: dict[str, list[float]] = {}
+        self._flushed = clock()
         self.root.mkdir(parents=True, exist_ok=True)
         for sub in ("objects", "partial", "quarantine"):
             (self.root / sub).mkdir(exist_ok=True)
@@ -194,7 +199,9 @@ class Cache:
 
     def _store(self, source: Path, digest: str, scope: str, ttl: int, move: bool) -> Path:
         target = self.path_of(digest)
-        if _hash_file(source) != digest:
+        got = _hash_file(source)
+        trace.emit("arrive", digest, got)
+        if got != digest:
             raise DriverError("integrity_failed", f"object {digest[:12]} does not match its hash")
         size = source.stat().st_size
         with self._lock:
@@ -255,7 +262,12 @@ class Cache:
             if not self._trusted(digest, path, row):
                 self._quarantine(digest, path)
                 return None
-            self._db.execute("update objects set atime=?, hits=hits+1 where digest=?", (self._clock(), digest))
+            trace.emit("serve", digest)
+            now = self._clock()
+            seen = self._touched.setdefault(digest, [now, 0])
+            seen[0], seen[1] = now, seen[1] + 1
+            if now - self._flushed >= FLUSH_SECONDS or len(self._touched) >= FLUSH_ENTRIES:
+                self._flush()
             self._leases[digest] = self._leases.get(digest, 0) + 1
             return Lease(self, digest, path)
 
@@ -265,14 +277,30 @@ class Cache:
             return False
         level = verifylevel.effective(_LEVEL[self.verify], 0, 0)
         if not verifylevel.must_verify(level, False, digest in self._checked, info.st_mtime_ns == row[1]):
+            if digest not in self._checked:
+                trace.emit("trust", digest)
             return True
-        ok = _hash_file(path) == digest
+        got = _hash_file(path)
+        trace.emit("arrive", digest, got)
+        ok = got == digest
         if ok:
             self._checked.add(digest)
         return ok
 
+    def _flush(self) -> None:
+        """Puts the remembered reads into the index, in one transaction. Losing them in a crash only ages the entries."""
+        with self._lock:
+            pending, self._touched, self._flushed = self._touched, {}, self._clock()
+            if not pending:
+                return
+            self._db.execute("begin")
+            for digest, (atime, reads) in pending.items():
+                self._db.execute("update objects set atime=?, hits=hits+? where digest=?", (atime, int(reads), digest))
+            self._db.execute("commit")
+
     def _forget(self, digest: str) -> None:
         """The object is gone from disk: its row and every grant for it go too, so nobody is told it is cached."""
+        trace.emit("evict", digest)
         self._db.execute("delete from objects where digest=?", (digest,))
         self._db.execute("delete from grants where digest=?", (digest,))
 
@@ -318,6 +346,7 @@ class Cache:
         entries read repeatedly (segmented LRU: a one-time scan cannot push out a shard that is used again and again), oldest
         first. Pinned and leased entries are never dropped."""
         with self._lock:
+            self._flush()
             rows_pins = self._db.execute("select digest, expires from pins").fetchall()
             holds = [(_FOREVER if expires is None else expires, False, i) for i, (_d, expires) in enumerate(rows_pins)]
             pinned = {rows_pins[i][0] for i in protect.kept(int(self._clock()), holds)}
@@ -333,6 +362,7 @@ class Cache:
     def _trim(self, scope: str, target: int) -> bool:
         """Drops the scope's own oldest entries until it holds at most `target`; pinned and open ones stay. The bytes stay in
         the cache while another scope has a right to them."""
+        self._flush()
         rows_pins = self._db.execute("select digest, expires from pins").fetchall()
         holds = [(_FOREVER if expires is None else expires, False, i) for i, (_d, expires) in enumerate(rows_pins)]
         pinned = {rows_pins[i][0] for i in protect.kept(int(self._clock()), holds)}
@@ -390,6 +420,8 @@ class Cache:
 
     def close(self) -> None:
         with self._lock:
+            with contextlib.suppress(sqlite3.Error):
+                self._flush()
             self._db.close()
 
     @contextlib.contextmanager

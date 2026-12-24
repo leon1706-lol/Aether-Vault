@@ -96,6 +96,7 @@ def mount(manager: Any, spec: dict[str, Any]) -> dict[str, Any]:
     mode = str(spec.get("mode", "read-only"))
     promise = str(spec.get("guarantee") or guarantee.ON_DEMAND)
     env = {str(k): str(v) for k, v in (spec.get("env") or {}).items()}
+    manager._not_over_own_mount(path, spec.get("name"))
     problem = mountpoint.problem(path, None)
     if problem:
         raise DriverError("mountpoint_invalid", problem)

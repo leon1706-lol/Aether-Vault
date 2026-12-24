@@ -19,6 +19,7 @@ from av_driver.errors import DriverError  # noqa: E402
 from av_driver.fs.adapters import windows  # noqa: E402
 from av_driver.fs.adapters.windows import DokanAdapter  # noqa: E402
 from av_driver.fs.manager import MountManager  # noqa: E402
+from tests.driver.listing import listdir  # noqa: E402
 
 
 @pytest.fixture
@@ -42,7 +43,7 @@ def digest(path):
 def test_read_only_mount_reads_exactly_the_commit(project):
     manager, repo, point = project
     manager.mount({"path": str(point), "repo": {"kind": "local", "root": str(repo)}, "name": "ro"})
-    assert sorted(os.listdir(point)) == ["a.txt", "sub"]
+    assert listdir(point) == ["a.txt", "sub"]
     assert open(point / "a.txt", "rb").read() == b"hello vault\n"
     assert digest(point / "sub" / "big.dat") == digest(repo / "sub" / "big.dat")
     assert os.path.getsize(point / "sub" / "big.dat") == 3_000_000
@@ -75,7 +76,7 @@ def test_overlay_mount_edits_and_commits(project):
     assert manager.diff("rw") == {"added": ["new.txt", "sub/renamed.dat"], "modified": ["a.txt"], "removed": ["sub/big.dat"]}
     done = manager.commit("rw", "from windows", "ovl")
     assert manager.diff("rw") == {"added": [], "modified": [], "removed": []}
-    assert sorted(os.listdir(point)) == ["a.txt", "new.txt", "sub"] and open(point / "new.txt", "rb").read() == b"created on windows"
+    assert listdir(point) == ["a.txt", "new.txt", "sub"] and open(point / "new.txt", "rb").read() == b"created on windows"
     assert (repo / "a.txt").read_bytes() == b"hello vault\n" and done["branch"] == "ovl"
     manager.unmount("rw")
 
@@ -104,7 +105,7 @@ def test_names_windows_cannot_show_fail_the_mount_or_are_renamed(project):
         with pytest.raises(DriverError):
             manager.mount({**spec, "mode": "overlay", "rename_conflicts": True})
         done = manager.mount({**spec, "rename_conflicts": True})
-    assert done["renamed"] == 2 and sorted(os.listdir(point)) == ["A.TXT", "a (2).txt", "nul_"]
+    assert done["renamed"] == 2 and listdir(point) == ["A.TXT", "a (2).txt", "nul_"]
     assert open(point / "nul_", "rb").read() == b"hello vault\n"
     manager.unmount("odd")
 

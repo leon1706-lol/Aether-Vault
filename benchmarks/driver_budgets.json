@@ -1,0 +1,10 @@
+{
+  "machine": "AMD Ryzen 9 9950X3D, 32 GB DDR5-6000, NVMe, Windows 11, Dokany",
+  "budgets": {
+    "mount_ms": 1500,
+    "idle_version_ms": 250,
+    "idle_status_ms": 300,
+    "mount_warm_share_of_local": 0.15,
+    "mount_cold_share_of_local": 0.04
+  }
+}

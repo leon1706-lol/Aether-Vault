@@ -13,6 +13,36 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 302. Mounting over an existing mount stalled the whole Driver for 30 s
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** CPython lists a folder without releasing the interpreter lock, so when the runtime checked whether a mount point was empty and it was one of its own mounts, no request could be answered until Dokany gave up. It also made tests slow and left test mounts behind. Found before release.
+**Fix:** A path that is, or lies inside, a mount of this runtime is refused by name before anything looks into it; tests list mounts from another process.
+**Verification:** `tests/driver/filesystem/test_manager.py::test_a_folder_of_this_process_is_never_looked_into_again`; no test mount was left after the filesystem tests.
+
+---
+
+### 301. Every read of a mount wrote to the cache index
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** Each read updated the entry's last-read time in SQLite, which was 70% of the time of a 1 MiB read. Found by the first Driver benchmark, before release.
+**Fix:** Reads are remembered and written together every 2 s or 256 objects, and before eviction and close. Revoking a right is still written at once.
+**Verification:** The profiled 96 MiB read fell from 230 ms to 61 ms; `tests/driver/cache` checks the eviction order.
+
+---
+
+### 300. A Windows mount that came up after the wait was left behind
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** When a mount was not ready in time, it was taken down before Dokany had created it; the folder appeared later with no owner. Found before release, while looking into test mounts left behind; whether it caused those is not shown.
+**Fix:** The abandoned mount is marked and taken down the moment it arrives.
+**Verification:** `tests/driver/filesystem/test_manager.py::test_a_mount_that_arrives_after_it_was_given_up_is_taken_down`.
+
+---
+
 ### 299. A branch with a slash was pushed under its last part
 
 **Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-24)

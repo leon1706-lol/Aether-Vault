@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import threading
+from unittest import mock
 from dataclasses import replace
 
 import pytest
@@ -113,6 +114,50 @@ def test_an_adapter_that_never_becomes_ready_times_out(home, repo):
     assert caught.value.reason == "mount_failed" and "ready" in str(caught.value)
     for event in adapter.stop.values():
         event.set()
+
+
+def test_a_mount_that_arrives_after_it_was_given_up_is_taken_down(home, repo):
+    """The filesystem driver may finish long after the wait; nothing then would own that folder."""
+    released, gone = threading.Event(), threading.Event()
+
+    class Late(FakeAdapter):
+        def serve(self, host, point, ready):
+            self.hosts[point], self.stop[point] = host, threading.Event()
+            released.wait(20)
+            ready()  # the folder appears now
+            self.stop[point].wait(20)
+            gone.set()
+
+        def unmount(self, point):
+            self.unmounted.append(point)
+            if released.is_set():  # before that there is nothing to remove
+                self.stop[point].set()
+
+    adapter = Late()
+    manager = MountManager(adapter, wait=0.3)
+    threading.Timer(1.0, released.set).start()
+    with mock.patch.object(manager_mod.threading.Thread, "join", lambda self, timeout=None: None):
+        with pytest.raises(DriverError):
+            manager.mount(spec(home, repo))
+    assert gone.wait(10), "the late mount stayed up"
+    assert len(adapter.unmounted) >= 2 and manager.count() == 0
+
+
+def test_a_folder_of_this_process_is_never_looked_into_again(home, repo, monkeypatch):
+    """Listing a folder the same process serves stalls all of its requests, so it is refused by path alone."""
+    manager = MountManager(FakeAdapter(), wait=1)
+    first = spec(home, repo)
+    manager.mount(first)
+    monkeypatch.setattr(manager_mod.mountpoint, "problem", lambda *a: pytest.fail("the mounted folder was looked into"))
+    for again, reason in (({**first, "name": "other"}, "name_conflict"),
+                          ({**first, "path": os.path.join(first["path"], "sub"), "name": "third"}, "mountpoint_invalid")):
+        with pytest.raises(DriverError) as caught:
+            manager.mount(again)
+        assert caught.value.reason == reason
+    with pytest.raises(DriverError) as caught:
+        manager.mount({**first, "path": first["path"] + "x"})  # the same name elsewhere
+    assert caught.value.reason == "name_conflict"
+    manager.unmount_all()
 
 
 def test_refusals_before_anything_is_opened(home, repo, monkeypatch):

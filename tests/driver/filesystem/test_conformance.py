@@ -18,6 +18,7 @@ from click.testing import CliRunner
 
 from av_cli.main import cli
 from av_driver.fs.adapters import default_adapter
+from tests.driver.listing import listdir, walk_files
 from av_driver.fs.manager import MountManager
 
 ADAPTERS = [name for name in ("fuse3", "dokany", "projfs") if default_adapter(name) is not None]
@@ -98,9 +99,7 @@ def read(path) -> bytes:
 
 def test_every_file_is_listed_with_its_size_and_exact_content(mounted):
     _manager, point, files, _repo = mounted
-    found = {os.path.relpath(os.path.join(base, name), point).replace(os.sep, "/")
-             for base, _dirs, names in os.walk(point) for name in names}
-    assert found == set(files)
+    assert set(walk_files(point)) == set(files)
     for name, data in files.items():
         assert os.stat(point / name).st_size == len(data), name
         assert read(point / name) == data, name
@@ -242,7 +241,7 @@ def test_projfs_leaves_only_what_programs_put_there(committed, tmp_path_factory,
     assert read(point / "many" / "0004.txt") == files["many/0004.txt"]
     (point / "many" / "mine.txt").write_bytes(b"mine")
     manager.unmount("p")
-    assert os.listdir(point) == ["many"] and os.listdir(point / "many") == ["mine.txt"]
+    assert listdir(point) == ["many"] and listdir(point / "many") == ["mine.txt"]
     os.remove(point / "many" / "mine.txt")
     os.rmdir(point / "many")
     manager.mount(spec)  # the folder can be used again

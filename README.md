@@ -52,7 +52,7 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 | At a glance | Count | Where to look |
 |---|---|---|
 | Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->53<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
-| Commands / exit codes | <!--fact:cli.commands-->469<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
+| Commands / exit codes | <!--fact:cli.commands-->472<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
 | Published JSON schemas | <!--fact:schemas.count-->22<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
 | Test files | <!--fact:tests.files-->353<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
 | Formal specs / theorems | <!--fact:formal.specs-->105<!--/fact--> / <!--fact:formal.theorems-->783<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
@@ -891,6 +891,7 @@ Optional AV Driver: open any version as a folder, with a shared verified cache. 
 
 - **`access`:** What each agent may do.
 - **`agent`:** Agents that may use mounts, each with its own token.
+- **`benchmark`:** Read the same data five ways: local files, SDK, full download, mount with an empty and with a warm cache.
 - **`cache`:** The verified object cache.
 - **`capabilities`:** What AV Driver can do here, by layer: the Driver, the edition, this repository and its remote.
 - **`configure`:** Choose a profile or set single limits.
@@ -900,6 +901,7 @@ Optional AV Driver: open any version as a folder, with a shared verified cache. 
 - **`enable`:** Enable AV Driver, or only the named modules.
 - **`explorer`:** Entries in the file manager's right-click menu (opt-in, only for you).
 - **`fabric`:** One cache across a group of computers.
+- **`fs`:** How the filesystem part sees stored files.
 - **`hardware`:** Show this machine's processor, memory and graphics card, and what AV Driver uses them for.
 - **`install`:** Install AV Driver.
 - **`job`:** Sealed job inputs: pin the exact files, run against them, and check afterwards what was read.
@@ -1003,6 +1005,7 @@ Mount a version of a repository as a folder (AV Driver).
 - **`discard`:** Throw away an overlay's changes.
 - **`mount`:** Mount a version of a repository (or other data) at PATH, as an ordinary folder.
 - **`mounts`:** List the mounts that are active now.
+- **`plan`:** Say what a mount or warm-up would download; nothing is fetched.
 - **`provenance`:** Show which commit and pieces a mounted file came from, and which were verified.
 - **`receipt`:** Write down what a mount served: `av fs receipt PATH`, or check one: `av fs receipt verify FILE`.
 - **`refresh`:** Look the ref (or the source's listing) up again.

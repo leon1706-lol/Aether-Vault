@@ -3306,6 +3306,19 @@
      "multiple": false,
      "flag": "--author",
      "help": "Name recorded as the author of commits in this repo (AV_AUTHOR overrides it; default: anonymous)."
+    },
+    {
+     "name": "blocklists",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--blocklists",
+     "help": "Store 1 MiB block checksums for large files, so a part can be verified on its own (default: on).",
+     "choices": [
+      "on",
+      "off"
+     ]
     }
    ],
    "destructive": false,
@@ -4057,6 +4070,65 @@
     }
    ],
    "destructive": true,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "benchmark"
+   ],
+   "help": "Read the same data five ways: local files, SDK, full download, mount with an empty and with a warm cache.",
+   "params": [
+    {
+     "name": "quick",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--quick",
+     "help": "A small data set and 3 runs: a check, not a result to publish."
+    },
+    {
+     "name": "runs",
+     "kind": "option",
+     "type": "int",
+     "required": false,
+     "multiple": false,
+     "flag": "--runs",
+     "help": "Runs per measurement (default 10, quick 3)."
+    },
+    {
+     "name": "save_json",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--save-json",
+     "help": "Keep every raw value in this file."
+    },
+    {
+     "name": "markdown_path",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--markdown",
+     "help": "Write the tables to this file."
+    },
+    {
+     "name": "budgets",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--budgets",
+     "help": "Fail when a budget of this file is missed."
+    }
+   ],
+   "destructive": false,
    "bridge": true,
    "section": "Operations",
    "exempt": null,
@@ -4935,6 +5007,46 @@
    ],
    "help": "A one-time token with which another computer joins, valid for ten minutes.",
    "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "fs",
+    "inspect"
+   ],
+   "help": "Say how one file of a version is stored and what can be read without the rest of it.",
+   "params": [
+    {
+     "name": "path",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "repo",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--repo",
+     "help": "A local folder or remote://NAME."
+    },
+    {
+     "name": "ref",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--ref",
+     "help": "Branch, tag or commit. Default: HEAD of a local folder, main of a registry project."
+    }
+   ],
    "destructive": false,
    "bridge": true,
    "section": "Operations",
@@ -7582,6 +7694,47 @@
   {
    "path": [
     "fs",
+    "plan"
+   ],
+   "help": "Say what a mount or warm-up would download; nothing is fetched.",
+   "params": [
+    {
+     "name": "repo",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--repo",
+     "help": "A local folder, remote://NAME, or remote://REMOTE/NAME."
+    },
+    {
+     "name": "ref",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--ref",
+     "help": "Branch, tag or commit. Default: HEAD of a local folder, main of a registry project."
+    },
+    {
+     "name": "paths",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--path",
+     "help": "Only these files or folders (globs allowed)."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "fs",
     "provenance"
    ],
    "help": "Show which commit and pieces a mounted file came from, and which were verified.",
@@ -7647,6 +7800,15 @@
      "multiple": false,
      "flag": "--repo",
      "help": "With verify: the repository to check the files against."
+    },
+    {
+     "name": "run_id",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--attach-run",
+     "help": "Commit the receipt under this run (AV Main)."
     }
    ],
    "destructive": false,

@@ -1303,6 +1303,7 @@
    "adopt": "excluded:io",
    "cache_clear": "excluded:tested",
    "cache_pin": "excluded:tested",
+   "cache_plan": "excluded:tested",
    "cache_priority": "excluded:tested",
    "cache_quota": "excluded:tested",
    "cache_stats": "excluded:tested",
@@ -1323,6 +1324,7 @@
    "filesystem_drivers": "excluded:io",
    "hardware": "excluded:tested",
    "hint": "excluded:tested",
+   "inspect_file": "excluded:tested",
    "install": "excluded:tested",
    "job_release": "excluded:io",
    "job_run": "excluded:io",
@@ -1370,6 +1372,34 @@
    "unmount": "excluded:io",
    "verify_receipt": "excluded:io",
    "why": "excluded:io"
+  },
+  "av_driver.bench.report": {
+   "_cell": "excluded:tested",
+   "markdown": "excluded:tested",
+   "over_budget": "excluded:tested"
+  },
+  "av_driver.bench.run": {
+   "benchmark": "excluded:tested",
+   "idle_overhead": "excluded:io",
+   "measure": "excluded:io",
+   "median_spread": "excluded:tested",
+   "names_of": "excluded:tested"
+  },
+  "av_driver.bench.workloads": {
+   "av": "excluded:io",
+   "files_of": "excluded:io",
+   "first_byte": "excluded:io",
+   "make_repository": "excluded:io",
+   "materialise": "excluded:io",
+   "random_reads": "excluded:io",
+   "read_all": "excluded:io",
+   "read_file": "excluded:io",
+   "remove": "excluded:io",
+   "scratch": "excluded:io",
+   "sdk_read": "excluded:tested",
+   "timed": "excluded:io",
+   "write_data": "excluded:io",
+   "write_safetensors": "excluded:io"
   },
   "av_driver.cache.area": {
    "open_area": "excluded:io",
@@ -1555,6 +1585,10 @@
    "switch_off": "excluded:tested",
    "switch_on": "excluded:tested",
    "uninstall": "excluded:tested"
+  },
+  "av_driver.core.trace": {
+   "check": "excluded:tested",
+   "emit": "excluded:io"
   },
   "av_driver.core.watchdog": {
    "alive": "excluded:io",

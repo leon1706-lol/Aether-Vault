@@ -339,6 +339,24 @@ def cache_unpin_command(name: str, digests: tuple) -> None:
     _show(data, "driver cache unpin", [f"Unpinned '{name}'."])
 
 
+@driver.group("fs")
+def driver_fs() -> None:
+    """How the filesystem part sees stored files."""
+
+
+@driver_fs.command("inspect")
+@click.argument("path")
+@click.option("--repo", default=".", show_default=True, help="A local folder or remote://NAME.")
+@click.option("--ref", default=None, help="Branch, tag or commit. Default: HEAD of a local folder, main of a registry project.")
+def driver_fs_inspect(path: str, repo: str, ref: str | None) -> None:
+    """Say how one file of a version is stored and what can be read without the rest of it."""
+    api = require_driver()
+    version = ref or ("main" if repo.startswith("remote://") else "HEAD")
+    data = _with_repository(repo, lambda repository, _scope: api.inspect_file(repository, path, version))
+    _show(data, "driver fs inspect", [f"{data['path']}: {data['kind']}, {data['size']} bytes in {data['pieces']} piece(s).",
+                                     f"A read downloads {data['partial_access']}."])
+
+
 @driver_cache.command("warm")
 @click.option("--repo", required=True, help="A local folder, remote://NAME, or remote://REMOTE/NAME.")
 @click.option("--ref", default=None, help="Branch, tag or commit. Default: HEAD of a local folder, main of a registry project.")
@@ -757,6 +775,37 @@ def _address_options(command):
 
 def _opened(url: str, repo: str | None, ref: str | None, require_pinned: bool):
     return _guard(lambda: require_driver().open_address(url, repo, ref, require_pinned))
+
+
+@driver.command("benchmark")
+@click.option("--quick", is_flag=True, help="A small data set and 3 runs: a check, not a result to publish.")
+@click.option("--runs", type=click.IntRange(min=1), default=None, help="Runs per measurement (default 10, quick 3).")
+@click.option("--save-json", "save_json", type=click.Path(dir_okay=False), default=None, help="Keep every raw value in this file.")
+@click.option("--markdown", "markdown_path", type=click.Path(dir_okay=False), default=None, help="Write the tables to this file.")
+@click.option("--budgets", type=click.Path(exists=True, dir_okay=False), default=None, help="Fail when a budget of this file is missed.")
+def driver_benchmark(quick: bool, runs: int | None, save_json: str | None, markdown_path: str | None, budgets: str | None) -> None:
+    """Read the same data five ways: local files, SDK, full download, mount with an empty and with a warm cache.
+
+    Uses a scratch repository and a Driver folder of its own; your cache and mounts are not touched."""
+    import json
+
+    require_driver()
+    from av_driver.bench import report, run
+
+    say = (lambda _text: None) if current_output_mode() == "json" else click.echo
+    result = _guard(lambda: run.benchmark(quick, runs, say))
+    table = report.markdown(result)
+    for path, text in ((save_json, json.dumps(result, indent=2, sort_keys=True) + "\n"), (markdown_path, table)):
+        if path:
+            with open(path, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(text)
+    wrong = []
+    if budgets:
+        with open(budgets, encoding="utf-8") as handle:
+            wrong = report.over_budget(result, json.load(handle)["budgets"])
+    if wrong:
+        fail(None, "validation", "over budget: " + "; ".join(wrong))
+    _show(result, "driver benchmark", table.splitlines())
 
 
 @driver.command("resolve")

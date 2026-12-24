@@ -244,10 +244,11 @@ def open_cache() -> Cache:
     """The disk cache with the configured budget, free-space floor and verification mode."""
     config = config_mod.load()
     limits, settings = config_mod.effective_limits(config), config_mod.effective_settings(config)
-    storage.prefer_ungroup(select_mod.choice("ungroup", "auto"))
+    plain = os.environ.get("AV_DRIVER_CPU", "auto").lower() == "scalar"  # the portable kernels only
+    storage.prefer_ungroup("scalar" if plain else select_mod.choice("ungroup", "auto"))
     return Cache(driver_home() / "cache", budget_bytes=int(limits["disk_cache_gb"] * 2**30), min_free_bytes=int(limits.get("min_free_gb", 0) * 2**30),
                  verify=str(settings["cache.verify"]), read_block=int(select_mod.choice("read_block", str(1 << 20))),
-                 hash_workers=int(select_mod.choice("hash_workers", str(min(4, os.cpu_count() or 1)))))
+                 hash_workers=1 if plain else int(select_mod.choice("hash_workers", str(min(4, os.cpu_count() or 1)))))
 
 
 def cache_stats() -> dict[str, Any]:
@@ -358,6 +359,41 @@ def cache_warm(repository: Any, scope: str, ref: str, paths: list[str] | None = 
     finally:
         engine.close()
         cache.close()
+
+
+def cache_plan(repository: Any, scope: str, ref: str, paths: list[str] | None = None, layers: list[str] | None = None) -> dict[str, Any]:
+    """What a mount or warm-up of `ref` would have to download; nothing is fetched."""
+    snapshot = repository.resolve(ref)
+    needed = warm_mod.pieces_for(snapshot, paths or (), layers or ())
+    cache = open_cache()
+    try:
+        cached = {digest for digest in needed if cache.may_read(scope, digest)}
+    finally:
+        cache.close()
+    held = getattr(repository.objects, "has", lambda _digest: False)  # only a local repository has its own store
+    local = {digest for digest in needed if digest not in cached and held(digest)}
+    download = sum(size for digest, size in needed.items() if digest not in cached and digest not in local)
+    return {"commit": snapshot.commit, "files": len(snapshot.files), "pieces": len(needed), "bytes": sum(needed.values()),
+            "cached_pieces": len(cached), "local_pieces": len(local), "download_bytes": download}
+
+
+def inspect_file(repository: Any, path: str, ref: str = "HEAD") -> dict[str, Any]:
+    """How one file of a commit is stored and what partial access that allows."""
+    snapshot = repository.resolve(ref)
+    entry = snapshot.files.get(path)
+    if entry is None:
+        raise DriverError("not_found", f"{path} is not in {snapshot.commit[:12]}")
+    if entry.kind == "layered":
+        access = "single tensors, and only the layers that are read"
+    elif entry.kind == "chunked":
+        access = "only the chunks a read touches"
+    elif entry.blocks:
+        access = "only the 1 MiB blocks a read touches"
+    else:
+        access = "the whole file before the first byte"
+    return {"path": path, "commit": snapshot.commit, "size": entry.size, "type": entry.type, "kind": entry.kind,
+            "pieces": len(entry.pieces), "block_checksums": bool(entry.blocks),
+            "partial_access": access}
 
 
 def job_seal(repository: Any, scope: str, ref: str, repo: str, out: str, days: float = 30) -> dict[str, Any]:
