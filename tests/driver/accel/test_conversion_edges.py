@@ -44,3 +44,16 @@ def test_eight_bit_values_are_clamped_and_overflow_is_infinity():
     assert huge[0] == math.inf and huge[1] == -math.inf
     with pytest.raises(KeyError):
         twins.run("av_unknown", None, [])
+
+
+def test_a_card_that_cannot_even_be_closed_is_forgotten(monkeypatch):
+    from av_driver.accel import loader
+    from av_driver.errors import DriverError
+
+    class Session:
+        def close(self):
+            raise DriverError("driver_required", "gone")
+
+    monkeypatch.setitem(loader._sessions, ("cuda", 7), Session())
+    loader._forget("cuda:7")
+    assert ("cuda", 7) not in loader._sessions
