@@ -1,4 +1,4 @@
-fastapi>=0.109.1
+fastapi>=0.162.5
 uvicorn[standard]>=0.24.0
 requests>=2.33.0
 click>=8.1.0
