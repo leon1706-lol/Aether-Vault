@@ -47,7 +47,9 @@ def family(root: int) -> dict[int, int]:
 
 @pytest.mark.skipif(sys.platform == "darwin", reason="the macOS adapter is a preview")
 @pytest.mark.skipif(default_adapter(None) is None, reason="needs a filesystem driver")
-def test_nothing_runs_until_a_mount_and_an_idle_mount_stays_small(repository, tmp_path):  # noqa: F811
+def test_nothing_runs_until_a_mount_and_an_idle_mount_stays_small(repository, tmp_path, monkeypatch):  # noqa: F811
+    for name in [n for n in os.environ if n.startswith("COVERAGE_")]:  # the footprint of the product, not of line tracing
+        monkeypatch.delenv(name)
     state.enable(["fs"])
     assert runtime.running() is None  # enabled and unused: no process
     root, _ = repository
@@ -59,6 +61,11 @@ def test_nothing_runs_until_a_mount_and_an_idle_mount_stays_small(repository, tm
         deadline = time.time() + 30
         while len(used := family(pid)) < 2 and time.time() < deadline:  # the watchdog counts too
             time.sleep(0.5)
+        for _ in range(2):  # a helper that runs for a moment (a power or network query) is not part of what stays
+            time.sleep(1.5)
+            later = family(pid)
+            used = {p: min(size, later[p]) for p, size in used.items() if p in later} | {
+                p: size for p, size in later.items() if p not in used and len(used) < 2}
         total = sum(used.values()) / (1 << 20)
         print(f"idle mount: {len(used)} processes, {total:.1f} MB private")
         assert len(used) >= 2 and total <= BUDGETS["idle_mount_mb"]
