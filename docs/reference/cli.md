@@ -2085,6 +2085,7 @@ Commands:
   off           Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av...
   on            Switch AV Driver on again; the earlier modules and settings come back.
   open          Fetch the file (or tensor) an av:// address names, verified, without a mount.
+  peer          Share verified pieces with your own computers.
   policy        The company's rules for mounts of the registry (`av policy company set` changes...
   repair        Re-check the cache and mounted repositories and repair what is damaged.
   resolve       Say what an av:// address names, pinned to its commit.
@@ -2902,6 +2903,94 @@ Options:
   --ref TEXT         For a digest in a registry project: the version to look in (default main).
   --require-pinned   Refuse addresses that can move (branches and tags).
   --help             Show this message and exit.
+```
+
+### `av driver peer`
+
+Edition: AV Lite
+
+```text
+Usage: av driver peer [OPTIONS] COMMAND [ARGS]...
+
+  Share verified pieces with your own computers. Off until you enable the peer module.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  list     Paired computers and what you share.
+  pair     Without CODE: print a one-time code.
+  revoke   End a computer's access at once.
+  share    Let paired computers ask for objects of this repository's commits.
+  unshare  Stop sharing a project (its id or its folder).
+```
+
+#### `av driver peer list`
+
+Edition: AV Lite
+
+```text
+Usage: av driver peer list [OPTIONS]
+
+  Paired computers and what you share.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver peer pair`
+
+Edition: AV Lite
+
+```text
+Usage: av driver peer pair [OPTIONS] [CODE]
+
+  Without CODE: print a one-time code. With the other computer's CODE: pair with it.
+
+Options:
+  --listen ADDRESS:PORT  Where this computer can be reached: a private address.
+  --at ADDRESS:PORT      Reach the other computer here instead, through a forwarded port.
+  --yes                  Pair without asking.
+  --help                 Show this message and exit.
+```
+
+#### `av driver peer revoke`
+
+Edition: AV Lite
+
+```text
+Usage: av driver peer revoke [OPTIONS] NAME
+
+  End a computer's access at once.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver peer share`
+
+Edition: AV Lite
+
+```text
+Usage: av driver peer share [OPTIONS] REPOSITORY
+
+  Let paired computers ask for objects of this repository's commits.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver peer unshare`
+
+Edition: AV Lite
+
+```text
+Usage: av driver peer unshare [OPTIONS] PROJECT
+
+  Stop sharing a project (its id or its folder).
+
+Options:
+  --help  Show this message and exit.
 ```
 
 ### `av driver policy`

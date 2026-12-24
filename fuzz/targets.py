@@ -244,8 +244,29 @@ def read_object(data: bytes) -> None:
         assert doc is None or isinstance(doc, dict)
 
 
+def peer_message(data: bytes) -> None:
+    """A neighbour's bytes: the header, the body after it, and a pairing code."""
+    driver = str(Path(__file__).resolve().parents[1] / "packaging" / "aether-vault-driver")
+    if driver not in sys.path:
+        sys.path.append(driver)
+    from av_driver.errors import DriverError
+    from av_driver.peer import store, wire
+
+    stream = io.BytesIO(data)
+    try:
+        header = wire.receive(stream)
+        assert isinstance(header, dict)
+        assert sum(len(block) for block in wire.blocks(stream, 1 << 16)) <= 1 << 16
+    except DriverError:
+        pass
+    try:
+        assert set(store.read_code(_text(data))) == {"address", "fingerprint", "secret"}
+    except DriverError:
+        pass
+
+
 TARGETS = {fn.__name__: fn for fn in (
     pointer, gitignore, avignore, avattributes, daemon_frame, handoff_avh, json_envelope, commit_json,
     casobj_verify, audit_export_verify, policy_pack, sweep_spec, scim_filter, env_file, ref_name, rev_parse,
-    safetensors_header, rel_path, objcodec_decode, tree_validate, read_object,
+    safetensors_header, rel_path, objcodec_decode, tree_validate, read_object, peer_message,
 )}

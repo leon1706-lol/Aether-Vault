@@ -19,7 +19,13 @@ ok() { echo "ok: $*"; }
 cleanup() { [ "${KEEP:-0}" = 1 ] || kind delete cluster --name "$CLUSTER" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 
-kind create cluster --name "$CLUSTER" --wait 180s >/dev/null
+kind create cluster --name "$CLUSTER" --wait 180s --config - >/dev/null <<EOF
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes: [{role: control-plane}, {role: worker}, {role: worker}]
+EOF
+NODE1="$CLUSTER-worker"
+NODE2="$CLUSTER-worker2"
 kind load docker-image --name "$CLUSTER" "aether-vault-engine:$TAG" "aether-vault-csi:$TAG" >/dev/null
 
 # -- a registry with its database -----------------------------------------------------------------------------------------
@@ -113,17 +119,19 @@ $K create namespace av-csi >/dev/null
 $K -n av-csi create secret generic metrics --from-literal=token=scrape-token >/dev/null
 helm --kube-context "kind-$CLUSTER" install av-csi "$CHART" -n av-csi \
   --set image.repository=aether-vault-csi --set image.tag="$TAG" --set image.pullPolicy=Never \
-  --set "node.allowInsecureRegistries={$SERVER}" --set metrics.enabled=true --set metrics.tokenSecret=metrics >/dev/null
+  --set "node.allowInsecureRegistries={$SERVER}" --set metrics.enabled=true --set metrics.tokenSecret=metrics \
+  --set peers.enabled=true --set "peers.registry=$SERVER" >/dev/null
 $K -n av-csi rollout status ds/av-csi-node --timeout=240s >/dev/null || fail "node plugin not ready"
 $K -n av-csi rollout status deploy/av-csi-controller --timeout=240s >/dev/null || fail "controller not ready"
 ok "driver installed"
 
-pod() {  # namespace, name, service account, extra volume attributes
+pod() {  # namespace, name, service account, extra volume attributes, node
   $K -n "$1" apply -f - >/dev/null <<EOF
 apiVersion: v1
 kind: Pod
 metadata: {name: $2}
 spec:
+  nodeName: ${5:-$NODE1}
   serviceAccountName: $3
   terminationGracePeriodSeconds: 1
   containers:
@@ -172,7 +180,7 @@ refused team-a unbound stranger "" "a service account without a binding"
 refused team-a odd trainer "colour: red" "an unknown volume attribute"
 
 $K -n team-b delete pod reader --wait=true --timeout=120s >/dev/null || fail "a pod with a volume could not be deleted"
-NODE_POD="$($K -n av-csi get pod -l app.kubernetes.io/component=node -o jsonpath='{.items[0].metadata.name}')"
+NODE_POD="$($K -n av-csi get pod -l app.kubernetes.io/component=node --field-selector "spec.nodeName=$NODE1" -o jsonpath='{.items[0].metadata.name}')"
 in_node() { $K -n av-csi exec "$NODE_POD" -c av-csi -- sh -c "$1"; }
 [ "$(in_node 'ls /var/lib/av-csi | wc -l')" = 1 ] || fail "a deleted pod left its volume behind"
 ok "a deleted pod leaves nothing"
@@ -233,4 +241,15 @@ $K -n team-a wait pod/claimed --for=condition=Ready --timeout=240s >/dev/null ||
 PV="$($K -n team-a get pvc model -o jsonpath='{.spec.volumeName}')"
 $K get pv "$PV" -o jsonpath='{.spec.csi.volumeAttributes.commit}' | grep -Eq '^[0-9a-f]{64}$' || fail "the ref was not pinned"
 ok "a StorageClass volume is pinned to a commit"
+
+# -- the other node asks its neighbour before the registry ------------------------------------------------------------------
+downloads() { $K -n av-registry logs registry | grep -c '"GET /api/objects/' || true; }
+BEFORE="$(downloads)"
+[ "$BEFORE" -gt 0 ] || fail "the registry's log shows no downloads, so it cannot show that there are none now"
+pod team-a neighbour trainer "" "$NODE2"
+$K -n team-a wait pod/neighbour --for=condition=Ready --timeout=240s >/dev/null || fail "no volume on the second node"
+[ "$($K -n team-a exec neighbour -- sha256sum /data/big.bin | cut -d' ' -f1)" = "$BIG_A" ] || fail "wrong data on the second node"
+[ "$($K -n team-a exec neighbour -- cat /data/data.txt)" = secret-of-team-a ] || fail "wrong data on the second node"
+[ "$(downloads)" = "$BEFORE" ] || fail "the second node downloaded from the registry: $BEFORE before, $(downloads) after"
+ok "the second node got the data from its neighbour, not from the registry"
 echo "ALL PASSED"

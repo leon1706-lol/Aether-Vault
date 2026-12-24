@@ -22,6 +22,13 @@ controller:
   enabled: true                    # only needed for StorageClass volumes
   resources: {}
 
+# Nodes ask each other for verified pieces before the registry. A neighbour answers only if the registry would let the
+# asking workload read the object. Nodes know each other by a certificate the chart makes on install.
+peers:
+  enabled: false
+  port: 7461
+  registry: ""                     # the registry that is asked; required when peers are on
+
 # Passed to the pod's service-account token; bind it with `av driver workload bind`.
 tokenAudience: aether-vault
 

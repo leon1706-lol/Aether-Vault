@@ -1,0 +1,80 @@
+"""The listening side inside the runtime: only while something is shared or a pairing code is open."""
+from __future__ import annotations
+
+import ipaddress
+import platform
+import subprocess
+import sys
+import time
+
+from av_driver.core import state
+from av_driver.errors import DriverError
+from av_driver.peer import client, server, store
+from av_driver.rules import pairing
+
+NETWORK_CHECK_SECONDS = 60.0
+_network: tuple[float, bool] = (0.0, False)
+
+
+def public_network() -> bool:
+    """True on a Windows network marked "public": neighbours are not answered there."""
+    global _network
+    if sys.platform != "win32":
+        return False
+    if time.monotonic() - _network[0] < NETWORK_CHECK_SECONDS and _network[0]:  # pragma: no cover - Windows only
+        return _network[1]
+    try:  # pragma: no cover - Windows only
+        answer = subprocess.run(["powershell", "-NoProfile", "-Command", "(Get-NetConnectionProfile).NetworkCategory"],
+                                capture_output=True, text=True, timeout=10, creationflags=0x08000000).stdout
+        _network = (time.monotonic(), "Public" in answer)
+    except (OSError, subprocess.SubprocessError):  # pragma: no cover - no PowerShell: assume the cautious case
+        _network = (time.monotonic(), True)
+    return _network[1]  # pragma: no cover - Windows only
+
+
+def paused_for(address: str) -> bool:
+    """Whether the public-network pause applies: never to loopback, which no other computer can reach."""
+    host = client.split_address(address)[0]
+    return not ipaddress.ip_address(host).is_loopback and public_network()
+
+
+def wanted() -> str | None:
+    """The address to listen on, or None when nothing needs a listener."""
+    current = state.load()
+    if "peer" not in current["modules"] or not state.may_start(current):
+        return None
+    data = store.load()
+    open_code = any(pairing.usable(int(time.time()), c["expires"], False) for c in data["codes"])
+    return data["listen"] if data["listen"] and (data["shares"] or open_code) else None
+
+
+class Host:
+    def __init__(self) -> None:
+        self.server: server.PeerServer | None = None
+        self.address = ""
+        self.problem = ""
+
+    def tick(self) -> bool:
+        """Starts or stops the listener to match the settings; True while it is needed."""
+        address = wanted()
+        if address != self.address:
+            self.stop()
+            self.address = address or ""
+            if address:
+                try:
+                    host, port = client.split_address(address)
+                    identity = client.my_identity()
+                    self.server = server.PeerServer(identity, server.Paired(identity, platform.node() or "peer"), host, port,
+                                                    paused=lambda: paused_for(address))
+                    self.server.start()
+                    self.problem = ""
+                except DriverError as error:
+                    self.problem = str(error)
+                    print(f"peer: {error}", file=sys.stderr)
+        return self.server is not None
+
+    def stop(self) -> None:
+        if self.server is not None:
+            self.server.stop()
+            self.server = None
+        self.address = ""

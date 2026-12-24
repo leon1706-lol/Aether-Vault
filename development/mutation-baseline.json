@@ -367,6 +367,14 @@
       "tried": 11,
       "survivors": []
     },
+    "packaging/aether-vault-driver/av_driver/rules/pairing.py": {
+      "tried": 3,
+      "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/peer.py": {
+      "tried": 5,
+      "survivors": []
+    },
     "packaging/aether-vault-driver/av_driver/rules/urls.py": {
       "tried": 40,
       "survivors": []

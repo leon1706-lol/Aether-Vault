@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from av_driver.cache.hydrate import source_of
+from av_driver.peer import cluster
 from av_driver.cache.memory import MemoryCache
 from av_driver.cache.ranged import RangedReader
 from av_driver.cache.service import ObjectService
@@ -257,6 +258,8 @@ class MountManager:
             scope = f"{scope}{ROLLING}{spec.get('workload') or mount_id}"
             cache.set_quota(scope, cache_bytes)
         objects = source_of(repository, guarantee.may_fetch(promise))
+        if snapshot is not None and guarantee.may_fetch(promise):
+            objects = cluster.around(objects, repository, snapshot.commit)
         engine = Engine(objects, cache.partial_dir(), workers=int(limits["workers"]), inflight_bytes=int(limits["inflight_mb"]) << 20,
                         bytes_per_second=rate)
         strict = promise == guarantee.STRICT  # checked on every open: nothing answered from memory, no partial pieces

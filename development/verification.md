@@ -83,6 +83,8 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | driver_seal | DriverSeal | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/seal.py | mutation |
 | driver_workload | DriverWorkload | test_formal_differential_driver.py | python/av_server/workload_rules.py | mutation |
 | driver_policy | DriverPolicy | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/policy.py | mutation |
+| driver_pairing | DriverPairing | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/pairing.py | mutation |
+| driver_peer | DriverPeer | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/peer.py | mutation |
 | object_codec | ObjectCodec | test_formal_differential_driver.py | python/av_server/objcodec.py + src/ungroup.cpp | |
 | driver_readahead | DriverReadahead | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/readahead.py | mutation |
 | driver_pinned | DriverPinned | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/mountstate.py | mutation |
@@ -101,7 +103,7 @@ license signatures, the PIN lock and row-level security are tested, not proven; 
 
 Every target in `fuzz/targets.py` has a seed corpus in `fuzz/corpus/<target>/` and runs in `.github/workflows/fuzz.yml`:
 pointer, gitignore, avignore, avattributes, daemon_frame, handoff_avh, json_envelope, commit_json, casobj_verify, audit_export_verify,
-policy_pack, sweep_spec, scim_filter, env_file, ref_name, rev_parse, safetensors_header, rel_path, objcodec_decode, tree_validate, read_object. C++ libFuzzer harnesses: `fuzz/cpp/`.
+policy_pack, sweep_spec, scim_filter, env_file, ref_name, rev_parse, safetensors_header, rel_path, objcodec_decode, tree_validate, read_object, peer_message. C++ libFuzzer harnesses: `fuzz/cpp/`.
 
 ## Workflows
 

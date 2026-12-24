@@ -30,10 +30,20 @@ spec:
             {{- if .Values.metrics.enabled }}
             - --metrics=0.0.0.0:{{ .Values.metrics.port }}
             {{- end }}
+            {{- if .Values.peers.enabled }}
+            - --peers={{ .Release.Name }}-peers.{{ .Release.Namespace }}.svc
+            - --peer-port={{ .Values.peers.port }}
+            - --peer-ca=/peer-ca
+            - --peer-registry={{ required "peers.registry is required" .Values.peers.registry }}
+            {{- end }}
           env:
             - name: NODE_NAME
               valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
             - {name: AV_DRIVER_HOME, value: {{ .Values.node.cacheDir | quote }}}
+            {{- if .Values.peers.enabled }}
+            - name: AV_POD_IP
+              valueFrom: {fieldRef: {fieldPath: status.podIP}}
+            {{- end }}
             {{- if .Values.metrics.enabled }}
             - name: AV_CSI_METRICS_TOKEN
               valueFrom: {secretKeyRef: {name: {{ required "metrics.tokenSecret is required" .Values.metrics.tokenSecret }}, key: token}}
@@ -48,6 +58,9 @@ spec:
             - {name: pods, mountPath: {{ .Values.kubeletDir }}/pods, mountPropagation: Bidirectional}
             - {name: state, mountPath: {{ .Values.node.stateDir }}}
             - {name: cache, mountPath: {{ .Values.node.cacheDir }}}
+            {{- if .Values.peers.enabled }}
+            - {name: peer-ca, mountPath: /peer-ca, readOnly: true}
+            {{- end }}
         - name: registrar
           image: {{ .Values.sidecars.registrar }}
           args:
@@ -67,3 +80,7 @@ spec:
           hostPath: {path: {{ .Values.node.stateDir }}, type: DirectoryOrCreate}
         - name: cache
           hostPath: {path: {{ .Values.node.cacheDir }}, type: DirectoryOrCreate}
+        {{- if .Values.peers.enabled }}
+        - name: peer-ca
+          secret: {secretName: {{ .Release.Name }}-peer-ca, defaultMode: 0400}
+        {{- end }}

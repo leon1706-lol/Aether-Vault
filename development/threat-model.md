@@ -113,6 +113,10 @@ or replayed if the mitigation on that edge fails.
 | T29 | A repository that ships a crafted `status` cache to print terminal text | The launcher's records live in the user's runtime folder, never in the repository | Mitigated |
 | T30 | A forged license key | ed25519 signature, offline check, one-year maximum, optional device binding; revocation reaches online servers only | Mitigated — a leaked signing key needs a new key pair and a release |
 | T31 | Text in commits steering `av ask` | It is read-only, sends no weights or datasets, treats stored text as data and checks that every cited commit exists | **Accepted** — the answer itself can still be wrong or slanted |
+| T32 | Someone on the network poses as a paired computer or listens in (AV Driver peers) | TLS 1.3 with both certificates pinned; pairing needs a one-time secret that expires in ten minutes and names the certificate; private addresses only; off by default; paused on public Windows networks | Mitigated |
+| T33 | A faulty or hostile neighbour sends wrong or endless bytes | Every piece is checked against its digest before anything reads it, messages and bodies are bounded, two failures rest the neighbour | Mitigated — a neighbour can only be slow |
+| T34 | A paired computer asks for more than was shared | Only objects in the commits of a shared project are answered; "not allowed" and "not here" are the same answer; revoking takes effect on the next connection | Mitigated — whoever is paired can read everything in a shared project's history |
+| T35 | A compromised cluster node uses the credential a neighbour's workload showed it | The credential is read-only, one project, at most 15 minutes, and travels only between node plugins over the cluster authority's TLS; a NetworkPolicy keeps others out | **Accepted** — node plugins already run privileged and are trusted equally; leave `peers.enabled` off if not |
 
 ## Out of scope (see SECURITY.md's own "Out of scope" section)
 

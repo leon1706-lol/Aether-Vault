@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import platform
 import shutil
 import sys
 import time
@@ -780,3 +781,89 @@ def doctor(context: dict[str, Any] | None = None, fix: bool = False) -> dict[str
         if old:
             fixed.append(f"removed {len(old)} old partial downloads")
     return {"ok": all(c["ok"] for c in checks if c["blocking"]), "classes": list(CLASSES), "checks": checks, "fixed": fixed}
+
+
+# -- sharing with your own computers ----------------------------------------------------------------------------------
+
+def _peers() -> tuple[Any, Any]:
+    from av_driver.peer import client, store
+
+    if "peer" not in state_mod.load()["modules"]:
+        raise DriverError("module_disabled", "the peer module is not enabled. Enable it with: av driver enable peer")
+    return client, store
+
+
+def peer_listen(address: str) -> None:
+    """Where this computer answers its neighbours: a private address and a port."""
+    client, store = _peers()
+    from av_driver.peer import identity
+
+    identity.check_address(client.split_address(address)[0])
+    store.listen(address)
+
+
+def peer_code() -> dict[str, Any]:
+    """A one-time code for the other computer. This one must listen, so it says where."""
+    client, store = _peers()
+    address = store.load()["listen"]
+    if not address:
+        raise DriverError("validation", "say where this computer can be reached: av driver peer pair --listen ADDRESS:PORT")
+    mine = client.my_identity()
+    code = store.new_code(address, mine.fingerprint)
+    runtime_mod.ensure_runtime()
+    from av_driver.peer import host
+
+    return {"code": code, "address": address, "fingerprint": mine.fingerprint, "valid_seconds": store.CODE_SECONDS,
+            "paused": host.paused_for(address)}
+
+
+def peer_offer(code: str) -> dict[str, str]:
+    """What a code names, before anything is sent to it."""
+    offer: dict[str, str] = _peers()[1].read_code(code)
+    return offer
+
+
+def peer_pair(code: str, at: str = "") -> dict[str, str]:
+    client, store = _peers()
+    listen = store.load()["listen"] or ""
+    result: dict[str, str] = client.pair(code, platform.node() or "peer", listen, at=at)
+    if listen and store.load()["shares"]:
+        runtime_mod.ensure_runtime()
+    return result
+
+
+def peer_list() -> dict[str, Any]:
+    _client, store = _peers()
+    data = store.load()
+    from av_driver.peer import host
+
+    return {"listen": data["listen"], "shares": data["shares"],
+            "paused": bool(data["listen"]) and host.paused_for(data["listen"]),
+            "peers": [{"name": name, "address": p["address"], "fingerprint": p["fingerprint"], "revoked": p["revoked"]}
+                      for name, p in data["peers"].items()]}
+
+
+def peer_share(path: str) -> dict[str, str]:
+    _client, store = _peers()
+    repository = storage.open_repository(path)
+    if not repository.project_id:
+        raise DriverError("validation", "this repository has no project id")
+    store.share(repository.project_id, str(repository.root))
+    if store.load()["listen"]:
+        runtime_mod.ensure_runtime()
+    return {"project_id": repository.project_id, "root": str(repository.root)}
+
+
+def peer_unshare(project: str) -> dict[str, str]:
+    """`project` is the project id, or the repository's folder."""
+    _client, store = _peers()
+    if project not in store.load()["shares"] and os.path.isdir(project):
+        project = storage.open_repository(project).project_id
+    store.unshare(project)
+    return {"project_id": project}
+
+
+def peer_revoke(name: str) -> dict[str, str]:
+    """Takes effect at once: the running listener reads the list on every connection."""
+    _peers()[1].revoke(name)
+    return {"name": name}

@@ -1,0 +1,52 @@
+{{- if .Values.peers.enabled }}
+# Kept across upgrades: a new authority would make old and new node plugins strangers to each other.
+{{- $name := printf "%s-peer-ca" .Release.Name }}
+{{- $kept := lookup "v1" "Secret" .Release.Namespace $name }}
+{{- $authority := genCA "av-peer-authority" 3650 }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $name }}
+  labels: {{- include "av-csi.labels" . | nindent 4 }}
+type: kubernetes.io/tls
+data:
+  {{- if $kept }}
+  tls.crt: {{ index $kept.data "tls.crt" }}
+  tls.key: {{ index $kept.data "tls.key" }}
+  {{- else }}
+  tls.crt: {{ $authority.Cert | b64enc }}
+  tls.key: {{ $authority.Key | b64enc }}
+  {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-peers
+  labels: {{- include "av-csi.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  selector: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: node}
+  ports:
+    - {name: peers, port: {{ .Values.peers.port }}}
+---
+# Only the other node plugins may connect.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-peers
+  labels: {{- include "av-csi.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: node}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: node}
+      ports:
+        - {port: {{ .Values.peers.port }}, protocol: TCP}
+    {{- if .Values.metrics.enabled }}
+    - ports:
+        - {port: {{ .Values.metrics.port }}, protocol: TCP}
+    {{- end }}
+{{- end }}

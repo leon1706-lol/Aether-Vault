@@ -23,6 +23,7 @@ MODULES: dict[str, Module] = {m.name: m for m in (
     Module("compute", "Compute: CPU tuning and pools", ("core",), False, False),
     Module("accel", "Accelerator: graphics cards", ("core", "io", "data"), False, False),
     Module("container", "Container: Docker, Podman, Kubernetes", ("core", "io", "security", "fs"), False, False),
+    Module("peer", "Peer: share verified pieces with your own computers", ("core", "io", "security"), False, False),
 )}
 DEFAULT_ENABLED = tuple(name for name, m in MODULES.items() if m.default)
 

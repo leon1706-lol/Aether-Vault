@@ -708,3 +708,25 @@ def test_driver_policy_matches_the_lean_model():
         given, expected = case["input"], case["expected"]
         assert policy.limit(given["local"], given["company"]) == expected["limit"], (index, given)
         assert policy.allows(given["modes"], given["mode"], given["signedOnly"], given["signed"]) == expected["allows"], (index, given)
+
+
+def test_driver_pairing_matches_the_lean_model():
+    from av_driver.rules import pairing
+
+    cases = load_cases("driver_pairing")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        given = case["input"]
+        assert pairing.usable(given["now"], given["expires"], given["used"]) == case["expected"]["usable"], (index, given)
+
+
+def test_driver_peer_matches_the_lean_model():
+    from av_driver.rules import peer
+
+    cases = load_cases("driver_peer")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        given, expected = case["input"], case["expected"]
+        p, r, s, i = given["paired"], given["revoked"], given["shared"], given["inProject"]
+        assert peer.may_answer(p, r, s, i) == expected["answer"], (index, given)
+        assert peer.may_listen(p, r, s) == expected["listen"], (index, given)

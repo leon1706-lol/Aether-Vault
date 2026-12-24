@@ -101,6 +101,9 @@ class Runtime:
         from av_driver.fs.manager import MountManager
 
         self.manager = MountManager()
+        from av_driver.peer.host import Host
+
+        self.peers = Host()
 
     def mounts(self) -> int:
         return self.manager.count()
@@ -266,10 +269,12 @@ class Runtime:
                 self.apply_metrics()
             except DriverError as error:  # a busy port must not keep the Driver from starting
                 print(f"metrics: {error}", file=sys.stderr)
+            sharing = self.peers.tick()
             while not self.stop.wait(TICK):
+                sharing = self.peers.tick()
                 if not state.may_start():
                     self.request_stop("switched off")
-                elif self.mounts() == 0 and time.time() - self.last_activity > idle_seconds():
+                elif not sharing and self.mounts() == 0 and time.time() - self.last_activity > idle_seconds():
                     self.request_stop("idle")
                 self.manager.tick()
                 self.self_repair()
@@ -285,6 +290,7 @@ class Runtime:
             self.exporter = None
         if self.heart is not None:
             self.heart.join(timeout=5)
+        self.peers.stop()
         self.manager.unmount_all()
         if self.heart is not None:  # tells a watchdog that this end is intended
             beat_path().write_bytes(b"0 0")

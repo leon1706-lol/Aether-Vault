@@ -5388,6 +5388,135 @@
   {
    "path": [
     "driver",
+    "peer",
+    "list"
+   ],
+   "help": "Paired computers and what you share.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "peer",
+    "pair"
+   ],
+   "help": "Without CODE: print a one-time code.",
+   "params": [
+    {
+     "name": "code",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": false
+    },
+    {
+     "name": "listen",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--listen",
+     "help": "Where this computer can be reached: a private address."
+    },
+    {
+     "name": "at",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--at",
+     "help": "Reach the other computer here instead, through a forwarded port."
+    },
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Pair without asking."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "peer",
+    "revoke"
+   ],
+   "help": "End a computer's access at once.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "peer",
+    "share"
+   ],
+   "help": "Let paired computers ask for objects of this repository's commits.",
+   "params": [
+    {
+     "name": "repository",
+     "kind": "argument",
+     "type": "path",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "peer",
+    "unshare"
+   ],
+   "help": "Stop sharing a project (its id or its folder).",
+   "params": [
+    {
+     "name": "project",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
     "policy"
    ],
    "help": "The company's rules for mounts of the registry (`av policy company set` changes them).",

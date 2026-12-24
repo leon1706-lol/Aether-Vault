@@ -36,9 +36,11 @@ class RemoteRepository
   renew(self, credential: 'str') -> 'None'
   resolve(self, ref: 'str', allow_unverified: 'bool' = False) -> 'Snapshot'
   tags(self) -> 'dict[str, str]'
+  workload_credential(self) -> 'str | None'
 class Repository
   branches(self) -> 'dict[str, str]'
   check_objects(self) -> 'Iterator[tuple[str, bool]]'
+  committed_digests(self) -> 'frozenset[str]'
   current_branch(self) -> 'str | None'
   frozen(self) -> 'tuple[bool, str]'
   object_users(self, digests: 'list[str]') -> 'dict[str, list[dict[str, str]]]'

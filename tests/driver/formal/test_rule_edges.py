@@ -524,3 +524,17 @@ def test_policy_edges():
     assert policy.limit(5, 3) == 3 and policy.limit(3, 5) == 3
     assert policy.allows(None, 1, False, False) and not policy.allows([0], 1, False, True) and not policy.allows(None, 0, True, False)
     assert policy.allows([1], 1, True, True)
+
+
+def test_pairing_edges():
+    from av_driver.rules import pairing
+
+    assert pairing.usable(1, 2, False) and not pairing.usable(2, 2, False) and not pairing.usable(1, 2, True)
+
+
+def test_peer_edges():
+    from av_driver.rules import peer
+
+    assert peer.may_answer(True, False, True, True) and not peer.may_answer(True, True, True, True)
+    assert peer.may_listen(True, False, False) and peer.may_listen(False, True, False)
+    assert not peer.may_listen(False, False, False) and not peer.may_listen(True, True, True)

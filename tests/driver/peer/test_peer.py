@@ -1,0 +1,339 @@
+"""Peer sharing over real TLS on loopback: pairing, what a neighbour may get, and what it cannot do."""
+from __future__ import annotations
+
+import hashlib
+import os
+import socket
+import ssl
+import struct
+import io
+
+import pytest
+from click.testing import CliRunner
+
+from av_driver import api
+from av_driver.cache.hydrate import source_of
+from av_driver.core import state as state_mod
+from av_driver.errors import DriverError
+from av_driver.peer import client, host, identity, server, source, store, wire
+from av_sdk import storage
+from python.av_cli.main import cli
+
+HOST = "127.0.0.1"
+
+
+def av(*args: str, code: int = 0) -> str:
+    result = CliRunner().invoke(cli, list(args))
+    assert result.exit_code == code, result.output
+    return result.output
+
+
+@pytest.fixture
+def vault(repo):
+    pytest.importorskip("aether_core")
+    (repo / "weights.bin").write_bytes(os.urandom(200_000))
+    av("add", ".")
+    av("commit", "-m", "first", "--no-upload")
+    return repo
+
+
+@pytest.fixture
+def digest(vault):
+    return hashlib.sha256((vault / "weights.bin").read_bytes()).hexdigest()
+
+
+@pytest.fixture
+def listening():
+    """A paired-computers server on loopback."""
+    mine = client.my_identity()
+    served = server.PeerServer(mine, server.Paired(mine, "first"), HOST)
+    served.start()
+    yield served
+    served.stop()
+
+
+def paired(served) -> None:
+    """This computer paired with the server (here: itself, which has its own certificate and code)."""
+    code = store.new_code(served.address, served.identity.fingerprint)
+    client.pair(code, "second")
+
+
+def project(vault) -> str:
+    return storage.open_repository(vault).project_id
+
+
+def test_pairing_works_once_and_only_in_time(listening):
+    code = store.new_code(listening.address, listening.identity.fingerprint)
+    found = client.pair(code, "second")
+    assert found["fingerprint"] == listening.identity.fingerprint and found["name"] == "second"  # paired with itself, so one entry
+    assert store.load()["codes"] == []
+    with pytest.raises(DriverError, match="refused"):
+        client.pair(code, "second")
+    store.new_code(listening.address, listening.identity.fingerprint, clock=lambda: 0.0)
+    with store.changing() as data:
+        assert data["codes"]
+    assert store.use_code("nothing") is False
+
+
+def test_a_forwarded_address_still_needs_the_named_certificate(listening):
+    code = store.new_code("10.255.255.1:1", listening.identity.fingerprint)
+    assert client.pair(code, "second", at=listening.address)["address"] == listening.address
+
+
+def test_an_expired_code_is_refused(listening, monkeypatch):
+    code = store.new_code(listening.address, listening.identity.fingerprint)
+    with store.changing() as data:
+        data["codes"][0]["expires"] = 1
+    with pytest.raises(DriverError, match="refused"):
+        client.pair(code, "second")
+
+
+def test_a_code_for_another_certificate_sends_nothing(listening):
+    code = store.new_code(listening.address, "0" * 64)
+    with pytest.raises(DriverError, match="not the one"):
+        client.pair(code, "second")
+    assert store.load()["codes"] and not store.load()["peers"]
+
+
+def test_bad_codes_and_addresses():
+    for bad in ("", "avp1_", "avp1_!!!", "nope"):
+        with pytest.raises(DriverError, match="not a pairing code"):
+            store.read_code(bad)
+    for bad in ("1.2.3.4", "host:x", ":5", "1.2.3.4:70000"):
+        with pytest.raises(DriverError, match="ADDRESS:PORT"):
+            client.split_address(bad)
+    for bad in ("8.8.8.8", "0.0.0.0", "example.org", "::"):
+        with pytest.raises(DriverError):
+            identity.check_address(bad)
+    identity.check_address("192.168.1.4")
+    with pytest.raises(DriverError, match="not a certificate"):
+        identity.pem_fingerprint("hello")
+    with pytest.raises(DriverError, match="cannot reach"):
+        client.pair(store.new_code("127.0.0.1:9", "0" * 64), "x", connect_seconds=0.3)
+
+
+def test_names_do_not_collide_and_revoking_names_must_exist():
+    assert store.add_peer("pc!", "c1", "f1", "a") == "pc"
+    assert store.add_peer("pc", "c2", "f2", "a") == "pc-2"
+    assert store.add_peer("other", "c1b", "f1", "b") == "pc"
+    with pytest.raises(DriverError, match="no peer"):
+        store.revoke("nobody")
+    with pytest.raises(DriverError, match="not shared"):
+        store.unshare("nothing")
+
+
+def test_only_shared_projects_and_committed_objects_are_answered(vault, digest, listening, tmp_path):
+    paired(listening)
+    neighbours = client.Neighbours()
+    folder = tmp_path / "in"
+    assert neighbours.fetch(project(vault), digest, folder) is None  # nothing shared yet
+    store.share(project(vault), str(vault))
+    part = neighbours.fetch(project(vault), digest, folder)
+    assert part is not None and hashlib.sha256(part.read_bytes()).hexdigest() == digest
+    loose = b"not in any commit"
+    storage.open_repository(vault).objects.put(hashlib.sha256(loose).hexdigest(), loose)
+    assert neighbours.fetch(project(vault), hashlib.sha256(loose).hexdigest(), folder) is None
+    assert neighbours.fetch("another-project", digest, folder) is None
+    mine = client.my_identity()
+    with client.Connection(listening.address, mine, store.load()["peers"]["second"]["cert"]) as link:
+        assert link.call({"op": "ping"}) == {"found": True}
+        assert link.call({"op": "have", "project": project(vault), "digests": [digest, "0" * 64]})["digests"] == [digest]
+        assert link.call({"op": "shell"}) == {"found": False}
+    store.revoke("second")
+    assert neighbours.fetch(project(vault), digest, folder) is None and neighbours.reachable() == []
+
+
+def test_without_a_certificate_or_with_an_unknown_one_nothing_is_given(vault, digest, listening, tmp_path):
+    store.share(project(vault), str(vault))
+    with client.Connection(listening.address, None, None) as link:
+        assert link.call({"op": "object", "project": project(vault), "digest": digest}) == {"found": False}
+    stranger = identity.make(tmp_path / "stranger")
+    with pytest.raises((OSError, ssl.SSLError, DriverError)):
+        with client.Connection(listening.address, stranger, None, 2.0) as link:
+            link.call({"op": "ping"})
+
+
+def test_wrong_bytes_are_thrown_away_and_the_neighbour_rests(vault, digest, listening, tmp_path, monkeypatch):
+    paired(listening)
+    store.share(project(vault), str(vault))
+    monkeypatch.setattr(storage.LocalObjects, "read", lambda self, *a, **k: iter([b"junk"]))
+    clock = [0.0]
+    neighbours = client.Neighbours(clock=lambda: clock[0])
+    for _ in range(2):
+        assert neighbours.fetch(project(vault), digest, tmp_path / "in") is None
+    assert neighbours.reachable() == [] and not list((tmp_path / "in").glob("*"))
+    clock[0] = 301.0
+    assert [p["name"] for p in neighbours.reachable()] == ["second"]
+    assert neighbours.fetch(project(vault), digest, tmp_path / "in") is None
+    assert [p["name"] for p in neighbours.reachable()] == ["second"]  # one new failure after the rest is not two
+
+
+def test_a_silent_neighbour_is_not_waited_for(tmp_path):
+    quiet = socket.socket()
+    quiet.bind((HOST, 0))
+    quiet.listen()
+    try:
+        store.add_peer("quiet", client.my_identity().cert.read_text(), "f", f"{HOST}:{quiet.getsockname()[1]}")
+        assert client.Neighbours().fetch("p", "0" * 64, tmp_path) is None
+    finally:
+        quiet.close()
+
+
+def test_a_hostile_client_only_loses_its_connection(listening):
+    host_name, port = client.split_address(listening.address)
+    with socket.create_connection((host_name, port), timeout=2) as raw:
+        raw.sendall(b"GET / HTTP/1.1\r\n\r\n")
+        raw.settimeout(2)
+        try:
+            raw.recv(100)
+        except OSError:
+            pass
+    with client.Connection(listening.address, None, None, 2.0) as link:
+        link.socket.sendall(struct.pack(">I", wire.HEADER_LIMIT + 1))
+        with pytest.raises((OSError, DriverError)):
+            wire.receive(link.stream)
+
+
+def test_messages_are_bounded():
+    def stream(data: bytes):
+        return io.BytesIO(data)
+
+    for bad in (struct.pack(">I", 1 << 30), struct.pack(">I", 3) + b"abc", struct.pack(">I", 2) + b"[]", b"\x00"):
+        with pytest.raises(DriverError):
+            wire.receive(stream(bad))
+    out = io.BytesIO()
+    wire.send(out, {"a": 1}, iter([b"x" * (wire.BLOCK + 5)]))
+    out.seek(0)
+    assert wire.receive(out) == {"a": 1} and sum(len(b) for b in wire.blocks(out, 1 << 30)) == wire.BLOCK + 5
+    with pytest.raises(DriverError, match="more than"):
+        list(wire.blocks(stream(struct.pack(">I", 10) + b"0123456789"), 5))
+
+
+def test_cluster_nodes_answer_only_what_the_registry_allows(tmp_path):
+    cert, key = identity.make_authority(tmp_path / "ca")
+    assert identity.make_authority(tmp_path / "ca") == (cert, key)
+    node = identity.make(tmp_path / "node", (cert, key))
+    piece = tmp_path / "piece"
+    piece.write_bytes(b"cluster piece")
+    digest = hashlib.sha256(b"cluster piece").hexdigest()
+    commit = "c" * 64
+    asked: list[tuple[str, str, str]] = []
+
+    def may(credential: str, wanted_commit: str, wanted: str) -> bool:
+        asked.append((credential, wanted_commit, wanted))
+        return credential == "avw_good"
+
+    served = server.PeerServer(node, server.Cluster(cert.read_text(), lambda d: piece if d == digest else None, may), HOST)
+    served.start()
+    try:
+        with client.Connection(served.address, node, cert.read_text(), 2.0) as link:
+            assert link.call({"op": "ping"}) == {"found": True}
+            assert link.call({"op": "have"}) == {"found": False}
+            request = {"op": "object", "digest": digest, "commit": commit, "credential": "avw_bad"}
+            assert link.call(request) == {"found": False}
+            assert link.call({**request, "credential": ""}) == {"found": False}
+            assert link.call({**request, "digest": "0" * 64}) == {"found": False}
+            assert link.call({**request, "credential": "avw_good"})["found"]
+            assert b"".join(wire.blocks(link.stream, 100)) == b"cluster piece"
+        with client.Connection(served.address, None, cert.read_text(), 2.0) as link:
+            assert link.call(request) == {"found": False}
+    finally:
+        served.stop()
+    assert asked[-1] == ("avw_good", commit, digest)
+
+
+def test_the_object_source_asks_the_neighbour_before_the_registry(vault, digest, listening, tmp_path):
+    state_mod.enable(["peer"])
+    assert not source.active()
+    paired(listening)
+    store.share(project(vault), str(vault))
+    assert source.active()
+    repository = storage.open_repository(vault)
+    wrapped = source_of(repository)
+    assert isinstance(wrapped, source.Neighbourly) and wrapped.has(digest)
+    assert b"".join(wrapped.read(digest, 5, 15)) == (vault / "weights.bin").read_bytes()[5:15]
+    assert wrapped.local_path(digest).is_file() and wrapped.capabilities().local
+
+    class Nothing(storage.ObjectSource):
+        def capabilities(self):
+            return storage.Capabilities(range_reads=False, batch_download=False, resume=False, compressed_objects=False, local=False)
+
+        def read(self, *args, **kwargs):
+            yield b"from the registry"
+
+        def fetch(self, digest, dest, *, cancel=None, progress=None):
+            dest.write_bytes(b"from the registry")
+            return dest
+
+    far = source.Neighbourly(Nothing(), project(vault), client.Neighbours())
+    whole = (vault / "weights.bin").read_bytes()
+    assert b"".join(far.read(digest)) == whole and b"".join(far.read(digest, 10, 20)) == whole[10:20]
+    assert not list(source.scratch().glob("*"))
+    done: list[int] = []
+    assert far.fetch(digest, tmp_path / "out" / "f", progress=done.append).read_bytes() == whole and done == [len(whole)]
+    assert b"".join(far.read("0" * 64)) == b"from the registry"
+    assert far.fetch("0" * 64, tmp_path / "g").read_bytes() == b"from the registry"
+
+
+def test_the_listener_runs_only_while_something_needs_it(vault, monkeypatch):
+    listener = host.Host()
+    assert host.wanted() is None and not listener.tick()
+    state_mod.enable(["peer"])
+    with socket.socket() as probe:
+        probe.bind((HOST, 0))
+        address = f"{HOST}:{probe.getsockname()[1]}"
+    store.listen(address)
+    assert host.wanted() is None
+    store.share(project(vault), str(vault))
+    assert listener.tick() and listener.address == address and listener.tick()
+    assert not host.paused_for(address)
+    monkeypatch.setattr(host, "public_network", lambda: True)
+    assert host.paused_for("192.168.1.2:1") and not host.paused_for(address)
+    store.unshare(project(vault))
+    assert not listener.tick()
+    store.listen("8.8.8.8:1")
+    store.share(project(vault), str(vault))
+    assert not listener.tick() and "private" in listener.problem
+    listener.stop()
+
+
+def test_public_network_is_only_a_windows_thing(monkeypatch):
+    monkeypatch.setattr(host.sys, "platform", "linux")
+    assert host.public_network() is False
+
+
+def test_a_port_in_use_is_reported():
+    taken = socket.socket()
+    taken.bind((HOST, 0))
+    taken.listen()
+    try:
+        with pytest.raises(DriverError, match="cannot listen"):
+            server.PeerServer(client.my_identity(), server.Paired(client.my_identity(), "x"), HOST, taken.getsockname()[1])
+    finally:
+        taken.close()
+
+
+def test_commands(vault, listening, monkeypatch):
+    from av_driver.core import runtime
+
+    monkeypatch.setattr(runtime, "ensure_runtime", lambda *a, **k: {})
+    av("driver", "enable")
+    av("driver", "peer", "list", code=28)
+    av("driver", "enable", "peer")
+    av("driver", "peer", "pair", code=15)
+    assert "avp1_" in av("driver", "peer", "pair", "--listen", "127.0.0.1:47999")
+    code = store.new_code(listening.address, listening.identity.fingerprint)
+    assert CliRunner().invoke(cli, ["driver", "peer", "pair", code], input="n\n").exit_code == 1
+    assert "Paired with" in av("driver", "peer", "pair", code, "--yes")
+    av("driver", "peer", "share", str(vault))
+    listing = av("driver", "peer", "list")
+    assert "shared:" in listing and project(vault) in listing
+    av("driver", "peer", "revoke", store.load()["peers"].popitem()[0])
+    assert "REVOKED" in av("driver", "peer", "list")
+    av("driver", "peer", "unshare", str(vault))
+    assert "Nothing is shared" in av("driver", "peer", "list")
+    monkeypatch.setattr(host, "public_network", lambda: True)
+    api.peer_listen("192.168.7.7:1")
+    assert "Paused" in av("driver", "peer", "list")
+    monkeypatch.setattr(host, "public_network", lambda: False)
+    assert "192.168.7.7:1" in av("driver", "peer", "pair")

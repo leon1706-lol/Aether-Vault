@@ -22,7 +22,11 @@ class HydratingObjects(LocalObjects):
 
 
 def source_of(repository: Repository | RemoteRepository, network: bool = True) -> ObjectSource:
-    """Where `repository`'s objects are read from. `network=False`: only what is already on this computer."""
-    if network and isinstance(repository, Repository):
-        return HydratingObjects(repository)
-    return repository.objects
+    """Where `repository`'s objects are read from. `network=False`: only what is already on this computer. With the peer
+    module on, paired computers are asked before the registry."""
+    if not network:
+        return repository.objects
+    from av_driver.peer import source
+
+    found: ObjectSource = HydratingObjects(repository) if isinstance(repository, Repository) else repository.objects
+    return source.Neighbourly(found, repository.project_id) if source.active() else found

@@ -21,6 +21,16 @@
     "python/av_server/workload.py"
    ],
    "date": "2026-12-24"
+  },
+  "WP12B": {
+   "evidence": "gate 1200 passed; kind two-node run: second node downloaded nothing from the registry; PC fetched from a paired Linux container; 22 peer tests; a second real PC was not available",
+   "paths": [
+    "tests/driver/peer",
+    "scripts/csi_e2e.sh",
+    "packaging/aether-vault-driver/av_driver/peer",
+    "deploy/helm/av-csi/templates/peers.yaml"
+   ],
+   "date": "2026-12-24"
   }
  },
  "rows": [
@@ -3062,7 +3072,8 @@
    ],
    "text": "**Pairing by hand:** `peer pair` on PC A prints a one-time code with its address, certificate fingerprint and a random secret, valid for 10 minutes; enter it on PC B. Both PCs confirm. No automatic discovery, no short guessable codes, no self-made cryptography: TLS 1.3 with both certificates pinned.",
    "id": "WP12B-d9270e",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1200 passed; kind two-node run: second node downloaded nothing from the registry; PC fetched from a paired Linux container; 22 peer tests; a second real PC was not available"
   },
   {
    "source": "plan",
@@ -3071,7 +3082,8 @@
    ],
    "text": "**Nothing is shared until you say so:** `peer share PROJECT` per project. A peer may request only objects in that project's commits, never the rest of the cache. \"Not allowed\" and \"not here\" give the same answer.",
    "id": "WP12B-ace05c",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1200 passed; kind two-node run: second node downloaded nothing from the registry; PC fetched from a paired Linux container; 22 peer tests; a second real PC was not available"
   },
   {
    "source": "plan",
@@ -3080,7 +3092,8 @@
    ],
    "text": "Listens only on the chosen private network address, refuses public ones, with connection, bandwidth and size limits. `peer revoke` takes effect at once. Windows may show a firewall question; explain it first and do not change firewall rules silently.",
    "id": "WP12B-3849c2",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1200 passed; kind two-node run: second node downloaded nothing from the registry; PC fetched from a paired Linux container; 22 peer tests; a second real PC was not available"
   },
   {
    "source": "plan",
@@ -3089,7 +3102,8 @@
    ],
    "text": "Received bytes are verified exactly like registry bytes, so a faulty or hostile peer can only be slow, never wrong. Unreachable peers are skipped quickly.",
    "id": "WP12B-803add",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1200 passed; kind two-node run: second node downloaded nothing from the registry; PC fetched from a paired Linux container; 22 peer tests; a second real PC was not available"
   },
   {
    "source": "plan",
@@ -3098,7 +3112,8 @@
    ],
    "text": "**Cluster:** nodes of the CSI driver find each other through the Kubernetes API and use cluster-issued identity. The serving node checks that the requesting **workload's** rights cover the commit. NetworkPolicy in the chart.",
    "id": "WP12B-5d7343",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1200 passed; kind two-node run: second node downloaded nothing from the registry; PC fetched from a paired Linux container; 22 peer tests; a second real PC was not available"
   },
   {
    "source": "plan",
@@ -3107,7 +3122,8 @@
    ],
    "text": "Threat-model rows, fuzz target for the peer protocol, and tests: wrong certificate, expired or reused code, revoked peer, unshared project, corrupt data, very slow peer.",
    "id": "WP12B-b58523",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1200 passed; kind two-node run: second node downloaded nothing from the registry; PC fetched from a paired Linux container; 22 peer tests; a second real PC was not available"
   },
   {
    "source": "plan",
@@ -3116,7 +3132,8 @@
    ],
    "text": "**Gate:** works between this PC and a Linux container, and between two kind nodes. Ask the owner for a short test with a second real PC if one is available.",
    "id": "WP12B-412ba0",
-   "status": "open"
+   "status": "done",
+   "evidence": "gate 1200 passed; kind two-node run: second node downloaded nothing from the registry; PC fetched from a paired Linux container; 22 peer tests; a second real PC was not available"
   },
   {
    "source": "plan",

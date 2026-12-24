@@ -12,6 +12,7 @@ from pathlib import Path
 from av_driver.container.csi.driver import build
 from av_driver.container.csi.node import Node
 from av_driver.core import config, metrics
+from av_driver.peer import cluster
 from av_sdk import storage
 
 
@@ -25,7 +26,13 @@ def main(argv: Sequence[str] | None = None, stop: threading.Event | None = None)
     parser.add_argument("--cache-gb", help="how much this node keeps; a `complete` volume has to fit")
     parser.add_argument("--allow-insecure", action="append", default=[], metavar="URL",
                         help="a registry that may get credentials over plain HTTP, such as one inside the cluster")
+    parser.add_argument("--peers", metavar="SERVICE", help="a headless Service naming the other node plugins: ask them first")
+    parser.add_argument("--peer-port", default=str(cluster.DEFAULT_PORT))
+    parser.add_argument("--peer-ca", metavar="FOLDER", help="the authority's tls.crt and tls.key")
+    parser.add_argument("--peer-registry", metavar="URL", help="the registry that says what a neighbour's workload may read")
     args = parser.parse_args(argv)
+    if args.peers and not (args.peer_ca and args.peer_registry):
+        parser.error("--peers needs --peer-ca and --peer-registry")
     if not args.controller and not args.node_id:
         parser.error("give --node-id (node plugin) or --controller")
     for url in args.allow_insecure:  # the controller resolves refs with a credential too
@@ -36,6 +43,11 @@ def main(argv: Sequence[str] | None = None, stop: threading.Event | None = None)
             config.configure(sets={"disk_cache_gb": args.cache_gb})
         node = Node(Path(args.state), insecure=tuple(args.allow_insecure))
         node.recover()
+    neighbours = None
+    if args.peers and node is not None:
+        # inherited by the mount processes, which ask the neighbours
+        os.environ.update({cluster.SERVICE: args.peers, cluster.PORT: args.peer_port, cluster.AUTHORITY: args.peer_ca})
+        neighbours = cluster.serve(args.peer_registry)
     exporter = None
     if args.metrics and node is not None:
         token = os.environ.get("AV_CSI_METRICS_TOKEN")
@@ -50,6 +62,8 @@ def main(argv: Sequence[str] | None = None, stop: threading.Event | None = None)
             signal.signal(getattr(signal, name), lambda *_: stop.set())
     stop.wait()
     server.stop(10).wait()
+    if neighbours is not None:
+        neighbours.stop()
     if exporter is not None:
         exporter.shutdown()
         exporter.server_close()

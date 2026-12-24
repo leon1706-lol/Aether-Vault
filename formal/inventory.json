@@ -1270,6 +1270,7 @@
   },
   "av_driver.api": {
    "_call": "excluded:io",
+   "_peers": "excluded:io",
    "_repo_spec": "excluded:io",
    "cache_clear": "excluded:tested",
    "cache_pin": "excluded:tested",
@@ -1305,6 +1306,14 @@
    "overlay_commit": "excluded:tested",
    "overlay_diff": "excluded:tested",
    "overlay_discard": "excluded:tested",
+   "peer_code": "excluded:io",
+   "peer_list": "excluded:tested",
+   "peer_listen": "excluded:io",
+   "peer_offer": "excluded:tested",
+   "peer_pair": "excluded:io",
+   "peer_revoke": "excluded:tested",
+   "peer_share": "excluded:tested",
+   "peer_unshare": "excluded:io",
    "provenance": "excluded:io",
    "receipt": "excluded:io",
    "repair": "excluded:tested",
@@ -1698,6 +1707,65 @@
    "release": "excluded:tested",
    "run_command": "excluded:io"
   },
+  "av_driver.peer.client": {
+   "my_identity": "excluded:tested",
+   "pair": "excluded:io",
+   "split_address": "excluded:tested"
+  },
+  "av_driver.peer.cluster": {
+   "around": "excluded:io",
+   "cached": "excluded:io",
+   "node_identity": "excluded:io",
+   "serve": "excluded:io"
+  },
+  "av_driver.peer.host": {
+   "paused_for": "excluded:io",
+   "public_network": "excluded:io",
+   "wanted": "excluded:io"
+  },
+  "av_driver.peer.identity": {
+   "_builder": "excluded:io",
+   "_key_bytes": "excluded:tested",
+   "_name": "excluded:tested",
+   "_self_signed": "excluded:tested",
+   "_signed": "excluded:tested",
+   "_write_private": "excluded:io",
+   "check_address": "excluded:tested",
+   "client_context": "excluded:tested",
+   "fingerprint_of": "excluded:third-party",
+   "make": "excluded:io",
+   "make_authority": "excluded:io",
+   "pem_fingerprint": "excluded:tested",
+   "server_context": "excluded:tested"
+  },
+  "av_driver.peer.server": {
+   "_digest_text": "excluded:tested",
+   "_file_blocks": "excluded:io"
+  },
+  "av_driver.peer.source": {
+   "active": "excluded:tested",
+   "scratch": "excluded:io"
+  },
+  "av_driver.peer.store": {
+   "_digest": "excluded:third-party",
+   "add_peer": "excluded:tested",
+   "changing": "excluded:tested",
+   "listen": "excluded:tested",
+   "load": "excluded:tested",
+   "new_code": "excluded:io",
+   "path": "excluded:io",
+   "read_code": "excluded:tested",
+   "revoke": "excluded:tested",
+   "share": "excluded:tested",
+   "unshare": "excluded:tested",
+   "use_code": "excluded:io"
+  },
+  "av_driver.peer.wire": {
+   "_exactly": "excluded:tested",
+   "blocks": "excluded:tested",
+   "receive": "excluded:tested",
+   "send": "excluded:tested"
+  },
   "av_driver.public": {
    "_remove_empty": "excluded:io"
   },
@@ -1831,6 +1899,13 @@
   "av_driver.rules.ovjournal": {
    "canon": "spec:DriverJournal",
    "recover": "spec:DriverJournal"
+  },
+  "av_driver.rules.pairing": {
+   "usable": "excluded:tested"
+  },
+  "av_driver.rules.peer": {
+   "may_answer": "excluded:tested",
+   "may_listen": "excluded:tested"
   },
   "av_driver.rules.policy": {
    "allows": "excluded:tested",
@@ -2028,7 +2103,8 @@
    "ungroup_backends": "excluded:tested",
    "user_runtime_dir": "excluded:io",
    "verify_document": "excluded:tested",
-   "verify_file": "excluded:io"
+   "verify_file": "excluded:io",
+   "workload_may_read": "excluded:io"
   },
   "av_server.access": {
    "_checks_a_scope": "excluded:io",

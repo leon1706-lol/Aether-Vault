@@ -12,6 +12,7 @@ Rules for callers
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import shutil
 import threading
@@ -308,6 +309,23 @@ def _count(value: object) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value >= 0
 
 
+def workload_may_read(url: str, credential: str, commit: str, digest: str) -> bool:
+    """Whether the registry at `url` lets this workload credential read the object `digest` of `commit`. Anything but a
+    clear yes is a no."""
+    import requests
+
+    _check_digest(digest)
+    if not credential.startswith("avw_"):
+        return False
+    try:
+        check_transport(url, credential)
+        answer = requests.head(f"{url.rstrip('/')}/api/objects/{digest}", timeout=10, allow_redirects=False,
+                               headers={"Authorization": f"Bearer {credential}", "X-AV-Commit": commit})
+    except Exception:
+        return False
+    return answer.status_code == 200
+
+
 def snapshot_from_commit(commit: Mapping[str, object], requested: str, verified: bool = True) -> Snapshot:
     """The contract's view of a commit dict, from a local file or a registry row. Refuses legacy and unsafe trees."""
     tree = commit.get("tree")
@@ -537,6 +555,21 @@ class Repository:
         """Why a newer repository cannot be written by this av, or None. Reading is always allowed."""
         return repoformat.problem(self.config)
 
+    def committed_digests(self) -> frozenset[str]:
+        """Every object a commit of this repository holds: files, layers, chunks and checksum lists. A commit that cannot
+        be read adds nothing."""
+        found: set[str] = set()
+        for path in (self.root / ".av" / "commits").glob("*.json"):
+            try:
+                snapshot = snapshot_from_commit(json.loads(path.read_bytes()), path.stem, verified=False)
+            except (OSError, ValueError, AttributeError, StorageError):
+                continue
+            for entry in snapshot.files.values():
+                found.update(piece.digest for piece in entry.pieces)
+                if entry.blocks:
+                    found.add(entry.blocks)
+        return frozenset(found)
+
     def check_objects(self) -> Iterator[tuple[str, bool]]:
         """(digest, sound) for every stored object, one at a time, so a caller can pause between them."""
         for digest, path in integrity.stored_objects(self.root):
@@ -751,6 +784,12 @@ class RemoteRepository:
 
     def capabilities(self) -> Capabilities:
         return self.objects.capabilities()
+
+    def workload_credential(self) -> str | None:
+        """The current credential when it is a cluster workload's, else None. A neighbour node is shown it, so that the
+        registry can say whether that workload may read an object."""
+        header = str(self.client.session.headers.get("Authorization", ""))
+        return header.removeprefix("Bearer ") if self._workload else None
 
     def renew(self, credential: str) -> None:
         """Replaces a short-lived credential of the same reader; what was resolved stays."""
