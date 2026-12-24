@@ -245,3 +245,41 @@ def test_the_contract_speaks_to_the_driver_routes(db, monkeypatch):
     db.headers.pop("Authorization")
     workload_side.resolve(commit, allow_unverified=True)
     assert db.headers["X-AV-Commit"] == commit
+
+
+def test_suspended_tenants_expired_credentials_and_other_tenants(cluster):
+    from sqlalchemy import update
+
+    from python.av_server.database import system_session_factory
+    from python.av_server.models import DBTenant, DBWorkloadBinding, DBWorkloadIssuer, DBWorkloadToken, utcnow_naive
+
+    db, _a, _b, binding = cluster
+    token = exchange(db, cluster_token()).json()["token"]
+    auth = {"Authorization": f"Bearer {token}"}
+    other = "11111111-2222-3333-4444-555555555555"
+
+    def change(*statements, add=None):
+        async def run():
+            async with system_session_factory() as session:
+                session.info["bypass_rls"] = True
+                if add is not None and await session.get(DBTenant, add.id) is None:
+                    session.add(add)
+                    await session.flush()
+                for statement in statements:
+                    await session.execute(statement)
+                await session.commit()
+
+        db.portal.call(run)
+
+    change(add=DBTenant(id=other, slug="other", name="other", status="suspended"))
+    change(update(DBWorkloadToken).values(tenant_id=other), update(DBWorkloadBinding).values(tenant_id=other))
+    assert db.get("/api/projects", headers=auth).status_code == 401
+    assert exchange(db, cluster_token()).status_code == 401
+    change(update(DBTenant).where(DBTenant.id == other).values(status="active"))
+    assert db.get("/api/driver/policy", headers=auth).status_code == 200
+    change(update(DBWorkloadToken).values(expires_at=utcnow_naive()))
+    assert db.get("/api/driver/policy", headers=auth).status_code == 401
+    # what belongs to another tenant is not listed for this one
+    change(update(DBWorkloadIssuer).values(tenant_id=other))
+    assert db.get("/api/workload/issuers").json() == [] and db.get("/api/workload/bindings").json() == []
+    assert db.delete(f"/api/workload/bindings/{binding}").status_code == 404

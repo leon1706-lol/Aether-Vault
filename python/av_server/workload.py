@@ -18,7 +18,7 @@ from sqlalchemy import delete, select
 from . import authz, netguard, org_rules, workload_rules
 from .database import get_session, system_session_factory
 from .identity import Principal, hash_token
-from .models import (DBAuditLog, DBCommit, DBProject, DBWorkloadBinding, DBWorkloadIssuer, DBWorkloadProfile, DBWorkloadToken,
+from .models import (DBAuditLog, DBCommit, DBProject, DBTenant, DBWorkloadBinding, DBWorkloadIssuer, DBWorkloadProfile, DBWorkloadToken,
                      DEFAULT_TENANT_ID, utcnow_naive)
 
 router = APIRouter()
@@ -144,6 +144,8 @@ async def exchange(body: dict = Body(...)):
             if len(found) != 1:  # none, or several projects and none was named
                 continue
             binding = found[0]
+            if await _suspended(db, binding.tenant_id):
+                continue
             now = int(time.time())
             if not workload_rules.may_exchange(True, True, binding.namespace == namespace, binding.service_account == account,
                                                now, int(claims["exp"])):
@@ -173,11 +175,18 @@ async def _project_name(db, project_id: str, tenant_id: str) -> str | None:
     return None if found is None else str(found[0] or project_id)
 
 
+async def _suspended(db, tenant_id: str) -> bool:
+    if tenant_id == DEFAULT_TENANT_ID:
+        return False
+    status = (await db.execute(select(DBTenant.status).where(DBTenant.id == tenant_id))).scalar_one_or_none()
+    return authz.tenant_decision(tenant_id, status or "active") != "allow"
+
+
 async def resolve(token: str) -> tuple[Principal, str] | None:
     """(principal, project id) of a live workload credential."""
     async with _system() as db:
         row = await db.get(DBWorkloadToken, hash_token(token))
-        if row is None or row.expires_at <= utcnow_naive():
+        if row is None or row.expires_at <= utcnow_naive() or await _suspended(db, row.tenant_id):
             return None
         return (Principal(username=f"workload:{row.subject}", tenant_id=row.tenant_id, auth_method="workload",
                           scopes=["read"], granted=[], project_grants={row.project_id: ["read"]}, project_restricted=True),
