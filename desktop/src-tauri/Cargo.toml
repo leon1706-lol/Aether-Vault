@@ -28,3 +28,6 @@ base64 = "0.22"
 getrandom = "0.3"
 mac_address = "1"
 ureq = "3"
+
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+tauri = { version = "2", features = ["tray-icon"] }

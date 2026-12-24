@@ -1,6 +1,7 @@
 mod accounts;
 mod bridge;
 mod device;
+mod registry;
 mod services;
 
 use std::io::{Read, Write};
@@ -58,6 +59,59 @@ async fn check_for_update(app: AppHandle, interactive: bool) {
 }
 
 struct QuietItem(tauri::menu::CheckMenuItem<tauri::Wry>);
+
+struct StopItems(tauri::menu::CheckMenuItem<tauri::Wry>, tauri::menu::CheckMenuItem<tauri::Wry>);
+
+fn desktop_flag(key: &str) -> bool {
+    user_file("desktop.json").and_then(|path| read_flag(&path, key)).unwrap_or(false)
+}
+
+/// Asked once, after the app first started the registry.
+fn ask_about_stopping(app: &tauri::AppHandle) {
+    use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
+    let Some(path) = user_file("desktop.json") else { return };
+    if read_flag(&path, "asked_stop_registry").is_some() {
+        return;
+    }
+    let stop = app
+        .dialog()
+        .message("The registry keeps using memory while it runs. Should it stop when you close this app? \
+                  It is left running while other devices or jobs use it. You can change this in the Backend menu.")
+        .buttons(MessageDialogButtons::OkCancelCustom("Stop it when I close".into(), "Keep it running".into()))
+        .blocking_show();
+    write_flag(&path, "stop_registry_on_close", stop);
+    write_flag(&path, "asked_stop_registry", true);
+    if let Some(items) = app.try_state::<StopItems>() {
+        let _ = items.0.set_checked(stop);
+    }
+}
+
+/// While the app is open and unused: looks once a minute, stops after 30 quiet minutes. Ends with the app.
+fn stop_when_idle(app: tauri::AppHandle) {
+    std::thread::spawn(move || {
+        let mut unused: u64 = 0;
+        loop {
+            std::thread::sleep(Duration::from_secs(60));
+            let focused = app.get_webview_window("main").and_then(|w| w.is_focused().ok()).unwrap_or(false);
+            unused = if focused { 0 } else { unused + 60 };
+            if unused >= registry::QUIET_WHILE_OPEN
+                && desktop_flag("stop_registry_idle")
+                && registry::may_stop(registry::health().as_deref().and_then(registry::others_idle), registry::QUIET_WHILE_OPEN)
+            {
+                stop_backend();
+                unused = 0;
+            }
+        }
+    });
+}
+
+fn stop_on_close() {
+    if desktop_flag("stop_registry_on_close")
+        && registry::may_stop(registry::health().as_deref().and_then(registry::others_idle), registry::QUIET_AT_CLOSE)
+    {
+        stop_backend();
+    }
+}
 
 struct AutoUpdateItem(tauri::menu::CheckMenuItem<tauri::Wry>);
 
@@ -300,7 +354,7 @@ pub fn run() {
             services::service_status, services::service_set, backend_autostart, bridge::av_run,
             device::device_hashes, accounts::account_list, accounts::account_add, accounts::account_use,
             accounts::account_remove, accounts::account_sign_out, accounts::account_lock, accounts::account_unlock,
-            accounts::account_set_pin, accounts::account_token, open_external, driver_state
+            accounts::account_set_pin, accounts::account_token, open_external, driver_state, registry::service_memory
         ])
         .setup(|app| {
             let check = MenuItemBuilder::with_id("check-update", "Check for updates").build(app)?;
@@ -316,22 +370,42 @@ pub fn run() {
             let auto = CheckMenuItemBuilder::with_id("backend-autostart", "Start backend automatically")
                 .checked(stored_autostart().unwrap_or(true))
                 .build(app)?;
-            let backend = SubmenuBuilder::new(app, "Backend").item(&start).item(&stop).separator().item(&auto).build()?;
+            let on_close = CheckMenuItemBuilder::with_id("stop-on-close", "Stop the registry when I close the app")
+                .checked(desktop_flag("stop_registry_on_close"))
+                .build(app)?;
+            let when_idle = CheckMenuItemBuilder::with_id("stop-idle", "Stop the registry after 30 minutes without use")
+                .checked(desktop_flag("stop_registry_idle"))
+                .build(app)?;
+            let backend = SubmenuBuilder::new(app, "Backend").item(&start).item(&stop).separator().item(&auto)
+                .item(&on_close).item(&when_idle).build()?;
+            app.manage(StopItems(on_close, when_idle));
+            stop_when_idle(app.handle().clone());
             let quiet = CheckMenuItemBuilder::with_id("quiet", "Quiet mode").checked(quiet_on(user_file("quiet.json"))).build(app)?;
             let driver = SubmenuBuilder::new(app, "Driver").item(&quiet).build()?;
             app.set_menu(MenuBuilder::new(app).item(&view).item(&backend).item(&driver).item(&help).build()?)?;
             app.manage(QuietItem(quiet));
+            #[cfg(any(windows, target_os = "macos"))]
+            {
+                let choice = CheckMenuItemBuilder::with_id("quiet", "Quiet mode").checked(quiet_on(user_file("quiet.json"))).build(app)?;
+                let tray = tauri::menu::MenuBuilder::new(app).item(&choice).build()?;
+                let mut icon = tauri::tray::TrayIconBuilder::new().menu(&tray).tooltip("Aether-Vault");
+                if let Some(image) = app.default_window_icon() {
+                    icon = icon.icon(image.clone());
+                }
+                icon.build(app)?;
+            }
             app.manage(auto);
             app.manage(AutoUpdateItem(automatic));
             let handle = app.handle().clone();
             tauri::async_runtime::spawn(async move { check_for_update(handle, false).await });
             // Off the main thread: asking `av` for the edition starts a process.
             let choice = app.state::<tauri::menu::CheckMenuItem<tauri::Wry>>().inner().clone();
+            let handle_for_question = app.handle().clone();
             std::thread::spawn(move || {
                 let enabled = autostart_enabled();
                 let _ = choice.set_checked(enabled);
-                if enabled {
-                    start_backend();
+                if enabled && start_backend() {
+                    ask_about_stopping(&handle_for_question);
                 }
             });
             Ok(())
@@ -354,12 +428,21 @@ pub fn run() {
                     }
                 }
                 "quiet" => {
+                    // Two items share the id (menu and tray): the file says what it was, so a click turns it over.
+                    let on = !quiet_on(user_file("quiet.json"));
                     if let Some(item) = handle.try_state::<QuietItem>() {
-                        let mode = if item.0.is_checked().unwrap_or(false) { "on" } else { "auto" };
-                        std::thread::spawn(move || {
-                            let argv = ["quiet".to_string(), mode.to_string()];
-                            bridge::run("av", &argv, None, &std::collections::BTreeMap::new());
-                        });
+                        let _ = item.0.set_checked(on);
+                    }
+                    std::thread::spawn(move || {
+                        let argv = ["quiet".to_string(), if on { "on" } else { "auto" }.to_string()];
+                        bridge::run("av", &argv, None, &std::collections::BTreeMap::new());
+                    });
+                }
+                "stop-on-close" | "stop-idle" => {
+                    if let (Some(items), Some(path)) = (handle.try_state::<StopItems>(), user_file("desktop.json")) {
+                        write_flag(&path, "stop_registry_on_close", items.0.is_checked().unwrap_or(false));
+                        write_flag(&path, "stop_registry_idle", items.1.is_checked().unwrap_or(false));
+                        write_flag(&path, "asked_stop_registry", true);
                     }
                 }
                 "backend-start" => {
@@ -383,6 +466,11 @@ pub fn run() {
                 _ => {}
             }
         })
-        .run(tauri::generate_context!())
-        .expect("error while running Aether-Vault");
+        .build(tauri::generate_context!())
+        .expect("error while running Aether-Vault")
+        .run(|_app, event| {
+            if let tauri::RunEvent::Exit = event {
+                stop_on_close();
+            }
+        });
 }

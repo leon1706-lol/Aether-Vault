@@ -656,9 +656,17 @@ async def limit_commit_body(request: Request, call_next):
 # registration order -- deliberately the OUTERMOST layer, so it observes every request
 # end to end. Adds no response header and never touches the body -- purely read-only
 # bookkeeping around `call_next`.
+# The desktop app may stop an idle local registry; its own requests and health probes are not use.
+_APP_ORIGINS = {"tauri://localhost", "http://tauri.localhost", "https://tauri.localhost"}
+_last_other_request = time.monotonic()
+
+
 @app.middleware("http")
 async def collect_metrics(request: Request, call_next):
+    global _last_other_request
     start = time.monotonic()
+    if request.url.path not in ("/api/health", "/api/ready", "/metrics") and request.headers.get("origin") not in _APP_ORIGINS:
+        _last_other_request = start
     response = await call_next(request)
     duration = time.monotonic() - start
 
@@ -1000,6 +1008,7 @@ def health_check() -> dict:
     probe key off this staying reachable even when the server is otherwise unhealthy
     (e.g. an unwritable AV_DATA_DIR — see /api/ready for that check)."""
     return {"status": "ok", "version": _installed_version(), "object_encodings": [objcodec.ENCODING],
+            "others_idle_seconds": int(time.monotonic() - _last_other_request),
             "driver": {"range_reads": True, "batch_download": True, "workload_tokens": True, "driver_policy": True, "fabric": True}}
 
 
