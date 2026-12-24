@@ -1,0 +1,17 @@
+# Configuration
+
+`av driver configure` shows the values; `--profile NAME` picks a profile and `--set KEY=VALUE` changes single limits. They are
+saved in `~/.aether-vault/driver/config.json` (`AV_DRIVER_HOME` moves the folder). Every value is checked before it is saved.
+
+| Profile | Memory cache | Disk cache | Workers / requests | In flight | Fetch ahead |
+|---|---|---|---|---|---|
+| minimal | 64 MB | 2 GB | 2 / 4 | 32 MB | off |
+| balanced (default) | 256 MB | 20 GB | 8 / 16 | 128 MB | 64 MB |
+| performance | 2 GB | 200 GB | 32 / 64 | 1 GB | 512 MB |
+
+`verify.limit` says how often already cached data may be re-checked: `always`, `session` (default, once per start), `stamp`
+(trust size and date) or `tuned` (tuning decides; asks for confirmation). Data is always verified when it first arrives.
+
+`av driver modules` lists the modules. `core`, `io` and `security` are required; `cache`, `data`, `fs`, `compute`, `accel`,
+`container`, `peer` and `fabric` can each be off. Without `cache`, verified pieces live in a temporary folder that goes with
+the mount.
