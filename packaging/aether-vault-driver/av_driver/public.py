@@ -99,6 +99,9 @@ class Mount:
     rename_conflicts: bool = False
     temporary: bool = False
     settle: float | None = None
+    guarantee: str | None = None
+    archives: bool = False
+    diff: str | None = None
 
     def options(self) -> dict[str, Any]:
         out = {f.name: getattr(self, f.name) for f in fields(self) if f.name not in ("path", "repo", "labels")}

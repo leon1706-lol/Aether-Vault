@@ -476,3 +476,16 @@ def test_agent_edges():
     assert rule.decide(True, True, rule.READ, [(True, None)]) and not rule.decide(True, True, rule.OVERLAY, [(True, None)])
     assert rule.decide(True, False, rule.READ, [(True, 2), (False, 1)])
     assert not rule.decide(True, False, rule.OVERLAY, [(True, 2), (False, 1)])
+
+
+def test_archive_edges():
+    from av_driver.rules import archive as rule
+
+    assert (rule.MEMBERS, rule.RATIO) == (100_000, 1000)
+    assert rule.problem([], 0) is None and "outside" in rule.problem([(-1, 1, 1)], 5) and "outside" in rule.problem([(0, -1, 0)], 5)
+    assert "share" in rule.problem([(0, 3, 3), (2, 1, 1)], 5) and "implausibly" in rule.problem([(0, 1, 1001)], 5)
+    assert "more than 1" in rule.problem([(0, 1, 1), (1, 1, 1)], 5, members=1)
+    assert rule.problem([(0, 2, 2), (2, 3, 3)], 5) is None
+    assert rule.safe_name(["a", "b.txt"]) and not rule.safe_name([])
+    for bad in ([""], ["."], [".."], ["a/b"], ["a\\b"], ["c:"], ["a\0"]):
+        assert not rule.safe_name(bad), bad

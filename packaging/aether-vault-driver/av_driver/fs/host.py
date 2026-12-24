@@ -14,7 +14,8 @@ from typing import Any
 from av_driver.cache.ranged import RangedReader
 from av_driver.cache.service import ObjectService
 from av_driver.errors import DriverError, as_driver_error
-from av_driver.fs import learn, provenance, why
+from av_driver.fs import archives, learn, provenance, why
+from av_driver.fs.archives import Archives
 from av_driver.fs.readahead import ReadAhead
 from av_driver.fs.receipts import Receipt
 from av_driver.fs.tree import DIR, FILE, ROOT, Node, Tree
@@ -57,6 +58,7 @@ class Stat:
     nlink: int
 
 
+MEMBER = 1 << 49  # inodes inside an archive shown as a folder
 VIRTUAL = 1 << 48  # inodes of the unlisted `.av-provenance` folder: VIRTUAL | the inode of the folder or file they describe
 
 
@@ -74,6 +76,9 @@ class MountHost:
         self.tree = Tree.from_snapshot(snapshot)
         self.seen: dict[str, dict[tuple[int, str], tuple[bool, float]]] = {}
         self.served = 0
+        self.archives: Archives | None = None  # set by `--archives`
+        self._members: dict[int, tuple[Node, FileEntry, tuple[str, ...]]] = {}
+        self._member_ino: dict[tuple[str, tuple[str, ...]], int] = {}
         self._documents: dict[int, bytes] = {}
         self.state = mountstate.ACTIVE
         self._lock = threading.Lock()
@@ -88,9 +93,40 @@ class MountHost:
     def lookup(self, parent: int, name: str) -> int:
         ino = self.tree.lookup(parent, name) if parent < VIRTUAL else None
         if ino is None:
+            ino = self._inside(parent, name) if self.archives is not None and (parent < VIRTUAL or parent >= MEMBER) else None
+        if ino is None and parent < MEMBER:
             ino = self._virtual(parent, name)
         if ino is None:
             raise DriverError("not_found", f"{name!r} is not in this version")
+        return ino
+
+    def _inside(self, parent: int, name: str) -> int | None:
+        """`NAME.zip.contents` beside `NAME.zip`, and what is in it."""
+        assert self.archives is not None
+        if parent >= MEMBER:
+            found = self._members.get(parent)
+            if found is None:
+                return None
+            _node, entry, parts = found
+            return self._member(entry, (*parts, name), parent) if name in self.archives.index(entry).folders.get(parts, ()) else None
+        if not name.endswith(archives.FOLDER):
+            return None
+        target = self.tree.lookup(parent, name[:-len(archives.FOLDER)])
+        node = None if target is None else self.tree.node(target)
+        if node is None or node.entry is None or not archives.is_archive(node.entry.path):
+            return None
+        return self._member(node.entry, (), parent)
+
+    def _member(self, entry: FileEntry, parts: tuple[str, ...], parent: int) -> int:
+        assert self.archives is not None
+        key = (entry.path, parts)
+        ino = self._member_ino.get(key)
+        if ino is None:
+            ino = MEMBER | (len(self._member_ino) + 1)
+            name = parts[-1] if parts else entry.path.rpartition("/")[2] + archives.FOLDER
+            found = self.archives.index(entry).members.get(parts) if parts else None
+            node = Node(ino, parent, name, DIR) if found is None else Node(ino, parent, name, FILE, found.size)
+            self._members[ino], self._member_ino[key] = (node, entry, parts), ino
         return ino
 
     def _virtual(self, parent: int, name: str) -> int | None:
@@ -141,7 +177,12 @@ class MountHost:
         return Node(ino, VIRTUAL | real.parent, real.name + ".json", FILE, len(document))
 
     def node(self, ino: int) -> Node | None:
-        return self.tree.node(ino) if ino < VIRTUAL else self._virtual_node(ino)
+        if ino < VIRTUAL:
+            return self.tree.node(ino)
+        if ino >= MEMBER:
+            found = self._members.get(ino)
+            return None if found is None else found[0]
+        return self._virtual_node(ino)
 
     def total_size(self) -> int:
         """The bytes this mount shows, for the volume's size."""
@@ -162,11 +203,31 @@ class MountHost:
         node = self.node(ino)
         if node is None or node.kind != DIR:
             raise DriverError("not_found", "not a folder of this version")
+        if ino >= MEMBER:
+            assert self.archives is not None
+            _node, entry, parts = self._members[ino]
+            index = self.archives.index(entry)
+            listed = [(name, self._member(entry, (*parts, name), ino), FILE if (*parts, name) in index.members else DIR)
+                      for name in sorted(index.folders.get(parts, ()))]
+            return listed[offset:offset + count]
         if ino >= VIRTUAL:
             entries = self.tree.readdir(ino - VIRTUAL)
             return [(name if kind == DIR else name + ".json", VIRTUAL | child, kind)
                     for name, child, kind in entries][offset:offset + count]
-        return self.tree.readdir(ino, offset, count)
+        if self.archives is None:
+            return self.tree.readdir(ino, offset, count)
+        entries = self.tree.readdir(ino)
+        for name, _child, kind in list(entries):
+            folder = name + archives.FOLDER
+            if kind == FILE and archives.is_archive(name) and self.tree.lookup(ino, folder) is None:
+                entries.append((folder, self._lazy_folder(ino, name), DIR))
+        return sorted(entries)[offset:offset + count]
+
+    def _lazy_folder(self, parent: int, name: str) -> int:
+        """The inode of an archive's folder, listed without reading the archive."""
+        node = self.tree.node(self.tree.lookup(parent, name) or 0)
+        assert node is not None and node.entry is not None
+        return self._member(node.entry, (), parent)
 
     # -- opening and reading --------------------------------------------------------------------------------------
 
@@ -208,6 +269,15 @@ class MountHost:
             self._running += 1
         try:
             node = self.node(ino)
+            if ino >= MEMBER and ino in self._members:
+                assert self.archives is not None
+                _node, archived, parts = self._members[ino]
+                member = self.archives.index(archived).members[parts]
+                data = self.archives.read(archived, member, max(0, offset), max(0, length))
+                self.served += len(data)
+                if self.receipt is not None and data:  # the part of the archive this member lies in
+                    self.receipt.note(self.snapshot.commit, archived, member.start, member.stored)
+                return data
             if self.provenance_folder and ino >= VIRTUAL:
                 return self._documents[ino][max(0, offset):max(0, offset) + max(0, length)]
             assert node is not None and node.entry is not None

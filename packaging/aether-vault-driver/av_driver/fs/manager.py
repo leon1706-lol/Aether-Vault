@@ -30,7 +30,8 @@ from av_driver.core import workloads
 from av_driver.fs import checkpoints, difftree, layouts, learn, mountpoint, naming, repair
 from av_driver.fs.adapters import Adapter, default_adapter
 from av_driver.fs.history import HistoryHost
-from av_driver.fs.host import MountHost
+from av_driver.fs.archives import Archives
+from av_driver.fs.host import MountHost, read_entry
 from av_driver.fs.overlay import POINT_EVERY, Overlay
 from av_driver.fs.readahead import ReadAhead
 from av_driver.fs import why as explain_mod
@@ -188,6 +189,8 @@ class MountManager:
             raise DriverError("validation", "--layout shows one version: not together with --all-versions or --checkpoints")
         system, rename = getattr(adapter, "naming", "posix"), bool(spec.get("rename_conflicts"))
         ref = "all versions" if every else spec.get("ref") or "HEAD"
+        if spec.get("archives") and (mode != "read-only" or every or layout):
+            raise DriverError("validation", "--archives needs a read-only mount of one version")
         if branch:
             ref = str(branch) if str(branch) in repository.branches() else spec.get("ref") or "HEAD"
         snapshot, renamed = None, 0
@@ -265,6 +268,9 @@ class MountManager:
                 cache.unpin(f"layout-{mount_id}")
                 close_cache()
                 raise
+        if spec.get("archives"):
+            opened = host
+            host.archives = Archives(lambda entry, offset, length: read_entry(entry, opened.service, opened.ranged, offset, length))
         record = {"id": mount_id, "path": os.path.abspath(path), "name": spec.get("name"), "labels": spec.get("labels") or [],
                   "repo": repo.get("root") or repo.get("url"), "project": repo.get("project"), "ref": ref,
                   "commit": host.snapshot.commit, "mode": mode, "adapter": adapter.name, "renamed": renamed,

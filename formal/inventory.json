@@ -1536,6 +1536,9 @@
    "system_library": "excluded:io",
    "to_filetime": "excluded:tested"
   },
+  "av_driver.fs.archives": {
+   "is_archive": "excluded:tested"
+  },
   "av_driver.fs.checkpoints": {
    "refusal": "excluded:tested",
    "shard_groups": "excluded:io",
@@ -1641,6 +1644,10 @@
   },
   "av_driver.rules.agents": {
    "decide": "excluded:tested"
+  },
+  "av_driver.rules.archive": {
+   "problem": "excluded:tested",
+   "safe_name": "excluded:tested"
   },
   "av_driver.rules.bandwidth": {
    "run": "spec:DriverBandwidth",
