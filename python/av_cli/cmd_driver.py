@@ -564,3 +564,42 @@ def driver_doctor(fix: bool) -> None:
         lines += [f"  {'ok  ' if c['ok'] else 'FAIL'} {c['name']}: {c['detail']}" + (f"  -> {c['fix']}" if c["fix"] else "") for c in rows]
     lines += [f"fixed: {item}" for item in data["fixed"]]
     _show(data, "driver doctor", lines)
+
+
+@driver.group("model")
+def driver_model() -> None:
+    """Models that running programs keep on the graphics card (sessions opened with a name)."""
+
+
+def _control():
+    require_driver()
+    from av_driver.accel import control
+
+    return control
+
+
+@driver_model.command("list")
+def driver_model_list() -> None:
+    """List the named model sessions of this user."""
+    rows = _guard(_control().sessions)
+    _show({"sessions": rows}, "driver model list",
+          [f"{r['name']:<20} {r['ref'][:12]:<12} {r['device']:<8} {r.get('path', '')} (pid {r['pid']})" for r in rows]
+          or ["No program holds a named model."])
+
+
+@driver_model.command("switch")
+@click.argument("session")
+@click.option("--ref", required=True, help="The version to switch to: a branch, tag or commit.")
+def driver_model_switch(session: str, ref: str) -> None:
+    """Switch SESSION to another version; only the tensors that differ are loaded."""
+    data = _guard(lambda: _control().ask(session, {"do": "switch", "ref": ref}))
+    _show(data, "driver model switch",
+          [f"{session}: {data['loaded']} tensors loaded, {data['kept']} kept, {data['seconds'] * 1000:.0f} ms"])
+
+
+@driver_model.command("release")
+@click.argument("session")
+def driver_model_release(session: str) -> None:
+    """Free the graphics memory of SESSION; the program must switch again before it uses the model."""
+    data = _guard(lambda: _control().ask(session, {"do": "release"}))
+    _show(data, "driver model release", [f"{session}: the graphics memory is free."])

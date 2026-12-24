@@ -1157,6 +1157,13 @@
   "av_driver.accel.backend": {
    "grids": "excluded:tested"
   },
+  "av_driver.accel.control": {
+   "_address": "excluded:io",
+   "_folder": "excluded:io",
+   "_record": "excluded:io",
+   "ask": "excluded:io",
+   "sessions": "excluded:tested"
+  },
   "av_driver.accel.cuda": {
    "library_path": "excluded:io",
    "ptx_source": "excluded:third-party"
@@ -1180,10 +1187,12 @@
    "_convert": "excluded:io",
    "_forget": "excluded:io",
    "_from_file": "excluded:io",
+   "_from_gguf": "excluded:tested",
    "_from_tensor_file": "excluded:tested",
    "_header": "excluded:io",
    "_load_on_card": "excluded:io",
    "_load_on_processor": "excluded:third-party",
+   "_local_gguf": "excluded:io",
    "_selected": "excluded:tested",
    "_sources": "excluded:tested",
    "_target_types": "excluded:tested",
@@ -1219,6 +1228,7 @@
    "open_card": "excluded:tested"
   },
   "av_driver.accel.saving": {
+   "hold": "excluded:third-party",
    "repository_commit": "excluded:io",
    "save_safetensors": "excluded:tested",
    "snapshot": "excluded:third-party",

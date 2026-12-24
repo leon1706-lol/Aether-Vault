@@ -7,7 +7,7 @@ Usage:
 import json
 from pathlib import Path
 
-from ._shared import commit_scoped, push_pending, resolve_repo_root
+from ._shared import GpuSaver, commit_scoped, push_pending, resolve_repo_root
 
 try:
     from transformers import TrainerCallback
@@ -69,6 +69,27 @@ class AetherVaultTrainerCallback(TrainerCallback):
     def on_train_end(self, args, state, control, **kwargs) -> None:
         repo_root = resolve_repo_root(Path(args.output_dir))
         push_pending(repo_root)
+
+
+class AetherVaultGpuTrainerCallback(TrainerCallback):
+    """Commits the model every `every_n_steps` steps straight from the graphics card, without a Trainer checkpoint folder
+    (needs AV Driver). `on_busy` says what a save does while the last one still runs: "wait" or "skip"."""
+
+    def __init__(self, path: str, every_n_steps: int = 500, on_busy: str = "wait", tag: str | None = None):
+        if every_n_steps < 1:
+            raise ValueError("every_n_steps must be at least 1")
+        self.every_n_steps = every_n_steps
+        self.saver = GpuSaver(path, on_busy, (tag,) if tag else ())
+
+    def on_step_end(self, args, state, control, model=None, **kwargs) -> None:
+        if model is None or state.global_step % self.every_n_steps or not state.is_world_process_zero:
+            return
+        self.saver.save(model.state_dict(), f"step={state.global_step}",
+                        AetherVaultTrainerCallback._latest_numeric_metrics(state))
+
+    def on_train_end(self, args, state, control, **kwargs) -> None:
+        if state.is_world_process_zero:
+            self.saver.finish()
 
 
 def import_checkpoint(checkpoint_dir: str, repo_root: Path | None = None, tag: str | None = None) -> None:

@@ -2,7 +2,9 @@
 `core.commit_scoped_paths()`/`core.flush_pending_push()` directly, the same internal
 seams `av_sdk.Repo` uses -- no chdir, no CLI hop.
 """
+import shutil
 from pathlib import Path
+from typing import Any
 
 from av_cli.exceptions import AetherVaultException
 
@@ -41,6 +43,40 @@ def filter_existing_files(paths: list[str]) -> list[str]:
     on_save_checkpoint BEFORE the checkpoint file is written, so a resolved path can
     legitimately not exist yet -- skip it here and let the next save event pick it up."""
     return [p for p in paths if Path(p).is_file()]
+
+
+class GpuSaver:
+    """Saves a model from the graphics card into `path` of its repository (needs AV Driver). Training waits only while the
+    values are copied; the file is written and committed in the background through `commit_scoped()`."""
+
+    def __init__(self, path: str, on_busy: str = "wait", tags: tuple = ()) -> None:
+        try:
+            from av_driver.accel.saving import Saver
+        except ImportError as exc:
+            raise ImportError('Saving from the graphics card needs AV Driver: pip install "aether-vault-lite[driver]"') from exc
+        self.target = Path(path).resolve()
+        self.root = resolve_repo_root(self.target.parent)
+        self.tags = tags
+        self._metrics: dict[str, dict] = {}
+        self.saver = Saver(str(self.root), self.target.relative_to(self.root).as_posix(), "HEAD", on_busy=on_busy,
+                           commit=self._commit)
+
+    def _commit(self, written: Path, message: str) -> str:
+        from av_sdk import storage
+
+        self.target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(written), self.target)
+        done = commit_scoped(self.root, [str(self.target)], message, tags=self.tags, metrics=self._metrics.pop(message, None))
+        return done or storage.open_repository(self.root).resolve("HEAD").commit  # unchanged values: the commit they are in
+
+    def save(self, state: Any, message: str, metrics: dict | None = None) -> Any:
+        self._metrics[message] = dict(metrics or {})
+        return self.saver.save(state, message)
+
+    def finish(self) -> None:
+        """Waits for the last save, reports what went wrong with it, and sends what is queued."""
+        self.saver.wait()
+        push_pending(self.root)
 
 
 def commit_scoped(

@@ -47,6 +47,7 @@ class ModelSession:
     def __init__(self, open_version: Any, ref: str, device: str = "cuda:0") -> None:
         self.open_version, self.device = open_version, device
         self.ref, self.usable = "", False
+        self._controller: Any = None
         self._tensors: dict[str, Any] = {}
         self._keys: dict[str, str] = {}
         self._lock = threading.RLock()
@@ -110,7 +111,23 @@ class ModelSession:
             if isinstance(tensor, dlpack.DeviceTensor):
                 tensor.free()
 
+    def serve(self, name: str, **about: Any) -> None:
+        """Lets `av driver model switch NAME` and `release` act on this session while the program runs."""
+        from av_driver.accel.control import Controller
+
+        self._controller = Controller(self, name, about)
+
+    def release(self) -> None:
+        """Frees the card; the next `switch()` loads the whole model again."""
+        with self._lock:
+            self.usable = False
+            self._drop(list(self._tensors))
+            self._keys = {}
+
     def close(self) -> None:
+        if self._controller is not None:
+            self._controller.close()
+            self._controller = None
         with self._lock:
             self.usable = False
             self._drop(list(self._tensors))
@@ -146,10 +163,14 @@ class LocalVersions:
         self.cache.close()
 
 
-def open_model(repo_root: str, path: str, ref: str = "HEAD", device: str = "cuda:0") -> ModelSession:
+def open_model(repo_root: str, path: str, ref: str = "HEAD", device: str = "cuda:0", name: str | None = None) -> ModelSession:
+    """With `name` the session can be switched and released from outside (`av driver model`)."""
     versions = LocalVersions(repo_root, path)
     try:
-        return ModelSession(versions, ref, device)
+        session = ModelSession(versions, ref, device)
+        if name:
+            session.serve(name, repo=str(versions.repository.root), path=path)
+        return session
     except BaseException:
         versions.close()
         raise

@@ -2074,6 +2074,7 @@ Commands:
   install       Install AV Driver.
   learn         Fetch ahead what a workload read last time.
   logs          Show the end of the runtime's log.
+  model         Models that running programs keep on the graphics card (sessions opened with a...
   modules       List the modules and whether each is enabled.
   off           Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av...
   on            Switch AV Driver on again; the earlier modules and settings come back.
@@ -2417,6 +2418,64 @@ Usage: av driver logs [OPTIONS]
 Options:
   --lines INTEGER  How many of the last lines to show.  [default: 50]
   --help           Show this message and exit.
+```
+
+### `av driver model`
+
+Edition: AV Lite
+
+```text
+Usage: av driver model [OPTIONS] COMMAND [ARGS]...
+
+  Models that running programs keep on the graphics card (sessions opened with a name).
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  list     List the named model sessions of this user.
+  release  Free the graphics memory of SESSION; the program must switch again before it uses...
+  switch   Switch SESSION to another version; only the tensors that differ are loaded.
+```
+
+#### `av driver model list`
+
+Edition: AV Lite
+
+```text
+Usage: av driver model list [OPTIONS]
+
+  List the named model sessions of this user.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver model release`
+
+Edition: AV Lite
+
+```text
+Usage: av driver model release [OPTIONS] SESSION
+
+  Free the graphics memory of SESSION; the program must switch again before it uses the model.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver model switch`
+
+Edition: AV Lite
+
+```text
+Usage: av driver model switch [OPTIONS] SESSION
+
+  Switch SESSION to another version; only the tensors that differ are loaded.
+
+Options:
+  --ref TEXT  The version to switch to: a branch, tag or commit.  [required]
+  --help      Show this message and exit.
 ```
 
 ### `av driver modules`
@@ -3084,6 +3143,8 @@ Options:
                                   https://, or a folder).
   --layout [huggingface|comfyui|ollama]
                                   Show the version the way an app expects it.
+  --layout-name TEXT              With --layout: the model's name in the app (Hugging Face: org--
+                                  model).
   --guarantee [on-demand|strict|offline|complete]
                                   [default: on-demand]
   --adapter [dokany|projfs]       Windows filesystem adapter.

@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from av_driver.accel import backend, dlpack, pipeline, twins
+from av_driver.data.gguf import open_gguf
 from av_driver.data.safetensors import MAX_HEADER, WIDTHS, open_tensors
 from av_driver.data.tensorfile import TensorFile
 from av_driver.errors import DriverError
@@ -149,16 +150,46 @@ def _from_tensor_file(file: TensorFile) -> Model:
     return Model(tensors, fill)
 
 
+def _from_gguf(file: TensorFile) -> Model:
+    """A GGUF file lists its dimensions innermost first, so they are turned around. Quantized tensors have no element type a
+    framework knows: they are handed over as their bytes."""
+    tensors: dict[str, tuple[str, tuple[int, ...], int]] = {}
+    for name, info in file.tensors.items():
+        if info.exact:
+            plain = info.dtype in WIDTHS
+            tensors[name] = (info.dtype, info.shape[::-1], info.size) if plain else ("U8", (info.size,), info.size)
+
+    def fill(name: str, view: memoryview, offset: int) -> None:
+        view[:] = file.read_range(file.tensors[name].offset + offset, len(view))
+
+    return Model(tensors, fill)
+
+
+def _local_gguf(path: Path) -> Model:
+    size = path.stat().st_size
+
+    def read(digest: str, piece: int, offset: int, length: int) -> bytes:
+        with open(path, "rb") as source:
+            source.seek(offset)
+            return source.read(length)
+
+    entry = storage.FileEntry(path.name, size, "", "model", "whole", (storage.Piece("", 0, size),))
+    return _from_gguf(open_gguf(storage.Snapshot("0" * 64, "", 0.0, {path.name: entry}), path.name, read))
+
+
 def open_model(source: Any, path: str | None = None, read: Any = None) -> Model:
-    """`source` is a local file, or a `Snapshot` (then `path` names the file in it and `read` is a verified reader such as
-    `ObjectService.read`)."""
+    """`source` is a local safetensors or GGUF file, or a `Snapshot` (then `path` names the file in it and `read` is a verified
+    reader such as `ObjectService.read`)."""
     if isinstance(source, TensorFile):
         return _from_tensor_file(source)
     if isinstance(source, storage.Snapshot):
         if path is None or read is None:
             raise DriverError("validation", "a snapshot needs the path of the file in it and a verified reader")
+        if path.lower().endswith(".gguf"):
+            return _from_gguf(open_gguf(source, path, read))
         return _from_tensor_file(open_tensors(source, path, read))
-    return _from_file(Path(source))
+    local = Path(source)
+    return _local_gguf(local) if local.suffix.lower() == ".gguf" else _from_file(local)
 
 
 def _selected(model: Model, names: Sequence[str] | None) -> list[str]:

@@ -4428,6 +4428,73 @@
   {
    "path": [
     "driver",
+    "model",
+    "list"
+   ],
+   "help": "List the named model sessions of this user.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "model",
+    "release"
+   ],
+   "help": "Free the graphics memory of SESSION; the program must switch again before it uses the model.",
+   "params": [
+    {
+     "name": "session",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "model",
+    "switch"
+   ],
+   "help": "Switch SESSION to another version; only the tensors that differ are loaded.",
+   "params": [
+    {
+     "name": "session",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "ref",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--ref",
+     "help": "The version to switch to: a branch, tag or commit."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
     "modules"
    ],
    "help": "List the modules and whether each is enabled.",
@@ -5471,6 +5538,15 @@
       "comfyui",
       "ollama"
      ]
+    },
+    {
+     "name": "layout_name",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--layout-name",
+     "help": "With --layout: the model's name in the app (Hugging Face: org--model)."
     },
     {
      "name": "guarantee",

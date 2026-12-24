@@ -1,12 +1,16 @@
 """Switching the version of a model that is on the card: only what changed is loaded, and a failed switch never leaves a mix."""
 from __future__ import annotations
 
+import json
+import struct
+
 import pytest
 from click.testing import CliRunner
 
 from av_cli import main
 from av_driver.accel import backend, loader, models
 from av_driver.errors import DriverError
+from av_sdk import storage
 
 torch = pytest.importorskip("torch")
 st = pytest.importorskip("safetensors.torch")
@@ -22,7 +26,6 @@ def commit(tmp_path, monkeypatch, versions: list[dict], threshold: int = 0) -> l
         assert result.exit_code == 0, (args, result.output, result.exception)
 
     av("init", "--mode", "local", "--yes", "--no-repl")
-    import json
 
     config = tmp_path / ".av" / "config"
     config.write_text(json.dumps({**json.loads(config.read_text()), "lfs_threshold_mb": threshold}))
@@ -31,8 +34,6 @@ def commit(tmp_path, monkeypatch, versions: list[dict], threshold: int = 0) -> l
         st.save_file(tensors, tmp_path / "m.safetensors")
         av("add", "m.safetensors")
         av("commit", "-m", str(number), "--no-upload")
-        from av_sdk import storage
-
         hashes.append(storage.open_repository(tmp_path).resolve("HEAD").commit)
     return hashes
 
@@ -148,3 +149,44 @@ def test_a_pytorch_view_of_a_device_tensor(monkeypatch):
     seen = []
     monkeypatch.setattr(torch, "from_dlpack", lambda t: seen.append(t) or "view")
     assert models._as_torch(tensor) == "view" and seen == [tensor]
+
+
+def gguf_file(path, tensors: list[tuple[str, int, list[int], bytes]]):
+    """A minimal GGUF: (name, type id, dimensions innermost first, data)."""
+    def text(value: str) -> bytes:
+        return struct.pack("<Q", len(value)) + value.encode()
+
+    head = b"GGUF" + struct.pack("<IQQ", 3, len(tensors), 0)
+    at, body = 0, b""
+    for name, kind, shape, data in tensors:
+        head += text(name) + struct.pack("<I", len(shape)) + b"".join(struct.pack("<Q", d) for d in shape)
+        head += struct.pack("<IQ", kind, at)
+        padded = data + b"\0" * (-len(data) % 32)
+        body += padded
+        at += len(padded)
+    path.write_bytes(head + b"\0" * (-len(head) % 32) + body)
+
+
+@pytest.mark.parametrize("threshold", [0, 100], ids=["layered", "whole"])
+def test_a_gguf_model_loads_and_switches_like_the_others(tmp_path, monkeypatch, threshold):
+    monkeypatch.setenv("AV_NO_DAEMON", "1")
+    monkeypatch.chdir(tmp_path)
+    for args in (["init", "--mode", "local", "--yes", "--no-repl"],):
+        assert CliRunner().invoke(main.cli, args).exit_code == 0
+    config = tmp_path / ".av" / "config"
+    config.write_text(json.dumps({**json.loads(config.read_text()), "lfs_threshold_mb": threshold}))
+    matrix = torch.arange(6, dtype=torch.float32).reshape(2, 3)
+    quantized = bytes(range(18))  # one Q4_0 block
+    hashes = []
+    for number, weights in enumerate([matrix, matrix + 1]):
+        gguf_file(tmp_path / "m.gguf", [("w", 0, [3, 2], weights.numpy().tobytes()), ("q", 2, [32], quantized)])
+        for args in (["add", "m.gguf"], ["commit", "-m", str(number), "--no-upload"]):
+            assert CliRunner().invoke(main.cli, args).exit_code == 0
+        hashes.append(storage.open_repository(tmp_path).resolve("HEAD").commit)
+    loaded = loader.load_safetensors(tmp_path / "m.gguf", "cpu")
+    assert torch.equal(loaded["w"], matrix + 1) and loaded["q"].numpy().tobytes() == quantized and loaded["q"].dtype == torch.uint8
+    session = models.open_model(str(tmp_path), "m.gguf", hashes[0], "cpu")
+    assert torch.equal(session.tensors["w"], matrix)
+    report = session.switch(hashes[1])
+    assert torch.equal(session.tensors["w"], matrix + 1) and report["loaded"] == 1 and report["kept"] == 1
+    session.close()

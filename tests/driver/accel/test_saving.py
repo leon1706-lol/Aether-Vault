@@ -105,3 +105,18 @@ def test_refused_arguments_and_the_short_form(tmp_path, monkeypatch):
     commit(tmp_path, monkeypatch, [{"seed": torch.ones(1)}])
     job = saving.save_safetensors({"w": torch.ones(3)}, str(tmp_path), "w.safetensors", "once")
     assert job.wait(60) == storage.open_repository(tmp_path).branches()["checkpoints"]
+
+
+@pytest.mark.parametrize("room", [True, False], ids=["on-the-card", "pinned"])
+def test_the_copy_of_card_tensors_is_private(monkeypatch, room):
+    if not torch.cuda.is_available():
+        pytest.skip("no NVIDIA card")
+    state = {"w": torch.ones(1000, device="cuda"), "c": torch.ones(3)}
+    if not room:
+        monkeypatch.setattr(saving, "RESERVE", 1 << 60)
+    held = saving.hold(state)
+    assert held["w"].is_cuda is room and (room or held["w"].is_pinned())
+    state["w"] += 1
+    state["c"] += 1
+    values = saving.snapshot(held)
+    assert values["w"][2] == values["c"][2][:4] * 1000 and values["c"][2] == torch.ones(3).numpy().tobytes()

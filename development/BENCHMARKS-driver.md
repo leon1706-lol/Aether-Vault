@@ -22,3 +22,13 @@ Not measured here: Apple MPS and Intel XPU (through PyTorch, preview), direct st
 |---|---|
 | Full load of one version | 431 ms |
 | `session.switch()` to the other version (10 tensors loaded) | 37 ms (137 ms the first time) |
+
+## Training pause while saving (2026-12-24, 800 MiB on the RTX 5080, three saves)
+
+| How | Training waits | Committed after |
+|---|---|---|
+| `av_driver` saver (copy stays on the card) | 3 to 6 ms | 1.3 to 1.7 s |
+| `torch.save` | 434 to 565 ms | not committed |
+| `safetensors.torch.save_file` | 606 to 672 ms | not committed |
+
+When the card has no room for a second copy the values go to pinned memory and the pause was 130 to 140 ms.

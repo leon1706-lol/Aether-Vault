@@ -1,5 +1,6 @@
-"""Saving a model from the card as a committed checkpoint (`DriverSave`). The program waits only while the tensors are copied,
-so the checkpoint is the state of one moment; writing the file, hashing and the commit happen in the background, and the save is
+"""Saving a model from the card as a committed checkpoint (`DriverSave`). The program waits only while the tensors are copied
+(on the card when there is room, else into pinned memory), so the checkpoint is the state of one moment; the way off the card,
+writing the file, hashing and the commit happen in the background, and the save is
 reported as done only when the commit exists. The file is byte for byte what `safetensors.torch.save_file` writes, so unchanged
 tensors take no new space."""
 from __future__ import annotations
@@ -22,14 +23,36 @@ from av_sdk import storage
 
 # safetensors' own order of types: the file lists tensors from the last of these to the first, then by name
 ORDER = ("BOOL", "U8", "I8", "I16", "U16", "F16", "BF16", "I32", "U32", "F32", "F64", "I64", "U64")
+RESERVE = 512 << 20  # bytes left free on the card beside the copy
 Copied = dict[str, tuple[str, tuple[int, ...], bytes]]
 Commit = Callable[[Path, str], str]  # (the written file, message) -> commit hash
+
+
+def hold(tensors: Mapping[str, Any]) -> dict[str, Any]:
+    """A private copy of every tensor as it is now, made as fast as possible: the program may change its own right after."""
+    out: dict[str, Any] = {}
+    need = sum(t.numel() * t.element_size() for t in tensors.values() if getattr(t, "is_cuda", False))
+    on_card = bool(need) and loader._torch().cuda.mem_get_info()[0] > need + RESERVE
+    for name, tensor in tensors.items():
+        if isinstance(tensor, dlpack.DeviceTensor):
+            out[name] = (tensor.dtype, tensor.shape, tensor.tobytes())
+        elif not tensor.is_cuda:
+            out[name] = tensor.detach().clone()
+        elif on_card:
+            out[name] = tensor.detach().clone()
+        else:
+            torch = loader._torch()
+            out[name] = torch.empty(tensor.shape, dtype=tensor.dtype, pin_memory=True).copy_(tensor.detach())
+    return out
 
 
 def snapshot(tensors: Mapping[str, Any]) -> Copied:
     """The values of every tensor as they are now, in processor memory: PyTorch tensors or `DeviceTensor`."""
     out: Copied = {}
     for name, tensor in tensors.items():
+        if isinstance(tensor, tuple):  # held already as bytes
+            out[name] = tensor
+            continue
         if isinstance(tensor, dlpack.DeviceTensor):
             out[name] = (tensor.dtype, tensor.shape, tensor.tobytes())
             continue
@@ -126,17 +149,19 @@ class Saver:
             self._thread.join()
         job = Saved(message)
         job.state = rule.step(job.state, "save")
-        copied = snapshot(tensors)
+        copied = hold(tensors)
         job.state = rule.step(job.state, "copied")
         self.last = job
         self._thread = threading.Thread(target=self._write, args=(job, copied), name="av-driver-save")
         self._thread.start()  # not a daemon: the interpreter waits for it, so a save is not lost at exit
         return job
 
-    def _write(self, job: Saved, copied: Copied) -> None:
+    def _write(self, job: Saved, copied: dict[str, Any]) -> None:
         folder = Path(tempfile.mkdtemp(prefix="av-save-"))
         try:
-            write_file(folder / self.name, copied, self.metadata)
+            values = snapshot(copied)
+            copied.clear()  # the copy on the card is not needed while the file is written
+            write_file(folder / self.name, values, self.metadata)
             job.commit = self.commit(folder / self.name, job.message)
             job.state = rule.step(job.state, "committed")
         except BaseException as exc:  # reported by wait()
