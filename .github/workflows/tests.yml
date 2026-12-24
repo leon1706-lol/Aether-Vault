@@ -693,6 +693,30 @@ jobs:
         if: failure()
         run: kubectl get pods,networkpolicy -A || true
 
+  # AV Driver for Kubernetes on a real cluster: two teams read their own versions only, pods come and go, the plugin restarts.
+  driver-k8s-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Build the engine and CSI images
+        run: |
+          docker build --target engine -t aether-vault-engine:1.15.0 --build-arg AV_VERSION=1.15.0 .
+          docker build -f packaging/aether-vault-driver/Dockerfile.csi -t aether-vault-csi:1.15.0 --build-arg AV_VERSION=1.15.0 .
+
+      - name: Install kind
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with:
+          version: v0.24.0
+          install_only: true
+
+      - name: Install Helm
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+
+      - name: Run the Kubernetes end-to-end test
+        run: bash scripts/csi_e2e.sh
+
   # Hosted identity providers (Okta, Microsoft Entra ID). Runs only when a tenant's secrets are configured; without
   # them the job passes with a warning instead of failing, so a fork or a fresh clone stays green.
   live-idp-hosted:
@@ -1473,6 +1497,12 @@ jobs:
             --set ingress.enabled=true --set autoscaling.enabled=true --set replicaCount=3 \
             --set rateLimit.backend=redis --set authSpike.backend=redis
 
+      - name: helm lint (AV Driver's CSI chart)
+        run: |
+          helm lint deploy/helm/av-csi
+          helm template t deploy/helm/av-csi --set metrics.enabled=true --set metrics.tokenSecret=s \
+            --set metrics.serviceMonitor=true --set metrics.alerts=true --set metrics.dashboard=true > /dev/null
+
       - name: helm template | kubeconform -strict (default values)
         run: |
           helm template av deploy/helm/aether-vault | kubeconform -strict -summary
@@ -1913,6 +1943,7 @@ jobs:
       - server-tests
       - live-idp
       - opentofu
+      - driver-k8s-live
       - server-tests-windows
       - e2e-suite
       - chaos-drills

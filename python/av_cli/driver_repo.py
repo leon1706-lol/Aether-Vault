@@ -47,3 +47,31 @@ def open_spec(spec: str, repo_root: Path | None = None) -> tuple[Any, str]:
         raise storage.StorageError("validation", "this repository has no remote: see `av remote add`", "no_remote")
     repository = storage.open_remote(url, name, token)
     return repository, storage.reader_scope(url, repository.project_id, token)
+
+
+def with_profile(name: str, spec: dict[str, Any], options: dict[str, Any], mode_given: bool) -> dict[str, Any]:
+    """`options` of a mount under the registry profile `name`: its project, one of its refs, its mode, and no more than its limits."""
+    from av_driver.core.workloads import amount
+    from av_driver.rules import policy
+    from av_sdk import storage
+
+    repository = storage.open_remote(spec["url"], spec["project"], spec.get("token"))
+    found = next((row for row in repository.driver_profiles() if row.get("name") == name), None)
+    if found is None:
+        raise storage.StorageError("validation", f"the registry has no profile named {name}", "no_profile")
+    if found["project_id"] != repository.project_id:
+        raise storage.StorageError("validation", f"the profile {name} is for another project", "wrong_project")
+    out = dict(options)
+    out["ref"] = options.get("ref") or found["refs"][0]
+    if out["ref"] not in found["refs"]:
+        raise storage.StorageError("validation", f"the profile {name} allows only: {', '.join(found['refs'])}", "ref_not_allowed")
+    if mode_given and options.get("mode") not in ("read-only", found["mode"]):
+        raise storage.StorageError("validation", f"the profile {name} mounts {found['mode']}", "mode_not_allowed")
+    if not mode_given:
+        out["mode"] = found["mode"]
+    limits = found.get("limits") or {}
+    for option, key, unit in (("cache_limit", "cache_gb", 2**30), ("bandwidth", "bandwidth_mbps", 125_000)):
+        ceiling = None if limits.get(key) is None else int(float(limits[key]) * unit)
+        own = amount(options[option], f"--{option.replace('_', '-')}") if options.get(option) else None
+        out[option] = policy.limit(own, ceiling)
+    return out

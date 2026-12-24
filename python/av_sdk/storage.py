@@ -19,7 +19,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Iterator, Mapping, Sequence
+from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence
 
 from av_cli import fsutil, gguf_header, integrity, objstore, pathsafe, refs, repoformat
 from av_cli.exceptions import AetherVaultException
@@ -149,6 +149,30 @@ def _fetch_from_registry(root: Path, digest: str, target: Path) -> bool:
         return True
     target.unlink(missing_ok=True)
     return False
+
+
+def safe_paths(paths: Iterable[str]) -> None:
+    """Refuses the whole list when one name would leave the folder it is written into."""
+    try:
+        pathsafe.validate_tree_paths(paths)
+    except Exception as exc:
+        raise _fail("integrity_failed", str(exc), "bad_path") from exc
+
+
+def check_transport(url: str, credential: str | None = "credential") -> None:
+    """Refuses to send a credential over plain HTTP to another computer."""
+    from av_cli import transport
+
+    reason = transport.refusal(url) if credential else None
+    if reason:
+        raise _fail("auth_failed", reason, "insecure_transport")
+
+
+def allow_insecure(url: str) -> None:
+    """An administrator's decision that this registry may get credentials over plain HTTP, for this process."""
+    from av_cli import transport
+
+    transport.allow(url)
 
 
 def reader_scope(url: str, project_id: str, token: str | None) -> str:
@@ -728,6 +752,10 @@ class RemoteRepository:
     def capabilities(self) -> Capabilities:
         return self.objects.capabilities()
 
+    def renew(self, credential: str) -> None:
+        """Replaces a short-lived credential of the same reader; what was resolved stays."""
+        self.client.session.headers["Authorization"] = f"Bearer {credential}"
+
     def resolve(self, ref: str, allow_unverified: bool = False) -> Snapshot:
         """The commit `ref` names on the registry: a full hash, a branch, or a tag. A row the registry sends without
         its original payload cannot be re-hashed, so it is refused unless `allow_unverified` (then `verified` is False)."""
@@ -766,6 +794,17 @@ class RemoteRepository:
                 return {}
             response.raise_for_status()
             return dict(response.json().get("policy") or {})
+        except Exception as exc:
+            raise _remote_error(exc) from exc
+
+    def driver_profiles(self) -> list[dict[str, Any]]:
+        """The mount settings the company keeps on the registry."""
+        try:
+            response = self.client.session.get(f"{self.client.server_url}/api/driver/profiles", timeout=self.client._timeout)
+            if response.status_code == 404:
+                return []
+            response.raise_for_status()
+            return [dict(row) for row in response.json()]
         except Exception as exc:
             raise _remote_error(exc) from exc
 

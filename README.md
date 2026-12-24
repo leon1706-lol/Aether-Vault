@@ -52,7 +52,7 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 | At a glance | Count | Where to look |
 |---|---|---|
 | Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->52<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
-| Commands / exit codes | <!--fact:cli.commands-->443<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
+| Commands / exit codes | <!--fact:cli.commands-->448<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
 | Published JSON schemas | <!--fact:schemas.count-->22<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
 | Test files | <!--fact:tests.files-->349<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
 | Formal specs / theorems | <!--fact:formal.specs-->89<!--/fact--> / <!--fact:formal.theorems-->712<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
@@ -861,6 +861,7 @@ Optional AV Driver: open any version as a folder, with a shared verified cache. 
 - **`cache`:** The verified object cache.
 - **`capabilities`:** What AV Driver can do here, by layer: the Driver, the edition, this repository and its remote.
 - **`configure`:** Choose a profile or set single limits.
+- **`container`:** A version inside a Docker or Podman container.
 - **`disable`:** Disable the named modules, or all of AV Driver without names.
 - **`doctor`:** Check this machine in seven areas (repository, remote, permissions, cache, filesystem adapter, versions, storage...
 - **`enable`:** Enable AV Driver, or only the named modules.
@@ -868,6 +869,7 @@ Optional AV Driver: open any version as a folder, with a shared verified cache. 
 - **`hardware`:** Show this machine's processor, memory and graphics card, and what AV Driver uses them for.
 - **`install`:** Install AV Driver.
 - **`job`:** Sealed job inputs: pin the exact files, run against them, and check afterwards what was read.
+- **`kubernetes`:** Versions as volumes (CSI driver; installed with the chart deploy/helm/av-csi).
 - **`learn`:** Fetch ahead what a workload read last time.
 - **`logs`:** Show the end of the runtime's log.
 - **`metrics`:** Numbers for operators in Prometheus form.

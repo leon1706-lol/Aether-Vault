@@ -31,7 +31,9 @@ class RemoteRepository
   commit_signed(self, commit_hash: 'str') -> 'bool'
   driver_event(self, event: 'Mapping[str, object]') -> 'bool'
   driver_policy(self) -> 'dict[str, object]'
+  driver_profiles(self) -> 'list[dict[str, Any]]'
   recent_commits(self, limit: 'int' = 1000) -> 'list[str]'
+  renew(self, credential: 'str') -> 'None'
   resolve(self, ref: 'str', allow_unverified: 'bool' = False) -> 'Snapshot'
   tags(self) -> 'dict[str, str]'
 class Repository

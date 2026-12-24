@@ -1,0 +1,7 @@
+apiVersion: v2
+name: av-csi
+description: AV Driver for Kubernetes. Aether-Vault versions as read-only volumes.
+type: application
+version: 1.0.0
+appVersion: "1.15.0"
+home: https://github.com/leon1706-lol/Aether-Vault

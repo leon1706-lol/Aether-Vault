@@ -34,13 +34,14 @@ MAIN_COMMANDS = frozenset("""
 MAIN_SUBCOMMANDS = {
     "auth": frozenset({"add-user", "list-users", "remove-user", "rotate"}),
     "billing": frozenset({"program", "referral", "service", "users"}),
-    "driver": frozenset({"policy"}),
+    "driver": frozenset({"kubernetes", "policy"}),
     "driver workload": frozenset({"bind", "bindings", "issuer", "profile", "unbind"}),
 }
 
 # Options of Lite commands that need AV Main, for the docs and the CLI manifest (each command enforces its own).
 MAIN_OPTIONS = {
     "diff": ("--content",),
+    "fs": ("mount --profile-name",),
     "gc": ("(no flag: remote registry garbage collection)",),
 }
 

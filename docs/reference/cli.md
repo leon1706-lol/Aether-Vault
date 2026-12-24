@@ -2051,7 +2051,7 @@ Options:
 
 ## `av driver`
 
-Edition: AV Lite (needs AV Main: policy)
+Edition: AV Lite (needs AV Main: kubernetes, policy)
 
 ```text
 Usage: av driver [OPTIONS] COMMAND [ARGS]...
@@ -2068,6 +2068,7 @@ Commands:
   cache         The verified object cache.
   capabilities  What AV Driver can do here, by layer: the Driver, the edition, this repository...
   configure     Choose a profile or set single limits.
+  container     A version inside a Docker or Podman container.
   disable       Disable the named modules, or all of AV Driver without names.
   doctor        Check this machine in seven areas (repository, remote, permissions, cache,...
   enable        Enable AV Driver, or only the named modules.
@@ -2075,6 +2076,7 @@ Commands:
   hardware      Show this machine's processor, memory and graphics card, and what AV Driver...
   install       Install AV Driver.
   job           Sealed job inputs: pin the exact files, run against them, and check afterwards...
+  kubernetes    Versions as volumes (CSI driver; installed with the chart deploy/helm/av-csi).
   learn         Fetch ahead what a workload read last time.
   logs          Show the end of the runtime's log.
   metrics       Numbers for operators in Prometheus form.
@@ -2396,6 +2398,90 @@ Options:
   --help                          Show this message and exit.
 ```
 
+### `av driver container`
+
+Edition: AV Lite
+
+```text
+Usage: av driver container [OPTIONS] COMMAND [ARGS]...
+
+  A version inside a Docker or Podman container.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  cleanup  Remove what jobs left behind, for example after a crash.
+  mount    Make a version ready for your own `docker run`; it stays until `av driver container...
+  run      Run COMMAND in IMAGE with a version at --at; everything made for it is removed...
+```
+
+#### `av driver container cleanup`
+
+Edition: AV Lite
+
+```text
+Usage: av driver container cleanup [OPTIONS]
+
+  Remove what jobs left behind, for example after a crash. Other containers are never touched.
+
+Options:
+  --job TEXT                Remove this job's containers and volume.
+  --all                     Remove every job, running ones too.
+  --engine [docker|podman]
+  --help                    Show this message and exit.
+```
+
+#### `av driver container mount`
+
+Edition: AV Lite
+
+```text
+Usage: av driver container mount [OPTIONS]
+
+  Make a version ready for your own `docker run`; it stays until `av driver container cleanup --job
+  ID`.
+
+Options:
+  --image TEXT                    The image to run.  [required]
+  --repo TEXT                     A repository folder or remote://NAME.  [required]
+  --ref TEXT                      [default: HEAD]
+  --mode [auto|bind|helper|staged]
+                                  [default: auto]
+  --engine [docker|podman]
+  --helper-image TEXT             The image of helper mode. Default: aether-vault-csi.
+  --guarantee [on-demand|strict|offline|complete]
+  --cache-limit TEXT              Cache of this job, like 2G.
+  --bandwidth TEXT                Download limit of this job, like 100MB/s.
+  --help                          Show this message and exit.
+```
+
+#### `av driver container run`
+
+Edition: AV Lite
+
+```text
+Usage: av driver container run [OPTIONS] [COMMAND]...
+
+  Run COMMAND in IMAGE with a version at --at; everything made for it is removed afterwards.
+
+Options:
+  --image TEXT                    The image to run.  [required]
+  --repo TEXT                     A repository folder or remote://NAME.  [required]
+  --ref TEXT                      [default: HEAD]
+  --mode [auto|bind|helper|staged]
+                                  [default: auto]
+  --engine [docker|podman]
+  --helper-image TEXT             The image of helper mode. Default: aether-vault-csi.
+  --guarantee [on-demand|strict|offline|complete]
+  --cache-limit TEXT              Cache of this job, like 2G.
+  --bandwidth TEXT                Download limit of this job, like 100MB/s.
+  --at TEXT                       Where the version appears inside the container, like /data.
+                                  [required]
+  --engine-arg TEXT               Passed to `docker run`, one value each.
+  --help                          Show this message and exit.
+```
+
 ### `av driver disable`
 
 Edition: AV Lite
@@ -2606,6 +2692,56 @@ Options:
   --require-signed
   --signer PUBLIC_KEY
   --help               Show this message and exit.
+```
+
+### `av driver kubernetes`
+
+Edition: AV Main
+
+```text
+Usage: av driver kubernetes [OPTIONS] COMMAND [ARGS]...
+
+  Versions as volumes (CSI driver; installed with the chart deploy/helm/av-csi).
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  manifest  Print a pod that reads a version.
+  status    Whether the CSI driver runs in the cluster.
+```
+
+#### `av driver kubernetes manifest`
+
+Edition: AV Main
+
+```text
+Usage: av driver kubernetes manifest [OPTIONS]
+
+  Print a pod that reads a version.
+
+Options:
+  --server TEXT           The registry as the cluster reaches it.  [required]
+  --ref TEXT              [default: main]
+  --project TEXT          Needed when the service account is bound to several projects.
+  --service-account TEXT  [default: default]
+  --at TEXT               [default: /data]
+  --image TEXT            [default: busybox:1.36]
+  --help                  Show this message and exit.
+```
+
+#### `av driver kubernetes status`
+
+Edition: AV Main
+
+```text
+Usage: av driver kubernetes status [OPTIONS]
+
+  Whether the CSI driver runs in the cluster.
+
+Options:
+  --context TEXT  The kubectl context. Default: the current one.
+  --help          Show this message and exit.
 ```
 
 ### `av driver learn`
@@ -3606,7 +3742,7 @@ Options:
 
 ## `av fs`
 
-Edition: AV Lite
+Edition: AV Lite (needs AV Main: mount --profile-name)
 
 ```text
 Usage: av fs [OPTIONS] COMMAND [ARGS]...
@@ -3713,6 +3849,8 @@ Options:
   --system                        A mount other users can see (needs an administrator).
   --temporary                     Delete overlay changes when unmounted.
   --sync                          Write-back: fsync returns only when the registry has the data.
+  --profile-name TEXT             Mount with the settings the registry keeps under this name (AV
+                                  Main).
   --help                          Show this message and exit.
 ```
 

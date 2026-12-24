@@ -75,8 +75,10 @@ def fs() -> None:
 @click.option("--system", is_flag=True, help="A mount other users can see (needs an administrator).")
 @click.option("--temporary", is_flag=True, help="Delete overlay changes when unmounted.")
 @click.option("--sync", is_flag=True, help="Write-back: fsync returns only when the registry has the data.")
-def fs_mount(path, repo, ref, mode, all_versions, checkpoints, settle, diff, source, layout, layout_name, workload, guarantee, adapter, allow_unverified_commit,
-             name, labels, archives, rename_conflicts, cache_limit, bandwidth, system, temporary, sync) -> None:
+@click.option("--profile-name", default=None, help="Mount with the settings the registry keeps under this name (AV Main).")
+@click.pass_context
+def fs_mount(ctx, path, repo, ref, mode, all_versions, checkpoints, settle, diff, source, layout, layout_name, workload, guarantee, adapter, allow_unverified_commit,
+             name, labels, archives, rename_conflicts, cache_limit, bandwidth, system, temporary, sync, profile_name) -> None:
     """Mount a version of a repository (or other data) at PATH, as an ordinary folder."""
     options = dict(ref=ref, mode=mode, all_versions=all_versions, checkpoints=checkpoints, diff=diff, source=source, layout=layout,
                    guarantee=guarantee, adapter=adapter, allow_unverified_commit=allow_unverified_commit)
@@ -93,6 +95,17 @@ def fs_mount(path, repo, ref, mode, all_versions, checkpoints, settle, diff, sou
     from .driver_repo import remote_spec
 
     repo_spec = (lambda: remote_spec(repo, None)) if repo and "://" in repo else None  # resolved after the mount point is checked
+    if profile_name:
+        require_main("--profile-name", "fs mount")
+        if not repo or not repo.startswith("remote://"):
+            fail(None, "validation", "--profile-name needs --repo remote://NAME: profiles are kept on the registry")
+        from .driver_repo import with_profile
+
+        resolved = _guard(lambda: remote_spec(repo, None))
+        limited = _guard(lambda: with_profile(profile_name, resolved, {"ref": ref, "mode": mode, "cache_limit": cache_limit, "bandwidth": bandwidth},
+                                              ctx.get_parameter_source("mode") == click.core.ParameterSource.COMMANDLINE))
+        ref, mode, cache_limit, bandwidth = limited["ref"], limited["mode"], limited["cache_limit"], limited["bandwidth"]
+        options.update(ref=ref, mode=mode)
     data = _guard(lambda: api.mount(path, local_root, **{**options, "repo": repo, "repo_spec": repo_spec, "name": name, "labels": list(labels),
                                                          "archives": archives, "rename_conflicts": rename_conflicts,
                                                          "cache_limit": cache_limit, "bandwidth": bandwidth, "system": system,

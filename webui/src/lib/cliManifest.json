@@ -4367,6 +4367,301 @@
   {
    "path": [
     "driver",
+    "container",
+    "cleanup"
+   ],
+   "help": "Remove what jobs left behind, for example after a crash.",
+   "params": [
+    {
+     "name": "job",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--job",
+     "help": "Remove this job's containers and volume."
+    },
+    {
+     "name": "everything",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--all",
+     "help": "Remove every job, running ones too."
+    },
+    {
+     "name": "engine",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--engine",
+     "help": "",
+     "choices": [
+      "docker",
+      "podman"
+     ]
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "container",
+    "mount"
+   ],
+   "help": "Make a version ready for your own `docker run`; it stays until `av driver container cleanup --job ID`.",
+   "params": [
+    {
+     "name": "image",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--image",
+     "help": "The image to run."
+    },
+    {
+     "name": "repo",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--repo",
+     "help": "A repository folder or remote://NAME."
+    },
+    {
+     "name": "ref",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--ref",
+     "help": ""
+    },
+    {
+     "name": "mode",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--mode",
+     "help": "",
+     "choices": [
+      "auto",
+      "bind",
+      "helper",
+      "staged"
+     ]
+    },
+    {
+     "name": "engine",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--engine",
+     "help": "",
+     "choices": [
+      "docker",
+      "podman"
+     ]
+    },
+    {
+     "name": "helper_image",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--helper-image",
+     "help": "The image of helper mode. Default: aether-vault-csi."
+    },
+    {
+     "name": "guarantee",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--guarantee",
+     "help": "",
+     "choices": [
+      "on-demand",
+      "strict",
+      "offline",
+      "complete"
+     ]
+    },
+    {
+     "name": "cache_limit",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--cache-limit",
+     "help": "Cache of this job, like 2G."
+    },
+    {
+     "name": "bandwidth",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--bandwidth",
+     "help": "Download limit of this job, like 100MB/s."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "container",
+    "run"
+   ],
+   "help": "Run COMMAND in IMAGE with a version at --at; everything made for it is removed afterwards.",
+   "params": [
+    {
+     "name": "image",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--image",
+     "help": "The image to run."
+    },
+    {
+     "name": "repo",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--repo",
+     "help": "A repository folder or remote://NAME."
+    },
+    {
+     "name": "ref",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--ref",
+     "help": ""
+    },
+    {
+     "name": "mode",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--mode",
+     "help": "",
+     "choices": [
+      "auto",
+      "bind",
+      "helper",
+      "staged"
+     ]
+    },
+    {
+     "name": "engine",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--engine",
+     "help": "",
+     "choices": [
+      "docker",
+      "podman"
+     ]
+    },
+    {
+     "name": "helper_image",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--helper-image",
+     "help": "The image of helper mode. Default: aether-vault-csi."
+    },
+    {
+     "name": "guarantee",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--guarantee",
+     "help": "",
+     "choices": [
+      "on-demand",
+      "strict",
+      "offline",
+      "complete"
+     ]
+    },
+    {
+     "name": "cache_limit",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--cache-limit",
+     "help": "Cache of this job, like 2G."
+    },
+    {
+     "name": "bandwidth",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--bandwidth",
+     "help": "Download limit of this job, like 100MB/s."
+    },
+    {
+     "name": "at",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--at",
+     "help": "Where the version appears inside the container, like /data."
+    },
+    {
+     "name": "engine_args",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--engine-arg",
+     "help": "Passed to `docker run`, one value each."
+    },
+    {
+     "name": "command",
+     "kind": "argument",
+     "type": "text",
+     "required": false,
+     "multiple": true
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
     "disable"
    ],
    "help": "Disable the named modules, or all of AV Driver without names.",
@@ -4741,6 +5036,99 @@
    "section": "Operations",
    "exempt": null,
    "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "kubernetes",
+    "manifest"
+   ],
+   "help": "Print a pod that reads a version.",
+   "params": [
+    {
+     "name": "server",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--server",
+     "help": "The registry as the cluster reaches it."
+    },
+    {
+     "name": "ref",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--ref",
+     "help": ""
+    },
+    {
+     "name": "project",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--project",
+     "help": "Needed when the service account is bound to several projects."
+    },
+    {
+     "name": "service_account",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--service-account",
+     "help": ""
+    },
+    {
+     "name": "at",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--at",
+     "help": ""
+    },
+    {
+     "name": "image",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--image",
+     "help": ""
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "driver",
+    "kubernetes",
+    "status"
+   ],
+   "help": "Whether the CSI driver runs in the cluster.",
+   "params": [
+    {
+     "name": "context",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--context",
+     "help": "The kubectl context. Default: the current one."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "main"
   },
   {
    "path": [
@@ -6721,6 +7109,15 @@
      "multiple": false,
      "flag": "--sync",
      "help": "Write-back: fsync returns only when the registry has the data."
+    },
+    {
+     "name": "profile_name",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--profile-name",
+     "help": "Mount with the settings the registry keeps under this name (AV Main)."
     }
    ],
    "destructive": false,

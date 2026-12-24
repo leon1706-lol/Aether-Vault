@@ -174,7 +174,7 @@ class FuseAdapter:
 
         threading.Thread(target=watch, daemon=True).start()
         mfusepy.FUSE(build_operations(host), point, foreground=True, ro=not getattr(host, "writable", False), nosuid=True, nodev=True, fsname="aether-vault",
-                     allow_other=False, nothreads=False)
+                     allow_other=getattr(host, "shared", False), nothreads=False)  # containers run as other users
 
     def unmount(self, point: str) -> None:  # pragma: no cover - needs a real mount
         import shutil

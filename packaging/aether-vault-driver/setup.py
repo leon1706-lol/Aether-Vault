@@ -34,5 +34,6 @@ class SdistWithFloor(sdist):
 
 if __name__ == "__main__":
     version = (HERE / "VERSION").read_text(encoding="utf-8").strip()
-    setup(version=version, install_requires=[f"aether-vault-lite>={lite_floor()},<2"],
+    # mfusepy: the FUSE binding of the Linux and macOS adapter; it loads the system's libfuse at run time
+    setup(version=version, install_requires=[f"aether-vault-lite>={lite_floor()},<2", "mfusepy>=3.1,<4; sys_platform != 'win32'"],
           cmdclass={"sdist": SdistWithFloor})

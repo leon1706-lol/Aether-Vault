@@ -623,3 +623,15 @@ def test_reader_scopes_are_stable_and_differ_by_credential_project_and_registry(
     others = [storage.reader_scope("https://r", "p", "other"), storage.reader_scope("https://r", "q", "token"),
               storage.reader_scope("https://s", "p", "token"), storage.reader_scope("https://r", "p", None)]
     assert len({first, *others}) == 5
+
+
+def test_paths_and_plain_http_are_refused():
+    storage.safe_paths(["a/b.txt"])
+    with pytest.raises(storage.StorageError, match=r"\.\."):
+        storage.safe_paths(["../escape"])
+    storage.check_transport("https://registry.example.com")
+    storage.check_transport("http://example.com", None)
+    with pytest.raises(storage.StorageError, match="plain http"):
+        storage.check_transport("http://example.com", "token")
+    storage.allow_insecure("http://registry.in-cluster.invalid")
+    storage.check_transport("http://registry.in-cluster.invalid", "token")

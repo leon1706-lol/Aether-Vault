@@ -64,6 +64,7 @@ VIRTUAL = 1 << 48  # inodes of the unlisted `.av-provenance` folder: VIRTUAL | t
 
 class MountHost:
     writable = False
+    shared = False  # readable by other users: set only for containers
     provenance_folder = True
 
     def __init__(self, snapshot: Snapshot, service: ObjectService, ranged: RangedReader | None = None,

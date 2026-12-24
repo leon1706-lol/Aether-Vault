@@ -79,6 +79,11 @@ def settings() -> dict[str, Any] | None:
     return stored if isinstance(stored, dict) and stored.get("version") == 1 and stored.get("listen") else None
 
 
+def token_hash(token: str) -> str:
+    """What `serve` compares a presented token with."""
+    return _digest(token)
+
+
 def switch_on(address: str = DEFAULT_ADDRESS) -> dict[str, Any]:
     """An address other than this computer gets a token, returned once."""
     host, port = split_address(address)

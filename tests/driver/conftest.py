@@ -41,3 +41,12 @@ def harmless_menu_key(monkeypatch):
     from av_driver.core import explorer
 
     monkeypatch.setattr(explorer, "CLASSES", r"Software\AetherVaultTests\Classes")
+
+
+@pytest.fixture(autouse=True)
+def edition_known():
+    """The edition is looked up once per process. Looked up here, before a test can hide packages, so the cache never keeps a
+    test's answer for the next one."""
+    from av_cli import editions
+
+    editions.main_installed()

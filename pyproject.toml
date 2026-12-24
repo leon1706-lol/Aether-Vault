@@ -117,7 +117,7 @@ markers = [
 [tool.ruff]
 line-length = 200
 target-version = "py310"
-extend-exclude = ["venv", "site", "formal/.lake", "build", "webui", "Aether-vault-Obsidian-Vault"]
+extend-exclude = ["venv", "site", "formal/.lake", "build", "webui", "Aether-vault-Obsidian-Vault", "*_pb2.py", "*_pb2_grpc.py"]
 
 [tool.ruff.lint]
 # Correctness rules only (syntax errors, pyflakes, bugbear). Star-imports in the CLI facade (F403/F405) and FastAPI's
@@ -152,6 +152,17 @@ disallow_untyped_defs = false
 disallow_incomplete_defs = false
 warn_return_any = false
 
+# Generated from the pinned csi.proto, and the one module that registers them.
+[[tool.mypy.overrides]]
+module = ["av_driver.container.csi.csi_pb2", "av_driver.container.csi.csi_pb2_grpc"]
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = "av_driver.container.csi.driver"
+disallow_untyped_calls = false
+disallow_subclassing_any = false
+disable_error_code = ["attr-defined"]  # the message classes are built at run time
+
 [tool.coverage.run]
 source = ["python", "scripts", "packaging/aether-vault-driver/av_driver"]
 # Branch coverage is measured and ratcheted; line coverage is the gate (see `fail_under`).
@@ -167,6 +178,8 @@ omit = [
     "python/av_server/migrations/versions/*",
     "python/av_cli/_version.py",
     "*_version.py",
+    "*_pb2.py",
+    "*_pb2_grpc.py",
     "*/__pycache__/*",
 ]
 

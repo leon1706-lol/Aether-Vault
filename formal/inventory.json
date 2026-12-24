@@ -429,7 +429,8 @@
   },
   "av_cli.driver_repo": {
    "open_spec": "excluded:io",
-   "remote_spec": "excluded:io"
+   "remote_spec": "excluded:io",
+   "with_profile": "excluded:tested"
   },
   "av_cli.editions": {
    "current": "excluded:tested",
@@ -1350,6 +1351,44 @@
    "parse_windows_caches": "excluded:tested",
    "quota_of": "excluded:tested"
   },
+  "av_driver.container.csi.__main__": {
+   "main": "excluded:io"
+  },
+  "av_driver.container.csi.csi_pb2_grpc": {
+   "add_ControllerServicer_to_server": "excluded:tested",
+   "add_GroupControllerServicer_to_server": "excluded:tested",
+   "add_IdentityServicer_to_server": "excluded:tested",
+   "add_NodeServicer_to_server": "excluded:tested",
+   "add_SnapshotMetadataServicer_to_server": "excluded:tested"
+  },
+  "av_driver.container.csi.driver": {
+   "_refuse_capabilities": "excluded:tested",
+   "_require": "excluded:tested",
+   "answering": "excluded:io",
+   "build": "excluded:tested"
+  },
+  "av_driver.container.csi.node": {
+   "_bytes": "excluded:tested",
+   "_number": "excluded:tested",
+   "_write_secret": "excluded:io",
+   "check_attributes": "excluded:tested",
+   "detach": "excluded:io",
+   "exchange": "excluded:io",
+   "service_account_token": "excluded:io",
+   "spawn": "excluded:io"
+  },
+  "av_driver.container.mountproc": {
+   "_credential": "excluded:io",
+   "main": "excluded:io",
+   "serve": "excluded:io"
+  },
+  "av_driver.container.runtime": {
+   "_run": "excluded:io",
+   "find_engine": "excluded:io"
+  },
+  "av_driver.container.staged": {
+   "export": "excluded:io"
+  },
   "av_driver.core.aftercrash": {
    "main": "excluded:io"
   },
@@ -1416,7 +1455,8 @@
    "settings": "excluded:tested",
    "split_address": "excluded:tested",
    "switch_off": "excluded:tested",
-   "switch_on": "excluded:io"
+   "switch_on": "excluded:io",
+   "token_hash": "excluded:tested"
   },
   "av_driver.core.modules": {
    "closure": "excluded:tested",
@@ -1964,7 +2004,9 @@
    "_remote_error": "excluded:tested",
    "_rows": "excluded:tested",
    "_slice_decoded": "excluded:tested",
+   "allow_insecure": "excluded:tested",
    "available_memory_mb": "excluded:tested",
+   "check_transport": "excluded:tested",
    "commit_changes": "excluded:io",
    "cover_problem": "spec:DriverSnapshot",
    "credential_for": "excluded:tested",
@@ -1979,6 +2021,7 @@
    "prefer_ungroup": "excluded:tested",
    "reader_scope": "excluded:third-party",
    "remote_spec": "excluded:io",
+   "safe_paths": "excluded:tested",
    "sign_document": "excluded:io",
    "snapshot_from_commit": "excluded:tested",
    "ungroup": "excluded:tested",

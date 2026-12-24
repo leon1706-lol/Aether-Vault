@@ -316,6 +316,8 @@ class MountManager:
                                                         "ref": ref, "commit": record["commit"], "name": record["name"],
                                                         "labels": record["labels"], "workload": spec.get("workload"),
                                                         "started": record["started"]})
+        if spec.get("shared"):  # read by containers under other users; only the container code asks for it
+            host.shared = True
         mounted = Mounted(record, host, engine, cache, repository, adapter)
         mounted.close_cache = close_cache
         workload = workloads.load().get(spec.get("workload") or "", {})
@@ -380,6 +382,10 @@ class MountManager:
 
     def record(self, key: str) -> dict[str, Any]:
         return self._find(key).record
+
+    def renew(self, key: str, credential: str) -> None:
+        """A new short-lived credential for a mount of a registry project."""
+        self._find(key).repository.renew(credential)
 
     def unmount(self, key: str, *, discard: bool = False, deadline: float = 10.0) -> dict[str, Any]:
         mounted = self._find(key)

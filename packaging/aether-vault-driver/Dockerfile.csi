@@ -1,0 +1,36 @@
+# The image of AV Driver's Kubernetes (CSI) plugin and of its container helper. Build from the repository root:
+#   docker build -f packaging/aether-vault-driver/Dockerfile.csi -t aether-vault-csi --build-arg AV_VERSION=1.15.0 .
+ARG AV_VERSION=0.0.0.dev0+unknown
+
+FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS py-builder
+ARG AV_VERSION
+ENV SETUPTOOLS_SCM_PRETEND_VERSION=$AV_VERSION
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential cmake g++
+COPY setup.py pyproject.toml /build/
+COPY packaging /build/packaging
+COPY requirements/ci/build.txt requirements/ci/csi.txt /build/requirements/ci/
+COPY src /build/src
+COPY python /build/python
+WORKDIR /build
+RUN pip install --no-cache-dir --require-hashes -r requirements/ci/build.txt \
+    && pip wheel --require-hashes --no-deps -r requirements/ci/csi.txt -w /wheels \
+    && pip wheel --no-deps --no-build-isolation . -w /wheels \
+    && pip wheel --no-deps --no-build-isolation ./packaging/aether-vault-driver -w /wheels
+
+FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS csi
+ARG AV_VERSION
+LABEL org.opencontainers.image.title="aether-vault-csi" \
+      org.opencontainers.image.description="AV Driver: Aether-Vault versions as read-only volumes" \
+      org.opencontainers.image.version="$AV_VERSION" \
+      org.opencontainers.image.source="https://github.com/leon1706-lol/Aether-Vault" \
+      org.opencontainers.image.licenses="PolyForm-Noncommercial-1.0.0"
+# `user_allow_other`: pods read the mounts under their own users.
+RUN apt-get update && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends ca-certificates fuse3 \
+    && rm -rf /var/lib/apt/lists/* \
+    && echo user_allow_other >> /etc/fuse.conf
+COPY --from=py-builder /wheels /wheels
+RUN pip install --no-cache-dir --no-index /wheels/*.whl && rm -rf /wheels
+ENV AV_DRIVER_HOME=/var/lib/av-driver HOME=/tmp
+# Root: mounting needs it. The chart drops every capability it does not need.
+ENTRYPOINT ["python", "-m", "av_driver.container.csi"]

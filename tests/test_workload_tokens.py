@@ -62,7 +62,7 @@ def test_a_cluster_token_reads_its_own_project_and_nothing_else(cluster):
     assert answer["project_id"] == "proj-a" and 0 < answer["expires_in"] <= 600 and answer["limits"] == {"cache_gb": 5}
     auth = {"Authorization": f"Bearer {answer['token']}"}
     assert sql("SELECT token_hash FROM workload_tokens")[0][0] != answer["token"]
-    assert [p["project_id"] for p in db.get("/api/projects", headers=auth).json()] == ["proj-a"]
+    assert [p["project_id"] for p in db.get("/api/projects", headers=auth).json()["projects"]] == ["proj-a"]
     assert db.get("/api/refs/proj-a/main", headers=auth).json()["commit_hash"] == commit_a
     assert db.get("/api/refs", params={"project_id": "proj-a"}, headers=auth).status_code == 200
     assert db.get(f"/api/commits/{commit_a}", headers=auth).status_code == 200

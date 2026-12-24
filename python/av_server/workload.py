@@ -236,7 +236,7 @@ async def guard(request: Request, principal: Principal, project_id: str, session
             return JSONResponse(status_code=403, content={"detail": {"error": "scope_denied", "required_scope": "workload"}})
         if path == "/api/projects":  # only its own project, so names of others do not leak
             name = await _project_name(db, project_id, principal.tenant_id or DEFAULT_TENANT_ID) or project_id
-            return JSONResponse([{"project_id": project_id, "project_name": name}])
+            return JSONResponse({"projects": [{"project_id": project_id, "project_name": name}]})
     return None
 
 
