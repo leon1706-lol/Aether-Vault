@@ -83,7 +83,7 @@ describe("the panels", () => {
     await ranLine("driver peer revoke laptop");
     await click("Stop sharing /repo");
     await ranLine("driver peer unshare p1");
-    await type("Repository folder to share", "/other");
+    await type("Folder to share with paired computers", "/other");
     await click("Share");
     await ranLine("driver peer share /other");
     await click("Show the group");

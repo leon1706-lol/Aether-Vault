@@ -181,6 +181,39 @@ describe("working", () => {
     await waitFor(() => ranLine("fs mount --repo=/r --diff=a..b --guarantee=on-demand /m"));
   });
 
+  it("mounts the other ways of showing data", async () => {
+    answers["fs mounts"] = { mounts: [] };
+    render(<DriverPage />);
+    await userEvent.type(await screen.findByLabelText("Repository folder"), "/r");
+    await userEvent.type(screen.getByLabelText("Empty folder to mount at"), "/m");
+    await userEvent.click(screen.getByLabelText("All branches, tags and commits"));
+    await userEvent.click(screen.getByLabelText("Show .zip and .tar files as folders"));
+    await userEvent.type(screen.getByLabelText("Label (key=value)"), "team=vision");
+    await click("Mount");
+    await waitFor(() => ranLine("fs mount --repo=/r --all-versions --guarantee=on-demand --label=team=vision --archives /m"));
+    await userEvent.click(screen.getByLabelText("All branches, tags and commits"));
+    await userEvent.type(screen.getByLabelText("Save finished checkpoints to branch"), "run-7");
+    await userEvent.selectOptions(screen.getByLabelText("Folder layout of an app"), "ollama");
+    await userEvent.type(screen.getByLabelText("Model name in the app"), "llm");
+    await userEvent.type(screen.getByLabelText("Workload"), "train");
+    await click("Mount");
+    await waitFor(() => ranLine("fs mount --repo=/r --checkpoints=run-7 --guarantee=on-demand --layout=ollama --layout-name=llm "
+      + "--workload=train --label=team=vision --archives /m"));
+    await userEvent.type(screen.getByLabelText("Data outside a repository (s3://, https://, folder)"), "s3://b/p");
+    expect(screen.getByLabelText("Repository folder")).toBeDisabled();
+    await click("Mount");
+    await waitFor(() => expect(ran.map((a) => a.join(" ")).some((l) => l.startsWith("fs mount --source=s3://b/p --mode=read-only"))).toBe(true));
+  });
+
+  it("saves a receipt of a mount", async () => {
+    render(<DriverPage />);
+    await click("Details of train");
+    await userEvent.type(screen.getByLabelText("Receipt file"), "/proof.json");
+    await click("Save proof of what was read");
+    await waitFor(() => ranLine("fs receipt --output-file=/proof.json /mnt/a"));
+    expect(await screen.findByText("Receipt written to /proof.json.")).toBeTruthy();
+  });
+
   it("shows cache, hardware, health and the other views", async () => {
     render(<DriverPage />);
     await click("Show cache use");

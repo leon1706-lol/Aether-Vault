@@ -151,7 +151,7 @@ function Computers() {
             </li>
           ))}
         </ul>
-        <Field label="Repository folder to share" value={folder} onChange={(e) => setFolder(e.target.value)} />
+        <Field label="Folder to share with paired computers" value={folder} onChange={(e) => setFolder(e.target.value)} />
         <button type="button" className="btn" disabled={peers.busy || !folder}
           onClick={() => peers.act(["driver", "peer", "share", folder], `Sharing ${folder}.`)}>Share</button>
         {peers.status}

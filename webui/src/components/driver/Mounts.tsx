@@ -14,6 +14,7 @@ interface Changes {
 
 const MODES = ["read-only", "overlay", "writeback"];
 const GUARANTEES = ["on-demand", "strict", "offline", "complete"];
+const LAYOUTS = ["huggingface", "comfyui", "ollama"];
 
 export interface Start {
   repo?: string;
@@ -23,7 +24,8 @@ export interface Start {
 
 function MountForm({ start, onMounted }: { start: Start; onMounted: () => void }) {
   const [form, setForm] = useState({ repo: start.repo ?? "", ref: start.ref ?? "main", path: "", diff: start.diff ?? "", name: "",
-    mode: "read-only", guarantee: "on-demand" });
+    mode: "read-only", guarantee: "on-demand", checkpoints: "", source: "", layout: "", layoutName: "", label: "", workload: "" });
+  const [flags, setFlags] = useState({ all: false, archives: false });
   const { busy, run, status } = useAction();
   const set = (key: keyof typeof form) => (value: string) => setForm((old) => ({ ...old, [key]: value }));
   const browse = async (key: "repo" | "path") => {
@@ -31,12 +33,23 @@ function MountForm({ start, onMounted }: { start: Start; onMounted: () => void }
     if (folder) set(key)(folder);
   };
 
+  // One of these says what the folder shows; the others are switched off while it is filled in.
+  const what = form.source ? "source" : flags.all ? "all" : form.checkpoints ? "checkpoints" : form.diff ? "diff" : "version";
+  const given = (option: string, value: string) => (value ? [`--${option}=${value}`] : []);
+
   function mount(e: React.FormEvent) {
     e.preventDefault();
     run(async () => {
-      const source = form.diff ? [`--diff=${form.diff}`] : [`--ref=${form.ref}`, `--mode=${form.mode}`];
-      const name = form.name ? [`--name=${form.name}`] : [];
-      await ask(["fs", "mount", `--repo=${form.repo}`, ...source, `--guarantee=${form.guarantee}`, ...name, form.path]);
+      const shown = {
+        source: [`--source=${form.source}`, `--mode=${form.mode}`],
+        all: [`--repo=${form.repo}`, "--all-versions"],
+        checkpoints: [`--repo=${form.repo}`, `--checkpoints=${form.checkpoints}`],
+        diff: [`--repo=${form.repo}`, `--diff=${form.diff}`],
+        version: [`--repo=${form.repo}`, `--ref=${form.ref}`, `--mode=${form.mode}`],
+      }[what];
+      const extras = [...given("layout", form.layout), ...given("layout-name", form.layoutName), ...given("workload", form.workload),
+        ...given("label", form.label), ...given("name", form.name), ...(flags.archives ? ["--archives"] : [])];
+      await ask(["fs", "mount", ...shown, `--guarantee=${form.guarantee}`, ...extras, form.path]);
       onMounted();
       return `Mounted at ${form.path}.`;
     });
@@ -44,16 +57,17 @@ function MountForm({ start, onMounted }: { start: Start; onMounted: () => void }
 
   return (
     <form className="command-form" onSubmit={mount} aria-label="Mount a version">
-      <Field label="Repository folder" value={form.repo} required onChange={(e) => set("repo")(e.target.value)} />
+      <Field label="Repository folder" value={form.repo} required={what !== "source"} disabled={what === "source"}
+        onChange={(e) => set("repo")(e.target.value)} />
       <button type="button" className="btn btn-ghost" onClick={() => browse("repo")}>Choose repository</button>
-      <Field label="Version (branch, tag or commit)" value={form.ref} onChange={(e) => set("ref")(e.target.value)} />
+      <Field label="Version (branch, tag or commit)" value={form.ref} disabled={what !== "version"} onChange={(e) => set("ref")(e.target.value)} />
       <Field label="Differences (A..B, optional)" value={form.diff} onChange={(e) => set("diff")(e.target.value)} />
       <Field label="Empty folder to mount at" value={form.path} required onChange={(e) => set("path")(e.target.value)} />
       <button type="button" className="btn btn-ghost" onClick={() => browse("path")}>Choose folder</button>
       <Field label="Name (optional)" value={form.name} onChange={(e) => set("name")(e.target.value)} />
       <label className="field">
         <span>Mode</span>
-        <select value={form.mode} disabled={!!form.diff} onChange={(e) => set("mode")(e.target.value)}>
+        <select value={form.mode} disabled={what !== "version" && what !== "source"} onChange={(e) => set("mode")(e.target.value)}>
           {MODES.map((m) => <option key={m}>{m}</option>)}
         </select>
       </label>
@@ -63,6 +77,29 @@ function MountForm({ start, onMounted }: { start: Start; onMounted: () => void }
           {GUARANTEES.map((g) => <option key={g}>{g}</option>)}
         </select>
       </label>
+      <details>
+        <summary>More ways to show data</summary>
+        <label className="field">
+          <span>All branches, tags and commits</span>
+          <input type="checkbox" checked={flags.all} onChange={(e) => setFlags({ ...flags, all: e.target.checked })} />
+        </label>
+        <Field label="Save finished checkpoints to branch" value={form.checkpoints} onChange={(e) => set("checkpoints")(e.target.value)} />
+        <Field label="Data outside a repository (s3://, https://, folder)" value={form.source} onChange={(e) => set("source")(e.target.value)} />
+        <label className="field">
+          <span>Folder layout of an app</span>
+          <select value={form.layout} onChange={(e) => set("layout")(e.target.value)}>
+            <option value="">none</option>
+            {LAYOUTS.map((l) => <option key={l}>{l}</option>)}
+          </select>
+        </label>
+        <Field label="Model name in the app" value={form.layoutName} onChange={(e) => set("layoutName")(e.target.value)} />
+        <label className="field">
+          <span>Show .zip and .tar files as folders</span>
+          <input type="checkbox" checked={flags.archives} onChange={(e) => setFlags({ ...flags, archives: e.target.checked })} />
+        </label>
+        <Field label="Label (key=value)" value={form.label} onChange={(e) => set("label")(e.target.value)} />
+        <Field label="Workload" value={form.workload} onChange={(e) => set("workload")(e.target.value)} />
+      </details>
       <button type="submit" className="btn btn-primary" disabled={busy}>Mount</button>
       {status}
     </form>
@@ -127,6 +164,7 @@ function FileOrigin({ mount }: { mount: MountRecord }) {
   const [file, setFile] = useState("");
   const [shown, setShown] = useState<string>("");
   const { busy, run, status } = useAction();
+  const [receipt, setReceipt] = useState("");
   const show = (command: "provenance" | "why") => run(async () => {
     setShown(JSON.stringify(await ask(["fs", command, `${mount.path}/${file}`]), null, 2));
   });
@@ -138,6 +176,12 @@ function FileOrigin({ mount }: { mount: MountRecord }) {
         <button type="button" className="btn" disabled={busy || !file} onClick={() => show("why")}>Why is it slow?</button>
       </div>
       {shown && <pre className="output">{shown}</pre>}
+      <Field label="Receipt file" value={receipt} onChange={(e) => setReceipt(e.target.value)} />
+      <button type="button" className="btn btn-ghost" disabled={busy || !receipt}
+        onClick={() => run(async () => {
+          await ask(["fs", "receipt", `--output-file=${receipt}`, mount.path]);
+          return `Receipt written to ${receipt}.`;
+        })}>Save proof of what was read</button>
       {status}
     </div>
   );

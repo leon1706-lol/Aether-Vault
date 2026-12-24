@@ -1726,7 +1726,7 @@ jobs:
 
       - name: Run Playwright E2E tests (anonymous-mode specs)
         working-directory: webui
-        run: npx playwright test dashboard.spec.ts weight-diff.spec.ts runs.spec.ts desktop.spec.ts repo.spec.ts
+        run: npx playwright test dashboard.spec.ts weight-diff.spec.ts runs.spec.ts desktop.spec.ts repo.spec.ts driver.spec.ts
 
       # Browser-level Protected-mode coverage: restart the same server in Protected mode
       # (same DB/data, seeded content stays visible), then drive the ?av_token= handoff.
