@@ -17,6 +17,10 @@ goes below once per start only when the limit is `stamp` or `tuned`. `av driver 
 `io.use_for_cli` (off by default) lets plain `av fetch` and `av pull` use the Driver's transfer engine for what their own
 faster paths leave; the repository setting `io_use_for_cli` does the same for one repository.
 
+With the `performance` profile, or `cache.hot_copies=true`, a layered file that a mount has served in full twice also gets one
+contiguous verified copy, inside the cache budget; later reads come from it. Strict mounts and quiet mode make no copies.
+Transfers that run at once are the smaller of `workers` and `requests`.
+
 `av driver modules` lists the modules. `core`, `io` and `security` are required; `cache`, `data`, `fs`, `compute`, `accel`,
 `container`, `peer` and `fabric` can each be off. Without `cache`, verified pieces live in a temporary folder that goes with
 the mount.

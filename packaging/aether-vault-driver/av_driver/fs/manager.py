@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from av_driver import kernel_windows
+from av_driver.cache.hot import HotCopies
 from av_driver.cache.hydrate import source_of
 from av_driver.fabric import client as fabric
 from av_driver.peer import cluster
@@ -332,7 +333,7 @@ class MountManager:
             snapshot, renamed = _showable(snapshot, system, rename, mode)
         company = company_rules(repository, mode, "" if snapshot is None else snapshot.commit) if repo.get("kind") == "remote" else {}
         config = config_mod.load()
-        limits = config_mod.effective_limits(config)
+        limits, settings = config_mod.effective_limits(config), config_mod.effective_settings(config)
         mount_id = uuid.uuid4().hex[:12]
         cache, close_cache = open_area(mount_id, budget_bytes=int(policy.limit(int(limits["disk_cache_gb"] * 2**30),
                       None if company.get("cache_gb") is None else int(company["cache_gb"] * 2**30)) or 0),
@@ -349,7 +350,7 @@ class MountManager:
         if snapshot is not None and guarantee.may_fetch(promise):
             objects = cluster.around(objects, repository, snapshot.commit)
             objects = fabric.around(objects, repository.project_id, snapshot.commit)
-        engine = Engine(objects, cache.partial_dir(), workers=int(limits["workers"]), inflight_bytes=int(limits["inflight_mb"]) << 20,
+        engine = Engine(objects, cache.partial_dir(), workers=config_mod.engine_workers(limits), inflight_bytes=int(limits["inflight_mb"]) << 20,
                         bytes_per_second=rate)
         strict = promise == guarantee.STRICT  # checked on every open: nothing answered from memory, no partial pieces
         memory = None if strict else MemoryCache(int(limits["memory_cache_mb"]) << 20)
@@ -394,6 +395,10 @@ class MountManager:
                 cache.unpin(f"layout-{mount_id}")
                 close_cache()
                 raise
+        if ((settings["cache.hot_copies"] or config["profile"] == "performance") and promise != guarantee.STRICT and not self.quiet
+                and not safemode.active()):
+            host.hot = HotCopies(cache, scope)
+            host.hot.enabled = True
         if spec.get("archives"):
             opened = host
             host.archives = Archives(

@@ -35,7 +35,7 @@ class Version:
                                                   verify=config_mod.repeat_check(config)[0],
                                                   min_free_bytes=int(limits.get("min_free_gb", 0) * 2**30))
         objects = source_of(repository)
-        self.engine = Engine(objects, self.cache.partial_dir(), workers=int(limits["workers"]),
+        self.engine = Engine(objects, self.cache.partial_dir(), workers=config_mod.engine_workers(limits),
                              inflight_bytes=int(limits["inflight_mb"]) << 20)
         self.service = ObjectService(self.cache, self.engine, scope)
         self.ranged = RangedReader(self.service, objects)

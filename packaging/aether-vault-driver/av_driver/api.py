@@ -350,7 +350,7 @@ def cache_warm(repository: Any, scope: str, ref: str, paths: list[str] | None = 
     needed = warm_mod.pieces_for(snapshot, paths or (), layers or ())
     cache = open_cache()
     limits = config_mod.effective_limits(config_mod.load())
-    engine = Engine(source_of(repository), cache.partial_dir(), workers=int(limits["workers"]), inflight_bytes=int(limits["inflight_mb"]) << 20,
+    engine = Engine(source_of(repository), cache.partial_dir(), workers=config_mod.engine_workers(limits), inflight_bytes=int(limits["inflight_mb"]) << 20,
                     bytes_per_second=(int(limits["bandwidth_mbps"]) * 125_000) if limits.get("bandwidth_mbps") else None)
     try:
         service = ObjectService(cache, engine, scope, MemoryCache(0))
@@ -421,7 +421,7 @@ def job_seal(repository: Any, scope: str, ref: str, repo: str, out: str, days: f
         cache.close()
         raise DriverError("validation", f"the job needs {sum(pieces.values())} bytes of cache and the limit is {cache.budget}")
     limits = config_mod.effective_limits(config_mod.load())
-    engine = Engine(source_of(repository), cache.partial_dir(), workers=int(limits["workers"]), inflight_bytes=int(limits["inflight_mb"]) << 20)
+    engine = Engine(source_of(repository), cache.partial_dir(), workers=config_mod.engine_workers(limits), inflight_bytes=int(limits["inflight_mb"]) << 20)
     try:
         for digest in pieces:  # before the download, so nothing that arrived is evicted by what comes next
             cache.pin(jobs.pin_name(bundle["job"]), digest, days * 86400)

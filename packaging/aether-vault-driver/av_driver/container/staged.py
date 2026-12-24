@@ -31,7 +31,7 @@ def export(repo: dict[str, Any], ref: str, out: Path) -> dict[str, Any]:
     storage.safe_paths(snapshot.files)
     limits = config_mod.effective_limits(config_mod.load())
     cache, close = open_area(f"staged-{uuid.uuid4().hex[:12]}", budget_bytes=int(limits["disk_cache_gb"] * 2**30))
-    engine = Engine(source_of(repository, True), cache.partial_dir(), workers=int(limits["workers"]),
+    engine = Engine(source_of(repository, True), cache.partial_dir(), workers=config_mod.engine_workers(limits),
                     inflight_bytes=int(limits["inflight_mb"]) << 20)
     total = 0
     try:

@@ -1499,6 +1499,7 @@
    "default_config": "excluded:tested",
    "effective_limits": "excluded:tested",
    "effective_settings": "excluded:tested",
+   "engine_workers": "excluded:tested",
    "load": "excluded:tested",
    "repeat_check": "excluded:tested",
    "save": "excluded:tested",

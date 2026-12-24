@@ -9,6 +9,7 @@ import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 from av_driver.cache.ranged import RangedReader
@@ -17,9 +18,10 @@ from av_driver.errors import DriverError, as_driver_error
 from av_driver.fs import archives, learn, provenance, why
 from av_driver.fs.archives import Archives
 from av_driver.fs.readahead import ReadAhead
+from av_driver.cache.hot import HotCopies
 from av_driver.fs.receipts import Receipt
 from av_driver.fs.tree import DIR, FILE, ROOT, Node, Tree
-from av_driver.rules import mountstate, readplan
+from av_driver.rules import hotcopy, mountstate, readplan
 from av_sdk.storage import FileEntry, Snapshot, StorageError
 
 WRITE_FLAGS = 0o3 | 0o100 | 0o1000 | 0o2000  # O_WRONLY|O_RDWR, O_CREAT, O_TRUNC, O_APPEND (POSIX values)
@@ -66,6 +68,7 @@ class MountHost:
     writable = False
     shared = False  # readable by other users: set only for containers
     provenance_folder = True
+    hot: HotCopies | None = None  # set in the Performance profile, or with `cache.hot_copies`
 
     def __init__(self, snapshot: Snapshot, service: ObjectService, ranged: RangedReader | None = None,
                  on_idle: Callable[[], None] | None = None) -> None:
@@ -78,6 +81,8 @@ class MountHost:
         self.seen: dict[str, dict[tuple[int, str], tuple[bool, float]]] = {}
         self.served = 0
         self.archives: Archives | None = None  # set by `--archives`
+        self._hot_read: dict[str, int] = {}  # bytes served of a layered file since it was last counted as read in full
+        self._hot_copies: dict[str, Path | None] = {}  # file hash -> the copy built by this runtime (None while it is being built)
         self._members: dict[int, tuple[Node, FileEntry, tuple[str, ...]]] = {}
         self._member_ino: dict[tuple[str, tuple[str, ...]], int] = {}
         self._documents: dict[int, bytes] = {}
@@ -307,13 +312,58 @@ class MountHost:
             if key not in found or (whole and not found[key][0]):
                 found[key] = (whole, time.time())
 
-        out = read_entry(entry, self.service, self.ranged, offset, length,
-                         None if trace is None else lambda index: trace.note(entry, index), verified)
+        out = self._read_hot(entry, offset, length)
+        if out is None:
+            out = read_entry(entry, self.service, self.ranged, offset, length,
+                             None if trace is None else lambda index: trace.note(entry, index), verified)
+            if self.hot is not None and len(entry.pieces) > 1:
+                self._count_for_hot_copy(entry, len(out))
         self.times.setdefault(entry.path, why.FileTimes()).note(started, time.perf_counter(), len(out))
         self.served += len(out)
         if self.readahead is not None:
             self.readahead.observe(entry, offset, len(out))
         return out
+
+    def _read_hot(self, entry: FileEntry, offset: int, length: int) -> bytes | None:
+        """The range from the file's hot copy, or None when there is none."""
+        if self.hot is None:
+            return None
+        copy = self._hot_copies.get(entry.hash)
+        if copy is None:
+            return None
+        lease = self.service.cache.open(self.service.scope, entry.pieces[0].digest)  # the right to read can end at any time
+        if lease is None:
+            return None
+        with lease:
+            try:
+                with open(copy, "rb") as source:
+                    source.seek(offset)
+                    return source.read(min(length, entry.size - offset))
+            except OSError:  # cleared away: read the pieces again
+                self._hot_copies.pop(entry.hash, None)
+                return None
+
+    def _count_for_hot_copy(self, entry: FileEntry, served: int) -> None:
+        assert self.hot is not None
+        with self._lock:
+            total = self._hot_read.get(entry.hash, 0) + served
+            self._hot_read[entry.hash] = total % entry.size
+            if total < entry.size or entry.hash in self._hot_copies or not hotcopy.wanted(True, self.hot.note_full_read(entry.hash)):
+                return
+            self._hot_copies[entry.hash] = None
+        threading.Thread(target=self._build_hot_copy, args=(entry,), name="av-driver-hot", daemon=True).start()
+
+    def _build_hot_copy(self, entry: FileEntry) -> None:
+        assert self.hot is not None
+        try:
+            (self.hot.dir / entry.hash).unlink(missing_ok=True)  # an older copy is made again, so that it is checked again
+            copy = self.hot.build(entry.hash, [(p.digest, p.size) for p in entry.pieces])
+        except (OSError, DriverError):
+            copy = None
+        if copy is None:
+            self._hot_copies.pop(entry.hash, None)
+        else:
+            self._hot_copies[entry.hash] = copy
 
     # -- writing: refused on a plain mount, implemented by the overlay -----------------------------------------------
 

@@ -141,7 +141,7 @@ def mount(manager: Any, spec: dict[str, Any]) -> dict[str, Any]:
         cache.set_quota(scope, cache_bytes)
     ahead = READ_AHEAD if int(limits.get("prefetch_mb", 0)) and not safemode.active() else 0
     blocks = Blocks(source, cache, scope, folder, offline=offline, errors=library.SourceError, limiter=Limiter(rate),
-                    workers=int(limits["workers"]), ahead=ahead)
+                    workers=config_mod.engine_workers(limits), ahead=ahead)
     listing = None
     try:
         fold = getattr(adapter, "naming", "posix") == "windows"

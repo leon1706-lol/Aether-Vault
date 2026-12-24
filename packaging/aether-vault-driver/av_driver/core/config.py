@@ -103,6 +103,11 @@ def effective_limits(config: dict[str, Any]) -> dict[str, int]:
     return base
 
 
+def engine_workers(limits: dict[str, Any]) -> int:
+    """Transfers that run at once: one worker makes one request at a time, so both limits apply."""
+    return max(1, min(int(limits["workers"]), int(limits.get("requests", limits["workers"]))))
+
+
 _LEVELS = ("stamp", "session", "always")  # weakest first, as in `rules/verifylevel`
 
 
