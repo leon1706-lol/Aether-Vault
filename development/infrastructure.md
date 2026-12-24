@@ -307,6 +307,8 @@ AV_COMPRESS  (unset = off; CLI-side)
 AV_SERVER_COMPRESS  (unset = off; server-side)
                1 → the registry stores uploaded objects of 1 MiB or more compressed on its own disk. Downloads and
                object ids are unchanged, quotas count the raw size, and a workspace's own bucket gets raw bytes.
+AV_QUIET  (unset = the `av quiet` setting; on | off overrides it, for scripts and tests)
+AV_WORKLOAD_ISSUER_ALLOW  (unset = public addresses only; host names of cluster token issuers the server may reach)
 AV_DRIVER_HOME  (unset = ~/.aether-vault/driver; AV Driver)
                Moves the Driver's folder (config.json, state.json, cache, overlays, logs, and the runtime's endpoint and
                secret). Tests always set it; the Driver never touches a repository's `.av`.
