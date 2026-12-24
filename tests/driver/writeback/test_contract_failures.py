@@ -56,7 +56,6 @@ def test_branches_and_commits_that_are_not_there(repository):
         repository.point_new_branch("main", head)
     with pytest.raises(storage.StorageError, match="not in this repository"):
         repository.changed_paths(None, TIP)
-    assert repository.driver_policy() == {}
     assert repository.reconcile("nothing", head, "aside", "m").aside is False
     with pytest.raises(storage.StorageError, match="not a remote"):
         storage.remote_spec("elsewhere")
@@ -84,3 +83,8 @@ def test_a_replay_that_cannot_be_committed_keeps_our_side(repository, monkeypatc
         with pytest.raises(storage.StorageError):
             repository.reconcile("main", TIP, "aside", "m")
         assert pointed == [TIP, local] and queued == [{"commit_hash": local}]
+
+
+def test_a_repository_without_a_registry_has_no_company_rules(repository, monkeypatch):
+    monkeypatch.setattr(core, "configured_remote", lambda config: None)
+    assert repository.driver_policy() == {}
