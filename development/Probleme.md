@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 308. Unmounting on Linux could deadlock the process serving the mount
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** When the serving process itself had a file of its mount open, the child started for `fusermount3` asked it to flush that file while `subprocess` held the interpreter lock; CI hung for 30 minutes on Python 3.14.
+**Fix:** The unmount tool is started through `ctypes`, which releases the lock.
+**Verification:** `test_unmounting_while_programs_read_ends_cleanly` 30 times in a row on 3.14; it hung on the first or second run before.
+
+---
+
 ### 307. Cluster nodes did not trust each other when Helm was built with Go 1.25
 
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-24)

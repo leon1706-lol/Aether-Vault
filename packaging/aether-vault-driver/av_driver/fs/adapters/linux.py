@@ -1,6 +1,7 @@
 """Linux (and, as the base of `macos.py`, macOS) adapter on libfuse3, loaded at run time by `mfusepy`. Read-only, `nosuid,nodev`."""
 from __future__ import annotations
 
+import ctypes
 import errno
 import json
 import os
@@ -152,6 +153,22 @@ def build_operations(host: MountHost) -> Any:
     return Avfs()
 
 
+def _run_without_the_lock(command: list[str]) -> None:  # pragma: no cover - needs a real mount
+    """Runs a program, quietly, without holding the interpreter lock while it starts. A starting child closes the files it
+    inherited; for a file of our own mount the kernel then asks this process, and `subprocess` would keep the lock that
+    answering needs until the child has started: both would wait for ever. A call through `ctypes` releases it."""
+    libc = ctypes.CDLL(None, use_errno=True)
+    words = ["/bin/sh", "-c", 'exec "$0" "$@" >/dev/null 2>&1', *command]
+    argv = (ctypes.c_char_p * (len(words) + 1))(*[os.fsencode(word) for word in words], None)
+    env = [f"{key}={value}" for key, value in os.environ.items()]
+    envp = (ctypes.c_char_p * (len(env) + 1))(*[os.fsencode(entry) for entry in env], None)
+    pid = ctypes.c_int()
+    failed = libc.posix_spawn(ctypes.byref(pid), argv[0], None, None, argv, envp)
+    if failed:
+        raise DriverError("mount_failed", f"cannot run {command[0]}: {os.strerror(failed)}")
+    os.waitpid(pid.value, 0)
+
+
 class FuseAdapter:
     name = "fuse3"
     naming = "macos" if sys.platform == "darwin" else "posix"
@@ -178,10 +195,9 @@ class FuseAdapter:
 
     def unmount(self, point: str) -> None:  # pragma: no cover - needs a real mount
         import shutil
-        import subprocess
 
         tool = shutil.which("fusermount3") or shutil.which("fusermount") or shutil.which("umount")
         if tool is None:
             raise DriverError("mount_failed", "no tool to unmount found (fusermount3)")
         flag = ["-l"] if tool.endswith("umount") else ["-u", "-z"]  # lazy: a dead runtime's mount detaches too
-        subprocess.run([tool, *flag, point], check=False, capture_output=True)
+        _run_without_the_lock([tool, *flag, point])

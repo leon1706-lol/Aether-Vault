@@ -738,8 +738,24 @@ jobs:
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
           pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
+      # S3, Azure and Google Cloud Storage as local containers, so the data-folder clients run against real servers.
+      - name: Storage stand-ins
+        run: bash scripts/storage_standins.sh up >> "$GITHUB_ENV"
+
       - name: Driver tests with real mounts
-        run: pytest tests/driver -q -rs -n auto
+        run: pytest tests/driver -q -rs -n auto -o faulthandler_timeout=300 --cov=python --cov=packaging/aether-vault-driver/av_driver --cov-fail-under=0 --cov-report=
+
+      - name: Name the coverage data for upload
+        if: always()
+        run: if [ -f .coverage ]; then mv .coverage .coverage.covdata-driver-linux; fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: covdata-driver-linux
+          path: .coverage.*
+          include-hidden-files: true
+          retention-days: 7
 
       - name: Short soak
         run: python scripts/driver_soak.py --minutes 5
@@ -770,7 +786,7 @@ jobs:
           pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Driver tests with real mounts
-        run: pytest tests/driver -q -rs -n auto
+        run: pytest tests/driver -q -rs -n auto -o faulthandler_timeout=300
 
       - name: Short soak
         run: python scripts/driver_soak.py --minutes 5
@@ -796,7 +812,7 @@ jobs:
           pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Driver tests on ARM
-        run: pytest tests/driver -q -rs -n auto
+        run: pytest tests/driver -q -rs -n auto -o faulthandler_timeout=300
 
   # The C ABI client under AddressSanitizer and UBSan, against a real runtime.
   driver-sanitizers:
@@ -1912,7 +1928,7 @@ jobs:
   coverage:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: [test, test-linux, plugin-tests, server-tests, server-tests-windows]
+    needs: [test, test-linux, plugin-tests, server-tests, server-tests-windows, driver-linux]
     if: always() && !cancelled()
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
