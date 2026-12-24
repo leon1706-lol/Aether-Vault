@@ -295,9 +295,136 @@ def source_listing(data: bytes) -> None:
             tree.close()
 
 
+def _driver() -> None:
+    driver = str(Path(__file__).resolve().parents[1] / "packaging" / "aether-vault-driver")
+    if driver not in sys.path:
+        sys.path.append(driver)
+
+
+def _entry(path: str, data: bytes):
+    import hashlib
+
+    from av_sdk import storage
+
+    digest = hashlib.sha256(data).hexdigest()
+    return storage.FileEntry(path, len(data), digest, "artifact", "whole", (storage.Piece(digest, 0, len(data)),))
+
+
+def av_address(data: bytes) -> None:
+    """An `av://` address: whatever is accepted prints back to an address with the same meaning."""
+    _driver()
+    from av_driver.rules import urls
+
+    found = urls.parse(_text(data))
+    if found is not None:
+        assert urls.parse(urls.render(found)) == found
+
+
+def overlay_journal(data: bytes) -> None:
+    """A writable mount's journal, as left on disk."""
+    _driver()
+    from av_driver.errors import DriverError
+    from av_driver.fs.overlay import Overlay
+    from av_sdk import storage
+
+    snapshot = storage.Snapshot("0" * 64, "main", 0.0, {"a": _entry("a", b"a"), "d/b": _entry("d/b", b"b")})
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "journal.log").write_bytes(data)
+        try:
+            Overlay(snapshot, None, Path(tmp)).changes()
+        except DriverError:
+            pass
+
+
+def safetensors_view(data: bytes) -> None:
+    _driver()
+    from av_driver.data.safetensors import open_tensors
+    from av_driver.errors import DriverError
+    from av_sdk import storage
+
+    snapshot = storage.Snapshot("0" * 64, "main", 0.0, {"m.safetensors": _entry("m.safetensors", data)})
+    try:
+        opened = open_tensors(snapshot, "m.safetensors", lambda _digest, _size, start, count: data[start:start + count])
+    except DriverError:
+        return
+    for info in opened.tensors.values():
+        assert 8 <= info.offset and info.offset + info.size <= len(data)
+
+
+def archive_index(data: bytes) -> None:
+    """A zip or tar shown as a folder: the first byte picks which, the rest is the file."""
+    _driver()
+    from av_driver.errors import DriverError
+    from av_driver.fs.archives import Archives
+
+    body = data[1:]
+    entry = _entry("a.zip" if data[:1] < b"\x80" else "a.tar", body)
+    try:
+        index = Archives(lambda _entry, offset, length: body[offset:offset + length]).index(entry)
+    except DriverError:
+        return
+    for parts in index.members:
+        assert all(part not in ("", ".", "..") for part in parts)
+
+
+def job_bundle(data: bytes) -> None:
+    _driver()
+    from av_driver import jobs
+    from av_driver.errors import DriverError
+
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "job.json"
+        path.write_bytes(data)
+        try:
+            bundle = jobs.load(path)
+            assert jobs.digest_of(bundle) and jobs.pin_name(bundle["job"]).isascii()
+        except DriverError:
+            pass
+
+
+def access_rules(data: bytes) -> None:
+    """The agent rules on disk: damaged rules never allow anything."""
+    _driver()
+    from av_driver.errors import DriverError
+    from av_driver.security import access
+
+    before = os.environ.get("AV_DRIVER_HOME")
+    with tempfile.TemporaryDirectory() as tmp:
+        os.environ["AV_DRIVER_HOME"] = tmp
+        try:
+            access.path().parent.mkdir(parents=True, exist_ok=True)
+            access.path().write_bytes(data)
+            assert access.who("not-a-token") is None
+            assert not access.allowed("nobody", ["\x00"], 1)
+        except DriverError:
+            pass
+        finally:
+            if before is None:
+                del os.environ["AV_DRIVER_HOME"]
+            else:
+                os.environ["AV_DRIVER_HOME"] = before
+
+
+def volume_attributes(data: bytes) -> None:
+    """A Kubernetes volume's attributes and the pod token beside them."""
+    _driver()
+    from av_driver.container.csi import node
+    from av_driver.errors import DriverError
+
+    given = _json(data)
+    if not isinstance(given, dict) or not all(isinstance(value, str) for value in given.values()):
+        return  # CSI hands over a map of strings
+    try:
+        node.check_attributes(given)
+        node.service_account_token(given, given)
+    except DriverError:
+        pass
+
+
 TARGETS = {fn.__name__: fn for fn in (
     pointer, gitignore, avignore, avattributes, daemon_frame, handoff_avh, json_envelope, commit_json,
     casobj_verify, audit_export_verify, policy_pack, sweep_spec, scim_filter, env_file, ref_name, rev_parse,
     safetensors_header, rel_path, objcodec_decode, tree_validate, read_object, peer_message,
-    source_listing,
+    source_listing, av_address, overlay_journal, safetensors_view, archive_index, job_bundle, access_rules,
+    volume_attributes,
 )}

@@ -839,7 +839,7 @@ def test_driver_ipcframe_matches_the_lean_model(monkeypatch):
         monkeypatch.setattr(daemon_protocol, "MAX_FRAME_BYTES", given["limit"])
         stream = bytearray(given["stream"])
 
-        def read(n):
+        def read(n, stream=stream):
             chunk = bytes(stream[: min(n, 3)])
             del stream[: len(chunk)]
             return chunk

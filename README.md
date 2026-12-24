@@ -56,7 +56,7 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 | Published JSON schemas | <!--fact:schemas.count-->22<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
 | Test files | <!--fact:tests.files-->353<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
 | Formal specs / theorems | <!--fact:formal.specs-->105<!--/fact--> / <!--fact:formal.theorems-->783<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
-| Fuzz targets | <!--fact:fuzz.targets-->23<!--/fact--> Python, plus C++ libFuzzer | [`fuzz/`](fuzz/) |
+| Fuzz targets | <!--fact:fuzz.targets-->30<!--/fact--> Python, plus C++ libFuzzer | [`fuzz/`](fuzz/) |
 | Benchmarks | <!--fact:benchmarks.count-->9<!--/fact--> vs Git LFS, DVC, MLflow | [`BENCHMARKS.md`](development/BENCHMARKS.md) |
 <!-- AV:STATUS_END -->
 

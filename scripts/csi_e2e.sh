@@ -14,7 +14,7 @@ SERVER="http://av-registry.av-registry.svc.cluster.local:8000"
 K="kubectl --context kind-$CLUSTER"
 cd "$ROOT"
 
-fail() { echo "FAIL: $*" >&2; $K get pods -A >&2 || true; $K -n av-csi logs ds/av-csi-node -c av-csi --tail=60 >&2 || true; exit 1; }
+fail() { echo "FAIL: $*" >&2; $K get pods -A >&2 || true; $K -n av-csi logs ds/av-csi-node -c av-csi --all-pods --prefix --tail=60 >&2 || true; exit 1; }
 ok() { echo "ok: $*"; }
 cleanup() { [ "${KEEP:-0}" = 1 ] || kind delete cluster --name "$CLUSTER" >/dev/null 2>&1 || true; }
 trap cleanup EXIT

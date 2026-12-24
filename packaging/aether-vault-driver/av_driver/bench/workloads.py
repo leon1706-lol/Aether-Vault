@@ -131,6 +131,11 @@ def materialise(repository: storage.Repository, paths: list[str], target: Path) 
             raise RuntimeError(f"{name} does not match its hash after writing")
 
 
+def download_then_read(repository: storage.Repository, paths: list[str], target: Path) -> None:
+    materialise(repository, paths, target)
+    read_all(target, paths)
+
+
 @contextlib.contextmanager
 def scratch() -> Iterator[Path]:
     """A temporary folder that also holds the Driver's state for the run."""

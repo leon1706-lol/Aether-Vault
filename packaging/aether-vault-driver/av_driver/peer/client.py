@@ -2,6 +2,7 @@
 can only be slow, never wrong."""
 from __future__ import annotations
 
+import logging
 import os
 import socket
 import ssl
@@ -18,6 +19,7 @@ from av_driver.peer import identity as identity_mod
 from av_driver.peer import store, wire
 from av_sdk import storage
 
+log = logging.getLogger(__name__)
 ASK_SECONDS = 0.15  # a neighbour that has not answered by then is not waited for: the registry is asked instead
 TRANSFER_SECONDS = 30.0
 REST_AFTER, REST_SECONDS = 2, 300.0
@@ -96,6 +98,7 @@ def pair(code: str, name: str, listen: str = "", connect_seconds: float = 5.0, a
 class Neighbours:
     """The paired computers that can be asked. One that fails twice is left alone for five minutes."""
 
+    connect_seconds = ASK_SECONDS  # for the connection and its TLS handshake
     answer_seconds = ASK_SECONDS  # how long an answer is waited for once connected
 
     def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
@@ -138,7 +141,7 @@ class Neighbours:
         for peer in self.reachable():
             part = None
             try:
-                with Connection(peer["address"], *self.trust(peer)) as link:
+                with Connection(peer["address"], *self.trust(peer), connect_seconds=self.connect_seconds) as link:
                     link.socket.settimeout(self.answer_seconds)
                     answer = link.call(request)
                     if not answer.get("found"):
@@ -155,7 +158,8 @@ class Neighbours:
                     raise DriverError("integrity_failed", "the neighbour sent other bytes")
                 self._note(peer["name"], False)
                 return part
-            except (OSError, ssl.SSLError, DriverError):
+            except (OSError, ssl.SSLError, DriverError) as error:
+                log.warning("neighbour %s did not serve %s: %s", peer["name"], digest[:12], error)
                 self._note(peer["name"], True)
                 if part is not None:
                     part.unlink(missing_ok=True)

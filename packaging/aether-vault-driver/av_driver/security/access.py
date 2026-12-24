@@ -41,7 +41,19 @@ def _load() -> dict[str, Any]:
         raise DriverError("validation", f"{path()} cannot be read: {exc}") from exc
     if not isinstance(stored, dict) or stored.get("version") != 1:
         raise DriverError("format_unsupported", f"{path()} was written by a newer AV Driver")
+    if not _well_formed(stored.get("agents"), stored.get("rules")):
+        raise DriverError("validation", f"{path()} is damaged: an agent or a rule has the wrong form")
     return stored
+
+
+def _well_formed(known: Any, rules: Any) -> bool:
+    return (isinstance(known, dict) and isinstance(rules, list)
+            and all(isinstance(a, dict) and isinstance(a.get("hash"), str) and a["hash"].isascii()
+                    and "created" in a and "expires" in a and isinstance(a["expires"], (int, float, type(None)))
+                    for a in known.values())
+            and all(isinstance(r, dict) and isinstance(r.get("agent"), str) and isinstance(r.get("mount"), str)
+                    and isinstance(r.get("allow"), bool) and "mode" in r and (r["mode"] is None or r["mode"] in list(agents.MODES))
+                    for r in rules))
 
 
 def _save(stored: dict[str, Any]) -> None:

@@ -1387,6 +1387,7 @@
   },
   "av_driver.bench.workloads": {
    "av": "excluded:io",
+   "download_then_read": "excluded:io",
    "files_of": "excluded:io",
    "first_byte": "excluded:io",
    "make_repository": "excluded:io",
@@ -1816,6 +1817,7 @@
    "_pairs": "excluded:tested",
    "_record": "excluded:tested",
    "_record_path": "excluded:io",
+   "_well_formed": "excluded:tested",
    "admit": "excluded:io",
    "build": "excluded:io",
    "checked": "excluded:tested",
@@ -2192,6 +2194,7 @@
    "_load": "excluded:tested",
    "_refuse_agents": "excluded:io",
    "_save": "excluded:tested",
+   "_well_formed": "excluded:tested",
    "allowed": "excluded:tested",
    "audit_path": "excluded:io",
    "create": "excluded:io",

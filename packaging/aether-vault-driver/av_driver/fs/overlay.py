@@ -118,18 +118,27 @@ class Overlay(MountHost):
             lines = self._journal.read_bytes().decode("utf-8").split("\n")
         except OSError:
             lines = []
-        for line in lines:
+        except UnicodeDecodeError as exc:  # records are ASCII: this is not a cut-off write
+            raise self._damaged() from exc
+        for number, line in enumerate(lines):
             try:
                 rec = json.loads(line)
-            except ValueError:
+            except (ValueError, RecursionError) as exc:
+                if any(lines[number + 1:]):  # only the last record can be torn; more after it means damage
+                    raise self._damaged() from exc
                 break
-            if rec.get("k") == ovjournal.END:
+            if isinstance(rec, dict) and rec.get("k") == ovjournal.END:
                 log.append((ovjournal.END, 0))
-            else:
+            elif isinstance(rec, dict) and isinstance(rec.get("a"), dict):
                 ops.append(rec["a"])
                 log.append((ovjournal.STEP, len(ops) - 1))
+            else:  # whole JSON of the wrong shape is damage, not a torn write: keep the journal and every file
+                raise self._damaged()
         for index in ovjournal.recover(log):
-            self._apply(ops[index])
+            try:
+                self._apply(ops[index])
+            except (KeyError, TypeError, ValueError, AttributeError, IndexError) as exc:
+                raise self._damaged() from exc
         keep = [json.dumps({"k": k, **({"a": ops[a]} if k == ovjournal.STEP else {})}) for k, a in ovjournal.canon(log)]
         self._journal.write_bytes(("\n".join(keep) + "\n" if keep else "").encode("utf-8"))
         known = {str(ref[1]) for ref in self.view.values() if ref[0] == "u"} | {str(fid) for fid in self._pinned}
@@ -141,6 +150,9 @@ class Overlay(MountHost):
                 found = lazyfile.LazyFile.load(self.files_dir / name)
                 if found is not None:
                     self._lazy[int(name)] = found
+
+    def _damaged(self) -> DriverError:
+        return DriverError("integrity_failed", f"the change journal {self._journal} is damaged; its files are untouched")
 
     def _record(self, op: dict[str, Any]) -> None:
         """Journal one namespace operation (a step and its end), durable before it is applied and acknowledged."""

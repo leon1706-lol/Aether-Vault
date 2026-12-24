@@ -7,6 +7,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -75,7 +76,17 @@ def load(path: Path) -> dict[str, Any]:
     bundle = read_versioned(path, VERSION, {})
     if bundle.get("schema") != SCHEMA or not all(k in bundle for k in ("job", "repo", "commit", "files", "expires", "digest")):
         raise DriverError("validation", f"{path} is not an AV Driver job")
+    if not _well_formed(bundle):
+        raise DriverError("validation", f"{path} is damaged: a field of the job has the wrong form")
     return bundle
+
+
+def _well_formed(bundle: dict[str, Any]) -> bool:
+    """The job id names a record file on this computer, so it may only be what `build` makes."""
+    files = bundle["files"]
+    return (isinstance(bundle["job"], str) and re.fullmatch("[0-9a-f]{16}", bundle["job"]) is not None
+            and isinstance(bundle["repo"], str) and type(bundle["expires"]) is int and isinstance(files, list)
+            and all(isinstance(f, dict) and isinstance(f.get("path"), str) and isinstance(f.get("hash"), str) for f in files))
 
 
 def checked(bundle: dict[str, Any], require_signed: bool = False, signer: str | None = None) -> dict[str, Any]:

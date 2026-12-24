@@ -30,6 +30,7 @@ def node_identity(env: Mapping[str, str] = os.environ) -> tuple[identity.Identit
 class Nodes(client.Neighbours):
     """The other node plugins, asked with this workload's own credential for this commit."""
 
+    connect_seconds = 1.0  # a handshake between busy nodes takes longer than on a home network
     answer_seconds = 2.0  # the neighbour asks the registry before it answers
 
     def __init__(self, service: str, port: int, credential: Callable[[], str | None], commit: str,

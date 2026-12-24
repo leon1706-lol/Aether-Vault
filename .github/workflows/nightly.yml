@@ -43,6 +43,30 @@ jobs:
           AV_DATA_DIR: ${{ runner.temp }}/av-data
         run: pytest tests/ -q
 
+  # AV Driver: half an hour of random mounts, edits, damage and killed runtimes.
+  driver-soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install FUSE
+        run: sudo apt-get update && sudo apt-get install -y fuse3 libfuse3-dev
+
+      - name: Install Aether-Vault
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+
+      - name: Soak
+        run: python scripts/driver_soak.py --minutes 30
+
   # The env-snapshot and CDC-chunking golden-hash fixtures assert cross-machine
   # determinism, but had only ever proven it across Windows/Linux, never macOS. Scoped
   # to just those tests (-k), not the whole suite.

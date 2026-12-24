@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -80,14 +81,13 @@ def measure(base: Path, size: w.Size, runs: int, mounts: bool, say: Callable[[st
                 order.shuffle(shuffled)
                 for way in shuffled:
                     if way == "local":
-                        raw[kind][way].append(w.timed(lambda: w.read_all(repo, chosen)))
-                        first[way].append(w.timed(lambda: w.first_byte(repo / chosen[0])) * 1000)
+                        raw[kind][way].append(w.timed(partial(w.read_all, repo, chosen)))
+                        first[way].append(w.timed(partial(w.first_byte, repo / chosen[0])) * 1000)
                     elif way == "sdk":
-                        raw[kind][way].append(w.timed(lambda: w.sdk_read(repository, chosen)))
+                        raw[kind][way].append(w.timed(partial(w.sdk_read, repository, chosen)))
                     elif way == "download":
                         target = downloaded / f"{run}-{kind}"
-                        raw[kind][way].append(w.timed(lambda: (w.materialise(repository, chosen, target),
-                                                               w.read_all(target, chosen))))
+                        raw[kind][way].append(w.timed(partial(w.download_then_read, repository, chosen, target)))
                     else:
                         assert mounting is not None
                         if way == "mount_cold":
@@ -96,13 +96,13 @@ def measure(base: Path, size: w.Size, runs: int, mounts: bool, say: Callable[[st
                             mount_ms.append(mounting.mount())
                         folder = Path(mounting.path)
                         if way == "mount_cold":
-                            first[way].append(w.timed(lambda: w.first_byte(folder / chosen[0])) * 1000)
+                            first[way].append(w.timed(partial(w.first_byte, folder / chosen[0])) * 1000)
                             mounting.empty()
                             mounting.mount()
                             folder = Path(mounting.path)
                         else:
                             w.read_all(folder, chosen)  # whatever ran before, the data is there when the timing starts
-                        raw[kind][way].append(w.timed(lambda: w.read_all(folder, chosen)))
+                        raw[kind][way].append(w.timed(partial(w.read_all, folder, chosen)))
             latency["local"].append(statistics.median(w.random_reads(repo / "large.bin", size.random_reads)))
             if mounting is not None:
                 if not mounting.path:
@@ -111,7 +111,7 @@ def measure(base: Path, size: w.Size, runs: int, mounts: bool, say: Callable[[st
             small = names_of("small", names)
             for count in (1, 4, 16):
                 folder = Path(mounting.path) if mounting is not None else repo
-                readers.setdefault(str(count), []).append(len(small) / w.timed(lambda: w.read_all(folder, small, count)))
+                readers.setdefault(str(count), []).append(len(small) / w.timed(partial(w.read_all, folder, small, count)))
     finally:
         if mounting is not None:
             mounting.unmount()
@@ -134,8 +134,8 @@ def idle_overhead(repo: Path, runs: int) -> dict[str, dict[str, float]]:
     found: dict[str, dict[str, float]] = {}
     for name, args in (("version", ["--version"]), ("status", ["status"])):
         command = [sys.executable, "-c", "from av_cli.main import cli; cli()", *args]
-        found[name] = median_spread([w.timed(lambda: subprocess.run(command, cwd=repo, capture_output=True, check=False,
-                                                                    stdin=subprocess.DEVNULL)) * 1000 for _ in range(runs)])
+        run = partial(subprocess.run, command, cwd=repo, capture_output=True, check=False, stdin=subprocess.DEVNULL)
+        found[name] = median_spread([w.timed(run) * 1000 for _ in range(runs)])
     return found
 
 

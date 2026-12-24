@@ -717,6 +717,179 @@ jobs:
       - name: Run the Kubernetes end-to-end test
         run: bash scripts/csi_e2e.sh
 
+  # The whole Driver suite with real FUSE mounts, and a short soak.
+  driver-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install FUSE
+        run: sudo apt-get update && sudo apt-get install -y fuse3 libfuse3-dev
+
+      - name: Install Aether-Vault
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+
+      - name: Driver tests with real mounts
+        run: pytest tests/driver -q -rs -n auto
+
+      - name: Short soak
+        run: python scripts/driver_soak.py --minutes 5
+
+  # The same with real Dokany mounts.
+  driver-windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install Dokany (checksum-verified)
+        shell: bash
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/Dokan_x64.msi" https://github.com/dokan-dev/dokany/releases/download/v2.3.1.1000/Dokan_x64.msi
+          echo "69ff8cb37bfec3a75921c85ffd1c6370b50a9ec4ecef2cf3a009d488dcbf5465  $RUNNER_TEMP/Dokan_x64.msi" | sha256sum -c -
+          MSYS_NO_PATHCONV=1 msiexec /i "$(cygpath -w "$RUNNER_TEMP/Dokan_x64.msi")" /qn /norestart
+
+      - name: Install Aether-Vault
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+
+      - name: Driver tests with real mounts
+        run: pytest tests/driver -q -rs -n auto
+
+      - name: Short soak
+        run: python scripts/driver_soak.py --minutes 5
+
+  driver-arm:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install FUSE
+        run: sudo apt-get update && sudo apt-get install -y fuse3 libfuse3-dev
+
+      - name: Install Aether-Vault
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+
+      - name: Driver tests on ARM
+        run: pytest tests/driver -q -rs -n auto
+
+  # The C ABI client under AddressSanitizer and UBSan, against a real runtime.
+  driver-sanitizers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install Aether-Vault
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+
+      - name: C ABI under sanitizers
+        env:
+          CC: gcc -fsanitize=address,undefined -fno-sanitize-recover=all
+          CXX: g++ -fsanitize=address,undefined -fno-sanitize-recover=all
+        run: pytest tests/driver/core/test_c_abi.py -q -rs
+
+  # A clean install and uninstall on three systems, with AV Lite alone and with AV Main.
+  driver-install:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        edition: [lite, main]
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "10.15"
+      EDITION: ${{ matrix.edition }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install into a new environment, look, remove
+        shell: bash
+        run: |
+          python -m venv "$RUNNER_TEMP/clean"
+          if [ -d "$RUNNER_TEMP/clean/Scripts" ]; then bin="$RUNNER_TEMP/clean/Scripts"; else bin="$RUNNER_TEMP/clean/bin"; fi
+          packages=(. packaging/aether-vault-driver)
+          if [ "$EDITION" = main ]; then packages+=(packaging/aether-vault); fi
+          "$bin/python" -m pip install "${packages[@]}"
+          cd "$RUNNER_TEMP"
+          "$bin/av" driver status
+          "$bin/av" driver doctor || true
+          "$bin/av" driver enable
+          "$bin/av" driver disable
+          "$bin/av" driver uninstall --purge-cache --yes
+          "$bin/python" -m pip uninstall -y aether-vault-driver
+          "$bin/av" --version
+          "$bin/av" driver status
+
+  # The benchmark runs end to end; its numbers on a shared runner are kept, not judged.
+  driver-bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install FUSE
+        run: sudo apt-get update && sudo apt-get install -y fuse3 libfuse3-dev
+
+      - name: Install Aether-Vault
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+
+      - name: Quick benchmark
+        run: av driver benchmark --quick --save-json driver-bench.json
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: driver-bench
+          path: driver-bench.json
+
   # The optional Linux module: built for and booted in two long-term kernels and the newest one (a debug kernel with
   # KASAN and lockdep), then the real Driver is run against it.
   driver-kmod:
@@ -734,16 +907,16 @@ jobs:
           IMAGE: ${{ matrix.image }}
         run: |
           sudo chmod 666 /dev/kvm || true
-          device=""
-          if [ -e /dev/kvm ]; then device="--device /dev/kvm"; fi
-          docker run --rm $device -v "$PWD/packaging/aether-vault-kmod:/kmod:ro" "$IMAGE" sh /kmod/tests/vm/run.sh 300
+          device=()
+          if [ -e /dev/kvm ]; then device=(--device /dev/kvm); fi
+          docker run --rm "${device[@]}" -v "$PWD/packaging/aether-vault-kmod:/kmod:ro" "$IMAGE" sh /kmod/tests/vm/run.sh 300
 
       - name: Serve a version through the module with the real Driver
         if: matrix.image == 'debian:bookworm'
         run: |
-          device=""
-          if [ -e /dev/kvm ]; then device="--device /dev/kvm"; fi
-          docker run --rm $device -v "$PWD:/src:ro" debian:trixie sh /src/packaging/aether-vault-kmod/tests/vm/adapter.sh
+          device=()
+          if [ -e /dev/kvm ]; then device=(--device /dev/kvm); fi
+          docker run --rm "${device[@]}" -v "$PWD:/src:ro" debian:trixie sh /src/packaging/aether-vault-kmod/tests/vm/adapter.sh
 
   # The optional Windows filter driver: built unsigned with static analysis; it is only ever loaded in a virtual machine.
   driver-avfltr:

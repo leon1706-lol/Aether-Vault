@@ -692,6 +692,12 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 | The optional Linux module in virtual machines: two long-term kernels and the newest one with KASAN and lockdep, load cycles, refusals, fuzzing, soak, and the Driver serving through it | `driver-kmod` |
 | The optional Windows filter driver builds with static analysis (never loaded in CI) | `driver-avfltr` |
 | A real mount on macOS through FUSE-T (not gating; mounts are labelled preview until it passes) | `driver-macos` |
+| The whole Driver suite with real FUSE mounts and a 5-minute soak | `driver-linux` |
+| The same with real Dokany mounts on Windows | `driver-windows` |
+| The Driver suite on ARM Linux | `driver-arm` |
+| The C ABI client under AddressSanitizer and UBSan | `driver-sanitizers` |
+| Clean install and uninstall on three OSes, Lite and Main | `driver-install` |
+| The quick Driver benchmark runs end to end; numbers are kept as an artifact, not judged | `driver-bench` |
 | HA drill: real 2-replica compose topology, killed replica mid-load, webhook double-delivery + rate-limit proofs | `ha-drill` (`scripts/ha_drill.sh`) |
 | Peak-RSS budgets (`AV_MEMORY_GATE=1 tests/test_memory_gate.py`) + `scripts/rss_scoreboard.py` capture as an artifact and run-summary table — warn-only (`continue-on-error`), never a merge gate | `memory-budget` |
 | CI duration/budget dashboard, `.github/ci-budgets.yml`-driven, posts a PR comment | `ci-summary` |
@@ -760,6 +766,7 @@ from the release gate):
 |---|---|
 | In-between Pythons 3.11–3.13 | `compat` |
 | C++ core builds on macOS (golden-hash cross-OS fixtures) | `golden-fixtures-macos` |
+| AV Driver: 30 minutes of random mounts, edits, damage and killed runtimes (`scripts/driver_soak.py`) | `driver-soak` |
 | macOS wheel install smoke | `macos-install-smoke` |
 | Backup → destroy → restore drill, `av admin backup` | `dr-drill` |
 | Old-binary-vs-new-schema rolling-upgrade drill, self-calibrating (see `scripts/compat_drill.sh`) | `compat-drill` |

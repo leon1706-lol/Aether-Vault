@@ -25,6 +25,12 @@ workflows:
     driver-kmod: 30              # estimated (three kernels booted, one adapter run)
     driver-avfltr: 10            # estimated (package download and one compile)
     driver-macos: 15             # estimated (FUSE-T install + the filesystem suite)
+    driver-linux: 20              # estimated (build + driver suite + 5 min soak)
+    driver-windows: 35            # estimated (Dokany, MSVC build, driver suite + 5 min soak)
+    driver-arm: 20                # estimated
+    driver-sanitizers: 10         # estimated
+    driver-install: 15            # estimated (six clean installs)
+    driver-bench: 15              # estimated
     live-idp-hosted: 6            # estimated (Okta + Entra token calls, skipped without secrets)
     opentofu: 4                   # estimated (setup + init + validate)
     server-tests-windows: 30      # observed 25min (choco ~11min + tests ~14min, 199 items) + margin
@@ -67,6 +73,7 @@ workflows:
 
   nightly.yml:
     compat: 15                    # estimated
+    driver-soak: 40               # estimated (30 min soak)
     golden-fixtures-macos: 10     # estimated
     macos-install-smoke: 10       # estimated
     dr-drill: 10                  # estimated

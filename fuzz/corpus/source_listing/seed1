@@ -1,1 +1,3 @@
-<a href="x/">x</a><a href="../y">y</a><a href="%2e%2e/z">z</a>
+<a href="../up">u</a>
+..
+a/../b
