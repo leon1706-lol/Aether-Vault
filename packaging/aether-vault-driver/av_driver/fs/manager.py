@@ -18,13 +18,14 @@ from av_driver.cache.store import Cache
 from av_driver.core import config as config_mod
 from av_driver.core.files import atomic_write_json, driver_home, read_versioned
 from av_driver.errors import DriverError
-from av_driver.fs import checkpoints, mountpoint, naming
+from av_driver.fs import checkpoints, learn, mountpoint, naming
 from av_driver.fs.adapters import Adapter, default_adapter
 from av_driver.fs.history import HistoryHost
 from av_driver.fs.host import MountHost
 from av_driver.fs.overlay import Overlay
 from av_driver.fs.receipts import Receipt
 from av_driver.io.engine import Engine
+from av_driver.rules import admission
 from av_sdk import storage
 
 MOUNTS_VERSION = 1
@@ -78,6 +79,8 @@ class Mounted:
         self.record, self.host, self.engine, self.cache, self.repository, self.adapter = record, host, engine, cache, repository, adapter
         self.local_root: str | None = None
         self.committer: checkpoints.Committer | None = None
+        self.workload = ""
+        self.predicted: list[str] = []
         self.thread: threading.Thread | None = None
         self.error: BaseException | None = None
         self.ready = threading.Event()
@@ -165,6 +168,11 @@ class MountManager:
                                                         "labels": record["labels"], "workload": spec.get("workload"),
                                                         "started": record["started"]})
         mounted = Mounted(record, host, engine, cache, repository, adapter)
+        if not every:
+            host.trace = learn.Trace()
+            mounted.workload = f"{record['repo']}|{record['project'] or ''}|{spec.get('workload') or ''}"
+            mounted.predicted, ahead = learn.plan(mounted.workload, host.snapshot, int(limits.get("prefetch_mb", 0)) << 20)
+            service.warm(ahead, admission.READAHEAD)
         mounted.local_root = repo.get("root") if repo.get("kind") == "local" else spec.get("into")
 
         def run() -> None:
@@ -291,5 +299,8 @@ class MountManager:
         if mounted.host.receipt is not None:
             mounted.host.receipt.flush(complete=mounted.error is None)
         self._forget(mounted.record["id"], mounted)
+        if mounted.host.trace is not None:
+            learn.record(mounted.workload, mounted.host.trace.parts(), mounted.predicted)
+            mounted.host.trace = None
         mounted.engine.close()
         mounted.cache.close()

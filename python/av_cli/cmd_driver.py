@@ -377,6 +377,17 @@ def driver_hardware(tune: bool, show_choices: bool) -> None:
     _show(data, "driver hardware", lines)
 
 
+@driver.command("learn")
+@click.argument("action", type=click.Choice(["status", "on", "off", "clear"]), default="status")
+def driver_learn(action: str) -> None:
+    """Fetch ahead what a workload read last time. Off unless you switch it on; what is learned stays on this PC."""
+    data = _guard(lambda: require_driver().learning(action))
+    lines = [f"Learned loading is {'on' if data['on'] else 'off'}: {data['workloads']} workloads, {data['parts']} parts remembered."]
+    if data.get("off_reason"):
+        lines.append(f"It switched itself off: {data['off_reason']}.")
+    _show(data, "driver learn", lines)
+
+
 @driver.command("capabilities")
 def driver_capabilities() -> None:
     """What AV Driver can do here, by layer: the Driver, the edition, this repository and its remote."""

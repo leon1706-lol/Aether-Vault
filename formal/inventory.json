@@ -1167,6 +1167,7 @@
    "filesystem_drivers": "excluded:io",
    "hardware": "excluded:tested",
    "install": "excluded:tested",
+   "learning": "excluded:tested",
    "logs": "excluded:tested",
    "modules": "excluded:tested",
    "mount": "excluded:tested",
@@ -1338,6 +1339,17 @@
    "shard_groups": "excluded:io",
    "valid": "excluded:io"
   },
+  "av_driver.fs.learn": {
+   "clear": "excluded:tested",
+   "key_of": "excluded:tested",
+   "load": "excluded:tested",
+   "parts_of": "excluded:tested",
+   "path": "excluded:io",
+   "plan": "excluded:tested",
+   "record": "excluded:tested",
+   "set_on": "excluded:tested",
+   "status": "excluded:tested"
+  },
   "av_driver.fs.manager": {
    "_showable": "excluded:tested",
    "mounts_path": "excluded:io",
@@ -1492,6 +1504,10 @@
    "add": "spec:DriverReceipt",
    "covered": "spec:DriverReceipt",
    "status": "spec:DriverReceipt"
+  },
+  "av_driver.rules.replay": {
+   "predict": "spec:DriverReplay",
+   "still_useful": "spec:DriverReplay"
   },
   "av_driver.rules.retry": {
    "ceiling": "spec:DriverRetry",

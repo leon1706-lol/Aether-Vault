@@ -4316,6 +4316,33 @@
   {
    "path": [
     "driver",
+    "learn"
+   ],
+   "help": "Fetch ahead what a workload read last time.",
+   "params": [
+    {
+     "name": "action",
+     "kind": "argument",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "choices": [
+      "status",
+      "on",
+      "off",
+      "clear"
+     ]
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
     "logs"
    ],
    "help": "Show the end of the runtime's log.",

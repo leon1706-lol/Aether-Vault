@@ -420,3 +420,17 @@ def test_driver_checkpoint_matches_the_lean_model():
         groups = [[str(p) for p in group] for group in g["groups"]]
         assert checkpoint.choose(files, groups) == sorted(str(p) for p in want["chosen"]), (index, g)
     assert any(c["expected"]["chosen"] for c in cases) and any(c["input"]["groups"] for c in cases)
+
+
+def test_driver_replay_matches_the_lean_model():
+    from av_driver.rules import replay
+
+    cases = load_cases("driver_replay")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        runs = [[str(k) for k in run] for run in g["runs"]]
+        sizes = {str(k): n for k, n in g["sizes"]}
+        assert replay.predict(runs, sizes, g["budget"], g["min_runs"]) == [str(k) for k in want["out"]], (index, g)
+        assert replay.still_useful(g["used"], g["predicted"]) == want["useful"], (index, g)
+    assert any(c["expected"]["out"] for c in cases)

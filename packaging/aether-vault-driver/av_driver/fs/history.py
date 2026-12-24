@@ -42,7 +42,7 @@ class HistoryHost(MountHost):
         self.repository, self.service, self.ranged, self.prepare = repository, service, ranged, prepare
         self.started = time.time()
         self.state = mountstate.ACTIVE
-        self.receipt = None
+        self.receipt = self.trace = None
         self._lock, self._loading, self._adding = threading.Lock(), threading.Lock(), threading.Lock()
         self._next, self._open, self._quiet, self._running, self._on_idle = 0, {}, set(), 0, None
         self._versions: list[Version] = []  # position n is version number n + 1

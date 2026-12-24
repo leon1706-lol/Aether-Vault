@@ -20,6 +20,7 @@ from av_driver.core.files import driver_home
 from av_driver.cache import warm as warm_mod
 from av_driver.compute import pools as pools_mod
 from av_driver.compute import topology as topology_mod
+from av_driver.fs import learn as learn_mod
 from av_driver.fs import receipts as receipts_mod
 from av_driver.rules import cpuplan
 from av_driver.tune import select as select_mod
@@ -415,6 +416,13 @@ def verify_receipt(path: str, repo_root: str | None = None) -> dict[str, Any]:
     document = receipts_mod.load(Path(path))
     repository = storage.open_repository(repo_root) if repo_root else None
     return receipts_mod.verify(document, repository)
+
+
+def learning(action: str = "status") -> dict[str, Any]:
+    """Learned loading: `status`, `on`, `off` or `clear`. What was learned never leaves this PC."""
+    if action in ("on", "off"):
+        return learn_mod.set_on(action == "on")
+    return learn_mod.clear() if action == "clear" else learn_mod.status()
 
 
 def mounts() -> list[dict[str, Any]]:

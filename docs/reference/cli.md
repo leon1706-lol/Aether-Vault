@@ -2071,6 +2071,7 @@ Commands:
   enable        Enable AV Driver, or only the named modules.
   hardware      Show this machine's processor, memory and graphics card, and what AV Driver...
   install       Install AV Driver.
+  learn         Fetch ahead what a workload read last time.
   logs          Show the end of the runtime's log.
   modules       List the modules and whether each is enabled.
   off           Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av...
@@ -2328,6 +2329,20 @@ Options:
                 administrator rights).
   --yes         Do not ask for confirmation.
   --help        Show this message and exit.
+```
+
+### `av driver learn`
+
+Edition: AV Lite
+
+```text
+Usage: av driver learn [OPTIONS] [status|on|off|clear]
+
+  Fetch ahead what a workload read last time. Off unless you switch it on; what is learned stays on
+  this PC.
+
+Options:
+  --help  Show this message and exit.
 ```
 
 ### `av driver logs`

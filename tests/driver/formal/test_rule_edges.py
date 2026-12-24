@@ -299,3 +299,12 @@ def test_checkpoint_edges():
         assert rule.is_temporary(name), name
     assert not rule.is_temporary("model.safetensors") and not rule.is_temporary("tmp")
     assert rule.choose({"a": (True, True)}, [["a", "b"]]) == [] and rule.choose({"a": (True, False)}, []) == []
+
+
+def test_replay_edges():
+    from av_driver.rules import replay
+
+    assert replay.predict([], {"a": 1}, 10) == [] and replay.predict([["a"], ["a"]], {"a": 11}, 10) == []
+    assert replay.predict([["a", "a"]], {"a": 1}, 10) == [] and replay.predict([["a", "b"], ["b", "a"]], {"a": 5, "b": 5}, 10) == ["b", "a"]
+    assert replay.still_useful(0, 0) and replay.still_useful(6, 10) and not replay.still_useful(5, 10)
+    assert not replay.still_useful(59, 99) and replay.still_useful(60, 99)

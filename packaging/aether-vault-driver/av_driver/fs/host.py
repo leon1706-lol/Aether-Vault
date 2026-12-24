@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from av_driver.cache.ranged import RangedReader
 from av_driver.cache.service import ObjectService
 from av_driver.errors import DriverError
+from av_driver.fs import learn
 from av_driver.fs.receipts import Receipt
 from av_driver.fs.tree import DIR, FILE, Node, Tree
 from av_driver.rules import mountstate, readplan
@@ -36,6 +37,7 @@ class MountHost:
                  on_idle: Callable[[], None] | None = None) -> None:
         self.snapshot, self.service, self.ranged = snapshot, service, ranged
         self.receipt: Receipt | None = None
+        self.trace: learn.Trace | None = None
         self.tree = Tree.from_snapshot(snapshot)
         self.state = mountstate.ACTIVE
         self._lock = threading.Lock()
@@ -139,6 +141,8 @@ class MountHost:
         out = bytearray()
         for index, start, count in readplan.plan_read([p.size for p in pieces], offset, length):
             piece = pieces[index]
+            if self.trace is not None:
+                self.trace.note(entry, index)
             if self.ranged is not None and len(pieces) == 1 and entry.blocks:
                 out += self.ranged.read(piece.digest, piece.size, start, count, entry.blocks, 0)
             else:
