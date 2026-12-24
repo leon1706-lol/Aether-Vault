@@ -7,6 +7,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import threading
 import types
 from pathlib import Path
 
@@ -216,3 +217,46 @@ def test_the_kernel_path_refuses_what_it_cannot_serve(version):
     with pytest.raises(DriverError):
         KernelAdapter()._copies(host, "pin")
     assert KernelAdapter().available() is (sys.platform.startswith("linux") and kernel.loaded())
+
+
+def _fake_kernel(monkeypatch, calls, refuse=False):
+    def add(folder, path, copy, size, mtime, verity=False):
+        if refuse:
+            raise DriverError("mount_failed", "the kernel refused it")
+        calls.append(("add", path, size))
+
+    monkeypatch.setattr(kernel, "mount", lambda point, shared=False: calls.append(("mount", shared)))
+    monkeypatch.setattr(kernel, "add", add)
+    monkeypatch.setattr(kernel, "seal", lambda folder: calls.append(("seal",)))
+    monkeypatch.setattr(kernel, "seal_file", lambda copy: False)
+    monkeypatch.setattr(kernel, "unmount", lambda point: calls.append(("unmount",)))
+
+
+def test_serving_hands_every_copy_to_the_kernel_until_unmounted(version, tmp_path, monkeypatch):
+    host, _whole = version
+    host.tree = types.SimpleNamespace(timestamp=12.0)
+    point = tmp_path / "point"
+    point.write_bytes(b"")  # stands for the folder: only opened and handed on
+    calls: list[tuple] = []
+    _fake_kernel(monkeypatch, calls)
+    adapter, up = KernelAdapter(), threading.Event()
+    served = threading.Thread(target=adapter.serve, args=(host, str(point), up.set), daemon=True)
+    served.start()
+    assert up.wait(20)
+    assert calls == [("mount", False), ("add", "none", 0), ("add", "one", 70_000), ("add", "two/layers", 100_000), ("seal",)]
+    adapter.unmount(str(point))
+    served.join(20)
+    assert not served.is_alive() and calls[-1] == ("unmount",)
+    adapter.unmount(str(point))  # a second time finds nothing to stop
+
+
+def test_a_refused_file_takes_the_mount_down_again(version, tmp_path, monkeypatch):
+    host, _whole = version
+    host.tree = types.SimpleNamespace(timestamp=12.0)
+    point = tmp_path / "point"
+    point.write_bytes(b"")
+    calls: list[tuple] = []
+    _fake_kernel(monkeypatch, calls, refuse=True)
+    with pytest.raises(DriverError, match="refused"):
+        KernelAdapter().serve(host, str(point), lambda: None)
+    assert calls[-1] == ("unmount",)

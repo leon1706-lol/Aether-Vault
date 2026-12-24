@@ -4,7 +4,6 @@
 core = sysmon
 source =
     python
-    scripts
     packaging/aether-vault-driver/av_driver
 branch = true
 concurrency = thread

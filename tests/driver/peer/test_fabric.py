@@ -23,15 +23,15 @@ from python.av_cli.main import cli
 
 HOST = "127.0.0.1"
 SERVE = """
-import time
+import sys
 from av_driver.core import state
 from av_driver.fabric import service
 state.enable(["fabric"])
 host = service.Host()
 assert host.tick(now=0.0), host.problem
 print("listening", flush=True)
-while True:
-    time.sleep(60)
+sys.stdin.read()  # until the test closes it: a clean end keeps this process's coverage
+host.stop()
 """
 
 
@@ -55,13 +55,17 @@ class Node:
     def listen(self) -> None:
         """A process of its own, so that each node has its own home whatever the test is doing meanwhile."""
         self.process = subprocess.Popen([sys.executable, "-c", SERVE], env={**os.environ, "AV_DRIVER_HOME": str(self.home)},
-                                        stdout=subprocess.PIPE, text=True)
+                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         assert self.process.stdout is not None and self.process.stdout.readline().strip() == "listening"
 
     def stop(self) -> None:
         if self.process is not None:
-            self.process.kill()
-            self.process.wait(10)
+            self.process.stdin.close()
+            try:
+                self.process.wait(10)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                self.process.wait(10)
             self.process.stdout.close()
             self.process = None
 
