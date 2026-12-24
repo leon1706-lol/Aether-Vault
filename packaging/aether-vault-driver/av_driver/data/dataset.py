@@ -120,7 +120,11 @@ class Shards(_Source):
 
     def iterate(self, rank: int = 0, world: int = 1, worker: int = 0, workers: int = 1) -> Iterator[dict[str, Any]]:
         for index in share(len(self.names), rank, world, worker, workers):
-            yield from self._samples(self._file(index))
+            yield from self.samples(index)
+
+    def samples(self, index: int) -> Iterator[dict[str, Any]]:
+        """The samples of one shard, front to back."""
+        yield from self._samples(self._file(index))
 
     def _samples(self, entry: storage.FileEntry) -> Iterator[dict[str, Any]]:
         sample: dict[str, Any] = {}

@@ -202,3 +202,22 @@ def test_the_prefetch_sampler_fetches_what_comes_next_and_shuffles_the_same_way_
     workloads.register("train", pattern="random", seed=3)
     assert list(PrefetchSampler(data, workload="train", ahead=4)) == order
     assert torch.__name__ == "torch"
+
+
+def test_hugging_face_streams_folders_and_shards_and_splits_them_between_ranks(project):
+    datasets = pytest.importorskip("datasets")
+    from datasets.distributed import split_dataset_by_node
+
+    from av_driver.integrations.huggingface import load_dataset
+
+    _repo, base, _home = project
+    files = load_dataset(f"{base}/set")
+    assert {row["path"]: row["bytes"] for row in files} == {name[4:]: content for name, content in FILES.items()}
+    shards = load_dataset(f"{base}/shards")
+    keys = sorted(row["__key__"] for row in shards)
+    assert keys == [f"part/{i:03}" for i in range(30)]
+    halves = [[row["__key__"] for row in split_dataset_by_node(shards, rank=rank, world_size=2)] for rank in (0, 1)]
+    assert halves[0] and halves[1] and sorted(halves[0] + halves[1]) == keys
+    assert isinstance(shards, datasets.IterableDataset)
+    with pytest.raises(DriverError, match="no files"):
+        load_dataset(f"{base}/set", suffixes=(".none",))
