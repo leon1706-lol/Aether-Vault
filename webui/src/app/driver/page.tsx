@@ -72,7 +72,7 @@ function Screen() {
 
 export default function DriverPage() {
   return (
-    <Suspense fallback={<EmptyState title="Loading…" />}>
+    <Suspense fallback={<EmptyState title="Loadingâ€¦" />}>
       <Screen />
     </Suspense>
   );
