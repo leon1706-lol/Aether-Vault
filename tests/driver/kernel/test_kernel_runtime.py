@@ -219,6 +219,16 @@ def test_the_kernel_path_refuses_what_it_cannot_serve(version):
     assert KernelAdapter().available() is (sys.platform.startswith("linux") and kernel.loaded())
 
 
+def _point(tmp_path):
+    """The mount folder: only opened and handed to the (faked) kernel."""
+    point = tmp_path / "point"
+    if sys.platform == "win32":
+        point.write_bytes(b"")  # Windows cannot open a folder with os.open
+    else:
+        point.mkdir()
+    return point
+
+
 def _fake_kernel(monkeypatch, calls, refuse=False):
     def add(folder, path, copy, size, mtime, verity=False):
         if refuse:
@@ -235,8 +245,7 @@ def _fake_kernel(monkeypatch, calls, refuse=False):
 def test_serving_hands_every_copy_to_the_kernel_until_unmounted(version, tmp_path, monkeypatch):
     host, _whole = version
     host.tree = types.SimpleNamespace(timestamp=12.0)
-    point = tmp_path / "point"
-    point.write_bytes(b"")  # stands for the folder: only opened and handed on
+    point = _point(tmp_path)
     calls: list[tuple] = []
     _fake_kernel(monkeypatch, calls)
     adapter, up = KernelAdapter(), threading.Event()
@@ -253,8 +262,7 @@ def test_serving_hands_every_copy_to_the_kernel_until_unmounted(version, tmp_pat
 def test_a_refused_file_takes_the_mount_down_again(version, tmp_path, monkeypatch):
     host, _whole = version
     host.tree = types.SimpleNamespace(timestamp=12.0)
-    point = tmp_path / "point"
-    point.write_bytes(b"")
+    point = _point(tmp_path)
     calls: list[tuple] = []
     _fake_kernel(monkeypatch, calls, refuse=True)
     with pytest.raises(DriverError, match="refused"):
