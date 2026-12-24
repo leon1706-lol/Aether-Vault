@@ -565,6 +565,9 @@ An agent gets a mode only if a rule allows it, and a deny wins. Only the hash of
               },
               "hash": {
                 "type": "string"
+              },
+              "improver": {
+                "type": "string"
               }
             },
             "required": [

@@ -4009,6 +4009,15 @@
      "multiple": false,
      "flag": "--expires-days",
      "help": "The token stops working after this many days."
+    },
+    {
+     "name": "improver",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--improver",
+     "help": "An improver version (av improver): writable mounts only where its tool manifest allows."
     }
    ],
    "destructive": false,

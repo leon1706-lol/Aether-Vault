@@ -58,7 +58,7 @@ def _refuse_agents() -> None:
         raise DriverError("access_denied", "an agent cannot change who may do what")
 
 
-def create(name: str, expires_days: float | None = None) -> dict[str, Any]:
+def create(name: str, expires_days: float | None = None, improver: str | None = None) -> dict[str, Any]:
     """A new agent. The token is returned once; only its hash is kept."""
     _refuse_agents()
     if not _NAME.match(name):
@@ -68,7 +68,8 @@ def create(name: str, expires_days: float | None = None) -> dict[str, Any]:
         raise DriverError("name_conflict", f"there is an agent '{name}' already: revoke it first")
     token = PREFIX + secrets.token_urlsafe(32)
     expires = None if expires_days is None else time.time() + expires_days * 86400
-    stored["agents"][name] = {"hash": _digest(token), "created": time.time(), "expires": expires}
+    stored["agents"][name] = {"hash": _digest(token), "created": time.time(), "expires": expires,
+                             **({"improver": improver} if improver else {})}
     _save(stored)
     return {"name": name, "token": token, "expires": expires}
 
@@ -124,17 +125,28 @@ def allowed(agent: str | None, targets: Sequence[str], mode: int, frozen: bool =
     return agents.decide(agent is not None, frozen, mode, matching)
 
 
+def improver_of(agent: str) -> str | None:
+    """The improver version this agent works for, when it was created for one."""
+    found = _load()["agents"].get(agent, {}).get("improver")
+    return None if found is None else str(found)
+
+
+def refuse(agent: str | None, targets: Sequence[str], action: str, why: str) -> DriverError:
+    """Writes the refusal down and returns the error to raise."""
+    record = {"time": time.time(), "agent": agent, "action": action, "targets": [t for t in targets if t], "allowed": False}
+    audit_path().parent.mkdir(parents=True, exist_ok=True)
+    with open(audit_path(), "a", encoding="utf-8") as handle:
+        handle.write(json.dumps(record) + "\n")
+    if agent is None:
+        return DriverError("access_denied", "the agent token is not valid")
+    return DriverError("access_denied", f"agent '{agent}' may not {action} {next((t for t in targets if t), 'this')}{why}")
+
+
 def require(token: str, targets: Sequence[str], mode: int, action: str, frozen: bool = False) -> str:
     """The agent's name, or `access_denied`. Refusals are written down."""
     agent = who(token)
     if allowed(agent, targets, mode, frozen):
         assert agent is not None
         return agent
-    record = {"time": time.time(), "agent": agent, "action": action, "targets": [t for t in targets if t], "allowed": False}
-    audit_path().parent.mkdir(parents=True, exist_ok=True)
-    with open(audit_path(), "a", encoding="utf-8") as handle:
-        handle.write(json.dumps(record) + "\n")
-    if agent is None:
-        raise DriverError("access_denied", "the agent token is not valid")
     why = " while the project is frozen (`av freeze off` ends that)" if frozen and mode > agents.READ else ""
-    raise DriverError("access_denied", f"agent '{agent}' may not {action} {next((t for t in targets if t), 'this')}{why}")
+    raise refuse(agent, targets, action, why)

@@ -41,6 +41,7 @@ class Repository
   repair_object(self, digest: 'str', spares: 'list[Path] | None' = None) -> 'bool'
   resolve(self, ref: 'str') -> 'Snapshot'
   tags(self) -> 'dict[str, str]'
+  writable_paths(self, improver_id: 'str') -> 'list[str]'
 class Snapshot
   entry(self, path: 'str') -> 'FileEntry | None'
 class StorageError

@@ -12,7 +12,7 @@
       "type": "object",
       "required": ["hash", "created", "expires"],
       "additionalProperties": false,
-      "properties": {"hash": {"type": "string"}, "created": {"type": "number"}, "expires": {"type": ["number", "null"]}}
+      "properties": {"hash": {"type": "string"}, "created": {"type": "number"}, "expires": {"type": ["number", "null"]}, "improver": {"type": "string"}}
     }},
     "rules": {"type": "array", "items": {
       "type": "object",

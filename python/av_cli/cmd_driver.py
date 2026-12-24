@@ -764,10 +764,11 @@ def _access():
 @driver_agent.command("create")
 @click.argument("name")
 @click.option("--expires-days", type=click.FloatRange(min=0, min_open=True), help="The token stops working after this many days.")
-def agent_create(name: str, expires_days) -> None:
+@click.option("--improver", help="An improver version (av improver): writable mounts only where its tool manifest allows.")
+def agent_create(name: str, expires_days, improver) -> None:
     """Make an agent NAME. Its token is shown once; the agent sends it in AV_AGENT_TOKEN."""
     require_driver()
-    data = _guard(lambda: _access().create(name, expires_days))
+    data = _guard(lambda: _access().create(name, expires_days, improver))
     _show(data, "driver agent create",
           [f"Token for {name}, shown only now:", data["token"], "Give it to the agent as AV_AGENT_TOKEN. It may do nothing until a rule allows it:",
            f"  av driver access allow {name} --mount NAME --mode read-only"])

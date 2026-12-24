@@ -2188,6 +2188,8 @@ Usage: av driver agent create [OPTIONS] NAME
 
 Options:
   --expires-days FLOAT RANGE  The token stops working after this many days.  [x>0]
+  --improver TEXT             An improver version (av improver): writable mounts only where its tool
+                              manifest allows.
   --help                      Show this message and exit.
 ```
 

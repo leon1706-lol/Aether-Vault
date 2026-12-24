@@ -161,3 +161,19 @@ def test_agent_and_access_commands(home):  # noqa: F811
     assert token.startswith("avd_agent_")
     av("agent", "revoke", "ci")
     assert av("access", "list")["data"]["rules"] == []
+
+
+def test_an_agent_of_an_improver_writes_only_where_its_tool_manifest_allows(home, repo, tmp_path_factory):  # noqa: F811
+    from av_cli.sandbox.manifest import save_manifest
+
+    out = tmp_path_factory.mktemp("mounts")
+    made = access.create("builder", improver="imp-1")
+    access.set_rule("builder", "work", True, "overlay")
+    served = runtime.Runtime()
+    served.manager = MountManager(FakeAdapter(), wait=5)
+    params = {"mode": "overlay", "name": "work", "path": str(out / "m"), "repo": {"kind": "local", "root": str(repo)}}
+    with pytest.raises(DriverError, match="tool manifest of improver 'imp-1'"):
+        served.gate("mount", params, made["token"])
+    save_manifest(repo, "imp-1", {"writable_paths": [str(out / "*")]})
+    served.gate("mount", params, made["token"])
+    served.gate("mount", {**params, "mode": "read-only", "path": str(repo.parent / "elsewhere")}, made["token"])

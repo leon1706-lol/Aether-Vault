@@ -4,6 +4,7 @@ Run it with `python -m av_driver.core.runtime`. It never starts while the Driver
 off, and exits after `AV_DRIVER_IDLE_SECONDS` (default 300) with no request and no mount."""
 from __future__ import annotations
 
+import fnmatch
 import os
 import subprocess
 import sys
@@ -153,7 +154,13 @@ class Runtime:
         frozen = False
         if wanted > agents.READ and root and os.path.isdir(str(root)):
             frozen = storage.open_repository(str(root)).frozen()[0]
-        access.require(token, _targets(record), wanted, method, frozen)
+        agent = access.require(token, _targets(record), wanted, method, frozen)
+        improver = access.improver_of(agent)
+        if wanted > agents.READ and improver and root and os.path.isdir(str(root)):
+            # an agent of an improver writes only where that improver's tool manifest lets its jobs write
+            path = str(record.get("path") or "")
+            if not any(fnmatch.fnmatch(path, p) for p in storage.open_repository(str(root)).writable_paths(improver)):
+                raise access.refuse(agent, _targets(record), method, f": the tool manifest of improver '{improver}' does not allow it")
         return lambda result: result
 
     def measured(self) -> dict[str, float]:
