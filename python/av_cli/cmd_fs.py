@@ -35,6 +35,8 @@ def conflicts(opts: dict) -> str | None:
                 return f"--mode {mode} cannot be combined with --{other.replace('_', '-')}"
         if adapter == "projfs":
             return f"--mode {mode} cannot be combined with --adapter projfs (Projected File System mounts are read-only)"
+        if adapter == "kernel":
+            return f"--mode {mode} cannot be combined with --adapter kernel (the kernel path is read-only)"
     if mode == "writeback" and guarantee == "offline":
         return "--mode writeback cannot be combined with --guarantee offline"
     if guarantee in ("strict", "complete") and opts.get("allow_unverified_commit"):
@@ -66,7 +68,8 @@ def fs() -> None:
 @click.option("--layout-name", default=None, help="With --layout: the model's name in the app (Hugging Face: org--model).")
 @click.option("--workload", default=None, help="The workload this mount is for: it takes the workload's limits.")
 @click.option("--guarantee", type=click.Choice(["on-demand", "strict", "offline", "complete"]), default="on-demand", show_default=True)
-@click.option("--adapter", type=click.Choice(["dokany", "projfs"]), default=None, help="Windows filesystem adapter.")
+@click.option("--adapter", type=click.Choice(["dokany", "projfs", "kernel"]), default=None,
+              help="dokany or projfs (Windows); kernel (Linux with the avfs_lite module, read-only, downloads everything first).")
 @click.option("--allow-unverified-commit", is_flag=True, help="Mount a commit the registry cannot verify.")
 @click.option("--name", default=None, help="A name that can be used instead of the path.")
 @click.option("--label", "labels", multiple=True, metavar="KEY=VALUE")

@@ -55,6 +55,7 @@ import AetherVaultFormal.DriverPeer
 import AetherVaultFormal.DriverFabric
 import AetherVaultFormal.DriverWriteback
 import AetherVaultFormal.DriverLake
+import AetherVaultFormal.DriverKernel
 import Lean.Data.Json
 
 /-!
@@ -1588,13 +1589,43 @@ def lakeCases : Gen Json := do
   return file "driver_lake" ["AetherVaultFormal/DriverLake.lean"] cases
 
 
+/-! ### driver_kernelpath -/
+
+def kernelCases : Gen Json := do
+  let mut cases : List Json := []
+  let long := String.ofList (List.replicate 255 'a')
+  let parts := ["a", "bb", "", ".", "..", "x/y", "ü", "c d", long, long ++ "a", "..."]
+  for _ in [0:2500] do
+    let count ← nextNat 5
+    let mut path : List String := []
+    for _ in [0:count] do
+      let index ← nextNat parts.length
+      path := path ++ [parts.getD index "a"]
+    let complete := (← nextNat 2) == 0
+    let verified := (← nextNat 2) == 0
+    let guarded := (← nextNat 2) == 0
+    let writable := (← nextNat 2) == 0
+    let size ← nextNat 20
+    let shifted ← nextNat 30
+    let offset : Int := (shifted : Int) - 4
+    let length ← nextNat 25
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("path", toJson path), ("complete", toJson complete), ("verified", toJson verified),
+        ("protected", toJson guarded), ("writable", toJson writable), ("size", toJson size), ("offset", toJson offset),
+        ("length", toJson length)]),
+      ("expected", Json.mkObj [("path", toJson (DriverKernel.pathAccepted path)),
+        ("offer", toJson (DriverKernel.offer complete verified guarded writable)),
+        ("read", toJson (DriverKernel.readLength size offset length))])]]
+  return file "driver_kernelpath" ["AetherVaultFormal/DriverKernel.lean"] cases
+
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
    ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases),
    ("driver_retry", retryCases), ("driver_bandwidth", bandwidthCases),
    ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases),
    ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases), ("driver_readahead", readaheadCases), ("driver_pinned", pinnedCases), ("driver_unmount", unmountCases), ("driver_overlay", overlayCases), ("driver_journal", journalCases),
-   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases), ("driver_history", historyCases), ("driver_receipt", receiptCases), ("driver_checkpoint", checkpointCases), ("driver_replay", replayCases), ("driver_restorepoint", restorePointCases), ("driver_safemode", safeModeCases), ("driver_repair", repairCases), ("driver_ring", ringCases), ("driver_gpubatch", gpubatchCases), ("driver_swap", swapCases), ("driver_save", saveCases), ("driver_share", shareCases), ("driver_layouts", layoutCases), ("driver_urls", urlCases), ("driver_guarantee", guaranteeCases), ("driver_difftree", diffTreeCases), ("driver_provenance", provenanceCases), ("driver_hints", hintCases), ("driver_agents", agentCases), ("driver_archive", archiveCases), ("driver_seal", sealCases), ("driver_workload", workloadCases), ("driver_policy", policyCases), ("driver_pairing", pairingCases), ("driver_peer", peerCases), ("driver_fabric", fabricCases), ("driver_writeback", writebackCases), ("driver_lake", lakeCases)]
+   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases), ("driver_history", historyCases), ("driver_receipt", receiptCases), ("driver_checkpoint", checkpointCases), ("driver_replay", replayCases), ("driver_restorepoint", restorePointCases), ("driver_safemode", safeModeCases), ("driver_repair", repairCases), ("driver_ring", ringCases), ("driver_gpubatch", gpubatchCases), ("driver_swap", swapCases), ("driver_save", saveCases), ("driver_share", shareCases), ("driver_layouts", layoutCases), ("driver_urls", urlCases), ("driver_guarantee", guaranteeCases), ("driver_difftree", diffTreeCases), ("driver_provenance", provenanceCases), ("driver_hints", hintCases), ("driver_agents", agentCases), ("driver_archive", archiveCases), ("driver_seal", sealCases), ("driver_workload", workloadCases), ("driver_policy", policyCases), ("driver_pairing", pairingCases), ("driver_peer", peerCases), ("driver_fabric", fabricCases), ("driver_writeback", writebackCases), ("driver_lake", lakeCases), ("driver_kernelpath", kernelCases)]
 
 end AetherVaultFormal.GenDriverCases
 

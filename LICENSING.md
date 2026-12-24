@@ -5,6 +5,7 @@
 | Everything in this repository unless listed below | [PolyForm Noncommercial 1.0.0](LICENSE) (`LicenseRef-PolyForm-Noncommercial-1.0.0`) |
 | Companies of up to three people | an added permission for commercial use, [draft](docs/legal/small-company-exception.md) |
 | Larger companies | a paid plan or a [commercial license](docs/legal/commercial-license.md) (draft) |
+| `packaging/aether-vault-kmod/` (the optional Linux module `avfs_lite`, its own DKMS package; not part of the Python packages) | GPL-2.0-only; `avfs_rules.h` and `avfs_uapi.h` may also be used under the licence of the rest |
 | `src/json.hpp` (nlohmann/json 3.11.2, vendored, unmodified) | MIT, Niels Lohmann; the header carries its own SPDX tags |
 | The logo (`development/logo.png`, `docs/assets/logo.png`) | the same PolyForm Noncommercial license as the rest |
 

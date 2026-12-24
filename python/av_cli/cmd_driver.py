@@ -583,6 +583,51 @@ def driver_explorer_run(action: str, path: str) -> None:
             click.pause("Press any key to close...")
 
 
+@driver.group("kernel")
+def driver_kernel() -> None:
+    """The optional Linux module that reads finished files straight from disk (GPL-2.0, packaged apart)."""
+
+
+@driver_kernel.command("status")
+def driver_kernel_status() -> None:
+    """Whether the module is installed and loaded. Every mount works without it."""
+    data = _guard(lambda: require_driver().kernel_status())
+    lines = ([f"Loaded: {'yes' if data['loaded'] else 'no'}", f"Installed with DKMS: {'yes' if data['installed'] else 'no'}"]
+             if data["available"] else [])
+    _show(data, "driver kernel status", lines + ([data["note"]] if data["note"] else []))
+
+
+def _kernel_change(action: str, source: str | None, yes: bool) -> None:
+    api = require_driver()
+    plan = _guard(lambda: api.kernel_plan(action, source))
+    if current_output_mode() != "json":
+        click.echo("This adds a small kernel module (GPL-2.0) that only reads finished, verified files. It runs:"
+                   if action == "install" else "This unloads and removes the module. It runs:")
+        for command in plan["steps"]:
+            click.echo("  " + " ".join(command))
+    if not yes:
+        if current_output_mode() == "json":
+            fail(None, "validation", "pass --yes: this changes the running kernel")
+        click.confirm("Go on?", abort=True)
+    data = _guard(lambda: api.kernel_run(plan))
+    _show({**data, "steps": plan["steps"]}, f"driver kernel {action}", ["Done." if action == "install" else "Removed."])
+
+
+@driver_kernel.command("install")
+@click.option("--source", default=None, type=click.Path(file_okay=False), help="The aether-vault-kmod folder.")
+@click.option("--yes", is_flag=True, help="Do not ask.")
+def driver_kernel_install(source, yes) -> None:
+    """Build and load the module with DKMS (Linux, needs root)."""
+    _kernel_change("install", source, yes)
+
+
+@driver_kernel.command("remove")
+@click.option("--yes", is_flag=True, help="Do not ask.")
+def driver_kernel_remove(yes) -> None:
+    """Unload and remove the module."""
+    _kernel_change("remove", None, yes)
+
+
 @driver.group("repair")
 def driver_repair() -> None:
     """Re-check the cache and mounted repositories and repair what is damaged."""

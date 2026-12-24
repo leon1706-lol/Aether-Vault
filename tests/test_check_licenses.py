@@ -84,3 +84,15 @@ def test_cargo_and_the_exit_code(monkeypatch, capsys):
 def test_what_is_shipped_today_is_clean():
     assert checks.python_problems() == []
     assert checks.npm_problems(ROOT / "webui" / "package-lock.json") == []
+
+
+def test_only_the_kernel_module_folder_may_declare_the_gpl(tmp_path):
+    header = "/* SPDX-License-Identifier: GPL-2.0-only */\n"
+    for name, text in (("packaging/aether-vault-kmod/src/a.c", header), ("src/b.c", header),
+                       ("src/c.c", "// SPDX-License-Identifier: GPL-2.0-only OR MIT\n")):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text)
+    files = ["packaging/aether-vault-kmod/src/a.c", "src/b.c", "src/c.c", "src/missing.c"]
+    assert checks.source_problems(tmp_path, files) == [
+        "source: src/b.c declares GPL-2.0-only outside packaging/aether-vault-kmod/"]
+    assert checks.source_problems() == []

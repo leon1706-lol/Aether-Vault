@@ -585,6 +585,36 @@ def adopt(target: str, into: str, message: str, branch: str | None = None, push:
                                 "push": push}, 3600))
 
 
+def kernel_status() -> dict[str, Any]:
+    from av_driver import kernel
+
+    return kernel.status()
+
+
+def kernel_plan(action: str, source: str | None = None) -> dict[str, Any]:
+    """What installing or removing the Linux module would run."""
+    from av_driver import kernel
+
+    found = kernel.status()
+    if not found["available"]:
+        raise DriverError("validation", found["note"])
+    steps = kernel.install_steps(kernel.source_folder(source)) if action == "install" else kernel.remove_steps()
+    missing = [name for name, there in (("the kernel headers", found["headers"]), ("dkms", found["dkms"])) if not there]
+    return {"action": action, "steps": steps, "missing": missing if action == "install" else [],
+            "root": getattr(os, "geteuid", lambda: 1)() == 0, "kernel": found["kernel"]}
+
+
+def kernel_run(plan: dict[str, Any]) -> dict[str, Any]:
+    from av_driver import kernel
+
+    if plan["missing"]:
+        raise DriverError("driver_required", f"install {' and '.join(plan['missing'])} with your package manager first")
+    if not plan["root"]:
+        raise DriverError("validation", "this needs root: run the same command with sudo, or the listed commands yourself")
+    kernel.run_steps(plan["steps"])
+    return kernel.status()
+
+
 def overlay_discard(target: str) -> dict[str, Any]:
     return dict(_call("discard", {"target": target}))
 

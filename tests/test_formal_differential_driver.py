@@ -770,3 +770,16 @@ def test_driver_lake_matches_the_lean_model():
         assert lake.may_upload(given["seen"], given["current"]) == expected["upload"], (index, given)
         assert lake.record_holds(given["seen"], given["now"]) == expected["record"], (index, given)
         assert lake.conflict_name(given["path"], "S") == expected["conflict"], (index, given)
+
+
+def test_driver_kernel_matches_the_lean_model():
+    from av_driver.rules import kernelpath
+
+    cases = load_cases("driver_kernelpath")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        given, expected = case["input"], case["expected"]
+        assert kernelpath.path_accepted(given["path"]) == expected["path"], (index, given)
+        offered = kernelpath.offer(given["complete"], given["verified"], given["protected"], given["writable"])
+        assert offered == expected["offer"], (index, given)
+        assert kernelpath.read_length(given["size"], given["offset"], given["length"]) == expected["read"], (index, given)

@@ -34,10 +34,10 @@ class HotCopies:
     def bytes_used(self) -> int:
         return sum(p.stat().st_size for p in self.dir.iterdir() if p.is_file() and "." not in p.name)
 
-    def build(self, file_hash: str, pieces: list[tuple[str, int]]) -> Path | None:
-        """Joins the pieces, in order, into the copy when the profile wants one, the budget has room and this scope may read every
-        piece. Returns the path, or None when nothing was built or the joined bytes do not hash to `file_hash`."""
-        if not hotcopy.wanted(self.enabled, self._reads.get(file_hash, 0)):
+    def build(self, file_hash: str, pieces: list[tuple[str, int]], *, needed: bool = False) -> Path | None:
+        """Joins the pieces, in order, into the copy when the profile wants one (or `needed`: the kernel path reads whole files
+        only), the budget has room and this scope may read every piece. Returns the path, or None when nothing was built or the joined bytes do not hash to `file_hash`."""
+        if not needed and not hotcopy.wanted(self.enabled, self._reads.get(file_hash, 0)):
             return None
         if (existing := self.path(file_hash)) is not None:
             return existing

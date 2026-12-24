@@ -5195,6 +5195,77 @@
   {
    "path": [
     "driver",
+    "kernel",
+    "install"
+   ],
+   "help": "Build and load the module with DKMS (Linux, needs root).",
+   "params": [
+    {
+     "name": "source",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--source",
+     "help": "The aether-vault-kmod folder."
+    },
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Do not ask."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "kernel",
+    "remove"
+   ],
+   "help": "Unload and remove the module.",
+   "params": [
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Do not ask."
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "kernel",
+    "status"
+   ],
+   "help": "Whether the module is installed and loaded.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
     "kubernetes",
     "manifest"
    ],
@@ -7364,10 +7435,11 @@
      "required": false,
      "multiple": false,
      "flag": "--adapter",
-     "help": "Windows filesystem adapter.",
+     "help": "dokany or projfs (Windows); kernel (Linux with the avfs_lite module, read-only, downloads everything first).",
      "choices": [
       "dokany",
-      "projfs"
+      "projfs",
+      "kernel"
      ]
     },
     {

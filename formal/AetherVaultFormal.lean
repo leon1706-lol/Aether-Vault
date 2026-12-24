@@ -93,3 +93,4 @@ import AetherVaultFormal.DriverPeer
 import AetherVaultFormal.DriverFabric
 import AetherVaultFormal.DriverWriteback
 import AetherVaultFormal.DriverLake
+import AetherVaultFormal.DriverKernel

@@ -571,3 +571,17 @@ def test_lake_edges():
     assert lake.record_holds(None, "x") and lake.record_holds("x", "x") and not lake.record_holds("x", "y")
     assert lake.conflict_name("a/b.tar", "S") == "a/b.conflict-S.tar"
     assert lake.conflict_name(".env", "S") == ".env.conflict-S" and lake.conflict_name("d/noext", "S") == "d/noext.conflict-S"
+
+
+def test_kernel_path_edges():
+    from av_driver.rules import kernelpath
+
+    assert kernelpath.offer(True, True, True, False) and not kernelpath.offer(True, True, True, True)
+    assert not kernelpath.offer(False, True, True, False) and not kernelpath.offer(True, False, True, False)
+    assert not kernelpath.offer(True, True, False, False)
+    assert kernelpath.path_accepted(["a" * 255]) and not kernelpath.path_accepted(["a" * 256])
+    assert kernelpath.path_accepted(["a" * 255] * 16) and not kernelpath.path_accepted(["a" * 255] * 16 + ["b"])
+    assert kernelpath.path_accepted(["a" * 255] * 15 + ["a" * 254, "b"]) is False
+    assert not kernelpath.path_accepted([]) and not kernelpath.path_accepted(["a\0b"]) and not kernelpath.path_accepted(["a/b"])
+    assert kernelpath.read_length(10, 0, 4) == 4 and kernelpath.read_length(10, 8, 4) == 2
+    assert kernelpath.read_length(10, 10, 4) == 0 and kernelpath.read_length(10, -1, 4) == 0 and kernelpath.read_length(10, 0, 0) == 0

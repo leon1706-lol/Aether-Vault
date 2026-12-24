@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fails when a GPL or AGPL package is among what Aether-Vault ships: the Python dependencies (with the shipped
-extras), the web UI's production packages and, with --cargo, the desktop app's crates. LGPL is allowed."""
+extras), the web UI's production packages and, with --cargo, the desktop app's crates. LGPL is allowed. Also fails when a
+source file of this repository declares the GPL outside the one folder that may."""
 from __future__ import annotations
 
 import argparse
@@ -77,11 +78,37 @@ def cargo_problems(manifest: Path, run=subprocess.run) -> list[str]:
                   if is_copyleft(p.get("license") or ""))
 
 
+#: The one exception: the optional Linux kernel module, its own source package under the kernel's licence.
+GPL_FOLDER = "packaging/aether-vault-kmod/"
+_DECLARED = re.compile(r"^\W{0,6}SPDX-License-Identifier:[ \t]*(.+?)[ \t]*(?:\*/|-->)?\r?$", re.MULTILINE)
+
+
+def tracked_files(root: Path = ROOT) -> list[str]:
+    done = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True, check=False)
+    return [name for name in done.stdout.decode("utf-8", "replace").split("\0") if name]
+
+
+def source_problems(root: Path = ROOT, files: list[str] | None = None) -> list[str]:
+    problems = []
+    for name in tracked_files(root) if files is None else files:
+        if name.startswith((GPL_FOLDER, "LICENSES/")):
+            continue
+        try:
+            with open(root / name, "rb") as handle:
+                head = handle.read(2048).decode("utf-8", "replace")
+        except OSError:
+            continue
+        found = _DECLARED.search(head)
+        if found and is_copyleft(found.group(1)):
+            problems.append(f"source: {name} declares {found.group(1)} outside {GPL_FOLDER}")
+    return problems
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cargo", action="store_true", help="also check the desktop app's crates (needs cargo)")
     args = parser.parse_args(argv)
-    problems = python_problems() + npm_problems(ROOT / "webui" / "package-lock.json")
+    problems = python_problems() + npm_problems(ROOT / "webui" / "package-lock.json") + source_problems()
     if args.cargo:
         if shutil.which("cargo") is None:
             problems.append("cargo: not installed, so the crates could not be checked")

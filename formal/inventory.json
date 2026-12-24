@@ -1311,6 +1311,9 @@
    "job_seal": "excluded:io",
    "job_source": "excluded:io",
    "job_verify": "excluded:io",
+   "kernel_plan": "excluded:io",
+   "kernel_run": "excluded:tested",
+   "kernel_status": "excluded:tested",
    "learning": "excluded:tested",
    "logs": "excluded:tested",
    "metrics": "excluded:io",
@@ -1766,6 +1769,23 @@
    "release": "excluded:tested",
    "run_command": "excluded:io"
   },
+  "av_driver.kernel": {
+   "_checked": "excluded:io",
+   "_ioc": "excluded:tested",
+   "_libc": "excluded:io",
+   "_uid": "excluded:io",
+   "add": "excluded:io",
+   "install_steps": "excluded:io",
+   "loaded": "excluded:io",
+   "mount": "excluded:io",
+   "remove_steps": "excluded:tested",
+   "run_steps": "excluded:io",
+   "seal": "excluded:io",
+   "seal_file": "excluded:io",
+   "source_folder": "excluded:io",
+   "status": "excluded:io",
+   "unmount": "excluded:io"
+  },
   "av_driver.lake.blocks": {
    "as_driver_error": "excluded:tested"
   },
@@ -1940,6 +1960,11 @@
    "classify": "spec:DriverIpcAuth",
    "decide": "spec:DriverIpcAuth",
    "prune": "spec:DriverIpcAuth"
+  },
+  "av_driver.rules.kernelpath": {
+   "offer": "excluded:tested",
+   "path_accepted": "excluded:tested",
+   "read_length": "excluded:tested"
   },
   "av_driver.rules.lake": {
    "conflict_name": "excluded:tested",

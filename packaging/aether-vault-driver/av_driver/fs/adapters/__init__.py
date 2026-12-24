@@ -21,6 +21,11 @@ class Adapter(Protocol):
 
 def default_adapter(name: str | None = None) -> Adapter | None:
     """The adapter for this platform (or the one asked for by name), or None when no filesystem driver is usable."""
+    if sys.platform.startswith("linux") and name == "kernel":  # only on request: it downloads everything first
+        from av_driver.fs.adapters.kernel import KernelAdapter
+
+        direct: Adapter = KernelAdapter()
+        return direct if direct.available() else None
     if sys.platform.startswith("linux") or sys.platform == "darwin":
         from av_driver.fs.adapters.linux import FuseAdapter
 

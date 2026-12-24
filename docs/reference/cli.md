@@ -2077,6 +2077,7 @@ Commands:
   hardware      Show this machine's processor, memory and graphics card, and what AV Driver...
   install       Install AV Driver.
   job           Sealed job inputs: pin the exact files, run against them, and check afterwards...
+  kernel        The optional Linux module that reads finished files straight from disk...
   kubernetes    Versions as volumes (CSI driver; installed with the chart deploy/helm/av-csi).
   learn         Fetch ahead what a workload read last time.
   logs          Show the end of the runtime's log.
@@ -2801,6 +2802,66 @@ Options:
   --require-signed
   --signer PUBLIC_KEY
   --help               Show this message and exit.
+```
+
+### `av driver kernel`
+
+Edition: AV Lite
+
+```text
+Usage: av driver kernel [OPTIONS] COMMAND [ARGS]...
+
+  The optional Linux module that reads finished files straight from disk (GPL-2.0, packaged apart).
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  install  Build and load the module with DKMS (Linux, needs root).
+  remove   Unload and remove the module.
+  status   Whether the module is installed and loaded.
+```
+
+#### `av driver kernel install`
+
+Edition: AV Lite
+
+```text
+Usage: av driver kernel install [OPTIONS]
+
+  Build and load the module with DKMS (Linux, needs root).
+
+Options:
+  --source DIRECTORY  The aether-vault-kmod folder.
+  --yes               Do not ask.
+  --help              Show this message and exit.
+```
+
+#### `av driver kernel remove`
+
+Edition: AV Lite
+
+```text
+Usage: av driver kernel remove [OPTIONS]
+
+  Unload and remove the module.
+
+Options:
+  --yes   Do not ask.
+  --help  Show this message and exit.
+```
+
+#### `av driver kernel status`
+
+Edition: AV Lite
+
+```text
+Usage: av driver kernel status [OPTIONS]
+
+  Whether the module is installed and loaded. Every mount works without it.
+
+Options:
+  --help  Show this message and exit.
 ```
 
 ### `av driver kubernetes`
@@ -4055,7 +4116,9 @@ Options:
   --workload TEXT                 The workload this mount is for: it takes the workload's limits.
   --guarantee [on-demand|strict|offline|complete]
                                   [default: on-demand]
-  --adapter [dokany|projfs]       Windows filesystem adapter.
+  --adapter [dokany|projfs|kernel]
+                                  dokany or projfs (Windows); kernel (Linux with the avfs_lite
+                                  module, read-only, downloads everything first).
   --allow-unverified-commit       Mount a commit the registry cannot verify.
   --name TEXT                     A name that can be used instead of the path.
   --label KEY=VALUE
