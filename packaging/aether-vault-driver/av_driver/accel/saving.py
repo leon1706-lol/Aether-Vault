@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from av_driver.accel import dlpack, loader
+from av_driver.accel import control, dlpack, loader
 from av_driver.data.safetensors import WIDTHS
 from av_driver.errors import DriverError
 from av_driver.rules import save as rule
@@ -151,6 +151,7 @@ class Saver:
         job.state = rule.step(job.state, "save")
         copied = hold(tensors)
         job.state = rule.step(job.state, "copied")
+        control.record_save(self.name, message, "writing")
         self.last = job
         self._thread = threading.Thread(target=self._write, args=(job, copied), name="av-driver-save")
         self._thread.start()  # not a daemon: the interpreter waits for it, so a save is not lost at exit
@@ -164,9 +165,11 @@ class Saver:
             write_file(folder / self.name, values, self.metadata)
             job.commit = self.commit(folder / self.name, job.message)
             job.state = rule.step(job.state, "committed")
+            control.record_save(self.name, job.message, "committed", job.commit)
         except BaseException as exc:  # reported by wait()
             job.error = exc
             job.state = rule.step(job.state, "error")
+            control.record_save(self.name, job.message, "failed", error=str(exc))
         finally:
             shutil.rmtree(folder, ignore_errors=True)
             job.done.set()

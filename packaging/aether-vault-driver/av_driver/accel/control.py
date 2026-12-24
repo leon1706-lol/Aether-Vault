@@ -7,6 +7,7 @@ import json
 import os
 import sys
 import threading
+import time
 from multiprocessing import AuthenticationError
 from multiprocessing.connection import Client, Listener
 from pathlib import Path
@@ -39,6 +40,40 @@ def _address(name: str) -> str:
     if sys.platform == "win32":
         return rf"\\.\pipe\av-driver-model-{key}"
     return socket_path("models", key)
+
+
+SAVE_KEPT = 86_400  # seconds a save of an ended program stays listed when it did not reach a commit
+
+
+def record_save(name: str, message: str, phase: str, commit: str = "", error: str = "") -> None:
+    """Notes where a save from the card stands, so that `av driver status` can say it. Never fails the save."""
+    folder = driver_home() / "saves"
+    key = hashlib.sha256(f"{name}|{message}".encode()).hexdigest()[:12]
+    try:
+        folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+        atomic_write_json(folder / f"{os.getpid()}-{key}.json", {"version": 1, "name": name, "pid": os.getpid(), "message": message,
+                                                                  "phase": phase, "commit": commit, "error": error})
+    except OSError:
+        pass
+
+
+def saves(now: float | None = None) -> list[dict[str, Any]]:
+    """Saves of running programs, and for a day those of ended programs that did not reach a commit."""
+    found = []
+    for path in sorted((driver_home() / "saves").glob("*.json")):
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+            alive = pid_alive(int(record["pid"]))
+            if not alive and record["phase"] != "committed":
+                record["phase"] = "interrupted" if record["phase"] != "failed" else "failed"
+                alive = (time.time() if now is None else now) - path.stat().st_mtime < SAVE_KEPT
+        except (OSError, ValueError, KeyError, TypeError):
+            alive = False
+        if alive:
+            found.append(record)
+        else:
+            path.unlink(missing_ok=True)
+    return found
 
 
 def sessions() -> list[dict[str, Any]]:

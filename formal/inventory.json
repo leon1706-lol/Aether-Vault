@@ -1191,6 +1191,8 @@
    "_folder": "excluded:io",
    "_record": "excluded:io",
    "ask": "excluded:io",
+   "record_save": "excluded:io",
+   "saves": "excluded:io",
    "sessions": "excluded:tested"
   },
   "av_driver.accel.cuda": {

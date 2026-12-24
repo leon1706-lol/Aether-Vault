@@ -51,6 +51,10 @@ def status() -> dict[str, Any]:
     endpoint = runtime_mod.running()
     out.update(running=endpoint is not None, pid=endpoint["pid"] if endpoint else None, login_entry=autostart.is_enabled(),
                safe_mode=safemode_mod.status())
+    if (driver_home() / "saves").is_dir():
+        from av_driver.accel import control
+
+        out["saves"] = control.saves()
     return out
 
 
