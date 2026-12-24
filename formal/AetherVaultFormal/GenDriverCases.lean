@@ -1087,8 +1087,7 @@ def saveCases : Gen Json := do
       let phase := match s.phase with
         | .idle => "idle" | .copying => "copying" | .writing => "writing" | .saved => "saved" | .failed => "failed"
       events := events ++ [toJson name]
-      seen := seen ++ [Json.mkObj [("phase", toJson phase), ("live", toJson s.live), ("captured", toJson s.captured),
-        ("stored", toJson s.stored)]]
+      seen := seen ++ [Json.arr #[toJson phase, toJson s.live, toJson s.captured, toJson s.stored]]
     cases := cases ++ [Json.mkObj [("input", Json.mkObj [("events", toJson events)]), ("expected", Json.mkObj [("states", toJson seen)])]]
   return file "driver_save" ["AetherVaultFormal/DriverSave.lean"] cases
 
@@ -1117,8 +1116,8 @@ def shareCases : Gen Json := do
           let r ← nextNat 3
           if r != 0 then alive := alive ++ [i]
         s := DriverShare.reap s alive
-      ops := ops ++ [Json.mkObj [("kind", toJson kind), ("pid", toJson p), ("alive", toJson alive)]]
-      seen := seen ++ [Json.mkObj [("users", toJson s.users.mergeSort), ("freed", toJson s.freed), ("ok", toJson ok)]]
+      ops := ops ++ [Json.arr #[toJson kind, toJson p, toJson alive]]
+      seen := seen ++ [Json.arr #[toJson s.users.mergeSort, toJson s.freed, toJson ok]]
     cases := cases ++ [Json.mkObj [("input", Json.mkObj [("ops", toJson ops)]), ("expected", Json.mkObj [("states", toJson seen)])]]
   return file "driver_share" ["AetherVaultFormal/DriverShare.lean"] cases
 

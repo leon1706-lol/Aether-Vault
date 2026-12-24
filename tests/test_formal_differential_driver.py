@@ -534,8 +534,8 @@ def test_driver_save_matches_the_lean_model():
         state = save.NEW
         for event, want in zip(case["input"]["events"], case["expected"]["states"]):
             state = save.step(state, event)
-            assert state == (want["phase"], want["live"], want["captured"], want["stored"]), (index, case["input"])
-    assert any(s["phase"] == "saved" for c in cases for s in c["expected"]["states"])
+            assert list(state) == want, (index, case["input"])
+    assert any(s[0] == "saved" for c in cases for s in c["expected"]["states"])
 
 
 def test_driver_share_matches_the_lean_model():
@@ -546,15 +546,16 @@ def test_driver_share_matches_the_lean_model():
     for index, case in enumerate(cases):
         state = share.NEW
         for op, want in zip(case["input"]["ops"], case["expected"]["states"]):
+            kind, pid, alive = op
             ok = True
-            if op["kind"] == 0:
-                state, ok = share.join(state, op["pid"])
-            elif op["kind"] == 1:
-                state = share.leave(state, op["pid"])
+            if kind == 0:
+                state, ok = share.join(state, pid)
+            elif kind == 1:
+                state = share.leave(state, pid)
             else:
-                state = share.reap(state, set(op["alive"]))
-            assert (sorted(state[0]), state[1], ok) == (want["users"], want["freed"], want["ok"]), (index, case["input"])
-    assert any(s["freed"] and not s["ok"] for c in cases for s in c["expected"]["states"])
+                state = share.reap(state, set(alive))
+            assert [sorted(state[0]), state[1], ok] == want, (index, case["input"])
+    assert any(freed and not ok for c in cases for _, freed, ok in c["expected"]["states"])
 
 
 def test_driver_layouts_matches_the_lean_model(monkeypatch):
