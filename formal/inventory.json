@@ -1688,6 +1688,7 @@
    "_run_without_the_lock": "excluded:io",
    "build_operations": "excluded:io",
    "errno_of": "excluded:tested",
+   "may_share": "excluded:io",
    "resolve": "excluded:tested"
   },
   "av_driver.fs.adapters.projfs": {

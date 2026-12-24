@@ -760,6 +760,8 @@ jobs:
       # The CSI project's own conformance suite, against the driver with a stand-in registry.
       - name: CSI sanity
         run: |
+          # the CSI mounts are shared with containers; the node plugin runs as root in a cluster, this runner does not
+          echo user_allow_other | sudo tee -a /etc/fuse.conf > /dev/null
           GOBIN="$RUNNER_TEMP/bin" go install github.com/kubernetes-csi/csi-test/v5/cmd/csi-sanity@v5.3.1
           CSI_SANITY="$RUNNER_TEMP/bin/csi-sanity" python scripts/csi_sanity.py
 

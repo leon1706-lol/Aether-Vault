@@ -9,6 +9,7 @@ import stat
 import sys
 import time
 from collections.abc import Callable, Iterator
+from pathlib import Path
 from typing import Any
 
 from av_driver import errors
@@ -169,6 +170,18 @@ def _run_without_the_lock(command: list[str]) -> None:  # pragma: no cover - nee
     os.waitpid(pid.value, 0)
 
 
+def may_share(uid: int, conf: str = "/etc/fuse.conf") -> bool:
+    """Whether this user may mount so that other users (a container) can read: root always, others only when fusermount
+    is told to allow it."""
+    if uid == 0:
+        return True
+    try:
+        lines = Path(conf).read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return False
+    return any(line.strip() == "user_allow_other" for line in lines)
+
+
 class FuseAdapter:
     name = "fuse3"
     naming = "macos" if sys.platform == "darwin" else "posix"
@@ -182,6 +195,10 @@ class FuseAdapter:
         import mfusepy
         import threading
 
+        shared = getattr(host, "shared", False)  # containers run as other users
+        if shared and sys.platform != "darwin" and not may_share(os.getuid()):
+            raise DriverError("mount_failed", "containers read as another user, which needs the line user_allow_other in /etc/fuse.conf")
+
         def watch() -> None:
             for _ in range(200):
                 if os.path.ismount(point):
@@ -191,7 +208,7 @@ class FuseAdapter:
 
         threading.Thread(target=watch, daemon=True).start()
         mfusepy.FUSE(build_operations(host), point, foreground=True, ro=not getattr(host, "writable", False), nosuid=True, nodev=True, fsname="aether-vault",
-                     allow_other=getattr(host, "shared", False), nothreads=False)  # containers run as other users
+                     allow_other=shared, nothreads=False)
 
     def unmount(self, point: str) -> None:  # pragma: no cover - needs a real mount
         import shutil
