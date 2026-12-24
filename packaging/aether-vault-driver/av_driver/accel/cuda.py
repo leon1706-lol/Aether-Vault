@@ -66,6 +66,8 @@ class Library:
 
 
 class CudaSession(backend.Session):
+    kind = "cuda"
+
     """The device's primary context, the one PyTorch uses too, so addresses are shared with it."""
 
     def __init__(self, index: int = 0, library: Library | None = None) -> None:
@@ -79,7 +81,7 @@ class CudaSession(backend.Session):
         self.context = ctypes.c_void_p()
         self.lib.check("cuDevicePrimaryCtxRetain", ctypes.byref(self.context), device)
         self._use()
-        self.device = backend.Device(index, devices[index].name, devices[index].total_bytes, self.free_bytes(), "cuda")
+        self.device = backend.Device(index, devices[index].name, devices[index].total_bytes, self.free_bytes(), self.kind)
         self._module: ctypes.c_void_p | None = None
         self._streams: list[ctypes.c_void_p] = []
         self._events: list[ctypes.c_void_p] = []
@@ -144,10 +146,14 @@ class CudaSession(backend.Session):
             self.lib.check("cuMemcpyDtoH_v2", out, _PTR(address), ctypes.c_size_t(size))
         return out.raw[:size]
 
+    def _image(self) -> bytes:
+        """What the graphics driver is given to load: here the PTX text, which it compiles for this card."""
+        return ptx_source() + b"\0"
+
     def _function(self, name: str) -> ctypes.c_void_p:
         if self._module is None:
             module = ctypes.c_void_p()
-            self.lib.check("cuModuleLoadData", ctypes.byref(module), ctypes.c_char_p(ptx_source() + b"\0"))
+            self.lib.check("cuModuleLoadData", ctypes.byref(module), ctypes.c_char_p(self._image()))
             self._module = module
         function = ctypes.c_void_p()
         self.lib.check("cuModuleGetFunction", ctypes.byref(function), self._module, name.encode())

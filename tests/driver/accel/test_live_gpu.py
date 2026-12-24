@@ -158,3 +158,22 @@ def test_a_model_is_bit_identical_on_the_card_without_pytorch(tmp_path, card, mo
     for tensor in [*got.values(), halved]:
         tensor.free()
     loader.close_sessions()
+
+
+def test_a_model_is_bit_identical_on_an_amd_card(tmp_path, monkeypatch):
+    """Loading needs no compiled kernels, so it runs wherever the HIP runtime finds a device."""
+    from av_driver.accel import hip
+    from tests.driver.accel.test_pipeline import TENSORS, model_file
+
+    try:
+        session = hip.HipSession(0)
+    except (DriverError, AttributeError) as error:
+        pytest.skip(f"no AMD device: {error}")
+    expected = model_file(tmp_path / "m.safetensors", TENSORS | {"large": ("F32", [2000, 1000])})
+    monkeypatch.setattr(loader, "_torch", lambda: None)
+    monkeypatch.setattr(loader, "session_for", lambda device: session)
+    got = loader.load_safetensors(tmp_path / "m.safetensors", "hip:0", verify_device=True)
+    assert {name: tensor.tobytes() for name, tensor in got.items()} == expected
+    for tensor in got.values():
+        tensor.free()
+    session.close()
