@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import tempfile
 import threading
 import sys
 import time
@@ -20,7 +21,7 @@ from av_driver.core import config as config_mod
 from av_driver.core.files import atomic_write_json, driver_home, read_versioned
 from av_driver.core import safemode
 from av_driver.errors import DriverError
-from av_driver.fs import checkpoints, learn, mountpoint, naming, repair
+from av_driver.fs import checkpoints, layouts, learn, mountpoint, naming, repair
 from av_driver.fs.adapters import Adapter, default_adapter
 from av_driver.fs.history import HistoryHost
 from av_driver.fs.host import MountHost
@@ -141,14 +142,22 @@ class MountManager:
         every = bool(spec.get("all_versions"))
         if every and mode != "read-only":
             raise DriverError("mount_failed", "a mount of every version is read-only")
+        layout = spec.get("layout")
+        if layout and (every or branch):
+            raise DriverError("validation", "--layout shows one version: not together with --all-versions or --checkpoints")
         system, rename = getattr(adapter, "naming", "posix"), bool(spec.get("rename_conflicts"))
         ref = "all versions" if every else spec.get("ref") or "HEAD"
         if branch:
             ref = str(branch) if str(branch) in repository.branches() else spec.get("ref") or "HEAD"
         snapshot, renamed = None, 0
+        made: dict[str, bytes] = {}
         if not every:
             snapshot = (repository.resolve(ref, allow_unverified=bool(spec.get("allow_unverified_commit")))
                         if repo.get("kind") == "remote" else repository.resolve(ref))
+            if layout:
+                name = spec.get("layout_name") or Path(repo.get("root") or repo.get("project") or "model").name
+                arranged = layouts.arrange(snapshot, str(layout), str(name), path)
+                snapshot, made = arranged.snapshot, arranged.made
             snapshot, renamed = _showable(snapshot, system, rename, mode)
         config = config_mod.load()
         limits, settings = config_mod.effective_limits(config), config_mod.effective_settings(config)
@@ -159,6 +168,12 @@ class MountManager:
         service = ObjectService(cache, engine, scope, memory)
         ranged = RangedReader(service, repository.objects, memory)
         mount_id = uuid.uuid4().hex[:12]
+        for digest, content in made.items():  # the small files of a layout live in the cache for as long as the mount does
+            handle, temporary = tempfile.mkstemp(dir=cache.partial_dir())
+            with os.fdopen(handle, "wb") as out:
+                out.write(content)
+            cache.pin(f"layout-{mount_id}", digest)
+            cache.adopt(Path(temporary), digest, scope, move=True)
         host: MountHost
         if every:
             host = HistoryHost(repository, service, ranged, fold_case=system == "windows",
@@ -177,6 +192,8 @@ class MountManager:
                   "repo": repo.get("root") or repo.get("url"), "project": repo.get("project"), "ref": ref,
                   "commit": host.snapshot.commit, "mode": mode, "adapter": adapter.name, "renamed": renamed,
                   "limits": list(getattr(adapter, "limits", ())), "started": time.time()}
+        if layout:
+            record["layout"] = layout
         host.receipt = Receipt(receipt_path(mount_id), {"mount": mount_id, "repository": record["repo"], "project": record["project"],
                                                         "ref": ref, "commit": record["commit"], "name": record["name"],
                                                         "labels": record["labels"], "workload": spec.get("workload"),
@@ -265,6 +282,8 @@ class MountManager:
     def commit(self, key: str, message: str, branch: str | None = None, push: bool = False, allow_open: bool = False) -> dict[str, Any]:
         """One commit of the overlay's changes through the single commit writer, then the overlay starts clean on the new commit."""
         mounted, host = self._overlay(key)
+        if mounted.record.get("layout"):
+            raise DriverError("validation", "a layout shows other names than the version has: its changes cannot be committed, only discarded")
         if not mounted.local_root:
             raise DriverError("validation", "committing needs a local repository: clone the project (`av clone`) and mount that")
         if host.open_count() and not allow_open:
@@ -363,6 +382,7 @@ class MountManager:
             learn.record(mounted.workload, mounted.host.trace.parts(), mounted.predicted)
             mounted.host.trace = None
         mounted.engine.close()
+        mounted.cache.unpin(f"layout-{mounted.record['id']}")
         mounted.cache.close()
 
 

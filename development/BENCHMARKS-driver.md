@@ -15,3 +15,10 @@ Windows 11. `av driver benchmark` (WP14) writes the full tables.
 | AMD (built-in Radeon of this processor) | loading is bit-identical; no hipRTC compiler on Windows here, so kernels run on the processor | loading only |
 
 Not measured here: Apple MPS and Intel XPU (through PyTorch, preview), direct storage access (Linux with cuFile only).
+
+## Switching versions on the card (2026-12-24, 800 MiB, 200 tensors, 10 of them changed)
+
+| What | Time |
+|---|---|
+| Full load of one version | 431 ms |
+| `session.switch()` to the other version (10 tensors loaded) | 37 ms (137 ms the first time) |
