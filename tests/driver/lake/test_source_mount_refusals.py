@@ -1,0 +1,61 @@
+"""What a data folder mount refuses before anything is mounted."""
+from __future__ import annotations
+
+import pytest
+
+from av_driver.errors import DriverError
+from av_driver.fs.manager import MountManager
+from av_driver.lake import mounting
+from tests.driver.filesystem.test_manager import FakeAdapter, home  # noqa: F401
+from tests.driver.lake.test_lake import data, lake  # noqa: F401
+
+
+def folder(base, name):
+    point = base / name
+    point.mkdir(exist_ok=True)
+    return str(point)
+
+
+@pytest.mark.parametrize("options,reason", [
+    ({"guarantee": "strict"}, "validation"),
+    ({"guarantee": "nonsense"}, "validation"),
+    ({"sync": True}, "validation"),
+    ({"mode": "writeback", "guarantee": "offline"}, "validation"),
+    ({"guarantee": "offline"}, "unavailable_offline"),
+])
+def test_refused_options(home, data, options, reason):  # noqa: F811
+    manager = MountManager(FakeAdapter(), wait=5)
+    with pytest.raises(DriverError) as caught:
+        mounting.mount(manager, {"source": str(data), "path": folder(home, "m"), **options})
+    assert caught.value.reason == reason
+
+
+def test_a_mount_point_that_is_not_empty_or_inside_the_source_is_refused(home, data):  # noqa: F811
+    manager = MountManager(FakeAdapter(), wait=5)
+    for path in (str(data), folder(data, "inside")):
+        with pytest.raises(DriverError) as caught:
+            mounting.mount(manager, {"source": str(data), "path": path})
+        assert caught.value.reason == "mountpoint_invalid"
+
+
+def test_complete_needs_room_for_the_whole_source(home, data, monkeypatch):  # noqa: F811
+    real = mounting.open_area
+
+    def small(*args, **kwargs):
+        cache, close = real(*args, **kwargs)
+        cache.budget = 1
+        return cache, close
+
+    monkeypatch.setattr(mounting, "open_area", small)
+    manager = MountManager(FakeAdapter(), wait=5)
+    with pytest.raises(DriverError, match="of cache"):
+        mounting.mount(manager, {"source": str(data), "path": folder(home, "m"), "guarantee": "complete"})
+
+
+def test_a_limit_and_an_offline_gap_are_recorded(home, data):  # noqa: F811
+    manager = MountManager(FakeAdapter(), wait=5)
+    first = mounting.mount(manager, {"source": str(data), "path": folder(home, "m"), "cache_limit": "1G"})
+    manager.unmount(first["id"])
+    record = mounting.mount(manager, {"source": str(data), "path": folder(home, "n"), "guarantee": "offline"})
+    assert record["guarantee"] == "offline" and record["missing"] == 2 and record["missing_files"]
+    manager.unmount(record["id"])
