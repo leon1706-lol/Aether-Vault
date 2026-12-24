@@ -9,6 +9,7 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +18,8 @@ from av_driver.cache import area
 from av_driver.core import ipc, state
 from av_driver.core.files import driver_home
 from av_driver.errors import DriverError
+from av_driver.rules import agents
+from av_sdk import storage
 
 IDLE_SECONDS = 300.0
 TICK = 1.0
@@ -47,6 +50,11 @@ def pid_alive(pid: int) -> bool:
     except PermissionError:  # pragma: no cover - a live process of another user; the runtime is always the user's own
         return True
     return True
+
+
+def _targets(record: dict[str, Any]) -> list[str]:
+    """What access rules may name a mount by."""
+    return [str(record.get("name") or ""), *[str(label) for label in record.get("labels") or []], str(record.get("path") or "")]
 
 
 def lock_path() -> Path:
@@ -115,6 +123,37 @@ class Runtime:
         self.repairing = threading.Thread(target=repair.run_pass, kwargs={"cancelled": self.stop.is_set}, daemon=True)
         self.repairing.start()
 
+    def gate(self, method: str, params: dict[str, Any], token: str) -> Callable[[Any], Any]:
+        """What an agent's call needs from the access rules; raises `access_denied`."""
+        from av_driver.security import access
+
+        if method in ("ping", "info"):
+            return lambda result: result
+        if method == "mounts":
+            agent = access.who(token)
+            if agent is None:
+                raise DriverError("access_denied", "the agent token is not valid")
+
+            def visible(result: Any) -> Any:
+                return {"mounts": [m for m in result["mounts"] if access.allowed(agent, _targets(m), agents.READ)]}
+
+            return visible
+        if method == "mount":
+            wanted = agents.OVERLAY if params.get("mode") == "overlay" or params.get("checkpoints") else agents.READ
+            record: dict[str, Any] = params
+            root = params.get("repo", {}).get("root")
+        else:
+            mounted = self.manager.record(str(params.get("target")))
+            record, root = mounted, mounted.get("repo")
+            wanted = (agents.COMMIT if method == "commit" else
+                      agents.OVERLAY if method in ("discard", "restore") or (method == "unmount" and params.get("discard")) else
+                      agents.READ)
+        frozen = False
+        if wanted > agents.READ and root and os.path.isdir(str(root)):
+            frozen = storage.open_repository(str(root)).frozen()[0]
+        access.require(token, _targets(record), wanted, method, frozen)
+        return lambda result: result
+
     def methods(self) -> dict[str, ipc.Method]:
         def ping(_: dict[str, Any]) -> dict[str, Any]:
             return {"pong": True, "pid": os.getpid(), "version": driver_version(), "protocol": ipc.PROTOCOL}
@@ -164,9 +203,9 @@ class Runtime:
             return {"mounts": self.manager.listing()}
 
         return {"ping": ipc.Method(ping, 5, True), "info": ipc.Method(info, 5, True), "shutdown": ipc.Method(shutdown, 5, False),
-                "mount": ipc.Method(mount, 120, False), "unmount": ipc.Method(unmount, 60, False), "mounts": ipc.Method(mounts, 5, True),
-                "diff": ipc.Method(diff, 30, False), "commit": ipc.Method(commit, 600, False), "discard": ipc.Method(discard, 30, False),
-                "receipt": ipc.Method(receipt, 30, False), "restore": ipc.Method(restore, 120, False),
+                "mount": ipc.Method(mount, 120, True), "unmount": ipc.Method(unmount, 60, True), "mounts": ipc.Method(mounts, 5, True),
+                "diff": ipc.Method(diff, 30, True), "commit": ipc.Method(commit, 600, True), "discard": ipc.Method(discard, 30, True),
+                "receipt": ipc.Method(receipt, 30, True), "restore": ipc.Method(restore, 120, True),
                 "why": ipc.Method(why, 30, True), "provenance": ipc.Method(provenance, 30, True), "hint": ipc.Method(hint, 30, True)}
 
     def run(self) -> int:
@@ -177,7 +216,7 @@ class Runtime:
         try:
             area.sweep(pid_alive)
             secret = ipc.load_secret(create=True)
-            self.server = ipc.Server(self.methods(), secret, self.touch)
+            self.server = ipc.Server(self.methods(), secret, self.touch, self.gate)
             threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.2}, daemon=True).start()
             ipc.write_endpoint(self.server.port, os.getpid(), driver_version())
             self.heart = threading.Thread(target=Heartbeat(self.manager).run, args=(self.stop,), daemon=True)

@@ -173,7 +173,11 @@ int exit_code(const std::string &code) {
     return AV_DRIVER_ERR_VALIDATION;
 }
 
-json call(av_driver &driver, const std::string &method, const json &params) {
+json call(av_driver &driver, const std::string &method, const json &asked) {
+    json params = asked;
+    if (const std::string token = environment("AV_AGENT_TOKEN"); !token.empty()) {
+        params["_agent"] = token;  // an agent: the runtime applies the access rules
+    }
     std::random_device random;
     const long long nonce = static_cast<long long>(((static_cast<uint64_t>(random()) << 32) ^ random()) >> 2);
     const long long ts = static_cast<long long>(std::time(nullptr));

@@ -645,6 +645,89 @@ def driver_model_release(session: str) -> None:
     _show(data, "driver model release", [f"{session}: the graphics memory is free."])
 
 
+@driver.group("agent")
+def driver_agent() -> None:
+    """Agents that may use mounts, each with its own token."""
+
+
+def _access():
+    from av_driver.security import access
+
+    return access
+
+
+@driver_agent.command("create")
+@click.argument("name")
+@click.option("--expires-days", type=click.FloatRange(min=0, min_open=True), help="The token stops working after this many days.")
+def agent_create(name: str, expires_days) -> None:
+    """Make an agent NAME. Its token is shown once; the agent sends it in AV_AGENT_TOKEN."""
+    require_driver()
+    data = _guard(lambda: _access().create(name, expires_days))
+    _show(data, "driver agent create",
+          [f"Token for {name}, shown only now:", data["token"], "Give it to the agent as AV_AGENT_TOKEN. It may do nothing until a rule allows it:",
+           f"  av driver access allow {name} --mount NAME --mode read-only"])
+
+
+@driver_agent.command("list")
+def agent_list() -> None:
+    """List the agents."""
+    require_driver()
+    rows = _guard(_access().listing)
+    _show({"agents": rows}, "driver agent list",
+          [f"{r['name']:<24} {'expired' if r['expired'] else 'active'}" for r in rows] or ["There is no agent."])
+
+
+@driver_agent.command("revoke")
+@click.argument("name")
+def agent_revoke(name: str) -> None:
+    """End the agent's token and remove its rules."""
+    require_driver()
+    _guard(lambda: _access().revoke(name))
+    _show({"name": name}, "driver agent revoke", [f"Revoked {name}."])
+
+
+@driver.group("access")
+def driver_access() -> None:
+    """What each agent may do. Nothing is allowed until a rule says so; a deny wins."""
+
+
+def _rule_line(rule: dict) -> str:
+    return f"{'allow' if rule['allow'] else 'deny ':<5} {rule['agent']:<20} {rule['mount']:<30} {rule['mode'] or 'every mode'}"
+
+
+def _rule_options(command):
+    command = click.option("--mode", type=click.Choice(["read-only", "overlay", "commit"]),
+                           help="Allow up to this; deny from this on. Default: everything.")(command)
+    command = click.option("--mount", required=True, help="A mount's name, label (team=vision), path, av:// address or a pattern.")(command)
+    return click.argument("agent")(command)
+
+
+@driver_access.command("allow")
+@_rule_options
+def access_allow(agent: str, mount: str, mode) -> None:
+    """Let AGENT use a mount."""
+    require_driver()
+    rule = _guard(lambda: _access().set_rule(agent, mount, True, mode))
+    _show(rule, "driver access allow", [_rule_line(rule)])
+
+
+@driver_access.command("deny")
+@_rule_options
+def access_deny(agent: str, mount: str, mode) -> None:
+    """Keep AGENT away from a mount."""
+    require_driver()
+    rule = _guard(lambda: _access().set_rule(agent, mount, False, mode))
+    _show(rule, "driver access deny", [_rule_line(rule)])
+
+
+@driver_access.command("list")
+def access_list() -> None:
+    """List the rules."""
+    require_driver()
+    rows = _guard(_access().rules)
+    _show({"rules": rows}, "driver access list", [_rule_line(r) for r in rows] or ["No rule is set: agents may do nothing."])
+
+
 @driver.group("workload")
 def driver_workload() -> None:
     """Named workloads and their limits; a mount with --workload NAME takes them."""

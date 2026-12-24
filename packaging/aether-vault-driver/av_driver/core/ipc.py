@@ -64,6 +64,10 @@ def sign_answer(secret: bytes, request_id: int, ok: bool, payload: Any) -> str:
     return hmac.new(secret, text, hashlib.sha256).hexdigest()
 
 
+Gate = Callable[[str, dict[str, Any], str], Callable[[Any], Any]]  # (method, params, token) -> how to cut the result
+AGENT_FIELD = "_agent"  # in `params`, so the MAC covers it
+
+
 class Method:
     """A published method: its handler, how long it may run, and whether an agent may call it."""
 
@@ -75,9 +79,10 @@ class Server(socketserver.ThreadingTCPServer):
     allow_reuse_address = True
     daemon_threads = True
 
-    def __init__(self, methods: dict[str, Method], secret: bytes, on_activity: Callable[[], None] = lambda: None) -> None:
+    def __init__(self, methods: dict[str, Method], secret: bytes, on_activity: Callable[[], None] = lambda: None,
+                 gate: Gate | None = None) -> None:
         super().__init__(("127.0.0.1", 0), _Handler)
-        self.methods, self.secret, self.on_activity = methods, secret, on_activity
+        self.methods, self.secret, self.on_activity, self.gate = methods, secret, on_activity, gate
         self.seen: ipcauth.Seen = []
         self.seen_lock = threading.Lock()
 
@@ -136,7 +141,16 @@ class _Handler(socketserver.BaseRequestHandler):
         if method is None:
             return self._sign({"ok": False, "id": request_id, "error": {"code": "validation", "reason": "unknown_method", "message": f"unknown method {request['method']}"}}, raw)
         try:
-            return self._sign({"ok": True, "id": request_id, "result": method.handler(request["params"])}, raw)
+            params = dict(request["params"])
+            token = params.pop(AGENT_FIELD, None)
+            if token is None:
+                result = method.handler(params)
+            else:  # an agent: only what the access rules allow
+                if not method.agents or self.server.gate is None:
+                    raise DriverError("access_denied", f"agents may not call {request['method']}")
+                cut = self.server.gate(request["method"], params, str(token))
+                result = cut(method.handler(params))
+            return self._sign({"ok": True, "id": request_id, "result": result}, raw)
         except StorageError as error:
             return self._sign({"ok": False, "id": request_id, "error": {"code": error.code, "reason": error.reason, "message": str(error)}}, raw)
         except Exception as error:  # a handler bug must not take the runtime down
@@ -201,6 +215,8 @@ class Client:
 
     def call(self, method: str, params: dict[str, Any] | None = None) -> Any:
         params = params or {}
+        if os.environ.get("AV_AGENT_TOKEN"):
+            params = {**params, AGENT_FIELD: os.environ["AV_AGENT_TOKEN"]}
         self.counter += 1
         nonce, ts = secrets.randbits(62), int(time.time())
         request = {"v": PROTOCOL, "id": self.counter, "method": method, "params": params, "nonce": nonce, "ts": ts,

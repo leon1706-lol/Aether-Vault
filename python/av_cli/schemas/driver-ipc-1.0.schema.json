@@ -115,11 +115,11 @@
     },
     "mount": {
       "timeout_s": 120,
-      "agents": false
+      "agents": true
     },
     "unmount": {
       "timeout_s": 60,
-      "agents": false
+      "agents": true
     },
     "mounts": {
       "timeout_s": 5,
@@ -127,23 +127,23 @@
     },
     "diff": {
       "timeout_s": 30,
-      "agents": false
+      "agents": true
     },
     "commit": {
       "timeout_s": 600,
-      "agents": false
+      "agents": true
     },
     "discard": {
       "timeout_s": 30,
-      "agents": false
+      "agents": true
     },
     "receipt": {
       "timeout_s": 30,
-      "agents": false
+      "agents": true
     },
     "restore": {
       "timeout_s": 120,
-      "agents": false
+      "agents": true
     },
     "why": {
       "timeout_s": 30,

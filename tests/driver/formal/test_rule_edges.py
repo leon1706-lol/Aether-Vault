@@ -467,3 +467,12 @@ def test_hint_edges():
 
     assert rule.PATTERNS == ("sequential", "shard", "random")
     assert rule.ahead("sequential", [1, 1], -3, 0, 2) == [0, 1] and rule.ahead(None, [1, 1], 0, 1, 2) == [0]
+
+
+def test_agent_edges():
+    from av_driver.rules import agents as rule
+
+    assert rule.MODES == {"read-only": 0, "overlay": 1, "commit": 2}
+    assert rule.decide(True, True, rule.READ, [(True, None)]) and not rule.decide(True, True, rule.OVERLAY, [(True, None)])
+    assert rule.decide(True, False, rule.READ, [(True, 2), (False, 1)])
+    assert not rule.decide(True, False, rule.OVERLAY, [(True, 2), (False, 1)])

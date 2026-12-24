@@ -33,6 +33,7 @@ from av_driver.cache.memory import MemoryCache
 from av_driver.cache.service import ObjectService
 from av_driver.cache.store import Cache
 from av_driver.errors import DriverError
+from av_driver.rules import agents
 from av_driver.io.engine import Engine
 from av_driver.fs import mountpoint
 from av_sdk import storage
@@ -366,7 +367,11 @@ def open_address(url: str, repo: str | None = None, ref: str | None = None, requ
     if not state_mod.may_start(state):
         raise DriverError("module_disabled", "AV Driver is not enabled. Enable it with: av driver enable")
     from av_driver import addresses
+    from av_driver.security import access
 
+    token = os.environ.get(access.TOKEN_ENV)
+    if token:  # an agent reads what a rule allows it to read, named by the address
+        access.require(token, [url], agents.READ, "open")
     return addresses.open_address(url, repo=repo, ref=ref, require_pinned=require_pinned)
 
 

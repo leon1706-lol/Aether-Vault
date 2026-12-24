@@ -338,6 +338,9 @@ class MountManager:
                     return mounted
         raise DriverError("not_found", f"nothing is mounted as {key}")
 
+    def record(self, key: str) -> dict[str, Any]:
+        return self._find(key).record
+
     def unmount(self, key: str, *, discard: bool = False, deadline: float = 10.0) -> dict[str, Any]:
         mounted = self._find(key)
         end = time.time() + deadline

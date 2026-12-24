@@ -650,3 +650,14 @@ def test_driver_hints_match_the_lean_model():
         given = case["input"]
         got = hints.ahead(given["pattern"], given["sizes"], given["after"], given["window"], given["budget"])
         assert got == case["expected"], (index, given)
+
+
+def test_driver_agents_match_the_lean_model():
+    from av_driver.rules import agents
+
+    cases = load_cases("driver_agents")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        given = case["input"]
+        rules = [(allow, mode) for allow, mode in given["rules"]]
+        assert agents.decide(given["known"], given["frozen"], given["wanted"], rules) == case["expected"], (index, given)

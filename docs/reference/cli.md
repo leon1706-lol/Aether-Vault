@@ -2063,6 +2063,8 @@ Options:
   --help  Show this message and exit.
 
 Commands:
+  access        What each agent may do.
+  agent         Agents that may use mounts, each with its own token.
   cache         The verified object cache.
   capabilities  What AV Driver can do here, by layer: the Driver, the edition, this repository...
   configure     Choose a profile or set single limits.
@@ -2088,6 +2090,129 @@ Commands:
   stop          End the runtime.
   uninstall     Remove AV Driver's settings and state.
   workload      Named workloads and their limits; a mount with --workload NAME takes them.
+```
+
+### `av driver access`
+
+Edition: AV Lite
+
+```text
+Usage: av driver access [OPTIONS] COMMAND [ARGS]...
+
+  What each agent may do. Nothing is allowed until a rule says so; a deny wins.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  allow  Let AGENT use a mount.
+  deny   Keep AGENT away from a mount.
+  list   List the rules.
+```
+
+#### `av driver access allow`
+
+Edition: AV Lite
+
+```text
+Usage: av driver access allow [OPTIONS] AGENT
+
+  Let AGENT use a mount.
+
+Options:
+  --mount TEXT                    A mount's name, label (team=vision), path, av:// address or a
+                                  pattern.  [required]
+  --mode [read-only|overlay|commit]
+                                  Allow up to this; deny from this on. Default: everything.
+  --help                          Show this message and exit.
+```
+
+#### `av driver access deny`
+
+Edition: AV Lite
+
+```text
+Usage: av driver access deny [OPTIONS] AGENT
+
+  Keep AGENT away from a mount.
+
+Options:
+  --mount TEXT                    A mount's name, label (team=vision), path, av:// address or a
+                                  pattern.  [required]
+  --mode [read-only|overlay|commit]
+                                  Allow up to this; deny from this on. Default: everything.
+  --help                          Show this message and exit.
+```
+
+#### `av driver access list`
+
+Edition: AV Lite
+
+```text
+Usage: av driver access list [OPTIONS]
+
+  List the rules.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver agent`
+
+Edition: AV Lite
+
+```text
+Usage: av driver agent [OPTIONS] COMMAND [ARGS]...
+
+  Agents that may use mounts, each with its own token.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  create  Make an agent NAME.
+  list    List the agents.
+  revoke  End the agent's token and remove its rules.
+```
+
+#### `av driver agent create`
+
+Edition: AV Lite
+
+```text
+Usage: av driver agent create [OPTIONS] NAME
+
+  Make an agent NAME. Its token is shown once; the agent sends it in AV_AGENT_TOKEN.
+
+Options:
+  --expires-days FLOAT RANGE  The token stops working after this many days.  [x>0]
+  --help                      Show this message and exit.
+```
+
+#### `av driver agent list`
+
+Edition: AV Lite
+
+```text
+Usage: av driver agent list [OPTIONS]
+
+  List the agents.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver agent revoke`
+
+Edition: AV Lite
+
+```text
+Usage: av driver agent revoke [OPTIONS] NAME
+
+  End the agent's token and remove its rules.
+
+Options:
+  --help  Show this message and exit.
 ```
 
 ### `av driver cache`

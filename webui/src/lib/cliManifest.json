@@ -3885,6 +3885,177 @@
   {
    "path": [
     "driver",
+    "access",
+    "allow"
+   ],
+   "help": "Let AGENT use a mount.",
+   "params": [
+    {
+     "name": "agent",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "mount",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--mount",
+     "help": "A mount's name, label (team=vision), path, av:// address or a pattern."
+    },
+    {
+     "name": "mode",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--mode",
+     "help": "Allow up to this; deny from this on. Default: everything.",
+     "choices": [
+      "read-only",
+      "overlay",
+      "commit"
+     ]
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "access",
+    "deny"
+   ],
+   "help": "Keep AGENT away from a mount.",
+   "params": [
+    {
+     "name": "agent",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "mount",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--mount",
+     "help": "A mount's name, label (team=vision), path, av:// address or a pattern."
+    },
+    {
+     "name": "mode",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--mode",
+     "help": "Allow up to this; deny from this on. Default: everything.",
+     "choices": [
+      "read-only",
+      "overlay",
+      "commit"
+     ]
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "access",
+    "list"
+   ],
+   "help": "List the rules.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "agent",
+    "create"
+   ],
+   "help": "Make an agent NAME.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "expires_days",
+     "kind": "option",
+     "type": "float",
+     "required": false,
+     "multiple": false,
+     "flag": "--expires-days",
+     "help": "The token stops working after this many days."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "agent",
+    "list"
+   ],
+   "help": "List the agents.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "agent",
+    "revoke"
+   ],
+   "help": "End the agent's token and remove its rules.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
     "cache",
     "clear"
    ],

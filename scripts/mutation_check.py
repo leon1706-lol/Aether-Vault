@@ -57,7 +57,7 @@ TARGETS: dict[str, tuple[str, ...]] = {
     "python/av_cli/core.py": ("tests/test_ignore_rules.py", "tests/test_formal_differential_ignore_rules.py"),
     "python/av_sdk/storage.py": ("tests/test_formal_differential_driver.py", "tests/driver/core/test_storage_contract.py"),
     **{f"packaging/aether-vault-driver/av_driver/rules/{name}.py": ("tests/test_formal_differential_driver.py", "tests/driver/formal")
-       for name in ("readplan", "hydration", "names", "lifecycle", "ipcauth", "config", "capability", "retry", "bandwidth", "admission", "coalesce", "eviction", "grants", "blocks", "verifylevel", "cacheindex", "protect", "hotcopy", "readahead", "mountstate", "overlay", "ovjournal", "gguflayout", "tensorview", "tune", "cpuplan", "history", "receipt", "checkpoint", "replay", "restorepoint", "safemode", "repair", "ring", "gpubatch", "swap", "save", "share", "layouts", "urls", "guarantee", "difftree", "provenance", "hints")},
+       for name in ("readplan", "hydration", "names", "lifecycle", "ipcauth", "config", "capability", "retry", "bandwidth", "admission", "coalesce", "eviction", "grants", "blocks", "verifylevel", "cacheindex", "protect", "hotcopy", "readahead", "mountstate", "overlay", "ovjournal", "gguflayout", "tensorview", "tune", "cpuplan", "history", "receipt", "checkpoint", "replay", "restorepoint", "safemode", "repair", "ring", "gpubatch", "swap", "save", "share", "layouts", "urls", "guarantee", "difftree", "provenance", "hints", "agents")},
 }
 # core.py is large; only its ignore-rule functions are in scope.
 ONLY_FUNCTIONS: dict[str, frozenset[str]] = {

@@ -1403,6 +1403,7 @@
    "dependents": "excluded:tested"
   },
   "av_driver.core.runtime": {
+   "_targets": "excluded:tested",
    "beat_path": "excluded:io",
    "clear_files": "excluded:tested",
    "detached": "excluded:io",
@@ -1623,6 +1624,9 @@
    "admit": "spec:DriverAdmission",
    "pick": "spec:DriverAdmission"
   },
+  "av_driver.rules.agents": {
+   "decide": "excluded:tested"
+  },
   "av_driver.rules.bandwidth": {
    "run": "spec:DriverBandwidth",
    "step": "spec:DriverBandwidth"
@@ -1829,6 +1833,22 @@
   "av_driver.rules.verifylevel": {
    "effective": "spec:DriverVerifyLevel",
    "must_verify": "spec:DriverVerifyLevel"
+  },
+  "av_driver.security.access": {
+   "_digest": "excluded:third-party",
+   "_load": "excluded:tested",
+   "_refuse_agents": "excluded:io",
+   "_save": "excluded:tested",
+   "allowed": "excluded:tested",
+   "audit_path": "excluded:io",
+   "create": "excluded:io",
+   "listing": "excluded:io",
+   "path": "excluded:io",
+   "require": "excluded:io",
+   "revoke": "excluded:tested",
+   "rules": "excluded:tested",
+   "set_rule": "excluded:tested",
+   "who": "excluded:io"
   },
   "av_driver.tune.jobs": {
    "checksums": "excluded:io",
