@@ -47,9 +47,9 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 **Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-24)
 
-**Problem:** libfuse 3.17 ships `libfuse3.so.4`, so mounting was refused as "no filesystem driver"; a dead runtime that its long-lived starter had not reaped still counted as running; and GPU sharing failed where the socket path exceeded 108 bytes. Found by the first full Linux run, before release.
+**Problem:** libfuse 3.17 ships `libfuse3.so.4`, so mounting was refused as "no filesystem driver"; a dead runtime that its long-lived starter had not reaped still counted as running; and GPU sharing and model sessions failed where the socket path exceeded 108 bytes. Found by the first full Linux run, before release.
 **Fix:** Any libfuse 3 version is found, the starter reaps the runtime it spawned, and a deep Driver folder gets a private short socket folder.
-**Verification:** Full `tests/driver` and `scripts/driver_soak.py` in a Debian container; `tests/driver/core/test_capabilities.py`, `test_runtime.py`, `accel/test_sharing.py`.
+**Verification:** Full `tests/driver` and `scripts/driver_soak.py` in a Debian container; `tests/driver/core/test_capabilities.py`, `test_runtime.py`, `accel/test_sharing.py`, `accel/test_control.py`.
 
 ---
 

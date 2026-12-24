@@ -12,7 +12,7 @@ from multiprocessing.connection import Client, Listener
 from pathlib import Path
 from typing import Any
 
-from av_driver.accel.sharing import secret
+from av_driver.accel.sharing import secret, socket_path
 from av_driver.core.files import atomic_write_json, driver_home
 from av_driver.core.runtime import pid_alive
 from av_driver.errors import DriverError
@@ -38,7 +38,7 @@ def _address(name: str) -> str:
     key = hashlib.sha256(f"{driver_home()}|{name}|{os.getpid()}".encode()).hexdigest()[:24]
     if sys.platform == "win32":
         return rf"\\.\pipe\av-driver-model-{key}"
-    return str(_folder() / f"{key}.sock")
+    return socket_path("models", key)
 
 
 def sessions() -> list[dict[str, Any]]:

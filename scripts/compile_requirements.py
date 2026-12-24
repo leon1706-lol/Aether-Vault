@@ -30,6 +30,8 @@ LITE_ONLY = ("lite", "lock-lite", "csi")
 # What AV Driver needs on top of AV Lite (it is not on the index, so its requirements are named here).
 _FUSE = ("mfusepy>=3.1,<4; sys_platform != 'win32'",)
 _CONTAINER = ("grpcio>=1.60", "protobuf>=4.25")
+# What the Driver's integrations are tested with, so that none of them is skipped where coverage is measured.
+_INTEGRATIONS = ("torch>=2.9", "safetensors>=0.4", "fsspec>=2024.2", "datasets>=3", "webdataset>=0.2")
 
 PROFILES: dict[str, tuple[tuple[str, ...] | None, tuple[str, ...]]] = {
     "build": ((), ("setuptools>=70.1", "setuptools-scm>=8", "pybind11>=3.0.0", "wheel")),
@@ -46,6 +48,7 @@ PROFILES: dict[str, tuple[tuple[str, ...] | None, tuple[str, ...]]] = {
     "dev-sci": (("dev", "sci"), ()),
     "dev-all": (("dev", "watch", "sci", "math", "quant", "sign", "sso", "ask", "s3", "azure"), _FUSE + _CONTAINER),
     "dev-bench": (("dev", "benchmarks", "sign"), ()),
+    "dev-driver": (("dev", "watch", "sci", "math", "quant", "sign", "sso", "ask", "s3", "azure", "lightning", "transformers"), _FUSE + _CONTAINER + _INTEGRATIONS),
     "dev-plugins": (("dev", "lightning", "transformers", "mlflow", "pytorch", "sign", "ask", "s3", "azure"), ()),
     "engine": (("sso", "saml", "sign", "s3", "azure"), _FUSE),
     "csi": ((), _FUSE + _CONTAINER),  # the image of the Kubernetes driver and of the container helper
@@ -71,11 +74,12 @@ def source_digest(profile: str) -> str:
 
 
 # Tool sets whose pinned versions need a newer interpreter than the product floor.
-PYTHON_FLOOR = {"docs": "3.12", "fuzz": "3.11", "dev-bench": "3.11", "tools-security": "3.11", "dev-plugins": "3.12", "engine": "3.12", "csi": "3.12"}
+PYTHON_FLOOR = {"docs": "3.12", "fuzz": "3.11", "dev-bench": "3.11", "tools-security": "3.11", "dev-plugins": "3.12", "dev-driver": "3.14", "engine": "3.12", "csi": "3.12"}
 
 # Profiles resolved for one platform instead of universally: the CPU torch wheels exist only for it.
 PLATFORM_PROFILES = {
     "dev-plugins": ["--python-platform", "x86_64-manylinux_2_28", "--extra-index-url", "https://download.pytorch.org/whl/cpu", "--index-strategy", "unsafe-best-match"],
+    "dev-driver": ["--python-platform", "x86_64-manylinux_2_28", "--extra-index-url", "https://download.pytorch.org/whl/cpu", "--index-strategy", "unsafe-best-match"],
     "engine": ["--python-platform", "x86_64-manylinux_2_28"],
     "csi": ["--python-platform", "x86_64-manylinux_2_28"],
 }

@@ -52,7 +52,12 @@ def address_of(spec: dict[str, Any]) -> str:
     key = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:24]
     if sys.platform == "win32":
         return rf"\\.\pipe\av-driver-share-{hashlib.sha256(str(driver_home()).encode()).hexdigest()[:8]}-{key}"
-    folder = driver_home() / "share"
+    return socket_path("share", key)
+
+
+def socket_path(kind: str, key: str) -> str:
+    """Where a local socket of the Driver folder's `kind` goes; POSIX only."""
+    folder = driver_home() / kind
     if len(os.fsencode(folder / f"{key}.sock")) > SOCKET_PATH:
         folder = _short_folder()
     folder.mkdir(parents=True, exist_ok=True, mode=0o700)

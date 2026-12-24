@@ -1,0 +1,20 @@
+# Coverage for the Driver jobs. Filesystem callbacks run on threads that Dokany and FUSE start; only the
+# sys.monitoring core sees those, and it refuses the greenlet setting of pyproject.toml.
+[run]
+core = sysmon
+source =
+    python
+    scripts
+    packaging/aether-vault-driver/av_driver
+branch = true
+concurrency = thread
+parallel = true
+relative_files = true
+patch = subprocess
+omit =
+    python/av_server/migrations/versions/*
+    python/av_cli/_version.py
+    *_version.py
+    *_pb2.py
+    *_pb2_grpc.py
+    */__pycache__/*

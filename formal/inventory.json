@@ -1268,6 +1268,7 @@
    "main": "excluded:io",
    "open_shared": "excluded:io",
    "secret": "excluded:io",
+   "socket_path": "excluded:io",
    "spec_of": "excluded:io",
    "start_owner": "excluded:io"
   },

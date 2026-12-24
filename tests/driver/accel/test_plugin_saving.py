@@ -59,7 +59,8 @@ class Recorder:
 
 
 def test_the_lightning_callback_saves_every_n_steps(monkeypatch):
-    lightning = pytest.importorskip("av_plugins.lightning")
+    pytest.importorskip("lightning")
+    from av_plugins import lightning
     monkeypatch.setattr(lightning, "GpuSaver", Recorder)
     with pytest.raises(ValueError):
         lightning.AetherVaultGpuCallback("m", every_n_steps=0)
@@ -78,7 +79,8 @@ def test_the_lightning_callback_saves_every_n_steps(monkeypatch):
 
 
 def test_the_transformers_callback_saves_every_n_steps(monkeypatch):
-    plugin = pytest.importorskip("av_plugins.transformers")
+    pytest.importorskip("transformers")
+    from av_plugins import transformers as plugin
     monkeypatch.setattr(plugin, "GpuSaver", Recorder)
     with pytest.raises(ValueError):
         plugin.AetherVaultGpuTrainerCallback("m", every_n_steps=0)
