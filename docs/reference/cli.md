@@ -2069,6 +2069,7 @@ Commands:
   disable       Disable the named modules, or all of AV Driver without names.
   doctor        Check this machine in seven areas (repository, remote, permissions, cache,...
   enable        Enable AV Driver, or only the named modules.
+  explorer      Entries in the file manager's right-click menu (opt-in, only for you).
   hardware      Show this machine's processor, memory and graphics card, and what AV Driver...
   install       Install AV Driver.
   learn         Fetch ahead what a workload read last time.
@@ -2297,6 +2298,63 @@ Edition: AV Lite
 Usage: av driver enable [OPTIONS] [MODULES]...
 
   Enable AV Driver, or only the named modules. Without names: core io security cache data.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver explorer`
+
+Edition: AV Lite
+
+```text
+Usage: av driver explorer [OPTIONS] COMMAND [ARGS]...
+
+  Entries in the file manager's right-click menu (opt-in, only for you).
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  install  Add "Mount this version", "Show differences" and "Unmount" to folders.
+  remove   Take the entries away again.
+  run      What a menu entry runs.
+```
+
+#### `av driver explorer install`
+
+Edition: AV Lite
+
+```text
+Usage: av driver explorer install [OPTIONS]
+
+  Add "Mount this version", "Show differences" and "Unmount" to folders.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver explorer remove`
+
+Edition: AV Lite
+
+```text
+Usage: av driver explorer remove [OPTIONS]
+
+  Take the entries away again.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver explorer run`
+
+Edition: AV Lite
+
+```text
+Usage: av driver explorer run [OPTIONS] {mount|differences|unmount} PATH
+
+  What a menu entry runs. It waits for Enter, so that the window can be read.
 
 Options:
   --help  Show this message and exit.
@@ -2957,6 +3015,7 @@ Commands:
   restore-point  Earlier states of an editable folder: a mount in overlay or checkpoint mode.
   status         Show one mount, or all of them.
   unmount        Unmount a mount (by path, name or id).
+  why            Explain the last slow reads of a mounted file.
 ```
 
 ### `av fs commit`
@@ -3156,6 +3215,19 @@ Usage: av fs unmount [OPTIONS] TARGET
 Options:
   --discard  Drop overlay changes that were not committed.
   --help     Show this message and exit.
+```
+
+### `av fs why`
+
+Edition: AV Lite
+
+```text
+Usage: av fs why [OPTIONS] FILE
+
+  Explain the last slow reads of a mounted file.
+
+Options:
+  --help  Show this message and exit.
 ```
 
 ## `av fsck`

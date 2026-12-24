@@ -13,6 +13,7 @@ from typing import Any
 from av_driver import driver_version
 from av_driver.core import config as config_mod
 from av_driver.core import autostart, ipc
+from av_driver.core import explorer as explorer_mod
 from av_driver.core import modules as catalogue
 from av_driver.core import runtime as runtime_mod
 from av_driver.core import safemode as safemode_mod
@@ -81,6 +82,7 @@ def uninstall(purge_cache: bool = False) -> dict[str, Any]:
 
     runtime_mod.stop_runtime()
     autostart.remove()
+    explorer_mod.remove()
     state_mod.uninstall()
     home = driver_home()
     removed = []
@@ -117,6 +119,8 @@ def switch_off() -> dict[str, Any]:
     """Off means off: the switch is written first, so nothing can start again, then the runtime is ended."""
     state_mod.switch_off()
     runtime_mod.stop_runtime()
+    autostart.remove()  # both come back with `on`
+    explorer_mod.remove(forget=False)
     return status()
 
 
@@ -156,7 +160,17 @@ def logs(lines: int = 50) -> list[str]:
 
 def switch_on() -> dict[str, Any]:
     state_mod.switch_on()
+    if config_mod.effective_settings(config_mod.load()).get("start_at_login"):
+        autostart.enable()
+    explorer_mod.restore()
     return status()
+
+
+def explorer(action: str) -> dict[str, Any]:
+    """The file manager's menu entries: `install` or `remove`. Opt-in."""
+    if action == "install":
+        return {"installed": True, "entries": explorer_mod.install()}
+    return {"installed": False, "removed": explorer_mod.remove()}
 
 
 def configure(profile: str | None = None, sets: dict[str, str] | None = None) -> dict[str, Any]:
@@ -403,6 +417,16 @@ def overlay_commit(target: str, message: str, branch: str | None = None, push: b
 
 def overlay_discard(target: str) -> dict[str, Any]:
     return dict(_call("discard", {"target": target}))
+
+
+def why(path: str) -> dict[str, Any]:
+    """Why reading the mounted file at `path` was slow. Asking reads nothing."""
+    wanted = Path(os.path.abspath(path))
+    for mounted in mounts():
+        point = Path(mounted["path"])
+        if point in wanted.parents:
+            return dict(_call("why", {"target": mounted["id"], "file": wanted.relative_to(point).as_posix()}))
+    raise DriverError("not_found", f"'{path}' is not a file in a mounted folder")
 
 
 def restore_points(target: str, action: str = "list", number: int = 0) -> dict[str, Any]:

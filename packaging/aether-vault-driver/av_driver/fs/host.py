@@ -5,13 +5,14 @@ numbers. Every byte returned was verified by the cache layer first; nothing here
 from __future__ import annotations
 
 import threading
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
 from av_driver.cache.ranged import RangedReader
 from av_driver.cache.service import ObjectService
 from av_driver.errors import DriverError
-from av_driver.fs import learn
+from av_driver.fs import learn, why
 from av_driver.fs.receipts import Receipt
 from av_driver.fs.tree import DIR, FILE, Node, Tree
 from av_driver.rules import mountstate, readplan
@@ -38,6 +39,7 @@ class MountHost:
         self.snapshot, self.service, self.ranged = snapshot, service, ranged
         self.receipt: Receipt | None = None
         self.trace: learn.Trace | None = None
+        self.times: dict[str, why.FileTimes] = {}
         self.tree = Tree.from_snapshot(snapshot)
         self.state = mountstate.ACTIVE
         self._lock = threading.Lock()
@@ -137,6 +139,7 @@ class MountHost:
     def _read(self, entry: FileEntry, offset: int, length: int) -> bytes:
         if offset >= entry.size or length == 0:
             return b""
+        started = time.perf_counter()
         pieces = entry.pieces
         out = bytearray()
         for index, start, count in readplan.plan_read([p.size for p in pieces], offset, length):
@@ -147,6 +150,7 @@ class MountHost:
                 out += self.ranged.read(piece.digest, piece.size, start, count, entry.blocks, 0)
             else:
                 out += self.service.read(piece.digest, piece.size, start, count)
+        self.times.setdefault(entry.path, why.FileTimes()).note(started, time.perf_counter(), len(out))
         return bytes(out)
 
     # -- writing: refused on a plain mount, implemented by the overlay -----------------------------------------------

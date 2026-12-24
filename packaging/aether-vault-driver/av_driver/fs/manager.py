@@ -25,6 +25,7 @@ from av_driver.fs.adapters import Adapter, default_adapter
 from av_driver.fs.history import HistoryHost
 from av_driver.fs.host import MountHost
 from av_driver.fs.overlay import POINT_EVERY, Overlay
+from av_driver.fs import why as explain_mod
 from av_driver.fs.receipts import Receipt
 from av_driver.io.engine import Engine
 from av_driver.rules import admission
@@ -314,6 +315,15 @@ class MountManager:
                 except (DriverError, OSError) as error:  # a full disk must not take the mount down
                     mounted.host.last_point = now
                     print(f"restore point for {mounted.record['path']}: {error}", file=sys.stderr)
+
+    def why(self, key: str, file: str) -> dict[str, Any]:
+        """Why reading `file` of this mount was slow."""
+        mounted = self._find(key)
+        entry = mounted.host.snapshot.files.get(file)
+        if entry is None:
+            raise DriverError("not_found", f"'{file}' is not a file of that version")
+        return explain_mod.explain(entry, mounted.host.times.get(file), list(mounted.engine.recent),
+                                   str(mounted.record.get("repo", "")).startswith(("http:", "https:")))
 
     def busy(self) -> bool:
         """Some program has a file of a mount open: background work waits."""

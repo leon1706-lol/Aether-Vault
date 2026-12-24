@@ -18,7 +18,7 @@ INTERVAL = 1.0
 
 
 def alive(pid: int) -> bool:
-    if sys.platform == "win32":
+    if sys.platform == "win32":  # pragma: no cover - the combined run is on Linux; the Driver tests cover it on Windows
         import ctypes
 
         kernel = ctypes.windll.kernel32

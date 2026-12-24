@@ -4252,6 +4252,68 @@
   {
    "path": [
     "driver",
+    "explorer",
+    "install"
+   ],
+   "help": "Add \"Mount this version\", \"Show differences\" and \"Unmount\" to folders.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "explorer",
+    "remove"
+   ],
+   "help": "Take the entries away again.",
+   "params": [],
+   "destructive": true,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "explorer",
+    "run"
+   ],
+   "help": "What a menu entry runs.",
+   "params": [
+    {
+     "name": "action",
+     "kind": "argument",
+     "type": "choice",
+     "required": true,
+     "multiple": false,
+     "choices": [
+      "mount",
+      "differences",
+      "unmount"
+     ]
+    },
+    {
+     "name": "path",
+     "kind": "argument",
+     "type": "path",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
     "hardware"
    ],
    "help": "Show this machine's processor, memory and graphics card, and what AV Driver uses them for.",
@@ -5730,6 +5792,27 @@
      "multiple": false,
      "flag": "--discard",
      "help": "Drop overlay changes that were not committed."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "fs",
+    "why"
+   ],
+   "help": "Explain the last slow reads of a mounted file.",
+   "params": [
+    {
+     "name": "file",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
     }
    ],
    "destructive": false,

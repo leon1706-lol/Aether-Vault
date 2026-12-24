@@ -148,13 +148,17 @@ class Runtime:
         def restore(params: dict[str, Any]) -> dict[str, Any]:
             return self.manager.restore_points(str(params["target"]), str(params.get("action", "list")), int(params.get("number", 0)))
 
+        def why(params: dict[str, Any]) -> dict[str, Any]:
+            return self.manager.why(str(params["target"]), str(params["file"]))
+
         def mounts(_: dict[str, Any]) -> dict[str, Any]:
             return {"mounts": self.manager.listing()}
 
         return {"ping": ipc.Method(ping, 5, True), "info": ipc.Method(info, 5, True), "shutdown": ipc.Method(shutdown, 5, False),
                 "mount": ipc.Method(mount, 120, False), "unmount": ipc.Method(unmount, 60, False), "mounts": ipc.Method(mounts, 5, True),
                 "diff": ipc.Method(diff, 30, False), "commit": ipc.Method(commit, 600, False), "discard": ipc.Method(discard, 30, False),
-                "receipt": ipc.Method(receipt, 30, False), "restore": ipc.Method(restore, 120, False)}
+                "receipt": ipc.Method(receipt, 30, False), "restore": ipc.Method(restore, 120, False),
+                "why": ipc.Method(why, 30, True)}
 
     def run(self) -> int:
         if not state.may_start():
@@ -282,7 +286,7 @@ def start_watchdog() -> subprocess.Popen[bytes]:
 
 
 def detached() -> dict[str, Any]:
-    if sys.platform == "win32":
+    if sys.platform == "win32":  # pragma: no cover - the combined run is on Linux; the Driver tests cover it on Windows
         return {"creationflags": 0x00000008 | 0x00000200 | 0x08000000}  # DETACHED_PROCESS | NEW_PROCESS_GROUP | NO_WINDOW
     return {"start_new_session": True}
 

@@ -3,6 +3,7 @@
 All click definitions live here so that help, docs and the CLI manifest are the same with or without the Driver
 installed; the logic is imported lazily from `av_driver`."""
 import importlib.util
+import os
 import subprocess
 import sys
 
@@ -163,7 +164,12 @@ def driver_off(free_cache: bool) -> None:
     """Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av driver on'."""
     api = require_driver()
     data = _guard(api.switch_off)
-    _show(data, "driver off", ["AV Driver is off. It uses no memory and starts nothing until you run: av driver on"])
+    lines = ["AV Driver is off. It uses no memory and starts nothing until you run: av driver on"]
+    if free_cache:
+        freed = _guard(api.cache_clear)
+        data = {**data, "freed_bytes": freed["freed_bytes"]}
+        lines.append(f"Freed {freed['freed_bytes']} bytes of disk cache.")
+    _show(data, "driver off", lines)
 
 
 @driver.command("on")
@@ -388,6 +394,50 @@ def driver_learn(action: str) -> None:
     if data.get("off_reason"):
         lines.append(f"It switched itself off: {data['off_reason']}.")
     _show(data, "driver learn", lines)
+
+
+@driver.group("explorer")
+def driver_explorer() -> None:
+    """Entries in the file manager's right-click menu (opt-in, only for you)."""
+
+
+@driver_explorer.command("install")
+def driver_explorer_install() -> None:
+    """Add "Mount this version", "Show differences" and "Unmount" to folders."""
+    data = _guard(lambda: require_driver().explorer("install"))
+    _show(data, "driver explorer install", [f"Added {len(data['entries'])} menu entries. On Windows 11 they are under 'Show more options'."])
+
+
+@driver_explorer.command("remove")
+def driver_explorer_remove() -> None:
+    """Take the entries away again."""
+    data = _guard(lambda: require_driver().explorer("remove"))
+    _show(data, "driver explorer remove", [f"Removed {data['removed']} menu entries."])
+
+
+@driver_explorer.command("run")
+@click.argument("action", type=click.Choice(["mount", "differences", "unmount"]))
+@click.argument("path", type=click.Path(path_type=str))
+def driver_explorer_run(action: str, path: str) -> None:
+    """What a menu entry runs. It waits for Enter, so that the window can be read."""
+    api = require_driver()
+    target = os.path.abspath(path)
+    try:
+        if action == "mount":
+            view = target.rstrip("\\/") + "-view"
+            os.makedirs(view, exist_ok=True)
+            data = _guard(lambda: api.mount(view, repo_root=target, repo=target))
+            _show(data, "driver explorer run", [f"Mounted {target} at {view}"])
+        elif action == "differences":
+            changes = _guard(lambda: api.overlay_diff(target))
+            lines = [f"{kind}: {name}" for kind, names in changes.items() for name in names]
+            _show(changes, "driver explorer run", lines or ["Nothing changed."])
+        else:
+            data = _guard(lambda: api.unmount(target))
+            _show(data, "driver explorer run", [f"Unmounted {target}"])
+    finally:
+        if current_output_mode() != "json":
+            click.pause("Press any key to close...")
 
 
 @driver.group("repair")

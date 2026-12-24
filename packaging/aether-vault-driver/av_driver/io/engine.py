@@ -9,6 +9,7 @@ import os
 import random
 import threading
 import time
+from collections import deque
 from collections.abc import Callable
 from concurrent.futures import CancelledError, Future
 from dataclasses import dataclass, field
@@ -23,6 +24,7 @@ from av_sdk.storage import CancelToken, ObjectSource, StorageError
 
 RETRY_ATTEMPTS, RETRY_BASE_MS, RETRY_CAP_MS, RETRY_TOTAL_MS = 5, 250, 8000, 60000
 BLOCK = 1 << 20
+RECENT = 500
 
 
 def status_of(error: BaseException) -> int:
@@ -44,6 +46,9 @@ class Job:
     token: CancelToken = field(default_factory=CancelToken)
     state: tuple[int, bool] = coalesce.INIT
     running: bool = False
+    asked: float = 0.0
+    waited: float = 0.0
+    checking: float = 0.0
 
 
 class Engine:
@@ -54,6 +59,7 @@ class Engine:
         self.workers, self.inflight_limit = max(1, workers), inflight_bytes
         self.limiter = Limiter(bytes_per_second, clock=clock, sleep=sleep)
         self.stats = Stats()
+        self.recent: deque[dict[str, Any]] = deque(maxlen=RECENT)  # what was fetched lately and where its time went
         self._sleep = sleep
         self._jitter = jitter or (lambda ceiling: random.uniform(0, ceiling))
         self._cond = threading.Condition()
@@ -78,7 +84,7 @@ class Engine:
             job = self._jobs.get(digest)
             if job is None:
                 self._seq += 1
-                job = Job(digest, size, cls, self._seq)
+                job = Job(digest, size, cls, self._seq, asked=time.monotonic())
                 self._jobs[digest] = job
             job.state, effect = coalesce.step(job.state, "join")
             job.waiters.append(future)
@@ -169,6 +175,7 @@ class Engine:
                         self._queue.remove(job)
                         self._busy.add(job.digest)
                         job.running = True
+                        job.waited = time.monotonic() - job.asked
                         self._running += 1
                         self._inflight += job.size
                         return job
@@ -183,6 +190,7 @@ class Engine:
             self.stats.add("started")
             error: BaseException | None = None
             path: Path | None = None
+            started = time.monotonic()
             try:
                 path = self._transfer(job)
             except BaseException as exc:  # reported to every waiter below
@@ -204,6 +212,10 @@ class Engine:
                     else:
                         future.set_exception(error)
                 self.stats.add("finished" if error is None else "failed")
+                if error is None:
+                    self.recent.append({"digest": job.digest, "bytes": job.size, "waited": job.waited, "checking": job.checking,
+                                        "fetching": max(0.0, time.monotonic() - started - job.checking),
+                                        "compressed": self._compressed(job.digest)})
                 self._cond.notify_all()
 
     def _transfer(self, job: Job) -> Path:
@@ -236,6 +248,14 @@ class Engine:
             if job.token.cancelled:
                 raise StorageError("validation", "the operation was cancelled", "cancelled")
 
+    def _compressed(self, digest: str) -> bool:
+        """A local object that is not stored as its raw bytes was unpacked on the way."""
+        raw = getattr(self.source, "raw_path_or_none", None)
+        try:
+            return raw is not None and raw(digest) is None
+        except (StorageError, OSError):
+            return False
+
     def _part(self, job: Job) -> Path:
         return self.dest_dir / (job.digest + ".part")
 
@@ -259,7 +279,9 @@ class Engine:
             for block in self.source.read(job.digest, have, None, job.token):
                 if not self.limiter.acquire(len(block), lambda: job.token.cancelled):
                     job.token.check()
+                before = time.perf_counter()
                 h.update(block)
+                job.checking += time.perf_counter() - before
                 out.write(block)
                 self.stats.add("bytes", len(block))
             out.flush()

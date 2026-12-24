@@ -206,6 +206,19 @@ def fs_commit(target, message, branch, push, allow_open) -> None:
     _show(data, "fs commit", [f"[{data['commit'][:7]}] {message}  ->  {data['branch']}"])
 
 
+@fs.command("why")
+@click.argument("file")
+def fs_why(file: str) -> None:
+    """Explain the last slow reads of a mounted file."""
+    api = require_driver()
+    data = _guard(lambda: api.why(file))
+    lines = [f"{data['file']}: {data['reads']} reads, {data['bytes']} bytes, {data['serving_seconds']} s spent answering them, "
+             f"{data['fetched_parts']} parts had to be fetched."]
+    lines += [f"  {cause}: {seconds} s" for cause, seconds in data["seconds"].items()]
+    lines.append(f"Mostly: {data['cause']}. {data['advice']}")
+    _show(data, "fs why", lines)
+
+
 @fs.group("restore-point")
 def fs_restore_point() -> None:
     """Earlier states of an editable folder: a mount in overlay or checkpoint mode. They stay on this PC."""

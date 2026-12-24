@@ -1164,6 +1164,7 @@
    "disable": "excluded:tested",
    "doctor": "excluded:tested",
    "enable": "excluded:tested",
+   "explorer": "excluded:tested",
    "filesystem_drivers": "excluded:io",
    "hardware": "excluded:tested",
    "install": "excluded:tested",
@@ -1190,7 +1191,8 @@
    "switch_on": "excluded:tested",
    "uninstall": "excluded:io",
    "unmount": "excluded:io",
-   "verify_receipt": "excluded:io"
+   "verify_receipt": "excluded:io",
+   "why": "excluded:io"
   },
   "av_driver.cache.hydrate": {
    "hydrate_local": "excluded:io"
@@ -1242,6 +1244,20 @@
    "load": "excluded:tested",
    "save": "excluded:tested",
    "validate": "excluded:tested"
+  },
+  "av_driver.core.explorer": {
+   "_create": "excluded:io",
+   "_wanted_path": "excluded:io",
+   "command": "excluded:io",
+   "install": "excluded:tested",
+   "nautilus_dir": "excluded:io",
+   "remove": "excluded:io",
+   "restore": "excluded:tested",
+   "script": "excluded:tested",
+   "services_dir": "excluded:io",
+   "wanted": "excluded:tested",
+   "windows_command": "excluded:io",
+   "workflow": "excluded:tested"
   },
   "av_driver.core.files": {
    "atomic_write_json": "excluded:io",
@@ -1416,6 +1432,9 @@
    "run_pass": "excluded:io",
    "set_on": "excluded:tested",
    "status": "excluded:tested"
+  },
+  "av_driver.fs.why": {
+   "explain": "excluded:tested"
   },
   "av_driver.io.cli_bridge": {
    "download": "excluded:io"

@@ -33,3 +33,11 @@ def no_real_registry(monkeypatch):
 
     for module in (core, cmd_repo, cmd_sync):  # the commands bound the name at import
         monkeypatch.setattr(module, "_init_repo_structure", isolated)
+
+
+@pytest.fixture(autouse=True)
+def harmless_menu_key(monkeypatch):
+    """File manager entries of the tests go to a registry key of their own."""
+    from av_driver.core import explorer
+
+    monkeypatch.setattr(explorer, "CLASSES", r"Software\AetherVaultTests\Classes")
