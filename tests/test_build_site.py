@@ -289,7 +289,7 @@ def test_hero_has_one_fixed_link_per_os_and_only_windows_is_visible_without_scri
 
 # --- AV Lite (v1.14.0) -------------------------------------------------------------------------------------------
 
-LITE_HEADINGS = ["What is AV Lite?", "Who is it for?", "What can I do with it?", "How is it different from AV Main?"]
+LITE_HEADINGS = ["What is AV Lite?", "Who is it for?", "What can I do with it?", "How is it different from AV Main?", "And with AV Driver?"]
 
 
 @pytest.fixture(scope="module")
@@ -303,7 +303,8 @@ def built(tmp_path_factory):
 def test_download_section_offers_the_three_packages_lite_first(live):
     hero, section = site.download_parts(live)
     commands = re.findall(r'data-copy="(pip install [^"]*)"', section)
-    assert [c.replace("&quot;", '"') for c in commands] == [o["command"] for o in site.INSTALL["options"]]
+    offered = [*site.INSTALL["options"], *site.INSTALL["addons"]]
+    assert [c.replace("&quot;", '"') for c in commands] == [o["command"] for o in offered]
     assert section.index("Recommended") < section.index("AV Lite + AV Main")
     assert "Upgrading from 1.13 or older?" in section and "AV Main: run your own registry" in section
     assert ("releases/latest/download" in section) is live
@@ -325,7 +326,8 @@ def test_navigation_and_footer_on_every_page(built):
     for name, page in built.items():
         nav, footer = page.split("<footer>")
         for part in (nav, footer):
-            assert 'href="index.html">Home</a><a href="lite.html">AV Lite</a>' in part, name
+            assert 'href="index.html">Home</a>' in part and 'href="lite.html">AV Lite' in part, name
+            assert 'href="driver.html">AV Driver' in part, name
 
 
 def test_homepage_has_the_lite_section_and_faq(built):
@@ -381,3 +383,13 @@ def test_the_product_is_only_ever_called_av_lite(built):
     for name, page in built.items():
         if name not in ("changelog.html", "problems.html"):
             assert not re.search(r"Aether Lite|Lite Edition|AV-Lite", page), name
+
+
+def test_the_driver_page_and_table(built):
+    page = built["driver.html"]
+    assert "Your vault, as a folder." in page and "{{" not in page
+    for name in ("driver.html", "lite.html", "pricing.html"):
+        table = re.search(r'<table class="bench driver">.*?</table>', built[name], re.S).group(0)
+        rows = re.findall(r"<tr><th scope=row>(.*?)</th><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>", table)
+        assert rows == [tuple(row) for row in site.editions.DRIVER_TABLE]
+    assert "open source and not a separate subscription" in page and "AV Driver: open any version" in built["index.html"]

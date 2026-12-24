@@ -70,6 +70,19 @@ EDITION_TABLE = (
 )
 
 
+# What AV Driver adds: (capability, AV Lite, AV Main, either with AV Driver).
+DRIVER_TABLE = (
+    ("Versioning, immutable snapshots, remotes", "Included", "Included", "Unchanged"),
+    ("Open a version as a folder", "—", "—", "Included"),
+    ("Download only what is read", "Layers on request", "Layers on request", "On every read"),
+    ("Verified cache shared by repositories", "—", "—", "Included"),
+    ("Load models into graphics memory", "—", "—", "Included"),
+    ("Containers", "—", "—", "Included"),
+    ("Kubernetes volumes with per-pod credentials", "—", "—", "With AV Main"),
+    ("Company rules for mounts", "—", "—", "With AV Main"),
+)
+
+
 @functools.lru_cache(maxsize=1)
 def main_installed() -> bool:
     """Whether the `aether-vault` distribution (its `av_main` marker) is importable."""

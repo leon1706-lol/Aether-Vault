@@ -1,7 +1,7 @@
 <main>
 <section class="hero"><div class="wrap">
   <a class="pill reveal" href="{{repo}}/releases/latest"><b>{{version}}</b> — out now</a>
-  <a class="pill reveal" href="lite.html"><b>New</b> — AV Lite: the lightweight way in</a>
+  <a class="pill reveal" href="driver.html"><b>New</b> — AV Driver: open any version as a folder</a>
   <h1 class="reveal" style="margin-top:1.5rem"><span class="l1">Version control for</span>
     <span class="l2"><span data-typewriter='["model checkpoints","datasets","training runs","autonomous agents"]'>model checkpoints</span><span class="cursor"></span></span></h1>
   <p class="lead reveal">Content-addressed storage for ML artifacts. {{hashing}} faster hashing than Git LFS, {{storage}} less storage across fine-tunes, and pushes that wait for the network instead of failing.</p>
@@ -83,6 +83,9 @@
   <div class="feature reveal"><div class="text"><p class="eyebrow">04 · Reproducibility</p><h3>Replay any run, bit for bit.</h3><p class="muted">Environment snapshots, code provenance and a replay recipe travel with every commit.</p>
     <ul><li>Git remote, sha and dirty state captured</li><li>CUDA, GPU and package versions recorded</li><li><code>av handoff</code> writes a replay file</li><li>Signed commits, verifiable anywhere</li></ul></div>
     <div class="art" data-title="ci — replay"><b>$ av replay --execute --target venv .env-replay</b><br><span>environment rebuilt · recipe finished</span></div></div>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">05 · AV Driver</p><h3>Mount a version. Read only what you need.</h3><p class="muted">An optional part that shows any version as a folder, with a verified cache. <a href="driver.html">About AV Driver</a></p>
+    <ul><li>Any program reads it, nothing to change</li><li>Only what is read is downloaded</li><li>Off until you enable it</li></ul></div>
+    <div class="art" data-title="driver — mount"><b>$ av fs mount ./model --repo . --ref v1.2.0</b><br><span>./model shows v1.2.0, read-only</span></div></div>
 </div></section>
 
 <section id="teams"><div class="wrap">
@@ -112,6 +115,9 @@
 <section id="faq"><div class="wrap">
   <h2 class="reveal faq-title">FAQ</h2>
   <details><summary>What is AV Lite?</summary><p class="answer">The local-first edition of Aether Vault: versioning, deduplication, restore, integrity checks and a remote client, with no server, database or account. It uses the same repository format as AV Main, so it is a way in, not a trial.</p></details>
+  <details><summary>Do I need AV Driver?</summary><p class="answer">No. It comes with <code>pip install aether-vault</code> but stays off until you enable it. Use it when other programs should read versions as normal files. On AV Lite, add it with <code>aether-vault-lite[driver]</code>.</p></details>
+  <details><summary>Does it run in the background?</summary><p class="answer">Only while you use it. It stops by itself when nothing is mounted.</p></details>
+  <details><summary>Does AV Driver use memory while I play or work?</summary><p class="answer">No. When nothing is mounted, nothing runs. You can also switch it off completely.</p></details>
   <details><summary>Lite or Main?</summary><p class="answer">AV Lite is the local repository plus the remote client. AV Main adds the registry server, research tools, runs, policies and enterprise administration. The repository is the same either way. <a href="lite.html#compare">Compare them</a>.</p></details>
   <details><summary>Can I use a remote?</summary><p class="answer">Yes, with AV Lite too: <code>av remote add origin URL</code>, then push, pull, fetch or clone, against a hosted or a self-hosted registry. Hosting a registry needs AV Main.</p></details>
   <details><summary>Can I move from AV Lite to AV Main later?</summary><p class="answer">Yes. <code>av edition --set main</code> installs AV Main after you confirm, and <code>av upgrade check</code> reports what a repository needs. The <code>.av</code> directory, history, branches and tags stay as they are. <a href="docs/lite/upgrade-to-main/">Upgrade guide</a>.</p></details>

@@ -317,6 +317,8 @@ def fill_legal(text: str, legal: dict) -> tuple[str, list[str]]:
 
 DESCRIPTION = ("Content-addressed version control for model checkpoints, datasets and training runs. "
                "Start local with AV Lite, grow into AV Main. Works offline.")
+DRIVER_DESCRIPTION = ("AV Driver: open any version of your Aether Vault data as a folder, read only what you need, verified. "
+                      "An optional part of AV Lite and AV Main.")
 LITE_DESCRIPTION = ("AV Lite: local-first artifact version control for ML. No server, no account, same repository "
                     "format as AV Main.")
 
@@ -352,6 +354,7 @@ def install_cards() -> str:
         f'{copy_button(o["command"], primary=o["recommended"])}<p class="muted">{html.escape(o["note"])}</p></div>'
         for o in INSTALL["options"])
     return (f'<div class="dl install" data-stagger>{cards}</div>'
+            f'{addon_cards()}'
             f'<p class="muted">Python 3.10 to 3.14 on Windows, macOS and Linux. {html.escape(INSTALL["switchNote"])}</p>'
             f'<details><summary>Upgrading from 1.13 or older?</summary><p class="answer">'
             f'{html.escape(INSTALL["upgradeNote"])}</p></details>')
@@ -398,6 +401,19 @@ def edition_table() -> str:
                    for name, lite, main in editions.EDITION_TABLE)
     return ('<div class="scroll"><table class="bench editions"><thead><tr><th></th><th scope=col>AV Lite</th>'
             f'<th scope=col>AV Main</th></tr></thead><tbody>{body}</tbody></table></div>')
+
+
+def driver_table() -> str:
+    body = "".join(f"<tr><th scope=row>{html.escape(name)}</th><td>{lite}</td><td>{main}</td><td>{driver}</td></tr>"
+                   for name, lite, main, driver in editions.DRIVER_TABLE)
+    return ('<div class="scroll"><table class="bench driver"><thead><tr><th></th><th scope=col>AV Lite</th>'
+            f'<th scope=col>AV Main</th><th scope=col>With AV Driver</th></tr></thead><tbody>{body}</tbody></table></div>')
+
+
+def addon_cards() -> str:
+    """Optional parts on top of an edition."""
+    return "".join(f'<p>{copy_button(o["command"])} <span class="muted">{html.escape(o["label"])}: '
+                   f'{html.escape(o["note"])}</span></p>' for o in INSTALL["addons"])
 
 
 def page(template: str, **values: str) -> str:
@@ -449,13 +465,15 @@ def build(out: Path, root: Path = ROOT, version: str | None = None) -> list[str]
             clone=figures.get("clone", "—"), bench=render_bench(rows), hero_actions=hero,
             download_section=download_section, trial_note=trial_note(catalog), cloud_answer=cloud_answer, **common)),
         "lite.html": wrap("lite", "AV Lite — Aether-Vault", page(
-            read(templates / "lite.html"), edition_table=edition_table(),
+            read(templates / "lite.html"), edition_table=edition_table(), driver_table=driver_table(),
             lite_command=copy_button(INSTALL["options"][0]["command"], primary=True),
             main_only=str(len(editions.MAIN_COMMANDS)), **common), LITE_DESCRIPTION),
+        "driver.html": wrap("driver", "AV Driver — Aether-Vault", page(
+            read(templates / "driver.html"), driver_table=driver_table(), **common), DRIVER_DESCRIPTION),
         "pricing.html": wrap("pricing", "Pricing — Aether-Vault", page(
             read(templates / "pricing.html"), status_note=status_note, trial_note=trial_note(catalog),
             overage=money(catalog["plans"]["pro"]["overage_cents_per_gb"]), edition_table=edition_table(),
-            compare=render_compare(catalog), programs=render_programs(catalog), services=render_services(catalog),
+            compare=render_compare(catalog), driver_table=driver_table(), programs=render_programs(catalog), services=render_services(catalog),
             plans_json=json.dumps({"plans": catalog["plans"], "vat": {
                 "name": config["vat_example"]["name"], "basis_points": rate}}).replace("<", "\\u003c"),
             **{group: "".join(render_plan(i, catalog, config, rate) for i in ids) for group, ids in GROUPS.items()},

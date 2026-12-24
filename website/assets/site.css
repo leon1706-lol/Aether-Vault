@@ -264,3 +264,8 @@ details[open]>summary::after{transform:rotate(45deg);color:var(--accent)}
 .tagline{font:500 11px var(--font-mono);letter-spacing:.22em;text-transform:uppercase}
 .lockup{display:flex;flex-direction:column;gap:2px;line-height:1.15}
 .slogan{font:500 8.5px var(--font-mono);letter-spacing:.17em;text-transform:uppercase;color:var(--muted-fg);white-space:nowrap}
+.menu{position:relative}.menu summary{cursor:pointer;list-style:none}.menu summary::after{content:" ▾"}.menu summary:hover{color:var(--fg)}
+.menu>div{position:absolute;top:2rem;left:0;z-index:60;display:grid;width:19rem;padding:.4rem;border:1px solid var(--border);border-radius:1rem;background:var(--bg)}
+.nav .menu>div a{display:block;padding:.55rem .7rem;border-radius:.6rem;color:var(--fg)}.nav .menu>div a:hover{background:var(--card)}
+.menu small{display:block;color:var(--muted-fg)}.menu em{margin-left:.4rem;font-style:normal;font-size:11px;color:var(--accent)}
+@media(max-width:900px){.menu>div{position:static;width:auto;border:0;padding:0 0 0 .8rem}}

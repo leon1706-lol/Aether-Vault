@@ -1,0 +1,62 @@
+<main><div class="wrap">
+<div class="page-head"><p class="eyebrow">AV Driver · optional</p><h1>Your vault, as a folder.</h1></div>
+<p>Access Aether Vault data directly from your applications and workloads, without sacrificing versioning, integrity or control.</p>
+<p><a class="btn primary" href="#install">Install</a> <a class="btn" href="docs/driver/">Documentation</a></p>
+
+<h2>What is AV Driver?</h2>
+<p>An optional system layer for AV Lite and AV Main. It shows one version of a repository as an ordinary folder, so any program can read it, and it downloads only what is read.</p>
+
+<h2>Why does it exist?</h2>
+<p>Without it, a program gets data by downloading whole files first. A training job that needs a few layers or a few shards should not wait for all of it.</p>
+
+<h2>What does it add to Lite and Main?</h2>
+{{driver_table}}
+
+<h2>Folders that load on demand</h2>
+<p>Listing a mounted version downloads nothing. Reading fetches the pieces that are touched, checks them and keeps them. Versions stay pinned: a push or a moved branch changes nothing until you ask.</p>
+
+<h2>Fast paths and an intelligent cache</h2>
+<p>One scheduler for all reads, resumed downloads, a verified cache shared by your repositories, and fetching ahead from how a program reads. No speed is claimed here until a recorded benchmark shows it.</p>
+
+<h2>For ML and other workloads</h2>
+<div class="cards" data-stagger>
+  <div class="card"><h4>Switch versions in place</h4><p>A model on the graphics card changes to another version by loading only the tensors that differ.</p></div>
+  <div class="card"><h4>Save without stopping</h4><p>A checkpoint is copied, then written and committed while training continues.</p></div>
+  <div class="card"><h4>Your AI apps, unchanged</h4><p>Show a version as a Hugging Face cache, ComfyUI folders or an Ollama store.</p></div>
+  <div class="card"><h4>One model, many programs</h4><p>Programs of one user share one copy in graphics memory (Linux).</p></div>
+</div>
+
+<h2>Built for jobs and agents</h2>
+<div class="cards" data-stagger>
+  <div class="card"><h4>Tell it how you train</h4><p>Sequential, shard or random reading, so the right parts arrive first.</p></div>
+  <div class="card"><h4>Know where every byte came from</h4><p>Per file: commit, pieces and verification, with signed receipts.</p></div>
+  <div class="card"><h4>No surprises mid-job</h4><p>Everything downloaded and verified before the start, or a clear failure.</p></div>
+  <div class="card"><h4>See only what changed</h4><p>Two versions as old and new folders with a list of differences.</p></div>
+</div>
+
+<h2>Adapts to your hardware</h2>
+<p>It checks the processor and graphics card, uses only what passes its self-test and measures faster, and says why. NVIDIA is supported; AMD code is untested on real cards.</p>
+
+<h2>Security and snapshot consistency</h2>
+<p>Nothing is served before its hash matches the commit. Cached data is only given to a repository that may read it. The decision rules are proven in Lean 4; the proofs do not cover operating system calls or drivers.</p>
+
+<h2>Platforms</h2>
+<div class="scroll"><table class="bench"><thead><tr><th scope=col>System</th><th scope=col>Mounts through</th><th scope=col>State</th></tr></thead><tbody>
+<tr><td>Windows</td><td>Dokany, or the built-in Projected File System (read-only)</td><td>Tested</td></tr>
+<tr><td>Linux</td><td>FUSE; optional open kernel module</td><td>Tested</td></tr>
+<tr><td>macOS</td><td>macFUSE or FUSE-T</td><td>Preview</td></tr>
+<tr><td>Docker, Podman, Kubernetes</td><td>Bind, helper container, staged copies, CSI driver</td><td>Tested in CI</td></tr>
+</tbody></table></div>
+
+<h2 id="install">Install</h2>
+<p><code>pip install aether-vault</code> includes it. On AV Lite use <code>pip install "aether-vault-lite[driver]"</code>. It stays off until you run <code>av driver enable fs</code>. Mounting needs your system's filesystem driver, which <code>av driver install --filesystem</code> helps to add.</p>
+
+<h2>Does it use memory while I play or work?</h2>
+<p>No. When nothing is mounted, nothing runs. <code>av driver off</code> switches it off completely, and quiet mode keeps it out of the way of full-screen programs and battery power.</p>
+
+<h2>Licence and availability</h2>
+<p>The same licence as AV Lite and AV Main: source available under PolyForm Noncommercial 1.0.0, free for noncommercial use and for companies of up to 3 people; larger commercial use needs a licence, which every paid plan includes. It is not open source and not a separate subscription. The optional Linux kernel module is GPL-2.0. Hosted prices and support are on the <a href="pricing.html">pricing page</a>.</p>
+
+<h2>Limitations</h2>
+<p>macOS is a preview, the Windows filter driver is not released, and agent rules cannot stop a program of your own user from opening a mounted folder. <a href="docs/driver/limitations/">All limitations</a>.</p>
+</div></main>
