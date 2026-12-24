@@ -10,7 +10,7 @@ from av_driver.core.files import atomic_write_json, driver_home
 from av_driver.errors import DriverError
 
 PATTERNS = ("sequential", "shard", "random")
-KEYS = ("bandwidth_mbps", "cache_gb", "pattern")
+KEYS = ("bandwidth_mbps", "cache_gb", "pattern", "shards", "seed")
 _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 _UNITS = {"k": 10**3, "m": 10**6, "g": 10**9, "t": 10**12}
 _AMOUNT = re.compile(r"^(\d+(?:\.\d+)?)\s*([kmgt]?)(i?)(b?)(/s)?$", re.IGNORECASE)
@@ -60,6 +60,11 @@ def _checked(limits: dict[str, Any]) -> dict[str, Any]:
             raise DriverError("validation", f"{key} must be a number above 0")
     if limits.get("pattern") not in (None, *PATTERNS):
         raise DriverError("validation", f"pattern is one of: {', '.join(PATTERNS)}")
+    shards, seed = limits.get("shards"), limits.get("seed")
+    if shards is not None and (not isinstance(shards, str) or not 0 < len(shards) <= 200):
+        raise DriverError("validation", "shards is a pattern like 'data/*.tar'")
+    if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int) or seed < 0):
+        raise DriverError("validation", "seed is a whole number, 0 or more")
     return {k: v for k, v in limits.items() if v is not None}
 
 

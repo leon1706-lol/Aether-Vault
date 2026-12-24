@@ -2757,6 +2757,7 @@ Commands:
   list      List the workloads.
   register  Add the workload NAME, or replace its limits.
   remove    Remove the workload NAME.
+  train     Say how the workload NAME reads while training, so the right parts are fetched ahead.
 ```
 
 #### `av driver workload limits`
@@ -2817,6 +2818,25 @@ Usage: av driver workload remove [OPTIONS] NAME
 
 Options:
   --help  Show this message and exit.
+```
+
+#### `av driver workload train`
+
+Edition: AV Lite
+
+```text
+Usage: av driver workload train [OPTIONS] NAME
+
+  Say how the workload NAME reads while training, so the right parts are fetched ahead.
+
+Options:
+  --pattern [sequential|shard|random]
+                                  How training reads.  [required]
+  --mount TEXT                    Also tell this running mount.
+  --seed INTEGER RANGE            The shuffle seed, for the PyTorch prefetch sampler.  [x>=0]
+  --shards TEXT                   Which files are shards, like 'data/*.tar' (default: files beside
+                                  each other with one suffix).
+  --help                          Show this message and exit.
 ```
 
 ## `av edition`

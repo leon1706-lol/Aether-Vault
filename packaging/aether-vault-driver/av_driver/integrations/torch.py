@@ -5,11 +5,13 @@ same pinned commit for itself.
 """
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from typing import Any
 
-from torch.utils.data import Dataset, IterableDataset, get_worker_info
+from torch import Generator, randperm
+from torch.utils.data import Dataset, IterableDataset, Sampler, get_worker_info
 
+from av_driver.core import workloads
 from av_driver.data.dataset import Files, Shards, open_dataset, process_place
 
 
@@ -26,6 +28,37 @@ class AvDataset(Dataset):  # type: ignore[misc, type-arg]
     def __getitem__(self, index: int) -> Any:
         name, content = self.files[index]
         return (name, content) if self.decode is None else self.decode(name, content)
+
+
+class PrefetchSampler(Sampler):  # type: ignore[misc, type-arg]
+    """Wraps the order a loader will take, so the items `ahead` of it are fetched before they are asked for, shuffled or not.
+    Without `sampler` it shuffles itself from `seed` (or the seed of the workload `name`), a new order every epoch.
+
+        loader = DataLoader(dataset, sampler=PrefetchSampler(dataset, workload="train"), num_workers=4)
+    """
+
+    def __init__(self, dataset: AvDataset, sampler: Iterable[int] | None = None, *, ahead: int = 16, seed: int | None = None,
+                 workload: str | None = None) -> None:
+        if seed is None and workload is not None:
+            seed = workloads.load().get(workload, {}).get("seed")
+        self.dataset, self.sampler, self.ahead, self.seed, self.epoch = dataset, sampler, max(1, ahead), seed or 0, 0
+
+    def __len__(self) -> int:
+        return len(self.dataset) if self.sampler is None else len(self.sampler)  # type: ignore[arg-type]
+
+    def set_epoch(self, epoch: int) -> None:
+        self.epoch = epoch
+
+    def __iter__(self) -> Iterator[int]:
+        if self.sampler is None:
+            generator = Generator()
+            generator.manual_seed(self.seed + self.epoch)
+            order = randperm(len(self.dataset), generator=generator).tolist()
+        else:
+            order = list(self.sampler)
+        for start in range(0, len(order), self.ahead):
+            self.dataset.files.prefetch(order[start + self.ahead:start + 2 * self.ahead] if start else order[:2 * self.ahead])
+            yield from order[start:start + self.ahead]
 
 
 class AvIterableDataset(IterableDataset):  # type: ignore[misc, type-arg]

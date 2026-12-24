@@ -4970,6 +4970,69 @@
   },
   {
    "path": [
+    "driver",
+    "workload",
+    "train"
+   ],
+   "help": "Say how the workload NAME reads while training, so the right parts are fetched ahead.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "pattern",
+     "kind": "option",
+     "type": "choice",
+     "required": true,
+     "multiple": false,
+     "flag": "--pattern",
+     "help": "How training reads.",
+     "choices": [
+      "sequential",
+      "shard",
+      "random"
+     ]
+    },
+    {
+     "name": "target",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--mount",
+     "help": "Also tell this running mount."
+    },
+    {
+     "name": "seed",
+     "kind": "option",
+     "type": "int",
+     "required": false,
+     "multiple": false,
+     "flag": "--seed",
+     "help": "The shuffle seed, for the PyTorch prefetch sampler."
+    },
+    {
+     "name": "shards",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--shards",
+     "help": "Which files are shards, like 'data/*.tar' (default: files beside each other with one suffix)."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
     "edition"
    ],
    "help": "Show which edition is in effect (AV Lite or AV Main), or switch it.",

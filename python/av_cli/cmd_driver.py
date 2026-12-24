@@ -659,7 +659,8 @@ def _workloads():
 
 def _workload_line(row: dict) -> str:
     limits = [f"{row['bandwidth_mbps']} Mbit/s" if "bandwidth_mbps" in row else "",
-              f"cache {row['cache_gb']} GiB" if "cache_gb" in row else "", row.get("pattern", "")]
+              f"cache {row['cache_gb']} GiB" if "cache_gb" in row else "", row.get("pattern", ""),
+              f"shards {row['shards']}" if "shards" in row else "", f"seed {row['seed']}" if "seed" in row else ""]
     return f"{row['name']:<24} " + (", ".join(part for part in limits if part) or "no limits")
 
 
@@ -695,6 +696,33 @@ def workload_limits(name: str, bandwidth_mbps, cache_gb, pattern) -> None:
     else:
         row = _guard(lambda: _workloads().set_limits(name, bandwidth_mbps=bandwidth_mbps, cache_gb=cache_gb, pattern=pattern))
     _show(row, "driver workload limits", [_workload_line(row)])
+
+
+@driver_workload.command("train")
+@click.argument("name")
+@click.option("--pattern", type=click.Choice(["sequential", "shard", "random"]), required=True, help="How training reads.")
+@click.option("--mount", "target", help="Also tell this running mount.")
+@click.option("--seed", type=click.IntRange(min=0), help="The shuffle seed, for the PyTorch prefetch sampler.")
+@click.option("--shards", help="Which files are shards, like 'data/*.tar' (default: files beside each other with one suffix).")
+def workload_train(name: str, pattern: str, target, seed, shards) -> None:
+    """Say how the workload NAME reads while training, so the right parts are fetched ahead."""
+    workloads = _workloads()
+    limits = {"pattern": pattern, "seed": seed, "shards": shards}
+
+    def save() -> dict:
+        if name not in workloads.load():
+            return workloads.register(name, **limits)
+        current = workloads.get(name)
+        current.pop("name")
+        return workloads.register(name, **{**current, **{k: v for k, v in limits.items() if v is not None}})
+
+    row = _guard(save)
+    lines = [_workload_line(row)]
+    if target:
+        api = require_driver()
+        _guard(lambda: api.hint(target, pattern, shards))
+        lines.append(f"The mount {target} fetches ahead that way now.")
+    _show(row, "driver workload train", lines)
 
 
 @driver_workload.command("remove")

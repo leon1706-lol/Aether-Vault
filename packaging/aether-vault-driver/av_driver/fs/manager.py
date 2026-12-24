@@ -32,10 +32,11 @@ from av_driver.fs.adapters import Adapter, default_adapter
 from av_driver.fs.history import HistoryHost
 from av_driver.fs.host import MountHost
 from av_driver.fs.overlay import POINT_EVERY, Overlay
+from av_driver.fs.readahead import ReadAhead
 from av_driver.fs import why as explain_mod
 from av_driver.fs.receipts import Receipt
 from av_driver.io.engine import Engine
-from av_driver.rules import admission, guarantee
+from av_driver.rules import admission, guarantee, hints
 from av_sdk import storage
 
 MOUNTS_VERSION = 1
@@ -279,11 +280,15 @@ class MountManager:
                                                         "started": record["started"]})
         mounted = Mounted(record, host, engine, cache, repository, adapter)
         mounted.close_cache = close_cache
+        workload = workloads.load().get(spec.get("workload") or "", {})
+        budget = int(limits.get("prefetch_mb", 0)) << 20
         if not every and not safemode.active():
+            host.readahead = ReadAhead(host.snapshot, service, budget, workload.get("pattern"), workload.get("shards"))
             host.trace = learn.Trace()
             mounted.workload = f"{record['repo']}|{record['project'] or ''}|{spec.get('workload') or ''}"
-            mounted.predicted, ahead = learn.plan(mounted.workload, host.snapshot, int(limits.get("prefetch_mb", 0)) << 20)
-            service.warm(ahead, admission.READAHEAD)
+            if not workload.get("pattern"):  # a named pattern wins over what was learned
+                mounted.predicted, ahead = learn.plan(mounted.workload, host.snapshot, budget)
+                service.warm(ahead, admission.READAHEAD)
         mounted.limit_scope = scope if cache_bytes is not None else ""
         mounted.local_root = repo.get("root") if repo.get("kind") == "local" else spec.get("into")
 
@@ -433,6 +438,17 @@ class MountManager:
         for part in file.split("/"):
             ino = mounted.host.lookup(ino, part)
         return mounted.host.provenance_of(ino)
+
+    def hint(self, key: str, pattern: str | None, shards: str | None = None) -> dict[str, Any]:
+        """Changes how a running mount fetches ahead."""
+        mounted = self._find(key)
+        if pattern is not None and pattern not in hints.PATTERNS:
+            raise DriverError("validation", f"pattern is one of: {', '.join(hints.PATTERNS)}")
+        current = mounted.host.readahead
+        if current is None:
+            raise DriverError("validation", "this mount does not fetch ahead")
+        mounted.host.readahead = ReadAhead(current.snapshot, current.service, current.budget, pattern, shards)
+        return {"path": mounted.record["path"], "pattern": pattern, "shards": shards}
 
     def busy(self) -> bool:
         """Some program has a file of a mount open: background work waits."""

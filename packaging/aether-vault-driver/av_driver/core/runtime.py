@@ -157,6 +157,9 @@ class Runtime:
         def provenance(params: dict[str, Any]) -> dict[str, Any]:
             return self.manager.provenance(str(params["target"]), str(params["file"]))
 
+        def hint(params: dict[str, Any]) -> dict[str, Any]:
+            return self.manager.hint(str(params["target"]), params.get("pattern"), params.get("shards"))
+
         def mounts(_: dict[str, Any]) -> dict[str, Any]:
             return {"mounts": self.manager.listing()}
 
@@ -164,7 +167,7 @@ class Runtime:
                 "mount": ipc.Method(mount, 120, False), "unmount": ipc.Method(unmount, 60, False), "mounts": ipc.Method(mounts, 5, True),
                 "diff": ipc.Method(diff, 30, False), "commit": ipc.Method(commit, 600, False), "discard": ipc.Method(discard, 30, False),
                 "receipt": ipc.Method(receipt, 30, False), "restore": ipc.Method(restore, 120, False),
-                "why": ipc.Method(why, 30, True), "provenance": ipc.Method(provenance, 30, True)}
+                "why": ipc.Method(why, 30, True), "provenance": ipc.Method(provenance, 30, True), "hint": ipc.Method(hint, 30, True)}
 
     def run(self) -> int:
         if not state.may_start():

@@ -436,6 +436,10 @@ def overlay_discard(target: str) -> dict[str, Any]:
     return dict(_call("discard", {"target": target}))
 
 
+def hint(target: str, pattern: str | None, shards: str | None = None) -> dict[str, Any]:
+    return dict(_call("hint", {"target": target, "pattern": pattern, "shards": shards}))
+
+
 def provenance(path: str) -> dict[str, Any]:
     """Where the bytes of the mounted file at `path` came from (`driver-provenance-1.0`). Asking reads nothing."""
     wanted = Path(os.path.abspath(path))

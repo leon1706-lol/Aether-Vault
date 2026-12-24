@@ -1285,6 +1285,7 @@
    "explorer": "excluded:tested",
    "filesystem_drivers": "excluded:io",
    "hardware": "excluded:tested",
+   "hint": "excluded:tested",
    "install": "excluded:tested",
    "learning": "excluded:tested",
    "logs": "excluded:tested",
@@ -1684,6 +1685,9 @@
    "missing": "excluded:tested",
    "ready": "excluded:tested",
    "verify_level": "excluded:tested"
+  },
+  "av_driver.rules.hints": {
+   "ahead": "excluded:tested"
   },
   "av_driver.rules.history": {
    "decode": "spec:DriverHistory",

@@ -172,3 +172,33 @@ def test_hugging_face_streaming(project):
         assert rows == [{"a": 1, "b": 2}, {"a": 3, "b": 4}]
     finally:
         shutil.rmtree(cache, ignore_errors=True)
+
+
+def test_the_prefetch_sampler_fetches_what_comes_next_and_shuffles_the_same_way_each_time(monkeypatch):
+    torch = pytest.importorskip("torch")
+    from av_driver.core import workloads
+    from av_driver.integrations.torch import PrefetchSampler
+
+    class Dataset:
+        def __init__(self):
+            self.asked: list[list[int]] = []
+            self.files = self
+
+        def __len__(self):
+            return 10
+
+        def prefetch(self, indexes):
+            self.asked.append(list(indexes))
+
+    data = Dataset()
+    sampler = PrefetchSampler(data, seed=3, ahead=4)
+    order = list(sampler)
+    assert sorted(order) == list(range(10)) and len(sampler) == 10 and order == list(PrefetchSampler(data, seed=3, ahead=4))
+    assert data.asked[0] == order[:8] and data.asked[1] == order[8:] and data.asked[2] == []
+    sampler.set_epoch(1)
+    assert list(sampler) != order
+    given = PrefetchSampler(data, [3, 1, 2], ahead=2)
+    assert list(given) == [3, 1, 2] and len(given) == 3
+    workloads.register("train", pattern="random", seed=3)
+    assert list(PrefetchSampler(data, workload="train", ahead=4)) == order
+    assert torch.__name__ == "torch"

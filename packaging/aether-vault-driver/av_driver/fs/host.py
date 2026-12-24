@@ -15,6 +15,7 @@ from av_driver.cache.ranged import RangedReader
 from av_driver.cache.service import ObjectService
 from av_driver.errors import DriverError, as_driver_error
 from av_driver.fs import learn, provenance, why
+from av_driver.fs.readahead import ReadAhead
 from av_driver.fs.receipts import Receipt
 from av_driver.fs.tree import DIR, FILE, ROOT, Node, Tree
 from av_driver.rules import mountstate, readplan
@@ -68,6 +69,7 @@ class MountHost:
         self.snapshot, self.service, self.ranged = snapshot, service, ranged
         self.receipt: Receipt | None = None
         self.trace: learn.Trace | None = None
+        self.readahead: ReadAhead | None = None
         self.times: dict[str, why.FileTimes] = {}
         self.tree = Tree.from_snapshot(snapshot)
         self.seen: dict[str, dict[tuple[int, str], tuple[bool, float]]] = {}
@@ -236,6 +238,8 @@ class MountHost:
         out = read_entry(entry, self.service, self.ranged, offset, length,
                          None if trace is None else lambda index: trace.note(entry, index), verified)
         self.times.setdefault(entry.path, why.FileTimes()).note(started, time.perf_counter(), len(out))
+        if self.readahead is not None:
+            self.readahead.observe(entry, offset, len(out))
         return out
 
     # -- writing: refused on a plain mount, implemented by the overlay -----------------------------------------------

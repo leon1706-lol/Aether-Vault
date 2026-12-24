@@ -152,6 +152,10 @@
     "provenance": {
       "timeout_s": 30,
       "agents": true
+    },
+    "hint": {
+      "timeout_s": 30,
+      "agents": true
     }
   }
 }
