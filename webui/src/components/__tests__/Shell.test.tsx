@@ -302,3 +302,20 @@ describe("shared pieces", () => {
     expect(screen.queryByRole("searchbox")).toBeNull();
   });
 });
+
+describe("late health answers", () => {
+  it.each([
+    ["an answer", () => Promise.resolve(new Response("{}", { status: 200 }))],
+    ["a failure", () => Promise.reject(new Error("offline"))],
+  ])("drops %s that arrives after the shell is gone", async (_name, outcome) => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const fetchMock = vi.fn(() => gate.then(outcome));
+    vi.stubGlobal("fetch", fetchMock);
+    const view = render(<AppShell active="" title="T">x</AppShell>);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    view.unmount();
+    await act(async () => release());
+    expect(screen.queryByText("x")).toBeNull();
+  });
+});
