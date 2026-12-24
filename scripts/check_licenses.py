@@ -80,7 +80,9 @@ def cargo_problems(manifest: Path, run=subprocess.run) -> list[str]:
 
 #: The one exception: the optional Linux kernel module, its own source package under the kernel's licence.
 GPL_FOLDER = "packaging/aether-vault-kmod/"
+# REUSE-IgnoreStart
 _DECLARED = re.compile(r"^\W{0,6}SPDX-License-Identifier:[ \t]*(.+?)[ \t]*(?:\*/|-->)?\r?$", re.MULTILINE)
+# REUSE-IgnoreEnd
 
 
 def tracked_files(root: Path = ROOT) -> list[str]:
