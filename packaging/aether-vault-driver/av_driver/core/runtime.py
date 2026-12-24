@@ -83,6 +83,7 @@ class Runtime:
         self.stop = threading.Event()
         self.reason = ""
         self.server: ipc.Server | None = None
+        self.heart: threading.Thread | None = None
         from av_driver.fs.manager import MountManager
 
         self.manager = MountManager()
@@ -149,6 +150,8 @@ class Runtime:
             self.server = ipc.Server(self.methods(), secret, self.touch)
             threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.2}, daemon=True).start()
             ipc.write_endpoint(self.server.port, os.getpid(), driver_version())
+            self.heart = threading.Thread(target=Heartbeat(self.manager).run, args=(self.stop,), daemon=True)
+            self.heart.start()
             while not self.stop.wait(TICK):
                 if not state.may_start():
                     self.request_stop("switched off")
@@ -160,15 +163,16 @@ class Runtime:
             self.shutdown()
 
     def shutdown(self) -> None:
+        self.stop.set()
+        if self.heart is not None:
+            self.heart.join(timeout=5)
         self.manager.unmount_all()
+        if self.heart is not None:  # tells a watchdog that this end is intended
+            beat_path().write_bytes(b"0 0")
         if self.server is not None:
             self.server.shutdown()
             self.server.server_close()
-        for path in (ipc.run_dir() / "endpoint.json", lock_path()):
-            try:
-                path.unlink()
-            except OSError:
-                pass
+        clear_files()
 
 
 def log_path() -> Path:
@@ -204,14 +208,72 @@ def ensure_runtime(wait: float = 15.0) -> dict[str, Any]:
     raise DriverError("driver_required", f"the AV Driver runtime did not start; see {log_path()}")
 
 
+def beat_path() -> Path:
+    return ipc.run_dir() / "heartbeat"
+
+
+def clear_files() -> None:
+    """The endpoint and lock of a runtime that is gone."""
+    for path in (ipc.run_dir() / "endpoint.json", lock_path()):
+        try:
+            path.unlink()
+        except OSError:
+            pass
+
+
+class Heartbeat:
+    """Writes "<counter> <mounts>" once a second from its own thread, and only while the mount table can be locked: a
+    deadlock stops it as surely as a frozen process does. Keeps one watchdog running while something is mounted."""
+
+    def __init__(self, manager: Any, spawn_watchdog: Any = None) -> None:
+        self.manager, self.counter = manager, 0
+        self._spawn = spawn_watchdog or start_watchdog
+        self._dog: Any = None
+        self._starts = 0
+
+    def beat(self) -> None:
+        mounts = self.manager.responsive()
+        if mounts is None:
+            return
+        self.counter += 1
+        partial = beat_path().with_suffix(".new")
+        partial.write_bytes(f"{self.counter} {mounts}".encode("ascii"))
+        try:
+            os.replace(partial, beat_path())
+        except OSError:  # pragma: no cover - Windows: the watchdog is reading it this very moment
+            return
+        if mounts == 0:
+            self._dog, self._starts = None, 0
+        elif self._dog is None or (self._dog.poll() is not None and self._starts < 2):  # restarted once if it dies
+            self._dog = self._spawn()
+            self._starts += 1
+
+    def run(self, stop: threading.Event, every: float = 1.0) -> None:
+        while not stop.wait(every):
+            try:
+                self.beat()
+            except OSError as error:  # pragma: no cover - a full disk; the watchdog then sees a still heartbeat
+                print(f"heartbeat: {error}", file=sys.stderr)
+
+
+def start_watchdog() -> subprocess.Popen[bytes]:
+    script = Path(__file__).with_name("watchdog.py")
+    log_path().parent.mkdir(parents=True, exist_ok=True)
+    with open(log_path(), "ab") as log:
+        return subprocess.Popen([sys.executable, "-I", "-S", str(script), str(os.getpid()), str(beat_path()), sys.executable],
+                                stdin=subprocess.DEVNULL, stdout=log, stderr=log, close_fds=True, **detached())
+
+
+def detached() -> dict[str, Any]:
+    if sys.platform == "win32":
+        return {"creationflags": 0x00000008 | 0x00000200 | 0x08000000}  # DETACHED_PROCESS | NEW_PROCESS_GROUP | NO_WINDOW
+    return {"start_new_session": True}
+
+
 def spawn() -> None:
     log_path().parent.mkdir(parents=True, exist_ok=True)
     log = open(log_path(), "ab")
-    flags: dict[str, Any] = {}
-    if sys.platform == "win32":
-        flags["creationflags"] = 0x00000008 | 0x00000200 | 0x08000000  # DETACHED_PROCESS | NEW_PROCESS_GROUP | NO_WINDOW
-    else:
-        flags["start_new_session"] = True
+    flags = detached()
     subprocess.Popen([sys.executable, "-m", "av_driver.core.runtime"], stdin=subprocess.DEVNULL, stdout=log, stderr=log, close_fds=True, **flags)
     log.close()
 

@@ -15,6 +15,7 @@ from av_driver.core import config as config_mod
 from av_driver.core import autostart, ipc
 from av_driver.core import modules as catalogue
 from av_driver.core import runtime as runtime_mod
+from av_driver.core import safemode as safemode_mod
 from av_driver.core import state as state_mod
 from av_driver.core.files import driver_home
 from av_driver.cache import warm as warm_mod
@@ -42,7 +43,8 @@ def status() -> dict[str, Any]:
                limits=config_mod.effective_limits(config), settings=config_mod.effective_settings(config),
                native=native_available(), filesystem=filesystem_drivers())
     endpoint = runtime_mod.running()
-    out.update(running=endpoint is not None, pid=endpoint["pid"] if endpoint else None, login_entry=autostart.is_enabled())
+    out.update(running=endpoint is not None, pid=endpoint["pid"] if endpoint else None, login_entry=autostart.is_enabled(),
+               safe_mode=safemode_mod.status())
     return out
 
 
@@ -435,6 +437,13 @@ def learning(action: str = "status") -> dict[str, Any]:
     return learn_mod.clear() if action == "clear" else learn_mod.status()
 
 
+def safe_mode(action: str = "status") -> dict[str, Any]:
+    """Safe mode: `status`, or `leave` (only the user does that)."""
+    if action == "leave":
+        return safemode_mod.leave()
+    return safemode_mod.status()
+
+
 def mounts() -> list[dict[str, Any]]:
     """The mounts of the running runtime (none when it is not running; asking never starts it)."""
     from av_driver.core import ipc
@@ -530,7 +539,14 @@ def doctor(context: dict[str, Any] | None = None, fix: bool = False) -> dict[str
     check("filesystem adapter", "compiled part", native_available(), "the compiled part is present" if native_available() else "the compiled part is missing",
           "" if native_available() else "reinstall aether-vault-driver from a wheel for this platform", blocking=False)
     fixed: list[str] = []
+    safe = safemode_mod.status()
+    check("filesystem adapter", "safe mode", not safe["safe"], f"on after {safe['crashes']} crashes: {safe['reason']}" if safe["safe"] else "off",
+          "look at the log, then: av driver safe-mode leave", blocking=False)
     if fix:
+        from av_driver.fs import manager as manager_mod
+
+        if endpoint is None and manager_mod.read_records():
+            fixed.append(f"released {len(manager_mod.release_stale())} mount(s) of a runtime that is gone")
         if endpoint is None and ((ipc.run_dir() / "endpoint.json").exists() or runtime_mod.lock_path().exists()):
             runtime_mod.stop_runtime()
             fixed.append("removed a stale runtime endpoint and lock")

@@ -4428,6 +4428,34 @@
   {
    "path": [
     "driver",
+    "safe-mode",
+    "leave"
+   ],
+   "help": "Leave safe mode.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "safe-mode",
+    "status"
+   ],
+   "help": "Is safe mode on, and why.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
     "start"
    ],
    "help": "Start the runtime now.",

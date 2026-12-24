@@ -445,3 +445,21 @@ def test_driver_restorepoint_matches_the_lean_model():
         g, want = case["input"], case["expected"]
         assert restorepoint.kept(g["ages"], g["sizes"], g["max"], g["budget"]) == want["kept"], (index, g)
     assert any(len(c["expected"]["kept"]) > 10 for c in cases)
+
+
+def test_driver_safemode_matches_the_lean_model():
+    from av_driver.rules import safemode
+
+    cases = load_cases("driver_safemode")["cases"]
+    assert len(cases) >= 2000
+    parts = (*safemode.OPTIONAL, "read", "status")
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        state = safemode.CLEAR
+        for (kind, now), safe in zip(g["events"], want["safe"]):
+            state = safemode.leave(state) if kind else safemode.crash(state, now)
+            assert state[0] == safe, (index, g)
+        assert list(state[1]) == want["recent"], (index, g)
+        assert safemode.allowed(parts[g["part"]], state[0]) == want["allowed"], (index, g)
+        assert safemode.watch(g["alive"], g["unchanged"], g["mounts"]) == want["watch"], (index, g)
+    assert any(any(c["expected"]["safe"]) for c in cases)

@@ -1181,6 +1181,7 @@
    "restart": "excluded:tested",
    "restore_points": "excluded:tested",
    "runtime_info": "excluded:io",
+   "safe_mode": "excluded:tested",
    "start": "excluded:tested",
    "status": "excluded:tested",
    "stop": "excluded:tested",
@@ -1214,6 +1215,9 @@
    "parse_cpu_list": "excluded:tested",
    "parse_windows_caches": "excluded:tested",
    "quota_of": "excluded:tested"
+  },
+  "av_driver.core.aftercrash": {
+   "main": "excluded:io"
   },
   "av_driver.core.autostart": {
    "_launchd_text": "excluded:tested",
@@ -1257,6 +1261,9 @@
    "dependents": "excluded:tested"
   },
   "av_driver.core.runtime": {
+   "beat_path": "excluded:io",
+   "clear_files": "excluded:tested",
+   "detached": "excluded:io",
    "ensure_runtime": "excluded:io",
    "idle_seconds": "excluded:io",
    "lock_path": "excluded:io",
@@ -1265,8 +1272,18 @@
    "pid_alive": "excluded:io",
    "running": "excluded:tested",
    "spawn": "excluded:io",
+   "start_watchdog": "excluded:io",
    "stop_runtime": "excluded:io",
    "take_lock": "excluded:io"
+  },
+  "av_driver.core.safemode": {
+   "_load": "excluded:tested",
+   "active": "excluded:tested",
+   "leave": "excluded:tested",
+   "path": "excluded:io",
+   "record_crash": "excluded:io",
+   "require": "excluded:tested",
+   "status": "excluded:tested"
   },
   "av_driver.core.state": {
    "_apply": "spec:DriverLifecycle",
@@ -1282,6 +1299,12 @@
    "switch_off": "excluded:tested",
    "switch_on": "excluded:tested",
    "uninstall": "excluded:tested"
+  },
+  "av_driver.core.watchdog": {
+   "alive": "excluded:io",
+   "main": "excluded:io",
+   "read_beat": "excluded:io",
+   "watch": "excluded:io"
   },
   "av_driver.data.checkpoints": {
    "_pickle_facts": "excluded:tested",
@@ -1357,6 +1380,7 @@
    "open_repo": "excluded:third-party",
    "read_records": "excluded:tested",
    "receipt_path": "excluded:io",
+   "release_stale": "excluded:io",
    "write_records": "excluded:tested"
   },
   "av_driver.fs.mountpoint": {
@@ -1518,6 +1542,12 @@
    "ceiling": "spec:DriverRetry",
    "retryable": "spec:DriverRetry",
    "schedule": "spec:DriverRetry"
+  },
+  "av_driver.rules.safemode": {
+   "allowed": "spec:DriverSafeMode",
+   "crash": "spec:DriverSafeMode",
+   "leave": "spec:DriverSafeMode",
+   "watch": "spec:DriverSafeMode"
   },
   "av_driver.rules.tensorview": {
    "problem": "spec:DriverTensorView"

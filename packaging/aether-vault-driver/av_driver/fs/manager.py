@@ -18,6 +18,7 @@ from av_driver.cache.service import ObjectService
 from av_driver.cache.store import Cache
 from av_driver.core import config as config_mod
 from av_driver.core.files import atomic_write_json, driver_home, read_versioned
+from av_driver.core import safemode
 from av_driver.errors import DriverError
 from av_driver.fs import checkpoints, learn, mountpoint, naming
 from av_driver.fs.adapters import Adapter, default_adapter
@@ -93,6 +94,15 @@ class MountManager:
         self._lock = threading.Lock()
         self._mounted: dict[str, Mounted] = {}
 
+    def responsive(self, timeout: float = 1.0) -> int | None:
+        """The number of mounts, or None when the mount table cannot be locked (something is stuck while holding it)."""
+        if not self._lock.acquire(timeout=timeout):
+            return None
+        try:
+            return len(self._mounted)
+        finally:
+            self._lock.release()
+
     def count(self) -> int:
         with self._lock:
             return len(self._mounted)
@@ -104,6 +114,8 @@ class MountManager:
         if problem:
             raise DriverError("mountpoint_invalid", problem)
         mode = spec.get("mode", "read-only")
+        if mode != "read-only" or spec.get("checkpoints"):
+            safemode.require("write", "an editable mount")
         if mode not in ("read-only", "overlay"):
             raise DriverError("mount_failed", f"mode {mode} is not available in this build")
         adapter = self._adapter or default_adapter(spec.get("adapter"))
@@ -169,7 +181,7 @@ class MountManager:
                                                         "labels": record["labels"], "workload": spec.get("workload"),
                                                         "started": record["started"]})
         mounted = Mounted(record, host, engine, cache, repository, adapter)
-        if not every:
+        if not every and not safemode.active():
             host.trace = learn.Trace()
             mounted.workload = f"{record['repo']}|{record['project'] or ''}|{spec.get('workload') or ''}"
             mounted.predicted, ahead = learn.plan(mounted.workload, host.snapshot, int(limits.get("prefetch_mb", 0)) << 20)
@@ -336,3 +348,19 @@ class MountManager:
             mounted.host.trace = None
         mounted.engine.close()
         mounted.cache.close()
+
+
+def release_stale(adapter: Adapter | None = None) -> list[str]:
+    """Takes down the mounts a runtime left behind when it died, so that no program waits on them. Returns their paths."""
+    released = []
+    for record in read_records():
+        point = str(record.get("path", ""))
+        chosen = adapter or default_adapter(record.get("adapter"))
+        if chosen is not None:
+            try:
+                chosen.unmount(point)
+            except (DriverError, OSError) as error:
+                print(f"release {point}: {error}", file=sys.stderr)
+        released.append(point)
+    write_records([])
+    return released

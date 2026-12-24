@@ -8,6 +8,7 @@ TABLE: dict[str, tuple[str, int, str | None, str | None]] = {
     "driver_required": ("driver_required", 28, None, None),
     "module_disabled": ("driver_required", 28, None, None),
     "switched_off": ("driver_required", 28, None, None),
+    "safe_mode": ("driver_required", 28, None, None),
     "mount_failed": ("mount_failed", 29, None, None),
     "name_conflict": ("mount_failed", 29, None, None),
     "mountpoint_invalid": ("mount_failed", 29, None, None),

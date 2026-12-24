@@ -322,3 +322,12 @@ def test_restorepoint_edges():
     assert rule.kept([0, 1], [1, 1], budget=2) == [0, 1] and rule.kept([0], [1], max_points=0) == []
     assert rule.kept(list(range(8)), [0] * 7 + [0]) == [0, 1, 2, 3, 4, 5]
     assert rule.kept([0, 1], [1, (10 << 30) - 1]) == [0, 1] and rule.kept([0, 1], [1, 10 << 30]) == [0]
+
+
+def test_safemode_edges():
+    from av_driver.rules import safemode as rule
+
+    assert rule.crash((False, (0, 1)), 599) == (True, (0, 1, 599)) and rule.crash((False, (0, 1)), 600) == (False, (1, 600))
+    assert rule.crash(rule.CLEAR, 5) == (False, (5,)) and rule.leave((True, (1,))) == (False, ())
+    assert all(not rule.allowed(part, True) and rule.allowed(part, False) for part in rule.OPTIONAL) and rule.allowed("read", True)
+    assert rule.watch(True, 7, 1) == "wait" and rule.watch(True, 8, 1) == "release" and rule.watch(False, 0, 0) == "end"

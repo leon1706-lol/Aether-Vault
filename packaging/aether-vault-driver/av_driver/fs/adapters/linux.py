@@ -163,5 +163,5 @@ class FuseAdapter:
         tool = shutil.which("fusermount3") or shutil.which("fusermount") or shutil.which("umount")
         if tool is None:
             raise DriverError("mount_failed", "no tool to unmount found (fusermount3)")
-        flag = [] if tool.endswith("umount") else ["-u"]
+        flag = ["-l"] if tool.endswith("umount") else ["-u", "-z"]  # lazy: a dead runtime's mount detaches too
         subprocess.run([tool, *flag, point], check=False, capture_output=True)

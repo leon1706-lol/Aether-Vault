@@ -191,3 +191,34 @@ def test_the_runtime_ending_never_discards_overlay_changes(repository, tmp_path)
         assert (point / "unsaved.txt").read_bytes() == b"precious"
     finally:
         manager.unmount("keep", discard=True)
+
+
+@pytest.mark.skipif(default_adapter(None) is None, reason="needs a filesystem driver")
+def test_a_killed_runtime_leaves_no_dead_folder(repository, tmp_path):  # noqa: F811
+    """The real thing: a runtime process with a mount is ended without warning, the watchdog releases the mount."""
+    from av_driver import api
+    from av_driver.core import runtime, safemode, state
+
+    root, _ = repository
+    state.enable(["fs"])
+    point = tmp_path / "dead"
+    point.mkdir()
+    api.mount(str(point), repo=str(root))
+    try:
+        assert (point / "sub" / "note.txt").exists()
+        endpoint = runtime.running()
+        deadline = time.time() + 30
+        while not runtime.beat_path().exists() and time.time() < deadline:
+            time.sleep(0.2)
+        time.sleep(2.5)  # the watchdog has started and read a beat
+        os.kill(int(endpoint["pid"]), 9 if os.name != "nt" else 15)
+        deadline = time.time() + 30
+        while safemode.status()["crashes"] == 0 and time.time() < deadline:
+            time.sleep(0.2)
+        assert safemode.status()["crashes"] == 1
+        end = time.time() + 15
+        while (point / "sub").exists() and time.time() < end:
+            time.sleep(0.2)
+        assert not (point / "sub").exists() and runtime.running() is None
+    finally:
+        runtime.stop_runtime()

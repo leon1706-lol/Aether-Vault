@@ -2077,6 +2077,7 @@ Commands:
   off           Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av...
   on            Switch AV Driver on again; the earlier modules and settings come back.
   restart       Stop the runtime and start it again.
+  safe-mode     Safe mode starts after three crashes in ten minutes: mounts are read-only and...
   start         Start the runtime now.
   status        Show whether AV Driver is installed, active or switched off.
   stop          End the runtime.
@@ -2407,6 +2408,50 @@ Edition: AV Lite
 Usage: av driver restart [OPTIONS]
 
   Stop the runtime and start it again.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver safe-mode`
+
+Edition: AV Lite
+
+```text
+Usage: av driver safe-mode [OPTIONS] COMMAND [ARGS]...
+
+  Safe mode starts after three crashes in ten minutes: mounts are read-only and optional parts stay
+  off.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  leave   Leave safe mode.
+  status  Is safe mode on, and why.
+```
+
+#### `av driver safe-mode leave`
+
+Edition: AV Lite
+
+```text
+Usage: av driver safe-mode leave [OPTIONS]
+
+  Leave safe mode. Only you can.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver safe-mode status`
+
+Edition: AV Lite
+
+```text
+Usage: av driver safe-mode status [OPTIONS]
+
+  Is safe mode on, and why.
 
 Options:
   --help  Show this message and exit.

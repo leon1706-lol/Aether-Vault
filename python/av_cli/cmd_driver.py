@@ -58,6 +58,8 @@ def _status_lines(data: dict) -> list[str]:
         lines.append("It is switched off and uses no memory. Switch it on with: av driver on")
     elif data["phase"] == "inactive":
         lines.append("Installed but not enabled. Enable it with: av driver enable")
+    if data.get("safe_mode", {}).get("safe"):
+        lines.append(f"SAFE MODE: {data['safe_mode']['reason']}. Leave it with: av driver safe-mode leave")
     return lines
 
 
@@ -386,6 +388,31 @@ def driver_learn(action: str) -> None:
     if data.get("off_reason"):
         lines.append(f"It switched itself off: {data['off_reason']}.")
     _show(data, "driver learn", lines)
+
+
+@driver.group("safe-mode")
+def driver_safe_mode() -> None:
+    """Safe mode starts after three crashes in ten minutes: mounts are read-only and optional parts stay off."""
+
+
+def _safe_mode(action: str) -> None:
+    data = _guard(lambda: require_driver().safe_mode(action))
+    lines = [f"Safe mode is {'ON' if data['safe'] else 'off'}."]
+    if data["reason"]:
+        lines.append(f"Last crash: {data['reason']} ({data['crashes']} recently). Log: {data['log']}")
+    _show(data, f"driver safe-mode {action}", lines)
+
+
+@driver_safe_mode.command("status")
+def driver_safe_mode_status() -> None:
+    """Is safe mode on, and why."""
+    _safe_mode("status")
+
+
+@driver_safe_mode.command("leave")
+def driver_safe_mode_leave() -> None:
+    """Leave safe mode. Only you can."""
+    _safe_mode("leave")
 
 
 @driver.command("capabilities")
