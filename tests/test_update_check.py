@@ -292,13 +292,13 @@ def test_single_flight_waits_for_the_holder_up_to_the_given_time(monkeypatch, tm
 
 def test_a_half_written_settings_file_is_read_again_not_replaced_by_defaults(monkeypatch, tmp_path):
     import json
-    import threading
 
     path = update_check.USER_CONFIG_PATH
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text('{"profile": "lap', encoding="utf-8")
-    threading.Timer(0.02, lambda: path.write_text(json.dumps({"profile": "laptop", "auto_update": True}),
-                                                  encoding="utf-8")).start()
+    # the other writer finishes while the reader waits (no timer: a loaded machine would miss its window)
+    finish = json.dumps({"profile": "laptop", "auto_update": True})
+    monkeypatch.setattr(update_check.time, "sleep", lambda seconds: path.write_text(finish, encoding="utf-8"))
     cfg = update_check.load_user_config()
     assert cfg["profile"] == "laptop" and cfg["auto_update"] is True
 
