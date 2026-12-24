@@ -7,6 +7,7 @@ import os
 import socket
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 import pytest
@@ -310,3 +311,67 @@ def test_commands(tmp_path, monkeypatch, vault):
     av("driver", "fabric", "revoke", "nobody", code=15)
     assert "one (owner)" in av("driver", "fabric", "status")
     assert "Left" in av("driver", "fabric", "leave")
+
+
+def test_losing_a_node_under_load_never_gives_wrong_bytes(tmp_path, monkeypatch):
+    """Three nodes, many reads from several threads; one node dies in the middle. At worst a trip to the registry."""
+    repo = tmp_path / "many"
+    repo.mkdir()
+    monkeypatch.chdir(repo)
+    assert CliRunner().invoke(cli, ["init", "--mode", "local", "--yes", "--no-repl"]).exit_code == 0
+    blobs = [os.urandom(40_000) for _ in range(24)]
+    for i, blob in enumerate(blobs):
+        (repo / f"part{i}.bin").write_bytes(blob)
+    for args in (["add", "."], ["commit", "-m", "many", "--no-upload"]):
+        assert CliRunner().invoke(cli, args).exit_code == 0
+    repository = storage.open_repository(repo)
+    commit, project = repository.resolve("HEAD").commit, repository.project_id
+    data = {hashlib.sha256(blob).hexdigest(): blob for blob in blobs}
+
+    class Registry(storage.ObjectSource):
+        def capabilities(self):
+            return storage.Capabilities(range_reads=False, batch_download=False, resume=False, compressed_objects=False, local=False)
+
+        def read(self, wanted, start=0, end=None, cancel=None):
+            yield data[wanted][start:end]
+
+    nodes = [Node(tmp_path, name, monkeypatch) for name in ("owner", "second", "third")]
+    owner, second, third = nodes
+    try:
+        owner.here()
+        group.create("owner", owner.address, copies=2)
+        store.share(project, str(repo))
+        owner.listen()
+        for node in (second, third):
+            owner.here()
+            token = group.new_token()
+            node.here()
+            client.join(token, node.name, node.address)
+            node.listen()
+        third.here()
+        client.heartbeat()
+        reader = client.Shared(Registry(), project, commit)
+        wrong: list[str] = []
+        done = threading.Event()
+
+        def load() -> None:
+            for round_ in range(4):
+                for digest, blob in data.items():
+                    if b"".join(reader.read(digest)) != blob:
+                        wrong.append(digest)
+                if round_ == 0:
+                    done.set()
+
+        threads = [threading.Thread(target=load) for _ in range(4)]
+        for thread in threads:
+            thread.start()
+        assert done.wait(60)
+        second.stop()
+        for thread in threads:
+            thread.join(120)
+        assert not any(t.is_alive() for t in threads) and not wrong
+        for thread in reader.giving:
+            thread.join(10)
+    finally:
+        for node in nodes:
+            node.stop()
