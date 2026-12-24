@@ -340,7 +340,7 @@ def fabric_authority() -> Any:
     return fabric
 
 
-def fabric_registry(url: str, token: str | None, path: str, body: Mapping[str, object] | None = None, method: str = "POST",
+def fabric_registry(url: str, token: str | None, path: str, body: Mapping[str, Any] | None = None, method: str = "POST",
                     params: Mapping[str, str] | None = None) -> Any:
     """A call to the registry's fabric routes, and to nothing else there."""
     import requests
