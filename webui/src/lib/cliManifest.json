@@ -4415,6 +4415,72 @@
   {
    "path": [
     "driver",
+    "repair",
+    "off"
+   ],
+   "help": "No background checks.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "repair",
+    "on"
+   ],
+   "help": "Check in the background once a week, on mains power, while the PC is idle.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "repair",
+    "run"
+   ],
+   "help": "Check everything now.",
+   "params": [
+    {
+     "name": "repo",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--repo",
+     "help": "Check this repository only."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "repair",
+    "status"
+   ],
+   "help": "When the last check ran and what it found.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
     "restart"
    ],
    "help": "Stop the runtime and start it again.",

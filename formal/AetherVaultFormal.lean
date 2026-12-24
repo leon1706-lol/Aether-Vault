@@ -67,6 +67,7 @@ import AetherVaultFormal.DriverCheckpoint
 import AetherVaultFormal.DriverReplay
 import AetherVaultFormal.DriverRestorePoint
 import AetherVaultFormal.DriverSafeMode
+import AetherVaultFormal.DriverRepair
 import AetherVaultFormal.DriverPinned
 import AetherVaultFormal.DriverUnmount
 import AetherVaultFormal.DriverOverlay

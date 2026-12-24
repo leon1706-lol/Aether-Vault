@@ -2076,6 +2076,7 @@ Commands:
   modules       List the modules and whether each is enabled.
   off           Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av...
   on            Switch AV Driver on again; the earlier modules and settings come back.
+  repair        Re-check the cache and mounted repositories and repair what is damaged.
   restart       Stop the runtime and start it again.
   safe-mode     Safe mode starts after three crashes in ten minutes: mounts are read-only and...
   start         Start the runtime now.
@@ -2395,6 +2396,78 @@ Edition: AV Lite
 Usage: av driver on [OPTIONS]
 
   Switch AV Driver on again; the earlier modules and settings come back.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver repair`
+
+Edition: AV Lite
+
+```text
+Usage: av driver repair [OPTIONS] COMMAND [ARGS]...
+
+  Re-check the cache and mounted repositories and repair what is damaged.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  off     No background checks.
+  on      Check in the background once a week, on mains power, while the PC is idle.
+  run     Check everything now.
+  status  When the last check ran and what it found.
+```
+
+#### `av driver repair off`
+
+Edition: AV Lite
+
+```text
+Usage: av driver repair off [OPTIONS]
+
+  No background checks.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver repair on`
+
+Edition: AV Lite
+
+```text
+Usage: av driver repair on [OPTIONS]
+
+  Check in the background once a week, on mains power, while the PC is idle.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver repair run`
+
+Edition: AV Lite
+
+```text
+Usage: av driver repair run [OPTIONS]
+
+  Check everything now.
+
+Options:
+  --repo TEXT  Check this repository only.
+  --help       Show this message and exit.
+```
+
+#### `av driver repair status`
+
+Edition: AV Lite
+
+```text
+Usage: av driver repair status [OPTIONS]
+
+  When the last check ran and what it found.
 
 Options:
   --help  Show this message and exit.

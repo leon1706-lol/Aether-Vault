@@ -33,9 +33,12 @@ class RemoteRepository
   tags(self) -> 'dict[str, str]'
 class Repository
   branches(self) -> 'dict[str, str]'
+  check_objects(self) -> 'Iterator[tuple[str, bool]]'
   current_branch(self) -> 'str | None'
   frozen(self) -> 'tuple[bool, str]'
+  object_users(self, digests: 'list[str]') -> 'dict[str, list[dict[str, str]]]'
   recent_commits(self, limit: 'int' = 1000) -> 'list[str]'
+  repair_object(self, digest: 'str', spares: 'list[Path] | None' = None) -> 'bool'
   resolve(self, ref: 'str') -> 'Snapshot'
   tags(self) -> 'dict[str, str]'
 class Snapshot

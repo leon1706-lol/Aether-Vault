@@ -33,6 +33,7 @@ import AetherVaultFormal.DriverCheckpoint
 import AetherVaultFormal.DriverReplay
 import AetherVaultFormal.DriverRestorePoint
 import AetherVaultFormal.DriverSafeMode
+import AetherVaultFormal.DriverRepair
 import Lean.Data.Json
 
 /-!
@@ -937,13 +938,42 @@ def safeModeCases : Gen Json := do
         ("allowed", toJson (DriverSafeMode.allowed part state.safe)), ("watch", toJson verdict)])]]
   return file "driver_safemode" ["AetherVaultFormal/DriverSafeMode.lean"] cases
 
+/-! ### driver_repair -/
+
+def repairCases : Gen Json := do
+  let mut cases : List Json := []
+  for _ in [0:2500] do
+    let count ← nextNat 6
+    let mut sounds : List Bool := []
+    for _ in [0:count] do
+      let s ← nextNat 4
+      sounds := sounds ++ [s == 0]
+    let current ← nextNat 4
+    let now ← nextNat 2000000
+    let ago ← nextNat 3
+    let off ← nextNat 5
+    let last := now - (if ago == 0 then off else if ago == 1 then 604798 + off else 900000)
+    let flags ← nextNat 8
+    let enabled := flags % 2 == 0 || flags == 7
+    let mains := flags < 6 || flags == 7
+    let busy := flags == 4
+    let found := DriverRepair.firstSound sounds
+    let verdict := match DriverRepair.verdict (current == 0) found with
+      | .keep => "keep" | .repaired => "repaired" | .lost => "lost"
+    cases := cases ++ [Json.mkObj [
+      ("input", Json.mkObj [("candidates", toJson sounds), ("current", toJson (current == 0)), ("now", toJson now),
+        ("last", toJson last), ("enabled", toJson enabled), ("mains", toJson mains), ("busy", toJson busy)]),
+      ("expected", Json.mkObj [("found", toJson (match found with | some i => Int.ofNat i | none => -1)),
+        ("verdict", toJson verdict), ("due", toJson (DriverRepair.due now last enabled mains busy))])]]
+  return file "driver_repair" ["AetherVaultFormal/DriverRepair.lean"] cases
+
 def all : List (String × Gen Json) :=
   [("driver_read_plan", readPlanCases), ("driver_snapshot", snapshotCases), ("driver_serve", serveCases),
    ("driver_paths", pathsCases), ("driver_lifecycle", lifecycleCases), ("driver_ipc_auth", ipcAuthCases), ("driver_config", configCases), ("driver_capability", capabilityCases),
    ("driver_retry", retryCases), ("driver_bandwidth", bandwidthCases),
    ("driver_admission", admissionCases), ("driver_coalesce", coalesceCases),
    ("driver_evict", evictCases), ("driver_grants", grantsCases), ("driver_blocks", blocksCases), ("driver_verifylevel", verifyLevelCases), ("driver_indexrebuild", indexRebuildCases), ("driver_jobexpiry", jobExpiryCases), ("driver_hotcopy", hotCopyCases), ("driver_readahead", readaheadCases), ("driver_pinned", pinnedCases), ("driver_unmount", unmountCases), ("driver_overlay", overlayCases), ("driver_journal", journalCases),
-   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases), ("driver_history", historyCases), ("driver_receipt", receiptCases), ("driver_checkpoint", checkpointCases), ("driver_replay", replayCases), ("driver_restorepoint", restorePointCases), ("driver_safemode", safeModeCases)]
+   ("gguf_layout", ggufCases), ("driver_tensor_view", tensorViewCases), ("driver_tune", tuneCases), ("driver_cpu_plan", cpuPlanCases), ("object_codec", codecCases), ("driver_history", historyCases), ("driver_receipt", receiptCases), ("driver_checkpoint", checkpointCases), ("driver_replay", replayCases), ("driver_restorepoint", restorePointCases), ("driver_safemode", safeModeCases), ("driver_repair", repairCases)]
 
 end AetherVaultFormal.GenDriverCases
 

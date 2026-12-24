@@ -331,3 +331,13 @@ def test_safemode_edges():
     assert rule.crash(rule.CLEAR, 5) == (False, (5,)) and rule.leave((True, (1,))) == (False, ())
     assert all(not rule.allowed(part, True) and rule.allowed(part, False) for part in rule.OPTIONAL) and rule.allowed("read", True)
     assert rule.watch(True, 7, 1) == "wait" and rule.watch(True, 8, 1) == "release" and rule.watch(False, 0, 0) == "end"
+
+
+def test_repair_edges():
+    from av_driver.rules import repair as rule
+
+    assert rule.due(rule.EVERY, 0, True, True, False) and not rule.due(rule.EVERY - 1, 0, True, True, False)
+    assert not rule.due(10**9, 0, False, True, False) and not rule.due(10**9, 0, True, False, False) and not rule.due(10**9, 0, True, True, True)
+    seen: list[int] = []
+    assert rule.first_sound(seen.append(n) or n == 1 for n in range(5)) == 1 and seen == [0, 1]
+    assert rule.first_sound([]) == -1 and rule.verdict(False, 0) == "repaired" and rule.verdict(False, -1) == "lost" and rule.verdict(True, -1) == "keep"

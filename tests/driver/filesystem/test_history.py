@@ -32,6 +32,7 @@ def repository(tmp_path, monkeypatch):
     root.mkdir()
     monkeypatch.chdir(root)
     run("init")
+    assert "localhost:8000" not in (root / ".av" / "config").read_text()  # never the developer's own registry
     commits = []
     for text in ("first", "second"):
         (root / "sub").mkdir(exist_ok=True)

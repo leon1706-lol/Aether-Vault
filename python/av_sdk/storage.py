@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import hashlib
 import os
+import shutil
 import threading
+import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -130,6 +132,23 @@ def gguf_tensors(header: bytes) -> tuple[int, list[tuple[str, str, tuple[int, ..
     start = (end + alignment - 1) // alignment * alignment
     return start, [(name, gguf_header.type_name(kind), tuple(shape), start + offset, gguf_header.data_bytes(kind, shape))
                    for name, kind, shape, offset in found]
+
+
+def _fetch_from_registry(root: Path, digest: str, target: Path) -> bool:
+    from av_cli import core, sync
+    from av_cli.client import VaultClient
+
+    try:
+        url, token = core.resolve_remote(root)
+        if not url:
+            return False
+        sync._download_and_pack(VaultClient(url, token), root, digest)
+    except Exception:  # offline, refused, or no registry at all: the object stays lost until a later pass
+        return False
+    if target.is_file() and integrity.object_is_sound(root, digest, target):
+        return True
+    target.unlink(missing_ok=True)
+    return False
 
 
 def reader_scope(url: str, project_id: str, token: str | None) -> str:
@@ -482,6 +501,43 @@ class Repository:
     def format_problem(self) -> str | None:
         """Why a newer repository cannot be written by this av, or None. Reading is always allowed."""
         return repoformat.problem(self.config)
+
+    def check_objects(self) -> Iterator[tuple[str, bool]]:
+        """(digest, sound) for every stored object, one at a time, so a caller can pause between them."""
+        for digest, path in integrity.stored_objects(self.root):
+            yield digest, integrity.object_is_sound(self.root, digest, path)
+
+    def object_users(self, digests: list[str]) -> dict[str, list[dict[str, str]]]:
+        """digest -> the commits and files that need it."""
+        wanted = set(digests)
+        found: dict[str, list[dict[str, str]]] = {d: [] for d in wanted}
+        folder = self.root / ".av" / "commits"
+        for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+            commit = integrity.commit_state(path)[1] or {}
+            for name, ids in integrity.tree_entries(commit.get("tree") or {}):
+                for digest in wanted.intersection(ids):
+                    found[digest].append({"commit": path.stem, "path": name})
+        return found
+
+    def repair_object(self, digest: str, spares: list[Path] | None = None) -> bool:
+        """Replaces a damaged object by a sound copy: one of `spares`, else the registry's. The damaged file is moved to
+        `.av/quarantine`, never deleted. False when no sound copy was found; a sound object is left alone."""
+        _check_digest(digest)
+        target = objstore.object_file(self.root, digest)
+        if target.is_file() and integrity.object_is_sound(self.root, digest, target):
+            return True
+        aside = self.root / ".av" / "quarantine"
+        if target.is_file():
+            aside.mkdir(parents=True, exist_ok=True)
+            os.replace(target, aside / f"{digest}.{int(time.time())}")
+        for spare in spares or []:
+            if spare.is_file():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(spare, target)
+                if integrity.object_is_sound(self.root, digest, target):
+                    return True
+                target.unlink()
+        return _fetch_from_registry(self.root, digest, target)
 
     def resolve(self, ref: str) -> Snapshot:
         """The commit `ref` names (branch, tag, hash, prefix, `HEAD~2`...), read once and pinned."""

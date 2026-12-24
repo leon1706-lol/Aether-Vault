@@ -20,7 +20,7 @@ from av_driver.core import config as config_mod
 from av_driver.core.files import atomic_write_json, driver_home, read_versioned
 from av_driver.core import safemode
 from av_driver.errors import DriverError
-from av_driver.fs import checkpoints, learn, mountpoint, naming
+from av_driver.fs import checkpoints, learn, mountpoint, naming, repair
 from av_driver.fs.adapters import Adapter, default_adapter
 from av_driver.fs.history import HistoryHost
 from av_driver.fs.host import MountHost
@@ -219,6 +219,8 @@ class MountManager:
             mounted.committer = checkpoints.Committer(host, str(repo["root"]), str(branch), settle, committed)
             record["checkpoints"] = str(branch)
             mounted.committer.start()
+        if repo.get("kind") == "local":
+            repair.remember(str(repo["root"]))
         records = [r for r in read_records() if r["path"] != record["path"]] + [record]
         write_records(records)
         return record
@@ -312,6 +314,10 @@ class MountManager:
                 except (DriverError, OSError) as error:  # a full disk must not take the mount down
                     mounted.host.last_point = now
                     print(f"restore point for {mounted.record['path']}: {error}", file=sys.stderr)
+
+    def busy(self) -> bool:
+        """Some program has a file of a mount open: background work waits."""
+        return any(m.host.open_count() for m in list(self._mounted.values()))
 
     def unmount_all(self) -> None:
         """Takes every mount down when the runtime ends. Changes that were not committed stay on disk: nothing is discarded."""

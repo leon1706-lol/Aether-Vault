@@ -390,6 +390,48 @@ def driver_learn(action: str) -> None:
     _show(data, "driver learn", lines)
 
 
+@driver.group("repair")
+def driver_repair() -> None:
+    """Re-check the cache and mounted repositories and repair what is damaged."""
+
+
+def _repair(action: str, repo: str | None = None) -> None:
+    data = _guard(lambda: require_driver().repair(action, repo))
+    report = data.get("report") or {}
+    lines = [f"Self-repair is {'on' if data['on'] else 'off'}; {len(data['repositories'])} repositories are watched."]
+    if report:
+        lines.append(f"Last check: {report['checked']} objects, {len(report['repaired'])} repaired, {len(report['lost'])} could not be saved.")
+    for item in report.get("lost", []):
+        used = ", ".join(f"{u['path']} ({u['commit'][:7]})" for u in item["used_by"][:5])
+        lines.append(f"  lost {item['object'][:12]} in {item['repository']}: {used or 'no commit uses it'}")
+    _show(data, f"driver repair {action}", lines)
+
+
+@driver_repair.command("status")
+def driver_repair_status() -> None:
+    """When the last check ran and what it found."""
+    _repair("status")
+
+
+@driver_repair.command("run")
+@click.option("--repo", default=None, help="Check this repository only.")
+def driver_repair_run(repo: str | None) -> None:
+    """Check everything now."""
+    _repair("run", repo)
+
+
+@driver_repair.command("on")
+def driver_repair_on() -> None:
+    """Check in the background once a week, on mains power, while the PC is idle."""
+    _repair("on")
+
+
+@driver_repair.command("off")
+def driver_repair_off() -> None:
+    """No background checks."""
+    _repair("off")
+
+
 @driver.group("safe-mode")
 def driver_safe_mode() -> None:
     """Safe mode starts after three crashes in ten minutes: mounts are read-only and optional parts stay off."""

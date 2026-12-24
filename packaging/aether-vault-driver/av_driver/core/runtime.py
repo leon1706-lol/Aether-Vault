@@ -84,6 +84,8 @@ class Runtime:
         self.reason = ""
         self.server: ipc.Server | None = None
         self.heart: threading.Thread | None = None
+        self.repairing: threading.Thread | None = None
+        self._repair_looked = 0.0
         from av_driver.fs.manager import MountManager
 
         self.manager = MountManager()
@@ -97,6 +99,20 @@ class Runtime:
     def request_stop(self, reason: str) -> None:
         self.reason = self.reason or reason
         self.stop.set()
+
+    def self_repair(self, now: float | None = None) -> None:
+        """Once an hour: starts the weekly background check when the PC is idle, on mains power, and safe mode is off."""
+        now = time.time() if now is None else now
+        if now - self._repair_looked < 3600 or (self.repairing and self.repairing.is_alive()):
+            return
+        self._repair_looked = now
+        from av_driver.core import safemode
+        from av_driver.fs import repair
+
+        if safemode.active() or not repair.due(now, self.manager.busy()):
+            return
+        self.repairing = threading.Thread(target=repair.run_pass, kwargs={"cancelled": self.stop.is_set}, daemon=True)
+        self.repairing.start()
 
     def methods(self) -> dict[str, ipc.Method]:
         def ping(_: dict[str, Any]) -> dict[str, Any]:
@@ -158,6 +174,7 @@ class Runtime:
                 elif self.mounts() == 0 and time.time() - self.last_activity > idle_seconds():
                     self.request_stop("idle")
                 self.manager.tick()
+                self.self_repair()
             return 0
         finally:
             self.shutdown()

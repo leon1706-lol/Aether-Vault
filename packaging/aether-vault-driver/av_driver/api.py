@@ -23,6 +23,7 @@ from av_driver.compute import pools as pools_mod
 from av_driver.compute import topology as topology_mod
 from av_driver.fs import learn as learn_mod
 from av_driver.fs import receipts as receipts_mod
+from av_driver.fs import repair as repair_mod
 from av_driver.rules import cpuplan
 from av_driver.tune import select as select_mod
 from av_driver.cache.memory import MemoryCache
@@ -435,6 +436,19 @@ def learning(action: str = "status") -> dict[str, Any]:
     if action in ("on", "off"):
         return learn_mod.set_on(action == "on")
     return learn_mod.clear() if action == "clear" else learn_mod.status()
+
+
+def repair(action: str = "status", repo: str | None = None) -> dict[str, Any]:
+    """Self-repair: `status`, `run` (a full pass now, at full speed), `on` or `off`."""
+    if action in ("on", "off"):
+        return repair_mod.set_on(action == "on")
+    if action == "run":
+        cache = open_cache()
+        try:
+            repair_mod.run_pass(cache, roots=[repo] if repo else None, throttle=1.0)
+        finally:
+            cache.close()
+    return repair_mod.status()
 
 
 def safe_mode(action: str = "status") -> dict[str, Any]:

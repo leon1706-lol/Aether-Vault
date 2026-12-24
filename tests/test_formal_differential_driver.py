@@ -463,3 +463,17 @@ def test_driver_safemode_matches_the_lean_model():
         assert safemode.allowed(parts[g["part"]], state[0]) == want["allowed"], (index, g)
         assert safemode.watch(g["alive"], g["unchanged"], g["mounts"]) == want["watch"], (index, g)
     assert any(any(c["expected"]["safe"]) for c in cases)
+
+
+def test_driver_repair_matches_the_lean_model():
+    from av_driver.rules import repair
+
+    cases = load_cases("driver_repair")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        g, want = case["input"], case["expected"]
+        found = repair.first_sound(iter(g["candidates"]))
+        assert found == want["found"], (index, g)
+        assert repair.verdict(g["current"], found) == want["verdict"], (index, g)
+        assert repair.due(g["now"], g["last"], g["enabled"], g["mains"], g["busy"]) == want["due"], (index, g)
+    assert any(c["expected"]["due"] for c in cases) and {c["expected"]["verdict"] for c in cases} == {"keep", "repaired", "lost"}

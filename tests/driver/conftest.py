@@ -18,3 +18,18 @@ def harmless_run_key(monkeypatch):
     from av_driver.core import autostart
 
     monkeypatch.setattr(autostart, "RUN_KEY", r"Software\AetherVaultTests\Run")
+
+
+@pytest.fixture(autouse=True)
+def no_real_registry(monkeypatch):
+    """A repository a Driver test initialises points at a closed port. `av init` would otherwise name localhost:8000, where the
+    developer's own registry may be running, and a push from a test would land in it."""
+    from av_cli import cmd_repo, cmd_sync, core
+
+    real = core._init_repo_structure
+
+    def isolated(repo_root, extra_config=None):
+        real(repo_root, {**(extra_config or {}), "remote_url": "http://127.0.0.1:9"})
+
+    for module in (core, cmd_repo, cmd_sync):  # the commands bound the name at import
+        monkeypatch.setattr(module, "_init_repo_structure", isolated)

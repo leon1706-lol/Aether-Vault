@@ -1178,6 +1178,7 @@
    "overlay_diff": "excluded:tested",
    "overlay_discard": "excluded:tested",
    "receipt": "excluded:io",
+   "repair": "excluded:tested",
    "restart": "excluded:tested",
    "restore_points": "excluded:tested",
    "runtime_info": "excluded:io",
@@ -1404,6 +1405,18 @@
    "load": "excluded:io",
    "verify": "excluded:tested"
   },
+  "av_driver.fs.repair": {
+   "_save": "excluded:tested",
+   "battery_free": "excluded:io",
+   "due": "excluded:tested",
+   "load": "excluded:tested",
+   "on_mains": "excluded:io",
+   "path": "excluded:io",
+   "remember": "excluded:tested",
+   "run_pass": "excluded:io",
+   "set_on": "excluded:tested",
+   "status": "excluded:tested"
+  },
   "av_driver.io.cli_bridge": {
    "download": "excluded:io"
   },
@@ -1530,6 +1543,11 @@
    "covered": "spec:DriverReceipt",
    "status": "spec:DriverReceipt"
   },
+  "av_driver.rules.repair": {
+   "due": "spec:DriverRepair",
+   "first_sound": "spec:DriverRepair",
+   "verdict": "spec:DriverRepair"
+  },
   "av_driver.rules.replay": {
    "predict": "spec:DriverReplay",
    "still_useful": "spec:DriverReplay"
@@ -1610,6 +1628,7 @@
    "_count": "excluded:tested",
    "_epoch": "excluded:tested",
    "_fail": "excluded:tested",
+   "_fetch_from_registry": "excluded:io",
    "_guarded": "excluded:tested",
    "_is_full_hash": "excluded:tested",
    "_read_range": "excluded:io",
