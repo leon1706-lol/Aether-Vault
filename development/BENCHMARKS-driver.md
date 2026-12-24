@@ -64,6 +64,17 @@ open of each file; the 4 and 16 reader rows run after it and are served by Windo
 
 Recently read pieces now stay open in the mount (same machine, quick data set, 3 runs, 2026-12-24): one large file with a warm cache 829 to 1,510 MB/s, the safetensors file 778 to 1,341 MB/s, a random 4 KiB read 0.215 to 0.046 ms. Plain local files read the large file at 4,414 MB/s, so the mount reaches about a third of that, below the plan's goal of half.
 
+One 256 MiB file read in 1 MiB steps by another process, unbuffered, four times (2026-12-24, same machine):
+
+| Adapter | MB/s |
+|---|---|
+| Dokany, first read | 206 |
+| Dokany, warm | 1,087 to 1,125 |
+| Dokany when the data costs nothing to produce (the ceiling of this adapter) | 1,988 to 2,130 |
+| ProjFS | 3,823 to 3,886 |
+
+Plain local files read at about 4,400 MB/s on this machine, so the goal of 50% for a Windows mount is out of reach through Dokany and met by ProjFS, at the price of a second copy on disk.
+
 ## Mounts, full data set (2026-12-24: 5,000 files of 4 KiB, 1 GiB, 300 tensors of 8 MiB)
 
 `av driver benchmark --runs 3`. Two 8-hour soak containers were running on the machine at the same time.
