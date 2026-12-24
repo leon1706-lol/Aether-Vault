@@ -51,7 +51,7 @@ EXEMPT = {
 #: Asked in a native window before they run.
 DESTRUCTIVE_WORDS = {"delete", "remove", "revoke", "purge", "empty", "reset", "rm", "restore", "prune", "drop", "gc",
                      "clear", "suspend", "cancel", "disconnect", "rollback", "apply", "revert", "checkout", "incident",
-                     "remove-user", "stop", "pop", "rotate", "withdraw", "connect", "migrate", "publish", "upgrade", "uninstall"}
+                     "remove-user", "stop", "pop", "discard", "rotate", "withdraw", "connect", "migrate", "publish", "upgrade", "uninstall"}
 
 
 def exemption(path: list[str]) -> str | None:

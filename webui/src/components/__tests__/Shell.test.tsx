@@ -27,7 +27,7 @@ describe("navigation", () => {
     expect(ids({ desktop: false, lite: false, admin: false })).not.toEqual(expect.arrayContaining(["repository"]));
     expect(ids({ desktop: false, lite: false, admin: false })).not.toContain("admin");
     const lite = navFor({ desktop: true, lite: true, admin: false });
-    expect(lite.map((i) => i.id)).toEqual(["dashboard", "vaults", "repository", "commits", "branches", "storage", "commands", "settings"]);
+    expect(lite.map((i) => i.id)).toEqual(["dashboard", "vaults", "repository", "commits", "branches", "storage", "driver", "commands", "settings"]);
     expect(lite.find((i) => i.id === "commits")).toMatchObject({ href: "/repo?view=history", tab: undefined });
     expect(navItem("runs")?.group).toBe("Experiments");
     expect(TAB_TITLES.projects).toBe("Vaults");

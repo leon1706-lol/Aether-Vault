@@ -5,7 +5,9 @@ import { fetchCommit, fetchCommitsPage, shortHash, type Commit, type Ref } from 
 import { indexByHash, reachableFromTip } from "@/lib/branchGraph";
 import { runOf } from "@/lib/checkpoints";
 import { DetailPanel } from "@/components/ui";
+import Link from "next/link";
 import { PromoteActions } from "@/components/LocalWorkflows";
+import { isDesktop } from "@/lib/config";
 
 interface Props {
   refs: Ref;
@@ -277,6 +279,11 @@ function Version({ commit, refs, detail, parentDetail, loading, projectId }: {
         <div className="loading-overlay">{loading ? <><div className="spinner" />Loading file tree…</> : "Failed to load detail."}</div>
       )}
       <PromoteActions key={commit.hash} hash={commit.hash} projectId={commit.project_id ?? projectId} />
+      {isDesktop() && (
+        <Link className="btn btn-ghost" href={`/driver?repo=${encodeURIComponent("remote://origin")}&ref=${commit.hash}`}>
+          Mount this version
+        </Link>
+      )}
     </>
   );
 }

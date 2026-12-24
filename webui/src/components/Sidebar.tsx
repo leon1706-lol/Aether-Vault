@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import {
   Activity, BookOpen, Boxes, ChevronDown, CircleUser, Database, FolderGit2, GitBranch, GitCommitHorizontal, GitCompare,
-  LayoutDashboard, PanelLeftClose, PanelLeftOpen, Play, Scale, Settings, ShieldAlert, ShieldCheck, Terminal,
+  HardDrive, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Play, Scale, Settings, ShieldAlert, ShieldCheck, Terminal,
   TriangleAlert, Vault, Waypoints, Wrench, type LucideIcon,
 } from "lucide-react";
 // Imported, not linked by path: the file name carries a hash, so a new logo is never served from an old cache.
@@ -18,7 +18,7 @@ import { useClientValue } from "@/hooks/useClientValue";
 export const SIDEBAR_STORAGE_KEY = "av.sidebar";
 
 const ICONS: Record<string, LucideIcon> = {
-  dashboard: LayoutDashboard, vaults: Vault, repository: FolderGit2, commits: GitCommitHorizontal, branches: GitBranch,
+  dashboard: LayoutDashboard, vaults: Vault, driver: HardDrive, repository: FolderGit2, commits: GitCommitHorizontal, branches: GitBranch,
   storage: Database, models: Boxes, "weight-diff": GitCompare, runs: Play, metrics: Activity, lineage: Waypoints,
   improver: Wrench, regression: TriangleAlert, policies: Scale, commands: Terminal, docs: BookOpen,
   account: CircleUser, settings: Settings, admin: ShieldCheck,

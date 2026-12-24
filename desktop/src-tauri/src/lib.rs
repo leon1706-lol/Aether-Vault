@@ -57,6 +57,8 @@ async fn check_for_update(app: AppHandle, interactive: bool) {
     }
 }
 
+struct QuietItem(tauri::menu::CheckMenuItem<tauri::Wry>);
+
 struct AutoUpdateItem(tauri::menu::CheckMenuItem<tauri::Wry>);
 
 const CONTAINERS: [&str; 3] = ["aether-vault-db", "aether-vault-redis", "aether-vault-engine"];
@@ -154,6 +156,26 @@ pub(crate) fn output_of(program: &str, args: &[&str]) -> Option<String> {
 }
 
 /// Reads the auto-start choice, or stores a new one.
+/// The Driver's state and the quiet setting as the files say them: reading starts no `av` process.
+fn state_files(driver_home: Option<PathBuf>, quiet: Option<PathBuf>) -> String {
+    let read = |path: Option<PathBuf>| path.and_then(|p| std::fs::read_to_string(p).ok()).unwrap_or_default();
+    format!("{}\n{}", read(driver_home.map(|home| home.join("state.json"))), read(quiet))
+}
+
+#[tauri::command]
+fn driver_state() -> String {
+    let home = std::env::var_os("AV_DRIVER_HOME").map(PathBuf::from).or_else(|| user_file("driver"));
+    state_files(home, user_file("quiet.json"))
+}
+
+/// Whether the quiet setting is "on"; "auto" shows as unticked.
+fn quiet_on(path: Option<PathBuf>) -> bool {
+    path.and_then(|p| std::fs::read_to_string(p).ok())
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
+        .map(|value| value["mode"] == "on")
+        .unwrap_or(false)
+}
+
 #[tauri::command]
 async fn backend_autostart(value: Option<bool>) -> bool {
     if let Some(enabled) = value {
@@ -219,6 +241,25 @@ fn is_web_url(url: &str) -> bool {
 }
 
 #[cfg(test)]
+mod driver_state_tests {
+    use super::{quiet_on, state_files};
+
+    #[test]
+    fn missing_files_read_as_empty_and_only_on_counts() {
+        let dir = std::env::temp_dir().join(format!("av-driver-state-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let quiet = dir.join("quiet.json");
+        assert_eq!(state_files(Some(dir.clone()), Some(quiet.clone())), "\n");
+        assert!(!quiet_on(Some(quiet.clone())) && !quiet_on(None));
+        std::fs::write(dir.join("state.json"), "{}").unwrap();
+        std::fs::write(&quiet, r#"{"mode": "on"}"#).unwrap();
+        assert_eq!(state_files(Some(dir.clone()), Some(quiet.clone())), "{}\n{\"mode\": \"on\"}");
+        assert!(quiet_on(Some(quiet)));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+}
+
+#[cfg(test)]
 mod settings_tests {
     use super::{read_flag, write_flag};
 
@@ -259,7 +300,7 @@ pub fn run() {
             services::service_status, services::service_set, backend_autostart, bridge::av_run,
             device::device_hashes, accounts::account_list, accounts::account_add, accounts::account_use,
             accounts::account_remove, accounts::account_sign_out, accounts::account_lock, accounts::account_unlock,
-            accounts::account_set_pin, accounts::account_token, open_external
+            accounts::account_set_pin, accounts::account_token, open_external, driver_state
         ])
         .setup(|app| {
             let check = MenuItemBuilder::with_id("check-update", "Check for updates").build(app)?;
@@ -276,7 +317,10 @@ pub fn run() {
                 .checked(stored_autostart().unwrap_or(true))
                 .build(app)?;
             let backend = SubmenuBuilder::new(app, "Backend").item(&start).item(&stop).separator().item(&auto).build()?;
-            app.set_menu(MenuBuilder::new(app).item(&view).item(&backend).item(&help).build()?)?;
+            let quiet = CheckMenuItemBuilder::with_id("quiet", "Quiet mode").checked(quiet_on(user_file("quiet.json"))).build(app)?;
+            let driver = SubmenuBuilder::new(app, "Driver").item(&quiet).build()?;
+            app.set_menu(MenuBuilder::new(app).item(&view).item(&backend).item(&driver).item(&help).build()?)?;
+            app.manage(QuietItem(quiet));
             app.manage(auto);
             app.manage(AutoUpdateItem(automatic));
             let handle = app.handle().clone();
@@ -307,6 +351,15 @@ pub fn run() {
                 "auto-update" => {
                     if let (Some(item), Some(path)) = (handle.try_state::<AutoUpdateItem>(), user_file("config.json")) {
                         write_flag(&path, "auto_update", item.0.is_checked().unwrap_or(false));
+                    }
+                }
+                "quiet" => {
+                    if let Some(item) = handle.try_state::<QuietItem>() {
+                        let mode = if item.0.is_checked().unwrap_or(false) { "on" } else { "auto" };
+                        std::thread::spawn(move || {
+                            let argv = ["quiet".to_string(), mode.to_string()];
+                            bridge::run("av", &argv, None, &std::collections::BTreeMap::new());
+                        });
                     }
                 }
                 "backend-start" => {

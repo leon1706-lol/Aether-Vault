@@ -7275,7 +7275,7 @@
      "help": "Confirm: the changes are lost."
     }
    ],
-   "destructive": false,
+   "destructive": true,
    "bridge": true,
    "section": "Operations",
    "exempt": null,
