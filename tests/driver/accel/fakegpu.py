@@ -116,6 +116,15 @@ class FakeDriver:
         assert value(priority) == 1
         self._handle(out, "stream")
 
+    def _cuIpcGetMemHandle(self, out, address):
+        out._obj.reserved[:8] = value(address).to_bytes(8, "little")
+
+    def _cuIpcOpenMemHandle(self, out, handle, flags):
+        out._obj.value = int.from_bytes(bytes(handle.reserved[:8]), "little")
+
+    def _cuIpcCloseMemHandle(self, address):
+        pass
+
     def _cuStreamDestroy(self, stream):
         self.live["stream"] -= 1
 

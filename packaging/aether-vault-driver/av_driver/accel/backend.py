@@ -90,6 +90,16 @@ class Session:
                 view.release()
                 self.unpin(handle)
 
+    def export(self, address: int) -> bytes:
+        """A handle another process of this user can open the allocation with."""
+        raise NotImplementedError
+
+    def open_exported(self, handle: bytes) -> int:
+        raise NotImplementedError
+
+    def close_exported(self, address: int) -> None:
+        raise NotImplementedError
+
     def sync(self) -> None:
         raise NotImplementedError
 
@@ -176,6 +186,15 @@ class StandinSession(Session):
 
     def copy_out(self, address: int, size: int) -> bytes:
         return self.memory.read(address, size)
+
+    def export(self, address: int) -> bytes:
+        return address.to_bytes(64, "little")
+
+    def open_exported(self, handle: bytes) -> int:
+        return int.from_bytes(handle, "little")
+
+    def close_exported(self, address: int) -> None:
+        pass
 
     def launch(self, name: str, args: list[Arg], items: int, stream: Any = None) -> None:
         self.launches.append(name)

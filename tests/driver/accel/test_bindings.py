@@ -265,3 +265,14 @@ def test_streams_fall_back_when_the_card_offers_no_priorities(monkeypatch):
     session = open_session("cuda", driver, monkeypatch)
     session.stream()
     assert "cuStreamCreate" in driver.calls
+
+
+@pytest.mark.parametrize("kind", ["cuda", "hip"])
+def test_allocations_are_handed_to_another_program_by_handle(monkeypatch, kind):
+    driver = FakeDriver()
+    session = open_session(kind, driver, monkeypatch)
+    address = session.alloc(8)
+    handle = session.export(address)
+    assert len(handle) == 64 and session.open_exported(handle) == address
+    session.close_exported(address)
+    assert ("hipIpcCloseMemHandle" if kind == "hip" else "cuIpcCloseMemHandle") in driver.calls

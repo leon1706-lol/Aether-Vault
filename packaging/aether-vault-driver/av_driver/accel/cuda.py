@@ -16,6 +16,10 @@ HERE = Path(__file__).resolve().parent / "kernels"
 _PTR = ctypes.c_uint64
 
 
+class _IpcHandle(ctypes.Structure):
+    _fields_ = [("reserved", ctypes.c_ubyte * 64)]
+
+
 def library_path() -> str:
     if sys.platform == "win32":  # only from the system folder, never from wherever the program happens to be
         import os
@@ -127,6 +131,23 @@ class CudaSession(backend.Session):
             self.lib.check("cuStreamCreate", ctypes.byref(stream), ctypes.c_uint(0))
         self._streams.append(stream)
         return stream
+
+    def export(self, address: int) -> bytes:
+        self._use()
+        handle = _IpcHandle()
+        self.lib.check("cuIpcGetMemHandle", ctypes.byref(handle), _PTR(address))
+        return bytes(handle.reserved)
+
+    def open_exported(self, handle: bytes) -> int:
+        self._use()
+        address = _PTR()
+        wrapped = _IpcHandle.from_buffer_copy(handle)
+        self.lib.check("cuIpcOpenMemHandle_v2", ctypes.byref(address), wrapped, ctypes.c_uint(1))
+        return address.value
+
+    def close_exported(self, address: int) -> None:
+        self._use()
+        self.lib.check("cuIpcCloseMemHandle", _PTR(address))
 
     def pci_bus(self) -> str:
         """"0000:01:00.0", to find the processor cores next to the card; empty when the driver does not say."""

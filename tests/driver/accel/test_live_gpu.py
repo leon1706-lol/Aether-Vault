@@ -223,3 +223,39 @@ def test_two_programs_share_the_card(tmp_path):
     results = [p.communicate(timeout=300) for p in started]
     assert [p.returncode for p in started] == [0, 0], results
     assert results[0][0] == results[1][0] and len(results[0][0].split()[-1]) == 64
+
+
+def test_two_programs_use_one_copy_of_a_model(tmp_path, monkeypatch):
+    import subprocess
+    import sys
+    import time
+
+    from av_driver.accel import sharing
+    from tests.driver.accel.test_pipeline import model_file
+
+    try:
+        cuda.CudaSession(0).close()
+    except (DriverError, AttributeError) as error:
+        pytest.skip(f"no NVIDIA card: {error}")
+    expected = model_file(tmp_path / "m.safetensors", {"a": ("F32", [1_000_000]), "b": ("I64", [3]), "e": ("F32", [0])})
+    loader.close_sessions()
+    monkeypatch.setattr(loader, "_torch", lambda: None)
+    model = sharing.open_shared(tmp_path / "m.safetensors", "cuda:0")
+    if not model.shared:
+        pytest.skip(model.reason)
+    try:
+        assert {n: t.tobytes() for n, t in model.tensors.items()} == expected
+        model.verify()
+        program = ("import sys\nfrom av_driver.accel import loader, sharing\nloader._torch = lambda: None\n"
+                   "m = sharing.open_shared(sys.argv[1], 'cuda:0')\nm.verify()\nprint(m.shared, len(m.tensors['a'].tobytes()))\n")
+        done = subprocess.run([sys.executable, "-c", program, str(tmp_path / "m.safetensors")], capture_output=True, timeout=200)
+        assert done.stdout.split() == [b"True", b"4000000"], done.stderr
+        address = sharing.address_of(sharing.spec_of(tmp_path / "m.safetensors", None, None, "cuda:0"))
+    finally:
+        model.close()
+    deadline = time.monotonic() + 30
+    session = loader.session_for("cuda:0")
+    while sharing.attach(address, sharing.secret(), session) is not None and time.monotonic() < deadline:
+        time.sleep(0.2)
+    assert sharing.attach(address, sharing.secret(), session) is None  # the owner ended with its last user
+    loader.close_sessions()

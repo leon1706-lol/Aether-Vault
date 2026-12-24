@@ -1195,6 +1195,11 @@
    "open_model": "excluded:io",
    "session_for": "excluded:tested"
   },
+  "av_driver.accel.models": {
+   "_as_torch": "excluded:third-party",
+   "keys_of": "excluded:third-party",
+   "open_model": "excluded:tested"
+  },
   "av_driver.accel.pipeline": {
    "plan": "excluded:tested",
    "run": "excluded:io"
@@ -1212,6 +1217,21 @@
    "card": "excluded:io",
    "cards": "excluded:tested",
    "open_card": "excluded:tested"
+  },
+  "av_driver.accel.saving": {
+   "repository_commit": "excluded:io",
+   "save_safetensors": "excluded:tested",
+   "snapshot": "excluded:third-party",
+   "write_file": "excluded:io"
+  },
+  "av_driver.accel.sharing": {
+   "address_of": "excluded:io",
+   "attach": "excluded:io",
+   "main": "excluded:io",
+   "open_shared": "excluded:io",
+   "secret": "excluded:io",
+   "spec_of": "excluded:io",
+   "start_owner": "excluded:io"
   },
   "av_driver.accel.twins": {
    "_f32": "excluded:tested",
@@ -1456,6 +1476,12 @@
    "refusal": "excluded:tested",
    "shard_groups": "excluded:io",
    "valid": "excluded:io"
+  },
+  "av_driver.fs.layouts": {
+   "_ollama": "excluded:io",
+   "_synthetic": "excluded:third-party",
+   "arrange": "excluded:io",
+   "clean_name": "excluded:tested"
   },
   "av_driver.fs.learn": {
    "clear": "excluded:tested",

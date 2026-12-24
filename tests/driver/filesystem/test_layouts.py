@@ -29,7 +29,7 @@ def test_hugging_face_gets_the_cache_structure_and_the_ref_file():
     assert got.made[got.snapshot.files[f"{base}/refs/main"].pieces[0].digest] == ("c" * 64).encode()
     assert got.snapshot.files[f"{base}/snapshots/{'c' * 64}/model.safetensors"].pieces == version.files["model.safetensors"].pieces
     named = layouts.arrange(version, "huggingface", "org--model", "/mnt/x")
-    assert f"hub/models--org--model/refs/main" in named.snapshot.files
+    assert "hub/models--org--model/refs/main" in named.snapshot.files
 
 
 def test_comfyui_gets_model_folders_and_its_paths_file(tmp_path):
