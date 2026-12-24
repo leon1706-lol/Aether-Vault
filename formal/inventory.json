@@ -1313,11 +1313,14 @@
    "resolve": "excluded:tested"
   },
   "av_driver.fs.adapters.projfs": {
+   "_on_disk_state": "excluded:io",
    "_system": "excluded:io",
    "_win32": "excluded:io",
+   "clear": "excluded:io",
    "remove_ours": "excluded:io",
    "renew": "excluded:io",
-   "status_of": "excluded:tested"
+   "status_of": "excluded:tested",
+   "unfetched": "excluded:tested"
   },
   "av_driver.fs.adapters.windows": {
    "_filetime": "excluded:tested",

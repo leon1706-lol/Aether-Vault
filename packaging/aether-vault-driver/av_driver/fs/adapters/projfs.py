@@ -208,6 +208,39 @@ def remove_ours(point: str, paths: list[str], system: Any = None) -> None:
             system.RemoveDirectoryW(target)
 
 
+# PRJ_FILE_STATE: a placeholder (possibly with changed metadata) whose bytes were never written to disk
+_PLACEHOLDER, _HYDRATED, _DIRTY, _FULL, _TOMBSTONE = 1, 2, 4, 8, 16
+
+
+def unfetched(state: int) -> bool:
+    return bool(state & (_PLACEHOLDER | _DIRTY)) and not state & (_HYDRATED | _FULL | _TOMBSTONE)
+
+
+def _on_disk_state(path: str) -> int:  # pragma: no cover - needs the Windows feature; run by the Windows mount tests
+    """0 when nothing of it is on disk; asking never makes ProjFS call back."""
+    state = ctypes.c_uint32(0)
+    library = ctypes.WinDLL("ProjectedFSLib.dll")
+    library.PrjGetOnDiskFileState.argtypes = [ctypes.c_wchar_p, ctypes.POINTER(ctypes.c_uint32)]
+    library.PrjGetOnDiskFileState.restype = HRESULT
+    return state.value if library.PrjGetOnDiskFileState(path, ctypes.byref(state)) == S_OK else 0
+
+
+def clear(point: str, paths: Callable[[], list[str]], remove: Callable[[str, list[str]], None],
+          state: Callable[[str], int] = _on_disk_state, sleep: Callable[[float], None] = time.sleep) -> int:
+    """Removes the mount's files and waits for unfetched ones a program still holds open. ProjFS must not stop before: a
+    program that reads such a file afterwards can get zeros, not an error. Returns how often it had to try again."""
+    tries = 0
+    while True:
+        found = paths()
+        remove(point, found)
+        held = (os.path.join(point, path) for path in found)
+        # a folder never counts: it stays "unfetched" for good and holds no bytes (state first, so nothing virtual is touched)
+        if not any(unfetched(state(target)) and not os.path.isdir(target) for target in held):
+            return tries
+        tries += 1
+        sleep(min(0.01 * tries, 0.5))
+
+
 def renew(point: str) -> list[str]:
     """What is left in `point`. An empty folder is made anew, which also drops the ProjFS mark on it."""
     left = sorted(os.listdir(point))
@@ -261,7 +294,7 @@ class ProjfsAdapter:
             stop.wait()
         finally:
             provider.drain()
-            remove_ours(point, provider.paths())  # while still running, so no dehydrated file outlives the provider
+            clear(point, provider.paths, remove_ours)  # while still running, so no program is left holding an unfetched file
             lib.PrjStopVirtualizing.argtypes = [ctypes.c_void_p]
             lib.PrjStopVirtualizing.restype = None
             lib.PrjStopVirtualizing(context)

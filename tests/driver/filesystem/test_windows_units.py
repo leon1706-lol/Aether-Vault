@@ -86,3 +86,19 @@ def test_projfs_removes_only_paths_of_the_version_deepest_first():
 
     projfs.remove_ours("R", ["dir", "dir\\a"], System())
     assert [kind for kind, _ in calls] == ["file", "file", "dir"] and calls[0][1].endswith("a") and calls[2][1].endswith("dir")
+
+
+def test_projfs_does_not_stop_while_a_program_holds_an_unfetched_file():
+    from av_driver.fs.adapters import projfs
+
+    waited, removed = [], []
+
+    def state(path):
+        if not path.endswith("a"):
+            return 0  # never touched: nothing on disk
+        return projfs._DIRTY if len(waited) < 3 else projfs._TOMBSTONE  # the program closed the file, the removal worked
+
+    assert projfs.clear("p", lambda: ["a", "gone"], lambda point, paths: removed.append(paths), state, waited.append) == 3
+    assert waited == [0.01, 0.02, 0.03] and len(removed) == 4
+    assert projfs.clear("p", lambda: [], lambda point, paths: None, state, waited.append) == 0
+    assert [projfs.unfetched(s) for s in (0, 1, 3, 4, 8, 16, 5)] == [False, True, False, True, False, False, True]

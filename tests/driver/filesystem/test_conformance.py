@@ -10,6 +10,7 @@ import struct
 import subprocess
 import sys
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -234,3 +235,48 @@ def test_projfs_leaves_only_what_programs_put_there(committed, tmp_path_factory,
     assert read(point / "empty.txt") == b""
     manager.unmount("p")
     assert os.listdir(point) == []
+
+
+@pytest.mark.skipif("projfs" not in ADAPTERS, reason="needs Windows Projected File System")
+def test_projfs_never_gives_a_read_still_waiting_at_the_unmount_the_wrong_bytes(committed, tmp_path_factory, monkeypatch):
+    """A read whose answer is slow while the mount goes away: an error or the right bytes, never zeros."""
+    from av_driver.fs.adapters import projfs
+
+    repo, files = committed
+    monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path_factory.mktemp("home")))
+    point = tmp_path_factory.mktemp("late")
+    answer = projfs.Provider.read
+
+    def slow(provider, path, offset, length):  # a busy machine: the callback has not answered yet
+        time.sleep(1.5)
+        return answer(provider, path, offset, length)
+
+    monkeypatch.setattr(projfs.Provider, "read", slow)
+    manager = MountManager(default_adapter("projfs"), wait=30)
+    manager.mount({"path": str(point), "repo": {"kind": "local", "root": str(repo)}, "name": "late"})
+    reader = subprocess.Popen([sys.executable, "-c", LATE, str(point / "weights.pt")], stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE, text=True)
+    try:
+        reader.stdin.write("go\n")
+        reader.stdin.flush()
+        time.sleep(0.5)  # the read, or the scanner's, is now waiting in a callback
+        unmounting = threading.Thread(target=manager.unmount, args=("late",), daemon=True)
+        unmounting.start()
+        out, _ = reader.communicate(timeout=90)
+        unmounting.join(90)
+        assert not unmounting.is_alive()
+    finally:
+        reader.kill()
+        manager.unmount_all()
+    assert out.strip() in ("error", hashlib.sha256(files["weights.pt"]).hexdigest()), out
+
+
+LATE = """
+import hashlib, sys
+sys.stdin.readline()
+try:
+    with open(sys.argv[1], "rb") as handle:
+        print(hashlib.sha256(handle.read()).hexdigest())
+except OSError:
+    print("error")
+"""
