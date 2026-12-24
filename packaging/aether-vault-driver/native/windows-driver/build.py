@@ -23,12 +23,12 @@ def newest(folder: Path) -> Path:
 
 
 def tools() -> Path:
-    for edition in ("BuildTools", "Community", "Professional", "Enterprise"):
-        for root in (PROGRAMS, Path(os.environ.get("ProgramFiles", r"C:\Program Files"))):
-            base = root / "Microsoft Visual Studio" / "2022" / edition / "VC" / "Tools" / "MSVC"
-            if base.is_dir():
-                return newest(base)
-    raise SystemExit("Visual Studio 2022 C++ tools are not installed")
+    roots = (PROGRAMS, Path(os.environ.get("ProgramFiles", r"C:\Program Files")))
+    # the folder is the year up to 2022 and the major version (18) since
+    found = [base for root in roots for base in (root / "Microsoft Visual Studio").glob("*/*/VC/Tools/MSVC") if base.is_dir()]
+    if not found:
+        raise SystemExit("the Visual Studio C++ tools are not installed")
+    return max((newest(base) for base in found), key=lambda p: [int(x) for x in p.name.split(".") if x.isdigit()])
 
 
 def commands(wdk: Path, out: Path, analyze: bool) -> list[list[str]]:

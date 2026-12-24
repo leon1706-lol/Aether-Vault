@@ -25,9 +25,8 @@ def run(*args, code=0):
 
 @pytest.fixture
 def project(repo, driver_home, monkeypatch):
-    from safetensors.numpy import save_file
-
     numpy = pytest.importorskip("numpy")
+    save_file = pytest.importorskip("safetensors.numpy").save_file
     (repo / "data").mkdir()
     (repo / "data" / "blob.bin").write_bytes(DATA)
     (repo / "data" / "x.csv").write_bytes(b"a,b\n1,2\n")

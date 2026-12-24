@@ -8,7 +8,6 @@ import os
 import subprocess
 import sys
 import threading
-import time
 from pathlib import Path
 
 import pytest
@@ -47,15 +46,12 @@ def mounted(repo, tmp_path):
     host = MountHost(snapshot, ObjectService(cache, engine, "local:test", MemoryCache(1 << 24)))
     point = tmp_path / "mnt"
     point.mkdir()
-    thread = threading.Thread(target=linux.mount, args=(host, str(point)), daemon=True)
+    adapter, ready = linux.FuseAdapter(), threading.Event()
+    thread = threading.Thread(target=adapter.serve, args=(host, str(point), ready.set), daemon=True)
     thread.start()
-    for _ in range(100):
-        if os.path.ismount(point):
-            break
-        time.sleep(0.1)
-    assert os.path.ismount(point)
+    assert ready.wait(20), "the mount did not come up"
     yield point, snapshot, host
-    subprocess.run(["fusermount3", "-u", str(point)], check=False)
+    adapter.unmount(str(point))
     thread.join(10)
     engine.close()
     cache.close()

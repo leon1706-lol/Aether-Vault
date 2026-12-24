@@ -24,7 +24,7 @@ DATA = os.urandom(200_000)
 @pytest.fixture
 def project(repo, tmp_path_factory, monkeypatch):
     numpy = pytest.importorskip("numpy")
-    from safetensors.numpy import save_file
+    save_file = pytest.importorskip("safetensors.numpy").save_file
 
     monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path_factory.mktemp("avhome")))
     (repo / "data" / "deep").mkdir(parents=True)
