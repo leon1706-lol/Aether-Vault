@@ -117,9 +117,9 @@ def edition_line(words: list[str]) -> str:
     from av_cli import editions
 
     name = words[0]
-    if not editions.is_lite_command(*words[:2]):
+    if not editions.is_lite_command(*words[:2]) or (len(words) > 2 and words[2] in editions.MAIN_SUBCOMMANDS.get(" ".join(words[:2]), ())):
         return "Edition: AV Main"
-    extra = sorted(editions.MAIN_SUBCOMMANDS.get(name, ())) if len(words) == 1 else []
+    extra = sorted(editions.MAIN_SUBCOMMANDS.get(" ".join(words), ()))
     extra += list(editions.MAIN_OPTIONS.get(name, ())) if len(words) == 1 else []
     return "Edition: AV Lite" + (f" (needs AV Main: {', '.join(extra)})" if extra else "")
 

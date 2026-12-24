@@ -2051,7 +2051,7 @@ Options:
 
 ## `av driver`
 
-Edition: AV Lite
+Edition: AV Lite (needs AV Main: policy)
 
 ```text
 Usage: av driver [OPTIONS] COMMAND [ARGS]...
@@ -2083,6 +2083,7 @@ Commands:
   off           Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av...
   on            Switch AV Driver on again; the earlier modules and settings come back.
   open          Fetch the file (or tensor) an av:// address names, verified, without a mount.
+  policy        The company's rules for mounts of the registry (`av policy company set` changes...
   repair        Re-check the cache and mounted repositories and repair what is damaged.
   resolve       Say what an av:// address names, pinned to its commit.
   restart       Stop the runtime and start it again.
@@ -2767,6 +2768,19 @@ Options:
   --help             Show this message and exit.
 ```
 
+### `av driver policy`
+
+Edition: AV Main
+
+```text
+Usage: av driver policy [OPTIONS] [show]
+
+  The company's rules for mounts of the registry (`av policy company set` changes them).
+
+Options:
+  --help  Show this message and exit.
+```
+
 ### `av driver repair`
 
 Edition: AV Lite
@@ -2970,7 +2984,7 @@ Options:
 
 ### `av driver workload`
 
-Edition: AV Lite
+Edition: AV Lite (needs AV Main: bind, bindings, issuer, profile, unbind)
 
 ```text
 Usage: av driver workload [OPTIONS] COMMAND [ARGS]...
@@ -2981,11 +2995,109 @@ Options:
   --help  Show this message and exit.
 
 Commands:
+  bind      Let a service account read one project.
+  bindings  List which service accounts may read what.
+  issuer    Clusters whose service-account tokens the registry accepts.
   limits    Show the limits of NAME, or change the ones given (0 removes one).
   list      List the workloads.
+  profile   Named mount settings kept on the registry.
   register  Add the workload NAME, or replace its limits.
   remove    Remove the workload NAME.
   train     Say how the workload NAME reads while training, so the right parts are fetched ahead.
+  unbind    End a binding and the credentials made from it.
+```
+
+#### `av driver workload bind`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload bind [OPTIONS]
+
+  Let a service account read one project.
+
+Options:
+  --issuer TEXT                 [required]
+  --namespace TEXT              [required]
+  --service-account TEXT        [required]
+  --project TEXT                The project id it may read.  [required]
+  --cache-gb FLOAT RANGE        [x>0]
+  --bandwidth-mbps FLOAT RANGE  [x>0]
+  --help                        Show this message and exit.
+```
+
+#### `av driver workload bindings`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload bindings [OPTIONS]
+
+  List which service accounts may read what.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver workload issuer`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload issuer [OPTIONS] COMMAND [ARGS]...
+
+  Clusters whose service-account tokens the registry accepts.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  add     Accept tokens of a cluster under NAME.
+  list    List the issuers.
+  remove  Remove an issuer and its bindings.
+```
+
+##### `av driver workload issuer add`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload issuer add [OPTIONS] NAME
+
+  Accept tokens of a cluster under NAME.
+
+Options:
+  --issuer TEXT     The cluster's issuer URL, as in its tokens.  [required]
+  --audience TEXT   [default: aether-vault]
+  --jwks-uri TEXT   Where its keys are. Default: found through the issuer.
+  --jwks-file FILE  Its keys, for a cluster the registry cannot reach.
+  --help            Show this message and exit.
+```
+
+##### `av driver workload issuer list`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload issuer list [OPTIONS]
+
+  List the issuers.
+
+Options:
+  --help  Show this message and exit.
+```
+
+##### `av driver workload issuer remove`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload issuer remove [OPTIONS] NAME
+
+  Remove an issuer and its bindings.
+
+Options:
+  --help  Show this message and exit.
 ```
 
 #### `av driver workload limits`
@@ -3016,6 +3128,68 @@ Usage: av driver workload list [OPTIONS]
 
 Options:
   --help  Show this message and exit.
+```
+
+#### `av driver workload profile`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload profile [OPTIONS] COMMAND [ARGS]...
+
+  Named mount settings kept on the registry.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  list    List the profiles.
+  remove  Remove a profile.
+  set     Create or replace the profile NAME.
+```
+
+##### `av driver workload profile list`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload profile list [OPTIONS]
+
+  List the profiles.
+
+Options:
+  --help  Show this message and exit.
+```
+
+##### `av driver workload profile remove`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload profile remove [OPTIONS] NAME
+
+  Remove a profile.
+
+Options:
+  --help  Show this message and exit.
+```
+
+##### `av driver workload profile set`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload profile set [OPTIONS] NAME
+
+  Create or replace the profile NAME.
+
+Options:
+  --project TEXT                [required]
+  --ref TEXT                    A branch or tag it may mount; repeat for more.  [required]
+  --mode [read-only|overlay]    [default: read-only]
+  --cache-gb FLOAT RANGE        [x>0]
+  --bandwidth-mbps FLOAT RANGE  [x>0]
+  --help                        Show this message and exit.
 ```
 
 #### `av driver workload register`
@@ -3065,6 +3239,19 @@ Options:
   --shards TEXT                   Which files are shards, like 'data/*.tar' (default: files beside
                                   each other with one suffix).
   --help                          Show this message and exit.
+```
+
+#### `av driver workload unbind`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload unbind [OPTIONS] BINDING_ID
+
+  End a binding and the credentials made from it.
+
+Options:
+  --help  Show this message and exit.
 ```
 
 ## `av edition`
@@ -5394,9 +5581,16 @@ Options:
   --require-review
   --require-canaries
   --require-signature
-  --rule METRIC OP VALUE  For example "val_loss < previous" or "accuracy >= 0.9".
-  --branch TEXT           Protected branches (default: main).
-  --help                  Show this message and exit.
+  --rule METRIC OP VALUE          For example "val_loss < previous" or "accuracy >= 0.9".
+  --branch TEXT                   Protected branches (default: main).
+  --driver-mode [read-only|overlay|commit|writeback]
+                                  AV Driver mounts may use these modes only.
+  --driver-signed-only            AV Driver mounts signed commits only.
+  --driver-audit                  AV Driver reports mounts to the registry.
+  --driver-cache-gb FLOAT RANGE   [x>0]
+  --driver-bandwidth-mbps FLOAT RANGE
+                                  [x>0]
+  --help                          Show this message and exit.
 ```
 
 #### `av policy company show`

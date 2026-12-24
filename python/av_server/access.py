@@ -123,6 +123,8 @@ async def enforce_access(request: Request) -> None:
     """Global dependency. Adds project-role scopes for the targeted project, keeps project-only callers inside
     their projects, refuses writes by read-only callers and project-less pushes in the cloud."""
     principal = _principal(request)
+    if principal.auth_method == "workload":
+        return  # the workload allow-list (`workload.guard`) has already decided, and it is stricter than any role
     path, method = request.url.path, request.method
     write = method in authz.WRITE_METHODS
     cloud = edition.is_cloud()

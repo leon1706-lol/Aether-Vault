@@ -24,8 +24,8 @@ def _audit(db, who: str, action: str, tenant_id: str, details: dict | None = Non
 
 
 def validate(rules) -> dict:
-    if not isinstance(rules, dict) or set(rules) - {*FLAGS, "promotion", "branches"}:
-        raise ValueError(f"rules may hold {', '.join(FLAGS)}, promotion and branches")
+    if not isinstance(rules, dict) or set(rules) - {*FLAGS, "promotion", "branches", "driver"}:
+        raise ValueError(f"rules may hold {', '.join(FLAGS)}, promotion, branches and driver")
     out = {flag: bool(rules[flag]) for flag in FLAGS if flag in rules}
     branches = rules.get("branches", ["main"])
     if not isinstance(branches, list) or not branches or not all(isinstance(b, str) and _BRANCH.match(b)
@@ -42,6 +42,31 @@ def validate(rules) -> dict:
                 or not (baseline == "previous" or (isinstance(baseline, (int, float)) and not isinstance(baseline, bool))):
             raise ValueError("a metric rule has a metric, an operator (< <= > >=) and a baseline: a number or 'previous'")
     out["promotion"] = [{k: c[k] for k in ("metric", "operator", "baseline")} for c in checks]
+    if "driver" in rules:
+        out["driver"] = validate_driver(rules["driver"])
+    return out
+
+
+DRIVER_MODES = ("read-only", "overlay", "commit", "writeback")
+
+
+def validate_driver(block) -> dict:
+    """What AV Driver clients must keep to: allowed modes, signed commits only, cache and bandwidth caps, mount audit."""
+    wrong = ValueError("driver may hold modes (a list), signed_only, audit_mounts, cache_gb and bandwidth_mbps (numbers over 0)")
+    if not isinstance(block, dict) or set(block) - {"modes", "signed_only", "audit_mounts", "cache_gb", "bandwidth_mbps"}:
+        raise wrong
+    out: dict = {flag: bool(block[flag]) for flag in ("signed_only", "audit_mounts") if flag in block}
+    if "modes" in block:
+        modes = block["modes"]
+        if not isinstance(modes, list) or not modes or not all(m in DRIVER_MODES for m in modes):
+            raise wrong
+        out["modes"] = modes
+    for cap in ("cache_gb", "bandwidth_mbps"):
+        if cap in block:
+            value = block[cap]
+            if not isinstance(value, (int, float)) or isinstance(value, bool) or value <= 0:
+                raise wrong
+            out[cap] = value
     return out
 
 

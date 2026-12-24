@@ -2,7 +2,7 @@
 
 # HTTP API
 
-The registry's 298 operations, from the OpenAPI document (`av_server.server.app.openapi()`), grouped by the first path segment after `/api`.
+The registry's 311 operations, from the OpenAPI document (`av_server.server.app.openapi()`), grouped by the first path segment after `/api`.
 
 ## account
 
@@ -195,6 +195,17 @@ The registry's 298 operations, from the OpenAPI document (`av_server.server.app.
 | Method | Path | Summary |
 |---|---|---|
 | GET | `/api/dashboard/summary` | Dashboard Summary |
+
+## driver
+
+| Method | Path | Summary |
+|---|---|---|
+| POST | `/api/driver/events` | Event |
+| GET | `/api/driver/mounts` | Active Mounts |
+| GET | `/api/driver/policy` | Policy |
+| GET | `/api/driver/profiles` | Profiles |
+| DELETE | `/api/driver/profiles/{name}` | Remove Profile |
+| PUT | `/api/driver/profiles/{name}` | Set Profile |
 
 ## eval
 
@@ -596,3 +607,15 @@ The registry's 298 operations, from the OpenAPI document (`av_server.server.app.
 | DELETE | `/api/webhooks/{webhook_id}` | Delete Webhook |
 | POST | `/api/webhooks/{webhook_id}/enable` | Enable Webhook |
 | POST | `/api/webhooks/{webhook_id}/test` | Test Webhook |
+
+## workload
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/api/workload/bindings` | Bindings |
+| POST | `/api/workload/bindings` | Bind |
+| DELETE | `/api/workload/bindings/{binding_id}` | Unbind |
+| GET | `/api/workload/issuers` | Issuers |
+| POST | `/api/workload/issuers` | Add Issuer |
+| DELETE | `/api/workload/issuers/{name}` | Remove Issuer |
+| POST | `/api/workload/token` | Exchange |

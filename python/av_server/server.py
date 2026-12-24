@@ -245,7 +245,7 @@ AV_API_TOKEN = os.environ.get("AV_API_TOKEN", "").strip()
 # and the Swagger/ReDoc docs have no way to attach our custom Bearer header anyway.
 _DOC_PATHS = {"/docs", "/openapi.json", "/redoc"}
 # The cloud edition serves no interactive docs.
-_AUTH_EXEMPT_PATHS = {"/api/health", "/api/ready", "/api/pricing"} | (set() if edition.is_cloud() else _DOC_PATHS)
+_AUTH_EXEMPT_PATHS = {"/api/health", "/api/ready", "/api/pricing", "/api/workload/token"} | (set() if edition.is_cloud() else _DOC_PATHS)
 # Login-flow routes a caller reaches BEFORE holding any credential; each authenticates the
 # request itself (state cookie, signed assertion, device code). SAML SLS is open only for a GET carrying a
 # SAMLRequest, which the handler accepts on the IdP's signature alone; naming a NameID still needs a credential.
@@ -396,6 +396,16 @@ async def require_token(request: Request, call_next):
     # branch: the two DB lookups below only ever run when a Bearer token is actually on
     # the request, and TTL-cache a "not found" result too, so a repeated bad/foreign
     # token doesn't re-query every request either (identity.py::AUTH_CACHE_TTL_SECS).
+    if supplied.startswith(workload.PREFIX):
+        # A cluster workload's credential: its own allow-list decides, never the ordinary scopes.
+        resolved = await workload.resolve(supplied)
+        if resolved is None:
+            return await _deny_401(request)
+        principal, project_id = resolved
+        request.state.username, request.state.scopes, request.state.principal = principal.username, principal.scopes, principal
+        refused = await workload.guard(request, principal, project_id, async_session_factory, resolve_tree)
+        return refused if refused is not None else await call_next(request)
+
     identity = _resolve_identity(supplied)
     if identity is not None:
         scopes = _scopes_for_identity(identity)
@@ -988,7 +998,7 @@ def health_check() -> dict:
     probe key off this staying reachable even when the server is otherwise unhealthy
     (e.g. an unwritable AV_DATA_DIR — see /api/ready for that check)."""
     return {"status": "ok", "version": _installed_version(), "object_encodings": [objcodec.ENCODING],
-            "driver": {"range_reads": True, "batch_download": True, "workload_tokens": False, "driver_policy": False}}
+            "driver": {"range_reads": True, "batch_download": True, "workload_tokens": True, "driver_policy": True}}
 
 
 @app.get("/api/ready")
@@ -5974,11 +5984,12 @@ from . import trash  # noqa: E402
 
 app.include_router(trash.router)
 
-from . import alerts, backends, collab, compliance, org_rules, own_storage, public_pages  # noqa: E402
+from . import alerts, backends, collab, compliance, org_rules, own_storage, public_pages, workload  # noqa: E402
 
 app.include_router(collab.router)
 app.include_router(alerts.router)
 app.include_router(org_rules.router)
+app.include_router(workload.router)
 app.include_router(compliance.router)
 app.include_router(own_storage.router)
 app.include_router(public_pages.router)

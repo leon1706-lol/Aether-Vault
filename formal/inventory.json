@@ -1578,11 +1578,13 @@
   "av_driver.fs.manager": {
    "_hold": "excluded:tested",
    "_showable": "excluded:tested",
+   "company_rules": "excluded:tested",
    "mounts_path": "excluded:io",
    "open_repo": "excluded:third-party",
    "read_records": "excluded:tested",
    "receipt_path": "excluded:io",
    "release_stale": "excluded:io",
+   "report": "excluded:io",
    "write_records": "excluded:tested"
   },
   "av_driver.fs.mountpoint": {
@@ -1789,6 +1791,10 @@
   "av_driver.rules.ovjournal": {
    "canon": "spec:DriverJournal",
    "recover": "spec:DriverJournal"
+  },
+  "av_driver.rules.policy": {
+   "allows": "excluded:tested",
+   "limit": "excluded:tested"
   },
   "av_driver.rules.protect": {
    "active": "spec:DriverJobExpiry",
@@ -2447,7 +2453,8 @@
    "set_rules": "excluded:tested",
    "show": "excluded:tested",
    "stricter_improver_policy": "excluded:tested",
-   "validate": "excluded:tested"
+   "validate": "excluded:tested",
+   "validate_driver": "excluded:tested"
   },
   "av_server.own_storage": {
    "_admin": "excluded:tested",
@@ -3054,6 +3061,42 @@
    "set_bytes": "excluded:tested",
    "snapshot": "excluded:tested",
    "used": "excluded:tested"
+  },
+  "av_server.workload": {
+   "_admin": "excluded:io",
+   "_audit": "excluded:io",
+   "_caller": "excluded:io",
+   "_claims": "excluded:io",
+   "_collect": "excluded:tested",
+   "_get_json": "excluded:io",
+   "_issuer_named": "excluded:io",
+   "_issuer_out": "excluded:tested",
+   "_jwks_of": "excluded:io",
+   "_key_hosts_allowed": "excluded:io",
+   "_need": "excluded:tested",
+   "_project_name": "excluded:io",
+   "_subject": "excluded:tested",
+   "_system": "excluded:io",
+   "active_mounts": "excluded:io",
+   "add_issuer": "excluded:io",
+   "bind": "excluded:io",
+   "bindings": "excluded:io",
+   "event": "excluded:io",
+   "exchange": "excluded:io",
+   "guard": "excluded:io",
+   "issuers": "excluded:io",
+   "policy": "excluded:io",
+   "profiles": "excluded:io",
+   "reachable": "excluded:io",
+   "remove_issuer": "excluded:io",
+   "remove_profile": "excluded:io",
+   "resolve": "excluded:io",
+   "set_profile": "excluded:io",
+   "unbind": "excluded:io"
+  },
+  "av_server.workload_rules": {
+   "may_exchange": "excluded:tested",
+   "may_request": "excluded:tested"
   }
  }
 }

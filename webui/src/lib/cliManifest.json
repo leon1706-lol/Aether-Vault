@@ -5000,6 +5000,30 @@
   {
    "path": [
     "driver",
+    "policy"
+   ],
+   "help": "The company's rules for mounts of the registry (`av policy company set` changes them).",
+   "params": [
+    {
+     "name": "action",
+     "kind": "argument",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "choices": [
+      "show"
+     ]
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "main"
+  },
+  {
+   "path": [
+    "driver",
     "repair",
     "off"
    ],
@@ -5227,6 +5251,186 @@
    "path": [
     "driver",
     "workload",
+    "bind"
+   ],
+   "help": "Let a service account read one project.",
+   "params": [
+    {
+     "name": "issuer",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--issuer",
+     "help": ""
+    },
+    {
+     "name": "namespace",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--namespace",
+     "help": ""
+    },
+    {
+     "name": "service_account",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--service-account",
+     "help": ""
+    },
+    {
+     "name": "project_id",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--project",
+     "help": "The project id it may read."
+    },
+    {
+     "name": "cache_gb",
+     "kind": "option",
+     "type": "float",
+     "required": false,
+     "multiple": false,
+     "flag": "--cache-gb",
+     "help": ""
+    },
+    {
+     "name": "bandwidth_mbps",
+     "kind": "option",
+     "type": "float",
+     "required": false,
+     "multiple": false,
+     "flag": "--bandwidth-mbps",
+     "help": ""
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "workload",
+    "bindings"
+   ],
+   "help": "List which service accounts may read what.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "workload",
+    "issuer",
+    "add"
+   ],
+   "help": "Accept tokens of a cluster under NAME.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "issuer",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--issuer",
+     "help": "The cluster's issuer URL, as in its tokens."
+    },
+    {
+     "name": "audience",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--audience",
+     "help": ""
+    },
+    {
+     "name": "jwks_uri",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--jwks-uri",
+     "help": "Where its keys are. Default: found through the issuer."
+    },
+    {
+     "name": "jwks_file",
+     "kind": "option",
+     "type": "path",
+     "required": false,
+     "multiple": false,
+     "flag": "--jwks-file",
+     "help": "Its keys, for a cluster the registry cannot reach."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "workload",
+    "issuer",
+    "list"
+   ],
+   "help": "List the issuers.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "workload",
+    "issuer",
+    "remove"
+   ],
+   "help": "Remove an issuer and its bindings.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "workload",
     "limits"
    ],
    "help": "Show the limits of NAME, or change the ones given (0 removes one).",
@@ -5285,6 +5489,116 @@
    ],
    "help": "List the workloads.",
    "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "workload",
+    "profile",
+    "list"
+   ],
+   "help": "List the profiles.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "workload",
+    "profile",
+    "remove"
+   ],
+   "help": "Remove a profile.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "workload",
+    "profile",
+    "set"
+   ],
+   "help": "Create or replace the profile NAME.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "project_id",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": false,
+     "flag": "--project",
+     "help": ""
+    },
+    {
+     "name": "refs",
+     "kind": "option",
+     "type": "text",
+     "required": true,
+     "multiple": true,
+     "flag": "--ref",
+     "help": "A branch or tag it may mount; repeat for more."
+    },
+    {
+     "name": "mode",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--mode",
+     "help": "",
+     "choices": [
+      "read-only",
+      "overlay"
+     ]
+    },
+    {
+     "name": "cache_gb",
+     "kind": "option",
+     "type": "float",
+     "required": false,
+     "multiple": false,
+     "flag": "--cache-gb",
+     "help": ""
+    },
+    {
+     "name": "bandwidth_mbps",
+     "kind": "option",
+     "type": "float",
+     "required": false,
+     "multiple": false,
+     "flag": "--bandwidth-mbps",
+     "help": ""
+    }
+   ],
    "destructive": false,
    "bridge": true,
    "section": "Operations",
@@ -5422,6 +5736,28 @@
      "multiple": false,
      "flag": "--shards",
      "help": "Which files are shards, like 'data/*.tar' (default: files beside each other with one suffix)."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "workload",
+    "unbind"
+   ],
+   "help": "End a binding and the credentials made from it.",
+   "params": [
+    {
+     "name": "binding_id",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
     }
    ],
    "destructive": false,
@@ -10006,6 +10342,57 @@
      "multiple": true,
      "flag": "--branch",
      "help": "Protected branches (default: main)."
+    },
+    {
+     "name": "driver_modes",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": true,
+     "flag": "--driver-mode",
+     "help": "AV Driver mounts may use these modes only.",
+     "choices": [
+      "read-only",
+      "overlay",
+      "commit",
+      "writeback"
+     ]
+    },
+    {
+     "name": "driver_signed_only",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--driver-signed-only",
+     "help": "AV Driver mounts signed commits only."
+    },
+    {
+     "name": "driver_audit",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--driver-audit",
+     "help": "AV Driver reports mounts to the registry."
+    },
+    {
+     "name": "driver_cache_gb",
+     "kind": "option",
+     "type": "float",
+     "required": false,
+     "multiple": false,
+     "flag": "--driver-cache-gb",
+     "help": ""
+    },
+    {
+     "name": "driver_bandwidth_mbps",
+     "kind": "option",
+     "type": "float",
+     "required": false,
+     "multiple": false,
+     "flag": "--driver-bandwidth-mbps",
+     "help": ""
     }
    ],
    "destructive": false,

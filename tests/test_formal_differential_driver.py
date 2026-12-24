@@ -685,3 +685,26 @@ def test_driver_seal_matches_the_lean_model():
         got = seal.runnable(given["unchanged"], given["released"], given["now"], given["expires"],
                             [tuple(f) for f in given["sealed"]], [tuple(f) for f in given["tree"]])
         assert got == case["expected"], (index, given)
+
+
+def test_driver_workload_matches_the_lean_model():
+    from av_server import workload_rules
+
+    cases = load_cases("driver_workload")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        given, expected = case["input"], case["expected"]
+        a, b, c, d = given["flags"]
+        assert workload_rules.may_exchange(a, b, c, d, given["now"], given["expires"]) == expected["exchange"], (index, given)
+        assert workload_rules.may_request(a, given["kind"], b, c, d) == expected["request"], (index, given)
+
+
+def test_driver_policy_matches_the_lean_model():
+    from av_driver.rules import policy
+
+    cases = load_cases("driver_policy")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        given, expected = case["input"], case["expected"]
+        assert policy.limit(given["local"], given["company"]) == expected["limit"], (index, given)
+        assert policy.allows(given["modes"], given["mode"], given["signedOnly"], given["signed"]) == expected["allows"], (index, given)

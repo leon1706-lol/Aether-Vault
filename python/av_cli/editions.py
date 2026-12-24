@@ -34,6 +34,8 @@ MAIN_COMMANDS = frozenset("""
 MAIN_SUBCOMMANDS = {
     "auth": frozenset({"add-user", "list-users", "remove-user", "rotate"}),
     "billing": frozenset({"program", "referral", "service", "users"}),
+    "driver": frozenset({"policy"}),
+    "driver workload": frozenset({"bind", "bindings", "issuer", "profile", "unbind"}),
 }
 
 # Options of Lite commands that need AV Main, for the docs and the CLI manifest (each command enforces its own).
@@ -109,7 +111,7 @@ def is_lite() -> bool:
 
 
 def is_lite_command(name: str, subcommand: str | None = None) -> bool:
-    return name in LITE_COMMANDS and subcommand not in MAIN_SUBCOMMANDS.get(name, ())
+    return name in LITE_COMMANDS and subcommand not in MAIN_SUBCOMMANDS.get(name, ())  # nested groups gate themselves
 
 
 def requirement_message(what: str = "This command") -> str:

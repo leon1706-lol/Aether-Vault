@@ -102,6 +102,8 @@ def fs_mount(path, repo, ref, mode, all_versions, checkpoints, settle, diff, sou
     if data.get("missing"):
         lines.append(f"Not on this computer, so not readable while offline: {data['missing']} file(s)")
         lines += [f"  {name}" for name in data["missing_files"][:20]]
+    if data.get("audited"):
+        lines.append("Your company records mounts of this registry: who, which version, and when.")
     _show(data, "fs mount", lines)
 
 

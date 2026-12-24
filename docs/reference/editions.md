@@ -159,6 +159,8 @@ AV Lite and AV Main share one engine and one repository format. They differ in w
 | `av auth` | `add-user`, `list-users`, `remove-user`, `rotate` |
 | `av billing` | `program`, `referral`, `service`, `users` |
 | `av diff` | `--content` |
+| `av driver` | `policy` |
+| `av driver workload` | `bind`, `bindings`, `issuer`, `profile`, `unbind` |
 | `av gc` | `(no flag: remote registry garbage collection)` |
 
 ## Installed capabilities

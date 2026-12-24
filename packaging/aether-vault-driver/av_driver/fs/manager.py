@@ -6,6 +6,7 @@ from collections.abc import Callable
 
 import hashlib
 import os
+import platform
 import tempfile
 import threading
 import sys
@@ -37,7 +38,7 @@ from av_driver.fs.readahead import ReadAhead
 from av_driver.fs import why as explain_mod
 from av_driver.fs.receipts import Receipt
 from av_driver.io.engine import Engine
-from av_driver.rules import admission, guarantee, hints
+from av_driver.rules import admission, guarantee, hints, policy
 from av_sdk import storage
 
 MOUNTS_VERSION = 1
@@ -105,6 +106,30 @@ def _hold(snapshot: Any, service: ObjectService, pin: str) -> None:
         raise DriverError("mount_failed", f"--guarantee complete: {error}") from error
     if not guarantee.ready(guarantee.COMPLETE, pieces, held):  # pragma: no cover - `get` raises rather than skip a piece
         raise DriverError("mount_failed", "--guarantee complete: not every piece could be protected")
+
+
+def report(repository: Any, event: str, record: dict[str, Any]) -> None:
+    """Tells the registry about a mount of a company that records them."""
+    repository.driver_event({"event": event, "mount_id": record.get("id"), "project_id": record.get("project"),
+                             "commit": record.get("commit"), "mode": record.get("mode"), "name": record.get("name"),
+                             "host": platform.node()})
+
+
+def company_rules(repository: Any, mode: str, commit: str) -> dict[str, Any]:
+    """The registry's rules for this mount; refuses a mode or an unsigned commit they do not allow."""
+    rules = repository.driver_policy()
+    if not rules:
+        return {}
+    modes = rules.get("modes")
+    signed_only = bool(rules.get("signed_only"))
+    allowed = None if modes is None else [policy.MODES.index(m) for m in modes if m in policy.MODES]
+    signed = signed_only and bool(commit) and repository.commit_signed(commit)
+    if not policy.allows(allowed, policy.MODES.index(mode), signed_only, signed):
+        why = "it is not signed" if signed_only and not signed else f"the mode {mode} is not allowed"
+        if rules.get("audit_mounts"):
+            report(repository, "denied", {"commit": commit, "mode": mode})
+        raise DriverError("access_denied", f"your company's rules refuse this mount: {why}")
+    return dict(rules)
 
 
 class Mounted:
@@ -216,14 +241,18 @@ class MountManager:
                 arranged = layouts.arrange(snapshot, str(layout), str(name), path)
                 snapshot, made = arranged.snapshot, arranged.made
             snapshot, renamed = _showable(snapshot, system, rename, mode)
+        company = company_rules(repository, mode, "" if snapshot is None else snapshot.commit) if repo.get("kind") == "remote" else {}
         config = config_mod.load()
         limits, settings = config_mod.effective_limits(config), config_mod.effective_settings(config)
         mount_id = uuid.uuid4().hex[:12]
-        cache, close_cache = open_area(mount_id, budget_bytes=int(limits["disk_cache_gb"] * 2**30),
+        cache, close_cache = open_area(mount_id, budget_bytes=int(policy.limit(int(limits["disk_cache_gb"] * 2**30),
+                      None if company.get("cache_gb") is None else int(company["cache_gb"] * 2**30)) or 0),
                       verify=guarantee.verify_level(promise, str(settings["cache.verify"])),
                       min_free_bytes=int(limits.get("min_free_gb", 0) * 2**30))
         cache_bytes, rate = workloads.mount_limits(spec.get("workload"), spec.get("cache_limit"), spec.get("bandwidth"),
                                                    limits.get("bandwidth_mbps"))
+        if company.get("bandwidth_mbps") is not None:
+            rate = policy.limit(None if rate is None else int(rate), int(company["bandwidth_mbps"] * 125_000))
         if cache_bytes is not None:  # its own reader, so the cap counts only what this mount or workload reads
             scope = f"{scope}{ROLLING}{spec.get('workload') or mount_id}"
             cache.set_quota(scope, cache_bytes)
@@ -281,6 +310,8 @@ class MountManager:
             record["guarantee"] = promise
         if absent:
             record["missing"], record["missing_files"] = len(absent), absent[:100]
+        if company.get("audit_mounts"):
+            record["audited"] = True
         host.receipt = Receipt(receipt_path(mount_id), {"mount": mount_id, "repository": record["repo"], "project": record["project"],
                                                         "ref": ref, "commit": record["commit"], "name": record["name"],
                                                         "labels": record["labels"], "workload": spec.get("workload"),
@@ -319,6 +350,8 @@ class MountManager:
         if not mounted.ready.is_set():
             self.unmount(record["id"])
             raise DriverError("mount_failed", f"{path} did not become ready in {self._wait:.0f}s")
+        if record.get("audited"):
+            report(repository, "mount", record)
         if branch:
             assert isinstance(host, Overlay)
             settle = float(spec["settle"]) if spec.get("settle") is not None else checkpoints.SETTLE_SECONDS
@@ -516,6 +549,8 @@ class MountManager:
         if mounted.host.receipt is not None:
             mounted.host.receipt.flush(complete=mounted.error is None)
         self._forget(mounted.record["id"], mounted)
+        if mounted.record.get("audited") and mounted.ready.is_set() and mounted.error is None:
+            report(mounted.repository, "unmount", mounted.record)
         if mounted.host.trace is not None:
             learn.record(mounted.workload, mounted.host.trace.parts(), mounted.predicted)
             mounted.host.trace = None

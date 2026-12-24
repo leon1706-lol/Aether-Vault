@@ -499,3 +499,28 @@ def test_seal_edges():
     assert not seal.runnable(False, False, 1, 2, one, one) and not seal.runnable(True, True, 1, 2, one, one)
     assert not seal.runnable(True, False, 1, 2, one, [(1, 1), (2, 2)]) and not seal.runnable(True, False, 1, 2, [(1, 1), (2, 2)], one)
     assert seal.within([], one) and not seal.within(one, [])
+
+
+def test_workload_edges():
+    from av_server import workload_rules as rules
+
+    assert (rules.OTHER, rules.REF, rules.COMMIT, rules.OBJECT, rules.INFO) == (0, 1, 2, 3, 4) and rules.LEEWAY_S == 30
+    assert rules.may_exchange(True, True, True, True, 39, 10) and not rules.may_exchange(True, True, True, True, 40, 10)
+    for index in range(4):
+        flags = [True] * 4
+        flags[index] = False
+        assert not rules.may_exchange(*flags, 0, 10)
+    assert rules.may_request(True, rules.INFO, False, False, False) and not rules.may_request(False, rules.INFO, True, True, True)
+    assert rules.may_request(True, rules.REF, True, False, False) and not rules.may_request(True, rules.COMMIT, False, True, True)
+    assert rules.may_request(True, rules.OBJECT, False, True, True) and not rules.may_request(True, rules.OBJECT, True, True, False)
+    assert not rules.may_request(True, rules.OBJECT, True, False, True) and not rules.may_request(True, rules.OTHER, True, True, True)
+
+
+def test_policy_edges():
+    from av_driver.rules import policy
+
+    assert policy.MODES == ("read-only", "overlay", "commit", "writeback")
+    assert policy.limit(None, None) is None and policy.limit(5, None) == 5 and policy.limit(None, 5) == 5
+    assert policy.limit(5, 3) == 3 and policy.limit(3, 5) == 3
+    assert policy.allows(None, 1, False, False) and not policy.allows([0], 1, False, True) and not policy.allows(None, 0, True, False)
+    assert policy.allows([1], 1, True, True)

@@ -798,13 +798,17 @@ def _main_only_command(path: str) -> click.Command:
 class EditionGroup(click.Group):
     """A Lite command group with some Main-only subcommands: in Lite those are hidden and answer `edition_required`."""
 
+    def __init__(self, *args, edition_key: str | None = None, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.edition_key = edition_key or self.name  # "driver workload" for a nested group
+
     def list_commands(self, ctx: click.Context) -> list[str]:
-        return [n for n in super().list_commands(ctx) if not (editions.is_lite() and n in editions.MAIN_SUBCOMMANDS[self.name])]
+        return [n for n in super().list_commands(ctx) if not (editions.is_lite() and n in editions.MAIN_SUBCOMMANDS[self.edition_key])]
 
     def get_command(self, ctx: click.Context, name: str):
         cmd = super().get_command(ctx, name)
-        if cmd is not None and name in editions.MAIN_SUBCOMMANDS[self.name] and editions.is_lite():
-            return _main_only_command(f"{self.name} {name}")
+        if cmd is not None and name in editions.MAIN_SUBCOMMANDS[self.edition_key] and editions.is_lite():
+            return _main_only_command(f"{self.edition_key} {name}")
         return cmd
 
 

@@ -722,6 +722,8 @@ class RemoteRepository:
         self.name = str(project.get("project_name", ""))
         self.objects = RemoteObjects(client, flags)
         self._flags = flags
+        # A cluster workload's credential reads an object only together with the commit that holds it.
+        self._workload = str(client.session.headers.get("Authorization", "")).startswith("Bearer avw_")
 
     def capabilities(self) -> Capabilities:
         return self.objects.capabilities()
@@ -741,6 +743,8 @@ class RemoteRepository:
                 raise _fail("integrity_failed", f"commit {commit_hash[:12]} came without its payload and cannot be verified; "
                             "pass allow_unverified to use it anyway", "unverifiable_commit")
             commit = sync.normalize_commit_row(row)
+            if self._workload:
+                self.client.session.headers["X-AV-Commit"] = commit_hash
             return snapshot_from_commit(commit, ref, verified=exact is not None)
         except StorageError:
             raise
@@ -753,6 +757,38 @@ class RemoteRepository:
             if found and _is_full_hash(str(found.get("commit_hash", ""))):
                 return str(found["commit_hash"])
         raise _fail("validation", f"'{ref}' names no branch or tag of project {self.name or self.project_id}", "unknown_revision")
+
+    def driver_policy(self) -> dict[str, object]:
+        """The company's rules for AV Driver mounts; empty when it has none or the registry predates them."""
+        try:
+            response = self.client.session.get(f"{self.client.server_url}/api/driver/policy", timeout=self.client._timeout)
+            if response.status_code == 404:
+                return {}
+            response.raise_for_status()
+            return dict(response.json().get("policy") or {})
+        except Exception as exc:
+            raise _remote_error(exc) from exc
+
+    def driver_event(self, event: Mapping[str, object]) -> bool:
+        """Reports a mount event; True when the registry recorded it. Never raises: a lost report must not stop a mount."""
+        try:
+            response = self.client.session.post(f"{self.client.server_url}/api/driver/events", json=dict(event),
+                                                timeout=self.client._timeout)
+            return response.status_code == 200 and bool(response.json().get("recorded"))
+        except Exception:
+            return False
+
+    def commit_signed(self, commit_hash: str) -> bool:
+        """True when the commit carries a signature that holds."""
+        from av_cli import signing
+
+        try:
+            row = self.client.get_commit(commit_hash)
+            return bool(row and isinstance(row.get("signature"), dict) and signing.verify_signature(row)[0])
+        except signing.SigningUnavailable as exc:
+            raise _fail("validation", str(exc), "no_signing") from exc
+        except Exception as exc:
+            raise _remote_error(exc) from exc
 
     def branches(self) -> dict[str, str]:
         prefix = f"{self.project_id}/"
@@ -809,6 +845,8 @@ def open_remote(url: str, project: str, credential: str | None = None) -> Remote
             flags = dict(body.get("driver") or {}) if isinstance(body, dict) else {}
         except Exception:
             flags = {}
+        if credential and credential.startswith("avw_"):
+            flags["batch_download"] = False  # a workload reads object by object, each checked against its commit
         return RemoteRepository(client, picked, flags)
     except Exception as exc:
         client.close()

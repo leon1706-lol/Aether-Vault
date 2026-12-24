@@ -29,9 +29,11 @@ def test_every_command_is_classified(monkeypatch):
 
 @needs_main
 def test_main_subcommands_exist(monkeypatch):
-    found = all_commands(monkeypatch)
-    for name, subcommands in editions.MAIN_SUBCOMMANDS.items():
-        assert subcommands <= set(found[name]), name
+    for path, subcommands in editions.MAIN_SUBCOMMANDS.items():
+        group = cli
+        for word in path.split():
+            group = group.get_command(click.Context(group), word)
+        assert subcommands <= set(group.list_commands(click.Context(group))), path
 
 
 def test_lite_help_lists_only_lite_commands(lite, av):
@@ -63,8 +65,9 @@ def test_text_message(lite, av):
 
 @pytest.mark.parametrize("group,subcommand", [(g, s) for g, subs in sorted(editions.MAIN_SUBCOMMANDS.items()) for s in sorted(subs)])
 def test_main_subcommands_of_lite_groups(group, subcommand, lite, av):
-    assert av.json(group, subcommand, code=27)["error"]["code"] == "edition_required"
-    listed = [line.split()[0] for line in av(group, "--help").output.split("Commands:")[1].splitlines() if line.strip()]
+    words = group.split()
+    assert av.json(*words, subcommand, code=27)["error"]["code"] == "edition_required"
+    listed = [line.split()[0] for line in av(*words, "--help").output.split("Commands:")[1].splitlines() if line.strip()]
     assert subcommand not in listed
 
 
