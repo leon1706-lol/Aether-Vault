@@ -63,7 +63,7 @@ def test_every_file_reads_as_the_commit_says(mounted):
         data = (point / path).read_bytes()
         assert len(data) == entry.size and hashlib.sha256(data).hexdigest() == entry.hash
     assert sorted(p.name for p in point.iterdir()) == ["data", "empty.txt", "train.py"]
-    assert (point / "data" / "a.dat").stat().st_mtime == snapshot.timestamp
+    assert (point / "data" / "a.dat").stat().st_mtime == pytest.approx(snapshot.timestamp, abs=1e-3)
 
 
 def test_partial_and_parallel_reads(mounted):

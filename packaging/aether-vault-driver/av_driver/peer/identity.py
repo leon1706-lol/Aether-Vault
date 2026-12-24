@@ -62,7 +62,9 @@ def _self_signed(key: ec.EllipticCurvePrivateKey) -> x509.Certificate:
 def make(folder: Path, authority: tuple[Path, Path] | None = None) -> Identity:
     """The identity in `folder`, made on first use. With `authority` (certificate, key) it is signed by that authority."""
     cert_path, key_path = folder / "cert.pem", folder / "key.pem"
-    if not (cert_path.exists() and key_path.exists()):
+    stale = authority is not None and cert_path.exists() and not storage.fabric_authority().signed_by(
+        cert_path.read_text(encoding="ascii"), authority[0].read_text(encoding="ascii"))  # the authority was replaced
+    if stale or not (cert_path.exists() and key_path.exists()):
         folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         if authority is None:
             key = ec.generate_private_key(ec.SECP256R1())

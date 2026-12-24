@@ -2550,6 +2550,10 @@ AUDIT_EXEMPT_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/auth/handoff"),
     ("POST", "/api/auth/handoff/redeem"),
     ("POST", "/api/auth/handoff/refresh"),
+    # Every few seconds per node: only its address and when it was seen. Joining and revoking are audited.
+    ("POST", "/api/fabric/heartbeat"),
+    # A short-lived statement of read access the caller already has, asked for before reading from a neighbour.
+    ("POST", "/api/fabric/grant"),
 })
 
 

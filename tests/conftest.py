@@ -64,7 +64,7 @@ _SERIAL_FILES = {
     "test_server_auth_hardening.py", "test_entitlements.py",  # live database: rows and token caches would race
     "test_benchmark_lowmem.py", "test_lowmem_tests.py",
     "test_wheel_packaging.py",  # concurrent wheel builds fight over build/
-    "test_writeback.py", "test_workload_tokens.py",  # the same live database
+    "test_writeback.py", "test_workload_tokens.py", "test_fabric_registry.py",  # the same live database
 }
 
 

@@ -850,7 +850,8 @@ jobs:
           if [ -d "$RUNNER_TEMP/clean/Scripts" ]; then bin="$RUNNER_TEMP/clean/Scripts"; else bin="$RUNNER_TEMP/clean/bin"; fi
           packages=(. packaging/aether-vault-driver)
           if [ "$EDITION" = main ]; then packages+=(packaging/aether-vault); fi
-          "$bin/python" -m pip install "${packages[@]}"
+          for package in "${packages[@]}"; do "$bin/python" -m pip wheel --no-deps -w ./dist/ "$package"; done
+          "$bin/python" -m pip install ./dist/*.whl
           cd "$RUNNER_TEMP"
           "$bin/av" driver status
           "$bin/av" driver doctor || true

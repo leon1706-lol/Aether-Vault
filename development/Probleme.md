@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 307. Cluster nodes did not trust each other when Helm was built with Go 1.25
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** A node certificate named its authority's key by SHA-1, while newer Helm names the authority's own key by SHA-256, so every neighbour handshake failed and nodes fell back to the registry. A replaced authority also left the old node certificate in use; both found before release.
+**Fix:** The certificate copies the authority's own key identifier and is signed again when the authority changed.
+**Verification:** `tests/driver/peer/test_cluster.py` with an authority carrying a foreign identifier; the `driver-k8s-live` job.
+
+---
+
 ### 306. The Driver did not work on newer Linux distributions or with a deep home folder
 
 **Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-24)

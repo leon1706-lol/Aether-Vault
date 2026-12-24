@@ -2255,6 +2255,7 @@
   "av_sdk.fabric": {
    "_body": "excluded:tested",
    "_builder": "excluded:io",
+   "_issuer_key_id": "excluded:tested",
    "_name": "excluded:tested",
    "_pem": "excluded:tested",
    "_private_pem": "excluded:tested",
@@ -2264,7 +2265,8 @@
    "new_authority": "excluded:tested",
    "new_node_key": "excluded:tested",
    "new_signer": "excluded:third-party",
-   "sign_grant": "excluded:third-party"
+   "sign_grant": "excluded:third-party",
+   "signed_by": "excluded:tested"
   },
   "av_sdk.repo": {
    "_needs_main": "excluded:tested",

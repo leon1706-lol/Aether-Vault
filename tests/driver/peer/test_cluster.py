@@ -8,7 +8,7 @@ import pytest
 
 from av_driver.core.files import driver_home
 from av_driver.errors import DriverError
-from av_driver.peer import cluster, source
+from av_driver.peer import cluster, identity, source
 from av_sdk import storage
 
 HOST = "127.0.0.1"
@@ -111,3 +111,40 @@ def test_asking_the_registry_is_a_yes_only_on_a_clear_yes(monkeypatch):
     assert not storage.workload_may_read("https://reg", "a-user-token", commit, digest)
     assert not storage.workload_may_read("http://far.example", "avw_t", commit, digest)  # never over plain HTTP
     assert len(calls) == 2
+
+
+def test_an_authority_made_by_newer_tools_is_accepted_and_a_replaced_one_signs_again(tmp_path):
+    """Helm built with Go 1.25 names its key with a SHA-256 identifier, not the SHA-1 one a library derives."""
+    import datetime
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from cryptography.x509.oid import NameOID
+
+    def authority(name: str, key_id: bytes):
+        key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        subject = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, name)])
+        now = datetime.datetime.now(datetime.timezone.utc)
+        cert = (x509.CertificateBuilder().subject_name(subject).issuer_name(subject).public_key(key.public_key())
+                .serial_number(x509.random_serial_number()).not_valid_before(now - datetime.timedelta(days=1))
+                .not_valid_after(now + datetime.timedelta(days=30))
+                .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
+                .add_extension(x509.SubjectKeyIdentifier(key_id), critical=False)
+                .sign(key, hashes.SHA256()))
+        folder = tmp_path / name
+        folder.mkdir()
+        (folder / "tls.crt").write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+        (folder / "tls.key").write_bytes(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.TraditionalOpenSSL,
+                                                           serialization.NoEncryption()))
+        return folder / "tls.crt", folder / "tls.key"
+
+    first, second = authority("one", b"\x11" * 20), authority("two", b"\x22" * 20)
+    node = identity.make(tmp_path / "node", first)
+    cert = x509.load_pem_x509_certificate(node.cert.read_bytes())
+    assert cert.extensions.get_extension_for_class(x509.AuthorityKeyIdentifier).value.key_identifier == b"\x11" * 20
+    assert identity.make(tmp_path / "node", first).fingerprint == node.fingerprint
+    replaced = identity.make(tmp_path / "node", second)
+    assert replaced.fingerprint != node.fingerprint
+    assert storage.fabric_authority().signed_by(replaced.cert.read_text(), second[0].read_text())
+    assert not storage.fabric_authority().signed_by(replaced.cert.read_text(), first[0].read_text())

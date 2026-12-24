@@ -58,6 +58,26 @@ def new_node_key() -> tuple[str, str]:
     return _private_pem(key), public.decode("ascii")
 
 
+def _issuer_key_id(ca: x509.Certificate) -> x509.AuthorityKeyIdentifier:
+    """Names the authority's key the way the authority does: tools differ in how they derive the identifier (Go 1.25,
+    and so newer Helm, no longer uses SHA-1), and a certificate that names another one is not accepted."""
+    try:
+        own = ca.extensions.get_extension_for_class(x509.SubjectKeyIdentifier).value
+    except x509.ExtensionNotFound:
+        return x509.AuthorityKeyIdentifier.from_issuer_public_key(ca.public_key())  # type: ignore[arg-type]
+    return x509.AuthorityKeyIdentifier.from_issuer_subject_key_identifier(own)
+
+
+def signed_by(cert_pem: str, authority_cert: str) -> bool:
+    """Whether this authority issued that certificate."""
+    cert = x509.load_pem_x509_certificate(cert_pem.encode("ascii"))
+    try:
+        cert.verify_directly_issued_by(x509.load_pem_x509_certificate(authority_cert.encode("ascii")))
+    except Exception:  # another name, another key, or a signature that does not fit
+        return False
+    return True
+
+
 def certify(authority_cert: str, authority_key: str, node_public: str) -> str:
     """The node's certificate. Raises ValueError for anything but an EC public key."""
     public = serialization.load_pem_public_key(node_public.encode("ascii"))
@@ -68,7 +88,7 @@ def certify(authority_cert: str, authority_key: str, node_public: str) -> str:
     cert = (_builder("av-node", ca.subject, public)
             .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
             .add_extension(x509.SubjectAlternativeName([x509.DNSName(SERVER_NAME)]), critical=False)
-            .add_extension(x509.AuthorityKeyIdentifier.from_issuer_public_key(signer.public_key()), critical=False)  # type: ignore[arg-type]
+            .add_extension(_issuer_key_id(ca), critical=False)
             .sign(signer, hashes.SHA256()))  # type: ignore[arg-type]
     return _pem(cert)
 

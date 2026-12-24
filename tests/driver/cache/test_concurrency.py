@@ -6,6 +6,7 @@ import subprocess
 import sys
 import textwrap
 import threading
+from pathlib import Path
 
 from av_driver.cache.store import Cache
 from tests.driver.cache.test_store import make_file
@@ -63,7 +64,7 @@ def test_a_killed_process_leaves_a_cache_that_still_works(tmp_path):
     root = tmp_path / "c"
     script = textwrap.dedent(f"""
         import os, sys, pathlib
-        sys.path.insert(0, {str(tmp_path.parent)!r})
+        sys.path.insert(0, {str(Path(__file__).resolve().parents[3])!r})
         from av_driver.cache.store import Cache
         from tests.driver.cache.test_store import make_file
         cache = Cache(pathlib.Path({str(root)!r}), budget_bytes=1_000_000)
