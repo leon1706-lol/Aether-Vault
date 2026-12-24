@@ -1289,6 +1289,7 @@
    "install": "excluded:tested",
    "learning": "excluded:tested",
    "logs": "excluded:tested",
+   "metrics": "excluded:io",
    "modules": "excluded:tested",
    "mount": "excluded:tested",
    "mounts": "excluded:io",
@@ -1397,6 +1398,20 @@
    "sign_answer": "excluded:crypto-primitive",
    "sign_request": "excluded:crypto-primitive",
    "write_endpoint": "excluded:io"
+  },
+  "av_driver.core.metrics": {
+   "_digest": "excluded:third-party",
+   "gpu_path": "excluded:io",
+   "gpu_totals": "excluded:tested",
+   "is_local": "excluded:tested",
+   "path": "excluded:io",
+   "record_gpu": "excluded:io",
+   "render": "excluded:tested",
+   "serve": "excluded:io",
+   "settings": "excluded:tested",
+   "split_address": "excluded:tested",
+   "switch_off": "excluded:tested",
+   "switch_on": "excluded:io"
   },
   "av_driver.core.modules": {
    "closure": "excluded:tested",

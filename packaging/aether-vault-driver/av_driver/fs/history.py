@@ -44,7 +44,7 @@ class HistoryHost(MountHost):
         self.started = time.time()
         self.state = mountstate.ACTIVE
         self.receipt = self.trace = None
-        self.times, self.seen, self.readahead = {}, {}, None
+        self.times, self.seen, self.readahead, self.served = {}, {}, None, 0
         self._lock, self._loading, self._adding = threading.Lock(), threading.Lock(), threading.Lock()
         self._next, self._open, self._quiet, self._running, self._on_idle = 0, {}, set(), 0, None
         self._versions: list[Version] = []  # position n is version number n + 1

@@ -98,6 +98,10 @@ class Engine:
             self._cond.notify_all()
         return future
 
+    def waiting(self) -> int:
+        with self._cond:
+            return len(self._jobs)
+
     def promote(self, digest: str, cls: int) -> None:
         """A reader now waits for a piece that was only warming: move it up."""
         with self._cond:
@@ -212,6 +216,9 @@ class Engine:
                     else:
                         future.set_exception(error)
                 self.stats.add("finished" if error is None else "failed")
+                self.stats.add("seconds", time.monotonic() - started)
+                if isinstance(error, StorageError) and error.reason == "hash_mismatch":
+                    self.stats.add("integrity_failures")
                 if error is None:
                     self.recent.append({"digest": job.digest, "bytes": job.size, "waited": job.waited, "checking": job.checking,
                                         "fetching": max(0.0, time.monotonic() - started - job.checking),

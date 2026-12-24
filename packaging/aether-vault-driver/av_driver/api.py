@@ -441,6 +441,31 @@ def overlay_discard(target: str) -> dict[str, Any]:
     return dict(_call("discard", {"target": target}))
 
 
+def metrics(listen: str | None = None, off: bool = False) -> dict[str, Any]:
+    """Shows the metrics, switches the endpoint on (`listen`) or off. A token for a network address is returned once."""
+    from av_driver.core import metrics as metrics_mod
+
+    made: dict[str, Any] = {}
+    if off:
+        metrics_mod.switch_off()
+    elif listen is not None:
+        state = state_mod.load()
+        if not state_mod.may_start(state):
+            raise DriverError("module_disabled", "AV Driver is not enabled. Enable it with: av driver enable")
+        made = metrics_mod.switch_on(listen)
+        runtime_mod.ensure_runtime()
+    wanted = metrics_mod.settings()
+    found: dict[str, Any] = {"enabled": wanted is not None, "listen": None if wanted is None else wanted["listen"],
+                             "listening": None, "token": made.get("token"), "text": None}
+    if runtime_mod.running() is not None:
+        from av_driver.core import ipc
+
+        with ipc.Client(timeout=30) as client:
+            answer = client.call("metrics", {"apply": listen is not None or off})
+        found.update(listening=answer["listening"] or (found["listen"] if wanted else None), text=answer["text"])
+    return found
+
+
 def hint(target: str, pattern: str | None, shards: str | None = None) -> dict[str, Any]:
     return dict(_call("hint", {"target": target, "pattern": pattern, "shards": shards}))
 

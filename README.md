@@ -52,7 +52,7 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 | At a glance | Count | Where to look |
 |---|---|---|
 | Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->52<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
-| Commands / exit codes | <!--fact:cli.commands-->428<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
+| Commands / exit codes | <!--fact:cli.commands-->429<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
 | Published JSON schemas | <!--fact:schemas.count-->20<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
 | Test files | <!--fact:tests.files-->348<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
 | Formal specs / theorems | <!--fact:formal.specs-->85<!--/fact--> / <!--fact:formal.theorems-->692<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
@@ -869,6 +869,7 @@ Optional AV Driver: open any version as a folder, with a shared verified cache. 
 - **`install`:** Install AV Driver.
 - **`learn`:** Fetch ahead what a workload read last time.
 - **`logs`:** Show the end of the runtime's log.
+- **`metrics`:** Numbers for operators in Prometheus form.
 - **`model`:** Models that running programs keep on the graphics card (sessions opened with a name).
 - **`modules`:** List the modules and whether each is enabled.
 - **`off`:** Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av driver on'.

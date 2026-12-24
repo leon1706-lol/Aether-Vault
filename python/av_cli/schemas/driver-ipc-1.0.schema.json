@@ -156,6 +156,10 @@
     "hint": {
       "timeout_s": 30,
       "agents": true
+    },
+    "metrics": {
+      "timeout_s": 30,
+      "agents": false
     }
   }
 }

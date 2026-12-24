@@ -645,6 +645,26 @@ def driver_model_release(session: str) -> None:
     _show(data, "driver model release", [f"{session}: the graphics memory is free."])
 
 
+@driver.command("metrics")
+@click.option("--listen", metavar="HOST:PORT", help="Serve /metrics there, for example 127.0.0.1:9477. Another host needs the token shown.")
+@click.option("--off", is_flag=True, help="Stop serving metrics.")
+def driver_metrics(listen, off) -> None:
+    """Numbers for operators in Prometheus form. Off unless you switch them on."""
+    if listen and off:
+        fail(None, "validation", "--listen and --off exclude each other")
+    api = require_driver()
+    data = _guard(lambda: api.metrics(listen, off))
+    if not data["enabled"]:
+        lines = ["Metrics are off. Switch them on with: av driver metrics --listen 127.0.0.1:9477"]
+    else:
+        lines = [f"Metrics are served on http://{data['listen']}/metrics while the Driver runs."]
+    if data["token"]:
+        lines += ["Token, shown only now (send it as 'Authorization: Bearer TOKEN'):", data["token"]]
+    if data["text"]:
+        lines += ["", data["text"].rstrip()]
+    _show(data, "driver metrics", lines)
+
+
 @driver.group("agent")
 def driver_agent() -> None:
     """Agents that may use mounts, each with its own token."""

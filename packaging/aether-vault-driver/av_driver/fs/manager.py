@@ -125,6 +125,7 @@ class MountManager:
         self._adapter, self._wait = adapter, wait
         self._lock = threading.Lock()
         self._mounted: dict[str, Mounted] = {}
+        self._retired: dict[str, float] = {}  # counters of mounts that ended, so that no total ever goes down
 
     def responsive(self, timeout: float = 1.0) -> int | None:
         """The number of mounts, or None when the mount table cannot be locked (something is stuck while holding it)."""
@@ -453,6 +454,28 @@ class MountManager:
         mounted.host.readahead = ReadAhead(current.snapshot, current.service, current.budget, pattern, shards)
         return {"path": mounted.record["path"], "pattern": pattern, "shards": shards}
 
+    @staticmethod
+    def _counters(mounted: Mounted) -> dict[str, float]:
+        found = mounted.engine.stats.snapshot()
+        service = mounted.host.service
+        return {"transfers_finished_total": found["finished"], "transfers_failed_total": found["failed"],
+                "transfers_cancelled_total": found["cancelled"], "transfer_retries_total": found["retries"],
+                "transfer_seconds_total": found["seconds"], "fetched_bytes_total": found["bytes"],
+                "verification_failures_total": found["integrity_failures"], "served_bytes_total": mounted.host.served,
+                "cache_hits_total": service.hits, "cache_misses_total": service.misses}
+
+    def totals(self) -> dict[str, float]:
+        """What `av driver metrics` shows about mounts. Counters include mounts that have ended."""
+        with self._lock:
+            active = list(self._mounted.values())
+            found = dict(self._retired)
+        for mounted in active:
+            for name, value in self._counters(mounted).items():
+                found[name] = found.get(name, 0) + value
+        found.update(mounts=len(active), open_files=sum(m.host.open_count() for m in active),
+                     queue_jobs=sum(m.engine.waiting() for m in active))
+        return found
+
     def busy(self) -> bool:
         """Some program has a file of a mount open: background work waits."""
         return any(m.host.open_count() for m in list(self._mounted.values()))
@@ -491,6 +514,9 @@ class MountManager:
             learn.record(mounted.workload, mounted.host.trace.parts(), mounted.predicted)
             mounted.host.trace = None
         mounted.engine.close()
+        with self._lock:
+            for name, value in self._counters(mounted).items():
+                self._retired[name] = self._retired.get(name, 0) + value
         mounted.cache.unpin(f"layout-{mounted.record['id']}")
         mounted.cache.unpin(f"complete-{mounted.record['id']}")
         if mounted.limit_scope.endswith(mounted.record["id"]):  # a workload's cap stays with the workload's reader

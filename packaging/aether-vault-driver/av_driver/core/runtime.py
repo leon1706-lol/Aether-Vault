@@ -10,12 +10,13 @@ import sys
 import threading
 import time
 from collections.abc import Callable
+from http.server import ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
 from av_driver import driver_version
 from av_driver.cache import area
-from av_driver.core import ipc, state
+from av_driver.core import ipc, metrics, state
 from av_driver.core.files import driver_home
 from av_driver.errors import DriverError
 from av_driver.rules import agents
@@ -95,6 +96,7 @@ class Runtime:
         self.heart: threading.Thread | None = None
         self.repairing: threading.Thread | None = None
         self._repair_looked = 0.0
+        self.exporter: ThreadingHTTPServer | None = None
         from av_driver.fs.manager import MountManager
 
         self.manager = MountManager()
@@ -154,6 +156,33 @@ class Runtime:
         access.require(token, _targets(record), wanted, method, frozen)
         return lambda result: result
 
+    def measured(self) -> dict[str, float]:
+        """Every number of `av driver metrics`."""
+        found = dict(self.manager.totals())
+        from av_driver import api
+
+        cache = api.open_cache()
+        try:
+            kept = cache.stats()
+        finally:
+            cache.close()
+        gpu = metrics.gpu_totals()
+        found.update(cache_bytes=kept["bytes"], cache_objects=kept["objects"], quarantined_objects=kept["quarantined"],
+                     gpu_loaded_bytes_total=gpu["bytes"], gpu_load_seconds_total=gpu["seconds"])
+        return found
+
+    def apply_metrics(self) -> str | None:
+        """Starts or stops the metrics endpoint as the settings say; returns where it listens."""
+        if self.exporter is not None:
+            self.exporter.shutdown()
+            self.exporter.server_close()
+            self.exporter = None
+        wanted = metrics.settings()
+        if wanted is None:
+            return None
+        self.exporter = metrics.serve(wanted["listen"], wanted.get("token_hash"), self.measured)
+        return f"{wanted['listen'].rpartition(':')[0]}:{self.exporter.server_address[1]}"
+
     def methods(self) -> dict[str, ipc.Method]:
         def ping(_: dict[str, Any]) -> dict[str, Any]:
             return {"pong": True, "pid": os.getpid(), "version": driver_version(), "protocol": ipc.PROTOCOL}
@@ -199,6 +228,10 @@ class Runtime:
         def hint(params: dict[str, Any]) -> dict[str, Any]:
             return self.manager.hint(str(params["target"]), params.get("pattern"), params.get("shards"))
 
+        def show_metrics(params: dict[str, Any]) -> dict[str, Any]:
+            listening = self.apply_metrics() if params.get("apply") else None
+            return {"listening": listening, "text": metrics.render(self.measured())}
+
         def mounts(_: dict[str, Any]) -> dict[str, Any]:
             return {"mounts": self.manager.listing()}
 
@@ -206,7 +239,8 @@ class Runtime:
                 "mount": ipc.Method(mount, 120, True), "unmount": ipc.Method(unmount, 60, True), "mounts": ipc.Method(mounts, 5, True),
                 "diff": ipc.Method(diff, 30, True), "commit": ipc.Method(commit, 600, True), "discard": ipc.Method(discard, 30, True),
                 "receipt": ipc.Method(receipt, 30, True), "restore": ipc.Method(restore, 120, True),
-                "why": ipc.Method(why, 30, True), "provenance": ipc.Method(provenance, 30, True), "hint": ipc.Method(hint, 30, True)}
+                "why": ipc.Method(why, 30, True), "provenance": ipc.Method(provenance, 30, True), "hint": ipc.Method(hint, 30, True),
+                "metrics": ipc.Method(show_metrics, 30, False)}
 
     def run(self) -> int:
         if not state.may_start():
@@ -221,6 +255,10 @@ class Runtime:
             ipc.write_endpoint(self.server.port, os.getpid(), driver_version())
             self.heart = threading.Thread(target=Heartbeat(self.manager).run, args=(self.stop,), daemon=True)
             self.heart.start()
+            try:
+                self.apply_metrics()
+            except DriverError as error:  # a busy port must not keep the Driver from starting
+                print(f"metrics: {error}", file=sys.stderr)
             while not self.stop.wait(TICK):
                 if not state.may_start():
                     self.request_stop("switched off")
@@ -234,6 +272,10 @@ class Runtime:
 
     def shutdown(self) -> None:
         self.stop.set()
+        if self.exporter is not None:
+            self.exporter.shutdown()
+            self.exporter.server_close()
+            self.exporter = None
         if self.heart is not None:
             self.heart.join(timeout=5)
         self.manager.unmount_all()

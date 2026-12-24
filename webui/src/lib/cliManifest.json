@@ -4599,6 +4599,38 @@
   {
    "path": [
     "driver",
+    "metrics"
+   ],
+   "help": "Numbers for operators in Prometheus form.",
+   "params": [
+    {
+     "name": "listen",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--listen",
+     "help": "Serve /metrics there, for example 127.0.0.1:9477. Another host needs the token shown."
+    },
+    {
+     "name": "off",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--off",
+     "help": "Stop serving metrics."
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
     "model",
     "list"
    ],

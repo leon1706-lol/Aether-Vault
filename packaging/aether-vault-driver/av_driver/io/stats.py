@@ -6,13 +6,14 @@ from typing import Any
 
 
 class Stats:
-    FIELDS = ("submitted", "joined", "started", "finished", "failed", "cancelled", "retries", "bytes", "resumed_bytes")
+    FIELDS = ("submitted", "joined", "started", "finished", "failed", "cancelled", "retries", "bytes", "resumed_bytes",
+              "integrity_failures", "seconds")
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
-        self._values = dict.fromkeys(self.FIELDS, 0)
+        self._values: dict[str, float] = dict.fromkeys(self.FIELDS, 0)
 
-    def add(self, name: str, amount: int = 1) -> None:
+    def add(self, name: str, amount: float = 1) -> None:
         with self._lock:
             self._values[name] += amount
 

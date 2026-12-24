@@ -20,13 +20,16 @@ class ObjectService:
         if engine.dest_dir != cache.partial_dir():
             raise DriverError("validation", "the engine must download into the cache's partial folder")
         self.cache, self.engine, self.scope, self.memory = cache, engine, scope, memory
+        self.hits = self.misses = 0  # for metrics; a lost count under load would not matter
 
     def get(self, digest: str, size: int, cls: int = admission.FOREGROUND, timeout: float | None = None) -> Lease:
         """A lease on the verified object: from the cache when this scope may read it, otherwise downloaded first (the download
         with this scope's own credential is what proves its right). `know` skips the download for bytes another scope cached."""
         lease = self.cache.open(self.scope, digest)
         if lease is not None:
+            self.hits += 1
             return lease
+        self.misses += 1
         path = self.engine.submit(digest, size, cls).result(timeout)
         self.cache.adopt(path, digest, self.scope, move=True)
         lease = self.cache.open(self.scope, digest)

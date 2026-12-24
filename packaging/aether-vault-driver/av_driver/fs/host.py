@@ -73,6 +73,7 @@ class MountHost:
         self.times: dict[str, why.FileTimes] = {}
         self.tree = Tree.from_snapshot(snapshot)
         self.seen: dict[str, dict[tuple[int, str], tuple[bool, float]]] = {}
+        self.served = 0
         self._documents: dict[int, bytes] = {}
         self.state = mountstate.ACTIVE
         self._lock = threading.Lock()
@@ -238,6 +239,7 @@ class MountHost:
         out = read_entry(entry, self.service, self.ranged, offset, length,
                          None if trace is None else lambda index: trace.note(entry, index), verified)
         self.times.setdefault(entry.path, why.FileTimes()).note(started, time.perf_counter(), len(out))
+        self.served += len(out)
         if self.readahead is not None:
             self.readahead.observe(entry, offset, len(out))
         return out

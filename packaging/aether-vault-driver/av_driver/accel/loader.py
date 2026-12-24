@@ -6,11 +6,13 @@ import json
 import queue
 import struct
 import threading
+import time
 import warnings
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
+from av_driver.core import metrics
 from av_driver.accel import backend, dlpack, pipeline, twins
 from av_driver.data.gguf import open_gguf
 from av_driver.data.safetensors import MAX_HEADER, WIDTHS, open_tensors
@@ -239,8 +241,11 @@ def load_safetensors(source: Any, device: str = "cuda:0", names: Sequence[str] |
         if session is None:
             return _load_on_processor(model, wanted, types)
         try:
-            return _load_on_card(session, model, wanted, types, min(chunk, 4 << 20) if small else chunk, 2 if small else buffers,
-                                 verify_device, cancelled)
+            began = time.monotonic()
+            loaded = _load_on_card(session, model, wanted, types, min(chunk, 4 << 20) if small else chunk, 2 if small else buffers,
+                                   verify_device, cancelled)
+            metrics.record_gpu(sum(model.tensors[name][2] for name in wanted), time.monotonic() - began)
+            return loaded
         except DriverError as error:
             if error.reason == "disk_full" and not small:
                 small = True

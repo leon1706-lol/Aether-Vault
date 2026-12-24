@@ -2076,6 +2076,7 @@ Commands:
   install       Install AV Driver.
   learn         Fetch ahead what a workload read last time.
   logs          Show the end of the runtime's log.
+  metrics       Numbers for operators in Prometheus form.
   model         Models that running programs keep on the graphics card (sessions opened with a...
   modules       List the modules and whether each is enabled.
   off           Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av...
@@ -2546,6 +2547,22 @@ Usage: av driver logs [OPTIONS]
 Options:
   --lines INTEGER  How many of the last lines to show.  [default: 50]
   --help           Show this message and exit.
+```
+
+### `av driver metrics`
+
+Edition: AV Lite
+
+```text
+Usage: av driver metrics [OPTIONS]
+
+  Numbers for operators in Prometheus form. Off unless you switch them on.
+
+Options:
+  --listen HOST:PORT  Serve /metrics there, for example 127.0.0.1:9477. Another host needs the token
+                      shown.
+  --off               Stop serving metrics.
+  --help              Show this message and exit.
 ```
 
 ### `av driver model`
