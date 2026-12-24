@@ -13,6 +13,36 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 314. The Driver's background processes opened terminal windows on the desktop
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** On Windows they were started with `DETACHED_PROCESS`, which cancels "no window", so the Python behind the virtual environment's launcher opened a visible console; closing it killed the Driver and its mounts.
+**Fix:** The runtime, the GPU sharing process and the helper daemon start with a hidden console instead.
+**Verification:** No console window appears while the runtime runs; `tests/driver/core/test_no_window.py`; 24 benchmark rounds pass where about one run in three failed before.
+
+---
+
+### 313. Several Driver settings were saved and never applied
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** `verify.limit`, `io.use_for_cli`, the request limit, hot copies and three documented environment variables had no effect.
+**Fix:** Each is now read where it decides something; a trusted stamp is checked again after a week.
+**Verification:** Tests for each setting (`test_repeat_check.py`, `test_hot_mount.py`, `test_env_choices.py`, `test_cli_bridge.py`).
+
+---
+
+### 312. A shared mount by an ordinary user failed without saying why
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** A mount for other users (the CSI plugin's) by a non-root user failed with a bare error 4 unless `/etc/fuse.conf` allows it.
+**Fix:** The mount is refused with the setting to add.
+**Verification:** `test_may_share.py`; the CSI sanity check reproduced as non-root, failing before and passing after.
+
+---
+
 ### 311. A quick runtime restart released the new runtime's mounts and counted a crash
 
 **Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-24)

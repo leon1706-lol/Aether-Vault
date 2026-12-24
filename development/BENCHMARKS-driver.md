@@ -62,6 +62,8 @@ Rounds so far, one large file through a warm mount: 376 MB/s with an index write
 batched. The goal of 50% of local speed on Windows is **not** reached (20%). Small files with one reader pay for the first
 open of each file; the 4 and 16 reader rows run after it and are served by Windows' own cache.
 
+Recently read pieces now stay open in the mount (same machine, quick data set, 3 runs, 2026-12-24): one large file with a warm cache 829 to 1,510 MB/s, the safetensors file 778 to 1,341 MB/s, a random 4 KiB read 0.215 to 0.046 ms. Plain local files read the large file at 4,414 MB/s, so the mount reaches about a third of that, below the plan's goal of half.
+
 ## Mounts, full data set (2026-12-24: 5,000 files of 4 KiB, 1 GiB, 300 tensors of 8 MiB)
 
 `av driver benchmark --runs 3`. Two 8-hour soak containers were running on the machine at the same time.

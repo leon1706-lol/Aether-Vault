@@ -109,6 +109,8 @@ class Cache:
         self._free = free_bytes or (lambda p: shutil.disk_usage(p).free)
         self._lock = threading.RLock()
         self._storing = [threading.Lock() for _ in range(64)]  # one writer per object; different objects hash side by side
+        # Whoever keeps files of the cache open for speed registers how to let go of them: before room is made and at close.
+        self.holders: list[Callable[[], None]] = []
         self._leases: dict[str, int] = {}
         self._checked: set[str] = set()
         #: digest -> [last read, reads] not yet in the index: writing on every read cost more than the read itself
@@ -355,6 +357,7 @@ class Cache:
         """Drops entries until the total is at most `target`. Order: low priority first; within it, entries read once go before
         entries read repeatedly (segmented LRU: a one-time scan cannot push out a shard that is used again and again), oldest
         first. Pinned and leased entries are never dropped."""
+        self.let_go()
         with self._lock:
             self._flush()
             rows_pins = self._db.execute("select digest, expires from pins").fetchall()
@@ -362,16 +365,30 @@ class Cache:
             pinned = {rows_pins[i][0] for i in protect.kept(int(self._clock()), holds)}
             rows = self._db.execute("select digest,size from objects order by priority, (hits>=2), atime").fetchall()
             entries = [(size, digest in pinned or digest in self._leases) for digest, size in rows]
-            dropped = [rows[i][0] for i in eviction.plan(entries, target)]
-            for digest in dropped:
-                self.path_of(digest).unlink(missing_ok=True)
-                self._checked.discard(digest)
-                self._forget(digest)
+            dropped = []
+            for i in eviction.plan(entries, target):
+                if self._delete(rows[i][0]):
+                    dropped.append(rows[i][0])
             return dropped
+
+    def let_go(self) -> None:
+        for release in self.holders:
+            release()
+
+    def _delete(self, digest: str) -> bool:
+        """Removes the object; False when another program still has its file open (Windows), which keeps the entry."""
+        try:
+            self.path_of(digest).unlink(missing_ok=True)
+        except PermissionError:
+            return False
+        self._checked.discard(digest)
+        self._forget(digest)
+        return True
 
     def _trim(self, scope: str, target: int) -> bool:
         """Drops the scope's own oldest entries until it holds at most `target`; pinned and open ones stay. The bytes stay in
         the cache while another scope has a right to them."""
+        self.let_go()
         self._flush()
         rows_pins = self._db.execute("select digest, expires from pins").fetchall()
         holds = [(_FOREVER if expires is None else expires, False, i) for i, (_d, expires) in enumerate(rows_pins)]
@@ -383,9 +400,7 @@ class Cache:
             digest = rows[index][0]
             self._db.execute("delete from grants where scope=? and digest=?", (scope, digest))
             if not self._db.execute("select 1 from grants where digest=?", (digest,)).fetchall():
-                self.path_of(digest).unlink(missing_ok=True)
-                self._checked.discard(digest)
-                self._forget(digest)
+                self._delete(digest)
         return self.usage(scope) <= target
 
     # -- upkeep -------------------------------------------------------------------------------------------------
@@ -429,6 +444,8 @@ class Cache:
                     "quarantined": len(list((self.root / "quarantine").iterdir())), "verify": self.verify}
 
     def close(self) -> None:
+        self.let_go()
+        self.holders.clear()
         with self._lock:
             with contextlib.suppress(sqlite3.Error):
                 self._flush()

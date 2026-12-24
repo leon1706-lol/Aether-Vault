@@ -31,23 +31,23 @@ def read_entry(entry: FileEntry, service: ObjectService, ranged: RangedReader | 
                touched: Callable[[int], None] | None = None, verified: Callable[[int, bool], None] | None = None) -> bytes:
     """`length` verified bytes of the file from `offset`, fetching only the pieces (or blocks) the range touches."""
     pieces = entry.pieces
-    out = bytearray()
+    out: list[bytes] = []
     try:
         for index, start, count in readplan.plan_read([p.size for p in pieces], offset, length):
             piece = pieces[index]
             if touched is not None:
                 touched(index)
             if ranged is not None and len(pieces) == 1 and entry.blocks:
-                out += ranged.read(piece.digest, piece.size, start, count, entry.blocks, 0)
+                out.append(ranged.read(piece.digest, piece.size, start, count, entry.blocks, 0))
                 whole = False
             else:
-                out += service.read(piece.digest, piece.size, start, count)
+                out.append(service.read(piece.digest, piece.size, start, count))
                 whole = True
             if verified is not None:
                 verified(index, whole)
     except StorageError as error:
         raise as_driver_error(error) from error
-    return bytes(out)
+    return out[0] if len(out) == 1 else b"".join(out)  # one piece, the usual case, is not copied again
 
 
 @dataclass(frozen=True)

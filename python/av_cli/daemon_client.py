@@ -263,7 +263,8 @@ def spawn_detached(args: list[str]) -> None:
 
     POSIX: `start_new_session=True` (setsid) -- the standard, well-tested pattern.
 
-    Windows: `DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP` detaches from the console, but a
+    Windows: `CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP` gives the daemon a hidden console of its own
+    (with `DETACHED_PROCESS` the python behind a launcher opens a visible window). But a
     console-script launcher (the `av.exe` stub pip/distlib generates) commonly wraps its own
     child in a Windows Job Object with "kill on job close" semantics specifically so the
     launcher can guarantee its child doesn't outlive it by accident -- exactly what a daemon
@@ -285,7 +286,7 @@ def spawn_detached(args: list[str]) -> None:
 
     if sys.platform == "win32":
         base_flags = (
-            getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
+            getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
             | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
         )
         breakaway = getattr(subprocess, "CREATE_BREAKAWAY_FROM_JOB", 0x01000000)

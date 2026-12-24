@@ -1,15 +1,21 @@
 """Cache and transfer engine together: ask for an object, get a lease on verified bytes."""
 from __future__ import annotations
 
+import threading
+from collections import OrderedDict
 from collections.abc import Mapping
 from concurrent.futures import Future
 from pathlib import Path
+from typing import BinaryIO
 
 from av_driver.cache.memory import MAX_PIECE, MemoryCache
 from av_driver.cache.store import Cache, Lease
 from av_driver.errors import DriverError
 from av_driver.io.engine import Engine
 from av_driver.rules import admission
+
+
+KEPT_OPEN = 16
 
 
 class ObjectService:
@@ -21,6 +27,11 @@ class ObjectService:
             raise DriverError("validation", "the engine must download into the cache's partial folder")
         self.cache, self.engine, self.scope, self.memory = cache, engine, scope, memory
         self.hits = self.misses = 0  # for metrics; a lost count under load would not matter
+        # Pieces read lately stay open with their lease (given up when the cache needs room), so that a program reading in small steps does not pay for opening
+        # the file every time. Not with `verify=always`, which hashes the object each time it is opened.
+        self._open: OrderedDict[str, tuple[Lease, BinaryIO, threading.Lock]] = OrderedDict()
+        self._open_lock = threading.Lock()
+        cache.holders.append(self.close)
 
     def get(self, digest: str, size: int, cls: int = admission.FOREGROUND, timeout: float | None = None) -> Lease:
         """A lease on the verified object: from the cache when this scope may read it, otherwise downloaded first (the download
@@ -44,6 +55,9 @@ class ObjectService:
             cached = self.memory.get(digest)
             if cached is not None and self.cache.may_read(self.scope, digest):
                 return cached[offset:offset + max(0, length)]
+        data = self._read_open(digest, offset, length)
+        if data is not None:
+            return data
         with self.get(digest, size) as lease:
             if self.memory is not None and size <= MAX_PIECE:
                 data = lease.path.read_bytes()
@@ -51,7 +65,56 @@ class ObjectService:
                 return data[offset:offset + max(0, length)]
             with open(lease.path, "rb") as handle:
                 handle.seek(offset)
-                return handle.read(max(0, length))
+                data = handle.read(max(0, length))
+        if self.cache.verify != "always":
+            self._keep_open(digest)
+        return data
+
+    def _read_open(self, digest: str, offset: int, length: int) -> bytes | None:
+        """From a piece that is open already, or None. The right to read is asked every time."""
+        with self._open_lock:
+            found = self._open.get(digest)
+            if found is None:
+                return None
+            self._open.move_to_end(digest)
+        _lease, handle, lock = found
+        if not self.cache.may_read(self.scope, digest):
+            return None
+        with lock:
+            if handle.closed:
+                return None
+            handle.seek(offset)
+            self.hits += 1
+            return handle.read(max(0, length))
+
+    def _keep_open(self, digest: str) -> None:
+        lease = self.cache.open(self.scope, digest)
+        if lease is None:
+            return
+        handle = open(lease.path, "rb")
+        dropped = []
+        with self._open_lock:
+            if digest in self._open:
+                dropped.append((lease, handle, threading.Lock()))
+            else:
+                self._open[digest] = (lease, handle, threading.Lock())
+                while len(self._open) > KEPT_OPEN:
+                    dropped.append(self._open.popitem(last=False)[1])
+        for each in dropped:
+            self._shut(*each)
+
+    @staticmethod
+    def _shut(lease: Lease, handle: BinaryIO, lock: threading.Lock) -> None:
+        with lock:
+            handle.close()
+        lease.close()
+
+    def close(self) -> None:
+        """Lets go of every piece kept open."""
+        with self._open_lock:
+            kept, self._open = list(self._open.values()), OrderedDict()
+        for each in kept:
+            self._shut(*each)
 
     def warm(self, pieces: Mapping[str, int], cls: int = admission.WARM) -> list[Future[str]]:
         """Starts downloads without waiting; each completed one is adopted into the cache by its callback."""

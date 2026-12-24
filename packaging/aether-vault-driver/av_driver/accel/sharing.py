@@ -235,7 +235,7 @@ def start_owner(spec: dict[str, Any]) -> subprocess.Popen[Any]:
     folder.mkdir(parents=True, exist_ok=True, mode=0o700)
     path = folder / f"spec-{secrets.token_hex(8)}.json"
     atomic_write_json(path, spec)
-    detach = ({"creationflags": 0x00000008 | 0x00000200} if sys.platform == "win32" else {"start_new_session": True})
+    detach = ({"creationflags": 0x00000200 | 0x08000000} if sys.platform == "win32" else {"start_new_session": True})
     return subprocess.Popen([sys.executable, "-m", "av_driver.accel.sharing", str(path)], stdin=subprocess.DEVNULL,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **detach)  # type: ignore[call-overload]
 

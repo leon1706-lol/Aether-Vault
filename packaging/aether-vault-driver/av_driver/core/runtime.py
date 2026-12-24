@@ -473,7 +473,9 @@ def start_watchdog() -> subprocess.Popen[bytes]:
 
 def detached() -> dict[str, Any]:
     if sys.platform == "win32":  # pragma: no cover - the combined run is on Linux; the Driver tests cover it on Windows
-        return {"creationflags": 0x00000008 | 0x00000200 | 0x08000000}  # DETACHED_PROCESS | NEW_PROCESS_GROUP | NO_WINDOW
+        # CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW. Not DETACHED_PROCESS: it cancels NO_WINDOW, and the python that a
+        # virtual environment's launcher starts would then open a visible console window of its own.
+        return {"creationflags": 0x00000200 | 0x08000000}
     return {"start_new_session": True}
 
 

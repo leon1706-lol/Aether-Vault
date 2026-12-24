@@ -99,7 +99,9 @@ def test_the_heartbeat_keeps_one_watchdog_only_while_mounted():
     stop = threading.Event()
     thread = threading.Thread(target=beat.run, args=(stop, 0.01))
     thread.start()
-    time.sleep(0.1)
+    until = time.monotonic() + 10
+    while (watchdog.read_beat(runtime.beat_path()) or (0,))[0] <= 8 and time.monotonic() < until:
+        time.sleep(0.01)
     stop.set()
     thread.join()
     assert watchdog.read_beat(runtime.beat_path())[0] > 8
