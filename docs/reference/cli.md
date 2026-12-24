@@ -2085,6 +2085,7 @@ Commands:
   status        Show whether AV Driver is installed, active or switched off.
   stop          End the runtime.
   uninstall     Remove AV Driver's settings and state.
+  workload      Named workloads and their limits; a mount with --workload NAME takes them.
 ```
 
 ### `av driver cache`
@@ -2702,6 +2703,85 @@ Options:
   --help         Show this message and exit.
 ```
 
+### `av driver workload`
+
+Edition: AV Lite
+
+```text
+Usage: av driver workload [OPTIONS] COMMAND [ARGS]...
+
+  Named workloads and their limits; a mount with --workload NAME takes them.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  limits    Show the limits of NAME, or change the ones given (0 removes one).
+  list      List the workloads.
+  register  Add the workload NAME, or replace its limits.
+  remove    Remove the workload NAME.
+```
+
+#### `av driver workload limits`
+
+Edition: AV Lite
+
+```text
+Usage: av driver workload limits [OPTIONS] NAME
+
+  Show the limits of NAME, or change the ones given (0 removes one).
+
+Options:
+  --bandwidth-mbps FLOAT          Most it may download, in Mbit/s.
+  --cache-gb FLOAT                Most it may keep in the cache, in GiB.
+  --pattern [sequential|shard|random]
+                                  How it reads.
+  --help                          Show this message and exit.
+```
+
+#### `av driver workload list`
+
+Edition: AV Lite
+
+```text
+Usage: av driver workload list [OPTIONS]
+
+  List the workloads.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver workload register`
+
+Edition: AV Lite
+
+```text
+Usage: av driver workload register [OPTIONS] NAME
+
+  Add the workload NAME, or replace its limits.
+
+Options:
+  --bandwidth-mbps FLOAT          Most it may download, in Mbit/s.
+  --cache-gb FLOAT                Most it may keep in the cache, in GiB.
+  --pattern [sequential|shard|random]
+                                  How it reads.
+  --help                          Show this message and exit.
+```
+
+#### `av driver workload remove`
+
+Edition: AV Lite
+
+```text
+Usage: av driver workload remove [OPTIONS] NAME
+
+  Remove the workload NAME.
+
+Options:
+  --help  Show this message and exit.
+```
+
 ## `av edition`
 
 Edition: AV Lite
@@ -3145,6 +3225,7 @@ Options:
                                   Show the version the way an app expects it.
   --layout-name TEXT              With --layout: the model's name in the app (Hugging Face: org--
                                   model).
+  --workload TEXT                 The workload this mount is for: it takes the workload's limits.
   --guarantee [on-demand|strict|offline|complete]
                                   [default: on-demand]
   --adapter [dokany|projfs]       Windows filesystem adapter.

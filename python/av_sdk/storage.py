@@ -158,6 +158,17 @@ def reader_scope(url: str, project_id: str, token: str | None) -> str:
     return f"remote:{digest.hex()}"
 
 
+def remote_spec(spec: str, repo_root: str | os.PathLike[str] | None = None) -> dict[str, object]:
+    """For `remote://[REMOTE/]NAME`: {kind, url, project, token} as the remotes and credentials of the repository at
+    `repo_root` (default: the one around the working folder) give it."""
+    from av_cli import driver_repo
+
+    found = driver_repo.remote_spec(spec, None if repo_root is None else Path(repo_root))
+    if found is None:
+        raise _fail("validation", f"'{spec}' is not a remote:// address", "bad_remote")
+    return found
+
+
 def sign_document(document: Mapping[str, object], root: str | os.PathLike[str]) -> dict[str, object] | None:
     """A signature over `document` with the repository's signing key, or None when it has none (signing is opt-in)."""
     from av_cli import casobj
@@ -842,7 +853,7 @@ __all__ = [
     "CONTRACT_VERSION", "StorageError", "cover_problem", "CancelToken", "Piece", "FileEntry", "Snapshot", "Capabilities",
     "ObjectSource", "LocalObjects", "Repository", "open_repository", "RemoteObjects", "RemoteRepository", "open_remote",
     "credential_for", "frame_encode", "frame_decode", "user_runtime_dir", "pieces_of", "snapshot_from_commit", "verify_file",
-    "gguf_tensors", "hardware_facts", "available_memory_mb", "ungroup", "ungroup_backends", "prefer_ungroup", "sign_document", "verify_document", "reader_scope",
+    "gguf_tensors", "hardware_facts", "available_memory_mb", "ungroup", "ungroup_backends", "prefer_ungroup", "sign_document", "verify_document", "reader_scope", "remote_spec",
 ]
 
 

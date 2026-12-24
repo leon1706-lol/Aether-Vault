@@ -10,9 +10,11 @@ import threading
 import time
 from collections.abc import Callable
 from ctypes import wintypes
+from pathlib import Path
 from typing import Any
 
 from av_driver import errors
+from av_driver.core.files import driver_home
 from av_driver.errors import DriverError
 from av_driver.fs.host import MountHost
 from av_driver.fs.tree import DIR, ROOT
@@ -340,6 +342,49 @@ def operations_for(host: MountHost, ready: Callable[[], None], load: Any = None)
     return operations, keep
 
 
+class Libraries:
+    """One copy of `dokan2.dll` for each mount that is up at the same time. Dokany 2.3 answers only the first mount of a loaded
+    library while its several pull threads run (every later one gets "invalid parameter"), so each further concurrent mount
+    loads its own copy, kept in the Driver's folder, and a copy is used again when its mount has ended."""
+
+    def __init__(self, source: Path, folder: Callable[[], Path], load: Callable[[str], Any]) -> None:
+        self.source, self.folder, self.load = source, folder, load
+        self._lock = threading.Lock()
+        self._free: list[Any] = []
+        self._made = 0
+
+    def take(self) -> Any:
+        with self._lock:
+            if self._free:
+                return self._free.pop()
+            number = self._made
+            library = self.load(str(self.source) if not number else str(self._copy(number)))
+            self._made += 1
+            return library
+
+    def give(self, library: Any) -> None:
+        with self._lock:
+            self._free.append(library)
+
+    def _copy(self, number: int) -> Path:
+        target = self.folder() / f"dokan2-{number}.dll"
+        content = self.source.read_bytes()
+        if not target.is_file() or target.read_bytes() != content:  # another runtime may have it loaded: then it is equal
+            target.parent.mkdir(parents=True, exist_ok=True)
+            fresh = target.with_name(f"{target.name}.{os.getpid()}")
+            fresh.write_bytes(content)
+            fresh.replace(target)
+        return target
+
+
+def system_library() -> Path:
+    return Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "dokan2.dll"
+
+
+_libraries = Libraries(system_library(), lambda: driver_home() / "lib",
+                       lambda path: ctypes.WinDLL(path))  # type: ignore[attr-defined, unused-ignore]
+
+
 class DokanAdapter:
     name = "dokany"
     naming = "windows"
@@ -350,11 +395,10 @@ class DokanAdapter:
     def available(self) -> bool:
         if sys.platform != "win32":
             return False
-        system = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32")
-        return os.path.isfile(os.path.join(system, "dokan2.dll"))
+        return system_library().is_file()
 
     def serve(self, host: MountHost, point: str, ready: Callable[[], None]) -> None:  # pragma: no cover - needs the Dokan driver; run by the Windows mount tests
-        lib = ctypes.WinDLL("dokan2.dll")
+        lib = _libraries.take()
         lib.DokanInit()
         try:
             operations, keep = operations_for(host, ready)
@@ -375,6 +419,7 @@ class DokanAdapter:
             del keep
         finally:
             lib.DokanShutdown()
+            _libraries.give(lib)
 
     def unmount(self, point: str) -> None:  # pragma: no cover - needs a real mount
         lib = ctypes.WinDLL("dokan2.dll")

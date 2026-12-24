@@ -1,6 +1,7 @@
 """The mount manager with a stand-in adapter: records, name conflicts, unmounting and what happens when the adapter fails."""
 from __future__ import annotations
 
+import os
 import threading
 
 import pytest
@@ -179,3 +180,21 @@ def test_commit_and_diff_need_an_overlay_and_a_local_repository(home, repo):
         manager.commit("ov", "m")
     assert "local repository" in str(caught.value)
     manager.unmount("ov")
+
+
+def test_each_mount_is_found_by_its_own_path_and_name_only(home, repo, monkeypatch):
+    """A path used to match every mount, so unmount and commit by path took the first one."""
+    adapter = FakeAdapter()
+    manager = MountManager(adapter, wait=5)
+    first = manager.mount(spec(home, repo, "one"))
+    second = manager.mount(spec(home, repo, "two", mode="overlay"))
+    assert manager.diff(second["path"]) == manager.diff("two")
+    with pytest.raises(DriverError, match="read-only mount"):
+        manager.diff(first["path"])
+    monkeypatch.chdir(home)
+    assert manager.unmount(second["path"])["id"] == second["id"]
+    assert [m["id"] for m in manager.listing()] == [first["id"]]
+    with pytest.raises(DriverError, match="nothing is mounted"):
+        manager.unmount(str(home / "elsewhere"))
+    manager.unmount(os.path.relpath(first["path"]))
+    assert manager.count() == 0

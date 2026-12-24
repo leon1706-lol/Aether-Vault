@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import subprocess
 import sys
 
 import pytest
@@ -15,6 +16,7 @@ from click.testing import CliRunner  # noqa: E402
 
 from av_cli.main import cli  # noqa: E402
 from av_driver.errors import DriverError  # noqa: E402
+from av_driver.fs.adapters import windows  # noqa: E402
 from av_driver.fs.adapters.windows import DokanAdapter  # noqa: E402
 from av_driver.fs.manager import MountManager  # noqa: E402
 
@@ -105,3 +107,45 @@ def test_names_windows_cannot_show_fail_the_mount_or_are_renamed(project):
     assert done["renamed"] == 2 and sorted(os.listdir(point)) == ["A.TXT", "a (2).txt", "nul_"]
     assert open(point / "nul_", "rb").read() == b"hello vault\n"
     manager.unmount("odd")
+
+
+def test_several_mounts_at_once_all_answer(project):
+    """Seen from another program, as real users do; overlay writes included."""
+    manager, repo, base = project
+    points = []
+    for number, mode in enumerate(["read-only", "overlay", "read-only"]):
+        point = base / f"many{number}"
+        point.mkdir()
+        manager.mount({"path": str(point), "repo": {"kind": "local", "root": str(repo)}, "name": f"many{number}", "mode": mode})
+        points.append(point)
+    code = ("import os, sys\nfrom pathlib import Path\nfor p in sys.argv[1:]:\n    print(len(os.listdir(p)), end=' ')\n"
+            "Path(sys.argv[2], 'written.txt').write_bytes(b'w')\nprint(Path(sys.argv[2], 'written.txt').read_bytes().decode())\n")
+    try:
+        done = subprocess.run([sys.executable, "-c", code, *map(str, points)], capture_output=True, text=True, timeout=120)
+        assert done.returncode == 0, done.stderr
+        counts = done.stdout.split()
+        assert len(set(counts[:3])) == 1 and counts[3] == "w"
+        manager.unmount("many0")
+        again = base / "again"
+        again.mkdir()
+        manager.mount({"path": str(again), "repo": {"kind": "local", "root": str(repo)}, "name": "again"})
+        done = subprocess.run([sys.executable, "-c", "import os,sys; [os.listdir(p) for p in sys.argv[1:]]", str(again),
+                               str(points[2])], capture_output=True, text=True, timeout=120)
+        assert done.returncode == 0, done.stderr
+    finally:
+        manager.unmount_all()
+
+
+def test_library_copies_are_made_once_and_used_again(tmp_path):
+    source = tmp_path / "dokan2.dll"
+    source.write_bytes(b"library")
+    loaded = []
+    libraries = windows.Libraries(source, lambda: tmp_path / "lib", lambda path: loaded.append(path) or object())
+    first, second = libraries.take(), libraries.take()
+    assert loaded == [str(source), str(tmp_path / "lib" / "dokan2-1.dll")] and first is not second
+    assert (tmp_path / "lib" / "dokan2-1.dll").read_bytes() == b"library"
+    libraries.give(second)
+    assert libraries.take() is second and len(loaded) == 2
+    (tmp_path / "lib" / "dokan2-2.dll").write_bytes(b"something else")
+    libraries.take()
+    assert (tmp_path / "lib" / "dokan2-2.dll").read_bytes() == b"library"

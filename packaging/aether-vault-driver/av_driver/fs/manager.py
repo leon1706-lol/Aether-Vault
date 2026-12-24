@@ -21,6 +21,8 @@ from av_driver.core import config as config_mod
 from av_driver.core.files import atomic_write_json, driver_home, read_versioned
 from av_driver.core import safemode
 from av_driver.errors import DriverError
+from av_driver.cache.store import ROLLING
+from av_driver.core import workloads
 from av_driver.fs import checkpoints, layouts, learn, mountpoint, naming, repair
 from av_driver.fs.adapters import Adapter, default_adapter
 from av_driver.fs.history import HistoryHost
@@ -82,6 +84,7 @@ class Mounted:
     def __init__(self, record: dict[str, Any], host: MountHost, engine: Engine, cache: Cache, repository: Any, adapter: Adapter) -> None:
         self.record, self.host, self.engine, self.cache, self.repository, self.adapter = record, host, engine, cache, repository, adapter
         self.local_root: str | None = None
+        self.limit_scope = ""  # the reader that carries this mount's own cache cap
         self.committer: checkpoints.Committer | None = None
         self.workload = ""
         self.predicted: list[str] = []
@@ -163,11 +166,17 @@ class MountManager:
         limits, settings = config_mod.effective_limits(config), config_mod.effective_settings(config)
         cache = Cache(driver_home() / "cache", budget_bytes=int(limits["disk_cache_gb"] * 2**30), verify=str(settings["cache.verify"]),
                       min_free_bytes=int(limits.get("min_free_gb", 0) * 2**30))
-        engine = Engine(repository.objects, cache.partial_dir(), workers=int(limits["workers"]), inflight_bytes=int(limits["inflight_mb"]) << 20)
+        mount_id = uuid.uuid4().hex[:12]
+        cache_bytes, rate = workloads.mount_limits(spec.get("workload"), spec.get("cache_limit"), spec.get("bandwidth"),
+                                                   limits.get("bandwidth_mbps"))
+        if cache_bytes is not None:  # its own reader, so the cap counts only what this mount or workload reads
+            scope = f"{scope}{ROLLING}{spec.get('workload') or mount_id}"
+            cache.set_quota(scope, cache_bytes)
+        engine = Engine(repository.objects, cache.partial_dir(), workers=int(limits["workers"]), inflight_bytes=int(limits["inflight_mb"]) << 20,
+                        bytes_per_second=rate)
         memory = MemoryCache(int(limits["memory_cache_mb"]) << 20)
         service = ObjectService(cache, engine, scope, memory)
         ranged = RangedReader(service, repository.objects, memory)
-        mount_id = uuid.uuid4().hex[:12]
         for digest, content in made.items():  # the small files of a layout live in the cache for as long as the mount does
             handle, temporary = tempfile.mkstemp(dir=cache.partial_dir())
             with os.fdopen(handle, "wb") as out:
@@ -204,6 +213,7 @@ class MountManager:
             mounted.workload = f"{record['repo']}|{record['project'] or ''}|{spec.get('workload') or ''}"
             mounted.predicted, ahead = learn.plan(mounted.workload, host.snapshot, int(limits.get("prefetch_mb", 0)) << 20)
             service.warm(ahead, admission.READAHEAD)
+        mounted.limit_scope = scope if cache_bytes is not None else ""
         mounted.local_root = repo.get("root") if repo.get("kind") == "local" else spec.get("into")
 
         def run() -> None:
@@ -245,9 +255,10 @@ class MountManager:
 
     def _find(self, key: str) -> Mounted:
         with self._lock:
+            path = os.path.abspath(key)
             for mounted in self._mounted.values():
                 r = mounted.record
-                if key in (r["id"], r.get("name"), r["path"], os.path.abspath(key)):
+                if key in (r["id"], r.get("name"), r["path"]) or path == r["path"]:
                     return mounted
         raise DriverError("not_found", f"nothing is mounted as {key}")
 
@@ -383,6 +394,8 @@ class MountManager:
             mounted.host.trace = None
         mounted.engine.close()
         mounted.cache.unpin(f"layout-{mounted.record['id']}")
+        if mounted.limit_scope.endswith(mounted.record["id"]):  # a workload's cap stays with the workload's reader
+            mounted.cache.set_quota(mounted.limit_scope, None)
         mounted.cache.close()
 
 

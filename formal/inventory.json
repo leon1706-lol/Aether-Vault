@@ -1147,6 +1147,7 @@
    "unstage": "excluded:io"
   },
   "av_driver": {
+   "__getattr__": "excluded:tested",
    "driver_version": "excluded:io"
   },
   "av_driver.accel.affinity": {
@@ -1430,6 +1431,19 @@
    "read_beat": "excluded:io",
    "watch": "excluded:io"
   },
+  "av_driver.core.workloads": {
+   "_checked": "excluded:tested",
+   "_save": "excluded:tested",
+   "amount": "excluded:tested",
+   "get": "excluded:tested",
+   "listing": "excluded:tested",
+   "load": "excluded:tested",
+   "mount_limits": "excluded:tested",
+   "path": "excluded:io",
+   "register": "excluded:tested",
+   "remove": "excluded:tested",
+   "set_limits": "excluded:tested"
+  },
   "av_driver.data.checkpoints": {
    "_pickle_facts": "excluded:tested",
    "checkpoint_info": "excluded:tested",
@@ -1480,6 +1494,7 @@
    "resolve": "excluded:tested",
    "split": "excluded:tested",
    "status_of": "excluded:tested",
+   "system_library": "excluded:io",
    "to_filetime": "excluded:tested"
   },
   "av_driver.fs.checkpoints": {
@@ -1558,6 +1573,9 @@
   "av_driver.io.transfers": {
    "fetch_batch": "excluded:io",
    "upload_all": "excluded:io"
+  },
+  "av_driver.public": {
+   "_remove_empty": "excluded:io"
   },
   "av_driver.rules.admission": {
    "admit": "spec:DriverAdmission",
@@ -1811,6 +1829,7 @@
    "pieces_of": "excluded:tested",
    "prefer_ungroup": "excluded:tested",
    "reader_scope": "excluded:third-party",
+   "remote_spec": "excluded:io",
    "sign_document": "excluded:io",
    "snapshot_from_commit": "excluded:tested",
    "ungroup": "excluded:tested",

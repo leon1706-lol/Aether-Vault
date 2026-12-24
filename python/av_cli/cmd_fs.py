@@ -62,6 +62,7 @@ def fs() -> None:
 @click.option("--source", default=None, metavar="URL", help="Mount data that is not in a repository (s3://, az://, gs://, https://, or a folder).")
 @click.option("--layout", type=click.Choice(["huggingface", "comfyui", "ollama"]), default=None, help="Show the version the way an app expects it.")
 @click.option("--layout-name", default=None, help="With --layout: the model's name in the app (Hugging Face: org--model).")
+@click.option("--workload", default=None, help="The workload this mount is for: it takes the workload's limits.")
 @click.option("--guarantee", type=click.Choice(["on-demand", "strict", "offline", "complete"]), default="on-demand", show_default=True)
 @click.option("--adapter", type=click.Choice(["dokany", "projfs"]), default=None, help="Windows filesystem adapter.")
 @click.option("--allow-unverified-commit", is_flag=True, help="Mount a commit the registry cannot verify.")
@@ -74,7 +75,7 @@ def fs() -> None:
 @click.option("--system", is_flag=True, help="A mount other users can see (needs an administrator).")
 @click.option("--temporary", is_flag=True, help="Delete overlay changes when unmounted.")
 @click.option("--sync", is_flag=True, help="Write-back: fsync returns only when the registry has the data.")
-def fs_mount(path, repo, ref, mode, all_versions, checkpoints, settle, diff, source, layout, layout_name, guarantee, adapter, allow_unverified_commit,
+def fs_mount(path, repo, ref, mode, all_versions, checkpoints, settle, diff, source, layout, layout_name, workload, guarantee, adapter, allow_unverified_commit,
              name, labels, archives, rename_conflicts, cache_limit, bandwidth, system, temporary, sync) -> None:
     """Mount a version of a repository (or other data) at PATH, as an ordinary folder."""
     options = dict(ref=ref, mode=mode, all_versions=all_versions, checkpoints=checkpoints, diff=diff, source=source, layout=layout,
@@ -96,7 +97,7 @@ def fs_mount(path, repo, ref, mode, all_versions, checkpoints, settle, diff, sou
                                                          "archives": archives, "rename_conflicts": rename_conflicts,
                                                          "cache_limit": cache_limit, "bandwidth": bandwidth, "system": system,
                                                          "temporary": temporary, "sync": sync, "settle": settle,
-                                                         "layout_name": layout_name}))
+                                                         "layout_name": layout_name, "workload": workload}))
     _show(data, "fs mount", [f"Mounted {path}"])
 
 
@@ -128,7 +129,8 @@ def fs_status(target) -> None:
     if target:
         import os as _os
 
-        found = [m for m in data if target in (m["id"], m.get("name"), m["path"], _os.path.abspath(target))]
+        path = _os.path.abspath(target)
+        found = [m for m in data if target in (m["id"], m.get("name"), m["path"]) or path == m["path"]]
         if not found:
             fail(None, "validation", f"nothing is mounted as {target}")
         data = found

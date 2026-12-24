@@ -91,6 +91,9 @@ class Lease:
         self.close()
 
 
+ROLLING = "#limit:"  # a mount's or workload's own reader: at its cap it drops its oldest entries instead of being refused
+
+
 class Cache:
     def __init__(self, root: Path, *, budget_bytes: int, verify: str = "session", min_free_bytes: int = 0,
                  clock: Callable[[], float] = time.time, free_bytes: Callable[[Path], int] | None = None,
@@ -196,7 +199,8 @@ class Cache:
         size = source.stat().st_size
         with self._lock:
             quota = self._db.execute("select bytes from quotas where scope=?", (scope,)).fetchone()
-            if quota is not None and not self.may_read(scope, digest) and self.usage(scope) + size > quota[0]:
+            if quota is not None and not self.may_read(scope, digest) and self.usage(scope) + size > quota[0] \
+                    and not (ROLLING in scope and size <= quota[0] and self._trim(scope, quota[0] - size)):
                 raise DriverError("quota_exceeded", f"{scope} would hold more than its limit of {quota[0]} bytes")
             if not target.is_file():
                 if not self.reserve(size):
@@ -325,6 +329,24 @@ class Cache:
                 self._checked.discard(digest)
                 self._forget(digest)
             return dropped
+
+    def _trim(self, scope: str, target: int) -> bool:
+        """Drops the scope's own oldest entries until it holds at most `target`; pinned and open ones stay. The bytes stay in
+        the cache while another scope has a right to them."""
+        rows_pins = self._db.execute("select digest, expires from pins").fetchall()
+        holds = [(_FOREVER if expires is None else expires, False, i) for i, (_d, expires) in enumerate(rows_pins)]
+        pinned = {rows_pins[i][0] for i in protect.kept(int(self._clock()), holds)}
+        rows = self._db.execute("select o.digest,o.size from objects o join grants g on g.digest=o.digest where g.scope=? "
+                                "order by o.priority, (o.hits>=2), o.atime", (scope,)).fetchall()
+        entries = [(size, digest in pinned or digest in self._leases) for digest, size in rows]
+        for index in eviction.plan(entries, target):
+            digest = rows[index][0]
+            self._db.execute("delete from grants where scope=? and digest=?", (scope, digest))
+            if not self._db.execute("select 1 from grants where digest=?", (digest,)).fetchall():
+                self.path_of(digest).unlink(missing_ok=True)
+                self._checked.discard(digest)
+                self._forget(digest)
+        return self.usage(scope) <= target
 
     # -- upkeep -------------------------------------------------------------------------------------------------
 

@@ -52,7 +52,7 @@ Aether-Vault is not git for big files. It is version control purpose-built for m
 | At a glance | Count | Where to look |
 |---|---|---|
 | Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->52<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
-| Commands / exit codes | <!--fact:cli.commands-->414<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
+| Commands / exit codes | <!--fact:cli.commands-->418<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
 | Published JSON schemas | <!--fact:schemas.count-->19<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
 | Test files | <!--fact:tests.files-->348<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
 | Formal specs / theorems | <!--fact:formal.specs-->79<!--/fact--> / <!--fact:formal.theorems-->620<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
@@ -878,6 +878,7 @@ Optional AV Driver: open any version as a folder, with a shared verified cache. 
 - **`status`:** Show whether AV Driver is installed, active or switched off.
 - **`stop`:** End the runtime.
 - **`uninstall`:** Remove AV Driver's settings and state.
+- **`workload`:** Named workloads and their limits; a mount with --workload NAME takes them.
 
 #### `av edition`
 

@@ -4721,6 +4721,150 @@
   },
   {
    "path": [
+    "driver",
+    "workload",
+    "limits"
+   ],
+   "help": "Show the limits of NAME, or change the ones given (0 removes one).",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "bandwidth_mbps",
+     "kind": "option",
+     "type": "float",
+     "required": false,
+     "multiple": false,
+     "flag": "--bandwidth-mbps",
+     "help": "Most it may download, in Mbit/s."
+    },
+    {
+     "name": "cache_gb",
+     "kind": "option",
+     "type": "float",
+     "required": false,
+     "multiple": false,
+     "flag": "--cache-gb",
+     "help": "Most it may keep in the cache, in GiB."
+    },
+    {
+     "name": "pattern",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--pattern",
+     "help": "How it reads.",
+     "choices": [
+      "sequential",
+      "shard",
+      "random"
+     ]
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "workload",
+    "list"
+   ],
+   "help": "List the workloads.",
+   "params": [],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "workload",
+    "register"
+   ],
+   "help": "Add the workload NAME, or replace its limits.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    },
+    {
+     "name": "bandwidth_mbps",
+     "kind": "option",
+     "type": "float",
+     "required": false,
+     "multiple": false,
+     "flag": "--bandwidth-mbps",
+     "help": "Most it may download, in Mbit/s."
+    },
+    {
+     "name": "cache_gb",
+     "kind": "option",
+     "type": "float",
+     "required": false,
+     "multiple": false,
+     "flag": "--cache-gb",
+     "help": "Most it may keep in the cache, in GiB."
+    },
+    {
+     "name": "pattern",
+     "kind": "option",
+     "type": "choice",
+     "required": false,
+     "multiple": false,
+     "flag": "--pattern",
+     "help": "How it reads.",
+     "choices": [
+      "sequential",
+      "shard",
+      "random"
+     ]
+    }
+   ],
+   "destructive": false,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
+    "driver",
+    "workload",
+    "remove"
+   ],
+   "help": "Remove the workload NAME.",
+   "params": [
+    {
+     "name": "name",
+     "kind": "argument",
+     "type": "text",
+     "required": true,
+     "multiple": false
+    }
+   ],
+   "destructive": true,
+   "bridge": true,
+   "section": "Operations",
+   "exempt": null,
+   "edition": "lite"
+  },
+  {
+   "path": [
     "edition"
    ],
    "help": "Show which edition is in effect (AV Lite or AV Main), or switch it.",
@@ -5547,6 +5691,15 @@
      "multiple": false,
      "flag": "--layout-name",
      "help": "With --layout: the model's name in the app (Hugging Face: org--model)."
+    },
+    {
+     "name": "workload",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--workload",
+     "help": "The workload this mount is for: it takes the workload's limits."
     },
     {
      "name": "guarantee",

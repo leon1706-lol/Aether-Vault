@@ -603,3 +603,63 @@ def driver_model_release(session: str) -> None:
     """Free the graphics memory of SESSION; the program must switch again before it uses the model."""
     data = _guard(lambda: _control().ask(session, {"do": "release"}))
     _show(data, "driver model release", [f"{session}: the graphics memory is free."])
+
+
+@driver.group("workload")
+def driver_workload() -> None:
+    """Named workloads and their limits; a mount with --workload NAME takes them."""
+
+
+def _workloads():
+    require_driver()
+    from av_driver.core import workloads
+
+    return workloads
+
+
+def _workload_line(row: dict) -> str:
+    limits = [f"{row['bandwidth_mbps']} Mbit/s" if "bandwidth_mbps" in row else "",
+              f"cache {row['cache_gb']} GiB" if "cache_gb" in row else "", row.get("pattern", "")]
+    return f"{row['name']:<24} " + (", ".join(part for part in limits if part) or "no limits")
+
+
+def _limit_options(command):
+    command = click.option("--pattern", type=click.Choice(["sequential", "shard", "random"]), help="How it reads.")(command)
+    command = click.option("--cache-gb", type=float, help="Most it may keep in the cache, in GiB.")(command)
+    return click.option("--bandwidth-mbps", type=float, help="Most it may download, in Mbit/s.")(command)
+
+
+@driver_workload.command("register")
+@click.argument("name")
+@_limit_options
+def workload_register(name: str, bandwidth_mbps, cache_gb, pattern) -> None:
+    """Add the workload NAME, or replace its limits."""
+    row = _guard(lambda: _workloads().register(name, bandwidth_mbps=bandwidth_mbps, cache_gb=cache_gb, pattern=pattern))
+    _show(row, "driver workload register", [_workload_line(row)])
+
+
+@driver_workload.command("list")
+def workload_list() -> None:
+    """List the workloads."""
+    rows = _guard(_workloads().listing)
+    _show({"workloads": rows}, "driver workload list", [_workload_line(r) for r in rows] or ["No workload is registered."])
+
+
+@driver_workload.command("limits")
+@click.argument("name")
+@_limit_options
+def workload_limits(name: str, bandwidth_mbps, cache_gb, pattern) -> None:
+    """Show the limits of NAME, or change the ones given (0 removes one)."""
+    if bandwidth_mbps is None and cache_gb is None and pattern is None:
+        row = _guard(lambda: _workloads().get(name))
+    else:
+        row = _guard(lambda: _workloads().set_limits(name, bandwidth_mbps=bandwidth_mbps, cache_gb=cache_gb, pattern=pattern))
+    _show(row, "driver workload limits", [_workload_line(row)])
+
+
+@driver_workload.command("remove")
+@click.argument("name")
+def workload_remove(name: str) -> None:
+    """Remove the workload NAME."""
+    _guard(lambda: _workloads().remove(name))
+    _show({"name": name}, "driver workload remove", [f"Removed {name}."])
