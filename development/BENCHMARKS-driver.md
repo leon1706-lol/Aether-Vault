@@ -61,3 +61,33 @@ AV Driver 1.0.0, Windows-11-10.0.26300-SP0, 3 runs, median ± median deviation, 
 Rounds so far, one large file through a warm mount: 376 MB/s with an index write on every read, 829 MB/s with the writes
 batched. The goal of 50% of local speed on Windows is **not** reached (20%). Small files with one reader pay for the first
 open of each file; the 4 and 16 reader rows run after it and are served by Windows' own cache.
+
+## Mounts, full data set (2026-12-24: 5,000 files of 4 KiB, 1 GiB, 300 tensors of 8 MiB)
+
+`av driver benchmark --runs 3`. Two 8-hour soak containers were running on the machine at the same time.
+
+AV Driver 1.0.0, Windows-11-10.0.26300-SP0, 3 runs, median ± median deviation, mixed order. "Empty cache" means the Driver's own caches; the operating system may still hold the files.
+
+| Throughput, MB/s | many small files | one large file | safetensors file |
+|---|---|---|---|
+| Plain local files | 6.975 ± 4.019 | 1676.36 ± 62.776 | 1667.43 ± 18.076 |
+| SDK | 8.402 ± 0.569 | 1120.78 ± 505.516 | 3017.46 ± 153.496 |
+| Full download, then read | 1.005 ± 0.028 | 509.152 ± 7.095 | 584.513 ± 0.467 |
+| Mount, empty cache | 0.275 ± 0.001 | 182.005 ± 1.901 | 357.497 ± 1.135 |
+| Mount, warm cache | 1.222 ± 0.041 | 660.908 ± 17.248 | 765.233 ± 12.419 |
+
+| Measure | Value |
+|---|---|
+| Time to mount | 607.9 ms ± 12.793 |
+| First byte, plain local files | 0.172 ms ± 0.01 |
+| First byte, mount, empty cache | 45.529 ms ± 28.138 |
+| Random 4 KiB read, plain local files | 0.191 ms ± 0.033 |
+| Random 4 KiB read, mount, warm cache | 0.496 ms ± 0.036 |
+| Small files per second, 1 readers | 65.728 ± 1.39 |
+| Small files per second, 4 readers | 926.546 ± 3.838 |
+| Small files per second, 16 readers | 1149.55 ± 3.805 |
+| `av version` with the Driver idle | 110.702 ms ± 0.407 |
+| `av status` with the Driver idle | 161.929 ms ± 0.608 |
+
+One large file through a warm mount reads at 39% of local speed here (goal 50%, not reached). Many small files are the
+weak case: a warm mount serves them at less than a fifth of local speed, and an empty cache at under a twenty-fifth.
