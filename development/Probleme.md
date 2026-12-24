@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 309. Committing an editable folder failed after a large file was changed and then deleted
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** Deleting a partly copied large file removed its upper file but kept it on the list of copies to finish, so the next commit failed with `FileNotFoundError`. Found by the soak in CI, before release.
+**Fix:** Removing unused upper files also forgets their unfinished copies.
+**Verification:** `tests/driver/filesystem/test_overlay.py`; `scripts/driver_soak.py --seed 839545952`, which failed every time before.
+
+---
+
 ### 308. Unmounting on Linux could deadlock the process serving the mount
 
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-24)

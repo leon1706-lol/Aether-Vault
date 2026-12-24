@@ -547,6 +547,8 @@ class Overlay(MountHost):
         """Upper files that no name and no open handle refers to any more."""
         live = {str(ref[1]) for ref in self.view.values() if ref[0] == "u"} | {str(h["ref"][1]) for h in self._handles.values() if h["ref"][0] == "u"}
         live |= {str(fid) for fid in self._pinned}
+        for fid in [f for f in self._lazy if str(f) not in live]:
+            del self._lazy[fid]  # a partly copied file that is gone must not be completed later
         for stray in self.files_dir.iterdir():
             if stray.name.split(".")[0] not in live:
                 try:

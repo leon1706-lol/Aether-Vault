@@ -276,6 +276,23 @@ def test_a_large_file_is_copied_only_where_it_is_written(env, monkeypatch):
     assert read_all(again, "models/a.bin") == whole
 
 
+def test_a_deleted_partial_file_is_forgotten_before_the_next_commit(env, monkeypatch):
+    """A large file was partly copied and then deleted; committing afterwards must not try to finish the copy."""
+    from av_driver.fs import lazyfile
+
+    monkeypatch.setattr(lazyfile, "LAZY_FROM", 1000)
+    monkeypatch.setattr(lazyfile, "BLOCK", 256)
+    make, snap, _tmp = env
+    host = make()
+    models = host.lookup(ROOT, "models")
+    handle = host.open(host.lookup(models, "a.bin"), W)
+    host.write(handle, 0, b"n")
+    host.release(handle)
+    host.unlink(models, "a.bin")
+    host.rebase(snap)
+    assert read_all(host, "models/a.bin") == b"A" * 1500 + b"B" * 1000 and not host.dirty()
+
+
 def test_a_partial_file_is_completed_before_the_mounted_version_changes(env, monkeypatch):
     from av_driver.fs import lazyfile
 

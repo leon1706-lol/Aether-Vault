@@ -31,11 +31,7 @@ def run_owner(spec, session, first_user=30.0):
     address = sharing.address_of(spec)
     thread = threading.Thread(target=owner.serve, args=(address, sharing.secret()), daemon=True)
     thread.start()
-    if sys.platform != "win32":  # a socket that is not there yet refuses, and the test would talk to nobody
-        deadline = time.monotonic() + 20
-        while not os.path.exists(address) and time.monotonic() < deadline:
-            time.sleep(0.01)
-        time.sleep(0.05)
+    assert owner.listening.wait(20)  # before that a connection is refused, and the test would talk to nobody
     return owner, thread
 
 

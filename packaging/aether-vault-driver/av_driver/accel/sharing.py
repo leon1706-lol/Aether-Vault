@@ -112,6 +112,7 @@ class Owner:
         self.state = share.NEW
         self.lock = threading.Lock()
         self.ended = threading.Event()
+        self.listening = threading.Event()  # set once programs can connect
         self.first_user = first_user
 
     def _serve_one(self, connection: Connection, listener: Listener) -> None:
@@ -144,6 +145,7 @@ class Owner:
     def serve(self, address: str, key: bytes) -> None:
         self._key = key
         with Listener(address, backlog=16, authkey=key) as listener:  # several programs may arrive at once
+            self.listening.set()
             def nobody_came() -> None:
                 with self.lock:
                     unused = not self.state[0] and not self.state[1]
