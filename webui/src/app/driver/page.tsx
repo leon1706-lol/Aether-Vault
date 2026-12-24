@@ -47,7 +47,7 @@ function Driver({ start }: { start: Start }) {
   const { status, modules, mounts } = state.data;
   return (
     <>
-      <Power status={status} modules={modules} onChange={state.reload} />
+      <Power status={status} modules={modules} mounts={mounts} onChange={state.reload} />
       {status.phase === "active" && !status.off && (
         <>
           <Mounts mounts={mounts} start={start} onChange={state.reload} />

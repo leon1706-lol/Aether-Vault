@@ -1,13 +1,54 @@
 "use client";
 
-import { ask, situation, SITUATION_TEXT, gigabytes, type DriverModule, type DriverStatus } from "@/lib/driver";
+import { useState } from "react";
+import { ask, situation, SITUATION_TEXT, gigabytes, type DriverModule, type DriverStatus, type MountRecord } from "@/lib/driver";
 import { Section, StatusPill, useAction, useLoad } from "@/components/ui";
 
 const PROFILES = ["minimal", "balanced", "performance"];
 const VERIFY = ["always", "session", "stamp", "tuned"];
 
+/** What of a mount would be interrupted by switching off; empty when nothing would. */
+function inUse(m: MountRecord): string {
+  const unsent = (m.writeback_status?.local ?? 0) + (m.writeback_status?.unsent_commits ?? 0);
+  return [
+    m.open_files ? `${m.open_files} open` : "",
+    m.mode && m.mode !== "read-only" ? "can hold changes that are not committed" : "",
+    unsent ? `${unsent} not sent yet` : "",
+  ].filter(Boolean).join(", ");
+}
+
+/** The cache that stays when the Driver is off, and removing the Driver: two separate choices. */
+function Leftovers({ onChange }: { onChange: () => void }) {
+  const cache = useLoad(() => ask<{ bytes: number }>(["driver", "cache", "status"]));
+  const { busy, run, status } = useAction();
+  const bytes = cache.data?.bytes ?? 0;
+  return (
+    <>
+      {bytes > 0 && (
+        <p>
+          The disk cache of {gigabytes(bytes)} stays.{" "}
+          <button type="button" className="btn btn-ghost" disabled={busy}
+            onClick={() => run(async () => {
+              await ask(["driver", "cache", "clear"]);
+              cache.reload();
+              return "The disk cache is free again.";
+            })}>Also free {gigabytes(bytes)} of disk space</button>
+        </p>
+      )}
+      {/* the desktop bridge asks before it runs this */}
+      <button type="button" className="btn btn-ghost" disabled={busy}
+        onClick={() => run(async () => { await ask(["driver", "uninstall"]); onChange(); })}>Uninstall</button>
+      {status}
+    </>
+  );
+}
+
 /** The switch, the modules and the limits. */
-export function Power({ status, modules, onChange }: { status: DriverStatus; modules: DriverModule[]; onChange: () => void }) {
+export function Power({ status, modules, mounts, onChange }: {
+  status: DriverStatus; modules: DriverModule[]; mounts: MountRecord[]; onChange: () => void;
+}) {
+  const [asking, setAsking] = useState(false);
+  const busyMounts = mounts.map((m) => ({ name: m.name || m.path, why: inUse(m) })).filter((m) => m.why);
   const { busy, run, status: note } = useAction();
   const quiet = useLoad(() => ask<{ mode: string; active: boolean; reasons: string[] }>(["quiet", "status"]));
   const now = situation(status);
@@ -42,10 +83,21 @@ export function Power({ status, modules, onChange }: { status: DriverStatus; mod
       ) : (
         <label className="check">
           <input type="checkbox" role="switch" checked={!status.off} disabled={busy}
-            onChange={() => act(["driver", status.off ? "on" : "off"])} />
+            onChange={() => (!status.off && busyMounts.length ? setAsking(true) : act(["driver", status.off ? "on" : "off"]))} />
           <span>AV Driver</span>
         </label>
       )}
+      {asking && !status.off && (
+        <div role="alert" className="diff-warning">
+          <p>Switching off unmounts these. Changes and unsent data stay on disk and are there again when you switch on.</p>
+          <ul aria-label="In use">{busyMounts.map((m) => <li key={m.name}>{m.name}: {m.why}</li>)}</ul>
+          <div className="button-row">
+            <button type="button" className="btn" disabled={busy} onClick={() => { setAsking(false); act(["driver", "off"]); }}>Switch off anyway</button>
+            <button type="button" className="btn btn-ghost" onClick={() => setAsking(false)}>Keep it on</button>
+          </div>
+        </div>
+      )}
+      {status.off && now !== "missing" && <Leftovers onChange={onChange} />}
       <label className="check">
         <span>Quiet mode</span>
         <select aria-label="Quiet mode" value={quiet.data?.mode ?? "auto"} disabled={busy || !quiet.data}

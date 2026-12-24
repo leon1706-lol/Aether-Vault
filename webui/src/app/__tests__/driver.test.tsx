@@ -108,6 +108,34 @@ describe("the four states", () => {
 });
 
 describe("working", () => {
+  it("asks before switching off while a mount is in use", async () => {
+    render(<DriverPage />);
+    await userEvent.click(await screen.findByRole("switch"));
+    expect(await screen.findByLabelText("In use")).toHaveTextContent("train: 1 open, can hold changes that are not committed, 1 not sent yet");
+    await click("Keep it on");
+    expect(screen.queryByLabelText("In use")).toBeNull();
+    expect(ran.map((a) => a.join(" "))).not.toContain("driver off");
+    await userEvent.click(screen.getByRole("switch"));
+    await click("Switch off anyway");
+    await waitFor(() => ranLine("driver off"));
+  });
+
+  it("switches off at once when nothing is in use", async () => {
+    answers["fs mounts"] = { mounts: [{ id: "m2", path: "/mnt/b", mode: "read-only" }] };
+    render(<DriverPage />);
+    await userEvent.click(await screen.findByRole("switch"));
+    await waitFor(() => ranLine("driver off"));
+  });
+
+  it("offers to free the cache and to uninstall when off", async () => {
+    answers["driver status"] = status({ off: true, running: false });
+    render(<DriverPage />);
+    await click("Also free 1.0 GB of disk space");
+    await waitFor(() => ranLine("driver cache clear"));
+    await click("Uninstall");
+    await waitFor(() => ranLine("driver uninstall"));
+  });
+
   it("changes modules, limits and quiet mode", async () => {
     render(<DriverPage />);
     await userEvent.click(await screen.findByRole("checkbox", { name: "Filesystem" }));
