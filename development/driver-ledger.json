@@ -175,6 +175,46 @@
     "packaging/aether-vault-driver/av_driver/accel"
    ],
    "date": "2026-12-25"
+  },
+  "WP11": {
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green",
+   "paths": [
+    "tests/driver/core",
+    "packaging/aether-vault-driver/av_driver/api.py",
+    "packaging/aether-vault-driver/native/include/av_driver.h",
+    "examples/driver"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP11B": {
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names",
+   "paths": [
+    "tests/driver/filesystem",
+    "scripts/csi_e2e.sh",
+    "packaging/aether-vault-driver/av_driver/jobs.py",
+    "packaging/aether-vault-driver/av_driver/addresses.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13": {
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current",
+   "paths": [
+    "webui/e2e/driver.spec.ts",
+    "webui/src/app/__tests__/driver.test.tsx",
+    "webui/src/app/driver/page.tsx",
+    "website/templates/driver.html"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13B": {
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json",
+   "paths": [
+    "tests/driver/core/test_quiet_live.py",
+    "tests/driver/core/test_quiet_runtime.py",
+    "tests/test_quiet.py",
+    "python/av_cli/quiet.py"
+   ],
+   "date": "2026-12-25"
   }
  },
  "rows": [
@@ -3047,7 +3087,8 @@
    ],
    "text": "Full list from section 8.1, plus `aio.Driver`. Errors are `DriverError` with `.code/.exit_code`, like the SDK.",
    "id": "WP11-cd729a",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "plan",
@@ -3056,7 +3097,8 @@
    ],
    "text": "Adapters, all thin: PyTorch datasets (safe with DataLoader workers and `spawn`), Hugging Face (`from_pretrained`, `load_dataset` from a mount), TensorFlow `tf.data`, and an **fsspec** filesystem `av://` that covers pandas, Dask and others without a mount.",
    "id": "WP11-1fc94a",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "plan",
@@ -3065,7 +3107,8 @@
    ],
    "text": "Tested examples in `examples/driver/` and docs recipes for the other cases in section 8.3: a custom training loop, an inference server, data processing (pandas), and a CI job that mounts a pinned version.",
    "id": "WP11-afb267",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "plan",
@@ -3074,7 +3117,8 @@
    ],
    "text": "Native: the documented IPC protocol, plus a small C ABI client (`av_driver.h`: open, close, mount, unmount, status, last error; versioned) and a C++ wrapper. Compiled and run in CI. No internal classes exposed.",
    "id": "WP11-1ea89a",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "plan",
@@ -3083,7 +3127,8 @@
    ],
    "text": "**Gate:** each adapter runs a real example in CI; `docs/reference/sdk.md` is generated with the Driver API.",
    "id": "WP11-64214f",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "plan",
@@ -3092,7 +3137,8 @@
    ],
    "text": "**Training patterns.** `av driver workload train NAME --pattern sequential|shard|random`.",
    "id": "WP11B-7ef672",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3101,7 +3147,8 @@
    ],
    "text": "`sequential`: large read-ahead, drop what was passed. `shard`: current shard in full plus the next one; keep shards across epochs if they fit. `random`: no read-ahead, small reads, keep frequently used pieces.",
    "id": "WP11B-dde07a",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3110,7 +3157,8 @@
    ],
    "text": "For `random`, the PyTorch helper passes the sampler's coming indexes (or `--seed`), so even shuffled reads are fetched ahead. An explicit pattern wins over learned loading (WP9B). A wrong hint costs speed only.",
    "id": "WP11B-33907b",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3119,7 +3167,8 @@
    ],
    "text": "**Datasets that never unpack the full tree.** One documented pattern: `av_driver.data.open_dataset(\"av://...\")`, the same for the direct API and a mount. Ready-made for PyTorch (map and iterable style), Hugging Face `load_dataset(..., streaming=True)`, and WebDataset-style tar shards. Splits shards correctly between workers and ranks. A test proves it: iterating a dataset larger than the cache kee",
    "id": "WP11B-4b4682",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3128,7 +3177,8 @@
    ],
    "text": "**Addresses instead of paths.** `av://models/llama@<commit>/weights.safetensors`, with `#tensor=NAME` for one tensor, and `av://@sha256:<digest>` for an exact object. Work in the CLI, Python, fsspec, and from agents and CI without a mount.",
    "id": "WP11B-a2cc66",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3137,7 +3187,8 @@
    ],
    "text": "A branch or tag is resolved once and the answer names the commit; `--require-pinned` refuses anything but a commit or digest. `/` in ref names is percent-encoded.",
    "id": "WP11B-f6e78a",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3146,7 +3197,8 @@
    ],
    "text": "**A digest is not a key:** it opens only if a repository this user may read contains it. Otherwise the answer is the same as for \"does not exist\".",
    "id": "WP11B-77159d",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3155,7 +3207,8 @@
    ],
    "text": "**Named mounts and agent rules.** `--name eval-frozen --label team=vision`; names work wherever a path does. `av driver access allow trainer --mount train-v3 --mode overlay`, `deny trainer --mount eval-frozen`.",
    "id": "WP11B-85819d",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3164,7 +3217,8 @@
    ],
    "text": "Agents identify themselves with a token from `av driver agent create`; denied requests are audited. Fits the RSI control plane: respects `av freeze`, the improver's tool manifest, and company policy in Main.",
    "id": "WP11B-c5f739",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3173,7 +3227,8 @@
    ],
    "text": "**State the limit:** programs of the same Windows or Linux user can always open a mounted folder. The rules control mounting, overlays, commits and API reads. For a hard wall between agents use containers (WP12) or the sandbox, where each agent sees only its mounts.",
    "id": "WP11B-a83654",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3182,7 +3237,8 @@
    ],
    "text": "**Where did this file come from?** Per file: commit, object, pieces, when each was verified. Linux and macOS: extended attributes `user.av.*`. Windows with Dokany: stream `FILE:av.provenance`. Everywhere: `av fs provenance FILE`, the API, and the unlisted path `.av-provenance/FILE.json` (not offered if the repository has that name). Asking never downloads anything; unread parts say \"not read yet\".",
    "id": "WP11B-19e69a",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3191,7 +3247,8 @@
    ],
    "text": "**Clear behaviour when something is missing** (`--guarantee`). Unverified data is never served in any of them.",
    "id": "WP11B-a93d24",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3200,7 +3257,8 @@
    ],
    "text": "| `on-demand` (default) | Download when first read; clear I/O error if impossible |",
    "id": "WP11B-12fc2c",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3209,7 +3267,8 @@
    ],
    "text": "| `strict` | As above, verified again on every open, only commits that can be fully verified, no weaker fallback |",
    "id": "WP11B-a726b9",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3218,7 +3277,8 @@
    ],
    "text": "| `offline` | Never uses the network. Missing files are listed at mount time |",
    "id": "WP11B-2db4ef",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3227,7 +3287,8 @@
    ],
    "text": "| `complete` (hydrate or fail) | Everything is downloaded, verified and protected before the mount is ready, or the mount fails. No surprises in the middle of a job |",
    "id": "WP11B-83235e",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3236,7 +3297,8 @@
    ],
    "text": "**Metrics for operators.** Prometheus format, **off by default**, on `127.0.0.1` only unless an address and a token are given. Download time, cache hits, bytes fetched and served, mounts, queue, verification failures, GPU transfer. No file, repository or user names in the labels. In the Helm chart: port, ServiceMonitor, alert rules and a Grafana dashboard.",
    "id": "WP11B-3e2a48",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3245,7 +3307,8 @@
    ],
    "text": "**Look inside archives.** `--archives` shows `data.tar.contents/` beside `data.tar`. Only `.zip` and plain `.tar` with an index: stored at commit (WP5B), or for older commits built once by `av driver cache warm --archives`. Reading one member fetches only its blocks. `.tar.gz` and similar stay normal files, since they cannot be read from the middle. Refused: names that escape, links out of the arc",
    "id": "WP11B-33257e",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3254,7 +3317,8 @@
    ],
    "text": "**Differences as a folder.** `av fs mount ./review --repo . --diff v1..v2` shows only changed paths: `old/`, `new/` and `CHANGES.json` (added, changed, removed, renamed; for models the changed tensors). Uses the existing diff code (`semdiff.py`, `artifactdiff.py`). `A..B` compares the two commits, `A...B` starts at their common ancestor. Both sides pinned and read-only.",
    "id": "WP11B-9f1b47",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3263,7 +3327,8 @@
    ],
    "text": "**Sealed job inputs.** `av driver job seal --repo R --ref REF -o job.json` pins the commit, downloads, verifies and protects its files, and writes a signed bundle of exact digests. `job run job.json -- CMD` mounts it in `complete` mode, refuses anything not sealed, and exports the receipt (\"this job saw exactly these digests\"). `job verify` checks both later, also on another machine. `job release`",
    "id": "WP11B-ad7c9e",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3272,7 +3337,8 @@
    ],
    "text": "**Gate:** every item has an end-to-end test with the real CLI on Linux and Windows, and items 4, 6, 7 and 10 also in the kind cluster after WP12.",
    "id": "WP11B-8f8c66",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -3725,7 +3791,8 @@
    ],
    "text": "| `layout.html` nav and footer | Header: one \"Products\" menu with AV Lite, AV Main, AV Driver (marked \"Optional\") and Integrations, each with its one-line description from section 12.1; works by keyboard and on phones. Integrations → `docs/guide/plugins.md`. Footer: the same links |",
    "id": "WP13-16a128",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "plan",
@@ -3734,7 +3801,8 @@
    ],
    "text": "| New `templates/driver.html` (`/driver`), registered in `build_site.py` `pages` | Headline **\"Your vault, as a folder.\"** Central sentence: \"Access Aether Vault data directly from your applications and workloads, without sacrificing versioning, integrity or control.\" Then the 13 topics of section 12.2, the platform table, install commands, the benchmark table (real numbers only), limitations |",
    "id": "WP13-ff28fd",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "plan",
@@ -3743,7 +3811,8 @@
    ],
    "text": "| `index.html` hero pill | \"**New** — AV Driver: open any version as a folder\" → `driver.html`; the AV Lite pill text moves to the `#lite` section |",
    "id": "WP13-6a2de0",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "plan",
@@ -3752,7 +3821,8 @@
    ],
    "text": "| `index.html` `#features` | Card \"05 · AV Driver\", \"Mount a version. Read only what you need.\" with a terminal showing `av fs mount ./model --repo . --ref v1.2.0` |",
    "id": "WP13-49e20e",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "plan",
@@ -3761,7 +3831,8 @@
    ],
    "text": "| `driver.html`, section \"Made for your models\" | Four cards: \"Switch versions in place\", \"Save without stopping\", \"Your AI apps, unchanged\", \"One model, many programs\" (marked Linux). Speeds only from recorded benchmarks |",
    "id": "WP13-4c879e",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "plan",
@@ -3770,7 +3841,8 @@
    ],
    "text": "| `driver.html`, section \"Built for jobs and agents\" | Four cards: \"Tell it how you train\" (patterns), \"Know where every byte came from\" (origin, receipts), \"No surprises mid-job\" (guarantees, sealed jobs), \"See only what changed\" (difference folders) |",
    "id": "WP13-f51187",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "plan",
@@ -3779,7 +3851,8 @@
    ],
    "text": "| `index.html` `#faq` | \"Do I need AV Driver?\" → \"No. It comes with <code>pip install aether-vault</code> but stays off until you enable it. Use it when other programs should read versions as normal files. On AV Lite, add it with <code>aether-vault-lite[driver]</code>.\" and \"Does it run in the background?\" → \"Only while you use it. It stops by itself when nothing is mounted.\" |",
    "id": "WP13-611607",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "plan",
@@ -3788,7 +3861,8 @@
    ],
    "text": "| `installOptions.json` | Option `main`: label \"AV Lite + AV Main + AV Driver\", note \"Everything in one install: registry server, research tools, runs, policies, and AV Driver (off until you enable it).\" New key `addons` (id `driver`, label \"AV Lite with AV Driver\", `pip install \"aether-vault-lite[driver]\"`, note \"Stay on Lite and mount versions as folders, with shared cache and GPU loading.\"); sh",
    "id": "WP13-1719b2",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "plan",
@@ -3797,7 +3871,8 @@
    ],
    "text": "| `pricing.html`, `lite.html` | Third column \"With AV Driver\" from new `editions.DRIVER_TABLE` (section 12.3, checked against the code). Pricing text: \"AV Driver is part of the software, not a separate subscription.\" The page and `docs/legal/licensing.md` keep five things apart (section 13.1): source available, right to use, commercial rights, hosted prices, optional support. Never call it open so",
    "id": "WP13-29280e",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "plan",
@@ -3806,7 +3881,8 @@
    ],
    "text": "| Not installed | \"AV Driver is not installed\", what it does, Install | none, no repeated checks |",
    "id": "WP13B-2681e6",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -3815,7 +3891,8 @@
    ],
    "text": "| Installed, off | One large switch, off: \"Off. Uses no memory.\" | none |",
    "id": "WP13B-ce251f",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -3824,7 +3901,8 @@
    ],
    "text": "| On, not needed | \"On. Starts when you open a mounted version.\" | none |",
    "id": "WP13B-6b9189",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -3833,7 +3911,8 @@
    ],
    "text": "| Working | Switch, memory in use, what for | runtime, plus the watchdog while something is mounted |",
    "id": "WP13B-b78339",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -3842,7 +3921,8 @@
    ],
    "text": "Files open, unsaved changes or data not yet uploaded: the app lists them and asks. They stay on disk and are there again after switching on. `on` restores the earlier modules and settings.",
    "id": "WP13B-7b0abf",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -3851,7 +3931,8 @@
    ],
    "text": "The disk cache stays, with its size shown and \"Also free 18 GB of disk space\" as a separate choice. Uninstalling is a separate button.",
    "id": "WP13B-7ea7ac",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -3860,7 +3941,8 @@
    ],
    "text": "Recognised by whatever Aether-Vault process is already running: a full-screen game or presentation (Windows `SHQueryUserNotificationState`), a program from the user's list (for games in a window), low free memory, or battery power. If nothing of ours runs, there is nothing to do.",
    "id": "WP13B-76b161",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -3869,7 +3951,8 @@
    ],
    "text": "Then: background work pauses (read-ahead, learning, self-repair, tuning, restore points without changes, uploads), memory caches and all graphics memory are released, remaining work runs at lowest priority. With nothing mounted the runtime ends at once; with an idle mount it shrinks to the minimum and wakes on the next read.",
    "id": "WP13B-ea2bb0",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -3878,7 +3961,8 @@
    ],
    "text": "A training or a read the user started keeps running; it is never stopped automatically. Detection stays on this PC and no program names are logged.",
    "id": "WP13B-c52b6e",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -3887,7 +3971,8 @@
    ],
    "text": "**Helper daemon** (`daemon.py`): ends at once in quiet mode and is not started again until it is over; commands then run without it. Check whether the 15 minutes until it exits can be shorter without slowing normal use.",
    "id": "WP13B-21e96a",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -3896,7 +3981,8 @@
    ],
    "text": "**Desktop app:** closing the window ends the app and everything it started for itself. No hidden process. In quiet mode or minimised it stops refreshing.",
    "id": "WP13B-092b08",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -3905,7 +3991,8 @@
    ],
    "text": "**Registry engine in Docker (AV Main)**, the largest user of memory: today the app starts it automatically, and its restart rule brings it back whenever Docker starts. New: the app shows its memory and offers \"Stop the registry when I close the app\" and \"Stop it after 30 minutes without use\". Ask once, on first start, with a plain explanation; a stopped registry stays stopped. Never stop it while ",
    "id": "WP13B-cccfaf",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -3914,7 +4001,8 @@
    ],
    "text": "Docker Desktop and WSL keep memory of their own. Aether-Vault cannot release that safely, because other containers may use it: show a hint with the steps, never shut them down.",
    "id": "WP13B-fc8316",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -3923,7 +4011,8 @@
    ],
    "text": "**Gate:** Vitest and Playwright for all four states; live on this PC: switch off, restart, run `av` commands, start the app: no Driver process appears.",
    "id": "WP13B-e6751e",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -5514,7 +5603,8 @@
    ],
    "text": "All results are typed dataclasses with `to_dict()` equal to the CLI's JSON. Thread-safe; reconnects after `fork`; the secret never appears on a command line.",
    "id": "WP11-a98621",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -5524,7 +5614,8 @@
    ],
    "text": "**fsspec:** `ls, info, cat_file, cat_ranges, open`; writing refuses with a hint to overlays. **PyTorch:** map and iterable datasets split by worker and rank, sampler wrapper for coming indexes.",
    "id": "WP11-4ba26e",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -5534,7 +5625,8 @@
    ],
    "text": "**C ABI:** version function, opaque handles, UTF-8, return codes, no exceptions across the border. Compiled with MSVC, GCC and Clang.",
    "id": "WP11-b29a95",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -5544,7 +5636,8 @@
    ],
    "text": "**Address:** `av://[REMOTE/]PROJECT@REF/PATH[#tensor=NAME]`, canonical percent-encoding; refuse `..`, empty parts, control characters, user names and ports.",
    "id": "WP11-58e228",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -5554,7 +5647,8 @@
    ],
    "text": "**Access rules:** ordered list; default deny for agents, allow for the user. Agent tokens are random, stored as a hash, can expire and are shown once.",
    "id": "WP11-8b39f3",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -5564,7 +5658,8 @@
    ],
    "text": "**Sealed job:** starts the command without a shell, passes on its exit code, cleans up on Ctrl+C. It controls the mount, not other files on the PC; the docs say so.",
    "id": "WP11-4589f0",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -5574,7 +5669,8 @@
    ],
    "text": "**Metrics:** prefix `av_driver_`, at most 60 series, labels from fixed lists.",
    "id": "WP11-54270a",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -5584,7 +5680,8 @@
    ],
    "text": "**Archives:** 100,000 members, ratio 1:1000, no archives inside archives, ZIP64 and UTF-8 names; deflated members restart from saved points every 4 MiB.",
    "id": "WP11-fc229d",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "plan",
@@ -5737,7 +5834,8 @@
    ],
    "text": "**Files:** `webui/src/app/driver/page.tsx`, one component per panel, `webui/src/lib/driver.ts`, entry in `Sidebar.tsx`; Tauri only through the existing `bridge.rs` `av_run` with new allow-list entries.",
    "id": "WP13-2e72c8",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -5747,7 +5845,8 @@
    ],
    "text": "Every panel has loading, empty, error and data states, keyboard use, both themes, 1280 and 390 px. Check screenshots by eye.",
    "id": "WP13-354f20",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -5757,7 +5856,8 @@
    ],
    "text": "The app reads `state.json` every 5 s while the screen is visible, not at all otherwise. No `av` process for polling. Dangerous steps name the amount: \"Discard 3 changed files?\".",
    "id": "WP13-8cc568",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -5767,7 +5867,8 @@
    ],
    "text": "**Every new command needs a desktop screen or a written exemption.** This broke PR #65, so run `build_cli_manifest.py --check` at every gate.",
    "id": "WP13-c271c7",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -5777,7 +5878,8 @@
    ],
    "text": "Docs pages share one form: what it does, when to use it, commands that were really run, limits, what to do when it fails.",
    "id": "WP13-927de7",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -5787,7 +5889,8 @@
    ],
    "text": "**Off has one gate:** `ensure_runtime()` is the only starter and checks it first. Test every way in: mount, Python API, fsspec, Explorer, login start, peers, jobs.",
    "id": "WP13-cc0a77",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -5797,7 +5900,8 @@
    ],
    "text": "**Quiet mode** is checked every 10 s, only by a process that already runs, and ends 60 s after the last trigger.",
    "id": "WP13-2d642e",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -5807,7 +5911,8 @@
    ],
    "text": "**Registry engine:** change the restart rule only when the user chose automatic stopping, so servers keep today's behaviour. Idle = no request except health checks for 30 minutes.",
    "id": "WP13-b7b1e7",
-   "status": "open"
+   "status": "done",
+   "evidence": "Live on this PC: 4 processes mounted, 0 after av driver off, ordinary commands start none; real full-screen window ends the unused runtime (test_quiet_live); budgets in driver_budgets.json"
   },
   {
    "source": "plan",
@@ -8866,7 +8971,8 @@
    ],
    "text": "Driver lifecycle management.",
    "id": "WP11-3669eb",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "concept",
@@ -8875,7 +8981,8 @@
    ],
    "text": "Mount and unmount operations.",
    "id": "WP11-da09a2",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "concept",
@@ -8884,7 +8991,8 @@
    ],
    "text": "Cache configuration.",
    "id": "WP11-a4c2a3",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "concept",
@@ -8893,7 +9001,8 @@
    ],
    "text": "Cache statistics.",
    "id": "WP11-765622",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "concept",
@@ -8902,7 +9011,8 @@
    ],
    "text": "Workload registration.",
    "id": "WP11-7928fc",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "concept",
@@ -8911,7 +9021,8 @@
    ],
    "text": "Resource limits.",
    "id": "WP11-38d151",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "concept",
@@ -8920,7 +9031,8 @@
    ],
    "text": "Capability discovery.",
    "id": "WP11-1392d6",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "concept",
@@ -8929,7 +9041,8 @@
    ],
    "text": "Diagnostics.",
    "id": "WP11-d409d9",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "concept",
@@ -8938,7 +9051,8 @@
    ],
    "text": "Async operations where appropriate.",
    "id": "WP11-a64f40",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "concept",
@@ -8947,7 +9061,8 @@
    ],
    "text": "Stable C ABI.",
    "id": "WP11-98116d",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "concept",
@@ -8956,7 +9071,8 @@
    ],
    "text": "C++ wrapper.",
    "id": "WP11-49b4d3",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "concept",
@@ -8965,7 +9081,8 @@
    ],
    "text": "IPC protocol.",
    "id": "WP11-e382a0",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "concept",
@@ -8974,7 +9091,8 @@
    ],
    "text": "Language bindings generated from a documented interface.",
    "id": "WP11-c747ec",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "concept",
@@ -8983,7 +9101,8 @@
    ],
    "text": "PyTorch dataset loading.",
    "id": "WP11-0cc621",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "concept",
@@ -8992,7 +9111,8 @@
    ],
    "text": "Hugging Face model and dataset workflows.",
    "id": "WP11-1212fa",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "concept",
@@ -9001,7 +9121,8 @@
    ],
    "text": "TensorFlow input pipelines.",
    "id": "WP11-a628f3",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "concept",
@@ -9010,7 +9131,8 @@
    ],
    "text": "Custom training systems.",
    "id": "WP11-a23ee3",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "concept",
@@ -9019,7 +9141,8 @@
    ],
    "text": "Inference servers.",
    "id": "WP11-d3ac76",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "concept",
@@ -9028,7 +9151,8 @@
    ],
    "text": "Data processing frameworks.",
    "id": "WP11-858c88",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "concept",
@@ -9037,7 +9161,8 @@
    ],
    "text": "Build and CI systems.",
    "id": "WP11-7e36ce",
-   "status": "open"
+   "status": "done",
+   "evidence": "Python API, aio, adapters (torch, huggingface, tensorflow with real TF in CI, fsspec), examples, C ABI built by MSVC/GCC/Clang, one IPC connection per call; driver suites green"
   },
   {
    "source": "concept",
@@ -9764,7 +9889,8 @@
    ],
    "text": "| Capability | Lite | Main | With AV Driver |",
    "id": "WP13-5d25f8",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9773,7 +9899,8 @@
    ],
    "text": "| Local versioning | Yes | Yes | Yes |",
    "id": "WP13-dec5d9",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9782,7 +9909,8 @@
    ],
    "text": "| Immutable snapshots | Yes | Yes | Yes |",
    "id": "WP13-eba58d",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9791,7 +9919,8 @@
    ],
    "text": "| Basic remote access | Yes | Yes | Yes |",
    "id": "WP13-e9e87d",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9800,7 +9929,8 @@
    ],
    "text": "| Full platform and registry | No | Yes | Depends on edition |",
    "id": "WP13-dc600d",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9809,7 +9939,8 @@
    ],
    "text": "| Virtual filesystem | No | No | Yes |",
    "id": "WP13-2a36a8",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9818,7 +9949,8 @@
    ],
    "text": "| On-demand hydration | No | No | Yes |",
    "id": "WP13-970c5f",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9827,7 +9959,8 @@
    ],
    "text": "| Shared intelligent cache | No | No | Yes |",
    "id": "WP13-904363",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9836,7 +9969,8 @@
    ],
    "text": "| Unified Driver I/O | No | No | Yes |",
    "id": "WP13-700f59",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9845,7 +9979,8 @@
    ],
    "text": "| Workload mounts | Limited | Limited | Yes, supported integrations |",
    "id": "WP13-0f40c8",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9854,7 +9989,8 @@
    ],
    "text": "| Advanced enterprise policies | No | Yes | Uses Main integrations |",
    "id": "WP13-4fb51a",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9863,7 +9999,8 @@
    ],
    "text": "| Hardware-aware optimization | No | Limited/core-dependent | Optional |",
    "id": "WP13-8bf6fb",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9872,7 +10009,8 @@
    ],
    "text": "Main README.",
    "id": "WP13-9e28ee",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9881,7 +10019,8 @@
    ],
    "text": "Lite README.",
    "id": "WP13-3b3f87",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9890,7 +10029,8 @@
    ],
    "text": "Product navigation.",
    "id": "WP13-3adffb",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9899,7 +10039,8 @@
    ],
    "text": "Installation page.",
    "id": "WP13-e6adf2",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9908,7 +10049,8 @@
    ],
    "text": "CLI reference.",
    "id": "WP13-21229d",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9917,7 +10059,8 @@
    ],
    "text": "Python SDK reference.",
    "id": "WP13-6eba70",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9926,7 +10069,8 @@
    ],
    "text": "API documentation.",
    "id": "WP13-1a9251",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9935,7 +10079,8 @@
    ],
    "text": "Architecture documentation.",
    "id": "WP13-6e3a23",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9944,7 +10089,8 @@
    ],
    "text": "Security model.",
    "id": "WP13-7db836",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9953,7 +10099,8 @@
    ],
    "text": "Threat model.",
    "id": "WP13-34b399",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9962,7 +10109,8 @@
    ],
    "text": "Performance benchmarks.",
    "id": "WP13-9e793b",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9971,7 +10119,8 @@
    ],
    "text": "Deployment guides.",
    "id": "WP13-9ad636",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9980,7 +10129,8 @@
    ],
    "text": "Kubernetes documentation.",
    "id": "WP13-8a4f62",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9989,7 +10139,8 @@
    ],
    "text": "Release notes.",
    "id": "WP13-ea82a9",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -9998,7 +10149,8 @@
    ],
    "text": "PyPI description.",
    "id": "WP13-9f97d6",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -10007,7 +10159,8 @@
    ],
    "text": "GitHub release assets.",
    "id": "WP13-f0f2a1",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -10016,7 +10169,8 @@
    ],
    "text": "Support and troubleshooting pages.",
    "id": "WP13-46c791",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -10025,7 +10179,8 @@
    ],
    "text": "Roadmap.",
    "id": "WP13-488143",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -10034,7 +10189,8 @@
    ],
    "text": "Pricing and licensing pages.",
    "id": "WP13-1cb951",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -10043,7 +10199,8 @@
    ],
    "text": "Desktop application, if it provides Driver controls.",
    "id": "WP13-f25bbf",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -10052,7 +10209,8 @@
    ],
    "text": "Driver installation status.",
    "id": "WP13-bbfd5d",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -10061,7 +10219,8 @@
    ],
    "text": "Active mounts.",
    "id": "WP13-78af34",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -10070,7 +10229,8 @@
    ],
    "text": "Cache usage.",
    "id": "WP13-5c4bdd",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -10079,7 +10239,8 @@
    ],
    "text": "Resource usage.",
    "id": "WP13-234d1d",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -10088,7 +10249,8 @@
    ],
    "text": "Mount and unmount actions.",
    "id": "WP13-995486",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -10097,7 +10259,8 @@
    ],
    "text": "Driver diagnostics.",
    "id": "WP13-6fd5b9",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -10106,7 +10269,8 @@
    ],
    "text": "Configuration and module status.",
    "id": "WP13-51424c",
-   "status": "open"
+   "status": "done",
+   "evidence": "Website, README, docs pages, install options present; app screen Vitest 22 and Playwright 2 passed, screenshots at 1280 and 390 checked by eye (dark is the only theme); CLI manifest current"
   },
   {
    "source": "concept",
@@ -11495,7 +11659,8 @@
    ],
    "text": "Training-aware readahead hints (`workload train --pattern`)",
    "id": "WP11B-a77d90",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "extras",
@@ -11504,7 +11669,8 @@
    ],
    "text": "Framework-native open: datasets that never materialize the full tree",
    "id": "WP11B-7ab03d",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "extras",
@@ -11513,7 +11679,8 @@
    ],
    "text": "Content-addressed `av://` open by digest or commit",
    "id": "WP11B-4a3b23",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "extras",
@@ -11522,7 +11689,8 @@
    ],
    "text": "Mount namespaces and labels with access rules for agents",
    "id": "WP11B-5cfbe1",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "extras",
@@ -11531,7 +11699,8 @@
    ],
    "text": "Provenance side-channel (xattr, stream, sidecar)",
    "id": "WP11B-747147",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "extras",
@@ -11540,7 +11709,8 @@
    ],
    "text": "Graceful degradation modes (strict, offline, hydrate-or-fail)",
    "id": "WP11B-367c64",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "extras",
@@ -11549,7 +11719,8 @@
    ],
    "text": "Prometheus-style metrics endpoint",
    "id": "WP11B-bf3fd8",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "extras",
@@ -11559,7 +11730,8 @@
    ],
    "text": "Read-through for committed zip and tar archives with a stored index",
    "id": "WP5B-629fdf",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "extras",
@@ -11568,7 +11740,8 @@
    ],
    "text": "Snapshot diff as a virtual tree",
    "id": "WP11B-b98f7d",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "extras",
@@ -11577,7 +11750,8 @@
    ],
    "text": "Sealed job input bundles with a receipt",
    "id": "WP11B-721d62",
-   "status": "open"
+   "status": "done",
+   "evidence": "Ten extras with unit and live tests; kind run 2026-12-25 ALL PASSED with strict, offline, sealed job, agent rule, metrics; ZIP64 and UTF-8 archive names"
   },
   {
    "source": "extras",

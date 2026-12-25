@@ -232,7 +232,8 @@ class Runtime:
 
         def info(_: dict[str, Any]) -> dict[str, Any]:
             return {"pid": os.getpid(), "version": driver_version(), "uptime": round(time.time() - self.started, 1),
-                    "mounts": self.mounts(), "modules": state.load()["modules"], "idle_after": idle_seconds()}
+                    "mounts": self.mounts(), "modules": state.load()["modules"], "idle_after": idle_seconds(),
+                    "cpu_seconds": round(time.process_time(), 3), "peak_memory_mb": peak_memory_mb()}
 
         def shutdown(_: dict[str, Any]) -> dict[str, Any]:
             self.request_stop("asked to stop")
@@ -364,6 +365,27 @@ def _linux_priority(low: bool, threads: list[int], call: Callable[[int, int, int
             pass
         if number is not None:
             call(number, 1, thread, IOPRIO_IDLE if low else 0)  # 1: IOPRIO_WHO_PROCESS, which is one thread here
+
+
+def peak_memory_mb() -> float:
+    """The most memory this process has had resident."""
+    if sys.platform == "win32":  # pragma: no cover - the combined run is on Linux; the Windows CI job runs this
+        import ctypes
+        from ctypes import wintypes
+
+        class Counters(ctypes.Structure):
+            _fields_ = [("cb", wintypes.DWORD), ("faults", wintypes.DWORD), ("peak", ctypes.c_size_t), ("rest", ctypes.c_size_t * 7)]
+
+        kernel32, psapi = ctypes.WinDLL("kernel32"), ctypes.WinDLL("psapi")
+        kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+        psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD]
+        found = Counters(cb=ctypes.sizeof(Counters))
+        psapi.GetProcessMemoryInfo(kernel32.GetCurrentProcess(), ctypes.byref(found), found.cb)
+        return round(found.peak / (1 << 20), 1)
+    import resource
+
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  # KiB, bytes on macOS
+    return round(peak / (1 << 20 if sys.platform == "darwin" else 1 << 10), 1)
 
 
 def low_priority(low: bool) -> None:

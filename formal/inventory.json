@@ -1402,7 +1402,8 @@
    "idle_overhead": "excluded:io",
    "measure": "excluded:io",
    "median_spread": "excluded:tested",
-   "names_of": "excluded:tested"
+   "names_of": "excluded:tested",
+   "usage": "excluded:tested"
   },
   "av_driver.bench.workloads": {
    "av": "excluded:io",
@@ -1596,6 +1597,7 @@
    "log_path": "excluded:io",
    "low_priority": "excluded:io",
    "main": "excluded:tested",
+   "peak_memory_mb": "excluded:io",
    "pid_alive": "excluded:io",
    "rotate_log": "excluded:io",
    "running": "excluded:tested",

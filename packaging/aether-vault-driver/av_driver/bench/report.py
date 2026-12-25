@@ -8,6 +8,9 @@ from av_driver.bench.run import WAYS, WORKLOADS
 TITLES = {"local": "Plain local files", "sdk": "SDK", "download": "Full download, then read",
           "mount_cold": "Mount, empty cache", "mount_warm": "Mount, warm cache"}
 
+USED = {"cpu_s_per_gb": "CPU seconds of the Driver per GB served, its starts included", "peak_memory_mb": "Peak memory of the Driver, MB",
+        "cache_hit_rate": "Cache hit rate", "served_mb": "Served to programs, MB", "fetched_mb": "Fetched from the source, MB"}
+
 
 def _cell(entry: dict[str, float] | None, unit: str = "") -> str:
     return "not measured" if not entry else f"{entry['median']:g}{unit} ± {entry['spread']:g}"
@@ -25,6 +28,9 @@ def markdown(result: dict[str, Any]) -> str:
     lines += [f"| First byte, {TITLES[way].lower()} | {_cell(v, ' ms')} |" for way, v in result["first_byte_ms"].items()]
     lines += [f"| Random 4 KiB read, {TITLES[way].lower()} | {_cell(v, ' ms')} |" for way, v in result["random_4k_ms"].items()]
     lines += [f"| Small files per second, {count} readers | {_cell(v)} |" for count, v in result["files_per_s"].items()]
+    for key, title in USED.items():
+        value = (result.get("runtime") or {}).get(key)
+        lines.append(f"| {title} | {'not measured' if value is None else f'{value:g}'} |")
     lines += [f"| `av {name}` with the Driver idle | {_cell(v, ' ms')} |" for name, v in result["idle_av_ms"].items()]
     return "\n".join(lines) + "\n"
 

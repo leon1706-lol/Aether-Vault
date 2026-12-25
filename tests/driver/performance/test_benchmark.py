@@ -10,6 +10,7 @@ from av_cli.main import cli
 from av_driver import api
 from av_driver.bench import report, run
 from av_driver.bench import workloads as w
+from av_driver.errors import DriverError
 
 TINY = w.Size(small_files=5, large_mb=1, tensors=2, tensor_mb=1, random_reads=3)
 
@@ -33,8 +34,12 @@ def test_every_way_is_timed_and_reported(tmp_path, monkeypatch):
     for name in ("enable", "stop", "cache_clear"):
         monkeypatch.setattr(api, name, lambda *a, _name=name: fs.calls.append(_name))
     monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(api, "runtime_info", lambda: {"cpu_seconds": 0.5, "peak_memory_mb": 40.0})
+    counted = "".join(f"av_driver_{name} {value}\n" for name, value in zip(run.COUNTED, (2e9, 1e6, 3, 1)))
+    monkeypatch.setattr(api, "metrics", lambda: {"text": "# HELP x\n" + counted})
     said: list[str] = []
     result = run.measure(tmp_path, TINY, 2, True, said.append)
+    assert result["runtime"]["cache_hit_rate"] == 0.75 and result["runtime"]["cpu_s_per_gb"] == 0.25
     assert set(result["throughput_mb_s"]["large"]) == set(run.WAYS) and result["mount_ms"]["median"] >= 0
     assert set(result["files_per_s"]) == {"1", "4", "16"} and "run 2 of 2" in said
     assert "cache_clear" in fs.calls and fs.calls[-2] == "unmount"
@@ -42,6 +47,18 @@ def test_every_way_is_timed_and_reported(tmp_path, monkeypatch):
     assert "Mount, warm cache" in table and "Random 4 KiB read" in table and "not measured" not in table
     assert report.over_budget(result, {"mount_ms": 1e9, "mount_warm_share_of_local": 0.0, "idle_status_ms": 1e9}) == []
     assert len(report.over_budget(result, {"mount_ms": -1, "mount_cold_share_of_local": 1e9, "unknown": 1})) == 2
+
+
+def test_a_runtime_that_is_gone_is_not_counted(tmp_path, monkeypatch):
+    def gone():
+        raise DriverError("validation", "the AV Driver runtime is not running")
+
+    monkeypatch.setattr(run.Driver, "open", classmethod(lambda cls: None))
+    monkeypatch.setattr(api, "runtime_info", gone)
+    mounting = run.Mounting(tmp_path)
+    mounting.path = str(tmp_path)
+    mounting.sample()
+    assert mounting.used == [] and run.usage(mounting.used) is None
 
 
 def test_without_a_filesystem_driver_the_mount_rows_say_so(tmp_path):

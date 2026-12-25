@@ -16,8 +16,10 @@ from av_sdk import storage
 
 from av_driver import api, driver_version
 from av_driver.bench import workloads as w
+from av_driver.errors import DriverError
 from av_driver.public import Driver, Mount
 
+COUNTED = ("served_bytes_total", "fetched_bytes_total", "cache_hits_total", "cache_misses_total")
 WAYS = ("local", "sdk", "download", "mount_cold", "mount_warm")
 WORKLOADS = {"small": "many small files", "large": "one large file", "model": "safetensors file"}
 
@@ -38,6 +40,7 @@ class Mounting:
 
     def __init__(self, repo: Path) -> None:
         self.repo, self.driver, self.path = repo, Driver.open(), ""
+        self.used: list[dict[str, float]] = []  # one entry per runtime, read before it ends
 
     def mount(self) -> float:
         started = time.perf_counter()
@@ -49,7 +52,21 @@ class Mounting:
             self.driver.fs.unmount(self.path)
             self.path = ""
 
+    def sample(self) -> None:
+        """What the running runtime has used so far."""
+        if not self.path:
+            return
+        try:
+            info = api.runtime_info()
+        except DriverError:  # it ended meanwhile: there is nothing left to read
+            return
+        counted = {line.split()[0]: float(line.split()[1]) for line in (api.metrics()["text"] or "").splitlines()
+                   if line.startswith("av_driver_")}
+        self.used.append({"cpu_s": info["cpu_seconds"], "memory_mb": info["peak_memory_mb"],
+                          **{name: counted.get(f"av_driver_{name}", 0.0) for name in COUNTED}})
+
     def empty(self) -> None:
+        self.sample()
         self.unmount()
         api.stop()
         api.cache_clear()
@@ -114,6 +131,7 @@ def measure(base: Path, size: w.Size, runs: int, mounts: bool, say: Callable[[st
                 readers.setdefault(str(count), []).append(len(small) / w.timed(partial(w.read_all, folder, small, count)))
     finally:
         if mounting is not None:
+            mounting.sample()
             mounting.unmount()
             api.stop()
     bytes_of = {kind: sum((repo / n).stat().st_size for n in names_of(kind, names)) for kind in WORKLOADS}
@@ -126,7 +144,21 @@ def measure(base: Path, size: w.Size, runs: int, mounts: bool, say: Callable[[st
             "random_4k_ms": {way: median_spread(v) for way, v in latency.items() if v},
             "mount_ms": median_spread(mount_ms) if mount_ms else None,
             "files_per_s": {count: median_spread(v) for count, v in readers.items()},
+            "runtime": None if mounting is None else usage(mounting.used),
             "idle_av_ms": idle_overhead(repo, runs)}
+
+
+def usage(samples: list[dict[str, float]]) -> dict[str, float | None] | None:
+    """CPU, memory, cache and transfer figures over every runtime of one benchmark."""
+    if not samples:
+        return None
+    total = {name: sum(s[name] for s in samples) for name in ("cpu_s", *COUNTED)}
+    served = total["served_bytes_total"]
+    asked = total["cache_hits_total"] + total["cache_misses_total"]
+    return {"cpu_s_per_gb": round(total["cpu_s"] / (served / 1e9), 3) if served else None,
+            "peak_memory_mb": max(s["memory_mb"] for s in samples),
+            "cache_hit_rate": round(total["cache_hits_total"] / asked, 3) if asked else None,
+            "served_mb": round(served / 1e6, 1), "fetched_mb": round(total["fetched_bytes_total"] / 1e6, 1)}
 
 
 def idle_overhead(repo: Path, runs: int) -> dict[str, dict[str, float]]:

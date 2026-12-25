@@ -960,6 +960,19 @@ jobs:
           name: driver-bench
           path: driver-bench.json
 
+      - name: Compare with the base commit on this runner
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if ! git cat-file -e "$BASE:packaging/aether-vault-driver/av_driver/bench/run.py" 2>/dev/null; then
+            echo "::notice::the base commit has no Driver benchmark, nothing to compare with"
+            exit 0
+          fi
+          git worktree add ../base "$BASE"
+          pip install --no-deps --no-build-isolation -e ../base -e ../base/packaging/aether-vault -e ../base/packaging/aether-vault-driver
+          (cd .. && av driver benchmark --quick --save-json "$GITHUB_WORKSPACE/driver-bench-base.json")
+          python scripts/driver_bench_compare.py driver-bench-base.json driver-bench.json
+
   # Commits with checksum lists through a real AV 1.14 registry and client, both ways.
   compat-1-14:
     runs-on: ubuntu-latest
