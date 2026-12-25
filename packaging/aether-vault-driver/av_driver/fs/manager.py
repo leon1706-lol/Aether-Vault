@@ -30,6 +30,8 @@ from av_driver.cache.store import Cache
 from av_driver.core import config as config_mod
 from av_driver.core.files import atomic_write_json, driver_home, read_versioned
 from av_driver.core import safemode
+from av_driver.compute import topology
+from av_driver.compute.pools import Placement
 from av_driver.errors import DriverError
 from av_driver.rules import refresh as refresh_rule
 from av_driver.cache.area import open_area
@@ -367,6 +369,8 @@ class MountManager:
             objects = fabric.around(objects, repository.project_id, snapshot.commit)
         engine = Engine(objects, cache.partial_dir(), workers=config_mod.engine_workers(limits), inflight_bytes=int(limits["inflight_mb"]) << 20,
                         bytes_per_second=rate)
+        if settings["cpu.affinity"]:
+            engine.placement = Placement(topology.detect())
         strict = promise == guarantee.STRICT  # checked on every open: nothing answered from memory, no partial pieces
         memory = None if strict else MemoryCache(int(limits["memory_cache_mb"]) << 20)
         service = ObjectService(cache, engine, scope, memory)

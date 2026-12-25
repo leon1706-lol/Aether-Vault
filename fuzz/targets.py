@@ -351,6 +351,32 @@ def safetensors_view(data: bytes) -> None:
         assert 8 <= info.offset and info.offset + info.size <= len(data)
 
 
+def gguf_view(data: bytes) -> None:
+    """The split at commit time and the Driver's tensor view read the same hostile header."""
+    _driver()
+    import aether_core
+    from av_driver.data.gguf import open_gguf
+    from av_driver.errors import DriverError
+    from av_sdk import storage
+
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "m.gguf"
+        path.write_bytes(data)
+        try:
+            pieces = aether_core.split_and_hash_gguf(str(path))
+        except (RuntimeError, ValueError):
+            pieces = None
+        if pieces:
+            assert sum(piece["size"] for piece in pieces) == len(data)
+    snapshot = storage.Snapshot("0" * 64, "main", 0.0, {"m.gguf": _entry("m.gguf", data)})
+    try:
+        opened = open_gguf(snapshot, "m.gguf", lambda _digest, _size, start, count: data[start:start + count])
+    except DriverError:
+        return
+    for info in opened.tensors.values():
+        assert 0 <= info.offset and info.offset + info.size <= len(data)
+
+
 def archive_index(data: bytes) -> None:
     """A zip or tar shown as a folder: the first byte picks which, the rest is the file."""
     _driver()
@@ -445,6 +471,6 @@ TARGETS = {fn.__name__: fn for fn in (
     pointer, gitignore, avignore, avattributes, daemon_frame, handoff_avh, json_envelope, commit_json,
     casobj_verify, audit_export_verify, policy_pack, sweep_spec, scim_filter, env_file, ref_name, rev_parse,
     safetensors_header, rel_path, objcodec_decode, tree_validate, read_object, peer_message,
-    source_listing, av_address, overlay_journal, safetensors_view, archive_index, job_bundle, access_rules,
+    source_listing, av_address, overlay_journal, safetensors_view, gguf_view, archive_index, job_bundle, access_rules,
     volume_attributes, mount_path,
 )}

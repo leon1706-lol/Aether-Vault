@@ -763,11 +763,18 @@ def cpuPlanCases : Gen Json := do
     let big ← nextNat 5
     let onBig ← nextNat 2
     let bigOpt : Option Nat := if big < 3 then some big else none
+    let mut eff : List Nat := []
+    for c in List.range (at_ + 1) do
+      let k ← nextNat 3
+      if k == 0 then eff := eff ++ [c]
+    let background ← nextNat 2
     let (a, b, c) := workers allowed quota limit (busy == 0) (low == 0)
     cases := cases ++ [Json.mkObj [
       ("input", Json.mkObj [("workers", Json.arr #[toJson allowed, toJson quota, toJson limit, toJson (busy == 0), toJson (low == 0)]),
-        ("groups", toJson groups), ("big", toJson (if big < 3 then (big : Int) else -1)), ("allowed", toJson mine), ("on_big", toJson (onBig == 1))]),
-      ("expected", Json.mkObj [("workers", toJson [a, b, c]), ("affinity", toJson (affinity groups bigOpt mine (onBig == 1)))])]]
+        ("groups", toJson groups), ("big", toJson (if big < 3 then (big : Int) else -1)), ("allowed", toJson mine), ("on_big", toJson (onBig == 1)),
+        ("efficiency", toJson eff), ("background", toJson (background == 1))]),
+      ("expected", Json.mkObj [("workers", toJson [a, b, c]), ("affinity", toJson (affinity groups bigOpt mine (onBig == 1))),
+        ("classed", toJson (classed (affinity groups bigOpt mine (onBig == 1)) eff (background == 1)))])]]
   return file "driver_cpu_plan" ["AetherVaultFormal/DriverCpuPlan.lean"] cases
 
 /-! ### object_codec -/

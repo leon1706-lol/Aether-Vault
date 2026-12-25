@@ -27,6 +27,7 @@ SETTINGS: dict[str, tuple[type, Any, tuple[str, ...]]] = {
     "cache.hot_copies": (bool, False, ()),
     "io.use_for_cli": (bool, False, ()),
     "start_at_login": (bool, False, ()),
+    "cpu.affinity": (bool, False, ()),  # transfer threads stay on one cache group, background work on small cores
     "profile": (str, "balanced", ("minimal", "balanced", "performance", "custom")),
 }
 

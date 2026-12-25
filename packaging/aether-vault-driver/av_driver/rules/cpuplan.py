@@ -23,3 +23,9 @@ def affinity(groups: Sequence[Sequence[int]], big: int, allowed: Sequence[int], 
     if not usable:
         return list(allowed)
     return max(usable, key=lambda item: len(item[1]))[1]
+
+
+def classed(cpus: Sequence[int], efficiency: Sequence[int], background: bool) -> list[int]:
+    """Of `cpus`: background work goes to efficiency cores, waiting reads to the others; all of them where there is no such kind."""
+    wanted = [cpu for cpu in cpus if (cpu in efficiency) == background]
+    return wanted or list(cpus)

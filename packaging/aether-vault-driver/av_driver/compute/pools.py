@@ -1,56 +1,51 @@
-"""Separate worker pools for hashing, decompression and disk reads, sized by `rules/cpuplan` and shrunk when the machine is
-busy or short of memory."""
+"""Which processors the transfer threads stay on, from `rules/cpuplan`; on only with `cpu.affinity`."""
 from __future__ import annotations
 
+import ctypes
 import os
-from concurrent.futures import Future, ThreadPoolExecutor
-from typing import Any, Callable
+import sys
+import threading
 
 from av_driver.compute.topology import Topology
-from av_driver.rules import cpuplan
-from av_sdk import storage
+from av_driver.rules import admission, cpuplan
 
 LOW_MEMORY_MB = 1024
-KINDS = ("hash", "decode", "disk")
 
 
 def low_memory(available_mb: float | None) -> bool:
     return available_mb is not None and available_mb < LOW_MEMORY_MB
 
 
-class Pools:
-    def __init__(self, topology: Topology, limit: int, *, busy: bool = False, pin: bool = False,
-                 memory: Callable[[], float | None] = storage.available_memory_mb) -> None:
-        self.topology, self.limit, self.pin, self.memory = topology, limit, pin, memory
-        self.sizes: dict[str, int] = {}
-        self._pools: dict[str, ThreadPoolExecutor] = {}
-        self.resize(busy)
+def pin_thread(cpus: list[int]) -> bool:
+    """Keeps the calling thread on `cpus`. False where the system does not allow or offer that."""
+    try:
+        if sys.platform == "win32":  # pragma: no cover - the Windows call; the Driver tests cover it on Windows
+            kernel = ctypes.WinDLL("kernel32")
+            kernel.GetCurrentThread.restype = ctypes.c_void_p
+            kernel.SetThreadAffinityMask.argtypes, kernel.SetThreadAffinityMask.restype = [ctypes.c_void_p, ctypes.c_size_t], ctypes.c_size_t
+            mask = sum(1 << cpu for cpu in cpus if cpu < 64)
+            return bool(mask) and bool(kernel.SetThreadAffinityMask(kernel.GetCurrentThread(), mask))
+        setaffinity = getattr(os, "sched_setaffinity", None)
+        if setaffinity is None or not cpus:
+            return False
+        setaffinity(0, set(cpus))
+        return True
+    except OSError:
+        return False
 
-    def resize(self, busy: bool) -> None:
-        plan = cpuplan.workers(len(self.topology.allowed), self.topology.quota, self.limit, busy, low_memory(self.memory()))
-        sizes = dict(zip(KINDS, plan))
-        cpus = cpuplan.affinity(self.topology.groups, self.topology.big, self.topology.allowed, busy)
-        for kind, size in sizes.items():
-            if self.sizes.get(kind) != size:
-                old = self._pools.get(kind)
-                self._pools[kind] = ThreadPoolExecutor(size, thread_name_prefix=f"av-{kind}", initializer=self._place,
-                                                       initargs=(cpus,) if self.pin else (None,))
-                if old is not None:
-                    old.shutdown(wait=False)  # what it already holds still runs
-        self.sizes = sizes
 
-    @staticmethod
-    def _place(cpus: Any) -> None:
-        affinity = getattr(os, "sched_setaffinity", None)
-        if cpus and affinity is not None:
-            try:
-                affinity(0, set(cpus))
-            except OSError:
-                pass
+class Placement:
+    """Called by a transfer thread before each job: one group sharing a cache, the small cores for background work."""
 
-    def submit(self, kind: str, function: Callable[..., Any], *args: Any) -> Future[Any]:
-        return self._pools[kind].submit(function, *args)
+    def __init__(self, topology: Topology) -> None:
+        cpus = cpuplan.affinity(topology.groups, topology.big, topology.allowed, False)
+        if topology.efficiency:  # a group of small cores alone would leave nothing for waiting reads
+            cpus = list(topology.allowed)
+        self.sets = {background: cpuplan.classed(cpus, topology.efficiency, background) for background in (False, True)}
+        self._last = threading.local()
 
-    def shutdown(self) -> None:
-        for pool in self._pools.values():
-            pool.shutdown(wait=True)
+    def __call__(self, cls: int) -> None:
+        background = cls >= admission.READAHEAD
+        if getattr(self._last, "background", None) != background:
+            self._last.background = background
+            pin_thread(self.sets[background])

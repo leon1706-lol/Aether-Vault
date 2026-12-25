@@ -239,7 +239,7 @@ def hardware(tune: bool = False) -> dict[str, Any]:
     plan = cpuplan.workers(len(topology.allowed), topology.quota, workers, False, pools_mod.low_memory(storage.available_memory_mb()))
     tuning = select_mod.tune_machine(facts) if tune else select_mod.load(facts)
     return {"cpu": facts.get("cpu"), "ram_gb": facts.get("ram_gb"), "gpu": facts.get("gpu"), "sha": facts.get("sha"),
-            "topology": topology.to_dict(), "workers": dict(zip(pools_mod.KINDS, plan)),
+            "topology": topology.to_dict(), "workers": dict(zip(("hash", "decode", "disk"), plan)),
             "transfer_cpus": cpuplan.affinity(topology.groups, topology.big, topology.allowed, False), "cards": probe.cards(),
             "disk": disk_mod.kind(driver_home()), "pcie": disk_mod.pcie_links(),
             "direct_storage": direct.available() or "works for plain files",
@@ -252,9 +252,11 @@ def open_cache() -> Cache:
     limits = config_mod.effective_limits(config)
     plain = os.environ.get("AV_DRIVER_CPU", "auto").lower() == "scalar"  # the portable kernels only
     storage.prefer_ungroup("scalar" if plain else select_mod.choice("ungroup", "auto"))
+    layout = topology_mod.detect()
+    most = cpuplan.workers(len(layout.allowed), layout.quota, os.cpu_count() or 1, False, pools_mod.low_memory(storage.available_memory_mb()))[0]
     return Cache(driver_home() / "cache", budget_bytes=int(limits["disk_cache_gb"] * 2**30), min_free_bytes=int(limits.get("min_free_gb", 0) * 2**30),
                  verify=config_mod.repeat_check(config)[0], read_block=int(select_mod.choice("read_block", str(1 << 20))),
-                 hash_workers=1 if plain else int(select_mod.choice("hash_workers", str(min(4, os.cpu_count() or 1)))))
+                 hash_workers=1 if plain else min(most, int(select_mod.choice("hash_workers", str(min(4, os.cpu_count() or 1))))))
 
 
 def cache_stats() -> dict[str, Any]:

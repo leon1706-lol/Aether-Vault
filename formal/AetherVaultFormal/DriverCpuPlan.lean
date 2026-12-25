@@ -40,6 +40,26 @@ def affinity (groups : List (List Nat)) (big : Option Nat) (allowed : List Nat) 
   | [] => allowed
   | g :: r => longest (g :: r)
 
+def classed (cpus efficiency : List Nat) (background : Bool) : List Nat :=
+  if (cpus.filter (fun c => efficiency.contains c == background)).isEmpty then cpus
+  else cpus.filter (fun c => efficiency.contains c == background)
+
+theorem classed_is_part (cpus efficiency : List Nat) (b : Bool) : ∀ c ∈ classed cpus efficiency b, c ∈ cpus := by
+  intro c hc
+  unfold classed at hc
+  split at hc
+  · exact hc
+  · exact (List.mem_filter.mp hc).1
+
+theorem classed_never_leaves_nothing (cpus efficiency : List Nat) (b : Bool) (h : cpus ≠ []) : classed cpus efficiency b ≠ [] := by
+  unfold classed
+  split
+  · exact h
+  · rename_i he
+    intro hn
+    rw [hn] at he
+    exact he rfl
+
 theorem base0_pos (a q l : Nat) : 1 ≤ base0 a q l := by unfold base0; omega
 
 theorem base_pos (a q l : Nat) (s : Bool) : 1 ≤ base a q l s := by

@@ -10,7 +10,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-RELATION_NUMA, RELATION_CACHE = 1, 2
+RELATION_CORE, RELATION_NUMA, RELATION_CACHE = 0, 1, 2
 
 
 @dataclass(frozen=True)
@@ -20,6 +20,7 @@ class Topology:
     groups: tuple[tuple[int, ...], ...] = ()  # processors sharing one level-3 cache
     cache_mb: tuple[int, ...] = ()  # that cache's size, per group
     nodes: tuple[tuple[int, ...], ...] = field(default=())
+    efficiency: tuple[int, ...] = ()  # processors of the slower, thriftier kind (Intel E cores, Arm little cores)
 
     @property
     def big(self) -> int:
@@ -71,6 +72,37 @@ def parse_windows_nodes(data: bytes) -> tuple[tuple[int, ...], ...]:
             found.setdefault(node, []).extend(group * 64 + bit for bit in range(64) if mask >> bit & 1)
         at += size
     return tuple(tuple(found[node]) for node in sorted(found))
+
+
+def parse_windows_efficiency(data: bytes) -> tuple[int, ...]:
+    """The processors below the highest efficiency class in `GetLogicalProcessorInformationEx(RelationProcessorCore)`'s answer."""
+    cores, at = [], 0
+    while at + 48 <= len(data):
+        relation, size = struct.unpack_from("<II", data, at)
+        if size <= 0:
+            break
+        if relation == RELATION_CORE:
+            mask, group = struct.unpack_from("<QH", data, at + 32)
+            cores.append((data[at + 9], tuple(group * 64 + bit for bit in range(64) if mask >> bit & 1)))
+        at += size
+    best = max((kind for kind, _ in cores), default=0)
+    return tuple(sorted(cpu for kind, cpus in cores if kind < best for cpu in cpus))
+
+
+def _linux_efficiency(root: Path) -> tuple[int, ...]:
+    """Intel says which cores are the small ones; Arm gives every core a capacity."""
+    try:
+        return parse_cpu_list((root.parent / "cpu_atom" / "cpus").read_text())
+    except OSError:
+        pass
+    capacity = {}
+    for path in root.glob("cpu/cpu[0-9]*/cpu_capacity"):
+        try:
+            capacity[int(path.parent.name[3:])] = int(path.read_text())
+        except (OSError, ValueError):
+            continue
+    best = max(capacity.values(), default=0)
+    return tuple(sorted(cpu for cpu, value in capacity.items() if value < best))
 
 
 def _windows_relation(kind: int) -> bytes:  # pragma: no cover - the Windows call; its parsers are tested everywhere
@@ -144,5 +176,9 @@ def detect(sys_root: Path = Path("/sys/devices/system"), cgroup: Path = Path("/s
         nodes = parse_windows_nodes(_windows_relation(RELATION_NUMA)) if sys.platform == "win32" else _linux_nodes(sys_root)
     except (OSError, AttributeError, struct.error):
         nodes = ()
+    try:
+        small = parse_windows_efficiency(_windows_relation(RELATION_CORE)) if sys.platform == "win32" else _linux_efficiency(sys_root)
+    except (OSError, AttributeError, struct.error):
+        small = ()
     return Topology(allowed_cpus(), quota, tuple(cpus for cpus, _ in caches), tuple(size >> 20 for _, size in caches),
-                    nodes)
+                    nodes, small)

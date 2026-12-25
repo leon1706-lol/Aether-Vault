@@ -112,7 +112,7 @@ license signatures, the PIN lock and row-level security are tested, not proven; 
 
 Every target in `fuzz/targets.py` has a seed corpus in `fuzz/corpus/<target>/` and runs in `.github/workflows/fuzz.yml`:
 pointer, gitignore, avignore, avattributes, daemon_frame, handoff_avh, json_envelope, commit_json, casobj_verify, audit_export_verify,
-policy_pack, sweep_spec, scim_filter, env_file, ref_name, rev_parse, safetensors_header, rel_path, objcodec_decode, tree_validate, read_object, peer_message, source_listing, av_address, overlay_journal, safetensors_view, archive_index, job_bundle, access_rules, volume_attributes, mount_path. C++ libFuzzer harnesses: `fuzz/cpp/`.
+policy_pack, sweep_spec, scim_filter, env_file, ref_name, rev_parse, safetensors_header, rel_path, objcodec_decode, tree_validate, read_object, peer_message, source_listing, av_address, overlay_journal, safetensors_view, gguf_view, archive_index, job_bundle, access_rules, volume_attributes, mount_path. C++ libFuzzer harnesses: `fuzz/cpp/`.
 
 ## Workflows
 

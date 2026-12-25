@@ -1081,6 +1081,7 @@
    "write_fetched_commit": "excluded:io"
   },
   "av_cli.sysres": {
+   "_cgroup_room_mb": "excluded:io",
    "_darwin_available_mb": "excluded:io",
    "_darwin_rss_mb": "excluded:io",
    "_darwin_total_mb": "excluded:io",
@@ -1433,10 +1434,12 @@
    "pcie_links": "excluded:io"
   },
   "av_driver.compute.pools": {
-   "low_memory": "excluded:tested"
+   "low_memory": "excluded:tested",
+   "pin_thread": "excluded:io"
   },
   "av_driver.compute.topology": {
    "_linux_caches": "excluded:io",
+   "_linux_efficiency": "excluded:io",
    "_linux_nodes": "excluded:io",
    "_windows_caches": "excluded:io",
    "_windows_relation": "excluded:io",
@@ -1444,6 +1447,7 @@
    "detect": "excluded:io",
    "parse_cpu_list": "excluded:tested",
    "parse_windows_caches": "excluded:tested",
+   "parse_windows_efficiency": "excluded:tested",
    "parse_windows_nodes": "excluded:tested",
    "quota_of": "excluded:tested"
   },
@@ -2019,6 +2023,7 @@
   },
   "av_driver.rules.cpuplan": {
    "affinity": "spec:DriverCpuPlan",
+   "classed": "excluded:tested",
    "workers": "spec:DriverCpuPlan"
   },
   "av_driver.rules.difftree": {

@@ -362,6 +362,7 @@ def test_cpu_plan_matches_the_lean_model():
         g, want = case["input"], case["expected"]
         assert list(cpuplan.workers(*g["workers"])) == want["workers"], (index, g)
         assert cpuplan.affinity(g["groups"], g["big"], g["allowed"], g["on_big"]) == want["affinity"], (index, g)
+        assert cpuplan.classed(want["affinity"], g["efficiency"], g["background"]) == want["classed"], (index, g)
 
 
 def test_object_codec_matches_the_lean_model_in_python_and_cpp():

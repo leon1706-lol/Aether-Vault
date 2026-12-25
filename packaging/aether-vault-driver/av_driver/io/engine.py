@@ -61,6 +61,7 @@ class Engine:
         self.workers, self.inflight_limit = max(1, workers), inflight_bytes
         self.limiter = Limiter(bytes_per_second, clock=clock, sleep=sleep)
         self.stats = Stats()
+        self.placement: Callable[[int], None] | None = None  # pins a worker before a job (`compute.pools.Placement`)
         self.recent: deque[dict[str, Any]] = deque(maxlen=RECENT)  # what was fetched lately and where its time went
         self.connections = connections.start(self.workers)  # ranges asked for at once, learned as large objects arrive
         self._requests = threading.Semaphore(self.workers)  # every request to the source holds one
@@ -196,6 +197,8 @@ class Engine:
             job = self._next()
             if job is None:
                 return
+            if self.placement is not None:
+                self.placement(job.cls)
             self.stats.add("started")
             error: BaseException | None = None
             path: Path | None = None

@@ -50,21 +50,96 @@ def test_linux_layout_quota_and_the_big_cache(tmp_path):
     assert found.allowed and found.quota == 0 and found.to_dict()["big"] in (-1, 0, 1)
 
 
-def test_pools_follow_the_plan_and_shrink_when_busy():
-    layout = topo.Topology(tuple(range(16)), groups=(tuple(range(8)), tuple(range(8, 16))), cache_mb=(96, 32))
-    pools = pools_mod.Pools(layout, 8, pin=True, memory=lambda: 8000.0)
+def core_record(efficiency_class: int, mask: int) -> bytes:
+    record = bytearray(48)
+    struct.pack_into("<II", record, 0, 0, 48)
+    record[9] = efficiency_class
+    struct.pack_into("<H", record, 30, 1)
+    struct.pack_into("<QH", record, 32, mask, 0)
+    return bytes(record)
+
+
+def layout_of(tmp_path, groups, atom=None, capacity=None, nodes=("0-3",), quota="max 100000"):
+    root = tmp_path / "system"
+    for low, high, size in groups:
+        for cpu in range(low, high + 1):
+            index = root / "cpu" / f"cpu{cpu}" / "cache" / "index3"
+            index.mkdir(parents=True, exist_ok=True)
+            (index / "shared_cpu_list").write_text(f"{low}-{high}")
+            (index / "size").write_text(size)
+    for number, cpus in enumerate(nodes):
+        (root / "node" / f"node{number}").mkdir(parents=True, exist_ok=True)
+        (root / "node" / f"node{number}" / "cpulist").write_text(cpus)
+    if atom:
+        (tmp_path / "cpu_atom").mkdir(exist_ok=True)
+        (tmp_path / "cpu_atom" / "cpus").write_text(atom)
+    for cpu, value in (capacity or {}).items():
+        (root / "cpu" / f"cpu{cpu}").mkdir(parents=True, exist_ok=True)
+        (root / "cpu" / f"cpu{cpu}" / "cpu_capacity").write_text(value)
+    (tmp_path / "cpu.max").write_text(quota)
+    return root
+
+
+@pytest.mark.parametrize("machine, probe, expected", [
+    ("two cache groups, one large", {"groups": [(0, 15, "96M"), (16, 31, "32M")]}, {"big": 0, "efficiency": (), "nodes": 1}),
+    ("hybrid Intel", {"groups": [(0, 31, "36M")], "atom": "16-31"}, {"big": -1, "efficiency": tuple(range(16, 32)), "nodes": 1}),
+    ("two sockets", {"groups": [(0, 7, "32M"), (8, 15, "32M")], "nodes": ("0-7", "8-15")}, {"big": -1, "efficiency": (), "nodes": 2}),
+    ("Arm with big and little", {"groups": [(0, 7, "8M")], "capacity": {**{n: "512" for n in range(4)}, **{n: "1024" for n in range(4, 8)}, 8: "?"}},
+     {"big": -1, "efficiency": (0, 1, 2, 3), "nodes": 1}),
+    ("a Mac: nothing to read", {"groups": [], "nodes": ()}, {"big": -1, "efficiency": (), "nodes": 0}),
+    ("container with two processors", {"groups": [(0, 3, "8M")], "quota": "200000 100000"}, {"big": -1, "efficiency": (), "nodes": 1, "quota": 2}),
+])
+def test_recorded_machines(tmp_path, monkeypatch, machine, probe, expected):
+    monkeypatch.setattr(topo.sys, "platform", "linux")
+    root = layout_of(tmp_path, **probe)
+    found = topo.detect(root, tmp_path / "cpu.max")
+    assert (found.big, found.efficiency, len(found.nodes), found.quota) == (
+        expected["big"], expected["efficiency"], expected["nodes"], expected.get("quota", 0)), machine
+
+
+def test_windows_says_which_cores_are_the_small_ones():
+    data = core_record(1, 0b11) + core_record(1, 0b1100) + core_record(0, 0b1 << 4) + core_record(0, 0b1 << 5)
+    assert topo.parse_windows_efficiency(data) == (4, 5)
+    assert topo.parse_windows_efficiency(core_record(0, 1)) == () and topo.parse_windows_efficiency(bytes(48)) == ()
+
+
+def test_transfer_threads_are_placed_by_the_kind_of_work(monkeypatch):
+    pinned = []
+    monkeypatch.setattr(pools_mod, "pin_thread", lambda cpus: pinned.append(cpus) or True)
+    hybrid = pools_mod.Placement(topo.Topology(tuple(range(8)), groups=(tuple(range(8)),), cache_mb=(36,), efficiency=(4, 5, 6, 7)))
+    for cls in (0, 1, 2, 3, 0):
+        hybrid(cls)
+    assert pinned == [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 2, 3]]  # only a change of kind moves the thread
+    two = pools_mod.Placement(topo.Topology(tuple(range(16)), groups=(tuple(range(8)), tuple(range(8, 16))), cache_mb=(96, 32)))
+    assert two.sets[False] == two.sets[True] == list(range(8))
+    assert not pools_mod.low_memory(None) and pools_mod.low_memory(100.0)
+
+
+def test_pinning_this_thread():
+    import threading
+
+    results = []
+    thread = threading.Thread(target=lambda: results.extend([pools_mod.pin_thread(list(topo.allowed_cpus())), pools_mod.pin_thread([])]))
+    thread.start()
+    thread.join()
+    assert results[1] is False and results[0] in (True, False)
+
+
+def test_the_engine_places_its_workers(tmp_path):
+    from av_driver.io.engine import Engine
+
+    from ..io.faultsource import FaultySource
+
+    source = FaultySource()
+    digest = source.add(b"abc" * 100)
+    engine = Engine(source, tmp_path / "partial", workers=1)
+    seen = []
+    engine.placement = seen.append
     try:
-        assert pools.sizes == {"hash": 8, "decode": 4, "disk": 4}
-        assert pools.submit("hash", lambda a, b: a + b, 1, 2).result(10) == 3
-        pools.resize(True)
-        assert pools.sizes == {"hash": 4, "decode": 2, "disk": 4}
-        assert pools.submit("decode", lambda: "ok").result(10) == "ok"
+        engine.submit(digest, 300, 2).result(30)
     finally:
-        pools.shutdown()
-    short = pools_mod.Pools(layout, 8, memory=lambda: 100.0)
-    assert short.sizes["hash"] == 4
-    short.shutdown()
-    assert not pools_mod.low_memory(None)
+        engine.close()
+    assert seen == [2]
 
 
 def job(name: str, rates: list[tuple[str, bytes, float]]) -> jobs.Job:

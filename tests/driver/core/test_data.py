@@ -219,3 +219,13 @@ def test_reuse_between_versions(tmp_path, monkeypatch):
     model = found["m.safetensors"]
     assert model.shared_bytes >= ARRAYS["f32"].nbytes and model.new_bytes == sum(model.new_pieces.values()) == ARRAYS["f16"].nbytes
     assert reuse(None, second.files["m.safetensors"]).shared_bytes == 0
+
+
+def test_bf16_equals_the_library(tmp_path, monkeypatch):
+    torch = pytest.importorskip("torch")
+    library = pytest.importorskip("safetensors.torch")
+    tensors = {"w": torch.arange(24, dtype=torch.bfloat16).reshape(4, 6) / 7, "one": torch.tensor(1.5, dtype=torch.bfloat16)}
+    repo, snapshot = repository(tmp_path, monkeypatch, {"m.safetensors": library.save(tensors)})
+    file = open_tensors(snapshot, "m.safetensors", Reader(repo))
+    for name, tensor in tensors.items():
+        assert file.info(name).dtype == "BF16" and file.get_tensor(name) == tensor.view(torch.int16).numpy().tobytes()
