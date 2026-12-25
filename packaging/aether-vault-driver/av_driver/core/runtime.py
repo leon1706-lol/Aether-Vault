@@ -8,6 +8,7 @@ import fnmatch
 import logging
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -306,6 +307,8 @@ class Runtime:
             return 0
         if not take_lock():
             return 0
+        if threading.current_thread() is threading.main_thread():  # a shutdown or logoff: unmount and leave tidily
+            signal.signal(signal.SIGTERM, lambda *_: self.request_stop("the system asked it to end"))
         try:
             area.sweep(pid_alive)
             secret = ipc.load_secret(create=True)

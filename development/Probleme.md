@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 339. A shutdown or logoff killed the Driver without unmounting
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** The runtime had no handler for the signal the system sends at shutdown, so mounts were left dead until the watchdog released them.
+**Fix:** `SIGTERM` now unmounts and ends the runtime the normal way.
+**Verification:** `tests/driver/filesystem/test_linux_mount.py` (unmounted, and the overlay's unsaved file is there again).
+
+---
+
 ### 338. `df` failed on a data-folder mount
 
 **Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-25)

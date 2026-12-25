@@ -5,9 +5,11 @@ from __future__ import annotations
 import errno
 import hashlib
 import os
+import signal
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -16,6 +18,8 @@ mfusepy = pytest.importorskip("mfusepy")
 pytestmark = pytest.mark.skipif(not sys.platform.startswith("linux") or not os.path.exists("/dev/fuse"), reason="needs Linux with /dev/fuse")
 
 from av_cli.main import cli  # noqa: E402
+from av_driver import api  # noqa: E402
+from av_driver.core import runtime, state  # noqa: E402
 from av_driver.cache.memory import MemoryCache  # noqa: E402
 from av_driver.cache.service import ObjectService  # noqa: E402
 from av_driver.cache.store import Cache  # noqa: E402
@@ -108,3 +112,29 @@ def test_ordinary_tools_see_a_normal_folder(mounted):
     assert digest == snapshot.files["data/a.dat"].hash
     out = subprocess.run(["cp", "-r", str(point), str(Path(str(point) + "-copy"))], capture_output=True, text=True)
     assert out.returncode == 0
+
+
+def test_a_shutdown_unmounts_and_keeps_unsaved_changes(repo, tmp_path_factory, monkeypatch):
+    """What the system sends at shutdown and logoff is SIGTERM: the runtime leaves no dead folder behind."""
+    elsewhere = tmp_path_factory.mktemp("shutdown")
+    monkeypatch.setenv("AV_DRIVER_HOME", str(elsewhere / "driver"))
+    (repo / "kept.txt").write_text("base")
+    av("add", ".")
+    av("commit", "-m", "one", "--no-upload")
+    state.enable(["fs"])
+    point = elsewhere / "overlay"
+    point.mkdir()
+    api.mount(str(point), repo=str(repo), mode="overlay")
+    try:
+        (point / "new.txt").write_text("not committed")
+        pid = int(runtime.running()["pid"])
+        os.kill(pid, signal.SIGTERM)
+        end = time.time() + 30
+        while (os.path.ismount(point) or runtime.running() is not None) and time.time() < end:
+            time.sleep(0.1)
+        assert not os.path.ismount(point) and runtime.running() is None
+        api.mount(str(point), repo=str(repo), mode="overlay")
+        assert (point / "new.txt").read_text() == "not committed"
+    finally:
+        api.unmount(str(point), discard=True)
+        runtime.stop_runtime()
