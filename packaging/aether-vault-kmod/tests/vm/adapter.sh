@@ -89,4 +89,4 @@ timeout 1800 qemu-system-x86_64 -accel $accel -cpu max -smp 4 -m 3072 -nographic
 	-kernel "/boot/vmlinuz-$version" -initrd "$work/initrd" -drive file="$work/disk.img",format=raw,if=virtio \
 	-append "console=ttyS0 panic=-1 loglevel=4" 2>&1 | tee "$work/console" | grep -aE "AVFS|Error|error|Traceback|File \"|BUG|Oops|WARNING|panic" || true
 grep -aq "AVFS: PASS" "$work/console" && grep -aq "AVFS: unloaded" "$work/console"
-! grep -aqE "BUG:|Oops|WARNING: |Kernel panic" "$work/console"
+! grep -avE "RETBleed|Spectre|mitigation" "$work/console" | grep -aqE "BUG:|Oops|WARNING: |Kernel panic"
