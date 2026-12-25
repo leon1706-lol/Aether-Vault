@@ -8,7 +8,7 @@ import time
 import pytest
 
 from av_driver import api
-from av_driver.core import ipc
+from av_driver.core import ipc, state
 from tests.driver.core.test_cmd_driver import data, run
 
 
@@ -21,8 +21,10 @@ def test_every_class_has_at_least_one_check_on_a_plain_machine():
     assert {c["class"] for c in report["checks"]} == set(report["classes"])
     names = by_name(report)
     assert names["repository"]["ok"] and names["remote"]["ok"] and names["driver folder"]["ok"] and names["free disk"]["ok"]
-    assert not names["installed"]["ok"] and names["installed"]["fix"] == "av driver install"
-    assert report["ok"] is True  # only blocking problems count, and not being installed is not one
+    assert names["installed"]["ok"] and report["ok"] is True
+    state.uninstall()  # a written "not installed" is kept; only blocking problems count, and this is not one
+    again = api.doctor()
+    assert not by_name(again)["installed"]["ok"] and by_name(again)["installed"]["fix"] == "av driver install" and again["ok"]
 
 
 def test_a_repository_problem_names_its_class_and_blocks():

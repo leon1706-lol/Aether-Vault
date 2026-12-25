@@ -13,6 +13,14 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 330. A fresh install reported AV Driver as "not installed"
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** With no state file the state was `not_installed`, so `pip install aether-vault` or an upgrade from 1.14 said the Driver was missing although it was there.
+**Fix:** With no state file it is installed and inactive; `driver uninstall` removes its settings and says the package stays.
+**Verification:** `scripts/upgrade_drill.sh` upgrades 1.14 in a clean environment and requires "installed, inactive".
+
 ### 329. Loading to an AMD card crashed the program when PyTorch was built for NVIDIA
 
 **Severity:** 9/10 · **Status:** 🟢 `fixed` (2026-12-25)

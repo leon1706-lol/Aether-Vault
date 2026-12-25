@@ -31,7 +31,7 @@ def test_without_the_package_status_says_so_and_everything_else_exits_28(monkeyp
 
 
 def test_the_full_cycle_through_the_cli():
-    assert data(run("status", json_mode=True))["state"] == "not installed"
+    assert data(run("status", json_mode=True))["state"] == "installed, inactive"
     assert "inactive" in run("install").output or "installed" in run("install").output
     assert data(run("enable", "fs", json_mode=True))["modules"][-1] == "fs"
     listing = run("modules")
@@ -45,7 +45,7 @@ def test_the_full_cycle_through_the_cli():
     assert run("disable").exit_code == 0 and "Installed but not enabled" in run("status").output
     assert "ok" in run("doctor").output and data(run("doctor", json_mode=True))["checks"]
     out = run("uninstall", "--purge-cache", "--yes")
-    assert out.exit_code == 0 and "cache deleted" in out.output
+    assert out.exit_code == 0 and "cache is deleted" in out.output
 
 
 def test_uninstall_asks_first_and_can_be_aborted():

@@ -19,7 +19,7 @@ def row(report, name):
 
 def test_nothing_enabled_means_nothing_available_but_a_local_read_path():
     report = api.capabilities()
-    assert report["driver"]["state"] == "not installed"
+    assert report["driver"]["state"] == "installed, inactive"
     assert row(report, "mount")["effective"] == NONE and row(report, "verified cache")["effective"] == NONE
     assert row(report, "gpu loading")["effective"] == NONE
 

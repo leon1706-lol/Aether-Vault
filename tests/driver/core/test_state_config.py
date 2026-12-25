@@ -114,7 +114,7 @@ def test_modules_close_over_what_they_need_and_report_dependents():
 
 
 def test_the_lifecycle_in_the_state_file_follows_the_proven_rules():
-    assert state.summary()["state"] == "not installed" and not state.may_start()
+    assert state.summary()["state"] == "installed, inactive" and not state.may_start()  # the package is here
     api.install()
     assert state.summary()["state"] == "installed, inactive" and not state.may_start()
     api.enable()
@@ -128,8 +128,8 @@ def test_the_lifecycle_in_the_state_file_follows_the_proven_rules():
     assert state.may_start()
     api.disable()
     assert state.load()["modules"] == [] and not state.may_start()
-    api.uninstall()
-    assert state.load()["phase"] == "not_installed"
+    api.uninstall()  # the settings go; the package stays, installed and inactive
+    assert state.load()["phase"] == "inactive" and not state.state_path().exists()
 
 
 def test_the_environment_switch_closes_the_gate_from_outside(monkeypatch):
@@ -165,10 +165,10 @@ def test_uninstall_removes_settings_and_keeps_or_purges_the_cache(driver_home):
 
 def test_status_modules_and_doctor_report_without_starting_anything(driver_home, monkeypatch):
     data = api.status()
-    assert data["state"] == "not installed" and data["limits"]["workers"] == 8 and data["version"] == "1.0.0"
+    assert data["state"] == "installed, inactive" and data["limits"]["workers"] == 8 and data["version"] == "1.0.0"
     assert [m["enabled"] for m in api.modules()] == [False] * len(modules.MODULES)
     names = {c["name"]: c for c in api.doctor()["checks"]}
-    assert not names["installed"]["ok"] and names["installed"]["fix"] == "av driver install"
+    assert names["installed"]["ok"]
     api.enable()
     monkeypatch.setattr(api, "filesystem_drivers", lambda: {"fuse3": True})
     report = api.doctor()

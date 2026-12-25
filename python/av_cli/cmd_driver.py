@@ -138,7 +138,7 @@ def driver_uninstall(purge_cache: bool, yes: bool) -> None:
     if not yes and current_output_mode() != "json" and not click.confirm("Remove AV Driver's settings" + (" and its cache" if purge_cache else "") + "?", default=False):
         raise click.Abort()
     data = _guard(lambda: api.uninstall(purge_cache=purge_cache))
-    _show(data, "driver uninstall", ["AV Driver is uninstalled (settings removed" + (", cache deleted" if purge_cache else ", cache kept") + ")."])
+    _show(data, "driver uninstall", ["AV Driver settings are removed" + (" and the cache is deleted" if purge_cache else "; the cache is kept") + ". The package stays; remove it with: pip uninstall aether-vault-driver"])
 
 
 @driver.command("enable")

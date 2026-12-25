@@ -20,7 +20,8 @@ def state_path() -> Path:
 
 
 def _default() -> dict[str, Any]:
-    return {"version": VERSION, "phase": lifecycle.NOT_INSTALLED, "off": False, "modules": [], "previous_modules": [], "changed": 0}
+    """With no state file yet: this code runs, so the package is installed, and nobody has enabled it."""
+    return {"version": VERSION, "phase": lifecycle.INACTIVE, "off": False, "modules": [], "previous_modules": [], "changed": 0}
 
 
 def load() -> dict[str, Any]:
