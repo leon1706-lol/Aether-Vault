@@ -62,7 +62,7 @@ class Connection:
     def close(self) -> None:
         try:
             self.stream.close()
-        except OSError:
+        except OSError:  # pragma: no cover - only when the other side vanished with bytes unsent
             pass
         self.socket.close()
 

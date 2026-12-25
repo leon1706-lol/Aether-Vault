@@ -141,8 +141,8 @@ def measure_file(path: str) -> bytes | None:
         return None
     finally:
         os.close(handle)
-    size = struct.unpack_from("=H", buffer, 2)[0]
-    return bytes(buffer[:4 + min(size, 64)])
+    size = struct.unpack_from("=H", buffer, 2)[0]  # pragma: no cover - needs a file system with fs-verity
+    return bytes(buffer[:4 + min(size, 64)])  # pragma: no cover - needs a file system with fs-verity
 
 
 def add(folder_fd: int, path: str, copy: str, size: int, mtime: float, *, verity: bool = False) -> None:

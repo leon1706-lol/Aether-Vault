@@ -168,7 +168,7 @@ class Owner:
             while not self.ended.is_set():
                 try:
                     connection = listener.accept()
-                except (OSError, EOFError):
+                except (OSError, EOFError):  # pragma: no cover - a caller that drops during the handshake; a race
                     continue
                 if self.ended.is_set():
                     connection.close()

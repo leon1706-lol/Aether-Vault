@@ -190,7 +190,7 @@ class Blocks:
         for n in range(count):
             data = self._kept(path, version, n)
             if data is None:
-                return  # evicted meanwhile: checked when all of it is here again
+                return  # pragma: no cover - evicted between the check and the read; checked when all of it is here again
             hashed.update(data)
         got = hashed.hexdigest()
         with self._lock:

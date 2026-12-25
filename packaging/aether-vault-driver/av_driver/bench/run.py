@@ -105,7 +105,7 @@ def measure(base: Path, size: w.Size, runs: int, mounts: bool, say: Callable[[st
                         raw[kind][way].append(w.timed(partial(w.read_all, folder, chosen)))
             latency["local"].append(statistics.median(w.random_reads(repo / "large.bin", size.random_reads)))
             if mounting is not None:
-                if not mounting.path:
+                if not mounting.path:  # pragma: no cover - every run so far leaves it mounted
                     mounting.mount()
                 latency["mount_warm"].append(statistics.median(w.random_reads(Path(mounting.path) / "large.bin", size.random_reads)))
             small = names_of("small", names)

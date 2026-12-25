@@ -117,10 +117,6 @@ class ListingTree:
         with self._lock:
             return int(self._db.execute("SELECT COALESCE(SUM(size), 0) FROM nodes").fetchone()[0])
 
-    def __len__(self) -> int:
-        with self._lock:
-            return int(self._db.execute("SELECT COUNT(*) FROM nodes").fetchone()[0])
-
     def close(self) -> None:
         with self._lock:
             self._db.close()
