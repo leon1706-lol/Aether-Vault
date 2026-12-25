@@ -8,6 +8,7 @@ import random
 import struct
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 repo, point = Path("/tmp/repo"), Path("/tmp/point")
@@ -26,7 +27,8 @@ for n in range(6):
     header[f"layer{n}"] = {"dtype": "U8", "shape": [len(data)], "data_offsets": [offset, offset + len(data)]}
     body, offset = body + data, offset + len(data)
 text = json.dumps(header).encode()
-files = {"model.safetensors": struct.pack("<Q", len(text)) + text + body, "notes/read me.txt": b"hello\n", "empty": b""}
+files = {"model.safetensors": struct.pack("<Q", len(text)) + text + body, "notes/read me.txt": b"hello\n", "empty": b"",
+         "large.bin": rng.randbytes(32 << 20)}
 av("init", "--mode", "local", "--yes", "--no-repl")
 config = json.loads((repo / ".av" / "config").read_text())
 config["lfs_threshold_mb"] = 1
@@ -69,6 +71,31 @@ for copy in Path(os.environ["AV_DRIVER_HOME"]).rglob("*"):
                 continue
         sealed += bool(flags & 0x00100000)  # FS_VERITY_FL
 assert sealed >= 2, f"fs-verity was not used ({sealed})"
+
+
+def speed(path):
+    """MB/s of a whole read, the best of three: the first one fills whatever is cached on the way."""
+    best = 0.0
+    for _ in range(3):
+        started = time.perf_counter()
+        with open(path, "rb", buffering=0) as handle:
+            while handle.read(1 << 20):
+                pass
+        best = max(best, len(files["large.bin"]) / 1e6 / (time.perf_counter() - started))
+    return round(best)
+
+
+through_module, direct = speed(point / "large.bin"), speed(repo / "large.bin")
+other = Path("/tmp/other")
+other.mkdir()
+try:
+    plain = MountManager(default_adapter(None), wait=120)
+    plain.mount({"path": str(other), "repo": {"kind": "local", "root": str(repo)}, "name": "f"})
+    through_fuse = f"{speed(other / 'large.bin')} MB/s"
+    plain.unmount("f")
+except Exception as error:  # the machine may have no FUSE: the comparison is then not made
+    through_fuse = f"not measured ({error})"
+print(f"AVFS: SPEED module {through_module} MB/s, FUSE {through_fuse}, the file itself {direct} MB/s", flush=True)
 held = open(point / "model.safetensors", "rb")
 manager.unmount("k")
 assert "avfs_lite" not in Path("/proc/mounts").read_text()
