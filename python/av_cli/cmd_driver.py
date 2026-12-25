@@ -836,10 +836,11 @@ def _opened(url: str, repo: str | None, ref: str | None, require_pinned: bool):
 @driver.command("benchmark")
 @click.option("--quick", is_flag=True, help="A small data set and 3 runs: a check, not a result to publish.")
 @click.option("--runs", type=click.IntRange(min=1), default=None, help="Runs per measurement (default 10, quick 3).")
+@click.option("--plan-data", is_flag=True, help="The large data set: about 30 GiB of free disk and hours of time.")
 @click.option("--save-json", "save_json", type=click.Path(dir_okay=False), default=None, help="Keep every raw value in this file.")
 @click.option("--markdown", "markdown_path", type=click.Path(dir_okay=False), default=None, help="Write the tables to this file.")
 @click.option("--budgets", type=click.Path(exists=True, dir_okay=False), default=None, help="Fail when a budget of this file is missed.")
-def driver_benchmark(quick: bool, runs: int | None, save_json: str | None, markdown_path: str | None, budgets: str | None) -> None:
+def driver_benchmark(quick: bool, runs: int | None, plan_data: bool, save_json: str | None, markdown_path: str | None, budgets: str | None) -> None:
     """Read the same data five ways: local files, SDK, full download, mount with an empty and with a warm cache.
 
     Uses a scratch repository and a Driver folder of its own; your cache and mounts are not touched."""
@@ -849,7 +850,7 @@ def driver_benchmark(quick: bool, runs: int | None, save_json: str | None, markd
     from av_driver.bench import report, run
 
     say = (lambda _text: None) if current_output_mode() == "json" else click.echo
-    result = _guard(lambda: run.benchmark(quick, runs, say))
+    result = _guard(lambda: run.benchmark(quick, runs, say, plan_data))
     table = report.markdown(result)
     for path, text in ((save_json, json.dumps(result, indent=2, sort_keys=True) + "\n"), (markdown_path, table)):
         if path:

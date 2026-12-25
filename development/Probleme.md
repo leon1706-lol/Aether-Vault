@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 348. Readers of a local repository copied the same piece several times
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** Threads that missed the same local piece together each copied and hashed it; four 4 MiB shards were copied 67 MB.
+**Fix:** One reader takes the piece while the others wait and find it in the cache.
+**Verification:** A test with four readers, and the same shard read now fetches 16.8 MB.
+
+---
+
 ### 347. The website's Products menu sat below the other links
 
 **Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-25)

@@ -30,10 +30,19 @@ class Size:
     tensors: int
     tensor_mb: int
     random_reads: int
+    shards: int
+    shard_mb: int
+    gguf_mb: int
+    members: int
+    member_kb: int
 
 
-QUICK = Size(small_files=200, large_mb=32, tensors=8, tensor_mb=2, random_reads=50)
-FULL = Size(small_files=5000, large_mb=1024, tensors=300, tensor_mb=8, random_reads=500)
+QUICK = Size(small_files=200, large_mb=32, tensors=8, tensor_mb=2, random_reads=50, shards=4, shard_mb=4, gguf_mb=16,
+             members=200, member_kb=96)
+FULL = Size(small_files=5000, large_mb=1024, tensors=300, tensor_mb=8, random_reads=500, shards=20, shard_mb=64, gguf_mb=512,
+            members=5000, member_kb=4)
+PLAN = Size(small_files=100_000, large_mb=8192, tensors=300, tensor_mb=20, random_reads=500, shards=20, shard_mb=256, gguf_mb=4096,
+            members=50_000, member_kb=4)  # the plan's sizes: about 30 GiB of disk and hours of time
 
 
 def write_data(root: Path, size: Size) -> None:
@@ -58,10 +67,10 @@ def write_safetensors(path: Path, count: int, each: int, rng: random.Random) -> 
             handle.write(rng.randbytes(each))
 
 
-def av(folder: Path, *args: str) -> None:
+def av(folder: Path, *args: str, **env: str) -> None:
     command = [sys.executable, "-c", "from av_cli.main import cli; cli()", *args]
     done = subprocess.run(command, cwd=folder, capture_output=True, text=True, stdin=subprocess.DEVNULL,
-                          env={**os.environ, "AV_NO_DAEMON": "1"}, check=False)
+                          env={**os.environ, "AV_NO_DAEMON": "1", **env}, check=False)
     if done.returncode != 0:
         raise RuntimeError(f"av {' '.join(args)} failed: {done.stderr or done.stdout}")
 

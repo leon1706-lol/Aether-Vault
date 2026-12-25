@@ -2,18 +2,21 @@
 from __future__ import annotations
 
 import json
+import random
 from pathlib import Path
 
 from click.testing import CliRunner
 
 from av_cli.main import cli
+from av_sdk import storage
 import pytest
 from av_driver import api
-from av_driver.bench import report, run
+from av_driver.bench import paths, report, run
 from av_driver.bench import workloads as w
 from av_driver.errors import DriverError
 
-TINY = w.Size(small_files=5, large_mb=1, tensors=2, tensor_mb=1, random_reads=3)
+TINY = w.Size(small_files=5, large_mb=1, tensors=2, tensor_mb=1, random_reads=3, shards=2, shard_mb=1, gguf_mb=1,
+              members=2, member_kb=9000)
 
 
 class FakeFs:
@@ -23,6 +26,10 @@ class FakeFs:
     def mount(self, mount):
         self.calls.append("mount")
         self.folder = mount.repo
+        if mount.archives:  # what a real mount shows beside the tar
+            inside = Path(mount.repo) / "data.tar.contents"
+            inside.mkdir(exist_ok=True)
+            (inside / "m000001.bin").write_bytes(b"member")
         return mount.repo
 
     def unmount(self, path):
@@ -31,7 +38,9 @@ class FakeFs:
 
 def test_every_way_is_timed_and_reported(tmp_path, monkeypatch):
     fs = FakeFs()
-    monkeypatch.setattr(run.Driver, "open", classmethod(lambda cls: type("D", (), {"fs": fs})()))
+    registered: list[str] = []
+    workloads = type("W", (), {"register": lambda self, name, **_: registered.append(name)})()
+    monkeypatch.setattr(run.Driver, "open", classmethod(lambda cls: type("D", (), {"fs": fs, "workloads": workloads})()))
     for name in ("enable", "stop", "cache_clear"):
         monkeypatch.setattr(api, name, lambda *a, _name=name: fs.calls.append(_name))
     monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path / "home"))
@@ -44,10 +53,27 @@ def test_every_way_is_timed_and_reported(tmp_path, monkeypatch):
     assert set(result["throughput_mb_s"]["large"]) == set(run.WAYS) and result["mount_ms"]["median"] >= 0
     assert set(result["files_per_s"]) == {"1", "4", "16"} and "run 2 of 2" in said
     assert "cache_clear" in fs.calls and fs.calls[-2] == "unmount"
+    assert registered == [f"bench-{p}" for p in paths.PATTERNS]
+    assert set(result["paths"]["one tensor of the safetensors file"]) == {"seconds", "fetched_mb"} and len(result["paths"]) == 9
     table = report.markdown(result)
-    assert "Mount, warm cache" in table and "Random 4 KiB read" in table and "not measured" not in table
+    assert "one member of the archive" in table and "Mount, warm cache" in table and "Random 4 KiB read" in table and "not measured" not in table
     assert report.over_budget(result, {"mount_ms": 1e9, "mount_warm_share_of_local": 0.0, "idle_status_ms": 1e9}) == []
     assert len(report.over_budget(result, {"mount_ms": -1, "mount_cold_share_of_local": 1e9, "unknown": 1})) == 2
+
+
+def test_the_gguf_file_the_benchmark_writes_is_read_by_the_driver(tmp_path):
+    paths.write_gguf(tmp_path / "m.gguf", 3, 64, random.Random(1))
+    _start, found = storage.gguf_tensors((tmp_path / "m.gguf").read_bytes())
+    assert [t[0] for t in found] == [f"blk.{n}.weight" for n in range(3)] and found[2][4] == 64
+
+
+def test_the_data_sets_are_chosen_by_the_options(monkeypatch):
+    chosen: list[w.Size] = []
+    monkeypatch.setattr(run, "measure", lambda base, size, runs, mounts, say: chosen.append(size) or {})
+    run.benchmark(quick=True)
+    run.benchmark()
+    run.benchmark(plan_data=True)
+    assert chosen == [w.QUICK, w.FULL, w.PLAN]
 
 
 def test_a_runtime_that_is_gone_is_not_counted(tmp_path, monkeypatch):
@@ -71,7 +97,7 @@ def test_without_a_filesystem_driver_the_mount_rows_say_so(tmp_path):
 
 def test_the_command_writes_both_files_and_checks_budgets(tmp_path, monkeypatch):
     result = run.measure(tmp_path / "data", TINY, 1, False)
-    monkeypatch.setattr(run, "benchmark", lambda quick, runs, say: result)
+    monkeypatch.setattr(run, "benchmark", lambda quick, runs, say, plan_data: result)
     out, table, budgets = tmp_path / "raw.json", tmp_path / "table.md", tmp_path / "budgets.json"
     done = CliRunner().invoke(cli, ["driver", "benchmark", "--quick", "--save-json", str(out), "--markdown", str(table)])
     assert done.exit_code == 0, done.output
@@ -119,3 +145,15 @@ def test_nothing_is_sampled_without_a_mount(tmp_path, monkeypatch):
     mounting = run.Mounting(tmp_path)
     mounting.sample()
     assert mounting.used == []
+
+
+def test_a_failing_command_and_a_damaged_download_stop_the_benchmark(tmp_path, monkeypatch):
+    with pytest.raises(RuntimeError, match="av no-such-command failed"):
+        w.av(tmp_path, "no-such-command")
+    piece = type("P", (), {"digest": "d"})()
+    entry = type("F", (), {"pieces": [piece], "hash": "0" * 64})()
+    repository = type("R", (), {"objects": type("O", (), {"read": lambda self, digest: [b"x"]})(),
+                                "resolve": lambda self, ref: type("S", (), {"files": {"a": entry}})()})()
+    monkeypatch.setattr(w.storage, "verify_file", lambda path, digest: False)
+    with pytest.raises(RuntimeError, match="does not match its hash"):
+        w.materialise(repository, ["a"], tmp_path / "out")

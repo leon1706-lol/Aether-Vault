@@ -32,6 +32,9 @@ def markdown(result: dict[str, Any]) -> str:
         value = (result.get("runtime") or {}).get(key)
         lines.append(f"| {title} | {'not measured' if value is None else f'{value:g}'} |")
     lines += [f"| `av {name}` with the Driver idle | {_cell(v, ' ms')} |" for name, v in result["idle_av_ms"].items()]
+    if result.get("paths"):
+        lines += ["", "| Reading part of the data, empty cache | Seconds | Fetched, MB |", "|---|---|---|"]
+        lines += [f"| {name} | {_cell(v['seconds'])} | {_cell(v['fetched_mb'])} |" for name, v in result["paths"].items()]
     return "\n".join(lines) + "\n"
 
 

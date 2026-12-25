@@ -1609,7 +1609,8 @@
    ],
    "text": "`aether-vault-driver` depends on `aether-vault-lite>=1.15,<2`. A platform wheel with the C++ module for cp310 to cp314 on Windows, Linux and macOS.",
    "id": "WP3-9b2f69",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: release builds cp310 to cp314 and checks each is present"
   },
   {
    "source": "plan",
@@ -1618,7 +1619,8 @@
    ],
    "text": "**What each command installs** (owner decision):",
    "id": "WP3-a79bdf",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: checked from built wheels in a clean Linux container, and by the packaging tests"
   },
   {
    "source": "plan",
@@ -1627,7 +1629,8 @@
    ],
    "text": "| `pip install aether-vault-lite` | yes | no | no | no |",
    "id": "WP3-5e6981",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: checked from built wheels in a clean Linux container, and by the packaging tests"
   },
   {
    "source": "plan",
@@ -1636,7 +1639,8 @@
    ],
    "text": "| `pip install \"aether-vault-lite[driver]\"` | yes | no | yes | no |",
    "id": "WP3-8b25b1",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: checked from built wheels in a clean Linux container, and by the packaging tests"
   },
   {
    "source": "plan",
@@ -1645,7 +1649,8 @@
    ],
    "text": "| `pip install aether-vault` | yes | yes | **yes** | no |",
    "id": "WP3-717d53",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: checked from built wheels in a clean Linux container, and by the packaging tests"
   },
   {
    "source": "plan",
@@ -1654,7 +1659,8 @@
    ],
    "text": "| `pip install \"aether-vault[all]\"` | yes | yes | yes | yes |",
    "id": "WP3-039af0",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: checked from built wheels in a clean Linux container, and by the packaging tests"
   },
   {
    "source": "plan",
@@ -1663,7 +1669,8 @@
    ],
    "text": "Main: add `aether-vault-driver>=1,<2` to the install requirements in `packaging/aether-vault/setup.py::requirements()`, next to the Lite pin. Not in `deps.json[\"main\"]`, because `check_dists.py` uses that list for server packages.",
    "id": "WP3-381bcc",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: checked from built wheels in a clean Linux container, and by the packaging tests"
   },
   {
    "source": "plan",
@@ -1672,7 +1679,8 @@
    ],
    "text": "Lite: extra `driver` in the root `pyproject.toml`. Main also accepts `[driver]` (no extra effect), so both spellings work.",
    "id": "WP3-d5feb3",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: checked from built wheels in a clean Linux container, and by the packaging tests"
   },
   {
    "source": "plan",
@@ -1681,7 +1689,8 @@
    ],
    "text": "Extras on both: `driver-compute` (numpy, safetensors, torch) and `driver-container` (grpcio, protobuf). They are part of `[all]`. The base Driver has only small dependencies.",
    "id": "WP3-d2da1a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: checked from built wheels in a clean Linux container, and by the packaging tests"
   },
   {
    "source": "plan",
@@ -1690,7 +1699,8 @@
    ],
    "text": "`av edition --set main` and `av upgrade` therefore bring the Driver. Going back to Lite keeps it installed; it keeps working.",
    "id": "WP3-352a39",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: packaging, release gate, image build and updates cover the third package"
   },
   {
    "source": "plan",
@@ -1699,7 +1709,8 @@
    ],
    "text": "**pip cannot install the Windows, macOS or Linux filesystem driver** (Dokany, macFUSE/FUSE-T, fuse3): that needs admin rights. The first `av fs mount` detects it is missing, explains why, and offers `av driver install --filesystem`.",
    "id": "WP3-7e5a2c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: install, states, login start and uninstall"
   },
   {
    "source": "plan",
@@ -1708,7 +1719,8 @@
    ],
    "text": "**Must not break a normal install, three traps:**",
    "id": "WP3-0648b6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: packaging, release gate, image build and updates cover the third package"
   },
   {
    "source": "plan",
@@ -1717,7 +1729,8 @@
    ],
    "text": "*No wheel for the platform:* the Driver's C++ module is optional when built from source. Without it, mounts say what is missing, and everything else works. Release builds set `AV_REQUIRE_DRIVER_NATIVE=1` so a wheel never ships without it.",
    "id": "WP3-07cc90",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: packaging, release gate, image build and updates cover the third package"
   },
   {
    "source": "plan",
@@ -1726,7 +1739,8 @@
    ],
    "text": "*Docker image:* `Dockerfile` installs `/wheels/*.whl` with `--no-index`, so the new requirement would fail there. Build the Driver wheel in the same stage. Exclude the first-party name from the hash-locked `requirements/ci/engine.txt` (`compile_requirements.py`). The runtime is never started in the engine.",
    "id": "WP3-bd6966",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: packaging, release gate, image build and updates cover the third package"
   },
   {
    "source": "plan",
@@ -1735,7 +1749,8 @@
    ],
    "text": "*Release order:* `aether-vault` must never reach PyPI before a matching Driver. `release.yml` builds the Driver, and publishes it first when its version is not on PyPI yet. `release_gate.py` refuses otherwise.",
    "id": "WP3-09364a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: packaging, release gate, image build and updates cover the third package"
   },
   {
    "source": "plan",
@@ -1744,7 +1759,8 @@
    ],
    "text": "**Updates:** `pip install -U aether-vault` does not upgrade a Driver that still satisfies the range. `update_check.run_auto_update` must name `aether-vault-driver` explicitly when installed, stop its runtime first (Windows locks loaded modules), skip the update while something is mounted, and roll all packages back together. `cmd_edition.package_versions`, `av doctor` and the `cmd_env` package lis",
    "id": "WP3-60f03b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: packaging, release gate, image build and updates cover the third package"
   },
   {
    "source": "plan",
@@ -1753,7 +1769,8 @@
    ],
    "text": "CI installs (`pip install --no-deps -e . -e packaging/aether-vault`) get `-e packaging/aether-vault-driver`.",
    "id": "WP3-18ea23",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: packaging, release gate, image build and updates cover the third package"
   },
   {
    "source": "plan",
@@ -1762,7 +1779,8 @@
    ],
    "text": "**Trap:** a `driver-v1.0.0` tag would be picked up by setuptools-scm as the Aether-Vault version. Set `git_describe_command` with `--match \"v[0-9]*\"` in `pyproject.toml` and in `packaging/aether-vault/setup.py`, with a test. The Driver's version comes from its `VERSION` file.",
    "id": "WP3-194281",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: packaging, release gate, image build and updates cover the third package"
   },
   {
    "source": "plan",
@@ -1771,7 +1789,8 @@
    ],
    "text": "`check_dists.py`: three distributions, no shared files, Lite never requires the Driver, Main requires `aether-vault-driver>=1,<2`. Extend `upgrade_drill.sh` and `compile_requirements.py`.",
    "id": "WP3-6ff367",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: packaging, release gate, image build and updates cover the third package"
   },
   {
    "source": "plan",
@@ -1780,7 +1799,8 @@
    ],
    "text": "Build: libfuse3 and Dokany are **loaded at run time** (`dlopen`/`LoadLibrary`), never linked. Headers come from the build machine (`fuse3-devel`; pinned Dokany headers with checksum). Record both licences in `LICENSING.md` and `REUSE.toml`.",
    "id": "WP3-13c1c4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: libfuse and Dokany are loaded at run time and recorded in the licence file"
   },
   {
    "source": "plan",
@@ -1789,7 +1809,8 @@
    ],
    "text": "`--repo` takes a local folder, `remote://NAME` (project on `origin`), or `remote://REMOTE/NAME`.",
    "id": "WP3-b173e3",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: install, states, login start and uninstall"
   },
   {
    "source": "plan",
@@ -1798,7 +1819,8 @@
    ],
    "text": "Without the package (Lite only): `status` reports \"Not installed\" (exit 0), `install` explains and installs, everything else exits 28 with the pip command.",
    "id": "WP3-678e8f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: install, states, login start and uninstall"
   },
   {
    "source": "plan",
@@ -1807,7 +1829,8 @@
    ],
    "text": "`install` installs Python parts with pip. `--filesystem` explains why admin rights are needed, asks, then runs `winget install dokan-dev.Dokany`, or prints the distro command, or the macFUSE/FUSE-T steps.",
    "id": "WP3-a52f51",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: install, states, login start and uninstall"
   },
   {
    "source": "plan",
@@ -1816,7 +1839,8 @@
    ],
    "text": "States: not installed / installed, inactive / active. `enable` without a module enables `core io security cache data`. `fs`, `compute`, `accel`, `container` are enabled by name. `av fs mount` with `fs` off says how to enable it.",
    "id": "WP3-086f5e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: install, states, login start and uninstall"
   },
   {
    "source": "plan",
@@ -1825,7 +1849,8 @@
    ],
    "text": "**System-wide mounts** (`--system`, visible to other users) need an administrator and an explicit confirmation. The default is always a user-owned mount.",
    "id": "WP3-56a1aa",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: a system-wide mount needs an administrator and --yes"
   },
   {
    "source": "plan",
@@ -1834,7 +1859,8 @@
    ],
    "text": "Login start is opt-in: systemd user unit, launchd agent, or a per-user Windows Run entry. `uninstall` removes every trace it made.",
    "id": "WP3-3b6c05",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: install, states, login start and uninstall"
   },
   {
    "source": "plan",
@@ -1843,7 +1869,8 @@
    ],
    "text": "| Minimal | 64 MB | 2 GB | 2 / 4 | 32 MB | off |",
    "id": "WP3-93e8e6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: profiles and every limit are enforced"
   },
   {
    "source": "plan",
@@ -1852,7 +1879,8 @@
    ],
    "text": "| Balanced (default) | 256 MB | 20 GB | 8 / 16 | 128 MB | read-ahead |",
    "id": "WP3-c530d6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: profiles and every limit are enforced"
   },
   {
    "source": "plan",
@@ -1861,7 +1889,8 @@
    ],
    "text": "| Performance | 2 GB | 200 GB | 32 / 64 | 1 GB | read-ahead + next shard |",
    "id": "WP3-e2f83d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: profiles and every limit are enforced"
   },
   {
    "source": "plan",
@@ -1870,7 +1899,8 @@
    ],
    "text": "| Custom | each value set by the user | | | | |",
    "id": "WP3-9e5a20",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: profiles and every limit are enforced"
   },
   {
    "source": "plan",
@@ -1879,7 +1909,8 @@
    ],
    "text": "POSIX: socket mode 0600 plus a peer-uid check. Windows: create the pipe in C++ with an owner-only ACL and remote clients rejected, because the existing `_winapi` pipe uses default permissions.",
    "id": "WP3-c5ee1f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: owner-only socket or pipe (made through ctypes), signed requests, published schema"
   },
   {
    "source": "plan",
@@ -1888,7 +1919,8 @@
    ],
    "text": "Every request: MAC over nonce and body, nonce cache, size limit, timeout. Published as `python/av_cli/schemas/driver-ipc-1.0.schema.json`, like every other contract.",
    "id": "WP3-2afdea",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: owner-only socket or pipe (made through ctypes), signed requests, published schema"
   },
   {
    "source": "plan",
@@ -4854,7 +4886,8 @@
    ],
    "text": "**Places that must learn the third package** (grep `packaging/aether-vault` and `av_main`): all `pip install --no-deps` lines in `tests.yml`, `release.yml`, `Dockerfile`, `.dockerignore`, `check_dists.py`, `upgrade_drill.sh`, `compile_requirements.py`, `release_gate.py`, `clean_local.py`, `build_docs.py`, `docs_facts.py`, `cmd_edition.py`, `update_check.py`, `cmd_env.py`, `doctor`, the desktop ins",
    "id": "WP3-4179a0",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every place knows the package; Main-only commands exit 27"
   },
   {
    "source": "plan",
@@ -4863,7 +4896,8 @@
    ],
    "text": "**IPC:** every method has a schema, a timeout and an \"agents allowed\" flag. Large data never goes through it: the answer names a verified file or passes a handle.",
    "id": "WP3-6233f5",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: owner-only socket or pipe (made through ctypes), signed requests, published schema"
   },
   {
    "source": "plan",
@@ -4872,7 +4906,8 @@
    ],
    "text": "**Editions:** `driver`, `fs`, `quiet` join `LITE_COMMANDS`. `driver kubernetes`, `driver policy`, `driver workload issuer|bind|unbind` and `receipt --attach-run` need Main (exit 27).",
    "id": "WP3-ee4e69",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every place knows the package; Main-only commands exit 27"
   },
   {
    "source": "plan",
@@ -4881,7 +4916,8 @@
    ],
    "text": "**Options that exclude each other** (one table in `cmd_fs.py`, tested pair by pair, exit 2):",
    "id": "WP3-50c011",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: excluding options are tested pair by pair"
   },
   {
    "source": "plan",
@@ -4890,7 +4926,8 @@
    ],
    "text": "| `--all-versions`, `--diff`, `--checkpoints`, `--source`, `--ref` | each other |",
    "id": "WP3-409782",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: excluding options are tested pair by pair"
   },
   {
    "source": "plan",
@@ -4899,7 +4936,8 @@
    ],
    "text": "| `--mode overlay` or `writeback` | `--all-versions`, `--diff`, `--adapter projfs` |",
    "id": "WP3-8d2901",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: excluding options are tested pair by pair"
   },
   {
    "source": "plan",
@@ -4908,7 +4946,8 @@
    ],
    "text": "| `--mode writeback` | a tag or commit as `--ref`, `--guarantee offline` |",
    "id": "WP3-e20919",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: excluding options are tested pair by pair"
   },
   {
    "source": "plan",
@@ -4917,7 +4956,8 @@
    ],
    "text": "| `--guarantee strict` or `complete` | `--allow-unverified-commit` |",
    "id": "WP3-b58be3",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: excluding options are tested pair by pair"
   },
   {
    "source": "plan",
@@ -4926,7 +4966,8 @@
    ],
    "text": "| `--layout` | `--diff`, `--all-versions` |",
    "id": "WP3-0609a4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: excluding options are tested pair by pair"
   },
   {
    "source": "plan",
@@ -4935,7 +4976,8 @@
    ],
    "text": "| `--source` | `--layout ollama`, `--guarantee strict` |",
    "id": "WP3-a87f4a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: excluding options are tested pair by pair"
   },
   {
    "source": "plan",
@@ -4944,7 +4986,8 @@
    ],
    "text": "**Tests:** install matrix; two users; stale secret; old client with new runtime and the reverse; two `av` starting the runtime at once (exactly one wins); `uninstall` compared before and after (folders, registry, services).",
    "id": "WP3-0b0a14",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: install matrix, two users, stale secret, version skew, one winner"
   },
   {
    "source": "plan",
@@ -6548,7 +6591,8 @@
    ],
    "text": "Driver lifecycle and installation management.",
    "id": "WP3-c85ce8",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each Core responsibility has its own tests"
   },
   {
    "source": "concept",
@@ -6557,7 +6601,8 @@
    ],
    "text": "Runtime initialization and shutdown.",
    "id": "WP3-93f569",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each Core responsibility has its own tests"
   },
   {
    "source": "concept",
@@ -6566,7 +6611,8 @@
    ],
    "text": "IPC between the driver and Aether Vault applications.",
    "id": "WP3-fcca61",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: owner-only socket or pipe (made through ctypes), signed requests, published schema"
   },
   {
    "source": "concept",
@@ -6575,7 +6621,8 @@
    ],
    "text": "Shared resource scheduling.",
    "id": "WP3-73864c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each Core responsibility has its own tests"
   },
   {
    "source": "concept",
@@ -6584,7 +6631,8 @@
    ],
    "text": "Configuration management.",
    "id": "WP3-05226f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each Core responsibility has its own tests"
   },
   {
    "source": "concept",
@@ -6593,7 +6641,8 @@
    ],
    "text": "Module discovery and capability negotiation.",
    "id": "WP3-e95746",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each Core responsibility has its own tests"
   },
   {
    "source": "concept",
@@ -6602,7 +6651,8 @@
    ],
    "text": "Permission and identity handling.",
    "id": "WP3-39aa13",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each Core responsibility has its own tests"
   },
   {
    "source": "concept",
@@ -6611,7 +6661,8 @@
    ],
    "text": "Health monitoring and diagnostics.",
    "id": "WP3-a84c8f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each Core responsibility has its own tests"
   },
   {
    "source": "concept",
@@ -6620,7 +6671,8 @@
    ],
    "text": "Version and compatibility checks.",
    "id": "WP3-5c62d4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each Core responsibility has its own tests"
   },
   {
    "source": "concept",
@@ -6629,7 +6681,8 @@
    ],
    "text": "Bounded worker pools and memory budgets.",
    "id": "WP3-28f54c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each Core responsibility has its own tests"
   },
   {
    "source": "concept",
@@ -6638,7 +6691,8 @@
    ],
    "text": "Graceful failure and recovery.",
    "id": "WP3-f2e754",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each Core responsibility has its own tests"
   },
   {
    "source": "concept",
@@ -8914,7 +8968,8 @@
    ],
    "text": "| State | Meaning |",
    "id": "WP3-8335b9",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: not installed, inactive, active; starts only when needed and leaves nothing"
   },
   {
    "source": "concept",
@@ -8923,7 +8978,8 @@
    ],
    "text": "| Not installed | No Driver components present |",
    "id": "WP3-0b0d3f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: not installed, inactive, active; starts only when needed and leaves nothing"
   },
   {
    "source": "concept",
@@ -8932,7 +8988,8 @@
    ],
    "text": "| Installed, inactive | Driver is available but does not run |",
    "id": "WP3-a82637",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: not installed, inactive, active; starts only when needed and leaves nothing"
   },
   {
    "source": "concept",
@@ -8941,7 +8998,8 @@
    ],
    "text": "| Active | A user-enabled Driver capability is running |",
    "id": "WP3-3a564b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: not installed, inactive, active; starts only when needed and leaves nothing"
   },
   {
    "source": "concept",
@@ -8950,7 +9008,8 @@
    ],
    "text": "Ordinary local cache operations should run with normal user permissions.",
    "id": "WP3-33ddb0",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: normal user rights, own credentials for containers, and an explanation before raising them"
   },
   {
    "source": "concept",
@@ -8959,7 +9018,8 @@
    ],
    "text": "User-owned filesystem mounts should use the least privilege available.",
    "id": "WP3-2080f0",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: normal user rights, own credentials for containers, and an explanation before raising them"
   },
   {
    "source": "concept",
@@ -8968,7 +9028,8 @@
    ],
    "text": "System-wide mounts should require explicit administrative authorization.",
    "id": "WP3-198326",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: a system-wide mount needs an administrator and --yes"
   },
   {
    "source": "concept",
@@ -8977,7 +9038,8 @@
    ],
    "text": "Container and Kubernetes integrations should use their own narrowly scoped permissions.",
    "id": "WP3-fcdc4e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: normal user rights, own credentials for containers, and an explanation before raising them"
   },
   {
    "source": "concept",
@@ -8986,7 +9048,8 @@
    ],
    "text": "Installation should explain exactly why elevated permissions are needed.",
    "id": "WP3-033c7f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: normal user rights, own credentials for containers, and an explanation before raising them"
   },
   {
    "source": "concept",
@@ -8995,7 +9058,8 @@
    ],
    "text": "Installed only when requested.",
    "id": "WP3-e4ee13",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: not installed, inactive, active; starts only when needed and leaves nothing"
   },
   {
    "source": "concept",
@@ -9004,7 +9068,8 @@
    ],
    "text": "Started only when required or explicitly configured.",
    "id": "WP3-714833",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: not installed, inactive, active; starts only when needed and leaves nothing"
   },
   {
    "source": "concept",
@@ -9013,7 +9078,8 @@
    ],
    "text": "Resource-limited.",
    "id": "WP3-2102c1",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: not installed, inactive, active; starts only when needed and leaves nothing"
   },
   {
    "source": "concept",
@@ -9022,7 +9088,8 @@
    ],
    "text": "Visible to the user.",
    "id": "WP3-4503d2",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: not installed, inactive, active; starts only when needed and leaves nothing"
   },
   {
    "source": "concept",
@@ -9031,7 +9098,8 @@
    ],
    "text": "Easy to stop.",
    "id": "WP3-16e0e6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: not installed, inactive, active; starts only when needed and leaves nothing"
   },
   {
    "source": "concept",
@@ -9040,7 +9108,8 @@
    ],
    "text": "Easy to uninstall.",
    "id": "WP3-0e7b8e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: not installed, inactive, active; starts only when needed and leaves nothing"
   },
   {
    "source": "concept",
@@ -9330,7 +9399,8 @@
    ],
    "text": "| Profile | Intended use | Behavior |",
    "id": "WP3-54836f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: profiles and every limit are enforced"
   },
   {
    "source": "concept",
@@ -9340,7 +9410,8 @@
    ],
    "text": "| Minimal | Desktop and development | Small cache, low concurrency |",
    "id": "WP3-bca9fa",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: profiles and every limit are enforced"
   },
   {
    "source": "concept",
@@ -9350,7 +9421,8 @@
    ],
    "text": "| Balanced | Workstations | Adaptive I/O and moderate cache |",
    "id": "WP3-1cf3bb",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: profiles and every limit are enforced"
   },
   {
    "source": "concept",
@@ -9360,7 +9432,8 @@
    ],
    "text": "| Performance | Dedicated ML machines | Higher parallelism and larger cache |",
    "id": "WP3-36c432",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: profiles and every limit are enforced"
   },
   {
    "source": "concept",
@@ -9370,7 +9443,8 @@
    ],
    "text": "| Custom | Advanced deployments | Explicit resource limits |",
    "id": "WP3-51165b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: profiles and every limit are enforced"
   },
   {
    "source": "concept",
@@ -9380,7 +9454,8 @@
    ],
    "text": "Time to mount.",
    "id": "WP3-9a4fbd",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: av driver benchmark reports it"
   },
   {
    "source": "concept",
@@ -9390,7 +9465,8 @@
    ],
    "text": "Time to first byte.",
    "id": "WP3-2ef728",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: av driver benchmark reports it"
   },
   {
    "source": "concept",
@@ -9400,7 +9476,8 @@
    ],
    "text": "Cold-cache throughput.",
    "id": "WP3-b487e4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: av driver benchmark reports it"
   },
   {
    "source": "concept",
@@ -9410,7 +9487,8 @@
    ],
    "text": "Warm-cache throughput.",
    "id": "WP3-b5a77b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: av driver benchmark reports it"
   },
   {
    "source": "concept",
@@ -9420,7 +9498,8 @@
    ],
    "text": "Random-read latency.",
    "id": "WP3-e8a43c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: av driver benchmark reports it"
   },
   {
    "source": "concept",
@@ -9430,7 +9509,8 @@
    ],
    "text": "Sequential-read throughput.",
    "id": "WP3-ff4fbc",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: av driver benchmark reports it"
   },
   {
    "source": "concept",
@@ -9440,7 +9520,8 @@
    ],
    "text": "CPU utilization.",
    "id": "WP3-3dcd4b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: av driver benchmark reports it"
   },
   {
    "source": "concept",
@@ -9450,7 +9531,8 @@
    ],
    "text": "Memory overhead.",
    "id": "WP3-8b7909",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: av driver benchmark reports it"
   },
   {
    "source": "concept",
@@ -9460,7 +9542,8 @@
    ],
    "text": "Cache hit rate.",
    "id": "WP3-878adb",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: av driver benchmark reports it"
   },
   {
    "source": "concept",
@@ -9470,7 +9553,8 @@
    ],
    "text": "Network utilization.",
    "id": "WP3-f92a6c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: av driver benchmark reports it"
   },
   {
    "source": "concept",
@@ -9480,7 +9564,8 @@
    ],
    "text": "Concurrent workload throughput.",
    "id": "WP3-505182",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: av driver benchmark reports it"
   },
   {
    "source": "concept",
@@ -9490,7 +9575,8 @@
    ],
    "text": "Checkpoint loading time.",
    "id": "WP3-598c4d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: av driver benchmark reports it"
   },
   {
    "source": "concept",
@@ -9500,7 +9586,8 @@
    ],
    "text": "Dataset iteration throughput.",
    "id": "WP3-403ec5",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: av driver benchmark reports it"
   },
   {
    "source": "concept",
@@ -9510,7 +9597,8 @@
    ],
    "text": "Maximum memory cache.",
    "id": "WP3-8ec184",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: profiles and every limit are enforced"
   },
   {
    "source": "concept",
@@ -9520,7 +9608,8 @@
    ],
    "text": "Maximum disk cache.",
    "id": "WP3-57b95b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: profiles and every limit are enforced"
   },
   {
    "source": "concept",
@@ -9530,7 +9619,8 @@
    ],
    "text": "Maximum worker count.",
    "id": "WP3-31f9af",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: profiles and every limit are enforced"
   },
   {
    "source": "concept",
@@ -9540,7 +9630,8 @@
    ],
    "text": "Maximum concurrent requests.",
    "id": "WP3-408ac7",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: profiles and every limit are enforced"
   },
   {
    "source": "concept",
@@ -9550,7 +9641,8 @@
    ],
    "text": "Maximum in-flight bytes.",
    "id": "WP3-1a583f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: profiles and every limit are enforced"
   },
   {
    "source": "concept",
@@ -9560,7 +9652,8 @@
    ],
    "text": "Maximum prefetch budget.",
    "id": "WP3-e87275",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: profiles and every limit are enforced"
   },
   {
    "source": "concept",
@@ -9570,7 +9663,8 @@
    ],
    "text": "Maximum network bandwidth.",
    "id": "WP3-2404f2",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: profiles and every limit are enforced"
   },
   {
    "source": "concept",
@@ -9580,7 +9674,8 @@
    ],
    "text": "Maximum per-workload resource allocation.",
    "id": "WP3-cc277c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: profiles and every limit are enforced"
   },
   {
    "source": "concept",
@@ -9590,7 +9685,8 @@
    ],
    "text": "Linux FUSE.",
    "id": "WP3-7832df",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: FUSE, Dokany (instead of WinFsp, for its licence) and macFUSE or FUSE-T behind one adapter interface"
   },
   {
    "source": "concept",
@@ -9600,7 +9696,8 @@
    ],
    "text": "Windows WinFsp.",
    "id": "WP3-cd6173",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: FUSE, Dokany (instead of WinFsp, for its licence) and macFUSE or FUSE-T behind one adapter interface"
   },
   {
    "source": "concept",
@@ -9610,7 +9707,8 @@
    ],
    "text": "macOS user-space filesystem integration.",
    "id": "WP3-2c6daa",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: FUSE, Dokany (instead of WinFsp, for its licence) and macFUSE or FUSE-T behind one adapter interface"
   },
   {
    "source": "concept",
@@ -9620,7 +9718,8 @@
    ],
    "text": "Greater privilege.",
    "id": "WP3-5f0c13",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the reasons for staying in user space; the kernel part is optional and separate"
   },
   {
    "source": "concept",
@@ -9630,7 +9729,8 @@
    ],
    "text": "More difficult debugging.",
    "id": "WP3-0c2908",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the reasons for staying in user space; the kernel part is optional and separate"
   },
   {
    "source": "concept",
@@ -9640,7 +9740,8 @@
    ],
    "text": "OS-specific maintenance.",
    "id": "WP3-9e8011",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the reasons for staying in user space; the kernel part is optional and separate"
   },
   {
    "source": "concept",
@@ -9650,7 +9751,8 @@
    ],
    "text": "Higher consequences of memory-safety bugs.",
    "id": "WP3-1de034",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the reasons for staying in user space; the kernel part is optional and separate"
   },
   {
    "source": "concept",
@@ -9660,7 +9762,8 @@
    ],
    "text": "More complicated signing and distribution.",
    "id": "WP3-031366",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the reasons for staying in user space; the kernel part is optional and separate"
   },
   {
    "source": "concept",
@@ -9670,7 +9773,8 @@
    ],
    "text": "Greater compatibility risk across OS updates.",
    "id": "WP3-82269d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the reasons for staying in user space; the kernel part is optional and separate"
   },
   {
    "source": "concept",
@@ -9798,7 +9902,8 @@
    ],
    "text": "Local repository problems.",
    "id": "WP3-0d4d47",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: doctor names each of the seven problem classes"
   },
   {
    "source": "concept",
@@ -9807,7 +9912,8 @@
    ],
    "text": "Remote connectivity problems.",
    "id": "WP3-17e422",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: doctor names each of the seven problem classes"
   },
   {
    "source": "concept",
@@ -9816,7 +9922,8 @@
    ],
    "text": "Permission problems.",
    "id": "WP3-82d0a6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: doctor names each of the seven problem classes"
   },
   {
    "source": "concept",
@@ -9825,7 +9932,8 @@
    ],
    "text": "Cache problems.",
    "id": "WP3-d70821",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: doctor names each of the seven problem classes"
   },
   {
    "source": "concept",
@@ -9834,7 +9942,8 @@
    ],
    "text": "Filesystem adapter problems.",
    "id": "WP3-95c6e6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: doctor names each of the seven problem classes"
   },
   {
    "source": "concept",
@@ -9843,7 +9952,8 @@
    ],
    "text": "Driver version incompatibilities.",
    "id": "WP3-b1d5d4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: doctor names each of the seven problem classes"
   },
   {
    "source": "concept",
@@ -9852,7 +9962,8 @@
    ],
    "text": "Unsupported storage-format capabilities.",
    "id": "WP3-ab96cb",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: doctor names each of the seven problem classes"
   },
   {
    "source": "concept",
@@ -11352,7 +11463,8 @@
    ],
    "text": "Maintain cross-platform behavior.",
    "id": "WP3-d4e682",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: FUSE, Dokany (instead of WinFsp, for its licence) and macFUSE or FUSE-T behind one adapter interface"
   },
   {
    "source": "concept",
@@ -11362,7 +11474,8 @@
    ],
    "text": "Test individual platform integrations.",
    "id": "WP3-170b62",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: FUSE, Dokany (instead of WinFsp, for its licence) and macFUSE or FUSE-T behind one adapter interface"
   },
   {
    "source": "concept",
@@ -11372,7 +11485,8 @@
    ],
    "text": "Add new operating systems.",
    "id": "WP3-bd04d1",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: FUSE, Dokany (instead of WinFsp, for its licence) and macFUSE or FUSE-T behind one adapter interface"
   },
   {
    "source": "concept",
@@ -11382,7 +11496,8 @@
    ],
    "text": "Keep the core independent of a particular filesystem framework.",
    "id": "WP3-556bc3",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: FUSE, Dokany (instead of WinFsp, for its licence) and macFUSE or FUSE-T behind one adapter interface"
   },
   {
    "source": "concept",
@@ -12837,6 +12952,1013 @@
    "paths": [
     "tests/driver/accel/test_live_gpu.py",
     "scripts/build_gpu_kernels.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-a79bdf": {
+   "evidence": "2026-12-25: checked from built wheels in a clean Linux container, and by the packaging tests",
+   "paths": [
+    "tests/driver/core/test_packaging.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-5e6981": {
+   "evidence": "2026-12-25: checked from built wheels in a clean Linux container, and by the packaging tests",
+   "paths": [
+    "tests/driver/core/test_packaging.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-8b25b1": {
+   "evidence": "2026-12-25: checked from built wheels in a clean Linux container, and by the packaging tests",
+   "paths": [
+    "tests/driver/core/test_packaging.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-717d53": {
+   "evidence": "2026-12-25: checked from built wheels in a clean Linux container, and by the packaging tests",
+   "paths": [
+    "tests/driver/core/test_packaging.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-039af0": {
+   "evidence": "2026-12-25: checked from built wheels in a clean Linux container, and by the packaging tests",
+   "paths": [
+    "tests/driver/core/test_packaging.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-381bcc": {
+   "evidence": "2026-12-25: checked from built wheels in a clean Linux container, and by the packaging tests",
+   "paths": [
+    "tests/driver/core/test_packaging.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-d5feb3": {
+   "evidence": "2026-12-25: checked from built wheels in a clean Linux container, and by the packaging tests",
+   "paths": [
+    "tests/driver/core/test_packaging.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-d2da1a": {
+   "evidence": "2026-12-25: checked from built wheels in a clean Linux container, and by the packaging tests",
+   "paths": [
+    "tests/driver/core/test_packaging.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-9b2f69": {
+   "evidence": "2026-12-25: release builds cp310 to cp314 and checks each is present",
+   "paths": [
+    "tests/driver/core/test_packaging.py",
+    ".github/workflows/release.yml"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-352a39": {
+   "evidence": "2026-12-25: packaging, release gate, image build and updates cover the third package",
+   "paths": [
+    "tests/driver/core/test_packaging.py",
+    "scripts/release_gate.py",
+    "scripts/check_dists.py",
+    "Dockerfile"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-0648b6": {
+   "evidence": "2026-12-25: packaging, release gate, image build and updates cover the third package",
+   "paths": [
+    "tests/driver/core/test_packaging.py",
+    "scripts/release_gate.py",
+    "scripts/check_dists.py",
+    "Dockerfile"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-07cc90": {
+   "evidence": "2026-12-25: packaging, release gate, image build and updates cover the third package",
+   "paths": [
+    "tests/driver/core/test_packaging.py",
+    "scripts/release_gate.py",
+    "scripts/check_dists.py",
+    "Dockerfile"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-bd6966": {
+   "evidence": "2026-12-25: packaging, release gate, image build and updates cover the third package",
+   "paths": [
+    "tests/driver/core/test_packaging.py",
+    "scripts/release_gate.py",
+    "scripts/check_dists.py",
+    "Dockerfile"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-09364a": {
+   "evidence": "2026-12-25: packaging, release gate, image build and updates cover the third package",
+   "paths": [
+    "tests/driver/core/test_packaging.py",
+    "scripts/release_gate.py",
+    "scripts/check_dists.py",
+    "Dockerfile"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-60f03b": {
+   "evidence": "2026-12-25: packaging, release gate, image build and updates cover the third package",
+   "paths": [
+    "tests/driver/core/test_packaging.py",
+    "scripts/release_gate.py",
+    "scripts/check_dists.py",
+    "Dockerfile"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-18ea23": {
+   "evidence": "2026-12-25: packaging, release gate, image build and updates cover the third package",
+   "paths": [
+    "tests/driver/core/test_packaging.py",
+    "scripts/release_gate.py",
+    "scripts/check_dists.py",
+    "Dockerfile"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-194281": {
+   "evidence": "2026-12-25: packaging, release gate, image build and updates cover the third package",
+   "paths": [
+    "tests/driver/core/test_packaging.py",
+    "scripts/release_gate.py",
+    "scripts/check_dists.py",
+    "Dockerfile"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-6ff367": {
+   "evidence": "2026-12-25: packaging, release gate, image build and updates cover the third package",
+   "paths": [
+    "tests/driver/core/test_packaging.py",
+    "scripts/release_gate.py",
+    "scripts/check_dists.py",
+    "Dockerfile"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-13c1c4": {
+   "evidence": "2026-12-25: libfuse and Dokany are loaded at run time and recorded in the licence file",
+   "paths": [
+    "LICENSING.md",
+    "tests/driver/core/test_cmd_driver.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-7e5a2c": {
+   "evidence": "2026-12-25: install, states, login start and uninstall",
+   "paths": [
+    "tests/driver/core/test_cmd_driver.py",
+    "tests/driver/windows/test_autostart_windows.py",
+    "tests/driver/core/test_state_config.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-b173e3": {
+   "evidence": "2026-12-25: install, states, login start and uninstall",
+   "paths": [
+    "tests/driver/core/test_cmd_driver.py",
+    "tests/driver/windows/test_autostart_windows.py",
+    "tests/driver/core/test_state_config.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-678e8f": {
+   "evidence": "2026-12-25: install, states, login start and uninstall",
+   "paths": [
+    "tests/driver/core/test_cmd_driver.py",
+    "tests/driver/windows/test_autostart_windows.py",
+    "tests/driver/core/test_state_config.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-a52f51": {
+   "evidence": "2026-12-25: install, states, login start and uninstall",
+   "paths": [
+    "tests/driver/core/test_cmd_driver.py",
+    "tests/driver/windows/test_autostart_windows.py",
+    "tests/driver/core/test_state_config.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-086f5e": {
+   "evidence": "2026-12-25: install, states, login start and uninstall",
+   "paths": [
+    "tests/driver/core/test_cmd_driver.py",
+    "tests/driver/windows/test_autostart_windows.py",
+    "tests/driver/core/test_state_config.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-3b6c05": {
+   "evidence": "2026-12-25: install, states, login start and uninstall",
+   "paths": [
+    "tests/driver/core/test_cmd_driver.py",
+    "tests/driver/windows/test_autostart_windows.py",
+    "tests/driver/core/test_state_config.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-56a1aa": {
+   "evidence": "2026-12-25: a system-wide mount needs an administrator and --yes",
+   "paths": [
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-198326": {
+   "evidence": "2026-12-25: a system-wide mount needs an administrator and --yes",
+   "paths": [
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-93e8e6": {
+   "evidence": "2026-12-25: profiles and every limit are enforced",
+   "paths": [
+    "tests/driver/core/test_profiles.py",
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_workloads.py",
+    "tests/driver/io/test_total_limit.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-c530d6": {
+   "evidence": "2026-12-25: profiles and every limit are enforced",
+   "paths": [
+    "tests/driver/core/test_profiles.py",
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_workloads.py",
+    "tests/driver/io/test_total_limit.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-e2f83d": {
+   "evidence": "2026-12-25: profiles and every limit are enforced",
+   "paths": [
+    "tests/driver/core/test_profiles.py",
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_workloads.py",
+    "tests/driver/io/test_total_limit.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-9e5a20": {
+   "evidence": "2026-12-25: profiles and every limit are enforced",
+   "paths": [
+    "tests/driver/core/test_profiles.py",
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_workloads.py",
+    "tests/driver/io/test_total_limit.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-54836f": {
+   "evidence": "2026-12-25: profiles and every limit are enforced",
+   "paths": [
+    "tests/driver/core/test_profiles.py",
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_workloads.py",
+    "tests/driver/io/test_total_limit.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-bca9fa": {
+   "evidence": "2026-12-25: profiles and every limit are enforced",
+   "paths": [
+    "tests/driver/core/test_profiles.py",
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_workloads.py",
+    "tests/driver/io/test_total_limit.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-1cf3bb": {
+   "evidence": "2026-12-25: profiles and every limit are enforced",
+   "paths": [
+    "tests/driver/core/test_profiles.py",
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_workloads.py",
+    "tests/driver/io/test_total_limit.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-36c432": {
+   "evidence": "2026-12-25: profiles and every limit are enforced",
+   "paths": [
+    "tests/driver/core/test_profiles.py",
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_workloads.py",
+    "tests/driver/io/test_total_limit.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-51165b": {
+   "evidence": "2026-12-25: profiles and every limit are enforced",
+   "paths": [
+    "tests/driver/core/test_profiles.py",
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_workloads.py",
+    "tests/driver/io/test_total_limit.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-8ec184": {
+   "evidence": "2026-12-25: profiles and every limit are enforced",
+   "paths": [
+    "tests/driver/core/test_profiles.py",
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_workloads.py",
+    "tests/driver/io/test_total_limit.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-57b95b": {
+   "evidence": "2026-12-25: profiles and every limit are enforced",
+   "paths": [
+    "tests/driver/core/test_profiles.py",
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_workloads.py",
+    "tests/driver/io/test_total_limit.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-31f9af": {
+   "evidence": "2026-12-25: profiles and every limit are enforced",
+   "paths": [
+    "tests/driver/core/test_profiles.py",
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_workloads.py",
+    "tests/driver/io/test_total_limit.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-408ac7": {
+   "evidence": "2026-12-25: profiles and every limit are enforced",
+   "paths": [
+    "tests/driver/core/test_profiles.py",
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_workloads.py",
+    "tests/driver/io/test_total_limit.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-1a583f": {
+   "evidence": "2026-12-25: profiles and every limit are enforced",
+   "paths": [
+    "tests/driver/core/test_profiles.py",
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_workloads.py",
+    "tests/driver/io/test_total_limit.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-e87275": {
+   "evidence": "2026-12-25: profiles and every limit are enforced",
+   "paths": [
+    "tests/driver/core/test_profiles.py",
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_workloads.py",
+    "tests/driver/io/test_total_limit.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-2404f2": {
+   "evidence": "2026-12-25: profiles and every limit are enforced",
+   "paths": [
+    "tests/driver/core/test_profiles.py",
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_workloads.py",
+    "tests/driver/io/test_total_limit.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-cc277c": {
+   "evidence": "2026-12-25: profiles and every limit are enforced",
+   "paths": [
+    "tests/driver/core/test_profiles.py",
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_workloads.py",
+    "tests/driver/io/test_total_limit.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-c5ee1f": {
+   "evidence": "2026-12-25: owner-only socket or pipe (made through ctypes), signed requests, published schema",
+   "paths": [
+    "tests/driver/security/test_ipc_auth.py",
+    "tests/driver/core/test_transport.py",
+    "python/av_cli/schemas/driver-ipc-1.0.schema.json"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-2afdea": {
+   "evidence": "2026-12-25: owner-only socket or pipe (made through ctypes), signed requests, published schema",
+   "paths": [
+    "tests/driver/security/test_ipc_auth.py",
+    "tests/driver/core/test_transport.py",
+    "python/av_cli/schemas/driver-ipc-1.0.schema.json"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-6233f5": {
+   "evidence": "2026-12-25: owner-only socket or pipe (made through ctypes), signed requests, published schema",
+   "paths": [
+    "tests/driver/security/test_ipc_auth.py",
+    "tests/driver/core/test_transport.py",
+    "python/av_cli/schemas/driver-ipc-1.0.schema.json"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-fcca61": {
+   "evidence": "2026-12-25: owner-only socket or pipe (made through ctypes), signed requests, published schema",
+   "paths": [
+    "tests/driver/security/test_ipc_auth.py",
+    "tests/driver/core/test_transport.py",
+    "python/av_cli/schemas/driver-ipc-1.0.schema.json"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-4179a0": {
+   "evidence": "2026-12-25: every place knows the package; Main-only commands exit 27",
+   "paths": [
+    "tests/driver/core/test_packaging.py",
+    "tests/test_import_graph.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-ee4e69": {
+   "evidence": "2026-12-25: every place knows the package; Main-only commands exit 27",
+   "paths": [
+    "tests/driver/core/test_packaging.py",
+    "tests/test_import_graph.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-50c011": {
+   "evidence": "2026-12-25: excluding options are tested pair by pair",
+   "paths": [
+    "tests/driver/core/test_cmd_fs.py",
+    "tests/driver/core/test_cmd_fs_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-409782": {
+   "evidence": "2026-12-25: excluding options are tested pair by pair",
+   "paths": [
+    "tests/driver/core/test_cmd_fs.py",
+    "tests/driver/core/test_cmd_fs_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-8d2901": {
+   "evidence": "2026-12-25: excluding options are tested pair by pair",
+   "paths": [
+    "tests/driver/core/test_cmd_fs.py",
+    "tests/driver/core/test_cmd_fs_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-e20919": {
+   "evidence": "2026-12-25: excluding options are tested pair by pair",
+   "paths": [
+    "tests/driver/core/test_cmd_fs.py",
+    "tests/driver/core/test_cmd_fs_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-b58be3": {
+   "evidence": "2026-12-25: excluding options are tested pair by pair",
+   "paths": [
+    "tests/driver/core/test_cmd_fs.py",
+    "tests/driver/core/test_cmd_fs_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-0609a4": {
+   "evidence": "2026-12-25: excluding options are tested pair by pair",
+   "paths": [
+    "tests/driver/core/test_cmd_fs.py",
+    "tests/driver/core/test_cmd_fs_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-a87f4a": {
+   "evidence": "2026-12-25: excluding options are tested pair by pair",
+   "paths": [
+    "tests/driver/core/test_cmd_fs.py",
+    "tests/driver/core/test_cmd_fs_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-0b0a14": {
+   "evidence": "2026-12-25: install matrix, two users, stale secret, version skew, one winner",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/security/test_two_users.py",
+    "tests/driver/compatibility/test_versions.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-c85ce8": {
+   "evidence": "2026-12-25: each Core responsibility has its own tests",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_capabilities.py",
+    "tests/driver/core/test_doctor.py",
+    "tests/driver/io/test_scheduler_machine.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-93f569": {
+   "evidence": "2026-12-25: each Core responsibility has its own tests",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_capabilities.py",
+    "tests/driver/core/test_doctor.py",
+    "tests/driver/io/test_scheduler_machine.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-73864c": {
+   "evidence": "2026-12-25: each Core responsibility has its own tests",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_capabilities.py",
+    "tests/driver/core/test_doctor.py",
+    "tests/driver/io/test_scheduler_machine.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-05226f": {
+   "evidence": "2026-12-25: each Core responsibility has its own tests",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_capabilities.py",
+    "tests/driver/core/test_doctor.py",
+    "tests/driver/io/test_scheduler_machine.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-e95746": {
+   "evidence": "2026-12-25: each Core responsibility has its own tests",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_capabilities.py",
+    "tests/driver/core/test_doctor.py",
+    "tests/driver/io/test_scheduler_machine.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-39aa13": {
+   "evidence": "2026-12-25: each Core responsibility has its own tests",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_capabilities.py",
+    "tests/driver/core/test_doctor.py",
+    "tests/driver/io/test_scheduler_machine.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-a84c8f": {
+   "evidence": "2026-12-25: each Core responsibility has its own tests",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_capabilities.py",
+    "tests/driver/core/test_doctor.py",
+    "tests/driver/io/test_scheduler_machine.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-5c62d4": {
+   "evidence": "2026-12-25: each Core responsibility has its own tests",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_capabilities.py",
+    "tests/driver/core/test_doctor.py",
+    "tests/driver/io/test_scheduler_machine.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-28f54c": {
+   "evidence": "2026-12-25: each Core responsibility has its own tests",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_capabilities.py",
+    "tests/driver/core/test_doctor.py",
+    "tests/driver/io/test_scheduler_machine.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-f2e754": {
+   "evidence": "2026-12-25: each Core responsibility has its own tests",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_capabilities.py",
+    "tests/driver/core/test_doctor.py",
+    "tests/driver/io/test_scheduler_machine.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-8335b9": {
+   "evidence": "2026-12-25: not installed, inactive, active; starts only when needed and leaves nothing",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/performance/test_footprint.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-0b0d3f": {
+   "evidence": "2026-12-25: not installed, inactive, active; starts only when needed and leaves nothing",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/performance/test_footprint.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-a82637": {
+   "evidence": "2026-12-25: not installed, inactive, active; starts only when needed and leaves nothing",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/performance/test_footprint.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-3a564b": {
+   "evidence": "2026-12-25: not installed, inactive, active; starts only when needed and leaves nothing",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/performance/test_footprint.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-e4ee13": {
+   "evidence": "2026-12-25: not installed, inactive, active; starts only when needed and leaves nothing",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/performance/test_footprint.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-714833": {
+   "evidence": "2026-12-25: not installed, inactive, active; starts only when needed and leaves nothing",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/performance/test_footprint.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-2102c1": {
+   "evidence": "2026-12-25: not installed, inactive, active; starts only when needed and leaves nothing",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/performance/test_footprint.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-4503d2": {
+   "evidence": "2026-12-25: not installed, inactive, active; starts only when needed and leaves nothing",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/performance/test_footprint.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-16e0e6": {
+   "evidence": "2026-12-25: not installed, inactive, active; starts only when needed and leaves nothing",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/performance/test_footprint.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-0e7b8e": {
+   "evidence": "2026-12-25: not installed, inactive, active; starts only when needed and leaves nothing",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/performance/test_footprint.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-33ddb0": {
+   "evidence": "2026-12-25: normal user rights, own credentials for containers, and an explanation before raising them",
+   "paths": [
+    "tests/driver/security/test_privileges.py",
+    "tests/driver/container/test_runtime.py",
+    "tests/driver/core/test_cmd_driver.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-2080f0": {
+   "evidence": "2026-12-25: normal user rights, own credentials for containers, and an explanation before raising them",
+   "paths": [
+    "tests/driver/security/test_privileges.py",
+    "tests/driver/container/test_runtime.py",
+    "tests/driver/core/test_cmd_driver.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-fcdc4e": {
+   "evidence": "2026-12-25: normal user rights, own credentials for containers, and an explanation before raising them",
+   "paths": [
+    "tests/driver/security/test_privileges.py",
+    "tests/driver/container/test_runtime.py",
+    "tests/driver/core/test_cmd_driver.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-033c7f": {
+   "evidence": "2026-12-25: normal user rights, own credentials for containers, and an explanation before raising them",
+   "paths": [
+    "tests/driver/security/test_privileges.py",
+    "tests/driver/container/test_runtime.py",
+    "tests/driver/core/test_cmd_driver.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-0d4d47": {
+   "evidence": "2026-12-25: doctor names each of the seven problem classes",
+   "paths": [
+    "tests/driver/core/test_doctor.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-17e422": {
+   "evidence": "2026-12-25: doctor names each of the seven problem classes",
+   "paths": [
+    "tests/driver/core/test_doctor.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-82d0a6": {
+   "evidence": "2026-12-25: doctor names each of the seven problem classes",
+   "paths": [
+    "tests/driver/core/test_doctor.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-d70821": {
+   "evidence": "2026-12-25: doctor names each of the seven problem classes",
+   "paths": [
+    "tests/driver/core/test_doctor.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-95c6e6": {
+   "evidence": "2026-12-25: doctor names each of the seven problem classes",
+   "paths": [
+    "tests/driver/core/test_doctor.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-b1d5d4": {
+   "evidence": "2026-12-25: doctor names each of the seven problem classes",
+   "paths": [
+    "tests/driver/core/test_doctor.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-ab96cb": {
+   "evidence": "2026-12-25: doctor names each of the seven problem classes",
+   "paths": [
+    "tests/driver/core/test_doctor.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-9a4fbd": {
+   "evidence": "2026-12-25: av driver benchmark reports it",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-2ef728": {
+   "evidence": "2026-12-25: av driver benchmark reports it",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-b487e4": {
+   "evidence": "2026-12-25: av driver benchmark reports it",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-b5a77b": {
+   "evidence": "2026-12-25: av driver benchmark reports it",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-e8a43c": {
+   "evidence": "2026-12-25: av driver benchmark reports it",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-ff4fbc": {
+   "evidence": "2026-12-25: av driver benchmark reports it",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-3dcd4b": {
+   "evidence": "2026-12-25: av driver benchmark reports it",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-8b7909": {
+   "evidence": "2026-12-25: av driver benchmark reports it",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-878adb": {
+   "evidence": "2026-12-25: av driver benchmark reports it",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-f92a6c": {
+   "evidence": "2026-12-25: av driver benchmark reports it",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-505182": {
+   "evidence": "2026-12-25: av driver benchmark reports it",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-598c4d": {
+   "evidence": "2026-12-25: av driver benchmark reports it",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-403ec5": {
+   "evidence": "2026-12-25: av driver benchmark reports it",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-7832df": {
+   "evidence": "2026-12-25: FUSE, Dokany (instead of WinFsp, for its licence) and macFUSE or FUSE-T behind one adapter interface",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_macos_adapter.py",
+    "docs/driver/development/platform-adapters.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-cd6173": {
+   "evidence": "2026-12-25: FUSE, Dokany (instead of WinFsp, for its licence) and macFUSE or FUSE-T behind one adapter interface",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_macos_adapter.py",
+    "docs/driver/development/platform-adapters.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-2c6daa": {
+   "evidence": "2026-12-25: FUSE, Dokany (instead of WinFsp, for its licence) and macFUSE or FUSE-T behind one adapter interface",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_macos_adapter.py",
+    "docs/driver/development/platform-adapters.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-d4e682": {
+   "evidence": "2026-12-25: FUSE, Dokany (instead of WinFsp, for its licence) and macFUSE or FUSE-T behind one adapter interface",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_macos_adapter.py",
+    "docs/driver/development/platform-adapters.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-170b62": {
+   "evidence": "2026-12-25: FUSE, Dokany (instead of WinFsp, for its licence) and macFUSE or FUSE-T behind one adapter interface",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_macos_adapter.py",
+    "docs/driver/development/platform-adapters.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-bd04d1": {
+   "evidence": "2026-12-25: FUSE, Dokany (instead of WinFsp, for its licence) and macFUSE or FUSE-T behind one adapter interface",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_macos_adapter.py",
+    "docs/driver/development/platform-adapters.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-556bc3": {
+   "evidence": "2026-12-25: FUSE, Dokany (instead of WinFsp, for its licence) and macFUSE or FUSE-T behind one adapter interface",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_macos_adapter.py",
+    "docs/driver/development/platform-adapters.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-5f0c13": {
+   "evidence": "2026-12-25: the reasons for staying in user space; the kernel part is optional and separate",
+   "paths": [
+    "docs/driver/linux-kernel-module.md",
+    "tests/driver/kernel/test_kernel_runtime.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-0c2908": {
+   "evidence": "2026-12-25: the reasons for staying in user space; the kernel part is optional and separate",
+   "paths": [
+    "docs/driver/linux-kernel-module.md",
+    "tests/driver/kernel/test_kernel_runtime.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-9e8011": {
+   "evidence": "2026-12-25: the reasons for staying in user space; the kernel part is optional and separate",
+   "paths": [
+    "docs/driver/linux-kernel-module.md",
+    "tests/driver/kernel/test_kernel_runtime.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-1de034": {
+   "evidence": "2026-12-25: the reasons for staying in user space; the kernel part is optional and separate",
+   "paths": [
+    "docs/driver/linux-kernel-module.md",
+    "tests/driver/kernel/test_kernel_runtime.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-031366": {
+   "evidence": "2026-12-25: the reasons for staying in user space; the kernel part is optional and separate",
+   "paths": [
+    "docs/driver/linux-kernel-module.md",
+    "tests/driver/kernel/test_kernel_runtime.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP3-82269d": {
+   "evidence": "2026-12-25: the reasons for staying in user space; the kernel part is optional and separate",
+   "paths": [
+    "docs/driver/linux-kernel-module.md",
+    "tests/driver/kernel/test_kernel_runtime.py"
    ],
    "date": "2026-12-25"
   }

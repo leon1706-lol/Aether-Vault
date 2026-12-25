@@ -62,6 +62,9 @@ class ObjectService:
         self._batched: dict[str, Future[str]] = {}
         self._untaken: set[str] = set()
         self._batch_lock = threading.Lock()
+        # One reader at a time takes a piece from the local repository; the others find it in the cache.
+        self._taking: dict[str, threading.Lock] = {}
+        self._taking_lock = threading.Lock()
         cache.holders.append(self.close)
 
     def get(self, digest: str, size: int, cls: int = admission.FOREGROUND, timeout: float | None = None) -> Lease | Temporary:
@@ -132,16 +135,28 @@ class ObjectService:
         raw = getattr(self.engine.source, "raw_path_or_none", None)
         if raw is None:
             return False
-        started = time.monotonic()
+        with self._taking_lock:
+            lock = self._taking.setdefault(digest, threading.Lock())
+        waited = not lock.acquire(blocking=False)
+        if waited:
+            lock.acquire()
         try:
-            path = raw(digest)
-            if path is None:
+            if waited and self.cache.may_read(self.scope, digest):
+                return True
+            started = time.monotonic()
+            try:
+                path = raw(digest)
+                if path is None:
+                    return False
+                self.cache.adopt_local(path, digest, self.scope)
+            except (OSError, StorageError):  # gone meanwhile, or not to be read: the transfer path says what is wrong
                 return False
-            self.cache.adopt_local(path, digest, self.scope)
-        except (OSError, StorageError):  # gone meanwhile, or not to be read: the transfer path says what is wrong
-            return False
-        self.engine.note_local(digest, size, time.monotonic() - started)
-        return True
+            self.engine.note_local(digest, size, time.monotonic() - started)
+            return True
+        finally:
+            with self._taking_lock:
+                self._taking.pop(digest, None)
+            lock.release()
 
     def read(self, digest: str, size: int, offset: int, length: int) -> bytes:
         """`length` bytes of the object from `offset`, cut at its end. Small pieces are kept in memory after the first read."""

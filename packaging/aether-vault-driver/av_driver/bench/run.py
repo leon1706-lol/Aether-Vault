@@ -15,6 +15,7 @@ from typing import Any
 from av_sdk import storage
 
 from av_driver import api, driver_version
+from av_driver.bench import paths
 from av_driver.bench import workloads as w
 from av_driver.errors import DriverError
 from av_driver.public import Driver, Mount
@@ -42,9 +43,9 @@ class Mounting:
         self.repo, self.driver, self.path = repo, Driver.open(), ""
         self.used: list[dict[str, float]] = []  # one entry per runtime, read before it ends
 
-    def mount(self) -> float:
+    def mount(self, **options: Any) -> float:
         started = time.perf_counter()
-        self.path = self.driver.fs.mount(Mount(repo=str(self.repo), ref="main"))
+        self.path = self.driver.fs.mount(Mount(**{"repo": str(self.repo), "ref": "main", **options}))
         return (time.perf_counter() - started) * 1000
 
     def unmount(self) -> None:
@@ -134,9 +135,19 @@ def measure(base: Path, size: w.Size, runs: int, mounts: bool, say: Callable[[st
             mounting.sample()
             mounting.unmount()
             api.stop()
+    partial_reads = None
+    if mounts:
+        say("reading parts of the data: patterns, one tensor, one archive member")
+        paths.make_repository(base / "parts", size)
+        parts = Mounting(base / "parts")
+        try:
+            partial_reads = paths.measure(parts, size, runs, median_spread)
+        finally:
+            parts.unmount()
+            api.stop()
     bytes_of = {kind: sum((repo / n).stat().st_size for n in names_of(kind, names)) for kind in WORKLOADS}
     return {"version": 1, "driver": driver_version(), "machine": {"cpu": platform.processor(), "system": platform.platform()},
-            "quick": size == w.QUICK, "runs": runs, "seed": w.SEED, "mounts": mounts, "bytes": bytes_of,
+            "quick": size == w.QUICK, "paths": partial_reads, "runs": runs, "seed": w.SEED, "mounts": mounts, "bytes": bytes_of,
             "raw": {"seconds": raw, "first_byte_ms": first, "random_4k_ms": latency, "mount_ms": mount_ms, "files_per_s": readers},
             "throughput_mb_s": {kind: {way: median_spread([bytes_of[kind] / 1e6 / v for v in values])
                                        for way, values in by_way.items() if values} for kind, by_way in raw.items()},
@@ -171,8 +182,9 @@ def idle_overhead(repo: Path, runs: int) -> dict[str, dict[str, float]]:
     return found
 
 
-def benchmark(quick: bool = False, runs: int | None = None, say: Callable[[str], None] = lambda _text: None) -> dict[str, Any]:
-    size = w.QUICK if quick else w.FULL
+def benchmark(quick: bool = False, runs: int | None = None, say: Callable[[str], None] = lambda _text: None,
+              plan_data: bool = False) -> dict[str, Any]:
+    size = w.QUICK if quick else w.PLAN if plan_data else w.FULL
     with w.scratch() as base:
         mounts = any(api.filesystem_drivers().values())
         return measure(base, size, runs or (3 if quick else 10), mounts, say)

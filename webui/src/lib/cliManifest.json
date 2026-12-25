@@ -4101,6 +4101,15 @@
      "help": "Runs per measurement (default 10, quick 3)."
     },
     {
+     "name": "plan_data",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--plan-data",
+     "help": "The large data set: about 30 GiB of free disk and hours of time."
+    },
+    {
      "name": "save_json",
      "kind": "option",
      "type": "path",

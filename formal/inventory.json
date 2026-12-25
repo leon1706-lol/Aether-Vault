@@ -1392,6 +1392,13 @@
    "verify_receipt": "excluded:io",
    "why": "excluded:io"
   },
+  "av_driver.bench.paths": {
+   "make_repository": "excluded:io",
+   "measure": "excluded:io",
+   "one_tensor": "excluded:io",
+   "read_pattern": "excluded:io",
+   "write_gguf": "excluded:io"
+  },
   "av_driver.bench.report": {
    "_cell": "excluded:tested",
    "markdown": "excluded:tested",

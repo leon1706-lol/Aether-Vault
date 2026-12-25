@@ -1,6 +1,11 @@
 """Cache and engine together."""
 from __future__ import annotations
 
+import hashlib
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 
 from av_driver.cache.service import ObjectService
@@ -134,3 +139,31 @@ def test_large_pieces_are_read_from_the_file_without_being_held(parts):
     assert service.read(digest, len(big), 70_000, 100) == big[70_000:70_100] and memory.used == 0
     plain = ObjectService(cache, engine, "alice")  # no memory cache at all
     assert plain.read(digest, len(big), 5, 5) == big[5:10]
+
+
+def test_readers_that_miss_together_take_a_local_piece_once(parts, tmp_path):
+    source, cache, engine = parts
+    service = ObjectService(cache, engine, "alice")
+    data = b"local" * 1000
+    digest = hashlib.sha256(data).hexdigest()
+    (tmp_path / "raw").write_bytes(data)
+    entered, go, asked = threading.Event(), threading.Event(), []
+
+    def raw_path_or_none(_digest):
+        asked.append(_digest)
+        entered.set()
+        assert go.wait(10)
+        return tmp_path / "raw"
+
+    source.raw_path_or_none = raw_path_or_none
+    with ThreadPoolExecutor(4) as pool:
+        leases = [pool.submit(service.get, digest, len(data))]
+        assert entered.wait(10)
+        leases += [pool.submit(service.get, digest, len(data)) for _ in range(3)]
+        while service.misses < 4:  # every reader has found the cache empty
+            time.sleep(0.01)
+        go.set()
+        for future in leases:
+            with future.result(10) as lease:
+                assert lease.path.read_bytes() == data
+    assert asked == [digest] and engine.stats.snapshot()["bytes"] == len(data)

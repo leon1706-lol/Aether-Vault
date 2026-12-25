@@ -2244,6 +2244,7 @@ Usage: av driver benchmark [OPTIONS]
 Options:
   --quick               A small data set and 3 runs: a check, not a result to publish.
   --runs INTEGER RANGE  Runs per measurement (default 10, quick 3).  [x>=1]
+  --plan-data           The large data set: about 30 GiB of free disk and hours of time.
   --save-json FILE      Keep every raw value in this file.
   --markdown FILE       Write the tables to this file.
   --budgets FILE        Fail when a budget of this file is missed.
