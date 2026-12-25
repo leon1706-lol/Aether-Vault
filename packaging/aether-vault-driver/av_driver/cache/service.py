@@ -58,6 +58,10 @@ class ObjectService:
         # Objects larger than the whole cache budget: verified, kept for this reader alone and deleted on close.
         self._oversize: dict[str, Path] = {}
         self._oversize_lock = threading.Lock()
+        # Pieces asked for in batches: who to tell, and which of them no request has taken yet.
+        self._batched: dict[str, Future[str]] = {}
+        self._untaken: set[str] = set()
+        self._batch_lock = threading.Lock()
         cache.holders.append(self.close)
 
     def get(self, digest: str, size: int, cls: int = admission.FOREGROUND, timeout: float | None = None) -> Lease | Temporary:
@@ -70,7 +74,7 @@ class ObjectService:
             self.hits += 1
             return lease
         self.misses += 1
-        if not self._take_local(digest, size):
+        if not self._from_batch(digest, size, cls, timeout) and not self._take_local(digest, size):
             try:
                 path = self.engine.submit(digest, size, cls).result(timeout)
             except (DriverError, StorageError) as error:
@@ -81,6 +85,23 @@ class ObjectService:
         if lease is None:
             raise DriverError("integrity_failed", f"object {digest[:12]} could not be read back from the cache")
         return lease
+
+    def _from_batch(self, digest: str, size: int, cls: int, timeout: float | None) -> bool:
+        """One transfer for each piece: a reader joins the batch that is fetching it, or takes a piece still in line out of
+        it and fetches that one now. True when the piece has arrived this way."""
+        with self._batch_lock:
+            future = self._batched.get(digest)
+            if future is None:
+                return False
+            taken = digest in self._untaken
+            self._untaken.discard(digest)
+        if taken:
+            self._adopt_when_done(self.engine.submit(digest, size, cls), digest, future)
+        try:
+            future.result(timeout)
+        except (DriverError, StorageError):  # the ordinary way says what is wrong
+            return False
+        return True
 
     def _temporary(self, digest: str, size: int, cls: int, timeout: float | None) -> Temporary:
         with self._oversize_lock:
@@ -202,10 +223,19 @@ class ObjectService:
         from a registry are asked for in batches."""
         missing = {d: n for d, n in pieces.items() if n <= self.cache.budget and not self.cache.may_read(self.scope, d)}
         futures: list[Future[str]] = []
+        with self._batch_lock:
+            already = [self._batched[d] for d in missing if d in self._batched]
+            missing = {d: n for d, n in missing.items() if d not in self._batched}
+        futures.extend(already)
         small = {d: n for d, n in missing.items() if n <= transfers.SMALL_PIECE}
         if len(small) >= transfers.BATCH_FROM and hasattr(self.engine.source, "download_objects_batch") \
                 and self.engine.source.capabilities().batch_download:
             waiting: dict[str, Future[str]] = {d: Future() for d in small}
+            with self._batch_lock:
+                self._batched.update(waiting)
+                self._untaken.update(waiting)
+            for digest, future in waiting.items():
+                future.add_done_callback(lambda _f, d=digest: self._batch_over(d))
             threading.Thread(target=self._batches, args=(small, waiting, cls), daemon=True, name="av-driver-batch").start()
             futures.extend(waiting.values())
             missing = {d: n for d, n in missing.items() if d not in small}
@@ -226,10 +256,19 @@ class ObjectService:
 
         inner.add_done_callback(done)
 
+    def _batch_over(self, digest: str) -> None:
+        with self._batch_lock:
+            self._batched.pop(digest, None)
+            self._untaken.discard(digest)
+
     def _batches(self, small: Mapping[str, int], waiting: Mapping[str, Future[str]], cls: int) -> None:
         digests = list(small)
         for start in range(0, len(digests), transfers.BATCH_FILES):
-            group = {d: small[d] for d in digests[start:start + transfers.BATCH_FILES]}
+            with self._batch_lock:
+                group = {d: small[d] for d in digests[start:start + transfers.BATCH_FILES] if d in self._untaken}
+                self._untaken.difference_update(group)
+            if not group:
+                continue
             try:
                 got = transfers.fetch_batch(self.engine.source, group, self.cache.partial_dir(), self.engine.limiter)
             except BaseException as exc:  # the batch as a whole: every piece of it is told why

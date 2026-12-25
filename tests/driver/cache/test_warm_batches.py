@@ -87,3 +87,43 @@ def test_a_piece_the_cache_cannot_take_says_so_on_its_own_future(area, monkeypat
     for future in service.warm(pieces):
         with pytest.raises(OSError, match="no space"):
             future.result(20)
+
+
+def test_a_reader_joins_the_batch_in_flight_or_takes_a_piece_out_of_line(area):
+    import threading
+
+    cache, service, source, pieces = area
+    started, go = threading.Event(), threading.Event()
+    fetch = source.download_objects_batch
+
+    def slow(items):
+        started.set()
+        go.wait(20)
+        return fetch(items)
+
+    source.download_objects_batch = slow
+    futures = service.warm(pieces)
+    assert started.wait(20)
+    digests = list(pieces)
+    assert len(service.warm(pieces)) == 25  # a second warm-up asks for nothing again
+    assert service.read(digests[-1], pieces[digests[-1]], 0, 5) == b"piece"  # still in line: fetched at once
+    joined = []
+    reader = threading.Thread(target=lambda: joined.append(service.read(digests[0], pieces[digests[0]], 0, 5)))
+    reader.start()
+    go.set()
+    reader.join(20)
+    for future in futures:
+        future.result(20)
+    assert joined == [b"piece"] and [d for d, _ in source.reads] == [digests[-1]] and sum(source.batches) == 24
+    assert not service._batched and not service._untaken
+
+
+def test_a_reader_of_a_failed_batch_asks_again_itself(area):
+    cache, service, source, pieces = area
+    digest = next(iter(pieces))
+    from concurrent.futures import Future
+
+    failed: Future = Future()
+    failed.set_exception(StorageError("validation", "broken"))
+    service._batched[digest] = failed
+    assert service.read(digest, pieces[digest], 0, 5) == b"piece"
