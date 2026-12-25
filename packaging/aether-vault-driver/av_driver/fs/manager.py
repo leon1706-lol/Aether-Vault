@@ -285,6 +285,8 @@ class MountManager:
             raise DriverError("driver_required", "no filesystem driver is installed. Install it with: av driver install --filesystem")
         if mode != "read-only" and not getattr(adapter, "writable", True):
             raise DriverError("mount_failed", f"{adapter.name} mounts are read-only: use the default adapter for an overlay")
+        if adapter.name == "kernel":
+            safemode.require("kernel", "the kernel path")
         with self._lock:
             if any(m.record["path"] == path or (spec.get("name") and m.record.get("name") == spec["name"]) for m in self._mounted.values()):
                 raise DriverError("name_conflict", f"{spec.get('name') or path} is already mounted")
@@ -487,7 +489,7 @@ class MountManager:
 
     def _kernel_filter(self, mounted: Mounted) -> None:
         """Windows with avfltr.sys loaded: files of a complete, read-only version open straight from their copies."""
-        connection = kernel_windows.Filter.connect()
+        connection = kernel_windows.Filter.connect() if safemode.allows("kernel") else None
         if connection is None:
             return
         try:

@@ -76,6 +76,15 @@ def battery_free(supplies: Path) -> bool:
     return not mains or any(mains)
 
 
+def from_neighbour(project_id: str, digest: str) -> Path | None:
+    """A verified copy from a paired computer, when sharing is in use."""
+    from av_driver.peer import source
+
+    if not source.active():
+        return None
+    return source._neighbours.fetch(project_id, digest, source.scratch())
+
+
 def run_pass(cache: Any = None, roots: list[str] | None = None, throttle: float = DUTY,
              cancelled: Callable[[], bool] | None = None, sleep: Callable[[float], None] = time.sleep) -> dict[str, Any]:
     """One full check. `throttle` is the share of the time spent working (1 = as fast as possible, for a pass asked for)."""
@@ -104,7 +113,13 @@ def run_pass(cache: Any = None, roots: list[str] | None = None, throttle: float 
         users = repository.object_users(damaged) if damaged else {}
         for digest in damaged:
             spare = [cache.path_of(digest)] if cache is not None else []
+            borrowed = None  # this computer's copy first, then a paired one, then the registry
+            if not any(held.is_file() and storage.verify_file(held, digest) for held in spare):
+                borrowed = from_neighbour(repository.project_id, digest)
+                spare += [borrowed] if borrowed else []
             found = repository.repair_object(digest, spare)
+            if borrowed:
+                borrowed.unlink(missing_ok=True)
             report["repaired" if found else "lost"].append({"repository": str(root), "object": digest, "used_by": users.get(digest, [])})
     report["complete"] = True
     _save(last_pass=int(time.time()), report=report)

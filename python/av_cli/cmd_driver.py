@@ -599,7 +599,7 @@ def driver_explorer() -> None:
 
 @driver_explorer.command("install")
 def driver_explorer_install() -> None:
-    """Add "Mount this version", "Show differences" and "Unmount" to folders."""
+    """Add "Mount this version", "Show differences" and "Unmount" to folders, and "Where did this come from?" to files."""
     data = _guard(lambda: require_driver().explorer("install"))
     _show(data, "driver explorer install", [f"Added {len(data['entries'])} menu entries. On Windows 11 they are under 'Show more options'."])
 
@@ -612,7 +612,7 @@ def driver_explorer_remove() -> None:
 
 
 @driver_explorer.command("run")
-@click.argument("action", type=click.Choice(["mount", "differences", "unmount"]))
+@click.argument("action", type=click.Choice(["mount", "differences", "origin", "unmount"]))
 @click.argument("path", type=click.Path(path_type=str))
 def driver_explorer_run(action: str, path: str) -> None:
     """What a menu entry runs. It waits for Enter, so that the window can be read."""
@@ -624,6 +624,11 @@ def driver_explorer_run(action: str, path: str) -> None:
             os.makedirs(view, exist_ok=True)
             data = _guard(lambda: api.mount(view, repo_root=target, repo=target))
             _show(data, "driver explorer run", [f"Mounted {target} at {view}"])
+        elif action == "origin":
+            from .cmd_fs import provenance_lines
+
+            found = _guard(lambda: api.provenance(target))
+            _show(found, "driver explorer run", provenance_lines(found))
         elif action == "differences":
             changes = _guard(lambda: api.overlay_diff(target))
             lines = [f"{kind}: {name}" for kind, names in changes.items() for name in names]

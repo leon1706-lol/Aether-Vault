@@ -8,6 +8,7 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
+from av_driver.core import safemode
 from av_driver.core.files import driver_home
 from av_driver.errors import DriverError
 from av_driver.peer import client, identity, server, source
@@ -61,7 +62,8 @@ class Nodes(client.Neighbours):
 def around(objects: storage.ObjectSource, repository: object, commit: str,
            env: Mapping[str, str] = os.environ) -> storage.ObjectSource:
     """`objects` with the other nodes in front, when this runs in a cluster for a workload."""
-    if not env.get(SERVICE) or not isinstance(repository, storage.RemoteRepository) or repository.workload_credential() is None:
+    if not env.get(SERVICE) or not isinstance(repository, storage.RemoteRepository) or repository.workload_credential() is None \
+            or not safemode.allows("peer"):
         return objects
     nodes = Nodes(env[SERVICE], int(env.get(PORT) or DEFAULT_PORT), repository.workload_credential, commit, env)
     return source.Neighbourly(objects, repository.project_id, nodes)

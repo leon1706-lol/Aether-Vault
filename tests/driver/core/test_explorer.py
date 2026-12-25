@@ -36,10 +36,10 @@ def test_install_and_remove_on_this_platform():
 def test_the_other_file_managers(monkeypatch, platform):
     monkeypatch.setattr(explorer.sys, "platform", platform)
     made = explorer.install()
-    assert len(made) == 3
+    assert len(made) == 4
     text = "".join(p.read_text(encoding="utf-8") for p in explorer.Path.home().rglob("*") if p.is_file())
     assert "explorer run mount" in text and "Show differences" in text + " ".join(made)
-    assert explorer.remove() == 3 and explorer.remove() == 0
+    assert explorer.remove() == 4 and explorer.remove() == 0
 
 
 def test_the_windows_command_passes_the_path_as_one_argument():
@@ -54,11 +54,11 @@ def test_the_windows_command_passes_the_path_as_one_argument():
 
 def test_off_takes_them_away_and_on_brings_them_back(monkeypatch):
     runner = CliRunner()
-    assert "3 menu entries" in runner.invoke(main.cli, ["driver", "explorer", "install"]).output
+    assert "4 menu entries" in runner.invoke(main.cli, ["driver", "explorer", "install"]).output
     api.switch_off()
     assert explorer.remove(forget=False) == 0
     api.switch_on()
-    assert explorer.remove(forget=False) == 3
+    assert explorer.remove(forget=False) == 4
     api.uninstall()
     assert not explorer.wanted()
     assert "Removed" in runner.invoke(main.cli, ["driver", "explorer", "remove"]).output
@@ -79,3 +79,11 @@ def test_what_the_entries_run(monkeypatch, tmp_path):
     assert "Unmounted" in runner.invoke(main.cli, ["driver", "explorer", "run", "unmount", str(folder)]).output
     monkeypatch.setattr(api, "overlay_diff", lambda target: {"added": [], "modified": [], "removed": []})
     assert "Nothing changed" in runner.invoke(main.cli, ["driver", "explorer", "run", "differences", str(folder)]).output
+
+
+def test_asking_a_file_where_it_came_from(monkeypatch, tmp_path):
+    found = {"file": "a.txt", "commit": "c" * 64, "changed": False, "pieces": [{"name": "", "digest": "d" * 64, "size": 3, "state": "not read yet", "verified_at": None}]}
+    monkeypatch.setattr(api, "provenance", lambda path: found)
+    shown = CliRunner().invoke(main.cli, ["driver", "explorer", "run", "origin", str(tmp_path / "a.txt")])
+    assert "a.txt of commit cccccccccccc" in shown.output and "not read yet" in shown.output
+    assert explorer.targets("origin") != explorer.targets("mount") and "public.item" in explorer.workflow("origin")[0]

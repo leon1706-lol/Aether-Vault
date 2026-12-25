@@ -4838,7 +4838,7 @@
     "explorer",
     "install"
    ],
-   "help": "Add \"Mount this version\", \"Show differences\" and \"Unmount\" to folders.",
+   "help": "Add \"Mount this version\", \"Show differences\" and \"Unmount\" to folders, and \"Where did this come from?\" to files.",
    "params": [],
    "destructive": false,
    "bridge": true,
@@ -4877,6 +4877,7 @@
      "choices": [
       "mount",
       "differences",
+      "origin",
       "unmount"
      ]
     },

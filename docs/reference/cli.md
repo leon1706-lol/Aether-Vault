@@ -2572,7 +2572,7 @@ Options:
   --help  Show this message and exit.
 
 Commands:
-  install  Add "Mount this version", "Show differences" and "Unmount" to folders.
+  install  Add "Mount this version", "Show differences" and "Unmount" to folders, and "Where...
   remove   Take the entries away again.
   run      What a menu entry runs.
 ```
@@ -2584,7 +2584,8 @@ Edition: AV Lite
 ```text
 Usage: av driver explorer install [OPTIONS]
 
-  Add "Mount this version", "Show differences" and "Unmount" to folders.
+  Add "Mount this version", "Show differences" and "Unmount" to folders, and "Where did this come
+  from?" to files.
 
 Options:
   --help  Show this message and exit.
@@ -2608,7 +2609,7 @@ Options:
 Edition: AV Lite
 
 ```text
-Usage: av driver explorer run [OPTIONS] {mount|differences|unmount} PATH
+Usage: av driver explorer run [OPTIONS] {mount|differences|origin|unmount} PATH
 
   What a menu entry runs. It waits for Enter, so that the window can be read.
 

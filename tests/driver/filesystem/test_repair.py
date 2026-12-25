@@ -126,3 +126,20 @@ def test_the_commands(repository):  # noqa: F811
     out = json.loads(runner.invoke(main.cli, ["--output", "json", "driver", "repair", "status"]).output)
     assert out["data"]["report"]["lost"]
     assert os.path.exists(repair.path())
+
+
+def test_a_paired_computer_is_asked_before_the_registry(repository, tmp_path, monkeypatch):  # noqa: F811
+    from av_driver.core import state
+    from av_driver.peer import source
+
+    root, _ = repository
+    digest, original = damage(root)
+    held = tmp_path / "from-a-neighbour"
+    held.write_bytes(original)
+    asked = []
+    assert repair.from_neighbour("p", digest) is None  # nothing paired
+    state.enable(["peer"])
+    monkeypatch.setattr(source, "active", lambda: True)
+    monkeypatch.setattr(source._neighbours, "fetch", lambda project, wanted, folder: asked.append(wanted) or held)
+    report = repair.run_pass(roots=[str(root)], throttle=1.0)
+    assert asked == [digest] and [r["object"] for r in report["repaired"]] == [digest] and not held.exists()

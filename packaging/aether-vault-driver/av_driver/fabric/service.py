@@ -9,6 +9,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
+from av_driver.core import safemode
 from av_driver.core import state as state_mod
 from av_driver.errors import DriverError
 from av_driver.fabric import client, group
@@ -149,7 +150,7 @@ class Host:
 
     def wanted(self) -> str | None:
         current = state_mod.load()
-        if "fabric" not in current["modules"] or not state_mod.may_start(current):
+        if "fabric" not in current["modules"] or not state_mod.may_start(current) or not safemode.allows("fabric"):
             return None
         joined = group.load()
         return joined["listen"] if joined else None

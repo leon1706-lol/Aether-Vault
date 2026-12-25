@@ -5,7 +5,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
-from av_driver.core import state
+from av_driver.core import safemode, state
 from av_driver.core.files import driver_home
 from av_driver.peer import client, store
 from av_sdk.storage import CancelToken, Capabilities, ObjectSource
@@ -15,7 +15,7 @@ _neighbours = client.Neighbours()
 
 def active() -> bool:
     current = state.load()
-    return "peer" in current["modules"] and state.may_start(current) and bool(store.load()["peers"])
+    return "peer" in current["modules"] and state.may_start(current) and safemode.allows("peer") and bool(store.load()["peers"])
 
 
 def scratch() -> Path:

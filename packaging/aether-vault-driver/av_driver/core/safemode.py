@@ -30,6 +30,11 @@ def active() -> bool:
     return bool(_load().get("safe"))
 
 
+def allows(part: str) -> bool:
+    """Whether an optional part may run now; for parts that step aside quietly instead of refusing."""
+    return rule.allowed(part, active())
+
+
 def require(part: str, what: str) -> None:
     """Refuses an optional part while safe mode is on."""
     if not rule.allowed(part, active()):

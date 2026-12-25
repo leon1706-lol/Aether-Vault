@@ -13,7 +13,7 @@ from collections.abc import Callable, Iterable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
-from av_driver.core import metrics
+from av_driver.core import metrics, safemode
 from av_driver.accel import backend, dlpack, pipeline, twins
 from av_driver.data.gguf import open_gguf
 from av_driver.data.safetensors import MAX_HEADER, WIDTHS, open_tensors
@@ -41,7 +41,7 @@ def _named(device: str) -> tuple[str, str]:
     kind, _, number = device.partition(":")
     wanted = os.environ.get("AV_DRIVER_GPU", "").lower()
     if kind in ("cuda", "hip"):
-        kind = "cpu" if wanted == "off" else wanted if wanted in ("cuda", "hip") else kind
+        kind = "cpu" if wanted == "off" or not safemode.allows("gpu") else wanted if wanted in ("cuda", "hip") else kind
     return kind, number
 
 

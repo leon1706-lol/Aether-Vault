@@ -12,10 +12,20 @@ from pathlib import Path
 
 from av_driver.core.files import atomic_write_json, driver_home, read_versioned
 
-ACTIONS = {"mount": "Mount this version", "differences": "Show differences", "unmount": "Unmount this version"}
+ACTIONS = {"mount": "Mount this version", "differences": "Show differences", "origin": "Where did this come from?",
+           "unmount": "Unmount this version"}
 PREFIX = "AetherVault."
 CLASSES = r"Software\Classes"
-TARGETS = (r"Directory\shell",)
+OF_A_FILE = "origin"  # the one entry offered on files; the others are for folders
+
+
+def targets(action: str) -> str:
+    return r"*\shell" if action == OF_A_FILE else r"Directory\shell"
+
+
+def file_name(action: str) -> str:
+    """The menu title as a file name: Windows allows no question mark."""
+    return ACTIONS[action].rstrip("?")
 
 
 def command(action: str) -> list[str]:
@@ -54,11 +64,12 @@ def script(action: str) -> str:
 def workflow(action: str) -> tuple[str, str]:
     """(Info.plist, document.wflow) of a Finder service that hands the selected folder to the command as one argument."""
     title = ACTIONS[action]
+    offered = "public.item" if action == OF_A_FILE else "public.folder"
     run = " ".join(shlex.quote(part) for part in command(action))
     info = ('<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict><key>NSServices</key><array><dict>'
             f"<key>NSMenuItem</key><dict><key>default</key><string>{title}</string></dict>"
             "<key>NSMessage</key><string>runWorkflowAsService</string>"
-            "<key>NSSendFileTypes</key><array><string>public.folder</string></array></dict></array></dict></plist>\n")
+            f"<key>NSSendFileTypes</key><array><string>{offered}</string></array></dict></array></dict></plist>\n")
     script_text = f'for f in "$@"; do {run} "$f"; done'.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     document = ('<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict><key>actions</key><array><dict><key>action</key><dict>'
                 "<key>BundleIdentifier</key><string>com.apple.RunShellScript</string><key>ActionParameters</key><dict>"
@@ -79,17 +90,16 @@ def _create() -> list[str]:
     if sys.platform == "win32":  # pragma: no cover - the combined run is on Linux; the Driver tests cover it on Windows
         import winreg
 
-        for target in TARGETS:
-            for action, title in ACTIONS.items():
-                key_path = f"{CLASSES}\\{target}\\{PREFIX}{action}"
-                with winreg.CreateKey(winreg.HKEY_CURRENT_USER, key_path) as key:
-                    winreg.SetValueEx(key, None, 0, winreg.REG_SZ, f"Aether-Vault: {title}")
-                with winreg.CreateKey(winreg.HKEY_CURRENT_USER, key_path + r"\command") as key:
-                    winreg.SetValueEx(key, None, 0, winreg.REG_SZ, windows_command(action))
-                made.append(f"HKCU\\{key_path}")
-    elif sys.platform == "darwin":
         for action, title in ACTIONS.items():
-            contents = services_dir() / f"Aether-Vault {title}.workflow" / "Contents"
+            key_path = f"{CLASSES}\\{targets(action)}\\{PREFIX}{action}"
+            with winreg.CreateKey(winreg.HKEY_CURRENT_USER, key_path) as key:
+                winreg.SetValueEx(key, None, 0, winreg.REG_SZ, f"Aether-Vault: {title}")
+            with winreg.CreateKey(winreg.HKEY_CURRENT_USER, key_path + r"\command") as key:
+                winreg.SetValueEx(key, None, 0, winreg.REG_SZ, windows_command(action))
+            made.append(f"HKCU\\{key_path}")
+    elif sys.platform == "darwin":
+        for action in ACTIONS:
+            contents = services_dir() / f"Aether-Vault {file_name(action)}.workflow" / "Contents"
             contents.mkdir(parents=True, exist_ok=True)
             info, document = workflow(action)
             (contents / "Info.plist").write_text(info, encoding="utf-8")
@@ -97,8 +107,8 @@ def _create() -> list[str]:
             made.append(str(contents.parent))
     else:
         nautilus_dir().mkdir(parents=True, exist_ok=True)
-        for action, title in ACTIONS.items():
-            path = nautilus_dir() / title
+        for action in ACTIONS:
+            path = nautilus_dir() / file_name(action)
             path.write_text(script(action), encoding="utf-8", newline="\n")
             path.chmod(0o755)
             made.append(str(path))
@@ -113,18 +123,17 @@ def remove(forget: bool = True) -> int:
     if sys.platform == "win32":  # pragma: no cover - the combined run is on Linux; the Driver tests cover it on Windows
         import winreg
 
-        for target in TARGETS:
-            for action in ACTIONS:
-                key_path = f"{CLASSES}\\{target}\\{PREFIX}{action}"
-                for sub in (key_path + r"\command", key_path):
-                    try:
-                        winreg.DeleteKey(winreg.HKEY_CURRENT_USER, sub)
-                        count += sub == key_path
-                    except FileNotFoundError:
-                        pass
+        for action in ACTIONS:
+            key_path = f"{CLASSES}\\{targets(action)}\\{PREFIX}{action}"
+            for sub in (key_path + r"\command", key_path):
+                try:
+                    winreg.DeleteKey(winreg.HKEY_CURRENT_USER, sub)
+                    count += sub == key_path
+                except FileNotFoundError:
+                    pass
     elif sys.platform == "darwin":
-        for title in ACTIONS.values():
-            bundle = services_dir() / f"Aether-Vault {title}.workflow"
+        for action in ACTIONS:
+            bundle = services_dir() / f"Aether-Vault {file_name(action)}.workflow"
             if bundle.is_dir():
                 shutil.rmtree(bundle)
                 count += 1

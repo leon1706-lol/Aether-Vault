@@ -31,6 +31,23 @@
     "deploy/helm/av-csi/templates/peers.yaml"
    ],
    "date": "2026-12-24"
+  },
+  "WP9C": {
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)",
+   "paths": [
+    "tests/driver/core/test_watchdog_main.py",
+    "tests/driver/core/test_safemode.py",
+    "tests/driver/core/test_safe_mode_parts.py",
+    "tests/driver/filesystem/test_repair.py",
+    "tests/driver/filesystem/test_restore_points.py",
+    "tests/driver/core/test_explorer.py",
+    "tests/driver/filesystem/test_why.py",
+    "packaging/aether-vault-driver/av_driver/core/safemode.py",
+    "packaging/aether-vault-driver/av_driver/fs/repair.py",
+    "packaging/aether-vault-driver/av_driver/core/explorer.py",
+    "packaging/aether-vault-driver/av_driver/fs/why.py"
+   ],
+   "date": "2026-12-25"
   }
  },
  "rows": [
@@ -2356,7 +2373,8 @@
    ],
    "text": "**Watchdog and safe mode.**",
    "id": "WP9C-35d712",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -2365,7 +2383,8 @@
    ],
    "text": "A very small helper process exists only while something is mounted. It checks that the runtime answers. If the runtime hangs or dies, it records the state, releases the mounts and ends open reads with an error, so Explorer and programs do not freeze. Goal: within 10 seconds.",
    "id": "WP9C-241387",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -2374,7 +2393,8 @@
    ],
    "text": "Three crashes in ten minutes start safe mode: read-only mounts, CPU only, no GPU, kernel driver, peers, fabric, learning or write-back. `status` and the app show the reason and the log. Only the user leaves safe mode. Overlay changes and unsent write-back data stay safe.",
    "id": "WP9C-5ed245",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -2383,7 +2403,8 @@
    ],
    "text": "**Self-repair.** When the PC is idle and on mains power, the Driver re-checks its cache and local repository objects, slowly and within its I/O budget. Damaged cache entries are replaced. Damaged repository objects are fetched again from the registry or a paired PC through the existing `sync.ensure_objects_local` path; the damaged file is moved to quarantine, not deleted. What cannot be saved is r",
    "id": "WP9C-dc637f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -2392,7 +2413,8 @@
    ],
    "text": "**Restore points.** Editable folders (overlay, checkpoints, write-back) get a restore point every 10 minutes if something changed, and before every commit, discard or restore. Keeps 24 by default within a size limit, using copy-on-write files where the disk supports it. Restoring first saves the present state. They are local and never become commits by themselves.",
    "id": "WP9C-ab0d1d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -2401,7 +2423,8 @@
    ],
    "text": "**Explorer menu and \"why is this slow?\"**",
    "id": "WP9C-d5e090",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -2410,7 +2433,8 @@
    ],
    "text": "Opt-in, per user, without admin rights, removed on uninstall: \"Mount this version\", \"Show differences\", \"Where did this come from?\", \"Unmount\". Classic Windows registry entries, so on Windows 11 they sit under \"Show more options\"; the top-level menu needs a signed app package. Equivalent actions for the Linux file manager (GNOME) and macOS Finder, the latter as preview.",
    "id": "WP9C-0db214",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -2419,7 +2443,8 @@
    ],
    "text": "`av fs why FILE` explains the last slow reads in plain words with times: waiting for the network, checking, decompressing, disk, or the program itself, plus one suggestion. Uses the existing trace; no permanent cost.",
    "id": "WP9C-a4e0aa",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -2428,7 +2453,8 @@
    ],
    "text": "**Gate:** kill and freeze the runtime 100 times under load on Windows and Linux; no stuck folder, no lost change.",
    "id": "WP9C-953aa5",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",

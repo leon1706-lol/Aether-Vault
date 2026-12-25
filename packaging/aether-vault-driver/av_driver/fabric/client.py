@@ -10,6 +10,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
+from av_driver.core import safemode
 from av_driver.core import state as state_mod
 from av_driver.core.files import driver_home
 from av_driver.errors import DriverError
@@ -253,6 +254,6 @@ class Shared(source.Neighbourly):
 def around(objects: storage.ObjectSource, project: str, commit: str) -> storage.ObjectSource:
     """`objects` with the group in front, when the fabric module is on and this computer is in a group."""
     current = state_mod.load()
-    if "fabric" not in current["modules"] or not state_mod.may_start(current) or group.load() is None:
+    if "fabric" not in current["modules"] or not state_mod.may_start(current) or not safemode.allows("fabric") or group.load() is None:
         return objects
     return Shared(objects, project, commit)

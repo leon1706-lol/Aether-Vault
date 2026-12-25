@@ -375,6 +375,10 @@ def fs_provenance(file: str) -> None:
     """Show which commit and pieces a mounted file came from, and which were verified."""
     api = require_driver()
     data = _guard(lambda: api.provenance(file))
+    _show(data, "fs provenance", provenance_lines(data))
+
+
+def provenance_lines(data: dict) -> list[str]:
     lines = [f"{data['file']} of commit {data['commit'][:12]}"]
     if data.get("changed"):
         lines.append("Changed in this folder: these bytes are not part of the commit.")
@@ -382,7 +386,7 @@ def fs_provenance(file: str) -> None:
               for p in data["pieces"][:50]]
     if len(data["pieces"]) > 50:
         lines.append(f"  and {len(data['pieces']) - 50} more pieces (--output json lists all)")
-    _show(data, "fs provenance", lines)
+    return lines
 
 
 @fs.group("restore-point")

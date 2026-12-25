@@ -13,6 +13,15 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 322. Safe mode left optional parts running
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** After three crashes only editable mounts, hot copies, read-ahead and learning stopped; the graphics card, the kernel path, paired computers and the group cache kept running. Self-repair skipped paired computers, and the Explorer menu lacked "Where did this come from?".
+
+**Fix:** Every optional part asks `safemode.allows`, repair borrows a verified copy from a paired computer before the registry, and files have the menu entry.
+
+**Verification:** `tests/driver/core/test_safe_mode_parts.py`, `tests/driver/filesystem/test_repair.py`, `tests/driver/core/test_explorer.py`.
+
 ### 321. Mounted folders read far slower than they should
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
 

@@ -7,7 +7,7 @@ import subprocess
 import sys
 import time
 
-from av_driver.core import state
+from av_driver.core import safemode, state
 from av_driver.errors import DriverError
 from av_driver.peer import client, server, store
 from av_driver.rules import pairing
@@ -41,7 +41,7 @@ def paused_for(address: str) -> bool:
 def wanted() -> str | None:
     """The address to listen on, or None when nothing needs a listener."""
     current = state.load()
-    if "peer" not in current["modules"] or not state.may_start(current):
+    if "peer" not in current["modules"] or not state.may_start(current) or not safemode.allows("peer"):
         return None
     data = store.load()
     open_code = any(pairing.usable(int(time.time()), c["expires"], False) for c in data["codes"])
