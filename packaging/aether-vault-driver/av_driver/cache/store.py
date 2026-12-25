@@ -319,6 +319,12 @@ class Cache:
             self._db.execute("delete from grants where scope=?", (scope,))
             self._db.settle()
 
+    def revoke_remote(self) -> None:
+        """A sign-out or lock: every reader of a registry loses every right. Readers of local repositories keep theirs."""
+        with self._lock:
+            self._db.execute("delete from grants where scope like 'remote:%'")
+            self._db.settle()
+
     def may_read(self, scope: str, digest: str) -> bool:
         rows = self._db.execute("select scope,digest,expires from grants where scope=? and digest=?", (scope, digest)).fetchall()
         return grants.allowed(rows, scope, digest, int(self._clock()))

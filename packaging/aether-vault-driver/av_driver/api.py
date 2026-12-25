@@ -248,6 +248,16 @@ def hardware(tune: bool = False) -> dict[str, Any]:
             "tuned": bool(tuning.get("choices")), "choices": tuning.get("choices", {})}
 
 
+def forget_rights() -> None:
+    """A sign-out or lock: cached registry data needs a fresh proof of the right to read it."""
+    root = driver_home() / "cache"
+    cache = Cache(root, budget_bytes=1 << 62)  # no budget: nothing is dropped, only rights
+    try:
+        cache.revoke_remote()
+    finally:
+        cache.close()
+
+
 def open_cache() -> Cache:
     """The disk cache with the configured budget, free-space floor and verification mode."""
     config = config_mod.load()

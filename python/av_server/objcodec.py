@@ -13,7 +13,6 @@ import hashlib
 import os
 import secrets
 from collections import deque
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import BinaryIO, Callable, Iterator
 
@@ -133,6 +132,8 @@ def encode_stream(src: BinaryIO, raw_len: int, dst: BinaryIO, stride: int, level
         for block in blocks():
             dst.write(frame(block))
     else:
+        from concurrent.futures import ThreadPoolExecutor  # here, so that `av status` does not pay for it
+
         with ThreadPoolExecutor(workers) as pool:
             waiting: deque = deque()
             for block in blocks():

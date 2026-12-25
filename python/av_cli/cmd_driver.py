@@ -4,6 +4,7 @@ All click definitions live here so that help, docs and the CLI manifest are the 
 installed; the logic is imported lazily from `av_driver`."""
 import importlib.util
 import os
+from pathlib import Path
 import subprocess
 import sys
 
@@ -16,6 +17,19 @@ PIP_COMMAND = 'pip install "aether-vault-lite[driver]"'
 
 def driver_installed() -> bool:
     return importlib.util.find_spec("av_driver") is not None
+
+
+def forget_cached_rights() -> None:
+    """After a sign-out, lock or account removal: AV Driver's cache asks for proof again. Never blocks that command."""
+    home = os.environ.get("AV_DRIVER_HOME") or str(Path.home() / ".aether-vault" / "driver")
+    if not os.path.isfile(os.path.join(home, "cache", "index.sqlite")) or not driver_installed():
+        return
+    try:
+        from av_driver import api
+
+        api.forget_rights()
+    except Exception as exc:  # a broken cache must not keep someone signed in
+        click.echo(f"warning: AV Driver's cached rights could not be dropped: {exc}", err=True)
 
 
 def require_driver():

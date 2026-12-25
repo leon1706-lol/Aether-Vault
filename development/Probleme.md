@@ -13,6 +13,22 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 332. An object larger than the cache could not be read
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** A piece bigger than the whole cache budget failed with `disk_full`, although the disk had room.
+**Fix:** It is downloaded and verified into a temporary file of that reader, deleted on close and not counted.
+**Verification:** `tests/driver/cache/test_oversize.py`.
+
+### 331. A sign-out, a lock or a refused credential did not end cached rights
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** `Cache.revoke` had no caller, so cached registry data stayed readable for the grant's seven days.
+**Fix:** A 401/403 during a fetch revokes that reader; `logout`, `account lock` and `account remove` revoke every registry reader.
+**Verification:** `tests/driver/security/test_rights_end.py`.
+
 ### 330. A fresh install reported AV Driver as "not installed"
 
 **Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-25)

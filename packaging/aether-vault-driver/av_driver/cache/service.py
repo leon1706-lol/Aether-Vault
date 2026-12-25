@@ -1,6 +1,8 @@
 """Cache and transfer engine together: ask for an object, get a lease on verified bytes."""
 from __future__ import annotations
 
+import os
+import shutil
 import threading
 import time
 from collections import OrderedDict
@@ -18,6 +20,23 @@ from av_sdk.storage import StorageError
 
 
 KEPT_OPEN = 16
+REFUSALS = ("auth_failed", "account_locked", "tenant_denied", "scope_denied")
+
+
+class Temporary:
+    """Like a `Lease`, for an object that is larger than the cache: the file belongs to the service that downloaded it."""
+
+    def __init__(self, digest: str, path: Path) -> None:
+        self.digest, self.path = digest, path
+
+    def close(self) -> None:
+        pass  # the service deletes the file when it is closed
+
+    def __enter__(self) -> "Temporary":
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
 
 
 class ObjectService:
@@ -35,23 +54,56 @@ class ObjectService:
         # the file every time. Not with `verify=always`, which hashes the object each time it is opened.
         self._open: OrderedDict[str, tuple[Lease, BinaryIO, threading.Lock]] = OrderedDict()
         self._open_lock = threading.Lock()
+        # Objects larger than the whole cache budget: verified, kept for this reader alone and deleted on close.
+        self._oversize: dict[str, Path] = {}
+        self._oversize_lock = threading.Lock()
         cache.holders.append(self.close)
 
-    def get(self, digest: str, size: int, cls: int = admission.FOREGROUND, timeout: float | None = None) -> Lease:
+    def get(self, digest: str, size: int, cls: int = admission.FOREGROUND, timeout: float | None = None) -> Lease | Temporary:
         """A lease on the verified object: from the cache when this scope may read it, otherwise downloaded first (the download
         with this scope's own credential is what proves its right). `know` skips the download for bytes another scope cached."""
+        if size > self.cache.budget:
+            return self._temporary(digest, size, cls, timeout)
         lease = self.cache.open(self.scope, digest)
         if lease is not None:
             self.hits += 1
             return lease
         self.misses += 1
         if not self._take_local(digest, size):
-            path = self.engine.submit(digest, size, cls).result(timeout)
+            try:
+                path = self.engine.submit(digest, size, cls).result(timeout)
+            except (DriverError, StorageError) as error:
+                self._refused(error)
+                raise
             self.cache.adopt(path, digest, self.scope, move=True)
         lease = self.cache.open(self.scope, digest)
         if lease is None:
             raise DriverError("integrity_failed", f"object {digest[:12]} could not be read back from the cache")
         return lease
+
+    def _temporary(self, digest: str, size: int, cls: int, timeout: float | None) -> Temporary:
+        with self._oversize_lock:
+            path = self._oversize.get(digest)
+            if path is None or not path.is_file():
+                if shutil.disk_usage(self.cache.root).free - size < self.cache.min_free:
+                    raise DriverError("disk_full", f"no room on disk for an object of {size} bytes")
+                self.misses += 1
+                try:
+                    got = self.engine.submit(digest, size, cls).result(timeout)
+                except (DriverError, StorageError) as error:
+                    self._refused(error)
+                    raise
+                path = got.with_name(f"{digest}.own-{os.getpid()}-{id(self)}")
+                got.replace(path)
+                self._oversize[digest] = path
+            else:
+                self.hits += 1
+            return Temporary(digest, path)
+
+    def _refused(self, error: BaseException) -> None:
+        """The registry no longer accepts this reader's credential: what it was granted earlier goes too."""
+        if getattr(error, "code", "") in REFUSALS:
+            self.cache.revoke(self.scope)
 
     def _take_local(self, digest: str, size: int) -> bool:
         """An object that lies as raw bytes in a local repository needs no transfer."""
@@ -136,13 +188,20 @@ class ObjectService:
             kept, self._open = list(self._open.values()), OrderedDict()
         for each in kept:
             self._shut(*each)
+        with self._oversize_lock:
+            large, self._oversize = list(self._oversize.values()), {}
+        for path in large:
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:  # Windows: still open somewhere; the sweep of `partial` removes it later
+                pass
 
     def warm(self, pieces: Mapping[str, int], cls: int = admission.WARM) -> list[Future[str]]:
         """Starts downloads without waiting; each completed one is adopted into the cache by its callback."""
         futures: list[Future[str]] = []
         for digest, size in pieces.items():
-            if self.cache.may_read(self.scope, digest):
-                continue
+            if size > self.cache.budget or self.cache.may_read(self.scope, digest):
+                continue  # larger than the cache: fetched when it is read
             inner = self.engine.submit(digest, size, cls)
             outer: Future[str] = Future()
 
@@ -151,6 +210,7 @@ class ObjectService:
                     self.cache.adopt(f.result(), digest, self.scope, move=True)
                     outer.set_result(digest)
                 except BaseException as exc:
+                    self._refused(exc)
                     outer.set_exception(exc)
 
             inner.add_done_callback(done)

@@ -1339,6 +1339,7 @@
    "fabric_status": "excluded:tested",
    "fabric_token": "excluded:tested",
    "filesystem_drivers": "excluded:io",
+   "forget_rights": "excluded:tested",
    "hardware": "excluded:tested",
    "hint": "excluded:tested",
    "inspect_file": "excluded:tested",
