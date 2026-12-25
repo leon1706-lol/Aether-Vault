@@ -579,3 +579,16 @@ def test_another_av_holding_the_repository_lock_blocks_no_read_and_loses_no_chan
         if other.poll() is None:
             other.kill()
         manager.unmount_all()
+
+
+def test_hundreds_of_repositories_can_be_mounted_at_once(home, repo, tmp_path_factory):
+    base = tmp_path_factory.mktemp("repos")
+    manager = MountManager(FakeAdapter(), wait=30)
+    for number in range(200):
+        root = base / f"r{number}"
+        shutil.copytree(repo, root)
+        manager.mount(spec(home, root, name=f"r{number}"))
+    try:
+        assert manager.count() == 200 and len({r["repo"] for r in manager_mod.read_records()}) == 200
+    finally:
+        manager.unmount_all()

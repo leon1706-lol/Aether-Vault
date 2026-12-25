@@ -3,6 +3,7 @@ only the right bytes are served to somebody allowed to have them, and nothing th
 from __future__ import annotations
 
 import hashlib
+import os
 import shutil
 import tempfile
 from pathlib import Path
@@ -12,6 +13,7 @@ from hypothesis import strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, initialize, invariant, rule
 
 from av_driver.cache.store import Cache
+from av_driver.core import trace
 from av_driver.errors import DriverError
 
 SCOPES = st.sampled_from(["ann", "bob"])
@@ -31,6 +33,8 @@ class CacheMachine(RuleBasedStateMachine):
     @initialize()
     def start(self):
         self.base = Path(tempfile.mkdtemp(prefix="av-cache-machine-"))
+        self.record, self.before = self.base / "trace", os.environ.get(trace.VARIABLE)
+        os.environ[trace.VARIABLE] = str(self.record)  # every step is replayed against the proven rule at the end
         self.cache = self.new_cache()
         self.grants: set[tuple[str, str]] = set()
         self.pins: set[str] = set()
@@ -45,7 +49,12 @@ class CacheMachine(RuleBasedStateMachine):
             for lease in self.leases:
                 lease.close()
             self.cache.close()
+            os.environ.pop(trace.VARIABLE)
+            if self.before is not None:
+                os.environ[trace.VARIABLE] = self.before
+            wrong = trace.check(self.record.read_text(encoding="utf-8").splitlines()) if self.record.exists() else []
             shutil.rmtree(self.base, ignore_errors=True)
+            assert not wrong, wrong
 
     def present(self) -> set[str]:
         return {path.parent.name + path.name for path in (self.base / "cache" / "objects").glob("*/*")}
