@@ -4209,7 +4209,8 @@
    ],
    "text": "| GPU decoding, GPU checksums | each compared with all CPU cores; the faster one becomes the default here |",
    "id": "WP17-45bb7b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: measured: processor default for checksums; the card ungroups faster but stays off because bytes are verified on the processor before use"
   },
   {
    "source": "plan",
@@ -4218,7 +4219,8 @@
    ],
    "text": "| Version switch on the GPU | time proportional to the changed layers |",
    "id": "WP17-21450f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: RTX 5080: switch 37 ms against 431 ms full, save pause 3-6 ms, load 86 ms against 275 ms"
   },
   {
    "source": "plan",
@@ -4227,7 +4229,8 @@
    ],
    "text": "| Saving from the GPU | training pauses only for the copy on the card |",
    "id": "WP17-977115",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: RTX 5080: switch 37 ms against 431 ms full, save pause 3-6 ms, load 86 ms against 275 ms"
   },
   {
    "source": "plan",
@@ -4236,7 +4239,8 @@
    ],
    "text": "| Checkpoint → RTX 5080 | faster than `safetensors.torch.load_file` on the same data |",
    "id": "WP17-3eb189",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: RTX 5080: switch 37 ms against 431 ms full, save pause 3-6 ms, load 86 ms against 275 ms"
   },
   {
    "source": "plan",
@@ -4245,7 +4249,8 @@
    ],
    "text": "| Cold remote read of some layers | time and bytes proportional to those layers, not the file |",
    "id": "WP17-f20a31",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: two of sixteen tensors over a 20 MB/s remote fetched 16.8 of 67.1 MB"
   },
   {
    "source": "plan",
@@ -6243,7 +6248,8 @@
    ],
    "text": "| PC sharing opens a network port | Off by default, pinned certificates, own security review in WP17 |",
    "id": "WP17-b35c49",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: off by default, pinned certificates; review of the sharing server found and fixed Probleme #349"
   },
   {
    "source": "plan",
@@ -16337,6 +16343,53 @@
     ".github/workflows/driver-nightly.yml",
     ".github/workflows/fuzz.yml",
     ".github/workflows/tests.yml"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-45bb7b": {
+   "evidence": "2026-12-25: measured: processor default for checksums; the card ungroups faster but stays off because bytes are verified on the processor before use",
+   "paths": [
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-21450f": {
+   "evidence": "2026-12-25: RTX 5080: switch 37 ms against 431 ms full, save pause 3-6 ms, load 86 ms against 275 ms",
+   "paths": [
+    "development/BENCHMARKS-driver.md",
+    "tests/driver/accel/test_pipeline.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-977115": {
+   "evidence": "2026-12-25: RTX 5080: switch 37 ms against 431 ms full, save pause 3-6 ms, load 86 ms against 275 ms",
+   "paths": [
+    "development/BENCHMARKS-driver.md",
+    "tests/driver/accel/test_pipeline.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-3eb189": {
+   "evidence": "2026-12-25: RTX 5080: switch 37 ms against 431 ms full, save pause 3-6 ms, load 86 ms against 275 ms",
+   "paths": [
+    "development/BENCHMARKS-driver.md",
+    "tests/driver/accel/test_pipeline.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-f20a31": {
+   "evidence": "2026-12-25: two of sixteen tensors over a 20 MB/s remote fetched 16.8 of 67.1 MB",
+   "paths": [
+    "development/BENCHMARKS-driver.md",
+    "tests/driver/cache/test_ranged.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-b35c49": {
+   "evidence": "2026-12-25: off by default, pinned certificates; review of the sharing server found and fixed Probleme #349",
+   "paths": [
+    "tests/driver/peer/test_peer.py",
+    "development/Probleme.md"
    ],
    "date": "2026-12-25"
   }
