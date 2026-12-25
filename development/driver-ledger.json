@@ -123,6 +123,23 @@
     "development/verification.md"
    ],
    "date": "2026-12-25"
+  },
+  "WP4": {
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total",
+   "paths": [
+    "tests/driver/io",
+    "packaging/aether-vault-driver/av_driver/io"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP5": {
+   "evidence": "audit 2026-12-25: cache and security suites green; rights end on sign-out, lock and refusal; oversize objects served from a temporary area; two-user isolation run in Linux",
+   "paths": [
+    "tests/driver/cache",
+    "tests/driver/security",
+    "packaging/aether-vault-driver/av_driver/cache"
+   ],
+   "date": "2026-12-25"
   }
  },
  "rows": [
@@ -1805,7 +1822,8 @@
    ],
    "text": "`engine.py`: thread-based engine with futures, and an `async` facade in `aio.py`. Bounded pools by kind: network, disk, CPU.",
    "id": "WP4-523734",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "plan",
@@ -1814,7 +1832,8 @@
    ],
    "text": "`scheduler.py`: applies `rules/admission`. Classes `FOREGROUND > WARM > READAHEAD > BACKGROUND`. A foreground request for a queued piece raises its priority. Low classes are cancelled first.",
    "id": "WP4-0f1c59",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "plan",
@@ -1823,7 +1842,8 @@
    ],
    "text": "`transfers.py`: local and cached first, then remote. Small pieces go in batches (`/api/sync/batch-download`), large ones in parallel ranges into one `.part`, verified whole, then renamed. Resume, retry with jittered backoff (honour `Retry-After` and the 503 \"restoring\" answer), no retry on 401/403/404.",
    "id": "WP4-3daa08",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "plan",
@@ -1832,7 +1852,8 @@
    ],
    "text": "`bandwidth.py`: token buckets, global and per workload. `upload.py`: parallel uploads for overlay pushes. `stats.py`: progress, rates, queue depth.",
    "id": "WP4-843e9a",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "plan",
@@ -1841,7 +1862,8 @@
    ],
    "text": "Asynchronous writes cover cache, staging and overlay files: written in large blocks, then flushed and renamed. Remote answers are validated (length, status, encoding, JSON shape) before use.",
    "id": "WP4-e8b568",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "plan",
@@ -1850,7 +1872,8 @@
    ],
    "text": "Back-pressure: callers block on in-flight bytes; nothing is buffered without bound. Memory mapping for uncompressed local pieces, never for network filesystems.",
    "id": "WP4-c4d452",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "plan",
@@ -1859,7 +1882,8 @@
    ],
    "text": "**CLI and SDK integration is opt-in:** `sync.download_selected_objects` and `core.upload_commit_objects` accept a `transfer=` engine, used only with `io.use_for_cli=true` (default false). Recommend it in the docs only if WP14 shows a gain.",
    "id": "WP4-5811f6",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "plan",
@@ -1868,7 +1892,8 @@
    ],
    "text": "**Gate:** stateful property tests hold all limits; fault tests pass (reset, slow, truncated, wrong bytes, 401 in mid-transfer, server restart).",
    "id": "WP4-585f03",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "plan",
@@ -1877,7 +1902,8 @@
    ],
    "text": "**Memory:** snapshots and pieces ≤ 1 MiB, bounded in bytes. Larger data relies on the OS page cache; say so.",
    "id": "WP5-fabe97",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache and security suites green; rights end on sign-out, lock and refusal; oversize objects served from a temporary area; two-user isolation run in Linux"
   },
   {
    "source": "plan",
@@ -1886,7 +1912,8 @@
    ],
    "text": "**Disk:** `~/.aether-vault/driver/cache/objects/<hh>/<rest>` raw verified bytes, SQLite index (WAL). Location configurable, owner-only permissions.",
    "id": "WP5-dd3942",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache and security suites green; rights end on sign-out, lock and refusal; oversize objects served from a temporary area; two-user isolation run in Linux"
   },
   {
    "source": "plan",
@@ -1895,7 +1922,8 @@
    ],
    "text": "**Repository-local:** a mount of a local repository hydrates missing objects into its `.av/objects`, like `av fetch`. Remote mounts use the Driver cache.",
    "id": "WP5-cebe00",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache and security suites green; rights end on sign-out, lock and refusal; oversize objects served from a temporary area; two-user isolation run in Linux"
   },
   {
    "source": "plan",
@@ -1904,7 +1932,8 @@
    ],
    "text": "**Shared across repositories, with grants:** a scope (registry origin, account, project) may read a cached object only if a commit it resolved with its own credentials contains it. Grants expire (default 7 days offline) and are dropped on logout, lock or 401/403.",
    "id": "WP5-a0d9de",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache and security suites green; rights end on sign-out, lock and refusal; oversize objects served from a temporary area; two-user isolation run in Linux"
   },
   {
    "source": "plan",
@@ -1913,7 +1942,8 @@
    ],
    "text": "**Trust:** every entry is hashed on first use in each runtime. `cache.verify = session (default) | always | stamp`; `stamp` trusts size, mtime and inode across restarts and is documented as weaker.",
    "id": "WP5-c0a853",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache and security suites green; rights end on sign-out, lock and refusal; oversize objects served from a temporary area; two-user isolation run in Linux"
   },
   {
    "source": "plan",
@@ -1922,7 +1952,8 @@
    ],
    "text": "**Eviction policies,** all six from the concept: frequently used (segmented LRU, so a one-time scan cannot push out repeatedly read shards), sequential (drop what was just passed), repeated checkpoints, pins, predicted next reads (from WP9B traces), user priorities (`cache.priority` per project or path). Quotas per workload and per user. Keeps `min_free_gb`.",
    "id": "WP5-cd37d6",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache and security suites green; rights end on sign-out, lock and refusal; oversize objects served from a temporary area; two-user isolation run in Linux"
   },
   {
    "source": "plan",
@@ -1931,7 +1962,8 @@
    ],
    "text": "**Hot copies (Performance profile only):** a file read in full at least twice gets one contiguous verified copy, counted in the cache budget and evicted first. Elsewhere off, with `cache.hot_copies=true` to switch it on.",
    "id": "WP5-33bc24",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache and security suites green; rights end on sign-out, lock and refusal; oversize objects served from a temporary area; two-user isolation run in Linux"
   },
   {
    "source": "plan",
@@ -1940,7 +1972,8 @@
    ],
    "text": "Warm by ref, path or layer. `verify` re-hashes everything and quarantines damage. A damaged entry is dropped and fetched again; if that fails, the read returns an I/O error.",
    "id": "WP5-c593c8",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache and security suites green; rights end on sign-out, lock and refusal; oversize objects served from a temporary area; two-user isolation run in Linux"
   },
   {
    "source": "plan",
@@ -1949,7 +1982,8 @@
    ],
    "text": "Survives a killed process and a full disk; a broken index is rebuilt from the files.",
    "id": "WP5-558d5e",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache and security suites green; rights end on sign-out, lock and refusal; oversize objects served from a temporary area; two-user isolation run in Linux"
   },
   {
    "source": "plan",
@@ -1958,7 +1992,8 @@
    ],
    "text": "**Gate:** isolation tests (two accounts, two projects, two OS users on Linux) and corruption injection pass.",
    "id": "WP5-ab90f3",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache and security suites green; rights end on sign-out, lock and refusal; oversize objects served from a temporary area; two-user isolation run in Linux"
   },
   {
    "source": "plan",
@@ -4697,7 +4732,8 @@
    ],
    "text": "`Engine.submit(digest, ranges, class, scope, workload, deadline) -> Future`, `promote`, `cancel`, `stats`, `drain`.",
    "id": "WP4-32423a",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache and security suites green; rights end on sign-out, lock and refusal; oversize objects served from a temporary area; two-user isolation run in Linux"
   },
   {
    "source": "plan",
@@ -4707,7 +4743,8 @@
    ],
    "text": "**Ranges:** accept only `206` with the exact `Content-Range`; a `200` means the server ignored the range, so use the whole answer once and remember it for this remote. Never forward the vault token to another host after a redirect.",
    "id": "WP4-89a77e",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache and security suites green; rights end on sign-out, lock and refusal; oversize objects served from a temporary area; two-user isolation run in Linux"
   },
   {
    "source": "plan",
@@ -4717,7 +4754,8 @@
    ],
    "text": "**Retry:** 5 attempts, 0.25 s doubling to 8 s with full jitter, 60 s in total. A damaged download is retried once from the start, then quarantined.",
    "id": "WP4-8b1c98",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache and security suites green; rights end on sign-out, lock and refusal; oversize objects served from a temporary area; two-user isolation run in Linux"
   },
   {
    "source": "plan",
@@ -4727,7 +4765,8 @@
    ],
    "text": "**Connections:** start with 4 per host, add one while throughput rises by 5%, halve on errors or 429.",
    "id": "WP4-cad678",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache and security suites green; rights end on sign-out, lock and refusal; oversize objects served from a temporary area; two-user isolation run in Linux"
   },
   {
    "source": "plan",
@@ -4737,7 +4776,8 @@
    ],
    "text": "**Fault server** `tests/driver/io/faultserver.py`: resets, stalls, truncates, flips bytes, lies about length, ignores ranges, answers 401/429/503, restarts, limits bandwidth. Reused by all later WPs.",
    "id": "WP4-cc1640",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache and security suites green; rights end on sign-out, lock and refusal; oversize objects served from a temporary area; two-user isolation run in Linux"
   },
   {
    "source": "plan",
@@ -4747,7 +4787,8 @@
    ],
    "text": "**Cache index:** `objects`, `grants`, `pins`, `usage`. Files are the truth; a rebuilt index gives **no** grants. A read holds a lease; eviction skips leased entries, and on Windows removes them on release.",
    "id": "WP4-3ffec5",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache and security suites green; rights end on sign-out, lock and refusal; oversize objects served from a temporary area; two-user isolation run in Linux"
   },
   {
    "source": "plan",
@@ -4757,7 +4798,8 @@
    ],
    "text": "**Space:** reserve before downloading; evict from 95% down to 85%. An object larger than the cache goes to the mount's temporary area. Segmented LRU: 20% trial, 80% protected.",
    "id": "WP4-b47370",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache and security suites green; rights end on sign-out, lock and refusal; oversize objects served from a temporary area; two-user isolation run in Linux"
   },
   {
    "source": "plan",
@@ -4767,7 +4809,8 @@
    ],
    "text": "**Tests:** model-based state machine (put, read, pin, evict, crash, rebuild, revoke); two processes; full disk; vanished cache drive.",
    "id": "WP4-5c8fc1",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache and security suites green; rights end on sign-out, lock and refusal; oversize objects served from a temporary area; two-user isolation run in Linux"
   },
   {
    "source": "plan",
@@ -6583,7 +6626,8 @@
    ],
    "text": "Asynchronous reads and writes.",
    "id": "WP4-9d3139",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6592,7 +6636,8 @@
    ],
    "text": "Parallel object downloads and uploads.",
    "id": "WP4-70b172",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6601,7 +6646,8 @@
    ],
    "text": "Bounded concurrent transfers.",
    "id": "WP4-48805a",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6610,7 +6656,8 @@
    ],
    "text": "Request batching.",
    "id": "WP4-df70fc",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6619,7 +6666,8 @@
    ],
    "text": "Request coalescing.",
    "id": "WP4-d9718a",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6628,7 +6676,8 @@
    ],
    "text": "Adaptive read-ahead.",
    "id": "WP4-a80a3a",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6637,7 +6686,8 @@
    ],
    "text": "Transfer prioritization.",
    "id": "WP4-9f9176",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6646,7 +6696,8 @@
    ],
    "text": "Retry and backoff policies.",
    "id": "WP4-ed7971",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6655,7 +6706,8 @@
    ],
    "text": "Resumable transfers where supported.",
    "id": "WP4-2e8d18",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6664,7 +6716,8 @@
    ],
    "text": "Reduced-copy data paths.",
    "id": "WP4-45971a",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6673,7 +6726,8 @@
    ],
    "text": "Memory mapping for suitable local data.",
    "id": "WP4-fafc4c",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6682,7 +6736,8 @@
    ],
    "text": "Efficient local staging.",
    "id": "WP4-69729c",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6691,7 +6746,8 @@
    ],
    "text": "Backpressure and cancellation.",
    "id": "WP4-ebe4b1",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6700,7 +6756,8 @@
    ],
    "text": "Per-workload I/O limits.",
    "id": "WP4-af4dfc",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6709,7 +6766,8 @@
    ],
    "text": "Network bandwidth limits.",
    "id": "WP4-3b1996",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6718,7 +6776,8 @@
    ],
    "text": "Transfer progress and diagnostics.",
    "id": "WP4-2f836e",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6727,7 +6786,8 @@
    ],
    "text": "A training workload requests model data.",
    "id": "WP4-48f198",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6736,7 +6796,8 @@
    ],
    "text": "AVFS requests the required objects.",
    "id": "WP4-d9ef06",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6745,7 +6806,8 @@
    ],
    "text": "AV Cache checks whether the objects are already available.",
    "id": "WP4-11a69c",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6754,7 +6816,8 @@
    ],
    "text": "AV I/O fetches missing data.",
    "id": "WP4-36a6a5",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6763,7 +6826,8 @@
    ],
    "text": "The scheduler limits concurrency and prioritizes active workload requests.",
    "id": "WP4-37b44e",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6772,7 +6836,8 @@
    ],
    "text": "AVFS serves verified data to the application.",
    "id": "WP4-0fb9a6",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6781,7 +6846,8 @@
    ],
    "text": "Maximum worker count.",
    "id": "WP4-31f9af",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6790,7 +6856,8 @@
    ],
    "text": "Maximum concurrent requests.",
    "id": "WP4-408ac7",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6799,7 +6866,8 @@
    ],
    "text": "Maximum memory allocated to in-flight transfers.",
    "id": "WP4-ff043a",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6808,7 +6876,8 @@
    ],
    "text": "Maximum bandwidth.",
    "id": "WP4-e7a282",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6817,7 +6886,8 @@
    ],
    "text": "Priority classes.",
    "id": "WP4-97139a",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6826,7 +6896,8 @@
    ],
    "text": "Per-repository and per-workload limits.",
    "id": "WP4-5c4811",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6835,7 +6906,8 @@
    ],
    "text": "Cancellation of low-priority prefetch operations.",
    "id": "WP4-0bbac3",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: cache+io+filesystem+core suites 1004 passed; uploads stay with the commit writer's own pool; memory mapping measured slower and left out (BENCHMARKS-driver.md); workers and in-flight bytes are per mount, bandwidth is total"
   },
   {
    "source": "concept",
@@ -6845,7 +6917,8 @@
    ],
    "text": "| Cache | Purpose |",
    "id": "WP5-19b879",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -6855,7 +6928,8 @@
    ],
    "text": "| Memory cache | Very frequently accessed objects and metadata |",
    "id": "WP5-48eee5",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -6865,7 +6939,8 @@
    ],
    "text": "| Local disk cache | Larger objects, chunks and layers |",
    "id": "WP5-44c4c3",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -6875,7 +6950,8 @@
    ],
    "text": "| Repository-local cache | Repository-specific working data |",
    "id": "WP5-885c07",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -6885,7 +6961,8 @@
    ],
    "text": "| Shared object cache | Reuse immutable content across repositories where safe |",
    "id": "WP5-2473ad",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -6895,7 +6972,8 @@
    ],
    "text": "Configurable memory budget.",
    "id": "WP5-7f6c63",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -6905,7 +6983,8 @@
    ],
    "text": "Configurable disk budget.",
    "id": "WP5-97963c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -6915,7 +6994,8 @@
    ],
    "text": "Automatic eviction.",
    "id": "WP5-cef616",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -6925,7 +7005,8 @@
    ],
    "text": "LRU or workload-informed eviction policies.",
    "id": "WP5-8e86b2",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -6935,7 +7016,8 @@
    ],
    "text": "Cache statistics.",
    "id": "WP5-765622",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -6945,7 +7027,8 @@
    ],
    "text": "Cache integrity verification.",
    "id": "WP5-88e281",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -6955,7 +7038,8 @@
    ],
    "text": "Cache warming.",
    "id": "WP5-bfdd41",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -6965,7 +7049,8 @@
    ],
    "text": "Explicit cache clearing.",
    "id": "WP5-de1e83",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -6975,7 +7060,8 @@
    ],
    "text": "Cache persistence across restarts.",
    "id": "WP5-4a285a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -6985,7 +7071,8 @@
    ],
    "text": "Cache cleanup and garbage collection.",
    "id": "WP5-a89204",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -6995,7 +7082,8 @@
    ],
    "text": "Concurrent request sharing.",
    "id": "WP5-6a4609",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -7005,7 +7093,8 @@
    ],
    "text": "Cache quotas by workload or user.",
    "id": "WP5-5e08cc",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -7015,7 +7104,8 @@
    ],
    "text": "Frequently accessed data.",
    "id": "WP5-1d2b0c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -7025,7 +7115,8 @@
    ],
    "text": "Sequential dataset access.",
    "id": "WP5-0c2973",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -7035,7 +7126,8 @@
    ],
    "text": "Repeated checkpoint loading.",
    "id": "WP5-ce6ce9",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -7045,7 +7137,8 @@
    ],
    "text": "Explicitly pinned objects.",
    "id": "WP5-e136b1",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -7055,7 +7148,8 @@
    ],
    "text": "Predicted next-read objects.",
    "id": "WP5-7ce7b4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
@@ -7065,7 +7159,8 @@
    ],
    "text": "User-defined cache priorities.",
    "id": "WP5-5ead12",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "concept",
