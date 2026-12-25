@@ -635,3 +635,20 @@ def test_paths_and_plain_http_are_refused():
         storage.check_transport("http://example.com", "token")
     storage.allow_insecure("http://registry.in-cluster.invalid")
     storage.check_transport("http://registry.in-cluster.invalid", "token")
+
+def test_a_batch_download_is_used_only_where_the_registry_offers_it():
+    class Client:
+        fail = False
+
+        def download_objects_batch(self, items):
+            if self.fail:
+                raise RuntimeError("boom")
+            return set(items)
+
+    client = Client()
+    assert storage.RemoteObjects(client, {}).download_objects_batch({"a" * 64: Path("x")}) == set()
+    offered = storage.RemoteObjects(client, {"batch_download": True})
+    assert offered.download_objects_batch({"a" * 64: Path("x")}) == {"a" * 64}
+    client.fail = True
+    with pytest.raises(storage.StorageError, match="boom"):
+        offered.download_objects_batch({"a" * 64: Path("x")})

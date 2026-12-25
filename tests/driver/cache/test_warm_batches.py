@@ -76,3 +76,14 @@ def test_a_refused_batch_fails_every_piece_of_it(area):
     for future in service.warm(pieces):
         with pytest.raises(StorageError):
             future.result(20)
+
+def test_a_piece_the_cache_cannot_take_says_so_on_its_own_future(area, monkeypatch):
+    cache, service, _, pieces = area
+
+    def full(*_, **__):
+        raise OSError("no space left")
+
+    monkeypatch.setattr(cache, "adopt", full)
+    for future in service.warm(pieces):
+        with pytest.raises(OSError, match="no space"):
+            future.result(20)
