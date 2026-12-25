@@ -383,7 +383,9 @@ def driver_fs_inspect(path: str, repo: str, ref: str | None) -> None:
     api = require_driver()
     version = ref or ("main" if repo.startswith("remote://") else "HEAD")
     data = _with_repository(repo, lambda repository, _scope: api.inspect_file(repository, path, version))
-    _show(data, "driver fs inspect", [f"{data['path']}: {data['kind']}, {data['size']} bytes in {data['pieces']} piece(s).",
+    packed = data["compressed_pieces"]
+    _show(data, "driver fs inspect", [f"{data['path']}: {data['kind']}, {data['size']} bytes in {data['pieces']} piece(s)"
+                                     + (f", {packed} of them stored compressed." if packed else "."),
                                      f"A read downloads {data['partial_access']}."])
 
 

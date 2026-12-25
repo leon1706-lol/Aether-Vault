@@ -403,8 +403,12 @@ def inspect_file(repository: Any, path: str, ref: str = "HEAD") -> dict[str, Any
         access = "only the 1 MiB blocks a read touches"
     else:
         access = "the whole file before the first byte"
+    packed = None  # a registry does not say how it stores its objects
+    raw = getattr(repository.objects, "raw_path_or_none", None)
+    if raw is not None:
+        packed = sum(1 for piece in entry.pieces if repository.objects.has(piece.digest) and raw(piece.digest) is None)
     return {"path": path, "commit": snapshot.commit, "size": entry.size, "type": entry.type, "kind": entry.kind,
-            "pieces": len(entry.pieces), "block_checksums": bool(entry.blocks),
+            "pieces": len(entry.pieces), "block_checksums": bool(entry.blocks), "compressed_pieces": packed,
             "partial_access": access}
 
 

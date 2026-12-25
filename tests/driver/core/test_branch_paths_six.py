@@ -310,3 +310,17 @@ def test_the_card_connection_comes_from_the_vendors_tool():
 
     assert disk.pcie_links(missing) == [] and isinstance(disk.pcie_links(), list)
     assert subprocess.run  # the real one is only called, never replaced
+
+
+def test_inspect_counts_the_pieces_stored_compressed(tmp_path):
+    from types import SimpleNamespace
+
+    from av_driver import api
+
+    entry = SimpleNamespace(kind="chunked", size=3, type="file", blocks=None,
+                            pieces=[SimpleNamespace(digest=d) for d in ("packed", "plain", "gone")])
+    snapshot = SimpleNamespace(files={"f": entry}, commit="c" * 64)
+    local = SimpleNamespace(has=lambda d: d != "gone", raw_path_or_none=lambda d: None if d != "plain" else tmp_path)
+    assert api.inspect_file(SimpleNamespace(resolve=lambda ref: snapshot, objects=local), "f")["compressed_pieces"] == 1
+    registry = SimpleNamespace(resolve=lambda ref: snapshot, objects=SimpleNamespace())
+    assert api.inspect_file(registry, "f")["compressed_pieces"] is None
