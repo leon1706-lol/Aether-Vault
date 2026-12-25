@@ -185,3 +185,15 @@ def test_a_listing_knows_how_many_entries_it_has(tmp_path):
         assert len(tree) == 3  # the root, the folder and the file
     finally:
         tree.close()
+
+
+def test_a_million_entries_are_listed_from_disk(tmp_path):
+    """The listing lives in SQLite and is read in pages, so a huge folder costs disk, not memory."""
+    tree = ListingTree(tmp_path / "listing.sqlite", 0.0)
+    try:
+        tree.fill((SimpleNamespace(path=f"d{n // 1_000_000}/f{n:07}", size=1, version="v") for n in range(1_000_000)), fold_case=False)
+        assert len(tree) == 1_000_002
+        folder = tree.lookup(1, "d0")
+        assert tree.node(tree.lookup(folder, "f0999999")).size == 1
+    finally:
+        tree.close()

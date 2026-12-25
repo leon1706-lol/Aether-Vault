@@ -1,6 +1,8 @@
 """Failures inside a group: an owner that cannot say, a node that cannot be reached, a repository that is gone."""
 from __future__ import annotations
 
+import pytest
+
 from av_driver.errors import DriverError
 from av_driver.fabric import client, service
 from av_driver.peer import store
@@ -41,3 +43,20 @@ def test_a_heartbeat_that_fails_is_remembered(monkeypatch):
     host = service.Host()
     host.beat()
     assert "cannot be reached" in host.problem
+
+
+def test_a_node_without_room_refuses_a_copy_and_keeps_nothing(tmp_path, monkeypatch):
+    import hashlib
+
+    from av_driver import api
+    from av_driver.cache.store import Cache
+    from av_driver.errors import DriverError
+    from av_driver.fabric import service
+
+    data = b"z" * 1000
+    digest = hashlib.sha256(data).hexdigest()
+    monkeypatch.setattr(api, "open_cache", lambda: Cache(tmp_path / "cache", budget_bytes=10))
+    with pytest.raises(DriverError) as caught:
+        service.keep_copy(digest, iter([data]))
+    assert caught.value.reason == "disk_full"
+    assert not list((tmp_path / "cache" / "partial").iterdir()) and not (tmp_path / "cache" / "objects" / digest[:2]).exists()

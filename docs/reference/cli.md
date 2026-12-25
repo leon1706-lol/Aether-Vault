@@ -4196,7 +4196,8 @@ Options:
                                   side.
   --cache-limit TEXT              Disk cache limit for this mount, for example 10GB.
   --bandwidth TEXT                Bandwidth limit for this mount, for example 50MB/s.
-  --system                        A mount other users can see (needs an administrator).
+  --system                        A mount other users can see (needs an administrator and --yes).
+  --yes                           Confirm --system.
   --temporary                     Delete overlay changes when unmounted.
   --sync                          Write-back: fsync returns only when the registry has the data.
   --profile-name TEXT             Mount with the settings the registry keeps under this name (AV

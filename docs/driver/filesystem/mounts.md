@@ -19,3 +19,9 @@ av fs unmount ./m
 | `--guarantee` | [What happens when data is missing](../guarantees.md) |
 | `--workload`, `--cache-limit`, `--bandwidth` | Limits and fetch-ahead for this mount |
 | `--adapter dokany\|projfs\|fuse3\|kernel` | Choose the adapter; never switched silently |
+
+## Mounts for every user
+
+A mount is visible to you only. `--system --yes` lets every user of the computer read it. It needs an administrator (`sudo`, or
+an elevated terminal on Windows), is always read-only, and does not work with the ProjFS or kernel adapters. A runtime that was
+started without administrator rights has to be stopped first (`av driver stop`).

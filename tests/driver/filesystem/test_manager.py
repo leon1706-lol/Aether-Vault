@@ -592,3 +592,45 @@ def test_hundreds_of_repositories_can_be_mounted_at_once(home, repo, tmp_path_fa
         assert manager.count() == 200 and len({r["repo"] for r in manager_mod.read_records()}) == 200
     finally:
         manager.unmount_all()
+
+
+def test_a_system_wide_mount_needs_an_administrator_and_is_never_writable(home, repo, monkeypatch):
+    adapter = FakeAdapter()
+    manager = MountManager(adapter, wait=5)
+    monkeypatch.setattr(manager_mod, "is_admin", lambda: False)
+    with pytest.raises(DriverError) as caught:
+        manager.mount(spec(home, repo, system=True))
+    assert caught.value.reason == "access_denied" and manager.count() == 0
+    monkeypatch.setattr(manager_mod, "is_admin", lambda: True)
+    for extra, reason in (({"mode": "overlay"}, "validation"), ({"checkpoints": "side"}, "validation")):
+        with pytest.raises(DriverError) as caught:
+            manager.mount(spec(home, repo, system=True, **extra))
+        assert caught.value.code == reason or caught.value.reason == reason
+    adapter.name = "projfs"
+    with pytest.raises(DriverError, match="other users"):
+        manager.mount(spec(home, repo, system=True))
+    adapter.name = "fake"
+    record = manager.mount(spec(home, repo, system=True))
+    assert adapter.hosts[record["path"]].shared is True
+    manager.unmount("m")
+    record = manager.mount(spec(home, repo))
+    assert getattr(adapter.hosts[record["path"]], "shared", False) is False
+    manager.unmount_all()
+
+
+def test_the_command_asks_to_confirm_a_system_wide_mount(home, repo):
+    result = CliRunner().invoke(cli, ["--output", "json", "fs", "mount", str(home / "x"), "--repo", str(repo), "--system"])
+    assert result.exit_code != 0 and "--yes" in result.output
+
+
+def test_administrator_is_asked_of_the_operating_system():
+    assert manager_mod.is_admin() in (True, False)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Dokany")
+def test_dokany_shows_a_system_mount_to_every_session():
+    from av_driver.fs.adapters import windows
+
+    private = windows.mount_options(type("H", (), {})())
+    shared = windows.mount_options(type("H", (), {"shared": True})())
+    assert private & windows.OPT_CURRENT_SESSION and not shared & windows.OPT_CURRENT_SESSION and shared & windows.OPT_MOUNT_MANAGER

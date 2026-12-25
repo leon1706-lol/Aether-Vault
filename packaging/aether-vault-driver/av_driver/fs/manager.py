@@ -187,6 +187,27 @@ def _own_branch(prefix: str, record: dict[str, Any]) -> str:
     return prefix + "-" + ("".join(c if c.isascii() and (c.isalnum() or c in "-_") else "-" for c in named).strip("-") or "mount")
 
 
+def is_admin() -> bool:
+    if sys.platform == "win32":
+        import ctypes
+
+        return bool(ctypes.windll.shell32.IsUserAnAdmin())  # type: ignore[attr-defined]
+    return os.geteuid() == 0
+
+
+def refuse_system(spec: dict[str, Any], adapter: Adapter) -> None:
+    """A system-wide mount is readable by every user of the computer: an administrator's choice, and never writable."""
+    if not spec.get("system"):
+        return
+    if spec.get("mode", "read-only") != "read-only" or spec.get("checkpoints"):
+        raise DriverError("validation", "a system-wide mount is read-only: every user of this computer could write into it otherwise")
+    if adapter.name in ("projfs", "kernel"):
+        raise DriverError("mount_failed", f"{adapter.name} mounts cannot be shown to other users: use the default adapter")
+    if not is_admin():
+        raise DriverError("access_denied", "--system needs an administrator. Stop a runtime started without those rights "
+                                           "(av driver stop), then mount from an elevated terminal or with sudo")
+
+
 class Mounted:
     def __init__(self, record: dict[str, Any], host: MountHost, engine: Engine, cache: Cache, repository: Any, adapter: Adapter) -> None:
         self.record, self.host, self.engine, self.cache, self.repository, self.adapter = record, host, engine, cache, repository, adapter
@@ -304,6 +325,7 @@ class MountManager:
             raise DriverError("mount_failed", f"{adapter.name} mounts are read-only: use the default adapter for an overlay")
         if adapter.name == "kernel":
             safemode.require("kernel", "the kernel path")
+        refuse_system(spec, adapter)
         with self._lock:
             if any(m.record["path"] == path or (spec.get("name") and m.record.get("name") == spec["name"]) for m in self._mounted.values()):
                 raise DriverError("name_conflict", f"{spec.get('name') or path} is already mounted")
@@ -458,7 +480,7 @@ class MountManager:
                                                         "ref": ref, "commit": record["commit"], "name": record["name"],
                                                         "labels": record["labels"], "workload": spec.get("workload"),
                                                         "started": record["started"]})
-        if spec.get("shared"):  # read by containers under other users; only the container code asks for it
+        if spec.get("shared") or spec.get("system"):  # read by other users: containers, or everyone with --system
             host.shared = True
         mounted = Mounted(record, host, engine, cache, repository, adapter)
         mounted.close_cache = close_cache
@@ -591,6 +613,7 @@ class MountManager:
             raise DriverError("driver_required", "no filesystem driver is installed. Install it with: av driver install --filesystem")
         if spec.get("mode", "read-only") != "read-only" and not getattr(adapter, "writable", True):
             raise DriverError("mount_failed", f"{adapter.name} mounts are read-only: use the default adapter for an overlay")
+        refuse_system(spec, adapter)
         with self._lock:
             if any(m.record["path"] == str(spec["path"]) or (spec.get("name") and m.record.get("name") == spec["name"])
                    for m in self._mounted.values()):

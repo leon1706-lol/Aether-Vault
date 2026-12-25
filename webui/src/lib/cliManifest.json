@@ -7670,7 +7670,16 @@
      "required": false,
      "multiple": false,
      "flag": "--system",
-     "help": "A mount other users can see (needs an administrator)."
+     "help": "A mount other users can see (needs an administrator and --yes)."
+    },
+    {
+     "name": "yes",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--yes",
+     "help": "Confirm --system."
     },
     {
      "name": "temporary",

@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 341. `av fs mount --system` was accepted and ignored
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** Nothing read the flag, so it silently made an ordinary private mount.
+**Fix:** It needs an administrator and `--yes`, shares the mount with every user, and is always read-only.
+**Verification:** `tests/driver/filesystem/test_manager.py`, and on Linux as two users (only `--system` is readable by the other one).
+
+---
+
 ### 340. Two requests at once could mount one folder twice
 
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)

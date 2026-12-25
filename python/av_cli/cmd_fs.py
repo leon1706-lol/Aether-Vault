@@ -77,7 +77,8 @@ def fs() -> None:
 @click.option("--rename-conflicts", is_flag=True, help="Add a visible suffix to names this platform cannot show side by side.")
 @click.option("--cache-limit", default=None, help="Disk cache limit for this mount, for example 10GB.")
 @click.option("--bandwidth", default=None, help="Bandwidth limit for this mount, for example 50MB/s.")
-@click.option("--system", is_flag=True, help="A mount other users can see (needs an administrator).")
+@click.option("--system", is_flag=True, help="A mount other users can see (needs an administrator and --yes).")
+@click.option("--yes", is_flag=True, help="Confirm --system.")
 @click.option("--temporary", is_flag=True, help="Delete overlay changes when unmounted.")
 @click.option("--sync", is_flag=True, help="Write-back: fsync returns only when the registry has the data.")
 @click.option("--profile-name", default=None, help="Mount with the settings the registry keeps under this name (AV Main).")
@@ -86,7 +87,7 @@ def fs() -> None:
 @click.pass_context
 def fs_mount(ctx, path, repo, ref, mode, all_versions, checkpoints, settle, diff, source, layout, layout_name, workload, guarantee, adapter, allow_unverified_commit,
              name, labels, archives, rename_conflicts, cache_limit, bandwidth, system, temporary, sync, profile_name,
-             allow_protected, unsent_limit, allow_private) -> None:
+             allow_protected, unsent_limit, allow_private, yes) -> None:
     """Mount a version of a repository (or other data) at PATH, as an ordinary folder."""
     options = dict(ref=ref, mode=mode, all_versions=all_versions, checkpoints=checkpoints, diff=diff, source=source, layout=layout,
                    guarantee=guarantee, adapter=adapter, allow_unverified_commit=allow_unverified_commit)
@@ -100,6 +101,8 @@ def fs_mount(ctx, path, repo, ref, mode, all_versions, checkpoints, settle, diff
         fail(None, "validation", "--repo is required (a folder, remote://NAME, or use --source)")
     if repo and source:
         fail(None, "validation", "--source shows data outside a repository: not together with --repo")
+    if system and not yes:
+        fail(None, "validation", "--system lets every user of this computer read the folder: confirm with --yes")
     if allow_private and not source:
         fail(None, "validation", "--allow-private belongs to --source")
     api = require_driver()

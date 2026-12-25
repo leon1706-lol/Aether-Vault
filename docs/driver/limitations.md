@@ -1,7 +1,7 @@
 # Limitations
 
 - macOS mounts are a preview; AMD loading has only run on the built-in Radeon of one Ryzen processor, never on an add-in card; the Windows filter driver is not released.
-- The kernel module is for Linux only, and there is no macOS kernel part.
+- The kernel module is for Linux only. There is no macOS kernel part, since Apple is phasing out kernel extensions; macFUSE and FUSE-T can mount through FSKit instead, which has not been tested here.
 - A mounted folder sends no file-change notifications (`inotify`, `ReadDirectoryChangesW`); a mount never changes anyway,
   and a `refresh` replaces it.
 - Previews, the search index and antivirus scans never make the Driver fetch ahead in files over 64 MiB.

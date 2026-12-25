@@ -179,6 +179,8 @@ def mount(manager: Any, spec: dict[str, Any]) -> dict[str, Any]:
                                                               "commit": "", "name": record["name"], "labels": record["labels"],
                                                               "workload": spec.get("workload"), "started": record["started"]}, blocks)
         host.service = blocks
+        if spec.get("system"):
+            host.shared = True
         mounted = Mounted(record, host, blocks, cache, None, adapter)  # type: ignore[arg-type]
         mounted.close_cache = close_cache
         mounted.limit_scope = scope if cache_bytes is not None else ""

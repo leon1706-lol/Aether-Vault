@@ -93,6 +93,12 @@ class FileInfo(ctypes.Structure):
                 ("Nocache", ctypes.c_ubyte), ("WriteToEndOfFile", ctypes.c_ubyte)]
 
 
+def mount_options(host: Any) -> int:
+    """Without `OPT_CURRENT_SESSION` every user of the computer sees the mount (`--system`)."""
+    session = 0 if getattr(host, "shared", False) else OPT_CURRENT_SESSION
+    return OPT_MOUNT_MANAGER | session | OPT_ALT_STREAM | (0 if getattr(host, "writable", False) else OPT_WRITE_PROTECT)
+
+
 class Options(ctypes.Structure):
     _fields_ = [("Version", ctypes.c_ushort), ("SingleThread", ctypes.c_ubyte), ("Options", ctypes.c_uint32),
                 ("GlobalContext", ctypes.c_uint64), ("MountPoint", ctypes.c_wchar_p), ("UNCName", ctypes.c_wchar_p),
@@ -430,7 +436,7 @@ class DokanAdapter:
             operations, keep = operations_for(host, ready)
             options = Options()
             options.Version = DOKAN_VERSION
-            options.Options = OPT_MOUNT_MANAGER | OPT_CURRENT_SESSION | OPT_ALT_STREAM | (0 if getattr(host, "writable", False) else OPT_WRITE_PROTECT)
+            options.Options = mount_options(host)
             options.MountPoint = point
             module = fastpath.native()
             if module is not None:

@@ -1746,6 +1746,7 @@
   },
   "av_driver.fs.adapters.windows": {
    "_filetime": "excluded:tested",
+   "mount_options": "excluded:io",
    "operations_for": "excluded:io",
    "parts_of": "excluded:tested",
    "resolve": "excluded:tested",
@@ -1808,10 +1809,12 @@
    "_showable": "excluded:tested",
    "_writeback_branch": "excluded:tested",
    "company_rules": "excluded:tested",
+   "is_admin": "excluded:io",
    "mounts_path": "excluded:io",
    "open_repo": "excluded:third-party",
    "read_records": "excluded:tested",
    "receipt_path": "excluded:io",
+   "refuse_system": "excluded:tested",
    "release_stale": "excluded:io",
    "report": "excluded:io",
    "write_records": "excluded:tested"
