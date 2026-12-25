@@ -30,7 +30,7 @@ from av_driver.cache.store import Cache
 from av_driver.core import config as config_mod
 from av_driver.core.files import atomic_write_json, driver_home, read_versioned
 from av_driver.core import safemode
-from av_driver.compute import topology
+from av_driver.compute import pools, topology
 from av_driver.compute.pools import Placement
 from av_driver.errors import DriverError
 from av_driver.rules import refresh as refresh_rule
@@ -368,7 +368,7 @@ class MountManager:
             objects = cluster.around(objects, repository, snapshot.commit)
             objects = fabric.around(objects, repository.project_id, snapshot.commit)
         engine = Engine(objects, cache.partial_dir(), workers=config_mod.engine_workers(limits), inflight_bytes=int(limits["inflight_mb"]) << 20,
-                        bytes_per_second=rate)
+                        bytes_per_second=rate, decoders=pools.decoders(limits))
         if settings["cpu.affinity"]:
             engine.placement = Placement(topology.detect())
         strict = promise == guarantee.STRICT  # checked on every open: nothing answered from memory, no partial pieces

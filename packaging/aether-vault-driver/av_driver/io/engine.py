@@ -4,6 +4,7 @@ Decisions come from the proven rules in `av_driver.rules` (admission, coalesce, 
 threads, files and clocks around them. A piece is published into `dest_dir` only after its bytes hashed to the digest."""
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import os
 import random
@@ -56,11 +57,13 @@ class Job:
 class Engine:
     def __init__(self, source: ObjectSource, dest_dir: Path, *, workers: int = 8, inflight_bytes: int = 128 << 20,
                  bytes_per_second: int | None = None, clock: Callable[[], float] = time.monotonic,
-                 sleep: Callable[[float], None] = time.sleep, jitter: Callable[[int], float] | None = None) -> None:
+                 sleep: Callable[[float], None] = time.sleep, jitter: Callable[[int], float] | None = None,
+                 decoders: int = 4) -> None:
         self.source, self.dest_dir = source, Path(dest_dir)
         self.workers, self.inflight_limit = max(1, workers), inflight_bytes
         self.limiter = Limiter(bytes_per_second, clock=clock, sleep=sleep)
         self.stats = Stats()
+        self._decoding = threading.BoundedSemaphore(max(1, decoders))  # unpacking costs processor, unlike waiting for bytes
         self.placement: Callable[[int], None] | None = None  # pins a worker before a job (`compute.pools.Placement`)
         self.recent: deque[dict[str, Any]] = deque(maxlen=RECENT)  # what was fetched lately and where its time went
         self.connections = connections.start(self.workers)  # ranges asked for at once, learned as large objects arrive
@@ -204,7 +207,8 @@ class Engine:
             path: Path | None = None
             started = time.monotonic()
             try:
-                path = self._transfer(job)
+                with self._decoding if self._compressed(job.digest) else contextlib.nullcontext():
+                    path = self._transfer(job)
             except BaseException as exc:  # reported to every waiter below
                 error = exc
             with self._cond:

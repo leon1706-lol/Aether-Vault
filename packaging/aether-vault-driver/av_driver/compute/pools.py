@@ -6,14 +6,22 @@ import os
 import sys
 import threading
 
-from av_driver.compute.topology import Topology
+from av_driver.compute.topology import Topology, detect
 from av_driver.rules import admission, cpuplan
+from av_sdk import storage
 
 LOW_MEMORY_MB = 1024
 
 
 def low_memory(available_mb: float | None) -> bool:
     return available_mb is not None and available_mb < LOW_MEMORY_MB
+
+
+def decoders(limits: dict[str, object]) -> int:
+    """Objects unpacked at once: half the checking threads of `rules/cpuplan`."""
+    layout = detect()
+    return cpuplan.workers(len(layout.allowed), layout.quota, int(str(limits.get("workers", 8))),
+                           False, low_memory(storage.available_memory_mb()))[1]
 
 
 def pin_thread(cpus: list[int]) -> bool:

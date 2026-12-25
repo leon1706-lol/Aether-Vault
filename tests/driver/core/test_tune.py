@@ -264,3 +264,29 @@ def test_a_choice_set_by_hand_wins_over_tuning():
     assert select.choice("ungroup", "auto") == "auto"
     with pytest.raises(DriverError):
         config_mod.configure(sets={"tune.read_block": "3"})
+
+
+def test_unpacking_has_its_own_limit(tmp_path):
+    import threading
+
+    from av_driver.io.engine import Engine
+
+    from ..io.faultsource import FaultySource
+
+    assert pools_mod.decoders({"workers": 1}) == 1 and pools_mod.decoders({"workers": 512}) >= 1
+    source = FaultySource()
+    digests = [source.add(bytes([n]) * 100) for n in range(3)]
+    source.raw_path_or_none = lambda _digest: None  # every object is stored packed
+    held = source.hold(digests[0])
+    engine = Engine(source, tmp_path / "partial", workers=3, decoders=1)
+    try:
+        futures = [engine.submit(d, 100, 0) for d in digests]
+        assert source.entered[digests[0]].wait(10)
+        threading.Event().wait(0.3)
+        assert source.max_active == 1  # the others wait for the one unpacking
+        held.set()
+        for future in futures:
+            future.result(30)
+    finally:
+        held.set()
+        engine.close()

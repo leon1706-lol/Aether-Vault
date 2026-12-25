@@ -1434,6 +1434,7 @@
    "pcie_links": "excluded:io"
   },
   "av_driver.compute.pools": {
+   "decoders": "excluded:tested",
    "low_memory": "excluded:tested",
    "pin_thread": "excluded:io"
   },
