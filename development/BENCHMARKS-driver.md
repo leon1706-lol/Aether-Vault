@@ -185,3 +185,10 @@ Driver: it shows what handing a file to the kernel changes.
 `av add` of one 256 MiB safetensors file, median of 12 runs, 9950X3D: 0.431 s without lists, 0.485 s with (**+12.6%**; 18% before the
 blocks were hashed alongside staging). `av commit`: no difference. The limit was 5%, so lists stay **off by default**
 (`av config --blocklists on`). Chunked files (`.pt`, `.bin`) get no list.
+
+## GPU tests by system (2026-12-25, RTX 5080)
+
+| Where | Result |
+|---|---|
+| Windows, with PyTorch | 33 of 33 pass, including one shared copy used by two programs |
+| Linux container (`--gpus all`, WSL2), without PyTorch | 28 pass; skipped: PyTorch cases, AMD, and sharing (`cuIpcOpenMemHandle_v2` is refused under WSL) |
