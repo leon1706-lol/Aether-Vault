@@ -117,6 +117,12 @@ def test_auto_keeps_a_registry_token_on_the_host():
         containers(Engine()).prepare(remote, "main", "img", mode="magic")
 
 
+@pytest.fixture(autouse=True)
+def job_folders_in_the_driver_home(monkeypatch):
+    """Where the run folder is with XDG_RUNTIME_DIR set is tested in test_credential_place.py."""
+    monkeypatch.delenv("XDG_RUNTIME_DIR", raising=False)
+
+
 def helper_engine(status, **more):
     return Engine(exec=(0, json.dumps(status)), **more)
 

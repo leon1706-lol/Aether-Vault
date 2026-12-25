@@ -30,11 +30,11 @@ class Size:
     tensors: int
     tensor_mb: int
     random_reads: int
-    shards: int
-    shard_mb: int
-    gguf_mb: int
-    members: int
-    member_kb: int
+    shards: int = 0
+    shard_mb: int = 0
+    gguf_mb: int = 0
+    members: int = 0
+    member_kb: int = 0
 
 
 QUICK = Size(small_files=200, large_mb=32, tensors=8, tensor_mb=2, random_reads=50, shards=4, shard_mb=4, gguf_mb=16,

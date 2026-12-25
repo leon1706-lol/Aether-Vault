@@ -83,6 +83,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -92,7 +93,8 @@ jobs:
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
           pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
-          pip install --upgrade huggingface_hub  # unpinned on purpose: the newest release is what is being tested
+          # Unpinned on purpose: the newest release is what is being tested. This job holds no secret.
+          pip install --upgrade --no-deps huggingface_hub
 
       - name: Ask the apps
         run: python scripts/driver_apps_check.py
