@@ -20,7 +20,8 @@ def markdown(result: dict[str, Any]) -> str:
     lines = ["## Five ways of reading", "",
              f"AV Driver {result['driver']}, {result['machine']['system']}, {result['runs']} runs, median ± median deviation, "
              f"mixed order{', quick data set' if result['quick'] else ''}. \"Empty cache\" means the Driver's own caches; the "
-             "operating system may still hold the files.", "",
+             "operating system may still hold the files. Bytes are verified when they arrive; cached bytes are checked again: "
+             f"{result.get('cache_verify', 'not recorded')}.", "",
              "| Throughput, MB/s | " + " | ".join(WORKLOADS.values()) + " |", "|---|" + "---|" * len(WORKLOADS)]
     for way in WAYS:
         lines.append(f"| {TITLES[way]} | " + " | ".join(_cell(result["throughput_mb_s"][kind].get(way)) for kind in WORKLOADS) + " |")

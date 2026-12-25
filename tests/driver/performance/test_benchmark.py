@@ -56,6 +56,7 @@ def test_every_way_is_timed_and_reported(tmp_path, monkeypatch):
     assert registered == [f"bench-{p}" for p in paths.PATTERNS]
     assert set(result["paths"]["one tensor of the safetensors file"]) == {"seconds", "fetched_mb"} and len(result["paths"]) == 9
     table = report.markdown(result)
+    assert result["cache_verify"] == "session set by default" and "session set by default" in table
     assert "one member of the archive" in table and "Mount, warm cache" in table and "Random 4 KiB read" in table and "not measured" not in table
     assert report.over_budget(result, {"mount_ms": 1e9, "mount_warm_share_of_local": 0.0, "idle_status_ms": 1e9}) == []
     assert len(report.over_budget(result, {"mount_ms": -1, "mount_cold_share_of_local": 1e9, "unknown": 1})) == 2

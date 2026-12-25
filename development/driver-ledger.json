@@ -4295,7 +4295,8 @@
    ],
    "text": "Verification is never skipped to win a benchmark, and the results say which `cache.verify` mode was used.",
    "id": "WP17-01cf40",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every byte is verified when it arrives; the report names the repeat-check mode"
   },
   {
    "source": "plan",
@@ -16390,6 +16391,13 @@
    "paths": [
     "tests/driver/peer/test_peer.py",
     "development/Probleme.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-01cf40": {
+   "evidence": "2026-12-25: every byte is verified when it arrives; the report names the repeat-check mode",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py"
    ],
    "date": "2026-12-25"
   }

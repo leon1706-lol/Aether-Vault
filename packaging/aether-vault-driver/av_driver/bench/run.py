@@ -17,6 +17,7 @@ from av_sdk import storage
 from av_driver import api, driver_version
 from av_driver.bench import paths
 from av_driver.bench import workloads as w
+from av_driver.core import config
 from av_driver.errors import DriverError
 from av_driver.public import Driver, Mount
 
@@ -148,6 +149,7 @@ def measure(base: Path, size: w.Size, runs: int, mounts: bool, say: Callable[[st
     bytes_of = {kind: sum((repo / n).stat().st_size for n in names_of(kind, names)) for kind in WORKLOADS}
     return {"version": 1, "driver": driver_version(), "machine": {"cpu": platform.processor(), "system": platform.platform()},
             "quick": size == w.QUICK, "paths": partial_reads, "runs": runs, "seed": w.SEED, "mounts": mounts, "bytes": bytes_of,
+            "cache_verify": " set by ".join(config.repeat_check(config.load())),
             "raw": {"seconds": raw, "first_byte_ms": first, "random_4k_ms": latency, "mount_ms": mount_ms, "files_per_s": readers},
             "throughput_mb_s": {kind: {way: median_spread([bytes_of[kind] / 1e6 / v for v in values])
                                        for way, values in by_way.items() if values} for kind, by_way in raw.items()},
