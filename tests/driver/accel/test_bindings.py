@@ -276,3 +276,20 @@ def test_allocations_are_handed_to_another_program_by_handle(monkeypatch, kind):
     assert len(handle) == 64 and session.open_exported(handle) == address
     session.close_exported(address)
     assert ("hipIpcCloseMemHandle" if kind == "hip" else "cuIpcCloseMemHandle") in driver.calls
+
+
+def test_a_card_must_pass_the_published_checksums_before_it_is_chosen():
+    from av_driver.accel import backend
+    from av_driver.tune import jobs
+
+    good = backend.StandinSession()
+    jobs.checksum_self_test(good, rounds=50)
+    job = jobs.checksums(good, 4 << 20)
+    assert jobs.measure(job.candidates[1], job.candidates[0].run(), runs=1)[0]
+
+    class Wrong(backend.StandinSession):
+        def copy_out(self, pointer, size):
+            return bytes(size)
+
+    with pytest.raises(ValueError, match="checksum of 0 bytes is wrong"):
+        jobs.checksum_self_test(Wrong(), rounds=0)

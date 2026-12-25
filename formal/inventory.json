@@ -2252,6 +2252,7 @@
    "who": "excluded:io"
   },
   "av_driver.tune.jobs": {
+   "checksum_self_test": "excluded:io",
    "checksums": "excluded:io",
    "hashing": "excluded:io",
    "measure": "excluded:io",

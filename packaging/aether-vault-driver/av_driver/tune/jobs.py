@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import random
 import statistics
 import tempfile
 import time
@@ -78,6 +79,31 @@ def ungrouping(size: int = 8 << 20) -> Job:
                                                                   for n in storage.ungroup_backends()))
 
 
+#: Published SHA-256 results (FIPS 180-2 examples and the empty message).
+VECTORS = (
+    (b"", "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"),
+    (b"abc", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"),
+    (b"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq", "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"),
+)
+
+
+def checksum_self_test(session: Any, rounds: int = 1000, longest: int = 300) -> None:
+    """The card's checksum kernel gives the published results and, for `rounds` random lengths, the processor's. Raises."""
+    source, out = session.alloc(longest), session.alloc(32)
+    try:
+        draw = random.Random(1)
+        inputs = [data for data, _ in VECTORS] + [draw.randbytes(draw.randrange(1, longest)) for _ in range(rounds)]
+        expected = [bytes.fromhex(hexed) for _, hexed in VECTORS] + [hashlib.sha256(d).digest() for d in inputs[len(VECTORS):]]
+        for data, right in zip(inputs, expected):
+            session.write(source, data or bytes(1))
+            session.launch("av_sha256_blocks", [("p", source), ("u64", len(data)), ("u64", max(len(data), 1)), ("u64", 1), ("p", out)], 1)
+            if bytes(session.copy_out(out, 32)) != right:
+                raise ValueError(f"the card's checksum of {len(data)} bytes is wrong")
+    finally:
+        session.free(source)
+        session.free(out)
+
+
 def checksums(session: Any, size: int = 64 << 20) -> Job:
     """Who checks the 1 MiB blocks of a large piece: the processor's cores or the graphics card."""
     data = os.urandom(size)
@@ -89,7 +115,12 @@ def checksums(session: Any, size: int = 64 << 20) -> Job:
 
     source, out = session.alloc(size), session.alloc(32 * count)
 
+    tested: list[bool] = []
+
     def card() -> bytes:
+        if not tested:
+            checksum_self_test(session)  # a card that fails here is one that is not chosen
+            tested.append(True)
         session.write(source, data)
         session.launch("av_sha256_blocks", [("p", source), ("u64", size), ("u64", block), ("u64", count), ("p", out)], count)
         return bytes(session.copy_out(out, 32 * count))
