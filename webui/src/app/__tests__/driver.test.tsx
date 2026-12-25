@@ -257,6 +257,11 @@ describe("working", () => {
       await waitFor(() => ranLine(`driver learn ${action}`));
     }
     expect(await screen.findByLabelText("Learned loading", { selector: "pre" })).toHaveTextContent("{}");
+    for (const [button, line] of [["Workloads", "driver workload list"], ["Kernel module", "driver kernel status"], ["Log", "driver logs"]]) {
+      await click(button);
+      await waitFor(() => ranLine(line));
+      expect(await screen.findByLabelText(button, { selector: "pre" })).toHaveTextContent("{}");
+    }
   });
 
   it("reloads only when the state file changes while visible", async () => {

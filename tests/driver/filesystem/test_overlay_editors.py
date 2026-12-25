@@ -43,15 +43,17 @@ assert sorted(p.name for p in folder.iterdir()) == ["Note.txt"], list(folder.ite
 assert (folder / "Note.txt").read_bytes() == b"deleted and made again\n" and before
 """
 
+WRITABLE = [name for name in ADAPTERS if name != "projfs"]
+
 HOLD = "import sys; f = open(sys.argv[1], 'rb'); print('open', flush=True); sys.stdin.readline()"
 
 
-@pytest.mark.skipif(not ADAPTERS, reason="needs a filesystem driver")
+@pytest.mark.skipif(not WRITABLE, reason="needs a filesystem driver that can write: ProjFS mounts are read-only")
 def test_editor_saves_and_a_commit_with_an_open_file(repository, tmp_path):  # noqa: F811
     root, _ = repository
     point = tmp_path / "point"
     point.mkdir()
-    manager = MountManager(default_adapter(ADAPTERS[0]), wait=30)
+    manager = MountManager(default_adapter(WRITABLE[0]), wait=30)
     manager.mount({"path": str(point), "repo": {"kind": "local", "root": str(root)}, "mode": "overlay", "name": "edit"})
     try:
         subprocess.run([sys.executable, "-c", EDITS, str(point)], check=True, timeout=60)
