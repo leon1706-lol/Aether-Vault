@@ -534,7 +534,7 @@ def test_a_refused_refresh_names_who_holds_the_file(home, repo):
     host.opened_by(handle, os.getpid())
     host.opened_by(handle + 1, 0)  # a system that does not say
     assert host.open_programs() == [os.getpid()]
-    with pytest.raises(DriverError, match=rf"1 file\(s\) are open in .* by .*python.*pid {os.getpid()}\): close them first"):
+    with pytest.raises(DriverError, match=rf"1 file\(s\) are open in .* by .*(?i:python).*pid {os.getpid()}\): close them first"):
         manager.refresh(record["path"])
     host.release(handle)
     assert host.open_programs() == [] and not host.openers

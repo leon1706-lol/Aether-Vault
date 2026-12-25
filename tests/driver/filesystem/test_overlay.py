@@ -330,3 +330,12 @@ def test_a_partial_file_is_completed_before_the_mounted_version_changes(env, mon
     assert host.read(handle, 0, 3) == b"nAA" and host.read(handle, 2499, 9) == b"B"
     host.release(handle)
     assert not list((tmp / "ov" / "files").glob("*.lazy"))
+
+
+def test_a_file_parked_by_fuse_is_neither_shown_nor_committed(env):
+    make, _, _ = env
+    host = make()
+    handle = host.create(ROOT, ".fuse_hidden0000000300000001")
+    host.write(handle, 0, b"still open somewhere")
+    host.release(handle)
+    assert names_of(host) == ["README.md", "models"] and not host.dirty() and host.commit_sources() == {}

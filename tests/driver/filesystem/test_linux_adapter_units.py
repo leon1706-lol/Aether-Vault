@@ -128,7 +128,7 @@ def test_with_every_compiled_entry_taken_the_mount_answers_in_python(monkeypatch
     mfusepy = types.SimpleNamespace(fuse_main_real=lambda *a: 0, fuse_file_info=types.SimpleNamespace(fh=types.SimpleNamespace(offset=8)))
     host = types.SimpleNamespace(passthrough=None, fast=None)
     before = ctypes.cast(table.read, ctypes.c_void_p).value
-    kept = linux.with_compiled_reads(mfusepy, host, types.SimpleNamespace(fuse_read_address=lambda mount, offset: 0))
+    kept = linux.with_compiled_reads(mfusepy, host, types.SimpleNamespace(fuse_read_address=lambda _mount, _offset: 0))
     mfusepy.fuse_main_real(0, None, types.SimpleNamespace(contents=table), 0, None)
     assert host.fast is None and closed == [before] and kept == []
     assert ctypes.cast(table.read, ctypes.c_void_p).value == before

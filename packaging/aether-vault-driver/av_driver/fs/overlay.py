@@ -304,7 +304,7 @@ class Overlay(MountHost):
         path = self._path_of(ino)
         if self._kind(path) != DIR:
             raise DriverError("not_found", "not a folder")
-        listing = sorted(self._children.get(path, ()))
+        listing = sorted(n for n in self._children.get(path, ()) if not self._parked(_join(path, n)))
         return [(n, self._ino_for(_join(path, n)), self._kind(_join(path, n)) or FILE) for n in listing[offset:offset + count]]
 
     def provenance_of(self, ino: int) -> dict[str, Any]:
@@ -579,10 +579,15 @@ class Overlay(MountHost):
     def _content(self, ref: Ref) -> Any:
         return self.snapshot.files[ref[1]].hash if ref[0] == "b" else ("u", ref[1])
 
+    def _parked(self, path: str) -> bool:
+        """A file that FUSE renamed aside because a program still held it when it was removed (macOS, `.fuse_hidden*`):
+        not shown and never committed."""
+        return path.rsplit("/", 1)[-1].startswith(".fuse_hidden") and path not in self.snapshot.files
+
     def changes(self) -> dict[str, Any]:
         """path -> new content marker, or None for a deletion, against the base."""
         base = {p: e.hash for p, e in self.snapshot.files.items()}
-        view = {p: self._content(r) for p, r in self.view.items()}
+        view = {p: self._content(r) for p, r in self.view.items() if not self._parked(p)}
         return rule.diff(base, view)
 
     def diff(self) -> dict[str, list[str]]:
