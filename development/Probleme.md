@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 336. Metrics could stay reachable after `av driver metrics --off`
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** The runtime's startup and a client's request could both create the metrics server; Windows lets two listen on one port, so one was never closed.
+**Fix:** Applying the settings is locked, and Windows no longer reuses a port that is in use.
+**Verification:** `tests/driver/core/test_metrics.py` (four threads at once, and a port in use).
+
+---
+
 ### 335. The native commit dropped a file's checksum list
 
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)

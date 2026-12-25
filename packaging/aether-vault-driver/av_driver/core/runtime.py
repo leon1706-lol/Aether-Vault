@@ -107,6 +107,7 @@ class Runtime:
         self.repairing: threading.Thread | None = None
         self._repair_looked = 0.0
         self.quiet, self._quiet_looked = False, 0.0
+        self.exporting = threading.Lock()  # startup and a client's request may apply the settings at once
         self.exporter: ThreadingHTTPServer | None = None
         from av_driver.fs.manager import MountManager
 
@@ -216,15 +217,16 @@ class Runtime:
 
     def apply_metrics(self) -> str | None:
         """Starts or stops the metrics endpoint as the settings say; returns where it listens."""
-        if self.exporter is not None:
-            self.exporter.shutdown()
-            self.exporter.server_close()
-            self.exporter = None
-        wanted = metrics.settings()
-        if wanted is None:
-            return None
-        self.exporter = metrics.serve(wanted["listen"], wanted.get("token_hash"), self.measured)
-        return f"{wanted['listen'].rpartition(':')[0]}:{self.exporter.server_address[1]}"
+        with self.exporting:
+            if self.exporter is not None:
+                self.exporter.shutdown()
+                self.exporter.server_close()
+                self.exporter = None
+            wanted = metrics.settings()
+            if wanted is None:
+                return None
+            self.exporter = metrics.serve(wanted["listen"], wanted.get("token_hash"), self.measured)
+            return f"{wanted['listen'].rpartition(':')[0]}:{self.exporter.server_address[1]}"
 
     def methods(self) -> dict[str, ipc.Method]:
         def ping(_: dict[str, Any]) -> dict[str, Any]:

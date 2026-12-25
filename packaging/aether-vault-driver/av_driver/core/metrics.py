@@ -8,6 +8,7 @@ import ipaddress
 import json
 import os
 import secrets
+import sys
 import threading
 from collections.abc import Callable, Mapping
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -101,6 +102,10 @@ def _digest(token: str) -> str:
     return hashlib.scrypt(token.encode(), salt=b"av-driver-metrics", n=2**10, r=8, p=1, dklen=32).hex()
 
 
+class Exporter(ThreadingHTTPServer):
+    allow_reuse_address = sys.platform != "win32"  # there it lets a second server listen on a port that is in use
+
+
 def serve(listen: str, token_hash: str | None, values: Callable[[], Mapping[str, float]]) -> ThreadingHTTPServer:
     """Starts answering GET /metrics on its own thread; `shutdown()` and `server_close()` end it."""
     host, port = split_address(listen)
@@ -127,7 +132,7 @@ def serve(listen: str, token_hash: str | None, values: Callable[[], Mapping[str,
             pass
 
     try:
-        server = ThreadingHTTPServer((host, port), Handler)
+        server = Exporter((host, port), Handler)
     except OSError as error:
         raise DriverError("validation", f"cannot listen on {listen}: {error}") from error
     server.daemon_threads = True

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import socket
+import threading
+import time
 import urllib.error
 import urllib.request
 
@@ -115,3 +117,35 @@ def test_the_command_and_a_real_runtime(home):  # noqa: F811
         assert "are off" in CliRunner().invoke(main.cli, ["driver", "metrics"]).output
     finally:
         runtime.stop_runtime()
+
+
+def test_settings_applied_from_two_threads_leave_one_server(driver_home, monkeypatch):
+    """The startup thread and a client's request can apply the settings at the same moment."""
+    made, real = [], metrics.serve
+
+    def slow(*args):
+        time.sleep(0.05)
+        made.append(real(*args))
+        return made[-1]
+
+    monkeypatch.setattr(metrics, "serve", slow)
+    metrics.switch_on("127.0.0.1:0")
+    host = runtime.Runtime()
+    threads = [threading.Thread(target=host.apply_metrics) for _ in range(4)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(30)
+    metrics.switch_off()
+    host.apply_metrics()
+    assert len(made) == 4 and host.exporter is None and all(server.socket.fileno() == -1 for server in made)
+
+
+def test_a_port_in_use_is_refused(driver_home):
+    first = metrics.serve("127.0.0.1:0", None, dict)
+    try:
+        with pytest.raises(DriverError, match="cannot listen"):
+            metrics.serve(f"127.0.0.1:{first.server_address[1]}", None, dict)
+    finally:
+        first.shutdown()
+        first.server_close()
