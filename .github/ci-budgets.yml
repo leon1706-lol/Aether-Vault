@@ -28,6 +28,7 @@ workflows:
     driver-linux: 20              # estimated (build + driver suite + 5 min soak)
     driver-windows: 35            # estimated (Dokany, MSVC build, driver suite + 5 min soak)
     driver-arm: 20                # estimated
+    driver-tensorflow: 10         # estimated (one large download and one test)
     driver-sanitizers: 10         # estimated
     driver-install: 15            # estimated (six clean installs)
     driver-bench: 15              # estimated

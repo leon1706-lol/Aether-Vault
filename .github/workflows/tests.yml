@@ -841,6 +841,29 @@ jobs:
       - name: Driver tests on ARM
         run: pytest tests/driver -q -rs -n auto -o faulthandler_timeout=300
 
+  # TensorFlow has no wheel for the Python the other Driver jobs use, so its adapter is run on its own.
+  driver-tensorflow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Aether-Vault and TensorFlow
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-tf.txt
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+
+      - name: The adapter with TensorFlow itself
+        run: |
+          python -c "import tensorflow"  # a missing module must fail here, not skip the test
+          pytest tests/driver/core/test_tensorflow_real.py -q -rs
+
   # The C ABI client under AddressSanitizer and UBSan, against a real runtime.
   driver-sanitizers:
     runs-on: ubuntu-latest

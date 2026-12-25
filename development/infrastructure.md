@@ -698,6 +698,7 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 | The whole Driver suite with real FUSE mounts and a 5-minute soak | `driver-linux` |
 | The same with real Dokany mounts on Windows | `driver-windows` |
 | The Driver suite on ARM Linux | `driver-arm` |
+| The `tf.data` adapter with TensorFlow itself, on Python 3.12 | `driver-tensorflow` |
 | The C ABI client under AddressSanitizer and UBSan | `driver-sanitizers` |
 | Clean install and uninstall on three OSes, Lite and Main | `driver-install` |
 | The quick Driver benchmark runs end to end; numbers are kept as an artifact, not judged | `driver-bench` |
