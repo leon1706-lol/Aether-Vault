@@ -101,4 +101,7 @@ theorem no_read_starts_after_unmount (key : Nat → Nat) (s : State) (i : Nat) (
     step key s (.acquire i) = s := by
   simp [step, h]
 
+-- a piece really gets leased, so the theorems about leased pieces speak of something
+example : ((run (fun _ => 7) init [.net 0 .fetch, .net 0 (.arrive 7), .net 0 .check, .acquire 0]).slot 0).leases = 1 := by decide
+
 end AetherVaultFormal.DriverConcurrent

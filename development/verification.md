@@ -103,6 +103,11 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | driver_journal | DriverJournal | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/ovjournal.py | mutation |
 <!-- /AV:MATRIX -->
 
+AV Driver: the proofs cover decision logic, not kernel drivers, OS calls or thread timing, which tests cover. The
+whole-system specs (`DriverEndToEnd`, `DriverConcurrent`, `DriverProgress`, `DriverCrash`, `DriverIsolation`,
+`DriverFailClosed`) are proofs about models, tied to the code by replaying recorded steps. There is no shared `DriverBase`
+file: whole-system specs import the single specs where they build on one and otherwise define their own small model.
+
 Specs without a generated-case differential test (their Python is checked by property tests instead, listed in
 `formal/README.md`): Handoff, SyncRows, Sweeps, SandboxNames, MaskConfig, MachineRemap, QuantStats, Physics, Aero, LeanInventory, Real.
 

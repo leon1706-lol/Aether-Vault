@@ -61,4 +61,6 @@ theorem fetched_once (new : List Nat) : ∀ held, (toFetch held new).Nodup := by
       intro m
       exact (fetched_are_new_and_wanted rest (x :: held) x m).2 (List.mem_cons_self ..)
 
+example : toFetch [1] [1, 2, 2] = [2] := by decide
+
 end AetherVaultFormal.DriverRefresh

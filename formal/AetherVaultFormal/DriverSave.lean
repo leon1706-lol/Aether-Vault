@@ -68,4 +68,7 @@ theorem only_a_commit_stores (s : State) (e : Event) (h : e ≠ .committed) : (s
   obtain ⟨p, l, c, t⟩ := s
   cases e <;> cases p <;> simp_all [step]
 
+-- a save really reaches "saved"
+example : (([.save, .copied, .committed] : List Event).foldl step {}).phase = .saved := by decide
+
 end AetherVaultFormal.DriverSave

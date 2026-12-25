@@ -59,4 +59,6 @@ theorem never_past_the_length (limit : Nat) (stream payload rest : List Nat) (h 
   | [_, _], h => simp [decode] at h
   | [_, _, _], h => simp [decode] at h
 
+example : decode 16 (encode [1, 2]) = some ([1, 2], []) := by decide
+
 end AetherVaultFormal.DriverIpcFrame

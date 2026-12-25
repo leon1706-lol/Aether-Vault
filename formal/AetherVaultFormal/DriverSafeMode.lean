@@ -66,4 +66,6 @@ theorem a_dead_runtime_is_released (unchanged mounts : Nat) (m : mounts ≠ 0) :
 
 theorem no_mounts_no_watchdog (alive : Bool) (unchanged : Nat) : watch alive unchanged 0 = .finish := by simp [watch]
 
+example : (crash (crash (crash {} 0) 1) 2).safe = true := by decide
+
 end AetherVaultFormal.DriverSafeMode

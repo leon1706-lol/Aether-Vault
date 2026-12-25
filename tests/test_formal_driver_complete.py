@@ -39,3 +39,8 @@ def test_every_rule_specification_has_cases_and_a_comparison():
             if f'"{name}"' not in comparisons:
                 problems.append(f"{spec.stem}: nothing compares {name} with the code")
     assert not problems, "\n".join(problems)
+
+
+def test_every_specification_shows_its_assumptions_can_be_met():
+    without = [p.stem for p in driver_specs() if not re.search(r"^example\b", p.read_text(encoding="utf-8"), re.M)]
+    assert not without

@@ -126,4 +126,6 @@ theorem only_finished_are_delivered (done : List Nat) : ∀ (fuel next x : Nat),
       · exact only_finished_are_delivered done fuel _ x h
     · simp at h
 
+example : Good (new 2) ∧ (submit (new 2) 0).2 = some 0 := ⟨new_good 2, by decide⟩
+
 end AetherVaultFormal.DriverRing

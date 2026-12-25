@@ -39,4 +39,7 @@ theorem a_failed_check_is_an_error (c : Checks) (data : List Nat)
   unfold serve
   rcases h with h | h | h | h <;> simp [passed, h]
 
+-- data is served when every check passes, so "needs every check" is not about an empty case
+example : serve ⟨some true, some true, some true, some true⟩ [1, 2] = .ok [1, 2] := by rfl
+
 end AetherVaultFormal.DriverFailClosed

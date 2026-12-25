@@ -77,4 +77,7 @@ theorem the_first_sound_copy_is_used : ∀ (l : List Bool) (i : Nat), firstSound
     obtain ⟨j, hj, rfl⟩ := h
     simpa using the_first_sound_copy_is_used r j hj
 
+-- a damaged object with a sound candidate is repaired
+example : (repair 5 ⟨some 4, []⟩ [3, 5]).here = some 5 := by decide
+
 end AetherVaultFormal.DriverRepair

@@ -67,4 +67,15 @@ theorem all_work_ends (w l : Nat) (next : State → State)
     · simp only [not_or, not_not] at work
       exact ⟨0, Nat.zero_le _, work⟩
 
+-- the fairness assumption can be met: a scheduler that takes a step whenever one exists
+example : ∃ next : State → State, ∀ s : State, s.waiting ≠ [] ∨ s.running ≠ [] → Step 1 1 s (next s) := by
+  classical
+  have step : ∀ s : State, ∃ t, (s.waiting ≠ [] ∨ s.running ≠ []) → Step 1 1 s t := by
+    intro s
+    by_cases work : s.waiting ≠ [] ∨ s.running ≠ []
+    · obtain ⟨t, h⟩ := some_step_possible 1 1 (by omega) s work
+      exact ⟨t, fun _ => h⟩
+    · exact ⟨s, fun h => absurd h work⟩
+  exact ⟨fun s => (step s).choose, fun s => (step s).choose_spec⟩
+
 end AetherVaultFormal.DriverProgress

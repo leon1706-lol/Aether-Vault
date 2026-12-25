@@ -36,4 +36,7 @@ theorem others_grants_are_invisible (gs extra : List DriverGrants.Grant) (cache 
   unfold answer
   rw [DriverGrants.other_scopes_irrelevant gs extra scope digest now h]
 
+-- one scope may read, another may not
+example : answer [(1, 5, 10)] (fun _ => some [9]) 1 5 0 = some [9] ∧ answer [(1, 5, 10)] (fun _ => some [9]) 2 5 0 = none := by decide
+
 end AetherVaultFormal.DriverIsolation

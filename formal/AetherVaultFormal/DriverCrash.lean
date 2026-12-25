@@ -82,4 +82,8 @@ theorem old_or_new (r : Repo) (need : List Nat) :
 /-- Nothing counts as verified because it was downloaded. -/
 theorem download_verifies_nothing (r : Repo) (o : Nat) : (step r (.download o)).checked = r.checked := rfl
 
+-- a sound repository and a move that is taken
+example : Sound ⟨[], [], [], []⟩ ∧ (run ⟨[], [], [], []⟩ [.put 1, .move [1]]).tip = [1] := by
+  refine ⟨by simp [Sound], by decide⟩
+
 end AetherVaultFormal.DriverCrash

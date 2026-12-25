@@ -70,4 +70,7 @@ theorem someone_using_it_keeps_it (s : State) (p q : Nat) (hf : s.freed = false)
     | cons => rfl
   · exact ⟨hf, hq⟩
 
+-- a shared copy gets freed once its last user leaves
+example : (leave (join {} 1).1 1).freed = true := by decide
+
 end AetherVaultFormal.DriverShare
