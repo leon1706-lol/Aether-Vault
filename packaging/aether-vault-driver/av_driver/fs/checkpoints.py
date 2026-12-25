@@ -24,7 +24,9 @@ PROTECTED = frozenset(("main", "master"))
 def refusal(repository: Any, branch: str) -> str | None:
     """Why checkpoints may not go to `branch`, or None."""
     if branch in PROTECTED:
-        return f"checkpoints are never committed to '{branch}': choose a branch of their own, such as training/run-1"
+        return f"checkpoints are never committed to '{branch}': choose a branch of their own, such as training-run-1"
+    if "/" in branch:
+        return f"branches are flat (no '/'): use a name such as training-run-1, not '{branch}'"
     if branch == repository.current_branch():
         return f"'{branch}' is checked out in this repository: choose another branch"
     return None

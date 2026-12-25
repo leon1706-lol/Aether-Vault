@@ -35,14 +35,14 @@ def test_changes_become_one_commit_on_a_new_branch_and_the_working_tree_is_untou
     new = tmp_path / "new.bin"
     new.write_bytes(b"charlie\n")
     index_before = (repo / ".av" / "index").read_bytes()
-    result = storage.commit_changes(repository, base, "overlay/x", {"c.txt": new, "b.txt": None, "a.txt": new}, "from overlay")
+    result = storage.commit_changes(repository, base, "overlay-x", {"c.txt": new, "b.txt": None, "a.txt": new}, "from overlay")
     tree = tree_of(repo, result.commit)
     assert sorted(tree) == ["a.txt", "c.txt"] and tree["c.txt"]["hash"] == tree["a.txt"]["hash"] and tree["c.txt"]["size"] == 8
-    assert (repo / ".av" / "refs" / "heads" / "overlay/x").read_text().strip() == result.commit
+    assert (repo / ".av" / "refs" / "heads" / "overlay-x").read_text().strip() == result.commit
     assert (repo / ".av" / "index").read_bytes() == index_before and (repo / "a.txt").read_bytes() == b"alpha\n"
     assert not (repo / "a.txt.av-pointer").exists() and not (tmp_path / "new.bin.av-pointer").exists()
     assert json.loads((repo / ".av" / "commits" / f"{result.commit}.json").read_text())["parents"] == [base]
-    assert repository.resolve("overlay/x").commit == result.commit
+    assert repository.resolve("overlay-x").commit == result.commit
 
 
 def test_a_moved_branch_is_refused_and_nothing_is_written(project, tmp_path):
@@ -108,3 +108,11 @@ def test_the_result_is_a_sound_repository(project, tmp_path):
     storage.commit_changes(repository, repository.resolve("HEAD").commit, "side", {"n.txt": new}, "m")
     out = CliRunner().invoke(cli, ["--output", "json", "fsck"])
     assert out.exit_code == 0 and json.loads(out.output)["data"]["sound"] is True
+
+
+@pytest.mark.parametrize("name", ["a/b", "..", "-x "])
+def test_a_branch_name_that_is_not_flat_is_refused(repo, name):
+    repository = storage.open_repository(repo)
+    with pytest.raises(storage.StorageError, match="name"):
+        storage.commit_changes(repository, None, name, {}, "m")
+    assert not (repo / ".av" / "refs" / "heads" / "a").exists()

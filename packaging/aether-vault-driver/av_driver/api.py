@@ -546,6 +546,8 @@ def mount(path: str, repo_root: str | None = None, **options: Any) -> dict[str, 
     if problem:
         raise DriverError("mountpoint_invalid", problem)
     state = state_mod.load()
+    if state["off"]:
+        raise DriverError("switched_off", "AV Driver is switched off. Switch it on with: av driver on")
     if "fs" not in state["modules"] or not state_mod.may_start(state):
         raise DriverError("module_disabled", "the fs module is not enabled. Enable it with: av driver enable fs")
     if not any(filesystem_drivers().values()):

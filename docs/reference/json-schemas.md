@@ -692,9 +692,6 @@ What AV Driver can do here, by layer. `level` is 0 (not at all), 1 (through a fa
               },
               "type": "array"
             },
-            "native": {
-              "type": "boolean"
-            },
             "state": {
               "type": "string"
             },
@@ -706,7 +703,6 @@ What AV Driver can do here, by layer. `level` is 0 (not at all), 1 (through a fa
             "version",
             "state",
             "modules",
-            "native",
             "filesystem"
           ],
           "type": "object"

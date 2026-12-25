@@ -1759,6 +1759,7 @@
   },
   "av_driver.fs.manager": {
    "_hold": "excluded:tested",
+   "_own_branch": "excluded:tested",
    "_showable": "excluded:tested",
    "_writeback_branch": "excluded:tested",
    "company_rules": "excluded:tested",

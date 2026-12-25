@@ -126,7 +126,7 @@ def test_adopt_makes_one_commit_of_the_folder(data, mounts, tmp_path_factory):
     (point / "extra.txt").write_bytes(b"added in the folder")
     found = api.adopt(record["id"], str(repo), "from the source")
     files = storage.open_repository(str(repo)).resolve(found["commit"]).files
-    assert sorted(files) == ["a.txt", "extra.txt", "sub/big.bin"] and found["branch"].startswith("adopt/")
+    assert sorted(files) == ["a.txt", "extra.txt", "sub/big.bin"] and found["branch"].startswith("adopt-")
     assert not (data / "extra.txt").exists()
 
 

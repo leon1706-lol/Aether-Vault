@@ -21,7 +21,7 @@ from av_sdk import storage
 def test_a_checkpoint_never_goes_to_a_protected_or_checked_out_branch(tmp_path):
     repository = SimpleNamespace(current_branch=lambda: "here")
     assert "never" in checkpoints.refusal(repository, "main") and "checked out" in checkpoints.refusal(repository, "here")
-    assert checkpoints.refusal(repository, "runs/a") is None
+    assert checkpoints.refusal(repository, "runs-a") is None
 
 
 @pytest.mark.parametrize("data", [b"", b"short", struct.pack("<Q", 1 << 40), struct.pack("<Q", 4) + b"nope",

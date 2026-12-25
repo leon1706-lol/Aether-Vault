@@ -35,6 +35,11 @@ def test_the_largest_share_names_the_cause():
         assert report["cause"] == cause and report["advice"] == why.ADVICE[cause] and report["fetched_parts"] == 1
 
 
+def test_a_few_milliseconds_are_not_called_slow():
+    report = why.explain(ENTRY, None, [transfer("a" * 64, fetching=0.005, checking=0.001)], False)
+    assert report["cause"] == "nothing" and report["fetched_parts"] == 1 and report["seconds"]["disk"] == 0.005
+
+
 def test_a_program_that_works_between_reads_is_named():
     times = why.FileTimes()
     times.note(0.0, 0.1, 5)

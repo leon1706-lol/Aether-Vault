@@ -4096,7 +4096,7 @@ Usage: av fs adopt [OPTIONS] TARGET
 Options:
   --into REPO         The local repository that gets the commit.  [required]
   -m, --message TEXT  [required]
-  --branch TEXT       Default: adopt/NAME. The checked-out branch needs a folder without uncommitted
+  --branch TEXT       Default: adopt-NAME. The checked-out branch needs a folder without uncommitted
                       changes.
   --push              Send the commit to the registry.
   --help              Show this message and exit.
@@ -4113,7 +4113,7 @@ Usage: av fs commit [OPTIONS] TARGET
 
 Options:
   -m, --message TEXT  The commit message.  [required]
-  --branch TEXT       Branch to commit to (default: overlay/<mount name>).
+  --branch TEXT       Branch to commit to (default: overlay-<mount name>).
   --push              Push to the registry right away.
   --allow-open        Commit although files are open in the mount.
   --help              Show this message and exit.

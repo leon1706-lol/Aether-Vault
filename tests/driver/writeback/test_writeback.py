@@ -200,7 +200,7 @@ def test_the_same_file_changed_on_both_sides_keeps_both(world, mounted, tmp_path
     status = writer.status()
 
     (conflict,) = status["conflicts"]
-    assert status["branch"] == conflict["kept_on"] and status["branch"].startswith("writeback/data-") and status["wanted"] == "work"
+    assert status["branch"] == conflict["kept_on"] and status["branch"].startswith("writeback-data-") and status["wanted"] == "work"
     assert on_registry(registry, repository, "work")["a.txt"] == 11
     assert on_registry(registry, repository, status["branch"])["a.txt"] == 16
     put(overlay, "z.txt", b"z")
@@ -224,7 +224,7 @@ def test_commits_made_offline_meet_a_moved_branch(world, mounted, tmp_path, same
     status = writer.status()
     assert status["unsent_commits"] == 0, status
     if same_file:
-        assert status["branch"].startswith("writeback/") and on_registry(registry, repository, "work")["a.txt"] == 6
+        assert status["branch"].startswith("writeback-") and on_registry(registry, repository, "work")["a.txt"] == 6
         kept = on_registry(registry, repository, status["branch"])
         assert kept["a.txt"] == 12 and kept["off2.txt"] == 1
     else:
@@ -307,8 +307,8 @@ def test_a_branch_with_a_slash_keeps_its_name_on_the_registry(world, tmp_path):
     source = tmp_path / "s"
     source.write_bytes(b"overlay")
     base = repository.branches()["work"]
-    made = storage.commit_changes(repository, base, "overlay/data", {"s.txt": source}, "from an overlay", push=True).commit
-    assert registry.app.get(f"/api/refs/{repository.project_id}/overlay/data").json()["commit_hash"] == made
+    made = storage.commit_changes(repository, base, "overlay-data", {"s.txt": source}, "from an overlay", push=True).commit
+    assert registry.app.get(f"/api/refs/{repository.project_id}/overlay-data").json()["commit_hash"] == made
     assert registry.app.get(f"/api/refs/{repository.project_id}/data").status_code == 404
 
 

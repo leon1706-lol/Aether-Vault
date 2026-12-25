@@ -205,7 +205,7 @@ def test_an_overlay_mount_commits_its_changes_and_starts_clean(home, repo):
         manager.commit("work", "x")
     host.release(open_handle)
     done = manager.commit("work", "from the overlay")
-    assert done["branch"] == "overlay/work" and storage.open_repository(repo).resolve("overlay/work").commit == done["commit"]
+    assert done["branch"] == "overlay-work" and storage.open_repository(repo).resolve("overlay-work").commit == done["commit"]
     assert manager.diff("work") == {"added": [], "modified": [], "removed": []} and manager.listing()[0]["commit"] == done["commit"]
     assert [n for n, *_ in host.readdir(1)] == ["made.txt"]
     with pytest.raises(DriverError):

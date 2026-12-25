@@ -2610,6 +2610,14 @@ def commit_tree_changes(
     commit writer: staging is `_compute_stage_result`, the commit is `_finalize_commit`; the user's index is never read or written.
     Raises BranchMovedError when `branch` no longer points at `base` (a new branch is always allowed) and nothing was written."""
     from . import sync as _sync
+    from . import refs as _refs
+
+    try:
+        _refs.validate_ref_name(branch)
+    except ValueError as exc:
+        raise ValidationError(str(exc)) from None
+    if "/" in branch:  # the same rule as `av branch`: a slashed name breaks everything that lists branches
+        raise ValidationError(f"invalid branch name '{branch}': branches are flat (no '/')")
     lock = RepoLock(repo_root).acquire()
     try:
         from . import mergeflow

@@ -13,6 +13,28 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 318. Two misleading Driver messages
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** A switched-off Driver refused a mount with "enable the fs module", and `av fs why` reported a 13 ms read as slow and advised a faster disk.
+
+**Fix:** The off state is reported first; under 0.1 s of the Driver's own time, `why` says nothing was slow.
+
+**Verification:** Found with the built wheels; `test_cmd_fs.py`, `test_why.py`.
+
+---
+
+### 317. An overlay commit broke `av log`
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** The Driver named its branches `overlay/…`, `adopt/…` and `writeback/…`, but branches are flat, so the ref became a folder and `av log` failed with `PermissionError`.
+
+**Fix:** The names use `-`, and the Driver's commit path refuses a slashed or invalid branch name.
+
+**Verification:** Found with the built wheels; `test_commit_changes.py`.
+
+---
+
 ### 316. `av driver doctor` always reported a missing compiled part
 **Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-24)
 
@@ -715,66 +737,66 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
-### 242. `av inspect` died on an empty OFF mesh instead of returning an envelope
-
-**Severity:** 4/10 · **Status:** 🟢 `fixed` (v1.10.0)
-
-**Problem:** meshio's OFF reader prints its error and calls `sys.exit(1)`, which escaped the reader wrapper (`except Exception`), ended the process and wrote plain text in `--output json` mode.
-**Fix:** `open_container` captures the reader's output and turns `SystemExit` into the usual `validation` error.
-**Verification:** `tests/test_inspect_failure_modes.py` feeds empty, garbage and truncated files for every claimed extension and requires a clean envelope.
-
----
-
-### 241. Test-only: the shared registry client leaked between tests through two module aliases
-
-**Severity:** 3/10 · **Status:** 🟢 `fixed` (v1.10.0)
-
-**Problem:** `av_cli.client` and `python.av_cli.client` are separate module objects with a cache each, so a client built by one test answered another test's request, and a stub module without the cache function crashed teardown.
-**Fix:** An autouse fixture clears both caches and tolerates a stubbed module.
-**Verification:** The suite passes in any order; `tests/test_benchmark_lowmem.py` no longer errors at teardown.
-
----
-
-### 240. The improver promotion gate ran only in the client
-
-**Severity:** 6/10 · **Status:** 🟢 `fixed` (v1.10.0)
-
-**Problem:** `av improver promote` evaluated the policy locally, so a caller with a registry token could promote by skipping the CLI.
-**Fix:** The registry decides: `POST /api/improvers/{id}/promote` checks the policy pack, and the CLI and SDK defer to it; decisions are listed at `GET /api/improver-promotions`.
-**Verification:** `tests/test_server_rsi_api.py` promotes through the route with and without a passing policy and with a missing scope.
-
----
-
-### 239. The agent action log was never written
-
-**Severity:** 5/10 · **Status:** 🟢 `fixed` (v1.10.0)
-
-**Problem:** `av replay-actions` and the tool manifest assumed an action log, but no command recorded one, so there was nothing to replay.
-**Fix:** Every mutating command and SDK call appends to `.av/actions.jsonl` (`AV_ACTION_LOG=0` turns it off) and `av run finish` publishes it.
-**Verification:** `tests/test_action_log_audit.py` enumerates the mutating commands and requires a record for each.
-
----
-
-### 238. A fresh Helm install hung on its own migration hook
-
-**Severity:** 6/10 · **Status:** 🟢 `fixed` (v1.10.0)
-
-**Problem:** The migration hook read the Secret before the chart had created it, so `helm install` waited forever.
-**Fix:** The Secret is a pre-install hook that runs before the migration job.
-**Verification:** A real kind cluster install and the pod-kill drill (`scripts/k8s_ha_drill.sh`) pass.
-
----
-
-### 237. Webhook secrets, backups and exports were stored or shipped unprotected
-
-**Severity:** 6/10 · **Status:** 🟢 `fixed` (v1.10.0)
-
-**Problem:** Threat-model rows T2, T3, T4, T6, T8, T11, T13, T16, T17 and T21 were open residual risks: plaintext `.env` tokens, no auth rate limit, tokens that never expire, fixed payload caps, plaintext webhook secrets, an audit chain only in the database, unsigned exports, unencrypted backups, slow revocation across replicas and email-based SSO linking.
-**Fix:** `av secrets`, an auth rate limit, 90-day default tokens, `AV_MAX_*` caps, encrypted webhook secrets (migration 0019), `av audit anchor`, signed exports and backups with `--encrypt`, Redis revocation broadcast and `email_verified` linking.
-**Verification:** New tests for each, including a two-replica Redis revocation test and a live Keycloak run for the SSO rule; `development/threat-model.md` lists each as mitigated.
-
----
-
+### 242. `av inspect` died on an empty OFF mesh instead of returning an envelope
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (v1.10.0)
+
+**Problem:** meshio's OFF reader prints its error and calls `sys.exit(1)`, which escaped the reader wrapper (`except Exception`), ended the process and wrote plain text in `--output json` mode.
+**Fix:** `open_container` captures the reader's output and turns `SystemExit` into the usual `validation` error.
+**Verification:** `tests/test_inspect_failure_modes.py` feeds empty, garbage and truncated files for every claimed extension and requires a clean envelope.
+
+---
+
+### 241. Test-only: the shared registry client leaked between tests through two module aliases
+
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (v1.10.0)
+
+**Problem:** `av_cli.client` and `python.av_cli.client` are separate module objects with a cache each, so a client built by one test answered another test's request, and a stub module without the cache function crashed teardown.
+**Fix:** An autouse fixture clears both caches and tolerates a stubbed module.
+**Verification:** The suite passes in any order; `tests/test_benchmark_lowmem.py` no longer errors at teardown.
+
+---
+
+### 240. The improver promotion gate ran only in the client
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (v1.10.0)
+
+**Problem:** `av improver promote` evaluated the policy locally, so a caller with a registry token could promote by skipping the CLI.
+**Fix:** The registry decides: `POST /api/improvers/{id}/promote` checks the policy pack, and the CLI and SDK defer to it; decisions are listed at `GET /api/improver-promotions`.
+**Verification:** `tests/test_server_rsi_api.py` promotes through the route with and without a passing policy and with a missing scope.
+
+---
+
+### 239. The agent action log was never written
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (v1.10.0)
+
+**Problem:** `av replay-actions` and the tool manifest assumed an action log, but no command recorded one, so there was nothing to replay.
+**Fix:** Every mutating command and SDK call appends to `.av/actions.jsonl` (`AV_ACTION_LOG=0` turns it off) and `av run finish` publishes it.
+**Verification:** `tests/test_action_log_audit.py` enumerates the mutating commands and requires a record for each.
+
+---
+
+### 238. A fresh Helm install hung on its own migration hook
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (v1.10.0)
+
+**Problem:** The migration hook read the Secret before the chart had created it, so `helm install` waited forever.
+**Fix:** The Secret is a pre-install hook that runs before the migration job.
+**Verification:** A real kind cluster install and the pod-kill drill (`scripts/k8s_ha_drill.sh`) pass.
+
+---
+
+### 237. Webhook secrets, backups and exports were stored or shipped unprotected
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (v1.10.0)
+
+**Problem:** Threat-model rows T2, T3, T4, T6, T8, T11, T13, T16, T17 and T21 were open residual risks: plaintext `.env` tokens, no auth rate limit, tokens that never expire, fixed payload caps, plaintext webhook secrets, an audit chain only in the database, unsigned exports, unencrypted backups, slow revocation across replicas and email-based SSO linking.
+**Fix:** `av secrets`, an auth rate limit, 90-day default tokens, `AV_MAX_*` caps, encrypted webhook secrets (migration 0019), `av audit anchor`, signed exports and backups with `--encrypt`, Redis revocation broadcast and `email_verified` linking.
+**Verification:** New tests for each, including a two-replica Redis revocation test and a live Keycloak run for the SSO rule; `development/threat-model.md` lists each as mitigated.
+
+---
+
 ### 236. V1.9.1 CI: Windows suite cancelled, docs page and lock digests stale on Linux
 
 **Severity:** 4/10 (red CI, no product impact) · **Status:** 🟢 `fixed`

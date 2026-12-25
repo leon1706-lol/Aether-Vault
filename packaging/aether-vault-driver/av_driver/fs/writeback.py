@@ -162,7 +162,7 @@ class Writer:
     def _aside(self) -> str:
         stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d-%H%M%S")
         safe = "".join(c if c.isalnum() or c in "-_." else "-" for c in self.name).strip("-.") or "mount"
-        return f"writeback/{safe}-{stamp}"
+        return f"writeback-{safe}-{stamp}"
 
     def _step_aside(self, repository: Any, base: str) -> None:
         aside = self._aside()

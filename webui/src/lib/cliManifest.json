@@ -7267,7 +7267,7 @@
      "required": false,
      "multiple": false,
      "flag": "--branch",
-     "help": "Default: adopt/NAME. The checked-out branch needs a folder without uncommitted changes."
+     "help": "Default: adopt-NAME. The checked-out branch needs a folder without uncommitted changes."
     },
     {
      "name": "push",
@@ -7315,7 +7315,7 @@
      "required": false,
      "multiple": false,
      "flag": "--branch",
-     "help": "Branch to commit to (default: overlay/<mount name>)."
+     "help": "Branch to commit to (default: overlay-<mount name>)."
     },
     {
      "name": "push",

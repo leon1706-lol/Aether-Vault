@@ -31,7 +31,7 @@ def test_the_mount_verbs_show_what_the_driver_reports(monkeypatch):
     changed = {"added": ["n"], "modified": ["m"], "removed": ["r"]}
     api = SimpleNamespace(
         unmount=lambda target, discard: {"path": "/mnt/work"}, mounts=lambda: [MOUNT], overlay_diff=lambda target: changed,
-        overlay_commit=lambda *a: {"commit": "b" * 64, "branch": "overlay/work"}, overlay_discard=lambda target: {"path": "/mnt/work"})
+        overlay_commit=lambda *a: {"commit": "b" * 64, "branch": "overlay-work"}, overlay_discard=lambda target: {"path": "/mnt/work"})
     assert "Unmounted /mnt/work" in fs(monkeypatch, api, "unmount", "work").output
     assert "(1 open)" in fs(monkeypatch, api, "mounts").output
     for target in ("work", "abc"):
@@ -40,7 +40,7 @@ def test_the_mount_verbs_show_what_the_driver_reports(monkeypatch):
     assert fs(monkeypatch, api, "status", "other").exit_code == 15
     out = fs(monkeypatch, api, "diff", "work").output
     assert "+ n" in out and "~ m" in out and "- r" in out
-    assert "[bbbbbbb] m  ->  overlay/work" in fs(monkeypatch, api, "commit", "work", "-m", "m").output
+    assert "[bbbbbbb] m  ->  overlay-work" in fs(monkeypatch, api, "commit", "work", "-m", "m").output
     refused = fs(monkeypatch, api, "discard", "work")
     assert refused.exit_code == 15 and "3 change(s)" in refused.output
     assert "Discarded the changes in /mnt/work" in fs(monkeypatch, api, "discard", "work", "--yes").output

@@ -178,6 +178,12 @@ def _writeback_branch(spec: dict[str, Any], repository: Any, repo: dict[str, Any
     return branch
 
 
+def _own_branch(prefix: str, record: dict[str, Any]) -> str:
+    """The branch a mount commits to when none is named. Flat, like every branch of a repository."""
+    named = str(record.get("name") or record["id"])
+    return prefix + "-" + ("".join(c if c.isascii() and (c.isalnum() or c in "-_") else "-" for c in named).strip("-") or "mount")
+
+
 class Mounted:
     def __init__(self, record: dict[str, Any], host: MountHost, engine: Engine, cache: Cache, repository: Any, adapter: Adapter) -> None:
         self.record, self.host, self.engine, self.cache, self.repository, self.adapter = record, host, engine, cache, repository, adapter
@@ -644,7 +650,7 @@ class MountManager:
         sources = host.commit_sources()
         if not sources:
             raise DriverError("validation", "there is nothing to commit")
-        target = branch or f"overlay/{mounted.record.get('name') or mounted.record['id']}"
+        target = branch or _own_branch("overlay", mounted.record)
         local = storage.open_repository(mounted.local_root)
         host.save_point("before commit")
         try:
@@ -666,7 +672,7 @@ class MountManager:
             raise DriverError("validation", "adopt is for data folders; a repository mount has `av fs commit`")
         host = mounted.host
         local = storage.open_repository(into)
-        target = branch or f"adopt/{mounted.record.get('name') or mounted.record['id']}"
+        target = branch or _own_branch("adopt", mounted.record)
         tip = local.branches().get(target)
         changes: dict[str, Any] = {}
         if tip:

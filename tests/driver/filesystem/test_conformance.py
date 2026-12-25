@@ -12,7 +12,6 @@ import sys
 import unicodedata
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from click.testing import CliRunner
@@ -132,24 +131,39 @@ def test_reads_at_every_piece_boundary_and_past_the_end(mounted):
             assert handle.read(10) == b""
 
 
-def test_many_threads_and_another_process_read_at_once(mounted):
+MANY_READERS = """
+import hashlib, random, sys
+from concurrent.futures import ThreadPoolExecutor
+
+mounted, original = sys.argv[1], sys.argv[2]
+data = open(original, "rb").read()
+
+
+def slice_of(seed):
+    rng = random.Random(seed)
+    with open(mounted, "rb") as handle:
+        for _ in range(5):
+            at, length = rng.randrange(len(data)), rng.randrange(1, 300_000)
+            handle.seek(at)
+            if handle.read(length) != data[at:at + length]:
+                return False
+    return True
+
+
+with ThreadPoolExecutor(64) as pool:
+    assert all(pool.map(slice_of, range(64)))
+print(hashlib.sha256(open(mounted, "rb").read()).hexdigest())
+"""
+
+
+def test_many_threads_of_another_process_read_at_once(mounted, tmp_path):
+    """From another process, as any program is: the process that serves a mount can deadlock on its own reads."""
     _manager, point, files, _repo = mounted
     data = files["weights.pt"]
-
-    def slice_of(seed: int) -> bool:
-        rng = random.Random(seed)
-        with open(point / "weights.pt", "rb") as handle:
-            for _ in range(5):
-                at, length = rng.randrange(len(data)), rng.randrange(1, 300_000)
-                handle.seek(at)
-                if handle.read(length) != data[at:at + length]:
-                    return False
-        return True
-
-    with ThreadPoolExecutor(64) as pool:
-        assert all(pool.map(slice_of, range(64)))
-    code = "import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())"
-    out = subprocess.run([sys.executable, "-I", "-c", code, str(point / "weights.pt")], capture_output=True, text=True, timeout=120, check=True)
+    (tmp_path / "original").write_bytes(data)
+    out = subprocess.run([sys.executable, "-I", "-c", MANY_READERS, str(point / "weights.pt"), str(tmp_path / "original")],
+                         capture_output=True, text=True, timeout=300)
+    assert out.returncode == 0, out.stderr
     assert out.stdout.strip() == hashlib.sha256(data).hexdigest()
 
 
@@ -203,32 +217,58 @@ def test_a_branch_that_moves_never_changes_an_open_file(mounted, monkeypatch):
             av("commit", "-m", "back", "--no-upload")
 
 
-def test_unmounting_while_programs_read_ends_cleanly(mounted):
-    manager, point, files, _repo = mounted
-    data, stop, wrong = files["weights.pt"], threading.Event(), []
+READING_UNTIL_GONE = """
+import sys, threading
 
-    def reader():
-        while not stop.is_set():
-            try:
-                got = read(point / "weights.pt")
-            except OSError:
-                return
-            if got != data and got:
+mounted, original = sys.argv[1], sys.argv[2]
+data = open(original, "rb").read()
+wrong, reading, stop = [], threading.Semaphore(0), threading.Event()
+
+
+def reader():
+    first = True
+    while not stop.is_set():
+        try:
+            with open(mounted, "rb") as handle:
+                got = handle.read()
+        except OSError:
+            break
+        if got != data:
+            if got:
                 wrong.append(len(got))
-                return
+            break  # nothing, or nothing left to see: the mount is gone
+        if first:
+            reading.release()
+            first = False
+    reading.release()
 
-    threads = [threading.Thread(target=reader, daemon=True) for _ in range(4)]
-    for thread in threads:
-        thread.start()
+
+threads = [threading.Thread(target=reader, daemon=True) for _ in range(4)]
+for thread in threads:
+    thread.start()
+reading.acquire()
+print("reading", flush=True)
+sys.stdin.readline()  # sent once the mount is gone: ProjFS may leave a file a reader held
+stop.set()
+for thread in threads:
+    thread.join(60)
+assert not any(thread.is_alive() for thread in threads), "a reader never came back"
+assert not wrong, f"short reads were returned as whole files: {wrong}"
+"""
+
+
+def test_unmounting_while_programs_read_ends_cleanly(mounted, tmp_path):
+    manager, point, files, _repo = mounted
+    (tmp_path / "original").write_bytes(files["weights.pt"])
+    child = subprocess.Popen([sys.executable, "-I", "-c", READING_UNTIL_GONE, str(point / "weights.pt"), str(tmp_path / "original")],
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     try:
+        assert child.stdout.readline().strip() == "reading"
         manager.unmount("c")
+        _out, errors = child.communicate("stop\n", timeout=120)
     finally:
-        stop.set()
-    for thread in threads:
-        thread.join(60)
-    assert not any(thread.is_alive() for thread in threads)
-    assert all(data.startswith(data[:n]) for n in wrong)
-    assert not wrong, f"short reads were returned as whole files: {wrong}"
+        child.kill()
+    assert child.returncode == 0, errors
 
 
 @pytest.mark.skipif("projfs" not in ADAPTERS, reason="needs Windows Projected File System")

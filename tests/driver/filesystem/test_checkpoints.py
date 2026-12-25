@@ -38,7 +38,7 @@ def folder(repository, tmp_path):  # noqa: F811
     engine = Engine(opened.objects, cache.partial_dir(), workers=2, inflight_bytes=1 << 26)
     service = ObjectService(cache, engine, "test", MemoryCache(1 << 20))
     overlay = Overlay(opened.resolve("HEAD"), service, tmp_path / "up", adopt=True)
-    yield root, overlay, checkpoints.Committer(overlay, str(root), "training/run-1", settle=0.0), service
+    yield root, overlay, checkpoints.Committer(overlay, str(root), "training-run-1", settle=0.0), service
     engine.close()
     cache.close()
 
@@ -74,7 +74,7 @@ def test_finished_files_are_committed_and_unfinished_ones_wait(folder):
     second = committer.run_once()
     files = committed_files(root, second)
     assert {"step-0.bin", "step-1.bin", "model.safetensors"} <= set(files) and "scratch.tmp" not in files
-    assert overlay.diff()["added"] == ["scratch.tmp"] and storage.open_repository(root).branches()["training/run-1"] == second
+    assert overlay.diff()["added"] == ["scratch.tmp"] and storage.open_repository(root).branches()["training-run-1"] == second
     assert storage.open_repository(root).branches()["main"] != second  # the checked-out branch never moves
 
 
@@ -153,7 +153,7 @@ def test_a_real_checkpoint_folder(repository, tmp_path):  # noqa: F811
     point = tmp_path / "ckpt"
     point.mkdir()
     manager = MountManager(wait=30)
-    spec = {"path": str(point), "repo": {"kind": "local", "root": str(root)}, "checkpoints": "training/run-7", "name": "k",
+    spec = {"path": str(point), "repo": {"kind": "local", "root": str(root)}, "checkpoints": "training-run-7", "name": "k",
             "settle": 0.2}
     with pytest.raises(DriverError):
         manager.mount({**spec, "checkpoints": "main"})
@@ -168,7 +168,7 @@ def test_a_real_checkpoint_folder(repository, tmp_path):  # noqa: F811
         (point / "half.tmp").write_bytes(b"x")  # still waiting: it survives the unmount
     finally:
         manager.unmount_all()
-    assert "step.bin" in committed_files(root, storage.open_repository(root).branches()["training/run-7"])
+    assert "step.bin" in committed_files(root, storage.open_repository(root).branches()["training-run-7"])
     manager.mount(spec)
     try:
         assert listdir(point) == ["half.tmp", "step.bin", "sub"]

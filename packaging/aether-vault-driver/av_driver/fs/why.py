@@ -7,6 +7,7 @@ from av_sdk.storage import FileEntry
 
 PAUSE = 30.0  # a longer gap between two reads is the program doing nothing with the file, not working through it
 SLOWEST = 5
+NOTICEABLE = 0.1  # seconds of the Driver's own time on a file, below which there is nothing to explain
 ADVICE = {
     "network": "warm the files before the job starts: av driver cache warm",
     "decompressing": "compressed objects are unpacked on first use; warm them once, later reads are direct",
@@ -14,7 +15,7 @@ ADVICE = {
     "waiting": "other transfers were in the way; raise the workers limit or warm before the job",
     "checking": "checking hashes dominates; 'av driver hardware --tune' picks the fastest way on this PC",
     "program": "the program spends more time between reads than the Driver spends answering them",
-    "nothing": "nothing was slow: every part came from the cache",
+    "nothing": "nothing was slow: the Driver spent under a tenth of a second on this file, or every part came from the cache",
 }
 
 
@@ -49,6 +50,8 @@ def explain(entry: FileEntry, times: FileTimes | None, transfers: list[dict[str,
     if times is not None:
         spent["program"] = times.between
     cause = max(spent, key=lambda k: spent[k]) if mine or (times is not None and times.between > times.serving) else "nothing"
+    if cause != "program" and sum(seconds for name, seconds in spent.items() if name != "program") < NOTICEABLE:
+        cause = "nothing"
     return {"file": entry.path, "reads": times.reads if times else 0, "bytes": times.bytes if times else 0,
             "serving_seconds": round(times.serving, 4) if times else 0.0,
             "seconds": {k: round(v, 4) for k, v in sorted(spent.items())}, "fetched_parts": len(mine),

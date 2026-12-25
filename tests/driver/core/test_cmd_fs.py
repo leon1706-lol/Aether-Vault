@@ -93,6 +93,10 @@ def test_the_checks_come_in_the_order_a_user_can_fix_them(tmp_path, monkeypatch)
     target.mkdir()
     assert fs("mount", str(target), "--repo", "remote://x").exit_code == 28 and "fs module is not enabled" in error(fs("mount", str(target), "--repo", "remote://x"))["message"]
     run_driver("enable", "fs")
+    run_driver("off")
+    off = error(fs("mount", str(target), "--repo", "remote://x"))["message"]
+    assert "switched off" in off and "av driver on" in off
+    run_driver("on")
     monkeypatch.setattr(api, "filesystem_drivers", lambda: {"fuse3": False})
     assert "no filesystem driver" in error(fs("mount", str(target), "--repo", "remote://x"))["message"]
     monkeypatch.setattr(api, "filesystem_drivers", lambda: {"fuse3": True})

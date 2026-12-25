@@ -35,14 +35,14 @@ def test_adapters_that_cannot_write_or_are_missing_are_said_so(home, repo, monke
     reader.writable = False
     manager = MountManager(reader, wait=5)
     refused("mount_failed", lambda: manager.mount(spec(home, repo, mode="overlay")))
-    refused("mount_failed", lambda: manager.mount(spec(home, repo, checkpoints="runs/a")))
+    refused("mount_failed", lambda: manager.mount(spec(home, repo, checkpoints="runs-a")))
 
 
 def test_what_a_mount_option_needs(home, repo, monkeypatch):  # noqa: F811
     manager = MountManager(FakeAdapter(), wait=5)
     monkeypatch.setattr(storage, "open_remote", lambda *a: SimpleNamespace(project_id="p"))
     monkeypatch.setattr(storage, "reader_scope", lambda *a: "s")
-    remote = {**spec(home, repo), "repo": {"kind": "remote", "url": "u", "project": "n"}, "checkpoints": "runs/a"}
+    remote = {**spec(home, repo), "repo": {"kind": "remote", "url": "u", "project": "n"}, "checkpoints": "runs-a"}
     refused("validation", lambda: manager.mount(remote))
 
 
