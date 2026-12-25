@@ -16,6 +16,7 @@ class FaultServer(StubRegistry):
         self.script: dict[str, list] = {}
         self.stall_seconds = 3.0
         self.bytes_per_second = 0
+        self.delay_seconds = 0.0  # before each object is answered, as a far registry would
         self.released = threading.Event()
         self.fault = self._fault
         self._connections: list[socket.socket] = []
@@ -30,6 +31,7 @@ class FaultServer(StubRegistry):
 
     def _fault(self, handler, digest: str, data: bytes) -> bool:
         kind = self.script[digest].pop(0) if self.script.get(digest) else None
+        time.sleep(self.delay_seconds)
         if kind is None and not self.bytes_per_second:
             return False
         if kind in (401, 429, 503):
@@ -58,9 +60,12 @@ class FaultServer(StubRegistry):
                 self.released.wait(self.stall_seconds)
             handler.close_connection = True
         else:
-            for at in range(0, len(body), 4096):
-                handler.wfile.write(body[at:at + 4096])
-                time.sleep(min(len(body) - at, 4096) / self.bytes_per_second if self.bytes_per_second else 0)
+            started = time.perf_counter()
+            for at in range(0, len(body), 65536):
+                handler.wfile.write(body[at:at + 65536])
+                if self.bytes_per_second:  # paced against the clock: short sleeps are not exact enough to add up
+                    due = started + min(at + 65536, len(body)) / self.bytes_per_second
+                    time.sleep(max(0.0, due - time.perf_counter()))
         return True
 
     def stop(self) -> None:

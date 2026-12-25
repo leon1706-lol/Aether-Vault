@@ -2,7 +2,7 @@
 """The benchmark cases that need a remote and a narrow line: a few tensors against the whole file, a training hint against
 none, and one archive member against the whole archive.
 
-    python scripts/driver_bench_scenarios.py [--mbps 20] [--runs 3] [--json FILE]
+    python scripts/driver_bench_scenarios.py [--mbps 20] [--delay-ms 0] [--runs 3] [--json FILE]
 A stand-in registry on this computer serves a scratch repository; the Driver folder is a scratch one too."""
 from __future__ import annotations
 
@@ -133,6 +133,7 @@ def measure(client: Path, runs: int) -> dict[str, dict[str, float]]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--mbps", type=float, default=20, help="what the registry sends per second and connection, in MB")
+    parser.add_argument("--delay-ms", type=float, default=0, help="how long the registry waits before it answers for an object")
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--json", type=Path)
     args = parser.parse_args(argv)
@@ -142,6 +143,7 @@ def main(argv: list[str] | None = None) -> int:
         make_source(base / "source")
         server = FaultServer(base / "source")
         server.bytes_per_second = int(args.mbps * 1e6)
+        server.delay_seconds = args.delay_ms / 1000
         client = base / "client"
         client.mkdir()
         w.av(client, "init", "--mode", "local", "--yes", "--no-repl")
@@ -154,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
         finally:
             api.stop()
             server.stop()
-    print(f"| Case ({args.mbps:g} MB/s per connection, {args.runs} runs, median) | Seconds | Fetched, MB |\n|---|---|---|")
+    print(f"| Case ({args.mbps:g} MB/s per connection, {args.delay_ms:g} ms delay, {args.runs} runs, median) | Seconds | Fetched, MB |\n|---|---|---|")
     for name, row in result.items():
         print(f"| {name} | {row['seconds']:g} | {row['fetched_mb']:g} |")
     if args.json:

@@ -1844,6 +1844,11 @@ jobs:
           echo "9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883  kubeconform-linux-amd64.tar.gz" | sha256sum -c -
           tar -xz -C /usr/local/bin -f kubeconform-linux-amd64.tar.gz kubeconform
           rm kubeconform-linux-amd64.tar.gz
+          # The schema host sometimes refuses a download, so the same manifests are asked about again.
+          printf '%s\n' '#!/bin/sh' 'cat > /tmp/manifests.yaml' \
+            'for pause in 0 30 90; do sleep $pause; kubeconform -strict -summary /tmp/manifests.yaml && exit 0; done' 'exit 1' \
+            > /usr/local/bin/conform
+          chmod +x /usr/local/bin/conform
 
       - name: helm lint (default + a representative override set)
         run: |
@@ -1862,7 +1867,7 @@ jobs:
 
       - name: helm template | kubeconform -strict (default values)
         run: |
-          helm template av deploy/helm/aether-vault | kubeconform -strict -summary
+          helm template av deploy/helm/aether-vault | conform
 
       - name: helm template | kubeconform -strict (ingress + autoscaling + 3 replicas)
         run: |
@@ -1870,14 +1875,14 @@ jobs:
             --set database.url=postgresql+asyncpg://u:p@h:5432/d --set redis.url=redis://h:6379/0 \
             --set ingress.enabled=true --set autoscaling.enabled=true --set replicaCount=3 \
             --set rateLimit.backend=redis --set authSpike.backend=redis \
-            | kubeconform -strict -summary
+            | conform
 
       - name: helm template | kubeconform -strict (existingSecret + tenancy + redis backends)
         run: |
           helm template av deploy/helm/aether-vault \
             --set database.existingSecret=my-secret \
             --set tenancy.enforce=true --set tenancy.casIsolation=isolated --set rateLimit.backend=redis --set authSpike.backend=redis \
-            | kubeconform -strict -summary
+            | conform
 
   # The real HA proof — brings up docker-compose.ha.yml (nginx LB + 2 engine replicas +
   # Postgres/Redis primary/replica), kills one engine replica mid-load, and asserts zero

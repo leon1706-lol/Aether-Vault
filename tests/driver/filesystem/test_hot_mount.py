@@ -43,6 +43,7 @@ def test_the_second_full_read_makes_a_copy_and_later_reads_use_it(home, repo):  
     data = model(repo)
     config.configure(sets={"cache.hot_copies": "true"})
     adapter = FakeAdapter()
+    adapter.hold = 600  # the stand-in mount ends itself after 20 s, which a slow runner can pass here
     manager = MountManager(adapter, wait=5)
     record = manager.mount(spec(home, repo))
     host = adapter.hosts[record["path"]]
