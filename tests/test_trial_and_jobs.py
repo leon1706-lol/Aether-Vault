@@ -162,7 +162,9 @@ def test_the_real_jobs_run_against_the_database(cloud, monkeypatch):
         seen.append(True)
 
     ran = cloud.portal.call(jobs.run_due, {"objects_dir": server_module.storage.objects_dir, "run_gc": run_gc})
-    assert sorted(ran) == ["billing", "cold", "gc", "purge", "report", "trials", "usage"] and seen == [True]
+    # A job that raised is only recorded in the database (migrations silence the loggers), so name it on failure.
+    assert sorted(ran) == ["billing", "cold", "gc", "purge", "report", "trials", "usage"] and seen == [True], [
+        tuple(row) for row in sql("SELECT name, error FROM job_runs")]
     assert jobs.period_key("week", utcnow_naive()).count("-W") == 1
 
 

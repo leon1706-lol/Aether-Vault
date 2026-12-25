@@ -66,7 +66,7 @@ def run_job(tmp_path, job_id, url, network):
 
 def test_a_bridge_pod_reaches_the_service(tmp_path, echo):
     state, out = run_job(tmp_path, "k8s-live-bridge", echo, "bridge")
-    assert state.state == "succeeded" and WANT in out
+    assert state.state == "succeeded" and WANT in out, out
 
 
 def test_a_network_none_pod_cannot_reach_the_service(tmp_path, echo):
