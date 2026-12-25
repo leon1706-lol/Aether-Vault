@@ -25,7 +25,7 @@ ADAPTERS = [name for name in ("fuse3", "dokany", "projfs") if default_adapter(na
 pytestmark = pytest.mark.skipif(not ADAPTERS, reason="needs a filesystem driver (Dokany, ProjFS or fuse3)")
 
 LONG = "/".join([f"long-folder-{n}-" + "x" * 25 for n in range(3)]) + "/leaf.txt"  # deep, within Windows' classic 260 characters
-NAMES = ["caf\u00e9.txt", "\u65e5\u672c\u8a9e.txt", "with space & (brackets).txt", LONG]
+NAMES = ["caf\u00e9.txt", "cafe\u0301 decomposed.txt", "cafe\u0301.txt", "\u65e5\u672c\u8a9e.txt", "with space & (brackets).txt", LONG]
 
 
 def av(*args):

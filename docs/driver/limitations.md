@@ -2,6 +2,9 @@
 
 - macOS mounts are a preview; AMD loading has only run on the built-in Radeon of one Ryzen processor, never on an add-in card; the Windows filter driver is not released.
 - The kernel module is for Linux only, and there is no macOS kernel part.
+- A mounted folder sends no file-change notifications (`inotify`, `ReadDirectoryChangesW`); a mount never changes anyway,
+  and a `refresh` replaces it.
+- Previews, the search index and antivirus scans never make the Driver fetch ahead in files over 64 MiB.
 - ProjFS mounts are read-only and keep opened files as copies until unmount.
 - Agent rules do not stop a program of your own user from opening a mounted folder.
 - FUSE passthrough needs `CAP_SYS_ADMIN`, so a desktop user's Linux mounts do not use it, and it covers only files stored
