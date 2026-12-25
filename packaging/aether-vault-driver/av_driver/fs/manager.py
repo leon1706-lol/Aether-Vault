@@ -246,6 +246,7 @@ class MountManager:
         self._adapter, self._wait = adapter, wait
         self._lock = threading.Lock()
         self._mounted: dict[str, Mounted] = {}
+        self._leaving: set[str] = set()
         self._claimed: list[tuple[str, str | None]] = []  # (folder, name) of mounts being made right now
         self._retired: dict[str, float] = {}  # counters of mounts that ended, so that no total ever goes down
         self.quiet = False
@@ -672,6 +673,17 @@ class MountManager:
 
     def unmount(self, key: str, *, discard: bool = False, deadline: float = 10.0) -> dict[str, Any]:
         mounted = self._find(key)
+        with self._lock:  # one caller takes a mount down; the cleanup closes what a second one would use
+            if mounted.record["id"] in self._leaving or mounted.record["id"] not in self._mounted:
+                raise DriverError("not_found", f"{key} is being unmounted already")
+            self._leaving.add(mounted.record["id"])
+        try:
+            return self._take_down(mounted, discard, deadline)
+        finally:
+            with self._lock:
+                self._leaving.discard(mounted.record["id"])
+
+    def _take_down(self, mounted: Mounted, discard: bool, deadline: float) -> dict[str, Any]:
         end = time.time() + deadline
         left: dict[str, Any] = {}
         if mounted.committer is not None:

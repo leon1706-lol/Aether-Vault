@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 351. Unmounting one folder from several callers crashed all but the first
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** Every caller ran the cleanup, so later ones used the cache the first had closed; the race test only counted successes and missed the crashes.
+**Fix:** One caller takes a mount down; the others are told it is being unmounted.
+**Verification:** The race test now requires an answer for every caller; it failed before the change.
+
+---
+
 ### 350. A read-only token could not use the fabric or be audited
 
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)

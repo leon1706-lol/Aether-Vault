@@ -373,3 +373,20 @@ def test_a_malformed_request_only_loses_its_own_connection(listening, capsys):
         with pytest.raises((DriverError, OSError)):
             link.call({"op": "have", "digests": 5})
     assert "Traceback" not in capsys.readouterr().err
+
+
+def test_a_refused_request_of_a_stranger_looks_like_not_here():
+    class Refusing(server.Service):
+        def trusted(self) -> str:
+            return ""
+
+        def handle(self, shown, request):
+            raise DriverError("access_denied", "no")
+
+    served = server.PeerServer(client.my_identity(), Refusing(), HOST)
+    served.start()
+    try:
+        with client.Connection(served.address, None, None, 5.0) as link:
+            assert link.call({"op": "anything"}) == {"found": False}
+    finally:
+        served.stop()
