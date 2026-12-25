@@ -6111,7 +6111,8 @@
    ],
    "text": "| Nightly | Soak, fuzzing, TSan, kind, kernel VMs, AI app layouts, macOS |",
    "id": "WP14-1bbacb",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: soak, macOS and fuzzing nightly, AI apps weekly; TSan, kind and kernel machines on every change"
   },
   {
    "source": "plan",
@@ -11732,7 +11733,8 @@
    ],
    "text": "| Area | Required verification |",
    "id": "WP14-d06c3b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) repository safety"
   },
   {
    "source": "concept",
@@ -11752,7 +11754,8 @@
    ],
    "text": "| Lite compatibility | All documented Lite workflows work |",
    "id": "WP14-d2aea4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) Lite workflows"
   },
   {
    "source": "concept",
@@ -11762,7 +11765,8 @@
    ],
    "text": "| Main compatibility | All documented Main integrations work |",
    "id": "WP14-4c69e8",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) Main integrations, with driver-k8s-live"
   },
   {
    "source": "concept",
@@ -11772,7 +11776,8 @@
    ],
    "text": "| Repository safety | No corruption of underlying repositories |",
    "id": "WP14-8b2c06",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) repository safety"
   },
   {
    "source": "concept",
@@ -11782,7 +11787,8 @@
    ],
    "text": "| Snapshot consistency | Mounts remain pinned to their resolved commits |",
    "id": "WP14-c1d3aa",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) pinned mounts and filesystem semantics"
   },
   {
    "source": "concept",
@@ -11792,7 +11798,8 @@
    ],
    "text": "| Integrity | Corrupt objects are never served as trusted data |",
    "id": "WP14-f36b4f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) integrity and cache"
   },
   {
    "source": "concept",
@@ -11802,7 +11809,8 @@
    ],
    "text": "| Filesystem | Correct read, list, stat and error semantics |",
    "id": "WP14-dbf7a7",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) pinned mounts and filesystem semantics"
   },
   {
    "source": "concept",
@@ -11812,7 +11820,8 @@
    ],
    "text": "| Cache | Correct eviction, verification and isolation |",
    "id": "WP14-11fab3",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) integrity and cache"
   },
   {
    "source": "concept",
@@ -11822,7 +11831,8 @@
    ],
    "text": "| I/O | Bounded memory and concurrency |",
    "id": "WP14-345424",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) bounded I/O and recovery from remote faults"
   },
   {
    "source": "concept",
@@ -11832,7 +11842,8 @@
    ],
    "text": "| Remote access | Retry, interruption and recovery |",
    "id": "WP14-57c4cc",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) bounded I/O and recovery from remote faults"
   },
   {
    "source": "concept",
@@ -11842,7 +11853,8 @@
    ],
    "text": "| Security | Path, symlink, permission and IPC tests |",
    "id": "WP14-9169d7",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) security files and concurrency"
   },
   {
    "source": "concept",
@@ -11852,7 +11864,8 @@
    ],
    "text": "| Concurrency | Multiple mounts and applications |",
    "id": "WP14-519642",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) security files and concurrency"
   },
   {
    "source": "concept",
@@ -16203,6 +16216,127 @@
     "formal/AetherVaultFormal/DriverTune.lean",
     "formal/AetherVaultFormal/DriverQuiet.lean",
     "tests/test_formal_differential_driver.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-d2aea4": {
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) Lite workflows",
+   "paths": [
+    "tests/driver/compatibility/test_lite_main_compat.py",
+    "tests/driver/core/test_cmd_fs.py",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-4c69e8": {
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) Main integrations, with driver-k8s-live",
+   "paths": [
+    "tests/driver/container/test_csi.py",
+    "tests/driver/core/test_company_rules.py",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-d06c3b": {
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) repository safety",
+   "paths": [
+    "tests/driver/filesystem/test_overlay.py",
+    "tests/driver/writeback/test_kill.py",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-8b2c06": {
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) repository safety",
+   "paths": [
+    "tests/driver/filesystem/test_overlay.py",
+    "tests/driver/writeback/test_kill.py",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-c1d3aa": {
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) pinned mounts and filesystem semantics",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "formal/AetherVaultFormal/DriverPinned.lean",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-dbf7a7": {
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) pinned mounts and filesystem semantics",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "formal/AetherVaultFormal/DriverPinned.lean",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-f36b4f": {
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) integrity and cache",
+   "paths": [
+    "tests/driver/cache/test_ranged.py",
+    "tests/driver/cache/test_store.py",
+    "tests/driver/core/test_isolation.py",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-11fab3": {
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) integrity and cache",
+   "paths": [
+    "tests/driver/cache/test_ranged.py",
+    "tests/driver/cache/test_store.py",
+    "tests/driver/core/test_isolation.py",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-345424": {
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) bounded I/O and recovery from remote faults",
+   "paths": [
+    "tests/driver/io/test_engine_property.py",
+    "tests/driver/io/test_transfers_aio.py",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-57c4cc": {
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) bounded I/O and recovery from remote faults",
+   "paths": [
+    "tests/driver/io/test_engine_property.py",
+    "tests/driver/io/test_transfers_aio.py",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-9169d7": {
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) security files and concurrency",
+   "paths": [
+    "tests/driver/security/test_two_users.py",
+    "tests/driver/cache/test_concurrent_index.py",
+    "tests/driver/filesystem/test_manager.py",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-519642": {
+   "evidence": "2026-12-25: acceptance table row; tests passed in CI run 51827034544 (Linux and Windows) security files and concurrency",
+   "paths": [
+    "tests/driver/security/test_two_users.py",
+    "tests/driver/cache/test_concurrent_index.py",
+    "tests/driver/filesystem/test_manager.py",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-1bbacb": {
+   "evidence": "2026-12-25: soak, macOS and fuzzing nightly, AI apps weekly; TSan, kind and kernel machines on every change",
+   "paths": [
+    ".github/workflows/driver-nightly.yml",
+    ".github/workflows/fuzz.yml",
+    ".github/workflows/tests.yml"
    ],
    "date": "2026-12-25"
   }

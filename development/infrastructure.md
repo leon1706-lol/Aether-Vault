@@ -720,12 +720,20 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 |---|---|
 | Lean 4 + Mathlib build, no `sorry`, case files regenerated and diffed, axiom check, function inventory | `prove` |
 
-**`fuzz.yml`** — push to `master` on `fuzz/**`/`python/av_cli/**`/`src/**`, PR on `fuzz/**`, weekly cron:
+**`fuzz.yml`** — push to `master` on `fuzz/**`/`python/av_cli/**`/`src/**`, PR on `fuzz/**`, nightly cron:
 
 | Surface | Job(s) |
 |---|---|
 | Atheris over every target in `fuzz/targets.py`, 120 s each | `atheris` matrix |
 | libFuzzer C++ harnesses in `fuzz/cpp/` (SHA-256, the CDC cutter), 120 s each | `libfuzzer-cpp` matrix |
+
+**`driver-nightly.yml`** — nightly and weekly cron + dispatch:
+
+| Surface | Job(s) |
+|---|---|
+| 30 minutes of random mounts, reads, overlays and failures with real mounts (nightly) | `soak` |
+| AV Driver filesystem tests over FUSE-T on macOS, a preview (nightly) | `macos` |
+| AI-app layouts against the newest huggingface_hub, Ollama and ComfyUI (Mondays) | `apps` |
 
 **`mutation.yml`** — weekly cron + dispatch:
 
