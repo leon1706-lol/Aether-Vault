@@ -13,6 +13,24 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 316. `av driver doctor` always reported a missing compiled part
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** The Driver ships no compiled module, yet `doctor` failed on its absence, advised a reinstall, and every mount capability was reported as a fallback.
+
+**Fix:** The check and the `native` field are gone; a mount depends on the `fs` module and a filesystem driver.
+
+**Verification:** Found and re-checked with the built wheels in a clean environment; `test_capabilities.py`.
+
+### 315. Mounting onto a new folder or a drive letter failed on Windows
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** A missing folder was accepted but never created, so Dokany refused with code -4; `Q:` was rejected because a drive has no parent folder.
+
+**Fix:** The mount manager creates the folder (and removes it if the mount fails), and a free drive letter is accepted.
+
+**Verification:** Both mounted with the real CLI and Dokany; `test_mount_points.py`.
+
 ### 314. The Driver's background processes opened terminal windows on the desktop
 
 **Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-24)

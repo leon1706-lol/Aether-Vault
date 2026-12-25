@@ -27,11 +27,10 @@ def test_nothing_enabled_means_nothing_available_but_a_local_read_path():
 def test_the_effective_level_is_the_lowest_layer(monkeypatch):
     api.enable(["fs"])
     monkeypatch.setattr(api, "filesystem_drivers", lambda: {"fuse3": True})
-    monkeypatch.setattr(api, "native_available", lambda: True)
     assert row(api.capabilities(), "mount")["effective"] == FULL
     assert row(api.capabilities("lite", repository_ok=False), "mount")["effective"] == NONE
     assert row(api.capabilities("lite", repository_ok=True), "mount")["layers"] == {"driver": FULL, "repository": FULL}
-    monkeypatch.setattr(api, "native_available", lambda: False)
+    monkeypatch.setattr(api, "filesystem_drivers", lambda: {"fuse3": False})
     assert row(api.capabilities(), "mount")["effective"] == FALLBACK
     remote = api.capabilities("lite", None, {"range_reads": True})
     assert row(remote, "range reads")["effective"] == FULL and row(remote, "batch download")["effective"] == FALLBACK

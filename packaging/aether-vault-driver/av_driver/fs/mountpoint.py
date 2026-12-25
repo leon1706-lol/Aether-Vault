@@ -27,6 +27,20 @@ def _inside(path: Path, parent: Path) -> bool:
     return True
 
 
+def drive_letter(resolved: Path) -> bool:
+    """A whole Windows drive, `Q:`: it has no parent folder and is made by the filesystem driver."""
+    return sys.platform == "win32" and len(resolved.drive) == 2 and resolved == Path(resolved.anchor)
+
+
+def prepare(path: str | os.PathLike[str]) -> bool:
+    """Creates the folder of a mount point that is not there yet, which the filesystem drivers need. True when it did."""
+    target = Path(os.path.abspath(path))
+    if drive_letter(target) or target.is_dir():
+        return False
+    target.mkdir()
+    return True
+
+
 def problem(path: str | os.PathLike[str], repo_root: str | os.PathLike[str] | None = None) -> str | None:
     """Why `path` is not a good mount point, or None. `repo_root` is the working tree of the repository being mounted, when it is local."""
     target = Path(path)
@@ -47,6 +61,6 @@ def problem(path: str | os.PathLike[str], repo_root: str | os.PathLike[str] | No
             return f"{resolved} is not empty"
         if sys.platform != "win32" and os.stat(resolved).st_uid != os.getuid():  # pragma: no cover - POSIX ownership, tested on Linux CI
             return f"{resolved} belongs to another user"
-    elif not resolved.parent.is_dir():
+    elif not resolved.parent.is_dir() and not drive_letter(resolved):
         return f"the folder {resolved.parent} does not exist"
     return None

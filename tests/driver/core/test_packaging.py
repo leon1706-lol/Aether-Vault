@@ -70,10 +70,10 @@ def test_main_setup_asks_for_the_same_tag_filter():
 
 
 @pytest.mark.skipif(sys.platform == "win32" and not (ROOT / "venv").exists(), reason="needs the project environment")
-def test_the_driver_package_imports_without_the_compiled_part():
-    result = subprocess.run([sys.executable, "-c", "import av_driver, av_driver.api as a; print(a.native_available())"],
+def test_the_driver_package_imports_on_its_own():
+    result = subprocess.run([sys.executable, "-c", "import av_driver, av_driver.api"],
                             capture_output=True, text=True, check=False)
-    assert result.returncode == 0 and result.stdout.strip() in ("True", "False"), result.stderr
+    assert result.returncode == 0, result.stderr
 
 
 def test_doctor_names_the_driver_when_it_is_installed(monkeypatch):

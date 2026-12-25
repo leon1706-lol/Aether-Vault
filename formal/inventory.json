@@ -1349,7 +1349,6 @@
    "modules": "excluded:tested",
    "mount": "excluded:tested",
    "mounts": "excluded:io",
-   "native_available": "excluded:io",
    "open_address": "excluded:tested",
    "open_cache": "excluded:tested",
    "overlay_commit": "excluded:tested",
@@ -1774,6 +1773,8 @@
   "av_driver.fs.mountpoint": {
    "_inside": "excluded:io",
    "_is_link": "excluded:io",
+   "drive_letter": "excluded:io",
+   "prepare": "excluded:io",
    "problem": "excluded:io"
   },
   "av_driver.fs.naming": {

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+import contextlib
 import hashlib
 import logging
 import os
@@ -509,6 +510,11 @@ class MountManager:
                 mounted.ready.set()
                 self._forget(record["id"], mounted)
 
+        try:
+            made = mountpoint.prepare(path)
+        except OSError as exc:
+            self._cleanup(mounted)
+            raise DriverError("mountpoint_invalid", f"cannot create {path}: {exc}") from exc
         mounted.thread = threading.Thread(target=run, name=f"avfs-{record['id']}", daemon=True)
         with self._lock:
             self._mounted[record["id"]] = mounted
@@ -516,6 +522,9 @@ class MountManager:
         mounted.ready.wait(self._wait)
         if mounted.error is not None or not mounted.thread.is_alive():
             self._cleanup(mounted)
+            if made:
+                with contextlib.suppress(OSError):
+                    os.rmdir(path)
             raise DriverError("mount_failed", f"could not mount {path}: {mounted.error or 'the adapter ended at once'}")
         with self._lock:
             mounted.abandoned = not mounted.ready.is_set()

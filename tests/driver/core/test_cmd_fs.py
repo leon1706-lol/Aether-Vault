@@ -118,7 +118,8 @@ def test_mount_point_rules(tmp_path):
     empty = tmp_path / "empty"
     empty.mkdir()
     assert mountpoint.problem(empty) is None
-    assert mountpoint.problem(tmp_path / "new") is None  # the parent exists, the folder is created later
+    assert mountpoint.problem(tmp_path / "new") is None  # the parent exists, the folder is created for the mount
+    assert mountpoint.prepare(tmp_path / "new") is True and mountpoint.prepare(tmp_path / "new") is False
     assert "does not exist" in mountpoint.problem(tmp_path / "no" / "such")
     (tmp_path / "file").write_text("x")
     assert "not a folder" in mountpoint.problem(tmp_path / "file")

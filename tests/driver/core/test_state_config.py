@@ -171,7 +171,6 @@ def test_status_modules_and_doctor_report_without_starting_anything(driver_home,
     assert not names["installed"]["ok"] and names["installed"]["fix"] == "av driver install"
     api.enable()
     monkeypatch.setattr(api, "filesystem_drivers", lambda: {"fuse3": True})
-    monkeypatch.setattr(api, "native_available", lambda: True)
     report = api.doctor()
     assert report["ok"] and all(c["ok"] for c in report["checks"])
     api.switch_off()

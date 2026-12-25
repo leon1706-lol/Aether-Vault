@@ -2,7 +2,6 @@
 with the same shape as the CLI's JSON."""
 from __future__ import annotations
 
-import importlib.util
 import os
 import platform
 import shutil
@@ -47,7 +46,7 @@ def status() -> dict[str, Any]:
     out = state_mod.summary(state)
     out.update(version=driver_version(), home=str(driver_home()), profile=config["profile"],
                limits=config_mod.effective_limits(config), settings=config_mod.effective_settings(config),
-               native=native_available(), filesystem=filesystem_drivers())
+               filesystem=filesystem_drivers())
     endpoint = runtime_mod.running()
     out.update(running=endpoint is not None, pid=endpoint["pid"] if endpoint else None, login_entry=autostart.is_enabled(),
                safe_mode=safemode_mod.status())
@@ -57,11 +56,6 @@ def status() -> dict[str, Any]:
 
         out["saves"] = control.saves()
     return out
-
-
-def native_available() -> bool:
-    """Whether the compiled C++ part is importable. Without it, mounts say what is missing; everything else works."""
-    return importlib.util.find_spec("av_driver_core") is not None
 
 
 def filesystem_drivers() -> dict[str, bool]:
@@ -205,7 +199,7 @@ def capabilities(edition: str = "lite", repository_ok: bool | None = None, remot
     state = state_mod.load()
     enabled = set(state["modules"]) if state_mod.may_start(state) else set()
     found = any(filesystem_drivers().values())
-    fs_level = capability.FULL if ("fs" in enabled and found and native_available()) else (capability.FALLBACK if "fs" in enabled else capability.NONE)
+    fs_level = capability.FULL if ("fs" in enabled and found) else (capability.FALLBACK if "fs" in enabled else capability.NONE)
     repo_level = None if repository_ok is None else (capability.FULL if repository_ok else capability.NONE)
 
     def remote_level(key: str) -> int | None:
@@ -229,7 +223,7 @@ def capabilities(edition: str = "lite", repository_ok: bool | None = None, remot
         present = {k: v for k, v in layers.items() if v is not None}
         out.append({"name": name, "layers": present, "effective": capability.effective(list(present.values())), "note": note})
     return {"driver": {"version": driver_version(), "state": state_mod.summary(state)["state"], "modules": list(state["modules"]),
-                       "native": native_available(), "filesystem": filesystem_drivers()}, "capabilities": out}
+                       "filesystem": filesystem_drivers()}, "capabilities": out}
 
 
 CLASSES = ("local repository", "remote connectivity", "permissions", "cache", "filesystem adapter", "version compatibility", "storage format")
@@ -547,7 +541,7 @@ def open_address(url: str, repo: str | None = None, ref: str | None = None, requ
 
 def mount(path: str, repo_root: str | None = None, **options: Any) -> dict[str, Any]:
     """Mount a snapshot at `path`. The checks come in the order a user can fix them: the mount point, the module, the
-    filesystem driver, the compiled part."""
+    filesystem driver."""
     problem = mountpoint.problem(path, repo_root)
     if problem:
         raise DriverError("mountpoint_invalid", problem)
@@ -858,8 +852,6 @@ def doctor(context: dict[str, Any] | None = None, fix: bool = False) -> dict[str
     found = [name for name, there in drivers.items() if there]
     check("filesystem adapter", "filesystem driver", bool(found), f"found: {', '.join(found)}" if found else f"none of {', '.join(drivers)} is installed",
           "" if found else "av driver install --filesystem", blocking=False)
-    check("filesystem adapter", "compiled part", native_available(), "the compiled part is present" if native_available() else "the compiled part is missing",
-          "" if native_available() else "reinstall aether-vault-driver from a wheel for this platform", blocking=False)
     fixed: list[str] = []
     safe = safemode_mod.status()
     check("filesystem adapter", "safe mode", not safe["safe"], f"on after {safe['crashes']} crashes: {safe['reason']}" if safe["safe"] else "off",

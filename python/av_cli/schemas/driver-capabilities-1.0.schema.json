@@ -15,7 +15,6 @@
         "version",
         "state",
         "modules",
-        "native",
         "filesystem"
       ],
       "properties": {
@@ -30,9 +29,6 @@
           "items": {
             "type": "string"
           }
-        },
-        "native": {
-          "type": "boolean"
         },
         "filesystem": {
           "type": "object",
