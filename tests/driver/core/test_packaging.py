@@ -95,3 +95,13 @@ def test_every_folder_with_code_is_part_of_the_distribution():
     found = set(setuptools.find_packages(str(root), include=find["include"]))
     folders = {".".join(path.parent.relative_to(root).parts) for path in (root / "av_driver").rglob("*.py")}
     assert folders <= found, folders - found
+
+
+def test_all_brings_the_driver_extras_on_both_editions():
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    _install, extras = load_setup(MAIN).requirements("1.15.0")
+    lite = project["optional-dependencies"]
+    for name in ("driver-compute", "driver-container"):
+        assert extras[name] == lite[name][1:]  # the same libraries; Main already requires the Driver
+        assert set(extras[name]) <= set(extras["all"])
+    assert {"torch>=2.0", "grpcio>=1.60"} <= set(extras["all"])

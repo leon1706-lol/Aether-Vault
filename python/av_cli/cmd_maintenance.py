@@ -64,7 +64,7 @@ def gc(compress: bool, decompress: bool, local: bool, dry_run: bool, grace: str)
     require_main("Remote registry garbage collection", "gc",
                  "To clean up this computer's repository: av gc --local --dry-run")
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
+    client = VaultClient(*resolve_remote(repo_root, cfg))
 
     if not client.server_available():
         if json_mode:
@@ -175,7 +175,7 @@ def doctor(fix: bool, dry_run: bool, speed: bool, resources: bool) -> None:
 
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
+    client = VaultClient(*resolve_remote(repo_root, cfg))
     av_dir = repo_root / ".av"
 
     json_mode = current_output_mode() == "json"

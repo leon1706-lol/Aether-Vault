@@ -40,3 +40,16 @@ def test_a_scanner_fetches_ahead_only_on_small_files(monkeypatch):
     assert host._fetches_ahead(big)
     host.readahead = None
     assert not host._fetches_ahead(small)
+
+
+def test_macos_asks_the_system_library_for_the_name(monkeypatch):
+    class Library:
+        def proc_name(self, pid, text, size):
+            if pid != 7:
+                return 0
+            text.value = b"Preview"
+            return 7
+
+    monkeypatch.setattr(programs.sys, "platform", "darwin")
+    monkeypatch.setattr(programs.ctypes, "CDLL", lambda *a, **k: Library())
+    assert programs.name_of(7) == "Preview (pid 7)" and programs.name_of(8) == "pid 8"

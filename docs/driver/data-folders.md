@@ -1,6 +1,9 @@
 # Data folders
 
+Off until you switch it on:
+
 ```bash
+av driver enable lake
 av fs mount ./d --source s3://bucket/prefix      # also az://, gs://, https://, a folder
 av fs adopt ./d --into ./repo -m "import"
 ```

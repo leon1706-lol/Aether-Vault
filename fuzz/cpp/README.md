@@ -8,6 +8,7 @@ libFuzzer harnesses for the native core, built and run by the `libfuzzer-cpp` jo
 | `http_fuzz.cpp` | the HTTP/1.1 response parser and chunked decoder parse within the body limit or throw, for any read sizes |
 | `inflate_fuzz.cpp` | the zlib decompressor inflates within its cap or throws |
 | `relpath_fuzz.cpp` | a path the rules accept has no absolute, backslash, `.`, `..` or empty component |
+| `readplan_fuzz.cpp` | the AV Driver's read planner covers exactly the asked bytes, or refuses because one is missing |
 | `cdc_fuzz.cpp` | every cut from `src/cdc.h`'s `CdcCutter` respects min/max (the final chunk stays below max + min), cuts are strictly increasing and inside the input, and a second pass reproduces them |
 
 ```bash

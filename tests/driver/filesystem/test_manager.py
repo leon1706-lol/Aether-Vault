@@ -667,3 +667,26 @@ def test_a_file_held_open_for_a_moment_is_replaced_all_the_same(tmp_path, monkey
     calls.clear()
     with pytest.raises(PermissionError):
         files.replace_retrying("a", tmp_path / "b", attempts=1)
+
+
+@pytest.mark.parametrize("cache", [True, False])
+@pytest.mark.parametrize("data", [True, False])
+def test_a_mount_works_with_each_combination_of_the_optional_modules(home, repo, cache, data):
+    from av_driver.core import state as state_mod
+
+    wanted = ["fs", *(["cache"] if cache else []), *(["data"] if data else [])]
+    state_mod.enable(wanted)
+    for name, on in (("cache", cache), ("data", data)):
+        if not on:
+            state_mod.disable([name])
+    assert {m for m in state_mod.load()["modules"] if m in ("cache", "data")} == {m for m in wanted if m != "fs"}
+    adapter = FakeAdapter()
+    manager = MountManager(adapter, wait=5)
+    record = manager.mount(spec(home, repo))
+    host = adapter.hosts[record["path"]]
+    opened = host.open(host.lookup(1, "a.txt"))
+    assert host.read(opened, 0, 100) == b"alpha\n"
+    areas = driver_home() / "tmp"
+    assert (areas.is_dir() and any(areas.iterdir())) is (not cache)
+    manager.unmount("m")
+    assert not areas.is_dir() or list(areas.iterdir()) == []

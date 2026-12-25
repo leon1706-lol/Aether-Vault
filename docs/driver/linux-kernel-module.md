@@ -3,6 +3,7 @@
 `avfs_lite` lets the kernel read finished, verified files straight from their local copy. Everything works without it.
 
 ```bash
+av driver enable kernel
 av driver kernel status
 av driver kernel install     # shows the steps, asks, builds with DKMS
 av fs mount ./m --repo . --ref v1 --adapter kernel

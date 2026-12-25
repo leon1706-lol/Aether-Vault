@@ -13,6 +13,46 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 347. The website's Products menu sat below the other links
+
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** The menu is a `details` element and took the FAQ's border and padding, on every page.
+**Fix:** The menu resets them; headings before a terminal box or table also get space.
+**Verification:** Screenshots of the built site at 1280 and 390 px, with no overflow or script errors.
+
+---
+
+### 346. macOS could not name the program holding a file open
+
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** The name was read from `/proc`, which macOS does not have, so messages showed only a number.
+**Fix:** macOS asks `proc_name` from the system library.
+**Verification:** `tests/driver/filesystem/test_scanners.py`; the CI `driver-macos` job.
+
+---
+
+### 345. Write-back, data folders and the kernel path worked without being switched on
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** The plan makes them separate modules that are off by default, but they were not modules, so `av driver disable` could not turn them off.
+**Fix:** `writeback`, `lake` and `kernel` are modules; a mount that uses one needs it enabled. Every module now states version, capabilities, start, stop and health.
+**Verification:** `tests/driver/core/test_modules.py` and the lake and write-back suites.
+
+---
+
+### 344. `aether-vault[all]` left out the Driver's container libraries
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** AV Main had no `driver-compute` or `driver-container` extra, so `[all]` installed no `grpcio`; Lite's `driver-compute` also lacked `torch`.
+**Fix:** Both editions declare both extras with the same libraries.
+**Verification:** `tests/driver/core/test_packaging.py`, and a dry-run install of `aether-vault[all]` from built wheels.
+
+---
+
 ### 343. A mount that took more than 10 seconds to appear on Linux was reported as failed
 
 **Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
@@ -370,11 +410,11 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ### 305. `av pull` and several other commands ignore a login or environment token
 
-**Severity:** 5/10 · **Status:** 🔴 `open` (2026-12-24)
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
 
 **Problem:** For the default remote, `av pull` and some history, maintenance and webhook commands read only the token in `.av/config`, so a repository signed in through `av login`, the keyring or `AV_ACCESS_TOKEN` gets "needs a valid access token" while `av push` works. Older than this release.
-**Fix:** Not yet; the workaround is `av auth set-token`.
-**Verification:** Reproduced by `scripts/compat_114.sh`, which sets the token for its pull.
+**Fix:** All of them use `resolve_remote`, the lookup `push` uses.
+**Verification:** `tests/test_token_sources.py`, which also refuses a new client built from the config token alone.
 
 ---
 
@@ -804,11 +844,11 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ### 261. Fourteen code-scanning alerts (CodeQL 10, Scorecard 4)
 
-**Severity:** 5/10 · **Status:** 🟡 `partial` (2026-12-19)
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
 
 **Problem:** redirects built from request data (#121, #94), a template and a ref path built from names (#111, #96), exception text in a response (#108), an HMAC where a plain key sufficed (#112), a secret-named constant in a manifest (#93), URL substring checks (#109, #110), DOM text into an `href` (#107), repository code after a cache restore in Pages (#92), unpinned images (#98) and old dependency floors (#30).
 **Fix:** each flow now ends in fixed data (route table, stored record, listed templates, contained path, fixed reasons) or the offending construct is gone; images are digest-pinned; #88 is handled by enforcing admins and requiring PRs, and dismissed for the two settings a single maintainer cannot use.
-**Verification:** a regression test per fix; the alert list must read empty after the PR's CodeQL run and the next Scorecard run.
+**Verification:** a regression test per fix; the code-scanning alert list reads empty (2026-12-25).
 
 ### 260. A hostile registry could make a checkout write or delete outside the repository
 

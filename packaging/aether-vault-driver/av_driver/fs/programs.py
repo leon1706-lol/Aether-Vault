@@ -22,6 +22,13 @@ def name_of(pid: int) -> str:
     return f"{name} (pid {pid})" if name else f"pid {pid}"
 
 
+def _mac_name(pid: int) -> str:
+    """macOS has no /proc: the system library's `proc_name` gives the name."""
+    library = ctypes.CDLL("libproc.dylib", use_errno=True)
+    text = ctypes.create_string_buffer(256)
+    return text.value.decode("utf-8", "replace") if library.proc_name(pid, text, len(text)) > 0 else ""
+
+
 def executable(pid: int) -> str:
     """The file name of the program, or nothing where the system will not say."""
     name = ""
@@ -35,6 +42,8 @@ def executable(pid: int) -> str:
                 if kernel.QueryFullProcessImageNameW(ctypes.c_void_p(process), 0, text, ctypes.byref(size)):
                     name = text.value.rpartition("\\")[2]
                 kernel.CloseHandle(ctypes.c_void_p(process))
+        elif sys.platform == "darwin":
+            name = _mac_name(int(pid))
         else:
             name = Path(f"/proc/{int(pid)}/comm").read_text(encoding="utf-8", errors="replace").strip()
     except OSError:

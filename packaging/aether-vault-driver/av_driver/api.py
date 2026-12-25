@@ -121,7 +121,8 @@ def disable(names: list[str] | None = None) -> dict[str, Any]:
 
 def modules() -> list[dict[str, Any]]:
     enabled = set(state_mod.load()["modules"])
-    return [{"name": m.name, "title": m.title, "requires": list(m.requires), "required": m.required, "enabled": m.name in enabled}
+    return [{"name": m.name, "title": m.title, "version": m.version, "requires": list(m.requires), "required": m.required,
+             "capabilities": list(m.capabilities), "enabled": m.name in enabled}
             for m in catalogue.MODULES.values()]
 
 
@@ -922,6 +923,9 @@ def doctor(context: dict[str, Any] | None = None, fix: bool = False) -> dict[str
             item.unlink()
         if old:
             fixed.append(f"removed {len(old)} old partial downloads")
+    for name in state["modules"]:  # what each switched-on module says about itself; it never blocks the others
+        for number, problem in enumerate(catalogue.MODULES[name].health()):
+            check("version compatibility", f"module {name}" + (f" {number + 1}" if number else ""), False, problem, "", blocking=False)
     return {"ok": all(c["ok"] for c in checks if c["blocking"]), "classes": list(CLASSES), "checks": checks, "fixed": fixed}
 
 

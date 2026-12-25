@@ -7,6 +7,7 @@ from pathlib import Path
 from click.testing import CliRunner
 
 from av_cli.main import cli
+import pytest
 from av_driver import api
 from av_driver.bench import report, run
 from av_driver.bench import workloads as w
@@ -110,3 +111,11 @@ def test_a_folder_still_in_use_is_tried_again(tmp_path, monkeypatch):
     left[0] = 99
     w.remove(folder, tries=3)
     assert folder.exists()
+
+
+def test_nothing_is_sampled_without_a_mount(tmp_path, monkeypatch):
+    monkeypatch.setattr(run.Driver, "open", classmethod(lambda cls: None))
+    monkeypatch.setattr(api, "runtime_info", lambda: pytest.fail("asked a runtime although nothing is mounted"))
+    mounting = run.Mounting(tmp_path)
+    mounting.sample()
+    assert mounting.used == []

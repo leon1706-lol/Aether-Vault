@@ -242,7 +242,7 @@ def _checkout(repo_root, target: str, force: bool) -> dict:
     from .client import VaultClient
 
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
+    client = VaultClient(*resolve_remote(repo_root, cfg))
     return worktree.checkout(repo_root, client, target, force=force)
 
 
@@ -289,7 +289,7 @@ def restore(source: str, force: bool, paths: tuple) -> None:
 
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
+    client = VaultClient(*resolve_remote(repo_root, cfg))
     try:
         result = worktree.restore(repo_root, client, source, paths, force=force)
     except worktree.WorktreeError as exc:
@@ -414,7 +414,7 @@ def _stash_push(message: str | None, include_untracked: bool = False) -> None:
     _refuse_during_merge(repo_root)
     idx = Index(repo_root)
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
+    client = VaultClient(*resolve_remote(repo_root, cfg))
     threshold_bytes = cfg.get("lfs_threshold_mb", 50) * 1024 * 1024
     json_mode = current_output_mode() == "json"
 
@@ -608,7 +608,7 @@ def _stash_apply_or_pop(stash_id: str | None, delete_after: bool, force: bool = 
         record = json.load(f)
 
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
+    client = VaultClient(*resolve_remote(repo_root, cfg))
     idx = Index(repo_root)
     head_tree = resolve_head_tree(repo_root)  # only needed for was_staged=False entries below
 

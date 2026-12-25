@@ -21,6 +21,7 @@ from typing import Any
 from av_driver import driver_version
 from av_driver.cache import area
 from av_driver.core import ipc, metrics, state
+from av_driver.core import modules as catalogue
 from av_driver.core.files import driver_home
 from av_driver.errors import DriverError
 from av_driver.rules import agents
@@ -97,6 +98,18 @@ def another_runtime(pid: int) -> bool:
     return pid > 0 and pid != os.getpid() and pid_alive(pid)
 
 
+def mount_modules(spec: dict[str, Any]) -> list[str]:
+    """The modules this mount needs to be switched on."""
+    needed = ["fs"]
+    if spec.get("mode") == "writeback":
+        needed.append("writeback")
+    if spec.get("source"):
+        needed.append("lake")
+    if spec.get("adapter") == "kernel":
+        needed.append("kernel")
+    return needed
+
+
 class Runtime:
     def __init__(self) -> None:
         self.started = time.time()
@@ -114,12 +127,7 @@ class Runtime:
 
         self.manager = MountManager()
         self.beats = Heartbeat(self.manager)
-        from av_driver.peer.host import Host
-
-        self.peers = Host()
-        from av_driver.fabric.service import Host as FabricHost
-
-        self.fabric = FabricHost()
+        self.services = {m.name: m.start() for m in catalogue.MODULES.values() if m.service}
 
     def mounts(self) -> int:
         return self.manager.count()
@@ -243,8 +251,7 @@ class Runtime:
             return {"stopping": True}
 
         def mount(params: dict[str, Any]) -> dict[str, Any]:
-            if "fs" not in state.load()["modules"]:
-                raise DriverError("module_disabled", "the fs module is not enabled. Enable it with: av driver enable fs")
+            catalogue.require(mount_modules(params), state.load()["modules"])
             mounted = self.manager.mount(params)
             self.beats.beat()  # the watchdog must be there before anyone is told the folder is
             return mounted
@@ -322,9 +329,9 @@ class Runtime:
                 self.apply_metrics()
             except DriverError as error:  # a busy port must not keep the Driver from starting
                 print(f"metrics: {error}", file=sys.stderr)
-            sharing = any([self.peers.tick(), self.fabric.tick()])
+            sharing = any([part.tick() for part in self.services.values()])
             while not self.stop.wait(TICK):
-                sharing = any([self.peers.tick(), self.fabric.tick()])
+                sharing = any([part.tick() for part in self.services.values()])
                 if not state.may_start():
                     self.request_stop("switched off")
                 elif self.unused(time.time(), sharing):
@@ -345,8 +352,8 @@ class Runtime:
             self.exporter = None
         if self.heart is not None:
             self.heart.join(timeout=5)
-        self.peers.stop()
-        self.fabric.stop()
+        for name, part in self.services.items():
+            catalogue.MODULES[name].stop(part)
         self.manager.unmount_all()
         if self.heart is not None:  # tells a watchdog that this end is intended
             beat_path().write_bytes(b"0 0")

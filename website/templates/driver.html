@@ -1,62 +1,78 @@
-<main><div class="wrap">
-<div class="page-head"><p class="eyebrow">AV Driver · optional</p><h1>Your vault, as a folder.</h1></div>
-<p>Access Aether Vault data directly from your applications and workloads, without sacrificing versioning, integrity or control.</p>
-<p><a class="btn primary" href="#install">Install</a> <a class="btn" href="docs/driver/">Documentation</a></p>
+<section class="hero"><div class="wrap">
+  <p class="eyebrow reveal">AV Driver · part of Aether-Vault</p>
+  <h1 class="reveal" style="margin-top:1rem">Your vault, as a folder.</h1>
+  <p class="lead reveal">Access Aether Vault data directly from your applications and workloads, without sacrificing versioning, integrity or control.</p>
+  <div class="actions reveal"><a class="btn primary" href="#install">Install</a> <a class="btn" href="docs/driver/">Documentation</a></div>
+</div></section>
 
-<h2>What is AV Driver?</h2>
-<p>An optional system layer for AV Lite and AV Main. It shows one version of a repository as an ordinary folder, so any program can read it, and it downloads only what is read.</p>
+<section id="what"><div class="wrap">
+  <p class="eyebrow">What it is</p><h2 class="reveal">Any version, opened like a folder.</h2>
+  <p class="muted">An optional system layer for AV Lite and AV Main. It shows one version of a repository as an ordinary folder, so any program can read it, and it downloads only what is read.</p>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">01 · On demand</p><h3>Folders that load as they are read.</h3><p class="muted">Without it, a program gets data by downloading whole files first. A training job that needs a few layers or shards should not wait for all of it.</p>
+    <ul><li>Listing a mounted version downloads nothing</li><li>Reading fetches the pieces that are touched</li><li>A push or a moved branch changes nothing until you ask</li></ul></div>
+    <div class="art" data-title="driver — mount"><b>$ av driver enable fs</b><br><b>$ av fs mount ./model --repo . --ref v1.2.0</b><br><span>./model shows v1.2.0, read-only</span></div></div>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">02 · Cache</p><h3>Fast paths and an intelligent cache.</h3><p class="muted">One scheduler for all reads, resumed downloads, and a verified cache shared by your repositories.</p>
+    <ul><li>Fetches ahead from how a program reads</li><li>Pins, quotas and priorities</li><li>Cached data only reaches a repository that may read it</li></ul></div>
+    <div class="art" data-title="driver — cache"><b>$ av driver cache warm --repo . --ref v1.2.0</b><br><b>$ av driver cache stats</b><br><span>what is cached, and for which repository</span></div></div>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">03 · Editing</p><h3>Change files, then commit them.</h3><p class="muted">An editable mount keeps your changes beside the version. Nothing in the repository moves until you commit.</p>
+    <ul><li>See the differences before you commit</li><li>Restore points while you work</li><li>Unsaved changes come back after a crash</li></ul></div>
+    <div class="art" data-title="driver — edit"><b>$ av fs mount ./work --repo . --ref main --mode overlay</b><br><b>$ av fs diff ./work</b><br><b>$ av fs commit ./work -m "fix the config"</b></div></div>
+</div></section>
 
-<h2>Why does it exist?</h2>
-<p>Without it, a program gets data by downloading whole files first. A training job that needs a few layers or a few shards should not wait for all of it.</p>
+<section id="editions"><div class="wrap">
+  <p class="eyebrow">Editions</p><h2 class="reveal">What it adds to Lite and Main.</h2>
+  {{driver_table}}
+</div></section>
 
-<h2>What does it add to Lite and Main?</h2>
-{{driver_table}}
+<section id="models"><div class="wrap">
+  <p class="eyebrow">Models</p><h2 class="reveal">Made for your models.</h2>
+  <p class="muted">Loading an 814 MiB model with 300 tensors onto an RTX 5080 took 86 ms, against 275 ms with <code>safetensors.torch.load_file</code>. <a href="docs/driver/gpu-models/">How it loads</a></p>
+  <div class="grid" data-stagger>
+    <div class="card"><h4>Switch versions in place</h4><p>A model on the graphics card changes to another version by loading only the tensors that differ.</p></div>
+    <div class="card"><h4>Save without stopping</h4><p>A checkpoint is copied, then written and committed while training continues.</p></div>
+    <div class="card"><h4>Your AI apps, unchanged</h4><p>Show a version as a Hugging Face cache, ComfyUI folders or an Ollama store.</p></div>
+    <div class="card"><h4>One model, many programs</h4><p>Programs of one user share one copy in graphics memory, where the graphics driver allows it.</p></div>
+  </div>
+</div></section>
 
-<h2>Folders that load on demand</h2>
-<p>Listing a mounted version downloads nothing. Reading fetches the pieces that are touched, checks them and keeps them. Versions stay pinned: a push or a moved branch changes nothing until you ask.</p>
+<section id="jobs"><div class="wrap">
+  <p class="eyebrow">Jobs and agents</p><h2 class="reveal">Built for jobs and agents.</h2>
+  <div class="grid" data-stagger>
+    <div class="card"><h4>Tell it how you train</h4><p>Sequential, shard or random reading, so the right parts arrive first.</p></div>
+    <div class="card"><h4>Know where every byte came from</h4><p>Per file: commit, pieces and verification, with signed receipts.</p></div>
+    <div class="card"><h4>No surprises mid-job</h4><p>Everything downloaded and verified before the start, or a clear failure.</p></div>
+    <div class="card"><h4>See only what changed</h4><p>Two versions as old and new folders with a list of differences.</p></div>
+  </div>
+</div></section>
 
-<h2>Fast paths and an intelligent cache</h2>
-<p>One scheduler for all reads, resumed downloads, a verified cache shared by your repositories, and fetching ahead from how a program reads. No speed is claimed here until a recorded benchmark shows it.</p>
+<section id="trust"><div class="wrap">
+  <p class="eyebrow">Trust</p><h2 class="reveal">Verified before it is served.</h2>
+  <div class="grid" data-stagger>
+    <div class="card"><h4>Hashes first</h4><p>Nothing is served before its hash matches the commit.</p></div>
+    <div class="card"><h4>Proven rules</h4><p>The decision rules are proven in Lean 4. The proofs do not cover operating system calls or drivers.</p></div>
+    <div class="card"><h4>Stays out of the way</h4><p>When nothing is mounted, nothing runs. <code>av driver off</code> switches it off completely.</p></div>
+    <div class="card"><h4>Adapts to the machine</h4><p>It uses only what passes its self-test and measures faster, and says why. AMD loading has only run on a built-in Radeon.</p></div>
+  </div>
+</div></section>
 
-<h2>Made for your models</h2>
-<div class="cards" data-stagger>
-  <div class="card"><h4>Switch versions in place</h4><p>A model on the graphics card changes to another version by loading only the tensors that differ.</p></div>
-  <div class="card"><h4>Save without stopping</h4><p>A checkpoint is copied, then written and committed while training continues.</p></div>
-  <div class="card"><h4>Your AI apps, unchanged</h4><p>Show a version as a Hugging Face cache, ComfyUI folders or an Ollama store.</p></div>
-  <div class="card"><h4>One model, many programs</h4><p>Programs of one user share one copy in graphics memory, where the graphics driver allows it.</p></div>
-</div>
+<section id="platforms"><div class="wrap narrow">
+  <p class="eyebrow">Platforms</p><h2 class="reveal">Where it runs.</h2>
+  <div class="scroll"><table class="bench"><thead><tr><th scope=col>System</th><th scope=col>Mounts through</th><th scope=col>State</th></tr></thead><tbody>
+  <tr><td>Windows</td><td>Dokany, or the built-in Projected File System (read-only)</td><td>Tested</td></tr>
+  <tr><td>Linux</td><td>FUSE; optional open kernel module</td><td>Tested</td></tr>
+  <tr><td>macOS</td><td>macFUSE or FUSE-T</td><td>Preview</td></tr>
+  <tr><td>Docker, Podman, Kubernetes</td><td>Bind, helper container, staged copies, CSI driver</td><td>Tested in CI</td></tr>
+  </tbody></table></div>
+</div></section>
 
-<h2>Built for jobs and agents</h2>
-<div class="cards" data-stagger>
-  <div class="card"><h4>Tell it how you train</h4><p>Sequential, shard or random reading, so the right parts arrive first.</p></div>
-  <div class="card"><h4>Know where every byte came from</h4><p>Per file: commit, pieces and verification, with signed receipts.</p></div>
-  <div class="card"><h4>No surprises mid-job</h4><p>Everything downloaded and verified before the start, or a clear failure.</p></div>
-  <div class="card"><h4>See only what changed</h4><p>Two versions as old and new folders with a list of differences.</p></div>
-</div>
+<section id="install"><div class="wrap narrow">
+  <p class="eyebrow">Install</p><h2 class="reveal">One command, off until you want it.</h2>
+  <div class="art" data-title="install"><b>$ pip install aether-vault</b><br><span>AV Lite, AV Main and AV Driver</span><br><b>$ pip install "aether-vault-lite[driver]"</b><br><span>stay on AV Lite</span><br><b>$ av driver install --filesystem</b><br><span>adds your system's filesystem driver, for mounting</span></div>
+  <p class="muted">It stays off until you run <code>av driver enable fs</code>.</p>
+</div></section>
 
-<h2>Adapts to your hardware</h2>
-<p>It checks the processor and graphics card, uses only what passes its self-test and measures faster, and says why. NVIDIA is supported; AMD loading has run on one processor's built-in Radeon, not on an add-in card.</p>
-
-<h2>Security and snapshot consistency</h2>
-<p>Nothing is served before its hash matches the commit. Cached data is only given to a repository that may read it. The decision rules are proven in Lean 4; the proofs do not cover operating system calls or drivers.</p>
-
-<h2>Platforms</h2>
-<div class="scroll"><table class="bench"><thead><tr><th scope=col>System</th><th scope=col>Mounts through</th><th scope=col>State</th></tr></thead><tbody>
-<tr><td>Windows</td><td>Dokany, or the built-in Projected File System (read-only)</td><td>Tested</td></tr>
-<tr><td>Linux</td><td>FUSE; optional open kernel module</td><td>Tested</td></tr>
-<tr><td>macOS</td><td>macFUSE or FUSE-T</td><td>Preview</td></tr>
-<tr><td>Docker, Podman, Kubernetes</td><td>Bind, helper container, staged copies, CSI driver</td><td>Tested in CI</td></tr>
-</tbody></table></div>
-
-<h2 id="install">Install</h2>
-<p><code>pip install aether-vault</code> includes it. On AV Lite use <code>pip install "aether-vault-lite[driver]"</code>. It stays off until you run <code>av driver enable fs</code>. Mounting needs your system's filesystem driver, which <code>av driver install --filesystem</code> helps to add.</p>
-
-<h2>Does it use memory while I play or work?</h2>
-<p>No. When nothing is mounted, nothing runs. <code>av driver off</code> switches it off completely, and quiet mode keeps it out of the way of full-screen programs and battery power.</p>
-
-<h2>Licence and availability</h2>
-<p>The same licence as AV Lite and AV Main: source available under PolyForm Noncommercial 1.0.0, free for noncommercial use and for companies of up to 3 people; larger commercial use needs a licence, which every paid plan includes. It is not open source and not a separate subscription. The optional Linux kernel module is GPL-2.0. Hosted prices and support are on the <a href="pricing.html">pricing page</a>.</p>
-
-<h2>Limitations</h2>
-<p>macOS is a preview, the Windows filter driver is not released, and agent rules cannot stop a program of your own user from opening a mounted folder. <a href="docs/driver/limitations/">All limitations</a>.</p>
-</div></main>
+<section id="licence"><div class="wrap narrow">
+  <p class="eyebrow">Licence and limits</p><h2 class="reveal">What to know first.</h2>
+  <p class="muted">The same licence as AV Lite and AV Main: source available under PolyForm Noncommercial 1.0.0, free for noncommercial use and for companies of up to 3 people; larger commercial use needs a licence, which every paid plan includes. It is not open source and not a separate subscription. The optional Linux kernel module is GPL-2.0. Hosted prices and support are on the <a href="pricing.html">pricing page</a>.</p>
+  <p class="muted">macOS is a preview, the Windows filter driver is not released, and agent rules cannot stop a program of your own user from opening a mounted folder. <a href="docs/driver/limitations/">All limitations</a>.</p>
+</div></section>

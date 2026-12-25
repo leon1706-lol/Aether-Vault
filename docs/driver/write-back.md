@@ -1,6 +1,9 @@
 # Write-back
 
+Off until you switch it on:
+
 ```bash
+av driver enable writeback
 av fs mount ./w --repo . --ref work --mode writeback
 av fs sync ./w --wait
 ```

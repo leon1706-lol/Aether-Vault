@@ -559,7 +559,8 @@
    ],
    "text": "**One runtime process per user**, hosting all mounts. Started by the first enabled feature that needs it. Exits after 300 s with no mount, transfer or registered workload, at once in quiet mode, and never starts while switched off (WP13B). Never started by ordinary `av` commands.",
    "id": "ARCH-369406",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: one runtime per user, idle exit, never started by ordinary commands"
   },
   {
    "source": "plan",
@@ -568,7 +569,8 @@
    ],
    "text": "**Policy in Python, reads in C++.** A read of data that is already verified never takes the GIL: the C++ host maps (offset, length) to pieces and does `pread`. Only a missing piece calls up into Python to hydrate.",
    "id": "ARCH-23a3e8",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: verified pieces are read by the compiled path without the interpreter lock"
   },
   {
    "source": "plan",
@@ -577,7 +579,8 @@
    ],
    "text": "**No second engine.** Hashing is `aether_core`, decoding is `objcodec`, downloads are `VaultClient`, commits go through `_finalize_commit`. New low-level needs are added to those shared modules, not to the Driver. An AST test enforces that `av_driver` imports only `av_sdk.storage`.",
    "id": "ARCH-70b378",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the package imports only av_sdk.storage"
   },
   {
    "source": "plan",
@@ -586,7 +589,8 @@
    ],
    "text": "**Verify, then serve.** A piece is a layer, a chunk or a whole object. With a checksum list (WP5B) the smallest verified unit is 1 MiB; without one (old commits) it is the whole piece, and the docs say so. Unverified bytes are never served, whatever the download method.",
    "id": "ARCH-0c83c2",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: a piece is verified before it is served"
   },
   {
    "source": "plan",
@@ -595,7 +599,8 @@
    ],
    "text": "**Three read paths, fastest first:** (1) *direct*: Python, C and GPU loaders read verified pieces without any filesystem in between; (2) *mount*, for every other program; (3) *hot copy*: in the Performance profile, one contiguous verified file behind the mount.",
    "id": "ARCH-12b542",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: direct reads, mounts and hot copies"
   },
   {
    "source": "plan",
@@ -604,7 +609,8 @@
    ],
    "text": "**Every optional module can really be off.** Core, I/O and Security are required. Without Cache, verified pieces live in a per-mount temporary area that is deleted on unmount. Without Data, files are read as plain bytes. Test each combination.",
    "id": "ARCH-321808",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each combination of the optional modules mounts and cleans up"
   },
   {
    "source": "plan",
@@ -613,7 +619,8 @@
    ],
    "text": "**Modules follow one small documented interface** (`Module`: name, version, requires, capabilities, start, stop, health), registered in the package. Third-party modules are not loaded; `module-development.md` explains how to contribute one.",
    "id": "ARCH-1dc204",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every module states name, version, requires, capabilities, start, stop and health"
   },
   {
    "source": "plan",
@@ -622,7 +629,8 @@
    ],
    "text": "**Snapshots are pinned at mount.** Files report the commit timestamp as mtime, and are read-only.",
    "id": "ARCH-d966a4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: mtime is the commit's time and writes are refused"
   },
   {
    "source": "plan",
@@ -631,7 +639,8 @@
    ],
    "text": "**Pure rules are separate** (`av_driver/rules/*.py`, no I/O), so each can be proven in Lean and mutation-tested.",
    "id": "ARCH-8f18f1",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: pure rules with Lean models and mutation checks"
   },
   {
    "source": "plan",
@@ -4516,7 +4525,8 @@
    ],
    "text": "| C++ on Windows | VS 2022 Build Tools and SDK 26100 installed, compiler not on `PATH` | Build through setuptools like `aether_core`; no CMake |",
    "id": "ENV-aea043",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: set up and used as described on this PC"
   },
   {
    "source": "plan",
@@ -4525,7 +4535,8 @@
    ],
    "text": "| Lean, containers, kind, Helm | Installed | Docker Desktop's WSL is the only Linux here |",
    "id": "ENV-e924c6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: set up and used as described on this PC"
   },
   {
    "source": "plan",
@@ -4534,7 +4545,8 @@
    ],
    "text": "| RTX 5080 | Driver 610.88, 16 GB, `nvcuda.dll` present, no CUDA toolkit | Compile kernels in a container, commit the PTX with a checksum; CI rebuilds and compares |",
    "id": "ENV-072519",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: set up and used as described on this PC"
   },
   {
    "source": "plan",
@@ -4543,7 +4555,8 @@
    ],
    "text": "| AMD runtime | `amdhip64_6.dll` present, `_7` not | Try `_7`, then `_6`; do not assume it works |",
    "id": "ENV-3131f3",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: set up and used as described on this PC"
   },
   {
    "source": "plan",
@@ -4552,7 +4565,8 @@
    ],
    "text": "| Hyper-V | On | VMs for kernel work need nothing switched on |",
    "id": "ENV-9d13ee",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: set up and used as described on this PC"
   },
   {
    "source": "plan",
@@ -4561,7 +4575,8 @@
    ],
    "text": "| ProjFS | Off | Owner click with admin rights |",
    "id": "ENV-b6fb3d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: set up and used as described on this PC"
   },
   {
    "source": "plan",
@@ -4570,7 +4585,8 @@
    ],
    "text": "| Dokany, Windows Driver Kit | Dokany missing, WDK not checked | Owner click for Dokany; the WDK goes **into the VM**, not on this PC |",
    "id": "ENV-135295",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: set up and used as described on this PC"
   },
   {
    "source": "plan",
@@ -4579,7 +4595,8 @@
    ],
    "text": "| Settings; on/off and quiet state | `config.json`; `state.json` (the app reads only this) |",
    "id": "ARCH-a1416c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the files and folders are where the plan says, closed to other users"
   },
   {
    "source": "plan",
@@ -4588,7 +4605,8 @@
    ],
    "text": "| Cache | `cache/objects/<hh>/<rest>`, `index.sqlite`, `partial/`, `quarantine/`, `hot/` |",
    "id": "ARCH-01179d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the files and folders are where the plan says, closed to other users"
   },
   {
    "source": "plan",
@@ -4597,7 +4615,8 @@
    ],
    "text": "| Overlays and restore points | `overlays/<id>/{files,journal,meta.json,points/}` |",
    "id": "ARCH-f3ab3b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the files and folders are where the plan says, closed to other users"
   },
   {
    "source": "plan",
@@ -4606,7 +4625,8 @@
    ],
    "text": "| Mounts, peers, agents, tuning | `mounts.json`, `peers.json`, `agents.json`, `tuning.json` |",
    "id": "ARCH-0aa907",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the files and folders are where the plan says, closed to other users"
   },
   {
    "source": "plan",
@@ -4615,7 +4635,8 @@
    ],
    "text": "| Logs | `logs/driver.log`, rotating 5 × 5 MB, no tokens, no file contents |",
    "id": "ARCH-9275ca",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the files and folders are where the plan says, closed to other users"
   },
   {
    "source": "plan",
@@ -4624,7 +4645,8 @@
    ],
    "text": "| Endpoint | Existing `user_runtime_dir()`: socket or pipe, 32-byte secret, pid, version |",
    "id": "ARCH-4ca237",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the files and folders are where the plan says, closed to other users"
   },
   {
    "source": "plan",
@@ -4633,7 +4655,8 @@
    ],
    "text": "| `driver_required`, `module_disabled`, `switched_off` | 28 | – | – |",
    "id": "ARCH-e4025a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the table is pinned row by row"
   },
   {
    "source": "plan",
@@ -4642,7 +4665,8 @@
    ],
    "text": "| `mount_failed`, `name_conflict`, `mountpoint_invalid` | 29 | – | – |",
    "id": "ARCH-d893a7",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the table is pinned row by row"
   },
   {
    "source": "plan",
@@ -4651,7 +4675,8 @@
    ],
    "text": "| `not_found` | 15 | `ENOENT` | `STATUS_OBJECT_NAME_NOT_FOUND` |",
    "id": "ARCH-4bc1e2",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the table is pinned row by row"
   },
   {
    "source": "plan",
@@ -4660,7 +4685,8 @@
    ],
    "text": "| `integrity_failed` | 26 | `EIO` | `STATUS_FILE_CORRUPT_ERROR` |",
    "id": "ARCH-e204a4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the table is pinned row by row"
   },
   {
    "source": "plan",
@@ -4669,7 +4695,8 @@
    ],
    "text": "| `unavailable_offline` | 15 (13 only for queued work) | `EIO` | `STATUS_NETWORK_UNREACHABLE` |",
    "id": "ARCH-477afe",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the table is pinned row by row"
   },
   {
    "source": "plan",
@@ -4678,7 +4705,8 @@
    ],
    "text": "| `auth_failed` / `access_denied` | 12 / 22 | `EACCES` | `STATUS_ACCESS_DENIED` |",
    "id": "ARCH-3ddc96",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the table is pinned row by row"
   },
   {
    "source": "plan",
@@ -4687,7 +4715,8 @@
    ],
    "text": "| `read_only` | 15 | `EROFS` | `STATUS_MEDIA_WRITE_PROTECTED` |",
    "id": "ARCH-973eb7",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the table is pinned row by row"
   },
   {
    "source": "plan",
@@ -4696,7 +4725,8 @@
    ],
    "text": "| `disk_full` | 15 | `ENOSPC` | `STATUS_DISK_FULL` |",
    "id": "ARCH-1ce55f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the table is pinned row by row"
   },
   {
    "source": "plan",
@@ -4705,7 +4735,8 @@
    ],
    "text": "| `branch_moved` | 14 | – | – |",
    "id": "ARCH-84aa81",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the table is pinned row by row"
   },
   {
    "source": "plan",
@@ -8077,7 +8108,8 @@
    ],
    "text": "Verify content before serving it as trusted.",
    "id": "WP2-28d306",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: nothing unverified is served and a mount keeps its commit"
   },
   {
    "source": "concept",
@@ -8090,7 +8122,8 @@
    ],
    "text": "Preserve immutable snapshot semantics.",
    "id": "WP2-db5f5b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: nothing unverified is served and a mount keeps its commit"
   },
   {
    "source": "concept",
@@ -8103,7 +8136,8 @@
    ],
    "text": "Validate all filesystem paths.",
    "id": "WP2-36c5f2",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: paths, links and remote answers are checked"
   },
   {
    "source": "concept",
@@ -8116,7 +8150,8 @@
    ],
    "text": "Prevent path traversal.",
    "id": "WP2-f8a9e9",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: paths, links and remote answers are checked"
   },
   {
    "source": "concept",
@@ -8129,7 +8164,8 @@
    ],
    "text": "Handle symlinks safely.",
    "id": "WP2-f6305f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: paths, links and remote answers are checked"
   },
   {
    "source": "concept",
@@ -8142,7 +8178,8 @@
    ],
    "text": "Enforce repository and object authorization.",
    "id": "WP2-ada8f4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: one security test file per threat"
   },
   {
    "source": "concept",
@@ -8155,7 +8192,8 @@
    ],
    "text": "Isolate user and workload identities.",
    "id": "WP2-1c80d4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: one security test file per threat"
   },
   {
    "source": "concept",
@@ -8168,7 +8206,8 @@
    ],
    "text": "Protect credentials and tokens.",
    "id": "WP2-5e95a0",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: one security test file per threat"
   },
   {
    "source": "concept",
@@ -8181,7 +8220,8 @@
    ],
    "text": "Secure IPC.",
    "id": "WP2-7193c0",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: one security test file per threat"
   },
   {
    "source": "concept",
@@ -8194,7 +8234,8 @@
    ],
    "text": "Validate remote responses.",
    "id": "WP2-a3e3ea",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: paths, links and remote answers are checked"
   },
   {
    "source": "concept",
@@ -8207,7 +8248,8 @@
    ],
    "text": "Prevent cache cross-tenant leakage.",
    "id": "WP2-0428a7",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: one security test file per threat"
   },
   {
    "source": "concept",
@@ -8220,7 +8262,8 @@
    ],
    "text": "Audit mount and access-management operations.",
    "id": "WP2-bd784b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: mounts and access decisions are recorded locally and, by company rule, on the registry"
   },
   {
    "source": "concept",
@@ -8233,7 +8276,8 @@
    ],
    "text": "Handle corrupted or unavailable objects safely.",
    "id": "WP2-373ef9",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: damaged data is set aside, cached data keeps working offline, errors name what is missing"
   },
   {
    "source": "concept",
@@ -8246,7 +8290,8 @@
    ],
    "text": "Support secure shutdown and credential revocation.",
    "id": "WP2-7dfa7f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: one security test file per threat"
   },
   {
    "source": "concept",
@@ -8259,7 +8304,8 @@
    ],
    "text": "Serve verified cached content if permitted.",
    "id": "WP2-e3a7fe",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: damaged data is set aside, cached data keeps working offline, errors name what is missing"
   },
   {
    "source": "concept",
@@ -8272,7 +8318,8 @@
    ],
    "text": "Otherwise return an appropriate I/O error.",
    "id": "WP2-ffafab",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: damaged data is set aside, cached data keeps working offline, errors name what is missing"
   },
   {
    "source": "concept",
@@ -8285,7 +8332,8 @@
    ],
    "text": "Report the missing data and recovery options.",
    "id": "WP2-d0854a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: damaged data is set aside, cached data keeps working offline, errors name what is missing"
   },
   {
    "source": "concept",
@@ -8298,7 +8346,8 @@
    ],
    "text": "Never silently switch to a different commit.",
    "id": "WP2-a66420",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: nothing unverified is served and a mount keeps its commit"
   },
   {
    "source": "concept",
@@ -8308,7 +8357,8 @@
    ],
    "text": "| Module | Responsibility | Required |",
    "id": "WP1-37ed6d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every module of the table exists, core ones cannot be off, optional ones are enabled by name"
   },
   {
    "source": "concept",
@@ -8318,7 +8368,8 @@
    ],
    "text": "| AV Driver Core | Lifecycle, IPC, module management | Yes |",
    "id": "WP1-509666",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every module of the table exists, core ones cannot be off, optional ones are enabled by name"
   },
   {
    "source": "concept",
@@ -8328,7 +8379,8 @@
    ],
    "text": "| AV I/O | Unified transfer and scheduling engine | Yes |",
    "id": "WP1-d1d7a5",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every module of the table exists, core ones cannot be off, optional ones are enabled by name"
   },
   {
    "source": "concept",
@@ -8338,7 +8390,8 @@
    ],
    "text": "| AV Security | Integrity and access enforcement | Yes |",
    "id": "WP1-68e083",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every module of the table exists, core ones cannot be off, optional ones are enabled by name"
   },
   {
    "source": "concept",
@@ -8348,7 +8401,8 @@
    ],
    "text": "| AVFS | Virtual filesystem | Optional installation capability |",
    "id": "WP1-f5a827",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every module of the table exists, core ones cannot be off, optional ones are enabled by name"
   },
   {
    "source": "concept",
@@ -8358,7 +8412,8 @@
    ],
    "text": "| AV Cache | Memory and disk caching | Optional/configurable |",
    "id": "WP1-4a383a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every module of the table exists, core ones cannot be off, optional ones are enabled by name"
   },
   {
    "source": "concept",
@@ -8368,7 +8423,8 @@
    ],
    "text": "| AV Data | Format-aware access | Optional capability |",
    "id": "WP1-414311",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every module of the table exists, core ones cannot be off, optional ones are enabled by name"
   },
   {
    "source": "concept",
@@ -8378,7 +8434,8 @@
    ],
    "text": "| AV Compute | CPU-aware processing | Optional capability |",
    "id": "WP1-cde5d1",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every module of the table exists, core ones cannot be off, optional ones are enabled by name"
   },
   {
    "source": "concept",
@@ -8388,7 +8445,8 @@
    ],
    "text": "| AV Accelerator | GPU/runtime integration | Optional |",
    "id": "WP1-7d2dc3",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every module of the table exists, core ones cannot be off, optional ones are enabled by name"
   },
   {
    "source": "concept",
@@ -8398,7 +8456,8 @@
    ],
    "text": "| AV Container | Container and workload integration | Optional |",
    "id": "WP1-05387e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every module of the table exists, core ones cannot be off, optional ones are enabled by name"
   },
   {
    "source": "concept",
@@ -8408,7 +8467,8 @@
    ],
    "text": "Hashing semantics.",
    "id": "WP1-06d6d2",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each is reached only through the av_sdk.storage contract, tested local and against a registry"
   },
   {
    "source": "concept",
@@ -8418,7 +8478,8 @@
    ],
    "text": "CAS object formats.",
    "id": "WP1-f91157",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each is reached only through the av_sdk.storage contract, tested local and against a registry"
   },
   {
    "source": "concept",
@@ -8428,7 +8489,8 @@
    ],
    "text": "Commit and Merkle-tree rules.",
    "id": "WP1-2fc315",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each is reached only through the av_sdk.storage contract, tested local and against a registry"
   },
   {
    "source": "concept",
@@ -8438,7 +8500,8 @@
    ],
    "text": "Chunk and layer metadata.",
    "id": "WP1-ae5a4d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each is reached only through the av_sdk.storage contract, tested local and against a registry"
   },
   {
    "source": "concept",
@@ -8448,7 +8511,8 @@
    ],
    "text": "Repository identity.",
    "id": "WP1-29c488",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each is reached only through the av_sdk.storage contract, tested local and against a registry"
   },
   {
    "source": "concept",
@@ -8458,7 +8522,8 @@
    ],
    "text": "Authentication and authorization contracts.",
    "id": "WP1-addacc",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each is reached only through the av_sdk.storage contract, tested local and against a registry"
   },
   {
    "source": "concept",
@@ -8468,7 +8533,8 @@
    ],
    "text": "Registry protocols.",
    "id": "WP1-de1079",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each is reached only through the av_sdk.storage contract, tested local and against a registry"
   },
   {
    "source": "concept",
@@ -8478,7 +8544,8 @@
    ],
    "text": "Integrity verification.",
    "id": "WP1-94ac19",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each is reached only through the av_sdk.storage contract, tested local and against a registry"
   },
   {
    "source": "concept",
@@ -11587,7 +11654,8 @@
    ],
    "text": "Applications can access versioned data through standard filesystem interfaces.",
    "id": "WP12-00551d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: conformance, compatibility and engine limits"
   },
   {
    "source": "concept",
@@ -11598,7 +11666,8 @@
    ],
    "text": "Users can mount immutable snapshots without downloading entire repositories unnecessarily.",
    "id": "WP12-87dbe0",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: conformance, compatibility and engine limits"
   },
   {
    "source": "concept",
@@ -11609,7 +11678,8 @@
    ],
    "text": "Lite and Main both work without repository conversion.",
    "id": "WP12-ff59cd",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: conformance, compatibility and engine limits"
   },
   {
    "source": "concept",
@@ -11620,7 +11690,8 @@
    ],
    "text": "Repeated access benefits from verified caching.",
    "id": "WP12-a2a08e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: conformance, compatibility and engine limits"
   },
   {
    "source": "concept",
@@ -11631,7 +11702,8 @@
    ],
    "text": "Concurrent requests are coordinated rather than duplicated.",
    "id": "WP12-64561c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: conformance, compatibility and engine limits"
   },
   {
    "source": "concept",
@@ -11642,7 +11714,8 @@
    ],
    "text": "Resource consumption remains bounded and configurable.",
    "id": "WP12-ba98eb",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: conformance, compatibility and engine limits"
   },
   {
    "source": "concept",
@@ -11653,7 +11726,8 @@
    ],
    "text": "Driver failure cannot corrupt the canonical repository.",
    "id": "WP12-9a3435",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: kill tests leave the repository sound; nothing of the Driver loads in ordinary commands"
   },
   {
    "source": "concept",
@@ -11664,7 +11738,8 @@
    ],
    "text": "All inactive Driver components stay out of the normal execution path.",
    "id": "WP12-a23eb0",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: kill tests leave the repository sound; nothing of the Driver loads in ordinary commands"
   },
   {
    "source": "concept",
@@ -11675,7 +11750,8 @@
    ],
    "text": "At least one important ML or data workload demonstrates a reproducible performance improvement.",
    "id": "WP12-9e9e8d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: loading a 814 MiB model to the card: 86 ms against 275 ms"
   },
   {
    "source": "concept",
@@ -11686,7 +11762,8 @@
    ],
    "text": "External developers can integrate through documented interfaces.",
    "id": "WP12-511b79",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: documented C ABI, Python API and IPC, with examples"
   },
   {
    "source": "extras",
@@ -12109,6 +12186,657 @@
    "evidence": "2026-12-25: rclone, JuiceFS and Alluxio measured in containers, losses published",
    "paths": [
     "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP1-37ed6d": {
+   "evidence": "2026-12-25: every module of the table exists, core ones cannot be off, optional ones are enabled by name",
+   "paths": [
+    "tests/driver/core/test_capabilities.py",
+    "tests/driver/core/test_state_config.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP1-509666": {
+   "evidence": "2026-12-25: every module of the table exists, core ones cannot be off, optional ones are enabled by name",
+   "paths": [
+    "tests/driver/core/test_capabilities.py",
+    "tests/driver/core/test_state_config.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP1-d1d7a5": {
+   "evidence": "2026-12-25: every module of the table exists, core ones cannot be off, optional ones are enabled by name",
+   "paths": [
+    "tests/driver/core/test_capabilities.py",
+    "tests/driver/core/test_state_config.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP1-68e083": {
+   "evidence": "2026-12-25: every module of the table exists, core ones cannot be off, optional ones are enabled by name",
+   "paths": [
+    "tests/driver/core/test_capabilities.py",
+    "tests/driver/core/test_state_config.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP1-f5a827": {
+   "evidence": "2026-12-25: every module of the table exists, core ones cannot be off, optional ones are enabled by name",
+   "paths": [
+    "tests/driver/core/test_capabilities.py",
+    "tests/driver/core/test_state_config.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP1-4a383a": {
+   "evidence": "2026-12-25: every module of the table exists, core ones cannot be off, optional ones are enabled by name",
+   "paths": [
+    "tests/driver/core/test_capabilities.py",
+    "tests/driver/core/test_state_config.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP1-414311": {
+   "evidence": "2026-12-25: every module of the table exists, core ones cannot be off, optional ones are enabled by name",
+   "paths": [
+    "tests/driver/core/test_capabilities.py",
+    "tests/driver/core/test_state_config.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP1-cde5d1": {
+   "evidence": "2026-12-25: every module of the table exists, core ones cannot be off, optional ones are enabled by name",
+   "paths": [
+    "tests/driver/core/test_capabilities.py",
+    "tests/driver/core/test_state_config.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP1-7d2dc3": {
+   "evidence": "2026-12-25: every module of the table exists, core ones cannot be off, optional ones are enabled by name",
+   "paths": [
+    "tests/driver/core/test_capabilities.py",
+    "tests/driver/core/test_state_config.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP1-05387e": {
+   "evidence": "2026-12-25: every module of the table exists, core ones cannot be off, optional ones are enabled by name",
+   "paths": [
+    "tests/driver/core/test_capabilities.py",
+    "tests/driver/core/test_state_config.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP1-06d6d2": {
+   "evidence": "2026-12-25: each is reached only through the av_sdk.storage contract, tested local and against a registry",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP1-f91157": {
+   "evidence": "2026-12-25: each is reached only through the av_sdk.storage contract, tested local and against a registry",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP1-2fc315": {
+   "evidence": "2026-12-25: each is reached only through the av_sdk.storage contract, tested local and against a registry",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP1-ae5a4d": {
+   "evidence": "2026-12-25: each is reached only through the av_sdk.storage contract, tested local and against a registry",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP1-29c488": {
+   "evidence": "2026-12-25: each is reached only through the av_sdk.storage contract, tested local and against a registry",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP1-addacc": {
+   "evidence": "2026-12-25: each is reached only through the av_sdk.storage contract, tested local and against a registry",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP1-de1079": {
+   "evidence": "2026-12-25: each is reached only through the av_sdk.storage contract, tested local and against a registry",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP1-94ac19": {
+   "evidence": "2026-12-25: each is reached only through the av_sdk.storage contract, tested local and against a registry",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP2-28d306": {
+   "evidence": "2026-12-25: nothing unverified is served and a mount keeps its commit",
+   "paths": [
+    "tests/driver/security/test_corrupt_objects.py",
+    "tests/driver/filesystem/test_conformance.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP2-db5f5b": {
+   "evidence": "2026-12-25: nothing unverified is served and a mount keeps its commit",
+   "paths": [
+    "tests/driver/security/test_corrupt_objects.py",
+    "tests/driver/filesystem/test_conformance.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP2-a66420": {
+   "evidence": "2026-12-25: nothing unverified is served and a mount keeps its commit",
+   "paths": [
+    "tests/driver/security/test_corrupt_objects.py",
+    "tests/driver/filesystem/test_conformance.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP2-36c5f2": {
+   "evidence": "2026-12-25: paths, links and remote answers are checked",
+   "paths": [
+    "tests/driver/security/test_paths.py",
+    "tests/driver/security/test_traversal.py",
+    "tests/driver/security/test_links.py",
+    "tests/driver/security/test_hostile_metadata.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP2-f8a9e9": {
+   "evidence": "2026-12-25: paths, links and remote answers are checked",
+   "paths": [
+    "tests/driver/security/test_paths.py",
+    "tests/driver/security/test_traversal.py",
+    "tests/driver/security/test_links.py",
+    "tests/driver/security/test_hostile_metadata.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP2-f6305f": {
+   "evidence": "2026-12-25: paths, links and remote answers are checked",
+   "paths": [
+    "tests/driver/security/test_paths.py",
+    "tests/driver/security/test_traversal.py",
+    "tests/driver/security/test_links.py",
+    "tests/driver/security/test_hostile_metadata.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP2-a3e3ea": {
+   "evidence": "2026-12-25: paths, links and remote answers are checked",
+   "paths": [
+    "tests/driver/security/test_paths.py",
+    "tests/driver/security/test_traversal.py",
+    "tests/driver/security/test_links.py",
+    "tests/driver/security/test_hostile_metadata.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP2-ada8f4": {
+   "evidence": "2026-12-25: one security test file per threat",
+   "paths": [
+    "tests/driver/security/test_cache_isolation.py",
+    "tests/driver/security/test_privileges.py",
+    "tests/driver/security/test_ipc_auth.py",
+    "tests/driver/security/test_rights_end.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP2-1c80d4": {
+   "evidence": "2026-12-25: one security test file per threat",
+   "paths": [
+    "tests/driver/security/test_cache_isolation.py",
+    "tests/driver/security/test_privileges.py",
+    "tests/driver/security/test_ipc_auth.py",
+    "tests/driver/security/test_rights_end.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP2-5e95a0": {
+   "evidence": "2026-12-25: one security test file per threat",
+   "paths": [
+    "tests/driver/security/test_cache_isolation.py",
+    "tests/driver/security/test_privileges.py",
+    "tests/driver/security/test_ipc_auth.py",
+    "tests/driver/security/test_rights_end.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP2-7193c0": {
+   "evidence": "2026-12-25: one security test file per threat",
+   "paths": [
+    "tests/driver/security/test_cache_isolation.py",
+    "tests/driver/security/test_privileges.py",
+    "tests/driver/security/test_ipc_auth.py",
+    "tests/driver/security/test_rights_end.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP2-0428a7": {
+   "evidence": "2026-12-25: one security test file per threat",
+   "paths": [
+    "tests/driver/security/test_cache_isolation.py",
+    "tests/driver/security/test_privileges.py",
+    "tests/driver/security/test_ipc_auth.py",
+    "tests/driver/security/test_rights_end.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP2-7dfa7f": {
+   "evidence": "2026-12-25: one security test file per threat",
+   "paths": [
+    "tests/driver/security/test_cache_isolation.py",
+    "tests/driver/security/test_privileges.py",
+    "tests/driver/security/test_ipc_auth.py",
+    "tests/driver/security/test_rights_end.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP2-bd784b": {
+   "evidence": "2026-12-25: mounts and access decisions are recorded locally and, by company rule, on the registry",
+   "paths": [
+    "tests/driver/core/test_access.py",
+    "tests/driver/core/test_company_rules.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP2-373ef9": {
+   "evidence": "2026-12-25: damaged data is set aside, cached data keeps working offline, errors name what is missing",
+   "paths": [
+    "tests/driver/security/test_corrupt_objects.py",
+    "tests/driver/core/test_doctor.py",
+    "tests/driver/lake/test_lake.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP2-e3a7fe": {
+   "evidence": "2026-12-25: damaged data is set aside, cached data keeps working offline, errors name what is missing",
+   "paths": [
+    "tests/driver/security/test_corrupt_objects.py",
+    "tests/driver/core/test_doctor.py",
+    "tests/driver/lake/test_lake.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP2-ffafab": {
+   "evidence": "2026-12-25: damaged data is set aside, cached data keeps working offline, errors name what is missing",
+   "paths": [
+    "tests/driver/security/test_corrupt_objects.py",
+    "tests/driver/core/test_doctor.py",
+    "tests/driver/lake/test_lake.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP2-d0854a": {
+   "evidence": "2026-12-25: damaged data is set aside, cached data keeps working offline, errors name what is missing",
+   "paths": [
+    "tests/driver/security/test_corrupt_objects.py",
+    "tests/driver/core/test_doctor.py",
+    "tests/driver/lake/test_lake.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-e4025a": {
+   "evidence": "2026-12-25: the table is pinned row by row",
+   "paths": [
+    "tests/driver/core/test_error_table.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-d893a7": {
+   "evidence": "2026-12-25: the table is pinned row by row",
+   "paths": [
+    "tests/driver/core/test_error_table.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-4bc1e2": {
+   "evidence": "2026-12-25: the table is pinned row by row",
+   "paths": [
+    "tests/driver/core/test_error_table.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-e204a4": {
+   "evidence": "2026-12-25: the table is pinned row by row",
+   "paths": [
+    "tests/driver/core/test_error_table.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-477afe": {
+   "evidence": "2026-12-25: the table is pinned row by row",
+   "paths": [
+    "tests/driver/core/test_error_table.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-3ddc96": {
+   "evidence": "2026-12-25: the table is pinned row by row",
+   "paths": [
+    "tests/driver/core/test_error_table.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-973eb7": {
+   "evidence": "2026-12-25: the table is pinned row by row",
+   "paths": [
+    "tests/driver/core/test_error_table.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-1ce55f": {
+   "evidence": "2026-12-25: the table is pinned row by row",
+   "paths": [
+    "tests/driver/core/test_error_table.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-84aa81": {
+   "evidence": "2026-12-25: the table is pinned row by row",
+   "paths": [
+    "tests/driver/core/test_error_table.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-a1416c": {
+   "evidence": "2026-12-25: the files and folders are where the plan says, closed to other users",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/cache/test_store.py",
+    "tests/driver/filesystem/test_restore_points.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/security/test_privileges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-01179d": {
+   "evidence": "2026-12-25: the files and folders are where the plan says, closed to other users",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/cache/test_store.py",
+    "tests/driver/filesystem/test_restore_points.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/security/test_privileges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-f3ab3b": {
+   "evidence": "2026-12-25: the files and folders are where the plan says, closed to other users",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/cache/test_store.py",
+    "tests/driver/filesystem/test_restore_points.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/security/test_privileges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-0aa907": {
+   "evidence": "2026-12-25: the files and folders are where the plan says, closed to other users",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/cache/test_store.py",
+    "tests/driver/filesystem/test_restore_points.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/security/test_privileges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-9275ca": {
+   "evidence": "2026-12-25: the files and folders are where the plan says, closed to other users",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/cache/test_store.py",
+    "tests/driver/filesystem/test_restore_points.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/security/test_privileges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-4ca237": {
+   "evidence": "2026-12-25: the files and folders are where the plan says, closed to other users",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "tests/driver/cache/test_store.py",
+    "tests/driver/filesystem/test_restore_points.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/security/test_privileges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-369406": {
+   "evidence": "2026-12-25: one runtime per user, idle exit, never started by ordinary commands",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/test_import_graph.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-23a3e8": {
+   "evidence": "2026-12-25: verified pieces are read by the compiled path without the interpreter lock",
+   "paths": [
+    "tests/driver/filesystem/test_fastpath.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-70b378": {
+   "evidence": "2026-12-25: the package imports only av_sdk.storage",
+   "paths": [
+    "tests/driver/core/test_contract_only.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-0c83c2": {
+   "evidence": "2026-12-25: a piece is verified before it is served",
+   "paths": [
+    "tests/driver/security/test_corrupt_objects.py",
+    "tests/driver/cache/test_ranged.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-12b542": {
+   "evidence": "2026-12-25: direct reads, mounts and hot copies",
+   "paths": [
+    "tests/driver/core/test_public_api.py",
+    "tests/driver/cache/test_hot.py",
+    "tests/driver/filesystem/test_hot_mount.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-321808": {
+   "evidence": "2026-12-25: each combination of the optional modules mounts and cleans up",
+   "paths": [
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-1dc204": {
+   "evidence": "2026-12-25: every module states name, version, requires, capabilities, start, stop and health",
+   "paths": [
+    "tests/driver/core/test_modules.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-d966a4": {
+   "evidence": "2026-12-25: mtime is the commit's time and writes are refused",
+   "paths": [
+    "tests/driver/filesystem/test_host.py",
+    "tests/driver/filesystem/test_conformance.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ARCH-8f18f1": {
+   "evidence": "2026-12-25: pure rules with Lean models and mutation checks",
+   "paths": [
+    "tests/driver/formal/test_rule_edges.py",
+    "scripts/mutation_check.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-00551d": {
+   "evidence": "2026-12-25: conformance, compatibility and engine limits",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/compatibility/test_lite_main_compat.py",
+    "tests/driver/cache/test_concurrency.py",
+    "tests/driver/io/test_engine_property.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-87dbe0": {
+   "evidence": "2026-12-25: conformance, compatibility and engine limits",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/compatibility/test_lite_main_compat.py",
+    "tests/driver/cache/test_concurrency.py",
+    "tests/driver/io/test_engine_property.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-ff59cd": {
+   "evidence": "2026-12-25: conformance, compatibility and engine limits",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/compatibility/test_lite_main_compat.py",
+    "tests/driver/cache/test_concurrency.py",
+    "tests/driver/io/test_engine_property.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-a2a08e": {
+   "evidence": "2026-12-25: conformance, compatibility and engine limits",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/compatibility/test_lite_main_compat.py",
+    "tests/driver/cache/test_concurrency.py",
+    "tests/driver/io/test_engine_property.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-64561c": {
+   "evidence": "2026-12-25: conformance, compatibility and engine limits",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/compatibility/test_lite_main_compat.py",
+    "tests/driver/cache/test_concurrency.py",
+    "tests/driver/io/test_engine_property.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-ba98eb": {
+   "evidence": "2026-12-25: conformance, compatibility and engine limits",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/compatibility/test_lite_main_compat.py",
+    "tests/driver/cache/test_concurrency.py",
+    "tests/driver/io/test_engine_property.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-9a3435": {
+   "evidence": "2026-12-25: kill tests leave the repository sound; nothing of the Driver loads in ordinary commands",
+   "paths": [
+    "tests/driver/writeback/test_kill.py",
+    "tests/test_import_graph.py",
+    "tests/driver/performance/test_footprint.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-a23eb0": {
+   "evidence": "2026-12-25: kill tests leave the repository sound; nothing of the Driver loads in ordinary commands",
+   "paths": [
+    "tests/driver/writeback/test_kill.py",
+    "tests/test_import_graph.py",
+    "tests/driver/performance/test_footprint.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-9e9e8d": {
+   "evidence": "2026-12-25: loading a 814 MiB model to the card: 86 ms against 275 ms",
+   "paths": [
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-511b79": {
+   "evidence": "2026-12-25: documented C ABI, Python API and IPC, with examples",
+   "paths": [
+    "tests/driver/core/test_c_abi.py",
+    "tests/driver/core/test_examples.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ENV-aea043": {
+   "evidence": "2026-12-25: set up and used as described on this PC",
+   "paths": [
+    "tests/driver/accel/test_live_gpu.py",
+    "scripts/build_gpu_kernels.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ENV-e924c6": {
+   "evidence": "2026-12-25: set up and used as described on this PC",
+   "paths": [
+    "tests/driver/accel/test_live_gpu.py",
+    "scripts/build_gpu_kernels.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ENV-072519": {
+   "evidence": "2026-12-25: set up and used as described on this PC",
+   "paths": [
+    "tests/driver/accel/test_live_gpu.py",
+    "scripts/build_gpu_kernels.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ENV-3131f3": {
+   "evidence": "2026-12-25: set up and used as described on this PC",
+   "paths": [
+    "tests/driver/accel/test_live_gpu.py",
+    "scripts/build_gpu_kernels.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ENV-9d13ee": {
+   "evidence": "2026-12-25: set up and used as described on this PC",
+   "paths": [
+    "tests/driver/accel/test_live_gpu.py",
+    "scripts/build_gpu_kernels.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ENV-b6fb3d": {
+   "evidence": "2026-12-25: set up and used as described on this PC",
+   "paths": [
+    "tests/driver/accel/test_live_gpu.py",
+    "scripts/build_gpu_kernels.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "ENV-135295": {
+   "evidence": "2026-12-25: set up and used as described on this PC",
+   "paths": [
+    "tests/driver/accel/test_live_gpu.py",
+    "scripts/build_gpu_kernels.py"
    ],
    "date": "2026-12-25"
   }

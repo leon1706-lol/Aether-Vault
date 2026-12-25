@@ -69,6 +69,15 @@
   <p><a class="btn primary" href="#" data-copy="pip install aether-vault-lite">Install AV Lite</a> <a class="btn" href="lite.html">What is AV Lite?</a> <a class="btn" href="lite.html#compare">Compare with AV Main</a></p>
 </div></section>
 
+<section id="driver"><div class="wrap">
+  <p class="eyebrow">AV Driver</p><h2 class="reveal">Your vault, as a folder.</h2>
+  <p class="muted">Open any version as an ordinary folder. Programs read it as they are, only what they read is downloaded, and every byte is checked against the commit.</p>
+  <div class="feature reveal"><div class="text"><h3>Mount a version. Read only what you need.</h3>
+    <ul><li>Any program reads it, nothing to change</li><li>Loads models onto the graphics card</li><li>Edit and commit, or keep it read-only</li><li>Off until you enable it</li></ul>
+    <p><a class="btn" href="driver.html">About AV Driver</a></p></div>
+    <div class="art" data-title="driver — mount"><b>$ av fs mount ./model --repo . --ref v1.2.0</b><br><span>./model shows v1.2.0, read-only</span><br><b>$ python train.py --data ./model</b><br><span>reads fetch what they touch</span></div></div>
+</div></section>
+
 <section id="features"><div class="wrap">
   <p class="eyebrow">Features</p><h2 class="reveal">Built for the loop, not the repository.</h2>
   <div class="feature reveal"><div class="text"><p class="eyebrow">01 · Storage</p><h3>Deduplicated down to the layer.</h3><p class="muted">Safetensors and GGUF files are split into tensors and checkpoints into chunks, so a fine-tune stores only what moved.</p>
@@ -83,9 +92,6 @@
   <div class="feature reveal"><div class="text"><p class="eyebrow">04 · Reproducibility</p><h3>Replay any run, bit for bit.</h3><p class="muted">Environment snapshots, code provenance and a replay recipe travel with every commit.</p>
     <ul><li>Git remote, sha and dirty state captured</li><li>CUDA, GPU and package versions recorded</li><li><code>av handoff</code> writes a replay file</li><li>Signed commits, verifiable anywhere</li></ul></div>
     <div class="art" data-title="ci — replay"><b>$ av replay --execute --target venv .env-replay</b><br><span>environment rebuilt · recipe finished</span></div></div>
-  <div class="feature reveal"><div class="text"><p class="eyebrow">05 · AV Driver</p><h3>Mount a version. Read only what you need.</h3><p class="muted">An optional part that shows any version as a folder, with a verified cache. <a href="driver.html">About AV Driver</a></p>
-    <ul><li>Any program reads it, nothing to change</li><li>Only what is read is downloaded</li><li>Off until you enable it</li></ul></div>
-    <div class="art" data-title="driver — mount"><b>$ av fs mount ./model --repo . --ref v1.2.0</b><br><span>./model shows v1.2.0, read-only</span></div></div>
 </div></section>
 
 <section id="teams"><div class="wrap">

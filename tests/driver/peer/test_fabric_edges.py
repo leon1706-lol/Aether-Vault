@@ -60,3 +60,13 @@ def test_a_node_without_room_refuses_a_copy_and_keeps_nothing(tmp_path, monkeypa
         service.keep_copy(digest, iter([data]))
     assert caught.value.reason == "disk_full"
     assert not list((tmp_path / "cache" / "partial").iterdir()) and not (tmp_path / "cache" / "objects" / digest[:2]).exists()
+
+
+def test_an_operation_nobody_knows_is_answered_like_a_missing_object(monkeypatch):
+    from av_driver.fabric import group, service
+    from av_driver.peer import server
+
+    monkeypatch.setattr(group, "load", lambda: {"role": "member"})
+    host = service.FabricService()
+    monkeypatch.setattr(host, "_member", lambda state, shown: {"fingerprint": "f"})
+    assert host.handle(b"shown", {"op": "nonsense"}) == server.MISSING

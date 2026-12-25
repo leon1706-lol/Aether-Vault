@@ -51,7 +51,7 @@ dependencies = [
 sign = []
 # AV Driver (optional, off until enabled). `driver-compute` and `driver-container` add the heavier pieces its modules can use.
 driver = ["aether-vault-driver>=1,<2"]
-driver-compute = ["aether-vault-driver>=1,<2", "numpy>=1.26", "safetensors>=0.4"]
+driver-compute = ["aether-vault-driver>=1,<2", "numpy>=1.26", "safetensors>=0.4", "torch>=2.0"]
 driver-container = ["aether-vault-driver>=1,<2", "grpcio>=1.60", "protobuf>=4.25"]
 # `build` (PEP 517 frontend): tests/test_wheel_packaging.py shells out to `python -m build --wheel` to inspect the real
 # artifact. `setuptools`/`setuptools-scm` are needed in the persistent environment for that build (`--no-isolation`) and

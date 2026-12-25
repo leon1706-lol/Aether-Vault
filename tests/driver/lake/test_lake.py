@@ -31,7 +31,7 @@ def data(tmp_path_factory) -> Path:
 def mounts(tmp_path_factory):
     if not any(api.filesystem_drivers().values()):
         pytest.skip("no filesystem driver on this computer")
-    state_mod.enable(["fs", "cache"])
+    state_mod.enable(["fs", "cache", "lake", "writeback"])
     made: list[str] = []
     base = tmp_path_factory.mktemp("points")
 
@@ -197,3 +197,19 @@ def test_a_million_entries_are_listed_from_disk(tmp_path):
         assert tree.node(tree.lookup(folder, "f0999999")).size == 1
     finally:
         tree.close()
+
+
+def test_a_system_wide_data_folder_is_shown_to_every_user(data, tmp_path_factory, monkeypatch):
+    from av_driver.fs import manager as manager_mod
+    from av_driver.fs.manager import MountManager
+    from tests.driver.filesystem.test_manager import FakeAdapter
+
+    state_mod.enable(["fs", "cache", "lake"])
+    monkeypatch.setattr(manager_mod, "is_admin", lambda: True)
+    adapter = FakeAdapter()
+    manager = MountManager(adapter, wait=5)
+    for name, system in (("everyone", True), ("mine", False)):
+        point = tmp_path_factory.mktemp(name)
+        record = manager.mount({"path": str(point), "source": str(data), "name": name, "system": system})
+        assert getattr(adapter.hosts[record["path"]], "shared", False) is system
+    manager.unmount_all()

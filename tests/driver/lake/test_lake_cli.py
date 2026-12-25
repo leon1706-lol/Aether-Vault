@@ -33,7 +33,7 @@ def test_mount_refresh_and_adopt(tmp_path_factory, monkeypatch):
     repo, point = tmp_path_factory.mktemp("repo"), tmp_path_factory.mktemp("point")
     monkeypatch.chdir(repo)
     av("init", "--mode", "local", "--yes", "--no-repl")
-    state_mod.enable(["fs", "cache"])
+    state_mod.enable(["fs", "cache", "lake", "writeback"])
     try:
         mounted = av("fs", "mount", str(point), "--source", str(data), "--name", "d")["data"]
         assert mounted["ref"] == "source data, not versioned"

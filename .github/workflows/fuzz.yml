@@ -11,6 +11,7 @@ on:
       - "python/av_cli/**"
       - "python/av_server/refnames.py"
       - "src/**"
+      - "packaging/aether-vault-driver/native/src/**"
       - "requirements/fuzz.txt"
       - ".github/workflows/fuzz.yml"
   pull_request:
@@ -75,6 +76,7 @@ jobs:
           - { target: http, sources: "src/net_http.cpp" }
           - { target: inflate, sources: "" }
           - { target: relpath, sources: "src/materialize.cpp" }
+          - { target: readplan, sources: "" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

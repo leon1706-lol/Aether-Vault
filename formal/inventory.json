@@ -1556,6 +1556,13 @@
    "read_versioned": "excluded:io",
    "replace_retrying": "excluded:io"
   },
+  "av_driver.core.health": {
+   "cache": "excluded:tested",
+   "containers": "excluded:io",
+   "filesystem": "excluded:tested",
+   "graphics": "excluded:tested",
+   "kernel": "excluded:tested"
+  },
   "av_driver.core.ipc": {
    "_body": "excluded:tested",
    "load_secret": "excluded:io",
@@ -1581,8 +1588,10 @@
    "token_hash": "excluded:tested"
   },
   "av_driver.core.modules": {
+   "_load": "excluded:tested",
    "closure": "excluded:tested",
-   "dependents": "excluded:tested"
+   "dependents": "excluded:tested",
+   "require": "excluded:tested"
   },
   "av_driver.core.runtime": {
    "_linux_priority": "excluded:io",
@@ -1598,6 +1607,7 @@
    "log_path": "excluded:io",
    "low_priority": "excluded:io",
    "main": "excluded:tested",
+   "mount_modules": "excluded:tested",
    "peak_memory_mb": "excluded:io",
    "pid_alive": "excluded:io",
    "rotate_log": "excluded:io",
@@ -1845,6 +1855,7 @@
    "ioctl_backing": "excluded:io"
   },
   "av_driver.fs.programs": {
+   "_mac_name": "excluded:io",
    "executable": "excluded:io",
    "is_scanner": "excluded:tested",
    "name_of": "excluded:io"
