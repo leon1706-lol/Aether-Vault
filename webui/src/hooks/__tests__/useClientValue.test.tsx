@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Page } from "@/components/ui";
 import { TopBar } from "@/components/TopBar";
@@ -15,8 +15,13 @@ function Probe() {
 beforeEach(() => {
   window.localStorage.clear();
   browser();
+  // The shell's health check must not settle after this file's DOM is gone ("window is not defined").
+  vi.stubGlobal("fetch", () => new Promise(() => {}));
 });
-afterEach(() => browser());
+afterEach(() => {
+  browser();
+  vi.unstubAllGlobals();
+});
 
 describe("useClientValue", () => {
   it("renders the server value first and the browser's value after mount", () => {
