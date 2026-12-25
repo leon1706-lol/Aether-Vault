@@ -18,13 +18,13 @@ from tests.driver.filesystem.test_history import repository  # noqa: F401
 BUDGETS = json.loads((Path(__file__).resolve().parents[3] / "benchmarks" / "driver_budgets.json").read_text(encoding="utf-8"))["budgets"]
 
 
-def processes() -> dict[int, tuple[int, int]]:
-    """pid -> (parent, private bytes) for every process."""
+def processes() -> dict[int, tuple[int, int, int]]:
+    """pid -> (parent, private bytes, start time where it matters) for every process."""
     if sys.platform == "win32":
         out = subprocess.run(["powershell", "-NoProfile", "-Command",
-                              "Get-CimInstance Win32_Process | Select ProcessId,ParentProcessId,WorkingSetPrivate,PrivatePageCount"
-                              " | ConvertTo-Json -Compress"], capture_output=True, text=True, check=True).stdout
-        return {r["ProcessId"]: (r["ParentProcessId"], r["PrivatePageCount"]) for r in json.loads(out)}
+                              "Get-CimInstance Win32_Process | Select ProcessId,ParentProcessId,PrivatePageCount,"
+                              "@{n='born';e={if ($_.CreationDate) {$_.CreationDate.ToFileTimeUtc()} else {0}}} | ConvertTo-Json -Compress"], capture_output=True, text=True, check=True).stdout
+        return {r["ProcessId"]: (r["ParentProcessId"], r["PrivatePageCount"], r["born"]) for r in json.loads(out)}
     found = {}
     for entry in Path("/proc").glob("[0-9]*"):
         try:
@@ -33,14 +33,15 @@ def processes() -> dict[int, tuple[int, int]]:
         except OSError:  # it ended, or it is not ours to read
             continue
         private = sum(int(line.split()[1]) for line in rollup.splitlines() if line.startswith("Private"))
-        found[int(entry.name)] = (parent, private * 1024)
+        found[int(entry.name)] = (parent, private * 1024, 0)  # an orphan gets a new parent here, never a wrong one
     return found
 
 
 def family(root: int) -> dict[int, int]:
     every = processes()
     members = {root}
-    while more := {pid for pid, (parent, _) in every.items() if parent in members} - members:
+    # Windows keeps the number of a parent that is gone and gives it out again: only a younger process can be a child
+    while more := {pid for pid, (parent, _, born) in every.items() if parent in members and born >= every.get(parent, (0, 0, 0))[2]} - members:
         members |= more
     return {pid: every[pid][1] for pid in members if pid in every}
 
