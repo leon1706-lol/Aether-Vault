@@ -3674,7 +3674,8 @@
    ],
    "text": "Compare with `rclone mount` and JuiceFS on this PC (both in containers), and with Alluxio where it runs. Publish the results, also where we lose.",
    "id": "WP12C-d4462e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: rclone, JuiceFS and Alluxio measured in containers, losses published"
   },
   {
    "source": "plan",
@@ -12099,6 +12100,13 @@
   },
   "WP14-6f55a6": {
    "evidence": "2026-12-25: 768 MB container, 21.7 GB served, peak 90 MB, no kill",
+   "paths": [
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-d4462e": {
+   "evidence": "2026-12-25: rclone, JuiceFS and Alluxio measured in containers, losses published",
    "paths": [
     "development/BENCHMARKS-driver.md"
    ],

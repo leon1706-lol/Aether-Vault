@@ -141,8 +141,24 @@ rclone 1.60.1 with `--vfs-cache-mode full`. One run per tool, so read the gaps, 
 
 "Before" read a whole 4 MiB block for every request, synchronised the index on every write and did not keep the kernel's
 page cache. The first read of a large file is still slower than rclone's: each block is hashed when it arrives, when it is
-stored and once more for the whole file. JuiceFS was not measured: its released binary needs a FoundationDB library that
-this container does not have. Alluxio was not tried.
+stored and once more for the whole file. JuiceFS and Alluxio are in the table below.
+
+### With JuiceFS and Alluxio (2026-12-25)
+
+Same data and the same reads (`dd` for the large file, `cat` for the small ones), one run per tool, "again" the median of three.
+JuiceFS 1.2.3 (its own image, SQLite metadata, local object storage) and Alluxio 2.9.4 (its own image, in-memory worker) each ran
+in one container. Three soak tests ran on the machine, so compare within this table only.
+
+| Read | Direct | AV | JuiceFS | Alluxio |
+|---|---|---|---|---|
+| Large file, first (MB/s) | 10,894 | 177 | 1,174 | 637 |
+| Large file, again (MB/s) | | 23,376 | 24,522 | 1,639 |
+| Small files, first (per second) | 59,503 | 558 | 1,621 | 137 |
+| Small files, again (per second) | | 1,625 | 3,323 | 324 |
+
+AV is behind both on the first read of a large file and behind JuiceFS on small files. It hashes every byte before serving it and
+once more for the whole file; the other two check less. JuiceFS was filled by copying into it first, which AV does not need: it
+reads the folder as it is.
 
 ## Learned loading (2026-12-25, this PC)
 
