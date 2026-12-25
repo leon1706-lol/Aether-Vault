@@ -93,6 +93,8 @@ AV Lite, a local-first edition on the same engine and repository format, plus na
 - **`av restore` no longer overwrites uncommitted changes**; content that is in no commit needs `--force`.
 - **Clearer first use**: `av clone` refuses folders and, in AV Lite, needs `--remote-url`; `diff` names the commits; `log` shows metric values; `show` lists files; new staged files read `staged:`.
 - **Website**: the Docker Hub pull command named a repository that does not exist, and the example used `--metrics`.
+- **The secret scan no longer fails every pull request** over a made-up storage stand-in key committed on an unmerged branch.
+- **A web UI test no longer fails at random** when the shell's health check answered after the test DOM was gone.
 - **`av status` lists files in a stable order**; untracked files changed order between runs.
 - **Large safetensors files stage about 20% faster**; the whole-file hash runs beside the per-layer work.
 - **`av diff REF` ignored the reference**; it now compares REF with its parent.

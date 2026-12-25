@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 327. A test key on an unmerged branch failed the secret scan of every pull request
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** gitleaks scans the history of every fetched branch, so the made-up Azurite stand-in key committed on `phase-86` failed the required `gitleaks` check on all other pull requests.
+**Fix:** `master` allowlists that one literal (base64 of `av-stand-in-test-key-not-a-secret`), with the same lines `phase-86` carries.
+**Verification:** The `gitleaks` job of the pull request and of the two Dependabot pull requests.
+
+---
+
 ### 326. Other users of a Linux machine could read the Driver's cache
 
 **Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-25)
