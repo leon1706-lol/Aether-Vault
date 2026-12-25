@@ -113,6 +113,9 @@ On a 512 MiB local file, 9 runs each, on this PC: hashing through `mmap` took 42
 20,000 random 64 KiB reads took 181 ms mapped against 306 ms with seek and read, about 6 microseconds per read, which the
 cache's own bookkeeping per read outweighs. The Driver therefore reads files and does not map them.
 
+**Checked again 2026-12-25:** reads of pages that are already mapped are far faster (4 KiB on Windows 15 GB/s against
+0.37 GB/s), but the mount-host result above, where each new page faults, is what a program sees. Unchanged.
+
 ## Data folders against rclone (2026-12-25, Linux container on this PC)
 
 One 1 GiB file and 2,000 files of 4 KiB in a local folder, mounted read-only; "again" is the median of three repeats.

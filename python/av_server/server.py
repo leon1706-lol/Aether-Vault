@@ -1224,7 +1224,14 @@ async def download_object(hash: str, request: Request) -> Response:
             return StreamingResponse(_drain(packed), media_type="application/octet-stream", headers=headers)
         headers["ETag"] = f'"{hash}"'
     if encoded:
-        headers["Content-Length"] = str(objcodec.decoded_size(obj_path))
+        size = objcodec.decoded_size(obj_path)
+        wanted = _one_range(request.headers.get("range", ""), size)
+        if wanted is not None:  # a compressed object is read from the middle too, by its frames
+            start, end = wanted
+            headers.update({"Content-Range": f"bytes {start}-{end - 1}/{size}", "Content-Length": str(end - start)})
+            return StreamingResponse(objcodec.iter_range(obj_path, start, end), status_code=206,
+                                     media_type="application/octet-stream", headers=headers)
+        headers["Content-Length"] = str(size)
         return StreamingResponse(objcodec.iter_object(obj_path), media_type="application/octet-stream", headers=headers)
     return _LargeChunkFileResponse(obj_path, media_type="application/octet-stream", headers=headers)
 
@@ -1247,6 +1254,16 @@ def _pack_for_download(path: Path):
             return None
     packed.seek(0)
     return packed
+
+
+def _one_range(header: str, size: int) -> tuple[int, int] | None:
+    """(start, end) of a single `bytes=a-b` or `bytes=a-` request inside an object of `size` bytes; None otherwise, and the
+    whole object is then sent."""
+    found = re.match(r"^bytes=(\d+)-(\d*)$", header)
+    if found is None:
+        return None
+    start, last = int(found[1]), int(found[2]) if found[2] else size - 1
+    return (start, min(last + 1, size)) if start < size and start <= last else None
 
 
 def _drain(handle):

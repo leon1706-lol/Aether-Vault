@@ -127,4 +127,28 @@ theorem accepted_has_magic_and_a_known_kind (buf : List Nat) (codec stride raw :
 example : group 2 [0, 1, 2, 3, 4] = [0, 2, 4, 1, 3] := by decide
 example : ungroup 4 (group 4 [9, 8, 7, 6, 5, 4]) = [9, 8, 7, 6, 5, 4] := by decide
 
+/-- Drops the frames that lie entirely before `start` and returns the rest with the offset that is left inside them. -/
+def skip {α : Type} : List (List α) → Nat → List (List α) × Nat
+  | [], start => ([], start)
+  | f :: rest, start => if f.length ≤ start then skip rest (start - f.length) else (f :: rest, start)
+
+def range {α : Type} (frames : List (List α)) (start len : Nat) : List α :=
+  ((skip frames start).1.flatten.drop (skip frames start).2).take len
+
+theorem skip_drop {α : Type} (frames : List (List α)) (start : Nat) :
+    (skip frames start).1.flatten.drop (skip frames start).2 = frames.flatten.drop start := by
+  induction frames generalizing start with
+  | nil => rfl
+  | cons f rest ih =>
+    unfold skip
+    split
+    · next h => rw [ih, List.flatten_cons, List.drop_append, List.drop_of_length_le h, List.nil_append]
+    · rfl
+
+/-- Skipping whole frames and reading from what is left gives the same bytes as reading the joined object. -/
+theorem range_eq {α : Type} (frames : List (List α)) (start len : Nat) :
+    range frames start len = (frames.flatten.drop start).take len := by
+  unfold range
+  rw [skip_drop]
+
 end AetherVaultFormal.ObjectCodec

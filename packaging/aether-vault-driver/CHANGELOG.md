@@ -11,4 +11,5 @@ The first release.
 - FUSE passthrough on Linux (`fs.passthrough`, off by default), for containers and Kubernetes.
 - Safetensors, GGUF and checkpoint data access; CPU tuning; CUDA loading (HIP untested on real cards).
 - Containers, a Kubernetes CSI driver, paired computers and a group cache.
+- The runtime listens on a user-only Unix socket or an owner-only named pipe; no network port.
 - Off switch, quiet mode, safe mode, self-repair and restore points.

@@ -109,3 +109,56 @@ def test_plain_and_missing_files(tmp_path):
     assert b"".join(oc.iter_object(short)) == b""
     assert not oc.is_encoded(tmp_path / "gone") and not oc.starts_with_magic(tmp_path / "gone")
     assert oc.decoded_size(tmp_path / "gone") is None
+
+
+def test_one_range_header_is_parsed_and_anything_else_is_the_whole_object():
+    from av_server.server import _one_range
+
+    assert _one_range("bytes=0-9", 100) == (0, 10) and _one_range("bytes=90-", 100) == (90, 100)
+    assert _one_range("bytes=50-500", 100) == (50, 100)
+    for header in ("", "bytes=100-", "bytes=9-3", "bytes=1-2,4-5", "bytes=-5", "items=1-2"):
+        assert _one_range(header, 100) is None
+
+
+@pytest.mark.parametrize("stride", [1, 2, 4])
+@pytest.mark.parametrize("length", [0, 1, oc.BLOCK - 1, oc.BLOCK, oc.BLOCK + 3, 3 * oc.BLOCK + 12345])
+def test_every_range_of_a_framed_object_is_the_range_of_its_bytes(tmp_path, stride, length):
+    raw = (os.urandom(97) * (length // 97 + 1))[:length]
+    path = tmp_path / "object"
+    with open(path, "wb") as out:
+        oc.encode_stream(io.BytesIO(raw), len(raw), out, stride)
+    assert b"".join(oc.iter_object(path)) == raw
+    edges = sorted({0, 1, length, max(0, length - 1), oc.BLOCK, oc.BLOCK - 1, 2 * oc.BLOCK + 5, length // 2})
+    for start in edges:
+        for end in (None, start, start + 1, start + oc.BLOCK + 1):
+            assert b"".join(oc.iter_range(path, start, end)) == raw[start:end], (start, end)
+
+
+def test_blocks_before_a_range_are_skipped_without_decoding_them(tmp_path):
+    raw = os.urandom(64) * (oc.BLOCK // 64) * 3
+    path = tmp_path / "object"
+    with open(path, "wb") as out:
+        oc.encode_stream(io.BytesIO(raw), len(raw), out, 1)
+    with open(path, "r+b") as handle:  # ruin the body of the first frame: a skipped frame is never decoded
+        first = oc._frame_span(handle, oc.HEADER_LEN)
+        handle.seek(oc.HEADER_LEN + first[1] - 8)
+        handle.write(b"\xff" * 4)
+    assert b"".join(oc.iter_range(path, oc.BLOCK + 7, oc.BLOCK + 70)) == raw[oc.BLOCK + 7:oc.BLOCK + 70]
+
+
+def test_an_object_written_as_one_frame_and_a_raw_one_still_give_ranges(tmp_path):
+    import zstandard
+
+    raw = os.urandom(1000) * 6000
+    old = tmp_path / "old"
+    old.write_bytes(oc.header(oc.CODEC_ZSTD, 1, len(raw)) + zstandard.ZstdCompressor().compress(raw))
+    plain = tmp_path / "plain"
+    plain.write_bytes(raw)
+    stored = tmp_path / "stored"
+    with open(stored, "wb") as out:
+        oc.wrap_stored(io.BytesIO(raw), len(raw), out)
+    for path in (old, plain, stored):
+        assert b"".join(oc.iter_range(path, 5_000_000, 5_000_100)) == raw[5_000_000:5_000_100], path.name
+    old.write_bytes(old.read_bytes()[:-50])
+    with pytest.raises(oc.CodecError):
+        b"".join(oc.iter_range(old, 0))

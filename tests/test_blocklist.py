@@ -368,3 +368,14 @@ def test_no_index_for_a_header_nobody_could_read(tmp_path, monkeypatch):
     assert blocklist.gguf_index(path)[1][0][0] == "a"
     monkeypatch.setattr(blocklist, "MAX_HEADER", 16)
     assert blocklist.gguf_index(path) is None
+
+
+def test_an_export_takes_the_checksum_lists_along():
+    from av_cli import cmd_registry
+
+    whole, layer, part = "a" * 64, "b" * 64, "c" * 64
+    commits = [{"tree": {"big.bin": {"hash": "d" * 64, "blocks": whole},
+                         "m.safetensors": {"hash": "e" * 64, "layers": [{"hash": part, "size": 1, "blocks": layer}]}}},
+               {"tree": None}, {"tree": {"code": {"a.py": "f" * 64}}}]
+    assert cmd_registry._collect_checksum_lists(commits) == {whole, layer}
+    assert not cmd_registry._collect_checksum_lists(commits) & cmd_registry._collect_exportable_object_hashes(commits[:1])

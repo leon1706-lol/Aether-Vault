@@ -3,7 +3,8 @@
 An object's id is always the sha256 of its RAW bytes; this module only changes how those bytes are stored or sent.
 Layout: `AVZ\\x01`, codec (0 stored, 1 zstd), stride (1, 2 or 4), raw length (8 bytes, little endian), then the payload.
 With stride > 1 every 4 MiB block is regrouped by byte lane before compression (an exponent byte next to an exponent
-byte compresses far better than interleaved bf16/fp16/fp32 weights). Lives in `av_server` because the server never
+byte compresses far better than interleaved bf16/fp16/fp32 weights). Each block is its own zstd frame, so a byte range is
+read without decoding what lies before it (`iter_range`); objects written as one frame stay readable. Lives in `av_server` because the server never
 imports `av_cli`; the CLI imports it from here, like `relpath`.
 """
 from __future__ import annotations
@@ -11,6 +12,8 @@ from __future__ import annotations
 import hashlib
 import os
 import secrets
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import BinaryIO, Callable, Iterator
 
@@ -105,16 +108,116 @@ def encode_stream(src: BinaryIO, raw_len: int, dst: BinaryIO, stride: int, level
     zstd = _zstd()
     start = dst.tell()
     dst.write(header(CODEC_ZSTD, stride, raw_len))
-    remaining = raw_len
-    cctx = zstd.ZstdCompressor(level=level, threads=-1 if raw_len >= THREADED_FROM else 0)  # worker threads cost more than they save on small inputs
-    with cctx.stream_writer(dst, closefd=False, write_size=1 << 20) as out:
+
+    def blocks() -> Iterator[bytes]:
+        remaining = raw_len
         while remaining:
             block = src.read(min(BLOCK, remaining))
-            if not block:
+            while block and len(block) < min(BLOCK, remaining):  # a short read must not move the block borders
+                more = src.read(min(BLOCK, remaining) - len(block))
+                if not more:
+                    break
+                block += more
+            if len(block) < min(BLOCK, remaining):
                 raise CodecError("source ended before its declared length")
-            out.write(group(block, stride))
             remaining -= len(block)
+            yield block
+
+    def frame(block: bytes) -> bytes:
+        return zstd.ZstdCompressor(level=level).compress(group(block, stride))
+
+    workers = min(8, os.cpu_count() or 1) if raw_len >= THREADED_FROM else 1  # threads cost more than they save on small inputs
+    if raw_len == 0:
+        dst.write(frame(b""))
+    elif workers == 1:
+        for block in blocks():
+            dst.write(frame(block))
+    else:
+        with ThreadPoolExecutor(workers) as pool:
+            waiting: deque = deque()
+            for block in blocks():
+                waiting.append(pool.submit(frame, block))
+                if len(waiting) > workers:  # bounded: a few blocks in memory, written in order
+                    dst.write(waiting.popleft().result())
+            while waiting:
+                dst.write(waiting.popleft().result())
     return dst.tell() - start
+
+
+def _frame_span(fh: BinaryIO, at: int) -> tuple[int, int] | None:
+    """(raw bytes, compressed bytes) of the zstd frame at `at`, from its headers alone; None when it does not say."""
+    zstd = _zstd()
+    fh.seek(at)
+    head = fh.read(18)
+    try:
+        size = zstd.get_frame_parameters(head).content_size
+        offset = zstd.frame_header_size(head)
+        checksum = zstd.get_frame_parameters(head).has_checksum
+    except zstd.ZstdError:
+        return None
+    if size in (zstd.CONTENTSIZE_UNKNOWN, zstd.CONTENTSIZE_ERROR):
+        return None
+    while True:
+        fh.seek(at + offset)
+        raw = fh.read(3)
+        if len(raw) < 3:
+            return None
+        value = int.from_bytes(raw, "little")
+        last, kind, length = value & 1, (value >> 1) & 3, value >> 3
+        offset += 3 + (1 if kind == 1 else length)  # a run-length block holds one byte whatever it stands for
+        if last:
+            return size, offset + (4 if checksum else 0)
+
+
+def iter_range(path: Path, start: int, end: int | None = None) -> Iterator[bytes]:
+    """Raw bytes `start` to `end` (exclusive) of the object file at `path`. Whole blocks before the range are skipped by
+    their frame headers, never decoded; the caller verifies what it gets, as with any range."""
+    with open(path, "rb") as fh:
+        head = fh.read(HEADER_LEN)
+        try:
+            codec, stride, raw_len = parse_header(head)
+            encoded = not is_raw_object(path)
+        except CodecError:
+            codec, stride, raw_len, encoded = CODEC_STORED, 1, os.fstat(fh.fileno()).st_size, False
+        stop = raw_len if end is None else min(end, raw_len)
+        start = min(max(0, start), stop)
+        if start == stop:
+            return
+        if not encoded or codec == CODEC_STORED:
+            fh.seek((HEADER_LEN if encoded else 0) + start)
+            left = stop - start
+            while left:
+                block = fh.read(min(BLOCK, left))
+                if not block:
+                    raise CodecError("object is truncated")
+                left -= len(block)
+                yield block
+            return
+        at, position = HEADER_LEN, 0
+        while position + BLOCK <= start:  # only frames that hold one whole block may be skipped
+            span = _frame_span(fh, at)
+            if span is None or span[0] != BLOCK:
+                break
+            position, at = position + BLOCK, at + span[1]
+        fh.seek(at)
+        reader = _zstd().ZstdDecompressor().stream_reader(fh, read_across_frames=True)
+        try:
+            while position < stop:
+                want = min(BLOCK, raw_len - position)
+                parts, got = [], 0
+                while got < want:
+                    piece = reader.read(want - got)
+                    if not piece:
+                        raise CodecError("compressed object is truncated")
+                    parts.append(piece)
+                    got += len(piece)
+                block = ungroup(b"".join(parts), stride)
+                part = block[max(0, start - position):stop - position]
+                position += want
+                if part:
+                    yield part
+        except _zstd().ZstdError as exc:
+            raise CodecError(f"damaged compressed frame: {exc}") from None
 
 
 def wrap_stored(src: BinaryIO, raw_len: int, dst: BinaryIO) -> None:
@@ -188,7 +291,7 @@ def iter_decoded(fh: BinaryIO, max_raw: int | None = None) -> Iterator[bytes]:
         if fh.read(1):
             raise CodecError("data after the end of the object")
         return
-    reader = _zstd().ZstdDecompressor().stream_reader(fh, read_across_frames=False)
+    reader = _zstd().ZstdDecompressor().stream_reader(fh, read_across_frames=True)
     try:
         while remaining:
             want = min(BLOCK, remaining)

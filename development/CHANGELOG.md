@@ -15,11 +15,13 @@ AV Driver 1.0.0, an optional layer that shows any version as a folder, with on-d
 - **Sharing.** Paired computers and a group cache (`fabric`), both off by default, and an optional GPL-2.0 Linux kernel module.
 - **Quiet mode.** `av quiet` keeps background work out of the way during games, presentations and battery use.
 - **Desktop.** A Driver screen, a quiet switch and options to stop an idle local registry; the website has an AV Driver page.
+- **Ranges of compressed objects.** Objects are written as one zstd frame per 4 MiB block, so a range is read without decoding what lies before it, locally and as a `206` from the registry; av 1.14 still reads them.
 - **Formal specifications** for the Driver's decision rules, compared with the Python by generated cases.
 
 ### Changed
 - **One install, three packages.** `aether-vault` now depends on `aether-vault-driver`; `av update` upgrades all of them together.
 - **Committing to the checked-out branch** from a tree change is allowed when the working folder is clean.
+- **Registry export** takes the checksum lists of large files along, so a restored registry keeps serving ranges.
 - **`/api/health`** reports `driver` features and `others_idle_seconds`.
 
 ## v1.14.0 — 2026-12-19 · Phase 85

@@ -758,6 +758,7 @@
    "decompress_object": "excluded:io",
    "hash_object": "excluded:io",
    "iter_object": "excluded:io",
+   "iter_range": "excluded:io",
    "object_file": "excluded:io",
    "raw_size": "excluded:io",
    "repo_compresses": "excluded:tested"
@@ -2360,7 +2361,6 @@
    "_read_range": "excluded:io",
    "_remote_error": "excluded:tested",
    "_rows": "excluded:tested",
-   "_slice_decoded": "excluded:tested",
    "allow_insecure": "excluded:tested",
    "available_memory_mb": "excluded:tested",
    "check_transport": "excluded:tested",
@@ -2846,6 +2846,7 @@
    "pkce_pair": "excluded:tested"
   },
   "av_server.objcodec": {
+   "_frame_span": "excluded:tested",
    "_native_ungroup": "excluded:tested",
    "_plain": "excluded:tested",
    "_zstd": "excluded:tested",
@@ -2858,6 +2859,7 @@
    "is_raw_object": "excluded:io",
    "iter_decoded": "excluded:tested",
    "iter_object": "excluded:io",
+   "iter_range": "excluded:io",
    "parse_header": "excluded:tested",
    "pick_stride": "excluded:tested",
    "starts_with_magic": "excluded:io",
@@ -3154,6 +3156,7 @@
    "_limited_stream": "excluded:io",
    "_note_auth_failure": "excluded:io",
    "_object_exists": "excluded:io",
+   "_one_range": "excluded:tested",
    "_pack_for_download": "excluded:io",
    "_parse_auth_users": "excluded:tested",
    "_parse_iso_dt": "excluded:io",

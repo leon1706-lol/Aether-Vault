@@ -8,6 +8,7 @@ they start with another folder. "Partly" names what is not proven.
 | Installation | CI `driver-install` (three systems, Lite and Main), `core/test_package.py`, `core/test_packaging.py` | Partly: macOS is a preview |
 | Lite compatibility | `compatibility/test_lite_main_compat.py`, `core/test_cmd_fs.py`, `tests/lite/` | Passes on Windows and Linux |
 | Main compatibility | `compatibility/test_lite_main_compat.py`, `core/test_company_rules.py`, `container/test_csi.py`, `scripts/csi_e2e.sh` | Passes |
+| Checksum lists, old and new | Against the real 1.14 registry and client (2026-12-25): push, clone by both, fsck, old commits on top, old `gc --local` | Passes |
 | Repository safety | `filesystem/test_overlay.py`, `core/test_overlay_commit_edges.py`, `writeback/test_kill.py`, `scripts/driver_soak.py` (ends with `av fsck`) | Passes |
 | Snapshot consistency | `filesystem/test_conformance.py`, Lean `DriverPinned` | Passes |
 | Integrity | `cache/test_ranged.py`, `cache/test_trace.py`, Lean `DriverServe`, `DriverBlocks`, `DriverFailClosed`, soak damage action | Passes |

@@ -505,7 +505,7 @@ class LocalObjects(ObjectSource):
         if raw is not None:
             yield from _guarded(_read_range(raw, start, end), cancel)
             return
-        yield from _guarded(_slice_decoded(objstore.iter_object(path), start, end), cancel)
+        yield from _guarded(objstore.iter_range(path, start, end), cancel)
 
     def fetch(self, digest: str, dest: Path, *, cancel: CancelToken | None = None,
               progress: Callable[[int], None] | None = None) -> Path:
@@ -560,17 +560,6 @@ def _guarded(blocks: Iterator[bytes], cancel: CancelToken | None) -> Iterator[by
 def _check_digest(digest: str) -> None:
     if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
         raise _fail("validation", "an object digest is 64 lowercase hex characters", "bad_digest")
-
-
-def _slice_decoded(blocks: Iterator[bytes], start: int, end: int | None) -> Iterator[bytes]:
-    position = 0
-    for block in blocks:
-        stop = position + len(block)
-        if end is not None and position >= end:
-            return
-        if stop > start:
-            yield block[max(0, start - position):None if end is None else end - position]
-        position = stop
 
 
 def _read_range(path: Path, start: int, end: int | None) -> Iterator[bytes]:
