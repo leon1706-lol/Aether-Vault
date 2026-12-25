@@ -116,3 +116,24 @@ def test_writing_waits_while_too_much_is_unsent_and_the_loop_sends(made):
         time.sleep(0.02)
     writer.stop()
     assert (made.root / "new.txt").read_bytes() == b"12345678"
+
+
+def test_the_same_size_is_not_the_same_file(made):
+    writer = made.writer()
+    made.write("a.txt", b"mine!", new=False)
+    time.sleep(0.02)
+    (made.root / "a.txt").write_bytes(b"their")
+    writer.run_once(final=True)
+    assert [c["path"] for c in writer.conflicts] == ["a.txt"] and (made.root / "a.txt").read_bytes() == b"their"
+
+
+def test_a_delete_the_source_cannot_do_is_tried_again_later(made, monkeypatch):
+    writer = made.writer()
+    made.overlay.unlink(1, "b.txt")
+
+    def fail(*_):
+        raise made.errors("unavailable", "source says no")
+
+    monkeypatch.setattr(made.source, "delete", fail)
+    writer.run_once(final=True)
+    assert writer.last_error and (made.root / "b.txt").exists()

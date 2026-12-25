@@ -15,6 +15,7 @@ import pytest
 from av_cli import blocklist, gguf_header, quiet
 from av_driver import api, kernel, kernel_windows
 from av_driver.core import metrics
+from av_driver.data import gguf
 from av_driver.errors import DriverError
 from av_driver.fs import adapters
 from av_driver.io import cli_bridge
@@ -306,3 +307,23 @@ def test_staged_copies_from_a_registry_obey_the_company_rules(monkeypatch, tmp_p
     with pytest.raises(DriverError, match="not allowed"):
         staged.export({"kind": "remote"}, "main", tmp_path / "out")
     assert asked[0][1:] == ("read-only", "c" * 64)
+
+
+def test_a_stored_tensor_index_is_used_only_when_every_row_is_right():
+    good = [128, [["w", 0, [2, 3], 0], ["q", 8, [32], 24]]]
+    start, rows = gguf.from_stored(good)
+    assert start == 128 and rows[0][0] == "w" and rows[0][2] == (2, 3) and rows[0][4] == 24
+    for bad in (None, [128], ["128", []], [128, {}], [128, [["w", 0, [2]]]], [128, [[1, 0, [2], 0]]], [128, [["w", 0, "2", 0]]],
+                [128, [["w", 0, [1] * 5, 0]]], [128, [["w", 0, [-1], 0]]], [128, [["w", "f32", [1], 0]]]):
+        assert gguf.from_stored(bad) is None
+
+
+def test_the_report_names_the_card_connection(monkeypatch, driver_home):
+    from click.testing import CliRunner
+
+    from av_cli.main import cli
+
+    real = api.hardware
+    monkeypatch.setattr(api, "hardware", lambda *a, **k: {**real(*a, **k), "pcie": ["PCIe 5.0 x16"]})
+    result = CliRunner().invoke(cli, ["driver", "hardware"])
+    assert "Graphics card connection: PCIe 5.0 x16." in result.output
