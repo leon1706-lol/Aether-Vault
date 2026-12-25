@@ -47,4 +47,4 @@ libfuse are LGPL; macFUSE and FUSE-T have their own terms.
 
 GPU libraries (decided 2026-12-24): nvCOMP comes under NVIDIA's own terms, and nobody has confirmed that they allow our use,
 so it is not used and there is no extra for it: zstd is decompressed on the processor. For direct storage the user may install
-`kvikio` themselves; the Driver does not ship or require it.
+`kvikio` themselves; the Driver does not ship or require it. AMD's `libhipfile` (MIT) is treated the same way: the Driver declares its calls from the published header and loads it if present.

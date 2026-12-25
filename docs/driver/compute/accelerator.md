@@ -11,3 +11,11 @@ buffers while earlier ones are copied.
 | None | The processor path |
 
 Details: [models on the GPU](../gpu-models.md).
+
+## Straight from the disk (Linux, opt-in)
+
+`av_driver.accel.direct.load(path, device)` reads a plain local safetensors file into graphics memory without the detour
+through processor memory: NVIDIA through `kvikio` (cuFile), AMD through ROCm's `libhipfile`, which AMD calls an early
+preview. Neither library is shipped or required, and the AMD path has only been run against a stand-in library, never on a
+card. When it cannot be used, the file is loaded the normal way with a warning. Mounted or committed versions always take
+the verified path.

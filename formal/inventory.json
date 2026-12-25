@@ -1204,6 +1204,7 @@
    "ptx_source": "excluded:third-party"
   },
   "av_driver.accel.direct": {
+   "_amd": "excluded:third-party",
    "available": "excluded:io",
    "load": "excluded:io"
   },
@@ -1216,6 +1217,9 @@
    "compiler_paths": "excluded:io",
    "kernel_image": "excluded:io",
    "library_paths": "excluded:io"
+  },
+  "av_driver.accel.hipfile": {
+   "load_library": "excluded:io"
   },
   "av_driver.accel.loader": {
    "_bytes_of": "excluded:tested",
