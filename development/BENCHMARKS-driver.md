@@ -258,3 +258,51 @@ process, so no network is in these times. One run, with soak tests running on th
 | one file of 64 MiB | 0.05 s | 0.08 s | 0.81 s |
 
 Many small files are slow to write through the mount (about 7 ms each); one large file is not.
+
+## Slow networks (2026-12-25, `scripts/driver_bench_scenarios.py --mbps N --delay-ms 20`, 3 runs)
+
+A stand-in registry on this PC that sends at most N MB/s per connection and waits 20 ms before each object. Measured while
+three soak containers ran.
+
+| Case | 100 Mbit/s: s | 1 Gbit/s: s | Fetched, MB |
+|---|---|---|---|
+| two tensors of sixteen | 1.568 | 0.317 | 16.8 |
+| the whole safetensors file | 6.784 | 0.587 | 71.3 |
+| one epoch of shards, no hint | 5.545 | 3.028 | 33.6 |
+| one epoch of shards, shard hint | 3.305 | 2.554 | 33.6 |
+| one member of an archive | 0.189 | 0.091 | 1.1 |
+| the whole archive | 5.917 | 1.542 | 33.8 |
+
+## Linux mount (2026-12-25, container on this PC, full data set, 5 runs, under load)
+
+| Throughput, MB/s | one large file (1 GiB) | safetensors file (2.4 GiB) |
+|---|---|---|
+| Plain local files | 1477 ± 378 | 1512 ± 539 |
+| Mount, empty cache | 259 ± 16 | 352 ± 44 |
+| Mount, warm cache | 9697 ± 5924 | 7117 ± 6609 |
+
+The goal of 70% of local speed is met by a warm mount (served from the kernel's page cache) and not by a cold one. The
+spread is large because the soaks used the same disk. Time to mount 323 ms; 16 readers 1707 small files per second.
+
+The sequential training hint took 52 s against 4 s in this run, which was a defect (Probleme #352): every read re-marked
+every passed piece. After the fix a cold 1 GiB read on Windows takes 3.4 to 3.6 s with the hint (10 to 10.5 s before).
+
+## `av` with the Driver installed and hidden (2026-12-25, Windows, 20 alternated runs, ms, median ± median deviation)
+
+| Command | Driver installed | Driver hidden from Python |
+|---|---|---|
+| `av status` | 126.5 ± 1.9 | 125.7 ± 1.5 |
+| `av --version` | 115.1 ± 2.3 | 116.1 ± 0.9 |
+
+No measurable change: the differences are inside the spread.
+
+## Batched asynchronous reads (tried, not used) (2026-12-25, Linux container, 1 GiB, best of 5)
+
+| Read | 128 KiB: pread | 128 KiB: io_uring | 1 MiB: pread | 1 MiB: io_uring |
+|---|---|---|---|---|
+| From the page cache, MB/s | 15,772 | 7,639 | 16,478 | 11,321 |
+| Around the page cache (O_DIRECT), MB/s | 220 | 1,722 | 1,131 | 1,737 |
+
+The Driver serves verified files through the page cache, where plain `pread` is 1.4 to 2 times faster, so `io_uring`
+stays out. It would only pay for reads that go around the cache, which the Driver does not do. Windows IoRing was not
+tried.
