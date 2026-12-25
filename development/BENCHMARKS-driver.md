@@ -232,3 +232,17 @@ The full data set (a 1 GiB file, 2.4 GiB of safetensors, 5,000 small files) in a
 2 runs. 21.7 GB were served, the Driver peaked at 90 MB, and nothing was killed for lack of memory. Three soak tests ran on the
 same machine, so these throughput figures are not comparable with the other tables: large file cold 274 MB/s against 229 MB/s for
 full download then read, safetensors 398 against 357.
+
+## Cache fabric with 1 to 5 nodes (2026-12-25, this PC, `scripts/driver_bench_fabric.py`)
+
+16 objects of 4 MiB; every node a process of its own, reached over loopback with TLS; the registry sends 100 MB/s. Each pass
+is read by a node that has not read yet. One run, with soak tests running on the machine, so only the registry traffic is a
+firm result: a real network between nodes will be slower than loopback.
+
+| Nodes | First node, from the registry, s | Another node, s (registry MB) | A third after one died, s (registry MB) |
+|---|---|---|---|
+| 1 | 0.96 | - | - |
+| 2 | 1.20 | 0.15 (0) | - |
+| 3 | 1.54 | 0.29 (0) | 0.63 (0) |
+| 4 | 1.63 | 0.40 (0) | 0.70 (0) |
+| 5 | 1.70 | 0.48 (0) | 0.74 (0) |
