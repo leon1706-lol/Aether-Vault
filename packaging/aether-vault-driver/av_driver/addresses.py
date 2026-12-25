@@ -60,8 +60,12 @@ class Version:
             self.service.know(digest)
             return self.service.read(digest, size, offset, length)
 
+        def stored(entry: storage.FileEntry) -> object:
+            self.service.know(entry.blocks or "")
+            return self.ranged.stored_index(entry.hash, entry.size, entry.blocks or "", "gguf")
+
         if path.lower().endswith(".gguf"):
-            return open_gguf(self.snapshot, path, read)
+            return open_gguf(self.snapshot, path, read, stored)
         return open_tensors(self.snapshot, path, read)
 
     def close(self) -> None:

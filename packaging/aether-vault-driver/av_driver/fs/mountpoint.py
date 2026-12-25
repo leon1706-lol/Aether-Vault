@@ -43,6 +43,8 @@ def prepare(path: str | os.PathLike[str]) -> bool:
 
 def problem(path: str | os.PathLike[str], repo_root: str | os.PathLike[str] | None = None) -> str | None:
     """Why `path` is not a good mount point, or None. `repo_root` is the working tree of the repository being mounted, when it is local."""
+    if "\0" in str(path):
+        return "a mount point cannot contain a NUL character"
     target = Path(path)
     for part in (target, *target.parents):
         if _is_link(part) and part != Path(part.anchor):

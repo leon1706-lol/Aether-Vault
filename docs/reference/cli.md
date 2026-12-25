@@ -2422,6 +2422,9 @@ Usage: av driver configure [OPTIONS]
 Options:
   --profile [minimal|balanced|performance|custom]
   --set KEY=VALUE                 A limit or setting, for example disk_cache_gb=50.
+  --start-at-login / --no-start-at-login
+                                  Start the Driver when you log in (your own account only). Off by
+                                  default.
   --yes                           Confirm a setting that lowers safety checks.
   --help                          Show this message and exit.
 ```

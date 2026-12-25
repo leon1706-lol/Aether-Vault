@@ -218,8 +218,10 @@ def driver_logs(lines: int) -> None:
 @driver.command("configure")
 @click.option("--profile", type=click.Choice(["minimal", "balanced", "performance", "custom"]), default=None)
 @click.option("--set", "sets", multiple=True, metavar="KEY=VALUE", help="A limit or setting, for example disk_cache_gb=50.")
+@click.option("--start-at-login/--no-start-at-login", "at_login", default=None,
+              help="Start the Driver when you log in (your own account only). Off by default.")
 @click.option("--yes", is_flag=True, help="Confirm a setting that lowers safety checks.")
-def driver_configure(profile, sets, yes: bool) -> None:
+def driver_configure(profile, sets, at_login, yes: bool) -> None:
     """Choose a profile or set single limits. Without options, shows the current values."""
     api = require_driver()
     pairs = {}
@@ -228,6 +230,8 @@ def driver_configure(profile, sets, yes: bool) -> None:
         if not sep:
             fail(None, "validation", f"--set needs KEY=VALUE, got '{item}'")
         pairs[key.strip()] = value.strip()
+    if at_login is not None:
+        pairs["start_at_login"] = "true" if at_login else "false"
     if pairs.get("verify.limit") == "tuned" and not yes:
         if current_output_mode() == "json" or not click.confirm(
                 "'tuned' lets tuning lower repeat checks of already cached data. Every byte is still checked when it first arrives, "

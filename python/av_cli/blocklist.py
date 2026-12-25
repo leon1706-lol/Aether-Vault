@@ -21,6 +21,8 @@ VERSION = 1
 _HEX = set("0123456789abcdef")
 ARCHIVES = (".zip", ".tar")
 MEMBERS = 100_000
+TENSORS = 100_000
+FIRST_HEADER, MAX_HEADER = 1 << 20, 256 << 20  # GGUF: vocabularies make headers large
 
 
 # Off until the owner has seen the cost: staging a 256 MiB file is ~10% slower with lists (target: 5%). `AV_BLOCKLISTS=on` enables them.
@@ -104,6 +106,32 @@ def archive_index(path: Path) -> list[list[Any]] | None:
     except Exception:  # an index is only a hint: whatever the file is, committing it must work
         return None
     return found if len(found) <= MEMBERS else None
+
+
+def gguf_index(path: Path) -> list[Any] | None:
+    """[data start, [[name, type id, shape, offset in the file]]] of a .gguf file, so that a reader finds a tensor without
+    parsing the header (which carries the vocabulary too). None when the header is not one a reader could trust."""
+    from . import gguf_header
+
+    length = FIRST_HEADER
+    try:
+        with open(path, "rb") as handle:
+            header = handle.read(length)
+            while True:
+                try:
+                    end, alignment, found = gguf_header.layout(header)
+                    break
+                except ValueError:
+                    more = handle.read(length) if length < MAX_HEADER else b""
+                    if not more:
+                        return None
+                    header, length = header + more, length * 2
+    except OSError:
+        return None
+    if alignment <= 0 or alignment & (alignment - 1) or len(found) > TENSORS:
+        return None
+    start = (end + alignment - 1) // alignment * alignment
+    return [start, [[name, kind, shape, start + offset] for name, kind, shape, offset in found]]
 
 
 def parse(data: bytes, object_id: str | None = None, size: int | None = None) -> dict[str, Any] | None:

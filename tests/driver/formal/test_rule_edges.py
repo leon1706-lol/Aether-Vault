@@ -162,6 +162,8 @@ def test_verifylevel_edges():
     assert v.must_verify(0, True, True, True) and v.must_verify(2, False, True, True)
     assert not v.must_verify(1, False, True, True) and v.must_verify(1, False, False, True) and v.must_verify(1, False, True, False)
     assert not v.must_verify(0, False, False, True) and v.must_verify(0, False, True, False)
+    assert not v.must_verify(1, False, False, False, True) and v.must_verify(1, True, False, False, True)
+    assert v.must_verify(2, False, True, True, True)
 
 
 def test_cacheindex_and_protect_edges():

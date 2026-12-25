@@ -510,3 +510,41 @@ def test_a_nested_file_has_its_provenance_under_the_same_folders(home, repo):
     assert host.getattr(inner).kind == "dir" and [n for n, _i, _k in host.readdir(inner)] == ["n.txt.json"]
     assert host.getattr(host.lookup(inner, "n.txt.json")).size > 0 and manager.provenance("m", "sub/n.txt")["file"] == "sub/n.txt"
     manager.unmount("m")
+
+
+def test_hundreds_of_mounts_are_bounded_by_no_limit_of_the_drivers_own(home, repo):
+    """Only the limits a user sets apply (concept section 13.3): every mount is listed, serves the commit and ends."""
+    adapter = FakeAdapter()
+    manager = MountManager(adapter, wait=30)
+    records = [manager.mount(spec(home, repo, name=f"m{number}")) for number in range(200)]
+    assert manager.count() == 200 and len({r["id"] for r in records}) == 200 and len({r["commit"] for r in records}) == 1
+    assert {r["name"] for r in manager.listing()} == {f"m{number}" for number in range(200)}
+    host = adapter.hosts[records[-1]["path"]]
+    assert read_file(host, "a.txt") == b"alpha\n"
+    manager.unmount_all()
+    assert manager.count() == 0 and len(adapter.unmounted) == 200
+
+
+def test_a_refused_refresh_names_who_holds_the_file(home, repo):
+    adapter = FakeAdapter()
+    manager = MountManager(adapter, wait=5)
+    record = manager.mount(spec(home, repo))
+    host = adapter.hosts[record["path"]]
+    handle = host.open(host.lookup(1, "a.txt"))
+    host.opened_by(handle, os.getpid())
+    host.opened_by(handle + 1, 0)  # a system that does not say
+    assert host.open_programs() == [os.getpid()]
+    with pytest.raises(DriverError, match=rf"1 file\(s\) are open in .* by .*python.*pid {os.getpid()}\): close them first"):
+        manager.refresh(record["path"])
+    host.release(handle)
+    assert host.open_programs() == [] and not host.openers
+    manager.unmount_all()
+
+
+def test_a_process_nobody_can_name_is_given_by_its_number(monkeypatch):
+    from av_driver.fs import programs
+
+    assert programs.name_of(0x7FFFFFF0) == f"pid {0x7FFFFFF0}"
+    assert str(os.getpid()) in programs.name_of(os.getpid())
+    monkeypatch.setattr(programs.sys, "platform", "linux")
+    assert programs.name_of(0x7FFFFFF0) == f"pid {0x7FFFFFF0}"

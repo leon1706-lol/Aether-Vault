@@ -9,4 +9,4 @@
 | Off | `av driver off` | none, also after a restart or update |
 
 `av driver start`, `stop` and `restart` act on the runtime; normally you never need them. Start at login is opt-in:
-`av driver configure --set start_at_login=true`.
+`av driver configure --start-at-login` (`--no-start-at-login` undoes it).

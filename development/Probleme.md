@@ -13,6 +13,17 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 319. A mount point with a NUL character crashed
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** The API and IPC could pass a path with `\0`, and the mount point check raised `ValueError` instead of refusing it.
+
+**Fix:** The check names the problem.
+
+**Verification:** Found by the new `mount_path` fuzz target; its corpus keeps the case.
+
+---
+
 ### 318. Two misleading Driver messages
 **Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-25)
 

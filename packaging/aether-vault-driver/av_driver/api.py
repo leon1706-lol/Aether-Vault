@@ -854,6 +854,14 @@ def doctor(context: dict[str, Any] | None = None, fix: bool = False) -> dict[str
     found = [name for name, there in drivers.items() if there]
     check("filesystem adapter", "filesystem driver", bool(found), f"found: {', '.join(found)}" if found else f"none of {', '.join(drivers)} is installed",
           "" if found else "av driver install --filesystem", blocking=False)
+    try:
+        failed = [f"{job}: {found['name']}" for job, choice in select_mod.load().get("choices", {}).items()
+                  for found in choice.get("candidates", []) if found.get("usable") and not found.get("passed")]
+    except DriverError as error:
+        failed = [str(error)]
+    check("version compatibility", "tuning self-test", not failed,
+          "every implementation that was measured gave the right result" if not failed else f"not used, wrong or failing: {', '.join(failed)}",
+          "" if not failed else "av driver hardware --tune", blocking=False)
     fixed: list[str] = []
     safe = safemode_mod.status()
     check("filesystem adapter", "safe mode", not safe["safe"], f"on after {safe['crashes']} crashes: {safe['reason']}" if safe["safe"] else "off",

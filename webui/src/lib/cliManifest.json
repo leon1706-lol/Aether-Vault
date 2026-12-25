@@ -4421,6 +4421,15 @@
      "help": "A limit or setting, for example disk_cache_gb=50."
     },
     {
+     "name": "at_login",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--start-at-login",
+     "help": "Start the Driver when you log in (your own account only). Off by default."
+    },
+    {
      "name": "yes",
      "kind": "option",
      "type": "flag",

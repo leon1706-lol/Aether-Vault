@@ -229,7 +229,7 @@ def test_verifylevel_matches_the_lean_model():
     for index, case in enumerate(cases):
         g, want = case["input"], case["expected"]
         assert verifylevel.effective(g["user"], g["company"], g["mount"]) == want["effective"], (index, g)
-        assert verifylevel.must_verify(g["level"], g["first"], g["checked"], g["stamp"]) is want["verify"], (index, g)
+        assert verifylevel.must_verify(g["level"], g["first"], g["checked"], g["stamp"], g["sealed"]) is want["verify"], (index, g)
 
 
 def test_cacheindex_and_protect_match_the_lean_model():

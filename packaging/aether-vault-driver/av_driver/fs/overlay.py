@@ -456,6 +456,7 @@ class Overlay(MountHost):
         with self._oplock:
             info = self._handles.pop(handle, None)
             self._open.pop(handle, None)
+            self.openers.pop(handle, None)
             self._quiet.discard(handle)
         if info and info["fd"] is not None:
             try:

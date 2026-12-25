@@ -17,7 +17,7 @@ from av_cli.signing import canonical_commit_bytes
 
 
 class StubRegistry:
-    def __init__(self, repo: Path, project_id: str = "proj-1", name: str = "demo"):
+    def __init__(self, repo: Path, project_id: str = "proj-1", name: str = "demo", port: int = 0):
         self.repo, self.project_id, self.name = Path(repo), project_id, name
         self.ignore_ranges = False      # answer 200 with the whole object
         self.wrong_range = False        # answer 206 with another Content-Range
@@ -25,6 +25,7 @@ class StubRegistry:
         self.status_for_objects = 0     # force this status on every object request
         self.redirect_objects_to = ""   # answer 302 with this absolute URL (a CDN on another host)
         self.flip_byte_in: set[str] = set()   # digests whose served bytes are damaged
+        self.fault = None                # (handler, digest, data) -> True when it answered in its own way
         self.health_driver: dict | str | None = {"range_reads": True, "batch_download": True}
         self.requests: list[tuple[str, str, str]] = []  # method, path, Range header
         self.auth_seen: list[str | None] = []           # the Authorization header of every request
@@ -100,6 +101,8 @@ class StubRegistry:
                 data = b"".join(objstore.iter_object(file))
                 if digest in stub.flip_byte_in and data:
                     data = bytes([data[0] ^ 1]) + data[1:]
+                if stub.fault is not None and stub.fault(self, digest, data):
+                    return None
                 spec = self.headers.get("Range")
                 if spec and not stub.ignore_ranges and (m := re.fullmatch(r"bytes=(\d+)-(\d*)", spec)):
                     lo = int(m.group(1))
@@ -111,7 +114,7 @@ class StubRegistry:
                     return self._send(206, data[lo:hi + 1], {"Content-Range": shown}, "application/octet-stream")
                 self._send(200, data, ctype="application/octet-stream")
 
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
         self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()

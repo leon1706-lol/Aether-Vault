@@ -37,6 +37,7 @@ class StorageError(SDKError):
     """A contract failure. `.code` is one of the published error codes, `.reason` a stable machine-readable cause."""
 
     reason: str = ""
+    retry_after: float = 0.0  # seconds the registry asked to be left alone
 
     def __init__(self, code: str, message: str, reason: str = "") -> None:
         super().__init__(code, message)
@@ -119,6 +120,15 @@ def cover_problem(size: int, spans: Sequence[tuple[int, int]]) -> str | None:
             return "piece_gap"
         expected += span
     return None if expected == size else "piece_sum"
+
+
+def gguf_type_name(kind: int) -> str:
+    return gguf_header.type_name(kind)
+
+
+def gguf_data_bytes(kind: int, shape: list[int]) -> int | None:
+    """Bytes of a GGUF tensor's data; None for a type this build does not know."""
+    return gguf_header.data_bytes(kind, shape)
 
 
 def gguf_tensors(header: bytes) -> tuple[int, list[tuple[str, str, tuple[int, ...], int, int | None]]]:
@@ -928,7 +938,9 @@ def _remote_error(exc: BaseException) -> StorageError:
     if isinstance(exc, ex.MissingObjectError):
         return _fail("validation", str(exc), "not_found")
     if isinstance(exc, ex.NetworkError):
-        return _fail("validation", str(exc), "unavailable_offline")
+        offline = _fail("validation", str(exc), "unavailable_offline")
+        offline.retry_after = exc.retry_after
+        return offline
     if isinstance(exc, ex.InsecureTransportError):
         return _fail("validation", str(exc), "insecure_transport")
     if isinstance(exc, SDKError):

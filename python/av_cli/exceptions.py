@@ -18,7 +18,8 @@ class AuthenticationError(AetherVaultException):
 
 class NetworkError(AetherVaultException):
     """Raised when server communication fails."""
-    pass
+
+    retry_after = 0.0  # seconds the registry asked the caller to wait
 
 
 class ValidationError(AetherVaultException):

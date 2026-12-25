@@ -181,7 +181,7 @@ def test_a_digest_that_only_a_missing_or_other_file_holds(monkeypatch):
 
 
 def test_tensors_of_a_gguf_file_are_read_by_the_gguf_reader(monkeypatch):
-    monkeypatch.setattr(addresses, "open_gguf", lambda snapshot, path, read: ("gguf", path))
+    monkeypatch.setattr(addresses, "open_gguf", lambda snapshot, path, read, stored: ("gguf", path))
     version = SimpleNamespace(snapshot=object(), service=None)
     assert addresses.Version.tensors(version, "m.GGUF") == ("gguf", "m.GGUF")
 
@@ -205,3 +205,59 @@ def test_the_wait_for_the_first_program_changes_nothing_once_one_came(tmp_path, 
     attached.close()
     thread.join(20)
     assert owner.ended.is_set()
+
+
+def test_the_log_is_cut_into_five_files(monkeypatch):
+    from av_driver.core import runtime
+
+    runtime.rotate_log()  # no log yet
+    path = runtime.log_path()
+    path.parent.mkdir(parents=True)
+    monkeypatch.setattr(runtime, "LOG_BYTES", 4)
+    path.write_bytes(b"four")
+    runtime.rotate_log()
+    assert path.read_bytes() == b"four"
+    with open(path, "ab") as held:  # as the running Driver holds it
+        for number in range(7):
+            path.write_bytes(f"round {number}".encode())
+            runtime.rotate_log()
+        held.write(b"after")
+    assert path.read_bytes() == b"after"
+    kept = sorted(p.name for p in path.parent.glob("driver.log*"))
+    assert kept == ["driver.log", "driver.log.1", "driver.log.2", "driver.log.3", "driver.log.4"]
+    assert path.with_name("driver.log.1").read_bytes() == b"round 6"
+    assert path.with_name("driver.log.4").read_bytes() == b"round 3"
+
+
+def test_the_doctor_names_what_failed_its_self_test():
+    from av_driver import api
+    from av_driver.tune import select
+
+    def found():
+        return next(c for c in api.doctor()["checks"] if c["name"] == "tuning self-test")
+
+    assert found()["ok"]
+    path = select.path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"version": select.VERSION, "choices": {"ungroup": {"candidates": [
+        {"name": "scalar", "usable": True, "passed": True}, {"name": "avx2", "usable": True, "passed": False},
+        {"name": "neon", "usable": False, "passed": False}]}}}), encoding="utf-8")
+    failed = found()
+    assert not failed["ok"] and "ungroup: avx2" in failed["detail"] and "neon" not in failed["detail"]
+    path.write_text('{"version": 99}', encoding="utf-8")
+    assert not found()["ok"]
+
+
+def test_numa_nodes_of_a_windows_answer():
+    import struct
+
+    from av_driver.compute import topology
+
+    def record(relation: int, node: int, mask: int, group: int = 0) -> bytes:
+        return struct.pack("<III18xHQH6x", relation, 48, node, 1, mask, group)
+
+    data = record(topology.RELATION_NUMA, 1, 0b1100) + record(topology.RELATION_CACHE, 0, 1) + record(topology.RELATION_NUMA, 0, 0b0011)
+    assert topology.parse_windows_nodes(data) == ((0, 1), (2, 3))
+    assert topology.parse_windows_nodes(record(topology.RELATION_NUMA, 0, 1, group=1)) == ((64,),)
+    assert topology.parse_windows_nodes(struct.pack("<II40x", 1, 0)) == ()
+    assert topology.detect().allowed

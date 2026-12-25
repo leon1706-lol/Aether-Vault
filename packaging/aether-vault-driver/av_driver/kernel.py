@@ -126,6 +126,25 @@ def seal_file(path: str) -> bool:
     return True
 
 
+def measure_file(path: str) -> bytes | None:
+    """The kernel's own digest of a sealed file, or None when it is not sealed or the file system cannot say."""
+    try:
+        import fcntl
+
+        handle = os.open(path, os.O_RDONLY)
+    except (ImportError, OSError):
+        return None
+    buffer = bytearray(struct.pack("=HH64x", 0, 64))  # struct fsverity_digest: algorithm, size of the room, digest
+    try:
+        fcntl.ioctl(handle, 0xC0046686, buffer)  # type: ignore[attr-defined,unused-ignore]  # FS_IOC_MEASURE_VERITY
+    except OSError:
+        return None
+    finally:
+        os.close(handle)
+    size = struct.unpack_from("=H", buffer, 2)[0]
+    return bytes(buffer[:4 + min(size, 64)])
+
+
 def add(folder_fd: int, path: str, copy: str, size: int, mtime: float, *, verity: bool = False) -> None:
     """Hands one finished, verified copy to the mounted tree under `path`."""
     import fcntl

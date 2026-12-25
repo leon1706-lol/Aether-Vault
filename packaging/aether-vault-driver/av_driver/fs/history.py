@@ -47,6 +47,7 @@ class HistoryHost(MountHost):
         self.times, self.seen, self.readahead, self.served = {}, {}, None, 0
         self._lock, self._loading, self._adding = threading.Lock(), threading.Lock(), threading.Lock()
         self._next, self._open, self._quiet, self._running, self._on_idle = 0, {}, set(), 0, None
+        self.openers: dict[int, int] = {}
         self._versions: list[Version] = []  # position n is version number n + 1
         self._children: dict[int, dict[str, int]] = {BRANCHES: {}, TAGS: {}, COMMITS: {}}
         self.tree = Tree({ROOT: Node(ROOT, ROOT, "", DIR)}, self.started, "")

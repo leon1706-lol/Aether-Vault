@@ -323,3 +323,45 @@ def test_a_future_cancelled_by_its_owner_is_skipped_not_fatal(make, source):
     assert source.entered[other].wait(5)
     assert waiting.cancel()
     engine.close()  # must not raise on the already cancelled future
+
+
+def test_a_registry_that_names_a_wait_is_left_alone_that_long(tmp_path, source):
+    """Never longer than our own cap, and never shorter than our own schedule."""
+    waits = []
+    engine = Engine(source, tmp_path / "c", sleep=waits.append, jitter=lambda ceiling: ceiling)
+    digest = source.add(blob())
+    asked = []
+    for seconds in (3, 600, 0.01):
+        refused = StorageError("validation", "busy", "unavailable_offline")
+        refused.retry_after = seconds
+        asked.append(refused)
+    plain = source.read
+
+    def read(*args, **kwargs):
+        if asked:
+            raise asked.pop(0)
+        return plain(*args, **kwargs)
+
+    source.read = read
+    assert engine.submit(digest, 5000).result(5).read_bytes() == blob()
+    assert waits == [3, 8, 1]
+    engine.close()
+
+
+@pytest.mark.parametrize("header,seconds", [("7", 7.0), ("Wed, 21 Oct 2026 07:28:00 GMT", 0.0), (None, 0.0)])
+def test_the_wait_a_registry_asks_for_travels_with_the_error(header, seconds, monkeypatch):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+
+    from av_cli.client import VaultClient
+    from av_sdk import storage
+
+    answer = SimpleNamespace(status_code=429, headers={} if header is None else {"Retry-After": header})
+    client = VaultClient("http://127.0.0.1:9")
+    monkeypatch.setattr(client.session, "get", lambda *a, **k: nullcontext(answer))
+    monkeypatch.setattr(client, "_raise_for_auth", lambda resp: None)
+    remote = storage.RemoteObjects.__new__(storage.RemoteObjects)
+    remote.client = client
+    with pytest.raises(StorageError) as caught:
+        list(remote.read("a" * 64))
+    assert caught.value.retry_after == seconds

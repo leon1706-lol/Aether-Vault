@@ -137,6 +137,10 @@ def operations_for(host: MountHost, ready: Callable[[], None], load: Any = None)
     def handle_of(info: Any) -> int | None:
         return contexts.get(info.contents.Context)
 
+    def opened(handle: int, info: Any) -> int:
+        host.opened_by(handle, info.contents.ProcessId)
+        return handle
+
     def create(name: str, _sec: Any, access: int, _attrs: int, _share: int, disposition: int, options: int, info: Any) -> int:
         def go() -> int:
             wants_write = bool(access & WRITE_ACCESS)
@@ -151,7 +155,7 @@ def operations_for(host: MountHost, ready: Callable[[], None], load: Any = None)
                     host.mkdir(parent, leaf)
                     info.contents.IsDirectory = 1
                 else:
-                    info.contents.Context = put(host.create(parent, leaf))
+                    info.contents.Context = put(opened(host.create(parent, leaf), info))
                 return STATUS["STATUS_SUCCESS"]
             kind = host.getattr(ino).kind
             if kind == DIR:
@@ -167,7 +171,7 @@ def operations_for(host: MountHost, ready: Callable[[], None], load: Any = None)
             if (wants_write or truncating) and not writable:
                 return STATUS["STATUS_MEDIA_WRITE_PROTECTED"]
             flags = (O_WRITE if wants_write or truncating else 0) | (O_TRUNC if truncating else 0)
-            info.contents.Context = put(host.open(ino, flags))
+            info.contents.Context = put(opened(host.open(ino, flags), info))
             return STATUS["STATUS_OBJECT_NAME_COLLISION"] if disposition in (FILE_OPEN_IF, FILE_OVERWRITE_IF) and creating else 0
         return guarded(go)
 

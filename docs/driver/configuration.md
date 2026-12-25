@@ -14,6 +14,9 @@ saved in `~/.aether-vault/driver/config.json` (`AV_DRIVER_HOME` moves the folder
 and a stamp is trusted for seven days at most. `cache.verify` asks for a level of its own; it never goes below the limit, and it
 goes below once per start only when the limit is `stamp` or `tuned`. `av driver status` shows the level in force and who set it.
 
+On a Linux file system with fs-verity, a cached file the kernel keeps unchanged is not hashed again after a restart, except
+at `always`.
+
 `io.use_for_cli` (off by default) lets plain `av fetch` and `av pull` use the Driver's transfer engine for what their own
 faster paths leave; the repository setting `io_use_for_cli` does the same for one repository. Uploads always use the CLI's
 own parallel upload: the setting changes downloads only.

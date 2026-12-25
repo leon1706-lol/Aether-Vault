@@ -10,6 +10,7 @@ import hashlib
 import os
 import shutil
 import sqlite3
+import sys
 import threading
 import time
 from collections.abc import Callable, Iterator
@@ -32,6 +33,7 @@ create table if not exists objects(digest text primary key, size integer not nul
 create table if not exists grants(scope text not null, digest text not null, expires integer not null, primary key(scope, digest));
 create table if not exists pins(name text not null, digest text not null, expires integer, primary key(name, digest));
 create table if not exists quotas(scope text primary key, bytes integer not null);
+create table if not exists sealed(digest text primary key, measured blob not null);
 """
 
 
@@ -229,7 +231,31 @@ class Cache:
                                  (digest, size, self._clock(), target.stat().st_mtime_ns))
             self._checked.add(digest)
             self.grant(scope, digest, ttl)
+            self._seal(digest, target)
         return target
+
+    def _seal(self, digest: str, path: Path) -> None:
+        """Where the file system has fs-verity: the kernel then refuses changed bytes, so repeat checks can be spared. The
+        bytes are hashed again after sealing, so nothing that slipped in between is ever trusted."""
+        if not sys.platform.startswith("linux"):
+            return
+        from av_driver import kernel
+
+        try:
+            if kernel.seal_file(str(path)):
+                measured = kernel.measure_file(str(path))
+                if measured is not None and _hash_file(path) == digest:
+                    self._db.execute("insert or replace into sealed(digest,measured) values(?,?)", (digest, measured))
+        except OSError:  # sealing is only ever a saving
+            pass
+
+    def _still_sealed(self, digest: str, path: Path) -> bool:
+        row = self._db.execute("select measured from sealed where digest=?", (digest,)).fetchone()
+        if row is None:
+            return False
+        from av_driver import kernel
+
+        return kernel.measure_file(str(path)) == row[0]
 
     # -- reading ------------------------------------------------------------------------------------------------
 
@@ -280,7 +306,7 @@ class Cache:
             return False
         level = verifylevel.effective(_LEVEL[self.verify], 0, 0)
         recent = info.st_mtime_ns == row[1] and time.time() - info.st_mtime < STAMP_TRUSTED  # a stamp is not trusted for ever
-        if not verifylevel.must_verify(level, False, digest in self._checked, recent):
+        if not verifylevel.must_verify(level, False, digest in self._checked, recent, self._still_sealed(digest, path)):
             if digest not in self._checked:
                 trace.emit("trust", digest)
             return True
@@ -291,6 +317,7 @@ class Cache:
             self._checked.add(digest)
             if time.time() - info.st_mtime >= STAMP_TRUSTED:
                 self._restamp(digest, path)
+            self._seal(digest, path)
         return ok
 
     def _restamp(self, digest: str, path: Path) -> None:
@@ -314,6 +341,7 @@ class Cache:
         """The object is gone from disk: its row and every grant for it go too, so nobody is told it is cached."""
         trace.emit("evict", digest)
         self._db.execute("delete from objects where digest=?", (digest,))
+        self._db.execute("delete from sealed where digest=?", (digest,))
         self._db.execute("delete from grants where digest=?", (digest,))
 
     def _release(self, digest: str) -> None:

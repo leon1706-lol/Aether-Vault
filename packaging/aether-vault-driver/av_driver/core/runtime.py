@@ -7,6 +7,7 @@ from __future__ import annotations
 import fnmatch
 import logging
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -323,6 +324,7 @@ class Runtime:
                 elif self.unused(time.time(), sharing):
                     self.request_stop("quiet" if self.quiet else "idle")
                 self.check_quiet()
+                rotate_log()
                 self.manager.tick()
                 self.self_repair()
             return 0
@@ -359,6 +361,26 @@ def low_priority(low: bool) -> None:
 
 def log_path() -> Path:
     return driver_home() / "logs" / "driver.log"
+
+
+LOG_BYTES, LOG_FILES = 5 << 20, 5
+
+
+def rotate_log() -> None:
+    """Keeps `driver.log` and four older copies of 5 MB each. Copied and then cut, not renamed: the runtime and the watchdog
+    hold the file open, and they write in append mode, so they carry on at its new end."""
+    path = log_path()
+    try:
+        if path.stat().st_size <= LOG_BYTES:
+            return
+        for number in range(LOG_FILES - 2, 0, -1):
+            older = path.with_name(f"driver.log.{number}")
+            if older.exists():
+                os.replace(older, path.with_name(f"driver.log.{number + 1}"))
+        shutil.copyfile(path, path.with_name("driver.log.1"))
+        os.truncate(path, 0)
+    except OSError:  # no log yet, or a full disk: logging must never stop the Driver
+        pass
 
 
 def running() -> dict[str, Any] | None:
@@ -481,6 +503,7 @@ def detached() -> dict[str, Any]:
 
 def spawn() -> None:
     log_path().parent.mkdir(parents=True, exist_ok=True)
+    rotate_log()
     log = open(log_path(), "ab")
     flags = detached()
     process = subprocess.Popen([sys.executable, "-m", "av_driver.core.runtime"], stdin=subprocess.DEVNULL, stdout=log, stderr=log,

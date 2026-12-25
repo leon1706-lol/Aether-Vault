@@ -41,6 +41,11 @@ def build_operations(host: MountHost) -> Any:
     """The `mfusepy.Operations` object serving `host`. Imported lazily: the Driver works without FUSE installed."""
     import mfusepy
 
+    def caller() -> int:
+        """The process asking, as libfuse knows it."""
+        context = getattr(mfusepy, "fuse_get_context", None)
+        return int(context()[2]) if context is not None else 0
+
     class Avfs(mfusepy.Operations):  # type: ignore[misc]
         use_ns = True
 
@@ -73,7 +78,9 @@ def build_operations(host: MountHost) -> Any:
                 yield name
 
         def open(self, path: str, flags: int) -> int:
-            return int(self._wrap(lambda: host.open(resolve(host, path), flags)))
+            handle = int(self._wrap(lambda: host.open(resolve(host, path), flags)))
+            host.opened_by(handle, caller())
+            return handle
 
         def read(self, path: str, size: int, offset: int, fh: int) -> bytes:
             return bytes(self._wrap(lambda: host.read(fh, offset, size)))

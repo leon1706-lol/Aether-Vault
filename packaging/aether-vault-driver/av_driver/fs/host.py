@@ -91,6 +91,7 @@ class MountHost:
         self._next = 0
         self._open: dict[int, int] = {}  # handle -> inode
         self._quiet: set[int] = set()
+        self.openers: dict[int, int] = {}  # handle -> process id, where the adapter is told it
         self._running = 0
         self._on_idle = on_idle
 
@@ -256,12 +257,22 @@ class MountHost:
         with self._lock:
             self._quiet.discard(handle)
             self._open.pop(handle, None)
+            self.openers.pop(handle, None)
 
     def quiesce(self, handle: int) -> None:
         """The program closed its file but the system may still write through the handle (Windows lazy writer): it stays usable and
         no longer counts as an open file."""
         with self._lock:
             self._quiet.add(handle)
+
+    def opened_by(self, handle: int, pid: int) -> None:
+        if pid > 0:
+            self.openers[handle] = pid
+
+    def open_programs(self) -> list[int]:
+        """The processes that hold a file open now."""
+        with self._lock:
+            return sorted({self.openers[h] for h in set(self._open) - self._quiet if h in self.openers})
 
     def open_count(self) -> int:
         with self._lock:

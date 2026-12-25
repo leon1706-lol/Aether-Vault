@@ -486,11 +486,13 @@ def verifyLevelCases : Gen Json := do
     let f ← nextNat 2
     let k ← nextNat 2
     let s ← nextNat 2
+    let z ← nextNat 2
     cases := cases ++ [Json.mkObj [
       ("input", Json.mkObj [("user", toJson u), ("company", toJson c), ("mount", toJson m), ("level", toJson l),
-                            ("first", toJson (f == 1)), ("checked", toJson (k == 1)), ("stamp", toJson (s == 1))]),
+                            ("first", toJson (f == 1)), ("checked", toJson (k == 1)), ("stamp", toJson (s == 1)),
+                            ("sealed", toJson (z == 1))]),
       ("expected", Json.mkObj [("effective", toJson (effective u c m)),
-                               ("verify", toJson (mustVerify l (f == 1) (k == 1) (s == 1)))])]]
+                               ("verify", toJson (mustVerify l (f == 1) (k == 1) (s == 1) (z == 1)))])]]
   return file "driver_verifylevel" ["AetherVaultFormal/DriverVerifyLevel.lean"] cases
 
 /-! ### driver_indexrebuild, driver_jobexpiry -/

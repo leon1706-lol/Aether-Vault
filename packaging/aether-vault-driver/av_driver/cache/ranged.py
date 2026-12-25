@@ -47,8 +47,8 @@ class RangedReader:
             self._lists[key] = parsed
         return self._lists[key]
 
-    def archive_rows(self, object_id: str, size: int, list_digest: str) -> object:
-        """The member index the committer stored in the object's list, unchecked, or None."""
+    def stored_index(self, object_id: str, size: int, list_digest: str, name: str) -> object:
+        """The index `name` ("archive" or "gguf") the committer stored in the object's list, unchecked, or None."""
         try:
             with self.service.get(list_digest, 0) as lease:
                 doc = json.loads(lease.path.read_bytes())
@@ -56,7 +56,7 @@ class RangedReader:
             return None
         if not isinstance(doc, dict) or doc.get("av_blocks") != 1 or doc.get("object") != object_id or doc.get("size") != size:
             return None
-        return doc.get("archive")
+        return doc.get(name)
 
     def read(self, object_id: str, size: int, offset: int, length: int, list_digest: str | None = None, list_size: int = 0) -> bytes:
         """`length` bytes of the object from `offset`, cut at its end. Uses the cached whole object when this scope may read it,

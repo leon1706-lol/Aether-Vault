@@ -306,3 +306,55 @@ def test_check_lists_skips_odd_entries_and_checks_layers_once(big_repo):
     entry = {"hash": "a" * 64, "size": 1, "layers": [{"hash": "b" * 64, "size": 1, "blocks": "c" * 64}, "junk"]}
     out = blocklist.check_lists(big_repo, [{"p": entry}, {"q": entry}])
     assert len(out["missing"]) == 1
+
+
+def test_a_gguf_file_carries_its_tensor_index(big_repo, monkeypatch):
+    """However the file is split, its list says where each tensor is, and a reader needs no header parse to find one."""
+    from av_driver.data.gguf import from_stored, open_gguf
+    from av_sdk import storage
+    from tests.test_gguf_layers import gguf
+
+    data = gguf([("first", os.urandom(2 * MIB)), ("second", os.urandom(MIB))])
+    (big_repo / "m.gguf").write_bytes(data)
+    assert CliRunner().invoke(cli, ["add", "m.gguf"]).exit_code == 0
+    entry = _entry(big_repo, "m.gguf")
+    assert entry["layers"] and entry["blocks"]
+    digest = entry["blocks"]
+    doc = blocklist.parse((big_repo / ".av" / "objects" / digest[:2] / digest[2:]).read_bytes(), entry["hash"], len(data))
+    start, rows = doc["gguf"]
+    assert [row[0] for row in rows] == ["first", "second"] and rows[0][3] == start
+    _commit()
+    snapshot = storage.open_repository(big_repo).resolve("HEAD")
+
+    def read(wanted, size, offset, length):
+        return (big_repo / ".av" / "objects" / wanted[:2] / wanted[2:]).read_bytes()[offset:offset + length]
+
+    parsed = open_gguf(snapshot, "m.gguf", read)
+    monkeypatch.setattr(storage, "gguf_tensors", lambda header: pytest.fail("the header was parsed"))
+    indexed = open_gguf(snapshot, "m.gguf", read, lambda found: doc["gguf"])
+    assert indexed.tensors == parsed.tensors and list(indexed.tensors) == ["first", "second"]
+    assert from_stored([start, rows]) is not None
+
+
+@pytest.mark.parametrize("index", [None, [], ["0", []], [0, {}], [0, [["a", 0, [1]]]], [0, [[1, 0, [1], 0]]], [0, [["a", 0, 1, 0]]],
+                                   [0, [["a", 0, [1, 1, 1, 1, 1], 0]]], [0, [["a", -1, [1], 0]]], [0, [["a", 0, [1.5], 0]]]])
+def test_a_tensor_index_that_is_not_as_it_should_be_is_ignored(index):
+    from av_driver.data.gguf import from_stored
+
+    assert from_stored(index) is None
+
+
+def test_no_index_for_a_header_nobody_could_read(tmp_path, monkeypatch):
+    from tests.test_gguf_layers import gguf
+
+    path = tmp_path / "m.gguf"
+    path.write_bytes(b"not a model at all")
+    assert blocklist.gguf_index(path) is None
+    assert blocklist.gguf_index(tmp_path / "absent.gguf") is None
+    path.write_bytes(gguf([("a", b"x" * 64)], alignment=24))
+    assert blocklist.gguf_index(path) is None
+    path.write_bytes(gguf([("a", b"x" * 64)]))
+    monkeypatch.setattr(blocklist, "FIRST_HEADER", 16)  # the header is read in growing steps
+    assert blocklist.gguf_index(path)[1][0][0] == "a"
+    monkeypatch.setattr(blocklist, "MAX_HEADER", 16)
+    assert blocklist.gguf_index(path) is None

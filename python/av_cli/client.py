@@ -319,7 +319,10 @@ class VaultClient:
                 if resp.status_code not in (200, 206):
                     if resp.status_code == 503:
                         self._say_restoring(sha256_hash, resp)
-                    raise NetworkError(f"registry answered {resp.status_code} for object {sha256_hash[:12]}")
+                    refused = NetworkError(f"registry answered {resp.status_code} for object {sha256_hash[:12]}")
+                    asked = resp.headers.get("Retry-After", "")
+                    refused.retry_after = float(asked) if asked.isdigit() else 0.0  # the date form is left to our own schedule
+                    raise refused
                 skip, left = 0, None
                 if ranged and resp.status_code == 206:
                     served = resp.headers.get("Content-Range", "")

@@ -76,6 +76,18 @@ def test_configure_shows_sets_and_confirms_the_weaker_verification():
     assert data(run("configure", "--set", "verify.limit=session", "--yes", json_mode=True))["settings"]["verify.limit"] == "session"
 
 
+def test_the_login_start_flags_set_and_unset_it(monkeypatch):
+    from av_driver.core import autostart
+
+    calls = []
+    monkeypatch.setattr(autostart, "enable", lambda *a, **k: calls.append("on"))
+    monkeypatch.setattr(autostart, "remove", lambda *a, **k: calls.append("off"))
+    run("enable")
+    assert data(run("configure", "--start-at-login", json_mode=True))["settings"]["start_at_login"] is True
+    assert data(run("configure", "--no-start-at-login", json_mode=True))["settings"]["start_at_login"] is False
+    assert calls == ["on", "off"]
+
+
 def test_a_newer_state_file_exits_25(driver_home):
     driver_home.mkdir(parents=True)
     (driver_home / "state.json").write_text('{"version": 9}')

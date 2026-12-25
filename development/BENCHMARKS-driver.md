@@ -106,3 +106,9 @@ AV Driver 1.0.0, Windows-11-10.0.26300-SP0, 3 runs, median ± median deviation, 
 
 One large file through a warm mount reads at 39% of local speed here (goal 50%, not reached). Many small files are the
 weak case: a warm mount serves them at less than a fifth of local speed, and an empty cache at under a twenty-fifth.
+
+## Memory mapping (tried, not used)
+
+On a 512 MiB local file, 9 runs each, on this PC: hashing through `mmap` took 429 ms against 349 ms with plain 1 MiB reads;
+20,000 random 64 KiB reads took 181 ms mapped against 306 ms with seek and read, about 6 microseconds per read, which the
+cache's own bookkeeping per read outweighs. The Driver therefore reads files and does not map them.

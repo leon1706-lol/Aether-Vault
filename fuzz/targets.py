@@ -410,6 +410,21 @@ def access_rules(data: bytes) -> None:
                 os.environ["AV_DRIVER_HOME"] = before
 
 
+def mount_path(data: bytes) -> None:
+    """A folder someone names as a mount point: it is judged, never a crash, and nothing outside is touched."""
+    _driver()
+    from av_driver.fs import mountpoint
+
+    # kept below a scratch folder: a leading separator or drive would leave it, and a UNC name would reach the network
+    name = _text(data).lstrip("/\\").replace(":", "_")[:200]
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / "repo"
+        root.mkdir()
+        said = mountpoint.problem(os.path.join(tmp, name), root)
+        assert said is None or isinstance(said, str)
+        assert mountpoint.problem(root / "inside", root) is not None
+
+
 def volume_attributes(data: bytes) -> None:
     """A Kubernetes volume's attributes and the pod token beside them."""
     _driver()
@@ -431,5 +446,5 @@ TARGETS = {fn.__name__: fn for fn in (
     casobj_verify, audit_export_verify, policy_pack, sweep_spec, scim_filter, env_file, ref_name, rev_parse,
     safetensors_header, rel_path, objcodec_decode, tree_validate, read_object, peer_message,
     source_listing, av_address, overlay_journal, safetensors_view, archive_index, job_bundle, access_rules,
-    volume_attributes,
+    volume_attributes, mount_path,
 )}

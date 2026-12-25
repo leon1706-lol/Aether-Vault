@@ -35,7 +35,7 @@ from av_driver.rules import refresh as refresh_rule
 from av_driver.cache.area import open_area
 from av_driver.cache.store import ROLLING
 from av_driver.core import workloads
-from av_driver.fs import checkpoints, difftree, layouts, learn, mountpoint, naming, repair, writeback
+from av_driver.fs import checkpoints, difftree, layouts, learn, mountpoint, naming, programs, repair, writeback
 from av_driver.fs.adapters import Adapter, default_adapter
 from av_driver.fs.adapters.kernel import KernelAdapter
 from av_driver.fs.history import HistoryHost
@@ -200,6 +200,12 @@ class Mounted:
         self.ready = threading.Event()
         self.abandoned = False  # given up on while still coming up: it is taken down the moment it arrives
         self.normal: tuple[int, int] | None = None  # (read-ahead, memory cache) while quiet mode lowers them
+
+
+def _holders(host: Any) -> str:
+    """" by editor.exe (pid 41)", or nothing where the system does not say who."""
+    by = ", ".join(programs.name_of(pid) for pid in host.open_programs())
+    return f" by {by}" if by else ""
 
 
 class MountManager:
@@ -410,7 +416,7 @@ class MountManager:
             opened = host
             host.archives = Archives(
                 lambda entry, offset, length: read_entry(entry, opened.service, opened.ranged, offset, length),
-                lambda entry: opened.ranged.archive_rows(entry.hash, entry.size, entry.blocks) if entry.blocks and opened.ranged else None)
+                lambda entry: opened.ranged.stored_index(entry.hash, entry.size, entry.blocks, "archive") if entry.blocks and opened.ranged else None)
         record = {"id": mount_id, "path": os.path.abspath(path), "name": spec.get("name"), "labels": spec.get("labels") or [],
                   "repo": repo.get("root") or repo.get("url"), "project": repo.get("project"), "ref": ref,
                   "commit": host.snapshot.commit, "mode": mode, "adapter": adapter.name, "renamed": renamed,
@@ -570,7 +576,8 @@ class MountManager:
         """The ref or listing is looked up again: the folder is taken down and put back, so nothing changes under an open file."""
         mounted = self._find(key)
         if mounted.host.open_count():
-            raise DriverError("validation", f"{mounted.host.open_count()} file(s) are open in {mounted.record['path']}: close them first")
+            raise DriverError("validation", f"{mounted.host.open_count()} file(s) are open in {mounted.record['path']}{_holders(mounted.host)}: "
+                                            "close them first")
         if isinstance(mounted.host, Overlay) and mounted.host.dirty() and mounted.committer is None:
             raise DriverError("validation", "the folder has changes: commit or discard them before refreshing")
         if mounted.spec is None:  # pragma: no cover - every mount made by this manager keeps its spec
@@ -646,7 +653,8 @@ class MountManager:
             raise DriverError("validation", "committing needs a local repository: clone the project (`av clone`) and mount that"
                               if mounted.repository is not None else "a data folder has no commits: use `av fs adopt PATH --into REPO`")
         if host.open_count() and not allow_open:
-            raise DriverError("validation", f"{host.open_count()} file(s) are still open in {mounted.record['path']}: close them or use --allow-open")
+            raise DriverError("validation", f"{host.open_count()} file(s) are still open in {mounted.record['path']}{_holders(host)}: "
+                                            "close them or use --allow-open")
         sources = host.commit_sources()
         if not sources:
             raise DriverError("validation", "there is nothing to commit")

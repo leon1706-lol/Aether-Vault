@@ -10,7 +10,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-RELATION_CACHE = 2
+RELATION_NUMA, RELATION_CACHE = 1, 2
 
 
 @dataclass(frozen=True)
@@ -57,14 +57,34 @@ def parse_windows_caches(data: bytes) -> list[tuple[tuple[int, ...], int]]:
     return found
 
 
-def _windows_caches() -> list[tuple[tuple[int, ...], int]]:  # pragma: no cover - the Windows call; its parser is tested everywhere
+def parse_windows_nodes(data: bytes) -> tuple[tuple[int, ...], ...]:
+    """The processors of every NUMA node in `GetLogicalProcessorInformationEx(RelationNumaNode)`'s answer, in node order."""
+    found: dict[int, list[int]] = {}
+    at = 0
+    while at + 48 <= len(data):
+        relation, size = struct.unpack_from("<II", data, at)
+        if size <= 0:
+            break
+        if relation == RELATION_NUMA:
+            node = struct.unpack_from("<I", data, at + 8)[0]
+            mask, group = struct.unpack_from("<QH", data, at + 32)
+            found.setdefault(node, []).extend(group * 64 + bit for bit in range(64) if mask >> bit & 1)
+        at += size
+    return tuple(tuple(found[node]) for node in sorted(found))
+
+
+def _windows_relation(kind: int) -> bytes:  # pragma: no cover - the Windows call; its parsers are tested everywhere
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     needed = ctypes.c_uint32(0)
-    kernel.GetLogicalProcessorInformationEx(RELATION_CACHE, None, ctypes.byref(needed))
+    kernel.GetLogicalProcessorInformationEx(kind, None, ctypes.byref(needed))
     buffer = ctypes.create_string_buffer(needed.value)
-    if not kernel.GetLogicalProcessorInformationEx(RELATION_CACHE, buffer, ctypes.byref(needed)):
-        return []
-    return parse_windows_caches(buffer.raw[:needed.value])
+    if not kernel.GetLogicalProcessorInformationEx(kind, buffer, ctypes.byref(needed)):
+        return b""
+    return buffer.raw[:needed.value]
+
+
+def _windows_caches() -> list[tuple[tuple[int, ...], int]]:  # pragma: no cover - the Windows call; its parser is tested everywhere
+    return parse_windows_caches(_windows_relation(RELATION_CACHE))
 
 
 def _linux_caches(root: Path) -> list[tuple[tuple[int, ...], int]]:
@@ -120,5 +140,9 @@ def detect(sys_root: Path = Path("/sys/devices/system"), cgroup: Path = Path("/s
         caches = _windows_caches() if sys.platform == "win32" else _linux_caches(sys_root)
     except (OSError, AttributeError, struct.error):
         caches = []
+    try:
+        nodes = parse_windows_nodes(_windows_relation(RELATION_NUMA)) if sys.platform == "win32" else _linux_nodes(sys_root)
+    except (OSError, AttributeError, struct.error):
+        nodes = ()
     return Topology(allowed_cpus(), quota, tuple(cpus for cpus, _ in caches), tuple(size >> 20 for _, size in caches),
-                    _linux_nodes(sys_root))
+                    nodes)

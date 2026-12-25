@@ -26,7 +26,7 @@ def test_a_stored_archive_list_that_is_missing_is_not_an_error():
         raise DriverError("not_found", "no list")
 
     blocks = SimpleNamespace(service=SimpleNamespace(get=gone))
-    assert ranged.RangedReader.archive_rows(blocks, "a" * 64, 1, "b" * 64) is None
+    assert ranged.RangedReader.stored_index(blocks, "a" * 64, 1, "b" * 64, "archive") is None
 
 
 def test_an_unknown_request_to_a_shared_model_is_answered():

@@ -1993,11 +1993,13 @@ def _publish_blocklist(repo_root: Path, fpath: Path, object_id: str, offset: int
 
 def _attach_blocklists(repo_root: Path, fpath: Path, file_hash: str, size: int, layers: list, chunks: list, pending=None) -> str | None:
     """Gives every layer over the size limit a `blocks` key and returns the list digest for a whole file, if it needs one.
-    Chunks are at most 8 MiB and never get a list, but a chunked archive gets one for its member index."""
+    Chunks are at most 8 MiB and never get a list, but a chunked archive gets one for its member index, and a GGUF file one
+    for its tensor index, however it is split."""
     from . import blocklist
 
     archive = not layers and blocklist.wanted(size) and blocklist.is_archive(fpath)
-    if (chunks and not archive) or load_config(repo_root).get("blocklists") == "off":
+    gguf = fpath.suffix.lower() == ".gguf" and blocklist.wanted(size)
+    if (chunks and not (archive or gguf)) or load_config(repo_root).get("blocklists") == "off":
         return None
     if layers:
         offset = 0
@@ -2007,13 +2009,15 @@ def _attach_blocklists(repo_root: Path, fpath: Path, file_hash: str, size: int, 
                 if digest:
                     layer[blocklist.KEY] = digest
             offset += layer["size"]
-        return None
+        if not gguf:
+            return None
     if not blocklist.wanted(size):
         return None
-    index = blocklist.archive_index(fpath) if archive else None
-    if chunks and index is None:
+    name = "gguf" if gguf else "archive"
+    index = blocklist.gguf_index(fpath) if gguf else blocklist.archive_index(fpath) if archive else None
+    if (chunks or layers) and index is None:
         return None
-    return _publish_blocklist(repo_root, fpath, file_hash, 0, size, pending, None if index is None else {"archive": index})
+    return _publish_blocklist(repo_root, fpath, file_hash, 0, size, pending, None if index is None else {name: index})
 
 
 def apply_stage_result(idx: Index, result: dict, quiet: bool = False) -> None:

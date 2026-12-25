@@ -257,7 +257,8 @@ class Engine:
             if attempt >= len(waits):
                 raise error
             self.stats.add("retries")
-            self._sleep(self._jitter(waits[attempt]) / 1000)
+            asked = min(int(getattr(error, "retry_after", 0) * 1000), RETRY_CAP_MS)  # a registry's own wait, within our cap
+            self._sleep(max(self._jitter(waits[attempt]), asked) / 1000)
             attempt += 1
             if job.token.cancelled:
                 raise StorageError("validation", "the operation was cancelled", "cancelled")

@@ -131,6 +131,7 @@
    "canonical": "excluded:tested",
    "check_lists": "excluded:io",
    "entry_digests": "excluded:tested",
+   "gguf_index": "excluded:io",
    "hash_region": "excluded:io",
    "is_archive": "excluded:io",
    "parse": "excluded:tested",
@@ -1433,10 +1434,12 @@
    "_linux_caches": "excluded:io",
    "_linux_nodes": "excluded:io",
    "_windows_caches": "excluded:io",
+   "_windows_relation": "excluded:io",
    "allowed_cpus": "excluded:io",
    "detect": "excluded:io",
    "parse_cpu_list": "excluded:tested",
    "parse_windows_caches": "excluded:tested",
+   "parse_windows_nodes": "excluded:tested",
    "quota_of": "excluded:tested"
   },
   "av_driver.container.csi.__main__": {
@@ -1569,6 +1572,7 @@
    "low_priority": "excluded:io",
    "main": "excluded:tested",
    "pid_alive": "excluded:io",
+   "rotate_log": "excluded:io",
    "running": "excluded:tested",
    "spawn": "excluded:io",
    "start_watchdog": "excluded:io",
@@ -1637,6 +1641,7 @@
    "share": "excluded:tested"
   },
   "av_driver.data.gguf": {
+   "from_stored": "excluded:tested",
    "open_gguf": "excluded:tested"
   },
   "av_driver.data.safetensors": {
@@ -1759,6 +1764,7 @@
   },
   "av_driver.fs.manager": {
    "_hold": "excluded:tested",
+   "_holders": "excluded:tested",
    "_own_branch": "excluded:tested",
    "_showable": "excluded:tested",
    "_writeback_branch": "excluded:tested",
@@ -1790,6 +1796,9 @@
    "_pread": "excluded:io",
    "_pwrite": "excluded:io",
    "folder_for": "excluded:io"
+  },
+  "av_driver.fs.programs": {
+   "name_of": "excluded:io"
   },
   "av_driver.fs.provenance": {
    "document": "excluded:io"
@@ -1861,6 +1870,7 @@
    "add": "excluded:io",
    "install_steps": "excluded:io",
    "loaded": "excluded:io",
+   "measure_file": "excluded:io",
    "mount": "excluded:io",
    "remove_steps": "excluded:tested",
    "run_steps": "excluded:io",
@@ -2324,7 +2334,9 @@
    "fabric_registry": "excluded:io",
    "frame_decode": "excluded:tested",
    "frame_encode": "excluded:tested",
+   "gguf_data_bytes": "excluded:tested",
    "gguf_tensors": "excluded:tested",
+   "gguf_type_name": "excluded:tested",
    "hardware_facts": "excluded:tested",
    "open_remote": "excluded:io",
    "open_repository": "excluded:io",
