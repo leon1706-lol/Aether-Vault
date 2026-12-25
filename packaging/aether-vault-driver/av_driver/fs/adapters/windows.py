@@ -276,14 +276,19 @@ def operations_for(host: MountHost, ready: Callable[[], None], load: Any = None)
         def go() -> int:
             if not writable:
                 return STATUS["STATUS_MEDIA_WRITE_PROTECTED"]
+            source = resolve(host, name)
             try:
-                resolve(host, new)
-                if not replace:
-                    return STATUS["STATUS_OBJECT_NAME_COLLISION"]
+                target = resolve(host, new)
             except DriverError:
-                pass
+                target = source
+            if target != source and not replace:  # the same file under another case is a rename, not a collision
+                return STATUS["STATUS_OBJECT_NAME_COLLISION"]
             old_parent, old_leaf = split(host, name)
             new_parent, new_leaf = split(host, new)
+            if target != source:  # names that differ only in case are one name here: the other spelling goes away
+                for leaf, ino, _kind in host.readdir(new_parent):
+                    if ino == target and leaf != new_leaf:
+                        host.unlink(new_parent, leaf)
             host.rename(old_parent, old_leaf, new_parent, new_leaf)
             return 0
         return guarded(go)

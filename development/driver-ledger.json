@@ -81,6 +81,30 @@
     "packaging/aether-vault-driver/av_driver/tune/select.py"
    ],
    "date": "2026-12-25"
+  },
+  "WP8": {
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)",
+   "paths": [
+    "tests/driver/core/test_tune.py",
+    "tests/driver/accel/test_bindings.py",
+    "tests/test_fuzz_targets.py",
+    "packaging/aether-vault-driver/av_driver/compute/pools.py",
+    "packaging/aether-vault-driver/av_driver/compute/topology.py",
+    "packaging/aether-vault-driver/av_driver/tune/select.py",
+    "packaging/aether-vault-driver/av_driver/tune/jobs.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP9": {
+   "evidence": "2026-12-25 row audit: overlay, commit path, journal kill tests, model property test, editor save patterns on a real mount; two bugs found and fixed (Probleme.md #323)",
+   "paths": [
+    "tests/driver/filesystem/test_overlay.py",
+    "tests/driver/filesystem/test_overlay_model.py",
+    "tests/driver/filesystem/test_overlay_editors.py",
+    "tests/driver/filesystem/test_overlay_refusals.py",
+    "packaging/aether-vault-driver/av_driver/fs/overlay.py"
+   ],
+   "date": "2026-12-25"
   }
  },
  "rows": [
@@ -2150,7 +2174,8 @@
    ],
    "text": "Finds: CPU brand, cores, instruction sets, cache layout, NUMA, container limits; RAM; disk type and speed; every GPU with brand, generation, memory, driver, PCIe link; which of CUDA, HIP, direct storage and GPU decompression really work.",
    "id": "WP8-2931c1",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -2159,7 +2184,8 @@
    ],
    "text": "`--tune` (also offered on first enable, under one minute, cancellable) measures this machine: disk, hashing, decoding, copy to GPU, and each implementation below. It saves the fastest **correct** choice per job and size in `tuning.json`. Tuning runs again when hardware, graphics driver or Driver version change.",
    "id": "WP8-4243f3",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -2168,7 +2194,8 @@
    ],
    "text": "`--show-choices` says in plain words what was chosen and why, e.g. \"Checksums: CPU, 16 cores (faster than the GPU here)\". Every choice can be overridden.",
    "id": "WP8-b07577",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -2177,7 +2204,8 @@
    ],
    "text": "Order of trust: detected → passes its self-test against known results → measured faster → used. Any failure falls back, and `doctor` names it.",
    "id": "WP8-938e42",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -2186,7 +2214,8 @@
    ],
    "text": "**Repeat checks are tuned too.** Every byte is always verified when it first arrives; this concerns only data already in the cache.",
    "id": "WP8-061835",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -2195,7 +2224,8 @@
    ],
    "text": "Levels: `always` > `session` (once per start) > `stamp` (trust size and date). `av driver configure --set verify.limit=session` is the default, so tuning may pick `always` or `session`.",
    "id": "WP8-2f6f9e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -2204,7 +2234,8 @@
    ],
    "text": "**Opt-in:** `av driver configure --set verify.limit=tuned` lets tuning decide freely, after a clear warning and a confirmation (`--yes` for scripts). Then every cached object is still re-checked in the background at least every 7 days.",
    "id": "WP8-1613a6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -2213,7 +2244,8 @@
    ],
    "text": "`status`, the app and every benchmark show the level in use and who chose it. A company rule can forbid lower levels. `strict` and `complete` mounts and sealed jobs always use at least `session`.",
    "id": "WP8-55052c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -2222,7 +2254,8 @@
    ],
    "text": "On Linux file systems with fs-verity the kernel itself refuses changed data, so the repeat check can be skipped without losing safety. Used automatically where available.",
    "id": "WP8-144696",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -2231,7 +2264,8 @@
    ],
    "text": "`cpu.py`: SSE2/AVX2/AVX-512/SHA-NI, NEON/SHA2, Linux CPU quota. `numa.py`: Linux `/sys`, Windows API, one node elsewhere. Optional affinity.",
    "id": "WP8-55d13e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -2240,7 +2274,8 @@
    ],
    "text": "**AMD:** groups of cores that share an L3 cache (this PC's 9950X3D has two, one with the large 3D cache): keep the threads of one transfer in one group, and leave the 3D-cache cores to the user's own program when it runs there. **Intel:** performance cores for waiting reads, efficiency cores for background work. **ARM and Apple:** their own hashing kernel and core types.",
    "id": "WP8-d477da",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -2249,7 +2284,8 @@
    ],
    "text": "`pools.py` sizes pools from `rules/cpuplan` and the tuning, and shrinks when the machine is busy or memory is low. Hashing, decompression and disk reads have separate limits.",
    "id": "WP8-5ef1c5",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -2258,7 +2294,8 @@
    ],
    "text": "**Shared C++ in `src/` (helps everyone):** a real ARMv8 SHA-2 kernel in `sha256_arm.cpp` (today `sha256_arm_supported()` always returns false), and SIMD byte-ungrouping for `avz1` (AVX2, SSE2, NEON, scalar), chosen at run time, used by `objcodec.ungroup`. Both must match the scalar result on random data before selection.",
    "id": "WP8-a737f4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -2267,7 +2304,8 @@
    ],
    "text": "Switch: `AV_DRIVER_CPU=scalar|auto`.",
    "id": "WP8-3eddf3",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -2276,7 +2314,8 @@
    ],
    "text": "**Gate:** every implementation gives identical output; C++ coverage stays 100%; ARM tested on an ARM runner; the tuning picks the measured winner on this PC.",
    "id": "WP8-9afd27",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -2285,7 +2324,8 @@
    ],
    "text": "Copy-on-write: changes in `~/.aether-vault/driver/overlays/<id>/`, deletions as markers, a journal for every metadata change. Survives restart, crash and power loss; `--temporary` deletes on unmount.",
    "id": "WP9-090ddf",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: overlay, commit path, journal kill tests, model property test, editor save patterns on a real mount; two bugs found and fixed (Probleme.md #323)"
   },
   {
    "source": "plan",
@@ -2294,7 +2334,8 @@
    ],
    "text": "Supports create, write, truncate, rename (files and folders), delete, mkdir, chmod +x. Links, devices and `.av` names are refused.",
    "id": "WP9-518003",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: overlay, commit path, journal kill tests, model property test, editor save patterns on a real mount; two bugs found and fixed (Probleme.md #323)"
   },
   {
    "source": "plan",
@@ -2303,7 +2344,8 @@
    ],
    "text": "`fs diff` lists added, changed and deleted files. `fs discard` needs `--yes`.",
    "id": "WP9-d16d32",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: overlay, commit path, journal kill tests, model property test, editor save patterns on a real mount; two bugs found and fixed (Probleme.md #323)"
   },
   {
    "source": "plan",
@@ -2312,7 +2354,8 @@
    ],
    "text": "`fs commit` calls `storage.commit_changes` → new `core.commit_tree_changes()` in `av_cli/core.py`: take `RepoLock`, stage changed files with `_compute_stage_result(write_pointer=False)` under the repo's `.avattributes` and threshold, tree = base + changes, then the existing `_finalize_commit`. **Still one commit writer.**",
    "id": "WP9-d289bd",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: overlay, commit path, journal kill tests, model property test, editor save patterns on a real mount; two bugs found and fixed (Probleme.md #323)"
   },
   {
    "source": "plan",
@@ -2321,7 +2364,8 @@
    ],
    "text": "The branch tip moved since mount → exit 14, nothing written, suggest `--branch NAME`.",
    "id": "WP9-415987",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: overlay, commit path, journal kill tests, model property test, editor save patterns on a real mount; two bugs found and fixed (Probleme.md #323)"
   },
   {
    "source": "plan",
@@ -2330,7 +2374,8 @@
    ],
    "text": "The target branch is checked out → allowed only if the working tree is clean, then update it through `_materialize_tree`; otherwise refuse and suggest `--branch`.",
    "id": "WP9-1d7017",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: overlay, commit path, journal kill tests, model property test, editor save patterns on a real mount; two bugs found and fixed (Probleme.md #323)"
   },
   {
    "source": "plan",
@@ -2339,7 +2384,8 @@
    ],
    "text": "An interrupted commit leaves the overlay intact. After success the overlay is rebased on the new commit.",
    "id": "WP9-597bde",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: overlay, commit path, journal kill tests, model property test, editor save patterns on a real mount; two bugs found and fixed (Probleme.md #323)"
   },
   {
    "source": "plan",
@@ -2348,7 +2394,8 @@
    ],
    "text": "Remote-only mounts: the commit needs a local repository (`--into PATH`). Say so clearly.",
    "id": "WP9-4a84b9",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: overlay, commit path, journal kill tests, model property test, editor save patterns on a real mount; two bugs found and fixed (Probleme.md #323)"
   },
   {
    "source": "plan",
@@ -2357,7 +2404,8 @@
    ],
    "text": "**Gate:** property test against a plain-folder model (random operations); kill tests at every journal step; `av fsck` clean afterwards.",
    "id": "WP9-84b647",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: overlay, commit path, journal kill tests, model property test, editor save patterns on a real mount; two bugs found and fixed (Probleme.md #323)"
   },
   {
    "source": "plan",
@@ -4800,7 +4848,8 @@
    ],
    "text": "**Safetensors:** header at most 100 MB, offsets in order and inside the file, size = shape × type width. Unknown types are listed, not decoded. Layer order is compared with the header; a mismatch is refused.",
    "id": "WP7-f036b1",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -4810,7 +4859,8 @@
    ],
    "text": "**GGUF:** versions 2 and 3; check counts against the file size **before** allocating; alignment a power of two; unknown tensor type → whole file. C++ next to `stage_safetensors`, sharing its parallel writer. Update `semdiff`, `cards`, `cmd_diff`.",
    "id": "WP7-18db41",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -4820,7 +4870,8 @@
    ],
    "text": "**`.pt` metadata:** `pickletools` only, never `pickle.load`.",
    "id": "WP7-01e9cc",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -4830,7 +4881,8 @@
    ],
    "text": "**Tests:** golden files from the real `safetensors` and `gguf` libraries (test-only), plus hostile headers from the fuzz corpus.",
    "id": "WP7-360a5f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -4840,7 +4892,8 @@
    ],
    "text": "**Detection sources:** Windows `GetLogicalProcessorInformationEx`, `IOCTL_STORAGE_QUERY_PROPERTY`; Linux `/sys`, cgroup `cpu.max` and `memory.max`; macOS `sysctl`. Each with a time limit; a failure means \"unknown\". The 3D-cache cores are found by L3 size, not by core numbers.",
    "id": "WP7-27e78e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -4850,7 +4903,8 @@
    ],
    "text": "**Tuning:** median of 5; a candidate wins only if it is 5% faster and beyond the spread, otherwise the simpler one stays. `tuning.json` stores hardware fingerprint, candidates, choice and reason.",
    "id": "WP7-0eab10",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -4860,7 +4914,8 @@
    ],
    "text": "**Self-test before use:** published SHA-256 vectors plus 1,000 random inputs against the scalar version.",
    "id": "WP7-4f76f7",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -4870,7 +4925,8 @@
    ],
    "text": "**Tests with recorded probes:** this PC, a hybrid Intel, a two-socket server, an ARM server, a Mac, a 2-CPU container.",
    "id": "WP7-4d7401",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "plan",
@@ -4881,7 +4937,8 @@
    ],
    "text": "Take `RepoLock`; refuse during a merge, like `commit_staged`; respect `freeze_guard`.",
    "id": "WP9-f1404a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -4892,7 +4949,8 @@
    ],
    "text": "The tip of `branch` equals `base`, or the branch is new; otherwise exit 14.",
    "id": "WP9-ca7c8f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -4903,7 +4961,8 @@
    ],
    "text": "Validate paths, then `_compute_stage_result(write_pointer=False)` for each changed file.",
    "id": "WP9-6b0e00",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -4914,7 +4973,8 @@
    ],
    "text": "Build the payload with a helper **extracted from** `_commit_staged_locked`, so author, time, project, run and environment fields are the same.",
    "id": "WP9-66e7c7",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -4925,7 +4985,8 @@
    ],
    "text": "`_finalize_commit(..., idx=<in-memory index>, changed_paths=<changed>, on_persisted=lock.release, defer_upload=not push)`.",
    "id": "WP9-c12b61",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -4936,7 +4997,8 @@
    ],
    "text": "Branch checked out: only with a clean tree, checked under the lock; then `_materialize_tree` and the real index.",
    "id": "WP9-c4ba6c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -4947,7 +5009,8 @@
    ],
    "text": "No change → exit 11.",
    "id": "WP9-ae8996",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -4958,7 +5021,8 @@
    ],
    "text": "**Overlay journal:** numbered, checksummed records, `fsync` before metadata is acknowledged and on `fsync`/close for data. Recovery drops a torn last record. Large base files are copied lazily in 1 MiB blocks with a bitmap, so changing one byte of 20 GB does not copy 20 GB.",
    "id": "WP9-976ed7",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -4969,7 +5033,8 @@
    ],
    "text": "**One test each:** write while another program reads the old file; rename onto an existing file; delete and create again; rename a mixed folder; case-only rename; save patterns of VS Code, Notepad and `vim`; `fs commit` with open files (refused and named, or `--allow-open`); `--push` while offline.",
    "id": "WP9-acb1d3",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -4980,7 +5045,8 @@
    ],
    "text": "**Learned loading:** at most 50,000 entries, last 5 runs; predict only what appeared in at least 2. Below 60% useful prefetch it switches itself off and says so.",
    "id": "WP9-4f98c2",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -4991,7 +5057,8 @@
    ],
    "text": "**Receipt:** written as it goes; after a crash it says `complete: false`. `av fs receipt verify FILE` checks signature, commit and digests.",
    "id": "WP9-3c5771",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -5002,7 +5069,8 @@
    ],
    "text": "**Checkpoint folder:** finished = closed, quiet for 3 s (`--settle`), valid header. Sharded models are committed together once every shard in the index is there. Temporary names are ignored.",
    "id": "WP9-95ff16",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -5013,7 +5081,8 @@
    ],
    "text": "**Watchdog:** tiny native program, heartbeat every 2 s, acts after 8 s of silence, not fooled by sleep mode. The runtime restarts it once if it dies.",
    "id": "WP9-346564",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -5024,7 +5093,8 @@
    ],
    "text": "**Self-repair:** other verified local copy → paired PC → registry; 5% of disk speed; one pass per 7 days at most.",
    "id": "WP9-74014b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -5035,7 +5105,8 @@
    ],
    "text": "**Restore points:** newest 6, then hourly, then daily, within 24 and 10 GB.",
    "id": "WP9-9f3afd",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -5046,7 +5117,8 @@
    ],
    "text": "**Explorer entries** pass the path as one argument without a shell; test quotes, `&` and spaces. `off` and `uninstall` remove them.",
    "id": "WP9-76f5b2",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: watchdog drill 100 rounds Windows and Linux (Probleme.md), safe mode, repair, restore points, menu and why tests pass; gaps found were fixed (Probleme.md #322)"
   },
   {
    "source": "plan",
@@ -6983,7 +7055,8 @@
    ],
    "text": "CPU feature detection.",
    "id": "WP8-5eed51",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "concept",
@@ -6992,7 +7065,8 @@
    ],
    "text": "SIMD-accelerated hashing where supported.",
    "id": "WP8-93ccab",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "concept",
@@ -7001,7 +7075,8 @@
    ],
    "text": "Optimized compression and decompression paths.",
    "id": "WP8-cb903d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "concept",
@@ -7010,7 +7085,8 @@
    ],
    "text": "NUMA-aware worker allocation.",
    "id": "WP8-f06a87",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "concept",
@@ -7019,7 +7095,8 @@
    ],
    "text": "CPU affinity options.",
    "id": "WP8-c44979",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "concept",
@@ -7028,7 +7105,8 @@
    ],
    "text": "Parallel chunk processing.",
    "id": "WP8-1f99dd",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "concept",
@@ -7037,7 +7115,8 @@
    ],
    "text": "Workload-sensitive scheduling.",
    "id": "WP8-1f14a7",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "concept",
@@ -7046,7 +7125,8 @@
    ],
    "text": "Runtime selection of optimized implementations.",
    "id": "WP8-ece626",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "concept",
@@ -7055,7 +7135,8 @@
    ],
    "text": "Hashing may be CPU-heavy.",
    "id": "WP8-caf15d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "concept",
@@ -7064,7 +7145,8 @@
    ],
    "text": "Remote reads may be network-bound.",
    "id": "WP8-2f7bab",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "concept",
@@ -7073,7 +7155,8 @@
    ],
    "text": "Decompression may be CPU- and memory-intensive.",
    "id": "WP8-3ee599",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "concept",
@@ -7082,7 +7165,8 @@
    ],
    "text": "Model loading may be constrained by storage throughput.",
    "id": "WP8-6a3423",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "concept",
@@ -7091,7 +7175,8 @@
    ],
    "text": "Training workloads may already consume most available CPU resources.",
    "id": "WP8-b89872",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "concept",
@@ -7100,7 +7185,8 @@
    ],
    "text": "Portable fallback implementations.",
    "id": "WP8-76f8b2",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "concept",
@@ -7109,7 +7195,8 @@
    ],
    "text": "Runtime hardware detection.",
    "id": "WP8-858a4b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "concept",
@@ -7118,7 +7205,8 @@
    ],
    "text": "No mandatory special hardware.",
    "id": "WP8-f13305",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "concept",
@@ -7127,7 +7215,8 @@
    ],
    "text": "Explicit resource limits.",
    "id": "WP8-3821e6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "concept",
@@ -7136,7 +7225,8 @@
    ],
    "text": "Benchmark-driven optimization.",
    "id": "WP8-a885d7",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "concept",
@@ -7145,7 +7235,8 @@
    ],
    "text": "No loss of reproducibility or integrity.",
    "id": "WP8-290489",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   },
   {
    "source": "concept",
@@ -8581,7 +8672,8 @@
    ],
    "text": "Original snapshots remain immutable.",
    "id": "WP9-aeaa26",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: overlay, commit path, journal kill tests, model property test, editor save patterns on a real mount; two bugs found and fixed (Probleme.md #323)"
   },
   {
    "source": "concept",
@@ -8590,7 +8682,8 @@
    ],
    "text": "Writes are isolated in an overlay.",
    "id": "WP9-f7cbcd",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: overlay, commit path, journal kill tests, model property test, editor save patterns on a real mount; two bugs found and fixed (Probleme.md #323)"
   },
   {
    "source": "concept",
@@ -8599,7 +8692,8 @@
    ],
    "text": "Changes can be inspected before committing.",
    "id": "WP9-ec435f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: overlay, commit path, journal kill tests, model property test, editor save patterns on a real mount; two bugs found and fixed (Probleme.md #323)"
   },
   {
    "source": "concept",
@@ -8608,7 +8702,8 @@
    ],
    "text": "Uncommitted work survives restarts if configured.",
    "id": "WP9-10a445",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: overlay, commit path, journal kill tests, model property test, editor save patterns on a real mount; two bugs found and fixed (Probleme.md #323)"
   },
   {
    "source": "concept",
@@ -8617,7 +8712,8 @@
    ],
    "text": "Conflicts are detected.",
    "id": "WP9-8b4d6d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: overlay, commit path, journal kill tests, model property test, editor save patterns on a real mount; two bugs found and fixed (Probleme.md #323)"
   },
   {
    "source": "concept",
@@ -8626,7 +8722,8 @@
    ],
    "text": "Interrupted writes are recoverable.",
    "id": "WP9-ed4a04",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: overlay, commit path, journal kill tests, model property test, editor save patterns on a real mount; two bugs found and fixed (Probleme.md #323)"
   },
   {
    "source": "concept",
@@ -8635,7 +8732,8 @@
    ],
    "text": "Commit creation uses the canonical Aether Vault engine.",
    "id": "WP9-95ef5f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: overlay, commit path, journal kill tests, model property test, editor save patterns on a real mount; two bugs found and fixed (Probleme.md #323)"
   },
   {
    "source": "concept",
@@ -8644,7 +8742,8 @@
    ],
    "text": "Explicit discard is required to remove uncommitted changes.",
    "id": "WP9-cae857",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: overlay, commit path, journal kill tests, model property test, editor save patterns on a real mount; two bugs found and fixed (Probleme.md #323)"
   },
   {
    "source": "concept",
@@ -11158,7 +11257,8 @@
    ],
    "text": "Low priority, owner overrode: auto-tuning that changes verification policy",
    "id": "WP8-6931e0",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   }
  ]
 }

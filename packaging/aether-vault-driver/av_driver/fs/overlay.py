@@ -603,21 +603,34 @@ class Overlay(MountHost):
             out[path] = self.upper(int(ref)) if kind == "u" else {"__base_entry__": ref}
         return out
 
-    def discard(self) -> None:
+    def discard(self, keep_open: bool = False) -> None:
+        """Back to the base. `keep_open`: after a commit that was allowed with files open, the copies programs still hold stay
+        in the folder, so what they write next is not lost."""
         with self._oplock:
             for quiet in list(self._quiet):
                 self.release(quiet)
-            if self._handles:
+            if self._handles and not keep_open:
                 raise DriverError("validation", "files are open: close them first")
+            held = {info["path"]: int(info["ref"][1]) for info in self._handles.values()
+                    if info["ref"][0] == "u" and self.view.get(info["path"]) == ("u", info["ref"][1])}
+            modes = {path: self.modes[path] for path in held if path in self.modes}
             self.save_point("before discard")
             self._journal.write_bytes(b"")
             for stray in self.files_dir.iterdir():
-                if int(stray.name.split(".")[0]) not in self._pinned:
+                if int(stray.name.split(".")[0]) not in self._pinned | set(held.values()):
                     stray.unlink()
-            self._lazy = {fid: found for fid, found in self._lazy.items() if fid in self._pinned}
+            self._lazy = {fid: found for fid, found in self._lazy.items() if fid in self._pinned | set(held.values())}
             self._reset_view(self.snapshot)
             self._ino = {"": ROOT}
             self._path = {ROOT: ""}
+            if held:
+                state = self._state()
+                for path, fid in held.items():
+                    state["view"][path] = ["u", fid]
+                    parts = path.split("/")
+                    state["dirs"] = sorted({*state["dirs"], *("/".join(parts[:i]) for i in range(1, len(parts)))})
+                state["modes"].update(modes)
+                self._record(state)
 
     def rebase(self, snapshot: Snapshot) -> None:
         """After a commit: the new commit is the base, and the overlay starts clean on top of it."""
@@ -626,7 +639,7 @@ class Overlay(MountHost):
         with self._oplock:
             self._keep_base(snapshot)
             self.snapshot, self.tree = snapshot, Tree.from_snapshot(snapshot)
-            self.discard()
+            self.discard(keep_open=True)
             (self.root / "meta.json").write_bytes(json.dumps({"version": 1, "commit": snapshot.commit}).encode("utf-8"))
 
     def unmount(self, *, dirty: bool = False, discard: bool = False, deadline_passed: bool = False) -> int:

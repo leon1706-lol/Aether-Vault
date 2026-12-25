@@ -13,6 +13,15 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 323. Case-only renames and `fs commit --allow-open` failed in editable folders
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** On Windows, renaming `note.txt` to `Note.txt` was refused as a collision. `--allow-open` committed and then raised "files are open", so the folder stayed on the old commit and the mount record was wrong.
+
+**Fix:** A rename onto the same file under another case is a rename; after a commit the copies programs still hold stay in the folder, so later writes are kept.
+
+**Verification:** `tests/driver/filesystem/test_overlay_editors.py` (editor save patterns on a real mount).
+
 ### 322. Safe mode left optional parts running
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
 
