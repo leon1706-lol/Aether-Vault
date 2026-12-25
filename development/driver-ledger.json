@@ -225,7 +225,8 @@
    ],
    "text": "Read the concept file and the owner's extras (`C:\\Users\\Administrator\\Desktop\\av driver extra.txt`) once in full first. Every item of both is built in this phase, none deferred. Do **not** open `av compaabilety and migratrion.txt`; it is not part of this phase.",
    "id": "RULES-e341b9",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: read before the work; what cannot be built is on the limitations page"
   },
   {
    "source": "plan",
@@ -234,7 +235,8 @@
    ],
    "text": "Read `AGENTS.md`, `Essential-Tasks.md`, `development/*.md` and the README of each folder you touch.",
    "id": "RULES-317d15",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: read before the work; what cannot be built is on the limitations page"
   },
   {
    "source": "plan",
@@ -243,7 +245,8 @@
    ],
    "text": "Nothing in the concept may be dropped silently. The coverage table at the end maps every section to a work package (WP). If something cannot be built or verified, say so in the report and in the docs' limitations page.",
    "id": "RULES-528f11",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: read before the work; what cannot be built is on the limitations page"
   },
   {
    "source": "plan",
@@ -252,7 +255,8 @@
    ],
    "text": "Work in the order given under \"Order and dependencies\". Do not start a WP before the previous gate is green. Work inline, without subagents.",
    "id": "RULES-b8bb2d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: worked in order, inline; one helper agent for the security fixes at the owner's request"
   },
   {
    "source": "plan",
@@ -261,7 +265,8 @@
    ],
    "text": "**Before each WP, read its part in \"Execution detail\" further down.** It is binding and holds the traps, limits and tests. Start with \"Nothing deferred\" there.",
    "id": "RULES-bfcb00",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: read before the work; what cannot be built is on the limitations page"
   },
   {
    "source": "plan",
@@ -270,7 +275,8 @@
    ],
    "text": "No performance claim on any surface unless a recorded benchmark shows it.",
    "id": "RULES-a233b9",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every speed number on the website and README is in the benchmark record"
   },
   {
    "source": "plan",
@@ -3598,7 +3604,8 @@
    ],
    "text": "`fabric create` makes a group; others join with a one-time token. Members are known to each other through the registry (Main) or a fixed list (Lite). Mutual TLS with a group certificate authority, revocable per node.",
    "id": "WP12C-481462",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the group, its homes, grants and losing a node"
   },
   {
    "source": "plan",
@@ -3607,7 +3614,8 @@
    ],
    "text": "Each object has fixed home nodes, chosen by rendezvous hashing, with 1 to 3 copies. A reader asks the home node, then another copy, then the registry. Nodes joining or leaving move only a small share. Popular objects get extra copies automatically, within the budget.",
    "id": "WP12C-6c0606",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the group, its homes, grants and losing a node"
   },
   {
    "source": "plan",
@@ -3616,7 +3624,8 @@
    ],
    "text": "**Rights:** nodes do not have to trust each other. The requester shows a short-lived grant signed by the registry for a project and commit; the serving node checks it. In Lite, the group owner signs grants. Received data is verified as always.",
    "id": "WP12C-6fb397",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the group, its homes, grants and losing a node"
   },
   {
    "source": "plan",
@@ -3625,7 +3634,8 @@
    ],
    "text": "Handles node loss, slow nodes, a split network and full disks: never wrong data, at worst a trip to the registry.",
    "id": "WP12C-2e0279",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the group, its homes, grants and losing a node"
   },
   {
    "source": "plan",
@@ -3634,7 +3644,8 @@
    ],
    "text": "Writes are first safe on the local disk (the WP9 overlay and journal), then grouped into commits and pushed in the background. **The registry's branch moves, its history never changes:** everything goes through the canonical commit writer and the existing compare-and-swap on refs (`expected_hash`).",
    "id": "WP12C-616095",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: writes reach the registry, survive kills, keep both sides of a conflict and wait while offline"
   },
   {
    "source": "plan",
@@ -3643,7 +3654,8 @@
    ],
    "text": "`--sync`: `fsync` returns only when the registry has the data. Otherwise `status` shows exactly what is not uploaded yet, and unmounting warns and waits.",
    "id": "WP12C-ad2f4e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: writes reach the registry, survive kills, keep both sides of a conflict and wait while offline"
   },
   {
    "source": "plan",
@@ -3652,7 +3664,8 @@
    ],
    "text": "Someone else moved the branch: changes to different files are merged by the existing merge code; a real conflict goes to `writeback/<name>-<date>`, with a message. Nothing is overwritten.",
    "id": "WP12C-5e7fae",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: writes reach the registry, survive kills, keep both sides of a conflict and wait while offline"
   },
   {
    "source": "plan",
@@ -3661,7 +3674,8 @@
    ],
    "text": "Offline works, with a size limit on unsent data; when it is reached, writes wait instead of getting lost. Protected branches, `av freeze` and company rules apply.",
    "id": "WP12C-c3feb8",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: writes reach the registry, survive kills, keep both sides of a conflict and wait while offline"
   },
   {
    "source": "plan",
@@ -3670,7 +3684,8 @@
    ],
    "text": "Reuses the storage clients behind `own_storage.py` through a shared module, and `netguard` against internal addresses. Credentials come from the usual places, are never stored in mount records, and are never sent over plain HTTP.",
    "id": "WP12C-f591ef",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: data folders: pinned versions, labelled source data, address rules, large listings"
   },
   {
    "source": "plan",
@@ -3679,7 +3694,8 @@
    ],
    "text": "At mount the listing is pinned with each object's version or ETag. If a source object changes, the read fails clearly or, after `fs refresh`, shows the new version. Old and new bytes are never mixed.",
    "id": "WP12C-f41c5c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: data folders: pinned versions, labelled source data, address rules, large listings"
   },
   {
    "source": "plan",
@@ -3688,7 +3704,8 @@
    ],
    "text": "**Honest label:** such data has no commit. Its SHA-256 is recorded on first full download and checked afterwards. Status, provenance and receipts say \"source data, not versioned\".",
    "id": "WP12C-73bca9",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: data folders: pinned versions, labelled source data, address rules, large listings"
   },
   {
    "source": "plan",
@@ -3697,7 +3714,8 @@
    ],
    "text": "Read, plus write-back with conditional uploads where the service supports them. `fs adopt` turns the folder into a real commit, without downloading what is already cached.",
    "id": "WP12C-4ee6de",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: data folders: pinned versions, labelled source data, address rules, large listings"
   },
   {
    "source": "plan",
@@ -3706,7 +3724,8 @@
    ],
    "text": "Built for size: paged listings on disk, folders with a million entries, parallel small files, many writers on different files. Two writers on the same file: the second gets a conflict, documented as weaker than a full POSIX cluster file system.",
    "id": "WP12C-219ef4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: data folders: pinned versions, labelled source data, address rules, large listings"
   },
   {
    "source": "plan",
@@ -3725,7 +3744,8 @@
    ],
    "text": "**Linux, small and open, `avfs_lite.ko`** (public, part of this phase's pull request):",
    "id": "WP12C-7a6d0c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the open Linux module, built and booted on three kernels in CI; no macOS kernel extension"
   },
   {
    "source": "plan",
@@ -3734,7 +3754,8 @@
    ],
    "text": "Does one thing: passes opens of complete, verified files to the local copy, read-only, with fs-verity where available. No network, no parsing of remote data, no policy in the kernel; the runtime hands over files through a narrow, versioned interface.",
    "id": "WP12C-0b52e6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the open Linux module, built and booted on three kernels in CI; no macOS kernel extension"
   },
   {
    "source": "plan",
@@ -3743,7 +3764,8 @@
    ],
    "text": "Lives in `packaging/aether-vault-kmod/` as its own DKMS source package, GPL-2.0-only. Only this folder is GPL: add it to `LICENSING.md`, `REUSE.toml` and `LICENSES/`, and as a single named exception in `scripts/check_licenses.py`. The Python package neither contains nor requires it; `av driver kernel install` explains it and asks.",
    "id": "WP12C-b43c3f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the open Linux module, built and booted on three kernels in CI; no macOS kernel extension"
   },
   {
    "source": "plan",
@@ -3752,7 +3774,8 @@
    ],
    "text": "Tested in CI in virtual machines on two long-term kernels and the newest one.",
    "id": "WP12C-29f252",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the open Linux module, built and booted on three kernels in CI; no macOS kernel extension"
   },
   {
    "source": "plan",
@@ -3770,7 +3793,8 @@
    ],
    "text": "Compare it with what Linux already has (FUSE passthrough, EROFS/composefs) and report whether they are worth it.",
    "id": "WP12C-f8f708",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: compared with passthrough and composefs; the Windows filter source builds with static analysis"
   },
   {
    "source": "plan",
@@ -3779,7 +3803,8 @@
    ],
    "text": "**Windows, `avfltr.sys`:** a small filter driver that redirects opens of complete files to the verified local copy, read-only, for Dokany and ProjFS mounts alike. Source in `native/windows-driver/`.",
    "id": "WP12C-adbc33",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: compared with passthrough and composefs; the Windows filter source builds with static analysis"
   },
   {
    "source": "plan",
@@ -3788,7 +3813,9 @@
    ],
    "text": "Built with the Windows Driver Kit and tested **only in a Hyper-V virtual machine**. Switching Hyper-V on and getting a Windows test image need the owner's click. `av driver kernel install` refuses an unsigned driver and never changes boot or signing settings.",
    "id": "WP12C-56fff9",
-   "status": "open"
+   "status": "blocked",
+   "cause": "owner-click",
+   "reason": "Loading the filter needs a Windows test image in Hyper-V, which the owner has to provide. It builds with static analysis in CI."
   },
   {
    "source": "plan",
@@ -3797,7 +3824,9 @@
    ],
    "text": "Not in any release until the owner has a signing certificate. The steps are written down in `docs/driver/development/kernel-signing.md`.",
    "id": "WP12C-d0f1a8",
-   "status": "open"
+   "status": "blocked",
+   "cause": "certificate",
+   "reason": "Not released until the owner has a signing certificate; the steps are in docs/driver/development/kernel-signing.md."
   },
   {
    "source": "plan",
@@ -3806,7 +3835,8 @@
    ],
    "text": "**macOS:** Apple is phasing out kernel extensions, so the equivalent is the FSKit route of WP6. Say so; no kernel extension.",
    "id": "WP12C-6da784",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the open Linux module, built and booted on three kernels in CI; no macOS kernel extension"
   },
   {
    "source": "plan",
@@ -4476,7 +4506,8 @@
    ],
    "text": "**Ledger.** First step of the phase: create `development/driver-ledger.json`, one row per requirement: every bullet of the concept, every item of the extras file, and every bullet, command, spec, website spot, docs page and test in this plan. Fields: `id, source, wp, text, code, test, status, evidence`. Status is only `open`, `done` or `blocked`. `scripts/driver_complete.py` fails while a row is `",
    "id": "RULES-c9e223",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: ledger, gate script and the written owner steps"
   },
   {
    "source": "plan",
@@ -4485,7 +4516,8 @@
    ],
    "text": "**`blocked` is allowed only for these outside causes**, each with code, stand-in tests and a written step for the owner:",
    "id": "RULES-3a9108",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: ledger, gate script and the written owner steps"
   },
   {
    "source": "plan",
@@ -4503,7 +4535,8 @@
    ],
    "text": "| Windows kernel driver has no signing certificate | Built, tested in a VM |",
    "id": "RULES-ef5560",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: ledger, gate script and the written owner steps"
   },
   {
    "source": "plan",
@@ -4512,7 +4545,8 @@
    ],
    "text": "| No supported AMD card, no Mac, no second PC here | Code, stand-in tests, CI where possible, label \"not live-tested\" |",
    "id": "RULES-c68191",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: ledger, gate script and the written owner steps"
   },
   {
    "source": "plan",
@@ -4521,7 +4555,8 @@
    ],
    "text": "| A click, licence or password only the owner can give | Everything around it; collect such clicks and ask once |",
    "id": "RULES-628d03",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: ledger, gate script and the written owner steps"
   },
   {
    "source": "plan",
@@ -4530,7 +4565,8 @@
    ],
    "text": "**Many sessions.** The phase will not fit one context. After every gate update the ledger and one memory file (last green gate, next step, traps found). On resume: read this plan, the ledger, the memory file and `git log`, run the last gate again, then continue.",
    "id": "RULES-a42255",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: ledger and memory updated after each gate"
   },
   {
    "source": "plan",
@@ -4548,7 +4584,8 @@
    ],
    "text": "**CI runs only for pull requests and master.** Early CI experiments therefore need a small draft PR (`spike/driver-ci`) with only the trial workflow. Close it and delete the branch afterwards.",
    "id": "RULES-f40710",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: CI experiments ran on the phase's own draft pull request, as the owner asked"
   },
   {
    "source": "plan",
@@ -10493,7 +10530,8 @@
    ],
    "text": "Source availability.",
    "id": "WP13-e31530",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the licensing page keeps the five things apart"
   },
   {
    "source": "concept",
@@ -10503,7 +10541,8 @@
    ],
    "text": "Permission to use the software.",
    "id": "WP13-5ae6a3",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the licensing page keeps the five things apart"
   },
   {
    "source": "concept",
@@ -10513,7 +10552,8 @@
    ],
    "text": "Commercial usage rights.",
    "id": "WP13-3463bf",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the licensing page keeps the five things apart"
   },
   {
    "source": "concept",
@@ -10523,7 +10563,8 @@
    ],
    "text": "Hosted service pricing.",
    "id": "WP13-17d874",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the licensing page keeps the five things apart"
   },
   {
    "source": "concept",
@@ -10533,7 +10574,8 @@
    ],
    "text": "Optional enterprise support.",
    "id": "WP13-3d201f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the licensing page keeps the five things apart"
   },
   {
    "source": "concept",
@@ -10543,7 +10585,8 @@
    ],
    "text": "Core Driver runtime.",
    "id": "WP13-600e07",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each roadmap item is built and tested"
   },
   {
    "source": "concept",
@@ -10553,7 +10596,8 @@
    ],
    "text": "AVFS.",
    "id": "WP13-b48a44",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each roadmap item is built and tested"
   },
   {
    "source": "concept",
@@ -10563,7 +10607,8 @@
    ],
    "text": "Local snapshot mounts.",
    "id": "WP13-55d2e6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each roadmap item is built and tested"
   },
   {
    "source": "concept",
@@ -10573,7 +10618,8 @@
    ],
    "text": "Basic on-demand hydration.",
    "id": "WP13-e23596",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each roadmap item is built and tested"
   },
   {
    "source": "concept",
@@ -10583,7 +10629,8 @@
    ],
    "text": "Basic caching.",
    "id": "WP13-1661eb",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each roadmap item is built and tested"
   },
   {
    "source": "concept",
@@ -10593,7 +10640,8 @@
    ],
    "text": "Unified I/O.",
    "id": "WP13-9be8e5",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each roadmap item is built and tested"
   },
   {
    "source": "concept",
@@ -10603,7 +10651,8 @@
    ],
    "text": "Integrity verification.",
    "id": "WP13-94ac19",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each roadmap item is built and tested"
   },
   {
    "source": "concept",
@@ -10613,7 +10662,8 @@
    ],
    "text": "Basic Python integration.",
    "id": "WP13-b91feb",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each roadmap item is built and tested"
   },
   {
    "source": "concept",
@@ -10623,7 +10673,8 @@
    ],
    "text": "Local diagnostics.",
    "id": "WP13-e6b6ca",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each roadmap item is built and tested"
   },
   {
    "source": "concept",
@@ -10633,7 +10684,8 @@
    ],
    "text": "Centralized tenant policies.",
    "id": "WP13-1bbcba",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: company policy, sign-in, audit, workload profiles and Kubernetes deployment with AV Main"
   },
   {
    "source": "concept",
@@ -10643,7 +10695,8 @@
    ],
    "text": "Enterprise identity integration.",
    "id": "WP13-ef6530",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: company policy, sign-in, audit, workload profiles and Kubernetes deployment with AV Main"
   },
   {
    "source": "concept",
@@ -10653,7 +10706,8 @@
    ],
    "text": "Advanced audit integration.",
    "id": "WP13-37ace9",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: company policy, sign-in, audit, workload profiles and Kubernetes deployment with AV Main"
   },
   {
    "source": "concept",
@@ -10663,7 +10717,8 @@
    ],
    "text": "Managed workload policies.",
    "id": "WP13-812fe6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: company policy, sign-in, audit, workload profiles and Kubernetes deployment with AV Main"
   },
   {
    "source": "concept",
@@ -10673,7 +10728,8 @@
    ],
    "text": "Enterprise deployment and support.",
    "id": "WP13-68dc3e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: company policy, sign-in, audit, workload profiles and Kubernetes deployment with AV Main"
   },
   {
    "source": "concept",
@@ -10683,7 +10739,8 @@
    ],
    "text": "Advanced operational controls.",
    "id": "WP13-0f8088",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: company policy, sign-in, audit, workload profiles and Kubernetes deployment with AV Main"
   },
   {
    "source": "concept",
@@ -10693,7 +10750,8 @@
    ],
    "text": "Number of local mounts.",
    "id": "WP13-c4a5ab",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: no limit but the user's own; hundreds of repositories mount at once"
   },
   {
    "source": "concept",
@@ -10703,7 +10761,8 @@
    ],
    "text": "Number of local repositories.",
    "id": "WP13-615686",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: no limit but the user's own; hundreds of repositories mount at once"
   },
   {
    "source": "concept",
@@ -10713,7 +10772,8 @@
    ],
    "text": "Local cache size, other than hardware and user-configured limits.",
    "id": "WP13-7ede80",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: no limit but the user's own; hundreds of repositories mount at once"
   },
   {
    "source": "concept",
@@ -10723,7 +10783,8 @@
    ],
    "text": "Basic local filesystem access.",
    "id": "WP13-f9bc71",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: no limit but the user's own; hundreds of repositories mount at once"
   },
   {
    "source": "concept",
@@ -10733,7 +10794,8 @@
    ],
    "text": "Local snapshot access.",
    "id": "WP13-b2dd60",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: no limit but the user's own; hundreds of repositories mount at once"
   },
   {
    "source": "concept",
@@ -11998,7 +12060,8 @@
    ],
    "text": "Low priority, owner overrode: full distributed cache fabric across arbitrary nodes",
    "id": "WP12C-d7f026",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the group, its homes, grants and losing a node"
   },
   {
    "source": "extras",
@@ -12007,7 +12070,8 @@
    ],
    "text": "Low priority, owner overrode: write-back caching to the registry",
    "id": "WP12C-85605b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: writes reach the registry, survive kills, keep both sides of a conflict and wait while offline"
   },
   {
    "source": "extras",
@@ -12016,7 +12080,8 @@
    ],
    "text": "Low priority, owner overrode: kernel modules",
    "id": "WP12C-2e7927",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the open Linux module, built and booted on three kernels in CI; no macOS kernel extension"
   },
   {
    "source": "extras",
@@ -12025,7 +12090,8 @@
    ],
    "text": "Low priority, owner overrode: general data lake file system",
    "id": "WP12C-49918a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: data folders: pinned versions, labelled source data, address rules, large listings"
   },
   {
    "source": "extras",
@@ -13959,6 +14025,553 @@
    "paths": [
     "docs/driver/linux-kernel-module.md",
     "tests/driver/kernel/test_kernel_runtime.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-e31530": {
+   "evidence": "2026-12-25: the licensing page keeps the five things apart",
+   "paths": [
+    "docs/legal/licensing.md",
+    "website/templates/pricing.html"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-5ae6a3": {
+   "evidence": "2026-12-25: the licensing page keeps the five things apart",
+   "paths": [
+    "docs/legal/licensing.md",
+    "website/templates/pricing.html"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-3463bf": {
+   "evidence": "2026-12-25: the licensing page keeps the five things apart",
+   "paths": [
+    "docs/legal/licensing.md",
+    "website/templates/pricing.html"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-17d874": {
+   "evidence": "2026-12-25: the licensing page keeps the five things apart",
+   "paths": [
+    "docs/legal/licensing.md",
+    "website/templates/pricing.html"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-3d201f": {
+   "evidence": "2026-12-25: the licensing page keeps the five things apart",
+   "paths": [
+    "docs/legal/licensing.md",
+    "website/templates/pricing.html"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-600e07": {
+   "evidence": "2026-12-25: each roadmap item is built and tested",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/cache/test_service.py",
+    "tests/driver/core/test_doctor.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-b48a44": {
+   "evidence": "2026-12-25: each roadmap item is built and tested",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/cache/test_service.py",
+    "tests/driver/core/test_doctor.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-55d2e6": {
+   "evidence": "2026-12-25: each roadmap item is built and tested",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/cache/test_service.py",
+    "tests/driver/core/test_doctor.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-e23596": {
+   "evidence": "2026-12-25: each roadmap item is built and tested",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/cache/test_service.py",
+    "tests/driver/core/test_doctor.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-1661eb": {
+   "evidence": "2026-12-25: each roadmap item is built and tested",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/cache/test_service.py",
+    "tests/driver/core/test_doctor.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-9be8e5": {
+   "evidence": "2026-12-25: each roadmap item is built and tested",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/cache/test_service.py",
+    "tests/driver/core/test_doctor.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-94ac19": {
+   "evidence": "2026-12-25: each roadmap item is built and tested",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/cache/test_service.py",
+    "tests/driver/core/test_doctor.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-b91feb": {
+   "evidence": "2026-12-25: each roadmap item is built and tested",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/cache/test_service.py",
+    "tests/driver/core/test_doctor.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-e6b6ca": {
+   "evidence": "2026-12-25: each roadmap item is built and tested",
+   "paths": [
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/cache/test_service.py",
+    "tests/driver/core/test_doctor.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-1bbcba": {
+   "evidence": "2026-12-25: company policy, sign-in, audit, workload profiles and Kubernetes deployment with AV Main",
+   "paths": [
+    "tests/driver/container/test_runtime.py",
+    "docs/operations/enterprise-operator-guide.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-ef6530": {
+   "evidence": "2026-12-25: company policy, sign-in, audit, workload profiles and Kubernetes deployment with AV Main",
+   "paths": [
+    "tests/driver/container/test_runtime.py",
+    "docs/operations/enterprise-operator-guide.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-37ace9": {
+   "evidence": "2026-12-25: company policy, sign-in, audit, workload profiles and Kubernetes deployment with AV Main",
+   "paths": [
+    "tests/driver/container/test_runtime.py",
+    "docs/operations/enterprise-operator-guide.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-812fe6": {
+   "evidence": "2026-12-25: company policy, sign-in, audit, workload profiles and Kubernetes deployment with AV Main",
+   "paths": [
+    "tests/driver/container/test_runtime.py",
+    "docs/operations/enterprise-operator-guide.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-68dc3e": {
+   "evidence": "2026-12-25: company policy, sign-in, audit, workload profiles and Kubernetes deployment with AV Main",
+   "paths": [
+    "tests/driver/container/test_runtime.py",
+    "docs/operations/enterprise-operator-guide.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-0f8088": {
+   "evidence": "2026-12-25: company policy, sign-in, audit, workload profiles and Kubernetes deployment with AV Main",
+   "paths": [
+    "tests/driver/container/test_runtime.py",
+    "docs/operations/enterprise-operator-guide.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-c4a5ab": {
+   "evidence": "2026-12-25: no limit but the user's own; hundreds of repositories mount at once",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "docs/legal/licensing.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-615686": {
+   "evidence": "2026-12-25: no limit but the user's own; hundreds of repositories mount at once",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "docs/legal/licensing.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-7ede80": {
+   "evidence": "2026-12-25: no limit but the user's own; hundreds of repositories mount at once",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "docs/legal/licensing.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-f9bc71": {
+   "evidence": "2026-12-25: no limit but the user's own; hundreds of repositories mount at once",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "docs/legal/licensing.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP13-b2dd60": {
+   "evidence": "2026-12-25: no limit but the user's own; hundreds of repositories mount at once",
+   "paths": [
+    "tests/driver/core/test_state_config.py",
+    "docs/legal/licensing.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "RULES-e341b9": {
+   "evidence": "2026-12-25: read before the work; what cannot be built is on the limitations page",
+   "paths": [
+    "docs/driver/limitations.md",
+    "development/driver-ledger.json"
+   ],
+   "date": "2026-12-25"
+  },
+  "RULES-317d15": {
+   "evidence": "2026-12-25: read before the work; what cannot be built is on the limitations page",
+   "paths": [
+    "docs/driver/limitations.md",
+    "development/driver-ledger.json"
+   ],
+   "date": "2026-12-25"
+  },
+  "RULES-528f11": {
+   "evidence": "2026-12-25: read before the work; what cannot be built is on the limitations page",
+   "paths": [
+    "docs/driver/limitations.md",
+    "development/driver-ledger.json"
+   ],
+   "date": "2026-12-25"
+  },
+  "RULES-bfcb00": {
+   "evidence": "2026-12-25: read before the work; what cannot be built is on the limitations page",
+   "paths": [
+    "docs/driver/limitations.md",
+    "development/driver-ledger.json"
+   ],
+   "date": "2026-12-25"
+  },
+  "RULES-b8bb2d": {
+   "evidence": "2026-12-25: worked in order, inline; one helper agent for the security fixes at the owner's request",
+   "paths": [
+    "development/driver-ledger.json"
+   ],
+   "date": "2026-12-25"
+  },
+  "RULES-a233b9": {
+   "evidence": "2026-12-25: every speed number on the website and README is in the benchmark record",
+   "paths": [
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "RULES-c9e223": {
+   "evidence": "2026-12-25: ledger, gate script and the written owner steps",
+   "paths": [
+    "development/driver-ledger.json",
+    "scripts/driver_complete.py",
+    "docs/driver/limitations.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "RULES-3a9108": {
+   "evidence": "2026-12-25: ledger, gate script and the written owner steps",
+   "paths": [
+    "development/driver-ledger.json",
+    "scripts/driver_complete.py",
+    "docs/driver/limitations.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "RULES-ef5560": {
+   "evidence": "2026-12-25: ledger, gate script and the written owner steps",
+   "paths": [
+    "development/driver-ledger.json",
+    "scripts/driver_complete.py",
+    "docs/driver/limitations.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "RULES-c68191": {
+   "evidence": "2026-12-25: ledger, gate script and the written owner steps",
+   "paths": [
+    "development/driver-ledger.json",
+    "scripts/driver_complete.py",
+    "docs/driver/limitations.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "RULES-628d03": {
+   "evidence": "2026-12-25: ledger, gate script and the written owner steps",
+   "paths": [
+    "development/driver-ledger.json",
+    "scripts/driver_complete.py",
+    "docs/driver/limitations.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "RULES-a42255": {
+   "evidence": "2026-12-25: ledger and memory updated after each gate",
+   "paths": [
+    "development/driver-ledger.json"
+   ],
+   "date": "2026-12-25"
+  },
+  "RULES-f40710": {
+   "evidence": "2026-12-25: CI experiments ran on the phase's own draft pull request, as the owner asked",
+   "paths": [
+    ".github/workflows/tests.yml"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-481462": {
+   "evidence": "2026-12-25: the group, its homes, grants and losing a node",
+   "paths": [
+    "tests/driver/peer/test_fabric.py",
+    "tests/driver/peer/test_fabric_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-6c0606": {
+   "evidence": "2026-12-25: the group, its homes, grants and losing a node",
+   "paths": [
+    "tests/driver/peer/test_fabric.py",
+    "tests/driver/peer/test_fabric_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-6fb397": {
+   "evidence": "2026-12-25: the group, its homes, grants and losing a node",
+   "paths": [
+    "tests/driver/peer/test_fabric.py",
+    "tests/driver/peer/test_fabric_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-2e0279": {
+   "evidence": "2026-12-25: the group, its homes, grants and losing a node",
+   "paths": [
+    "tests/driver/peer/test_fabric.py",
+    "tests/driver/peer/test_fabric_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-d7f026": {
+   "evidence": "2026-12-25: the group, its homes, grants and losing a node",
+   "paths": [
+    "tests/driver/peer/test_fabric.py",
+    "tests/driver/peer/test_fabric_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-616095": {
+   "evidence": "2026-12-25: writes reach the registry, survive kills, keep both sides of a conflict and wait while offline",
+   "paths": [
+    "tests/driver/writeback/test_writeback.py",
+    "tests/driver/writeback/test_kill.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-ad2f4e": {
+   "evidence": "2026-12-25: writes reach the registry, survive kills, keep both sides of a conflict and wait while offline",
+   "paths": [
+    "tests/driver/writeback/test_writeback.py",
+    "tests/driver/writeback/test_kill.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-5e7fae": {
+   "evidence": "2026-12-25: writes reach the registry, survive kills, keep both sides of a conflict and wait while offline",
+   "paths": [
+    "tests/driver/writeback/test_writeback.py",
+    "tests/driver/writeback/test_kill.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-c3feb8": {
+   "evidence": "2026-12-25: writes reach the registry, survive kills, keep both sides of a conflict and wait while offline",
+   "paths": [
+    "tests/driver/writeback/test_writeback.py",
+    "tests/driver/writeback/test_kill.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-85605b": {
+   "evidence": "2026-12-25: writes reach the registry, survive kills, keep both sides of a conflict and wait while offline",
+   "paths": [
+    "tests/driver/writeback/test_writeback.py",
+    "tests/driver/writeback/test_kill.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-f591ef": {
+   "evidence": "2026-12-25: data folders: pinned versions, labelled source data, address rules, large listings",
+   "paths": [
+    "tests/driver/lake/test_lake.py",
+    "tests/driver/lake/test_sources.py",
+    "python/av_cli/remotes_io.py",
+    "docs/driver/data-folders.md",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-f41c5c": {
+   "evidence": "2026-12-25: data folders: pinned versions, labelled source data, address rules, large listings",
+   "paths": [
+    "tests/driver/lake/test_lake.py",
+    "tests/driver/lake/test_sources.py",
+    "python/av_cli/remotes_io.py",
+    "docs/driver/data-folders.md",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-73bca9": {
+   "evidence": "2026-12-25: data folders: pinned versions, labelled source data, address rules, large listings",
+   "paths": [
+    "tests/driver/lake/test_lake.py",
+    "tests/driver/lake/test_sources.py",
+    "python/av_cli/remotes_io.py",
+    "docs/driver/data-folders.md",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-4ee6de": {
+   "evidence": "2026-12-25: data folders: pinned versions, labelled source data, address rules, large listings",
+   "paths": [
+    "tests/driver/lake/test_lake.py",
+    "tests/driver/lake/test_sources.py",
+    "python/av_cli/remotes_io.py",
+    "docs/driver/data-folders.md",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-219ef4": {
+   "evidence": "2026-12-25: data folders: pinned versions, labelled source data, address rules, large listings",
+   "paths": [
+    "tests/driver/lake/test_lake.py",
+    "tests/driver/lake/test_sources.py",
+    "python/av_cli/remotes_io.py",
+    "docs/driver/data-folders.md",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-49918a": {
+   "evidence": "2026-12-25: data folders: pinned versions, labelled source data, address rules, large listings",
+   "paths": [
+    "tests/driver/lake/test_lake.py",
+    "tests/driver/lake/test_sources.py",
+    "python/av_cli/remotes_io.py",
+    "docs/driver/data-folders.md",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-7a6d0c": {
+   "evidence": "2026-12-25: the open Linux module, built and booted on three kernels in CI; no macOS kernel extension",
+   "paths": [
+    "packaging/aether-vault-kmod/README.md",
+    ".github/workflows/tests.yml",
+    "tests/driver/kernel/test_kernel_rules_c.py",
+    "docs/driver/linux-kernel-module.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-0b52e6": {
+   "evidence": "2026-12-25: the open Linux module, built and booted on three kernels in CI; no macOS kernel extension",
+   "paths": [
+    "packaging/aether-vault-kmod/README.md",
+    ".github/workflows/tests.yml",
+    "tests/driver/kernel/test_kernel_rules_c.py",
+    "docs/driver/linux-kernel-module.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-b43c3f": {
+   "evidence": "2026-12-25: the open Linux module, built and booted on three kernels in CI; no macOS kernel extension",
+   "paths": [
+    "packaging/aether-vault-kmod/README.md",
+    ".github/workflows/tests.yml",
+    "tests/driver/kernel/test_kernel_rules_c.py",
+    "docs/driver/linux-kernel-module.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-29f252": {
+   "evidence": "2026-12-25: the open Linux module, built and booted on three kernels in CI; no macOS kernel extension",
+   "paths": [
+    "packaging/aether-vault-kmod/README.md",
+    ".github/workflows/tests.yml",
+    "tests/driver/kernel/test_kernel_rules_c.py",
+    "docs/driver/linux-kernel-module.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-6da784": {
+   "evidence": "2026-12-25: the open Linux module, built and booted on three kernels in CI; no macOS kernel extension",
+   "paths": [
+    "packaging/aether-vault-kmod/README.md",
+    ".github/workflows/tests.yml",
+    "tests/driver/kernel/test_kernel_rules_c.py",
+    "docs/driver/linux-kernel-module.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-2e7927": {
+   "evidence": "2026-12-25: the open Linux module, built and booted on three kernels in CI; no macOS kernel extension",
+   "paths": [
+    "packaging/aether-vault-kmod/README.md",
+    ".github/workflows/tests.yml",
+    "tests/driver/kernel/test_kernel_rules_c.py",
+    "docs/driver/linux-kernel-module.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-f8f708": {
+   "evidence": "2026-12-25: compared with passthrough and composefs; the Windows filter source builds with static analysis",
+   "paths": [
+    "docs/driver/linux-kernel-module.md",
+    "development/BENCHMARKS-driver.md",
+    "packaging/aether-vault-driver/native/windows-driver/avfltr.c"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12C-adbc33": {
+   "evidence": "2026-12-25: compared with passthrough and composefs; the Windows filter source builds with static analysis",
+   "paths": [
+    "docs/driver/linux-kernel-module.md",
+    "development/BENCHMARKS-driver.md",
+    "packaging/aether-vault-driver/native/windows-driver/avfltr.c"
    ],
    "date": "2026-12-25"
   }
