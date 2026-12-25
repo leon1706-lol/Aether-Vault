@@ -210,3 +210,9 @@ with an empty cache. Two 8-hour soaks of the kernel modules and one of the Drive
 Reading some layers of a model is the case that is clearly better than a full download here: a quarter of the data and 1.8
 times faster. The member of an archive needs checksum lists, which are off by default.
 
+## Limited memory (2026-12-25)
+
+The full data set (a 1 GiB file, 2.4 GiB of safetensors, 5,000 small files) in a Linux container capped at 768 MB without swap,
+2 runs. 21.7 GB were served, the Driver peaked at 90 MB, and nothing was killed for lack of memory. Three soak tests ran on the
+same machine, so these throughput figures are not comparable with the other tables: large file cold 274 MB/s against 229 MB/s for
+full download then read, safetensors 398 against 357.

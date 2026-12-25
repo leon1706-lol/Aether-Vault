@@ -1,6 +1,10 @@
 """Every Driver test works in its own AV_DRIVER_HOME, never in the user's folder."""
 from __future__ import annotations
 
+import json
+import os
+import time
+
 import pytest
 
 
@@ -52,3 +56,28 @@ def edition_known():
     from av_cli import editions
 
     editions.main_installed()
+
+
+@pytest.fixture(autouse=True)
+def nothing_left_behind(driver_home):
+    """After every Driver test: no runtime still alive, nothing still mounted, no half download."""
+    from av_driver.core.runtime import pid_alive
+    yield
+    left = []
+    endpoint = driver_home / "run" / "endpoint.json"
+    if endpoint.exists():
+        pid = int(json.loads(endpoint.read_text(encoding="utf-8")).get("pid", 0))
+        end = time.time() + 10  # a runtime that was just told to stop may still be on its way out
+        while pid not in (0, 1, os.getpid()) and pid_alive(pid) and time.time() < end:
+            time.sleep(0.05)
+        if pid not in (0, 1, os.getpid()) and pid_alive(pid):
+            left.append(f"runtime {pid}")
+    records = driver_home / "mounts.json"
+    if records.exists():
+        for record in json.loads(records.read_text(encoding="utf-8")).get("mounts", []):
+            if os.path.ismount(record.get("path", "")):
+                left.append(f"mount {record['path']}")
+    partial = driver_home / "cache" / "partial"
+    if partial.is_dir():
+        left += [f"partial {path.name}" for path in partial.iterdir() if path.is_file()]
+    assert not left, f"left behind: {left}"

@@ -5992,7 +5992,8 @@
    ],
    "text": "**Fault points** have names in the code. One test kills the process at **every** one and checks: repository sound, no wrong bytes, no lost acknowledged write, next start works.",
    "id": "WP14-c08459",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every named point killed, repository sound, next start works"
   },
   {
    "source": "plan",
@@ -6004,7 +6005,8 @@
    ],
    "text": "**After every test** a shared fixture checks for leftover processes, mounts, leases, partial files, graphics memory and registry entries. No waiting by `sleep`, no automatic retries.",
    "id": "WP14-a909e7",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: shared fixture checks runtimes, mounts and partial files after every Driver test"
   },
   {
    "source": "plan",
@@ -11562,7 +11564,8 @@
    ],
    "text": "Limited-memory machines.",
    "id": "WP14-6f55a6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: 768 MB container, 21.7 GB served, peak 90 MB, no kill"
   },
   {
    "source": "concept",
@@ -12076,6 +12079,28 @@
    "paths": [
     "tests/driver/compatibility",
     "tests/driver/core/test_storage_contract.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-a909e7": {
+   "evidence": "2026-12-25: shared fixture checks runtimes, mounts and partial files after every Driver test",
+   "paths": [
+    "tests/driver/conftest.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-c08459": {
+   "evidence": "2026-12-25: every named point killed, repository sound, next start works",
+   "paths": [
+    "tests/driver/writeback/test_kill.py",
+    "tests/driver/lake/test_lake_kill.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-6f55a6": {
+   "evidence": "2026-12-25: 768 MB container, 21.7 GB served, peak 90 MB, no kill",
+   "paths": [
+    "development/BENCHMARKS-driver.md"
    ],
    "date": "2026-12-25"
   }

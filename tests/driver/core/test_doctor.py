@@ -110,6 +110,7 @@ def test_fix_clears_a_stale_endpoint_and_old_partial_downloads_only(driver_home)
     report = api.doctor(fix=True)
     assert len(report["fixed"]) == 2 and ipc.read_endpoint() is None and not old.exists() and fresh.exists()
     assert api.doctor(fix=True)["fixed"] == []
+    fresh.unlink()
 
 
 def test_the_cli_groups_the_report_by_class_and_passes_the_repository_and_remote(monkeypatch, tmp_path):
