@@ -683,6 +683,8 @@ jobs:
           kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.30.3/manifests/calico.yaml
           kubectl -n kube-system rollout status daemonset/calico-node --timeout=300s
           kubectl wait --for=condition=Ready nodes --all --timeout=300s
+          # The bridge pod resolves a service name, and CoreDNS starts only once the CNI is up.
+          kubectl -n kube-system rollout status deployment/coredns --timeout=300s
 
       - name: Run the live Kubernetes sandbox tests
         env:

@@ -256,6 +256,8 @@ wait_ready "$API/api/ready" || die "engines never became ready again after apply
 
 CODES="$WORK/ratelimit_codes.txt"
 : > "$CODES"
+# The limit counts per clock minute: a burst across the boundary would rightly get two budgets.
+while (( 10#$(date +%S) > 40 )); do sleep 1; done
 declare -a _rl_pids=()
 for i in $(seq 1 20); do
   timeout -k 5 12 curl -s --connect-timeout 5 --max-time 10 -o /dev/null -w '%{http_code}\n' "$API/api/refs" >> "$CODES" &
