@@ -1427,6 +1427,7 @@
    "_hash_file": "excluded:io"
   },
   "av_driver.cache.warm": {
+   "chosen_files": "excluded:tested",
    "pieces_for": "excluded:tested"
   },
   "av_driver.compute.disk": {
@@ -1740,7 +1741,10 @@
   },
   "av_driver.fs.archives": {
    "from_stored": "excluded:tested",
-   "is_archive": "excluded:tested"
+   "is_archive": "excluded:tested",
+   "save": "excluded:tested",
+   "saved": "excluded:tested",
+   "saved_path": "excluded:io"
   },
   "av_driver.fs.checkpoints": {
    "refusal": "excluded:tested",

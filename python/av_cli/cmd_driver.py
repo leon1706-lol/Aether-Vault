@@ -394,7 +394,8 @@ def driver_fs_inspect(path: str, repo: str, ref: str | None) -> None:
 @click.option("--ref", default=None, help="Branch, tag or commit. Default: HEAD of a local folder, main of a registry project.")
 @click.option("--path", "paths", multiple=True, help="Only these files or folders (globs allowed).")
 @click.option("--layer", "layers", multiple=True, help="Only these layers of layered files such as safetensors.")
-def cache_warm_command(repo: str, ref: str | None, paths: tuple, layers: tuple) -> None:
+@click.option("--archives", is_flag=True, help="Also read the member list of .zip and .tar files once, so mounts with --archives open them at once.")
+def cache_warm_command(repo: str, ref: str | None, paths: tuple, layers: tuple, archives: bool) -> None:
     """Download a version's data into the cache ahead of time."""
     from .driver_repo import open_spec
 
@@ -403,7 +404,7 @@ def cache_warm_command(repo: str, ref: str | None, paths: tuple, layers: tuple) 
     def run():
         repository, scope = open_spec(repo)
         try:
-            return api.cache_warm(repository, scope, ref or ("main" if repo.startswith("remote://") else "HEAD"), list(paths), list(layers))
+            return api.cache_warm(repository, scope, ref or ("main" if repo.startswith("remote://") else "HEAD"), list(paths), list(layers), archives)
         finally:
             close = getattr(repository, "close", None)
             if close:
@@ -412,7 +413,8 @@ def cache_warm_command(repo: str, ref: str | None, paths: tuple, layers: tuple) 
     data = _guard(run)
     if not data["ok"]:
         fail(None, "validation", f"{len(data['failed'])} of {data['pieces']} pieces could not be fetched: {data['failed'][0]}")
-    _show(data, "driver cache warm", [f"{data['commit'][:12]}: {data['pieces']} pieces, {data['already_cached']} already cached, {data['fetched']} fetched."])
+    _show(data, "driver cache warm", [f"{data['commit'][:12]}: {data['pieces']} pieces, {data['already_cached']} already cached, {data['fetched']} fetched."]
+          + ([f"{data['indexed_archives']} archive lists kept."] if archives else []) + data["unreadable_archives"])
 
 
 @driver.command("hardware")

@@ -9,7 +9,10 @@ import tarfile
 import zipfile
 
 import pytest
+from click.testing import CliRunner
 
+from av_cli.main import cli
+from av_driver import api
 from av_driver.errors import DriverError
 from av_driver.fs import archives
 from av_driver.fs.manager import MountManager
@@ -239,3 +242,28 @@ def test_a_chunked_archive_gets_a_list_only_when_it_can_be_indexed(tmp_path, mon
     other = tmp_path / "x.bin"
     other.write_bytes(b"x" * 5000)
     assert core._attach_blocklists(tmp_path, other, "d" * 64, 5000, [], chunks) is None
+
+
+def test_warming_keeps_the_member_list_of_older_versions(home, repo):  # noqa: F811
+    """A version committed without stored lists: `cache warm --archives` reads each list once and mounts use it."""
+    (repo / "data.tar").write_bytes(tarred({"d/one.txt": b"first", "two.txt": b"second"}))
+    (repo / "broken.zip").write_bytes(b"not a zip at all")
+    commit_all(repo, "archives", "data.tar", "broken.zip")
+    repository = storage.open_repository(repo)
+    found = api.cache_warm(repository, f"local:{repository.root}", "HEAD", archives=True)
+    assert found["ok"] and found["indexed_archives"] == 1 and len(found["unreadable_archives"]) == 1
+    entry = repository.resolve("HEAD").files["data.tar"]
+    rows = archives.saved(entry.hash)
+    assert [m.parts for m in archives.from_stored(rows)] == [("d", "one.txt"), ("two.txt",)]
+
+    def never(_entry: object, offset: int, length: int) -> bytes:
+        raise AssertionError("the list was read from the archive again")
+
+    kept = archives.Archives(never, lambda e: archives.saved(e.hash))
+    assert kept.index(entry).folders[()] == ["d", "two.txt"]
+    archives.saved_path(entry.hash).write_text("{damaged")
+    assert archives.saved(entry.hash) is None
+    archives.save(entry.hash, kept.index(entry))
+    assert api.cache_clear() and archives.saved(entry.hash) is None
+    out = CliRunner().invoke(cli, ["driver", "cache", "warm", "--repo", str(repo), "--archives", "--path", "data.tar"])
+    assert out.exit_code == 0 and "1 archive lists kept." in out.output, out.output

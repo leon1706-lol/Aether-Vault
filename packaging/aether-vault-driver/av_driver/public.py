@@ -189,9 +189,10 @@ class CacheControl:
     def verify(self) -> dict[str, Any]:
         return api.cache_verify()
 
-    def warm(self, repo: str = ".", ref: str = "HEAD", paths: list[str] | None = None, layers: list[str] | None = None) -> dict[str, Any]:
+    def warm(self, repo: str = ".", ref: str = "HEAD", paths: list[str] | None = None, layers: list[str] | None = None,
+             archives: bool = False) -> dict[str, Any]:
         repository = storage.open_repository(repo)
-        return api.cache_warm(repository, f"local:{repository.root}", ref, paths, layers)
+        return api.cache_warm(repository, f"local:{repository.root}", ref, paths, layers, archives)
 
     def pin(self, name: str, digests: list[str], unpin: bool = False) -> dict[str, Any]:
         return api.cache_pin(name, digests, unpin)

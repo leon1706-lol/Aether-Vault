@@ -21,6 +21,8 @@ from av_driver.core import safemode as safemode_mod
 from av_driver.core import state as state_mod
 from av_driver.core.files import atomic_write_json, driver_home
 from av_driver.cache import warm as warm_mod
+from av_driver.fs import archives as archive_mod
+from av_driver.fs.host import read_entry
 from av_driver.cache.hydrate import source_of
 from av_driver.compute import disk as disk_mod
 from av_driver.compute import pools as pools_mod
@@ -282,6 +284,7 @@ def cache_clear() -> dict[str, Any]:
             if path.is_file():
                 hot_freed += path.stat().st_size if "." not in path.name else 0
                 path.unlink(missing_ok=True)
+        shutil.rmtree(cache.root / "archives", ignore_errors=True)  # lists kept by `cache warm --archives`
         return {"dropped": len(dropped), "freed_bytes": before - cache.used() + hot_freed}
     finally:
         cache.close()
@@ -345,9 +348,11 @@ def cache_priority(digests: list[str], priority: int, repository: Any = None, re
         cache.close()
 
 
-def cache_warm(repository: Any, scope: str, ref: str, paths: list[str] | None = None, layers: list[str] | None = None) -> dict[str, Any]:
+def cache_warm(repository: Any, scope: str, ref: str, paths: list[str] | None = None, layers: list[str] | None = None,
+               archives: bool = False) -> dict[str, Any]:
     """Downloads the pieces of `ref` (all files, or the chosen paths and layers) into the cache. `repository` comes from
-    `av_sdk.storage.open_repository` or `open_remote`; `scope` names who is allowed to read what arrives."""
+    `av_sdk.storage.open_repository` or `open_remote`; `scope` names who is allowed to read what arrives.
+    `archives` also reads the list of members of every chosen archive once and keeps it, for versions that stored none."""
     modules = state_mod.load()["modules"]
     if modules and "cache" not in modules:
         raise DriverError("module_disabled", "the cache module is not enabled, so there is nothing to warm: av driver enable cache")
@@ -368,8 +373,20 @@ def cache_warm(repository: Any, scope: str, ref: str, paths: list[str] | None = 
             except Exception as exc:
                 failed.append(str(exc))
         fetched = len(futures) - len(failed)
+        indexed, unreadable = 0, []
+        if archives and not failed:
+            reader = archive_mod.Archives(lambda entry, offset, length: read_entry(entry, service, None, offset, length))
+            for path, entry in warm_mod.chosen_files(snapshot, paths or ()).items():
+                if not archive_mod.is_archive(path):
+                    continue
+                try:
+                    archive_mod.save(entry.hash, reader.index(entry))
+                    indexed += 1
+                except DriverError as exc:  # one broken archive does not fail the others; it stays a plain file
+                    unreadable.append(str(exc))
         return {"commit": snapshot.commit, "files": len(snapshot.files), "pieces": len(needed), "already_cached": len(cached),
-                "fetched": fetched, "failed": failed, "bytes": sum(needed.values()), "ok": not failed}
+                "fetched": fetched, "failed": failed, "bytes": sum(needed.values()), "ok": not failed,
+                "indexed_archives": indexed, "unreadable_archives": unreadable}
     finally:
         engine.close()
         cache.close()

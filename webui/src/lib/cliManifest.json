@@ -4395,6 +4395,15 @@
      "multiple": true,
      "flag": "--layer",
      "help": "Only these layers of layered files such as safetensors."
+    },
+    {
+     "name": "archives",
+     "kind": "option",
+     "type": "flag",
+     "required": false,
+     "multiple": false,
+     "flag": "--archives",
+     "help": "Also read the member list of .zip and .tar files once, so mounts with --archives open them at once."
     }
    ],
    "destructive": false,

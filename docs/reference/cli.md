@@ -2399,6 +2399,8 @@ Options:
   --ref TEXT    Branch, tag or commit. Default: HEAD of a local folder, main of a registry project.
   --path TEXT   Only these files or folders (globs allowed).
   --layer TEXT  Only these layers of layered files such as safetensors.
+  --archives    Also read the member list of .zip and .tar files once, so mounts with --archives
+                open them at once.
   --help        Show this message and exit.
 ```
 

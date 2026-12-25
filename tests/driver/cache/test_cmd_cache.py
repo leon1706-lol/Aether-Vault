@@ -111,7 +111,7 @@ def test_a_bad_repository_and_a_bad_remote_are_validation_errors(tmp_path):
 
 
 def test_a_failed_piece_fails_the_command(vault, monkeypatch):
-    def broken(repository, scope, ref, paths=None, layers=None):
+    def broken(repository, scope, ref, paths=None, layers=None, archives=False):
         return {"commit": "a" * 64, "files": 1, "pieces": 2, "already_cached": 0, "fetched": 1, "failed": ["boom"], "bytes": 5, "ok": False}
 
     monkeypatch.setattr(api, "cache_warm", broken)

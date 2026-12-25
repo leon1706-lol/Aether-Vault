@@ -4,6 +4,7 @@ the middle."""
 from __future__ import annotations
 
 import io
+import json
 import struct
 import tarfile
 import threading
@@ -11,8 +12,10 @@ import zipfile
 import zlib
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import IO
 
+from av_driver.core.files import atomic_write_json, driver_home
 from av_driver.errors import DriverError
 from av_driver.rules import archive
 from av_sdk.storage import FileEntry
@@ -62,6 +65,24 @@ def from_stored(rows: object) -> list[Member] | None:
             return None
         found.append(Member(parts, start, stored, size, method, crc))
     return found
+
+
+def saved_path(digest: str) -> Path:
+    return driver_home() / "cache" / "archives" / f"{digest}.json"
+
+
+def save(digest: str, index: Index) -> None:
+    """Keeps an index built from the archive itself (`av driver cache warm --archives`), in the form a commit stores it."""
+    rows = [["/".join(m.parts), m.start, m.stored, m.size, m.method, m.crc] for m in index.members.values()]
+    atomic_write_json(saved_path(digest), {"members": rows})
+
+
+def saved(digest: str) -> object:
+    """The rows `save` kept for this archive, unchecked, or None."""
+    try:
+        return json.loads(saved_path(digest).read_bytes())["members"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
 
 
 class _File(io.RawIOBase):

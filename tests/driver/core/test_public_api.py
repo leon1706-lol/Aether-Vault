@@ -122,7 +122,7 @@ def test_warming_reads_a_local_repository(calls, monkeypatch, tmp_path):
 
     monkeypatch.setattr(storage, "open_repository", lambda path: Repository())
     monkeypatch.setattr(api, "cache_warm", lambda *a: {"args": a})
-    assert av_driver.Driver().cache.warm(str(tmp_path), "main", ["a"])["args"][1:] == (f"local:{tmp_path}", "main", ["a"], None)
+    assert av_driver.Driver().cache.warm(str(tmp_path), "main", ["a"])["args"][1:] == (f"local:{tmp_path}", "main", ["a"], None, False)
 
 
 def test_the_async_face_runs_the_same_calls(calls, tmp_path):

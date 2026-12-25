@@ -41,7 +41,7 @@ from av_driver.fs import checkpoints, difftree, layouts, learn, mountpoint, nami
 from av_driver.fs.adapters import Adapter, default_adapter
 from av_driver.fs.adapters.kernel import KernelAdapter
 from av_driver.fs.history import HistoryHost
-from av_driver.fs.archives import Archives
+from av_driver.fs.archives import Archives, saved as saved_index
 from av_driver.fs.host import MountHost, read_entry
 from av_driver.fs.overlay import POINT_EVERY, Overlay, folder_for
 from av_driver.fs.readahead import ReadAhead
@@ -423,7 +423,8 @@ class MountManager:
             opened = host
             host.archives = Archives(
                 lambda entry, offset, length: read_entry(entry, opened.service, opened.ranged, offset, length),
-                lambda entry: opened.ranged.stored_index(entry.hash, entry.size, entry.blocks, "archive") if entry.blocks and opened.ranged else None)
+                lambda entry: (opened.ranged.stored_index(entry.hash, entry.size, entry.blocks, "archive") if entry.blocks and opened.ranged else None)
+                or saved_index(entry.hash))
         record = {"id": mount_id, "path": os.path.abspath(path), "name": spec.get("name"), "labels": spec.get("labels") or [],
                   "repo": repo.get("root") or repo.get("url"), "project": repo.get("project"), "ref": ref,
                   "commit": host.snapshot.commit, "mode": mode, "adapter": adapter.name, "renamed": renamed,
