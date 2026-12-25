@@ -13,6 +13,14 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 328. A file parked by FUSE could be committed on macOS
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** FUSE renames a removed but still open file to `.fuse_hidden…`; editable mounts showed it and `fs commit` would have taken it.
+**Fix:** Such names, unless the commit itself has them, are neither listed nor committed.
+**Verification:** `tests/driver/filesystem/test_overlay.py::test_a_file_parked_by_fuse_is_neither_shown_nor_committed`; the `driver-macos` job.
+
 ### 327. A test key on an unmerged branch failed the secret scan of every pull request
 
 **Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-25)
