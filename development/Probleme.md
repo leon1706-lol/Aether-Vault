@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 338. `df` failed on a data-folder mount
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** A `--source` mount's listing had no length, so asking the folder for its size and free space (`statfs`) returned an error.
+**Fix:** The listing counts its entries.
+**Verification:** `tests/driver/lake`; found in the macOS CI log.
+
+---
+
 ### 337. Block reads ignored the bandwidth limit
 
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)

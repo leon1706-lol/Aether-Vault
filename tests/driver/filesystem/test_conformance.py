@@ -26,6 +26,8 @@ pytestmark = pytest.mark.skipif(not ADAPTERS, reason="needs a filesystem driver 
 
 LONG = "/".join([f"long-folder-{n}-" + "x" * 25 for n in range(3)]) + "/leaf.txt"  # deep, within Windows' classic 260 characters
 NAMES = ["caf\u00e9.txt", "cafe\u0301 decomposed.txt", "cafe\u0301.txt", "\u65e5\u672c\u8a9e.txt", "with space & (brackets).txt", LONG]
+if sys.platform == "darwin":  # both spellings are one file there: the second would overwrite the first before the commit
+    NAMES.remove("cafe\u0301.txt")
 
 
 def av(*args):

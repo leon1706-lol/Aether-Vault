@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import os
 import time
+from types import SimpleNamespace
 from pathlib import Path
 
 import pytest
 
 from av_driver.fs.adapters import default_adapter
+from av_driver.lake.listing import ListingTree
 from av_driver import api
 from av_driver.core import state as state_mod
 from av_driver.errors import DriverError
@@ -70,6 +72,8 @@ def test_a_folder_source_reads_the_listed_version_only(data, mounts):
     assert (point / "a.txt").read_bytes() == b"alpha" and not (point / "new.txt").exists()
     api.refresh(record["id"])
     assert (point / "a.txt").read_bytes() == b"other content" and (point / "new.txt").read_bytes() == b"new"
+    if hasattr(os, "statvfs"):  # what `df` asks
+        assert os.statvfs(point).f_files >= 4
     proof = api.provenance(str(point / "a.txt"))
     assert proof["note"] == "source data, not versioned" and len(proof["sha256"]) == 64
 
@@ -172,3 +176,12 @@ def test_internal_addresses_and_plain_http_credentials_are_refused():
     for bad in ("ftp://x/y", "http://user:pw@example.com/", "s3:///x"):
         with pytest.raises(lake.SourceError):
             lake.open_source(bad, env={})
+
+
+def test_a_listing_knows_how_many_entries_it_has(tmp_path):
+    tree = ListingTree(tmp_path / "listing.sqlite", 0.0)
+    try:
+        tree.fill([SimpleNamespace(path="sub/a.txt", size=1, version="v")], fold_case=False)
+        assert len(tree) == 3  # the root, the folder and the file
+    finally:
+        tree.close()
