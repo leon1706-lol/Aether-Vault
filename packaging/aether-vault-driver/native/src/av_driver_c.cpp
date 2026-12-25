@@ -1,4 +1,4 @@
-// The C ABI of av_driver.h: the runtime's signed, length-prefixed JSON protocol over loopback TCP (core/ipc.py).
+// The C ABI of av_driver.h: the runtime's signed, length-prefixed JSON protocol over its user-only pipe or socket (core/ipc.py).
 // Uses the repository's own SHA-256 (src/sha256.cpp) and the vendored JSON library (src/json.hpp).
 #include <chrono>
 #include <cstdint>
@@ -17,18 +17,22 @@
 #include <vector>
 
 #ifdef _WIN32
-#include <winsock2.h>
-#include <ws2tcpip.h>
-using socket_t = SOCKET;
-static const socket_t NO_SOCKET = INVALID_SOCKET;
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+using link_t = HANDLE;
+static const link_t NO_LINK = INVALID_HANDLE_VALUE;
 #else
-#include <arpa/inet.h>
-#include <netinet/in.h>
 #include <sys/socket.h>
 #include <sys/time.h>
+#include <sys/un.h>
 #include <unistd.h>
-using socket_t = int;
-static const socket_t NO_SOCKET = -1;
+#ifndef MSG_NOSIGNAL
+#define MSG_NOSIGNAL 0  // macOS: a closed socket is ignored through SO_NOSIGPIPE
+#endif
+using link_t = int;
+static const link_t NO_LINK = -1;
 #endif
 
 #include "av_driver.h"
@@ -39,7 +43,7 @@ using nlohmann::json;
 namespace fs = std::filesystem;
 
 struct av_driver {
-    socket_t sock = NO_SOCKET;
+    link_t link = NO_LINK;
     std::string secret;  // raw bytes
     long long counter = 0;
     std::string error;
@@ -74,7 +78,7 @@ fs::path home() {
 #endif
 }
 
-// Where the runtime publishes its port and secret (ipc.run_dir).
+// Where the runtime publishes its address and secret (ipc.run_dir).
 fs::path run_dir() {
     const std::string own = environment("AV_DRIVER_HOME");
     if (!own.empty()) return fs::u8path(own) / "run";
@@ -134,32 +138,98 @@ std::string hmac_hex(const std::string &key, const std::string &message) {
 // The same text as Python's json.dumps(value, sort_keys=True, separators=(",", ":")) for strings, booleans and integers.
 std::string canonical(const json &value) { return value.dump(-1, ' ', true); }
 
-void send_all(socket_t sock, const std::string &data) {
+constexpr unsigned WAIT_SECONDS = 130;
+
+std::string big_endian(uint32_t value) {
+    std::string out;
+    for (int shift = 24; shift >= 0; shift -= 8) out.push_back(static_cast<char>((value >> shift) & 0xff));
+    return out;
+}
+
+uint32_t from_big_endian(const std::string &four) {
+    uint32_t value = 0;
+    for (unsigned char byte : four) value = (value << 8) | byte;
+    return value;
+}
+
+Failure silent() { return {AV_DRIVER_ERR_REQUIRED, "the AV Driver runtime did not answer"}; }
+
+#ifdef _WIN32
+// One read or write on the pipe, given up after WAIT_SECONDS.
+DWORD transfer(link_t link, char *data, DWORD length, bool writing) {
+    OVERLAPPED pending{};
+    pending.hEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+    if (!pending.hEvent) throw silent();
+    const BOOL now = writing ? WriteFile(link, data, length, nullptr, &pending) : ReadFile(link, data, length, nullptr, &pending);
+    DWORD count = 0;
+    bool done = now || GetLastError() == ERROR_IO_PENDING;
+    if (done && WaitForSingleObject(pending.hEvent, WAIT_SECONDS * 1000) != WAIT_OBJECT_0) CancelIoEx(link, &pending);
+    done = done && GetOverlappedResult(link, &pending, &count, TRUE);
+    CloseHandle(pending.hEvent);
+    if (!done || !count) throw silent();
+    return count;
+}
+#endif
+
+void send_all(link_t link, const std::string &data) {
     size_t sent = 0;
     while (sent < data.size()) {
 #ifdef _WIN32
-        const int count = send(sock, data.data() + sent, static_cast<int>(data.size() - sent), 0);
+        sent += transfer(link, const_cast<char *>(data.data()) + sent, static_cast<DWORD>(data.size() - sent), true);
 #else
-        const ssize_t count = send(sock, data.data() + sent, data.size() - sent, MSG_NOSIGNAL);
-#endif
-        if (count <= 0) throw Failure{AV_DRIVER_ERR_REQUIRED, "the AV Driver runtime did not answer"};
+        const ssize_t count = send(link, data.data() + sent, data.size() - sent, MSG_NOSIGNAL);
+        if (count <= 0) throw silent();
         sent += static_cast<size_t>(count);
+#endif
     }
 }
 
-std::string receive(socket_t sock, size_t length) {
+std::string receive(link_t link, size_t length) {
     std::string out(length, '\0');
     size_t got = 0;
     while (got < length) {
 #ifdef _WIN32
-        const int count = recv(sock, &out[got], static_cast<int>(length - got), 0);
+        got += transfer(link, &out[got], static_cast<DWORD>(length - got), false);
 #else
-        const ssize_t count = recv(sock, &out[got], length - got, 0);
-#endif
-        if (count <= 0) throw Failure{AV_DRIVER_ERR_REQUIRED, "the AV Driver runtime did not answer"};
+        const ssize_t count = recv(link, &out[got], length - got, 0);
+        if (count <= 0) throw silent();
         got += static_cast<size_t>(count);
+#endif
     }
     return out;
+}
+
+// The address the runtime published: a pipe of the Driver on this computer, or a socket path.
+link_t open_link(const std::string &address) {
+#ifdef _WIN32
+    if (address.rfind("\\\\.\\pipe\\av-driver-", 0) != 0) throw silent();
+    const std::wstring wide(address.begin(), address.end());  // the name is ASCII
+    for (int attempt = 0; attempt < 100; ++attempt) {
+        const HANDLE pipe = CreateFileW(wide.c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr, OPEN_EXISTING,
+                                        FILE_FLAG_OVERLAPPED | SECURITY_SQOS_PRESENT | SECURITY_IDENTIFICATION, nullptr);
+        if (pipe != INVALID_HANDLE_VALUE) return pipe;
+        if (GetLastError() != ERROR_PIPE_BUSY) break;
+        WaitNamedPipeW(wide.c_str(), 100);
+    }
+    throw silent();
+#else
+    sockaddr_un target{};
+    target.sun_family = AF_UNIX;
+    if (address.size() >= sizeof(target.sun_path)) throw silent();
+    std::memcpy(target.sun_path, address.c_str(), address.size());
+    const int sock = socket(AF_UNIX, SOCK_STREAM, 0);
+    if (sock < 0 || connect(sock, reinterpret_cast<sockaddr *>(&target), sizeof(target)) != 0) {
+        if (sock >= 0) close(sock);
+        throw silent();
+    }
+    const timeval wait{WAIT_SECONDS, 0};
+    setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, &wait, sizeof(wait));
+#ifdef SO_NOSIGPIPE
+    const int on = 1;
+    setsockopt(sock, SOL_SOCKET, SO_NOSIGPIPE, &on, sizeof(on));
+#endif
+    return sock;
+#endif
 }
 
 int exit_code(const std::string &code) {
@@ -188,14 +258,11 @@ json call(av_driver &driver, const std::string &method, const json &asked) {
                           {"nonce", nonce}, {"ts", ts},   {"raw", true},      {"mac", hmac_hex(driver.secret, signed_text)}};
     const std::string body = canonical(request);
     if (body.size() > MAX_FRAME) throw Failure{AV_DRIVER_ERR_VALIDATION, "the request is too large"};
-    const uint32_t length = htonl(static_cast<uint32_t>(body.size()));
-    send_all(driver.sock, std::string(reinterpret_cast<const char *>(&length), 4) + body);
+    send_all(driver.link, big_endian(static_cast<uint32_t>(body.size())) + body);
 
-    uint32_t announced = 0;
-    std::memcpy(&announced, receive(driver.sock, 4).data(), 4);
-    announced = ntohl(announced);
+    const uint32_t announced = from_big_endian(receive(driver.link, 4));
     if (announced > MAX_FRAME) throw Failure{AV_DRIVER_ERR_VALIDATION, "the answer is too large"};
-    const json answer = json::parse(receive(driver.sock, announced));
+    const json answer = json::parse(receive(driver.link, announced));
     const bool ok = answer.at("ok").get<bool>();
     const std::string text = answer.at("text").get<std::string>();
     const std::string expected = hmac_hex(driver.secret, std::to_string(id) + "\n" + (ok ? "1" : "0") + "\n" + text);
@@ -210,12 +277,12 @@ json call(av_driver &driver, const std::string &method, const json &asked) {
     return payload;
 }
 
-void drop(socket_t sock) {
-    if (sock == NO_SOCKET) return;
+void drop(link_t link) {
+    if (link == NO_LINK) return;
 #ifdef _WIN32
-    closesocket(sock);
+    CloseHandle(link);
 #else
-    close(sock);
+    close(link);
 #endif
 }
 
@@ -254,31 +321,15 @@ int av_driver_open(av_driver **out) {
     av_driver *driver = new (std::nothrow) av_driver();
     if (!driver) return AV_DRIVER_ERR_VALIDATION;
     const int code = guarded(open_error, [&] {
-#ifdef _WIN32
-        WSADATA data;
-        WSAStartup(MAKEWORD(2, 2), &data);
-#endif
         const json endpoint = json::parse(read_file(run_dir() / "endpoint.json"));
         if (endpoint.value("protocol", 0) != 1)
             throw Failure{AV_DRIVER_ERR_FORMAT, "the runtime speaks another protocol than this library"};
         std::string secret = read_file(run_dir() / "secret");
         driver->secret = unhex(secret);
-        driver->sock = socket(AF_INET, SOCK_STREAM, 0);
-        sockaddr_in address{};
-        address.sin_family = AF_INET;
-        address.sin_port = htons(static_cast<uint16_t>(endpoint.at("port").get<int>()));
-        address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-        if (driver->sock == NO_SOCKET || connect(driver->sock, reinterpret_cast<sockaddr *>(&address), sizeof(address)) != 0)
-            throw Failure{AV_DRIVER_ERR_REQUIRED, "the AV Driver runtime did not answer"};
-#ifdef _WIN32
-        const DWORD wait = 130000;
-#else
-        const timeval wait{130, 0};
-#endif
-        setsockopt(driver->sock, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char *>(&wait), sizeof(wait));
+        driver->link = open_link(endpoint.at("address").get<std::string>());
     });
     if (code != AV_DRIVER_OK) {
-        drop(driver->sock);
+        drop(driver->link);
         delete driver;
         return code;
     }
@@ -288,7 +339,7 @@ int av_driver_open(av_driver **out) {
 
 void av_driver_close(av_driver *driver) {
     if (!driver) return;
-    drop(driver->sock);
+    drop(driver->link);
     delete driver;
 }
 

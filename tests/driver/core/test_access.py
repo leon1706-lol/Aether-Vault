@@ -109,7 +109,7 @@ def test_the_token_travels_with_the_request_and_methods_for_people_stay_closed(h
 
     methods = {"open": ipc.Method(lambda p: p, agents=True), "closed": ipc.Method(lambda p: p)}
     server = ipc.Server(methods, secret, gate=gate)
-    ipc.write_endpoint(server.port, 1, "1")
+    ipc.write_endpoint(server.address, 1, "1")
     monkeypatch.setattr(ipc, "load_secret", lambda: secret)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:

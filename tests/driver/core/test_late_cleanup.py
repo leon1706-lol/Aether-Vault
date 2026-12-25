@@ -47,7 +47,7 @@ def test_only_the_mounts_of_a_runtime_that_is_gone_are_released(alive, gone):
 def test_the_endpoint_and_lock_of_a_newer_runtime_stay(alive, gone, owner_lives):
     owner = alive if owner_lives else gone
     ipc.run_dir().mkdir(parents=True, exist_ok=True)
-    ipc.write_endpoint(1234, owner, "1.0.0")
+    ipc.write_endpoint("nowhere", owner, "1.0.0")
     runtime.lock_path().write_text(str(owner), encoding="ascii")
     runtime.clear_files()
     assert (ipc.read_endpoint() is not None) is owner_lives and runtime.lock_path().exists() is owner_lives
@@ -55,7 +55,7 @@ def test_the_endpoint_and_lock_of_a_newer_runtime_stay(alive, gone, owner_lives)
 
 def test_a_runtime_clears_its_own_files_when_it_ends():
     ipc.run_dir().mkdir(parents=True, exist_ok=True)
-    ipc.write_endpoint(1234, os.getpid(), "1.0.0")
+    ipc.write_endpoint("nowhere", os.getpid(), "1.0.0")
     runtime.lock_path().write_text("not a number", encoding="ascii")
     runtime.clear_files()
     assert ipc.read_endpoint() is None and not runtime.lock_path().exists()

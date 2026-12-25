@@ -249,7 +249,7 @@ def test_an_answer_that_refuses_the_signature_is_reported_as_such(monkeypatch, d
     secret = b"s" * 32
     monkeypatch.setattr(ipc, "load_secret", lambda: secret)
     server = ipc.Server({"x": ipc.Method(lambda p: p)}, b"another secret, so every request fails")
-    ipc.write_endpoint(server.port, 1, "1")
+    ipc.write_endpoint(server.address, 1, "1")
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         with pytest.raises(DriverError) as caught, ipc.Client() as client:

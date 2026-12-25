@@ -31,7 +31,7 @@ def build(out: Path) -> dict[str, Path]:
                                   extra_postargs=flags)
     made = {}
     for name, main in (("mount", c_object), ("status", cpp_object)):
-        compiler.link_executable(main, name, output_dir=str(out), libraries=["av_driver"] + (["ws2_32"] if windows else []),
+        compiler.link_executable(main, name, output_dir=str(out), libraries=["av_driver"],
                                  library_dirs=[str(out)], target_lang="c++")
         made[name] = out / compiler.executable_filename(name)
     return made

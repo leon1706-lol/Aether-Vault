@@ -621,3 +621,9 @@ def test_refresh_edges():
 
     assert refresh.to_fetch(["a"], ["b", "a", "b", "c"]) == ["b", "c"]
     assert refresh.to_fetch([], []) == [] and refresh.to_fetch(["a"], ["a", "a"]) == []
+
+
+def test_an_arming_of_the_compiled_read_path_is_over_exactly_at_its_time():
+    from av_driver.rules import fastpath
+
+    assert fastpath.expired(fastpath.SECONDS) and not fastpath.expired(fastpath.SECONDS - 0.001)

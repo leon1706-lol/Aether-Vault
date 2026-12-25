@@ -54,10 +54,10 @@ def test_the_lite_version_range(lite, fits):
 def test_a_newer_runtime_than_the_installed_driver_asks_for_a_restart():
     api.enable()
     ipc.load_secret(create=True)
-    ipc.write_endpoint(1, os.getpid(), "0.9.0")
+    ipc.write_endpoint("nowhere", os.getpid(), "0.9.0")
     row = by_name(api.doctor())["runtime"]
     assert not row["ok"] and row["fix"] == "av driver restart"
-    ipc.write_endpoint(1, os.getpid(), "1.0.0")
+    ipc.write_endpoint("nowhere", os.getpid(), "1.0.0")
     assert by_name(api.doctor())["runtime"]["ok"]
 
 
@@ -96,7 +96,7 @@ def test_cache_checks_report_disk_and_damaged_entries(driver_home):
 def test_fix_clears_a_stale_endpoint_and_old_partial_downloads_only(driver_home):
     api.enable()
     ipc.load_secret(create=True)
-    ipc.write_endpoint(1, 2**22, "1.0.0")  # nobody lives there
+    ipc.write_endpoint("nowhere", 2**22, "1.0.0")  # nobody lives there
     partial = driver_home / "cache" / "partial"
     partial.mkdir(parents=True)
     old, fresh = partial / "old", partial / "fresh"

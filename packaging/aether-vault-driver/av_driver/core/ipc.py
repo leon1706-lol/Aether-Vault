@@ -1,8 +1,9 @@
-"""The runtime's wire protocol: length-prefixed JSON frames (the daemon's framing) over loopback TCP, every request
+"""The runtime's wire protocol: length-prefixed JSON frames (the daemon's framing) over a user-only socket or pipe
+(`transport`), every request
 authenticated with a MAC over method, parameters, nonce and time, and every answer too (Lean model: `DriverIpcAuth`).
 
-The secret lives in a file only the user can read; the runtime listens on 127.0.0.1 only. A process of another user cannot
-make a valid request, and a process that is not the runtime cannot make a believable answer."""
+The secret lives in a file only the user can read. A process of another user cannot open the socket or pipe, could not make
+a valid request if it did, and a process that is not the runtime cannot make a believable answer."""
 from __future__ import annotations
 
 import hashlib
@@ -10,8 +11,6 @@ import hmac
 import json
 import os
 import secrets
-import socket
-import socketserver
 import threading
 import time
 from pathlib import Path
@@ -19,6 +18,7 @@ from typing import Any, Callable
 
 from av_sdk.storage import StorageError, frame_decode, frame_encode, user_runtime_dir
 
+from av_driver.core import transport
 from av_driver.core.files import atomic_write_json, driver_home
 from av_driver.errors import TABLE, DriverError
 from av_driver.rules import ipcauth
@@ -75,20 +75,26 @@ class Method:
         self.handler, self.timeout, self.agents = handler, timeout, agents
 
 
-class Server(socketserver.ThreadingTCPServer):
-    allow_reuse_address = True
-    daemon_threads = True
-
+class Server:
     def __init__(self, methods: dict[str, Method], secret: bytes, on_activity: Callable[[], None] = lambda: None,
                  gate: Gate | None = None) -> None:
-        super().__init__(("127.0.0.1", 0), _Handler)
         self.methods, self.secret, self.on_activity, self.gate = methods, secret, on_activity, gate
         self.seen: ipcauth.Seen = []
         self.seen_lock = threading.Lock()
+        self.listener = transport.Listener(run_dir(), lambda stream: _Connection(self, stream).handle())
 
     @property
-    def port(self) -> int:
-        return int(self.server_address[1])
+    def address(self) -> str:
+        return str(self.listener.address)
+
+    def serve_forever(self, poll_interval: float = 0.2) -> None:
+        self.listener.serve_forever(poll_interval=poll_interval)
+
+    def shutdown(self) -> None:
+        self.listener.shutdown()
+
+    def server_close(self) -> None:
+        self.listener.server_close()
 
     def authorize(self, request: dict[str, Any]) -> str:
         """The verdict of the proven rule for one request; the nonce memory is updated atomically."""
@@ -105,8 +111,9 @@ class Server(socketserver.ThreadingTCPServer):
         return verdict
 
 
-class _Handler(socketserver.BaseRequestHandler):
-    server: Server
+class _Connection:
+    def __init__(self, server: Server, stream: Any) -> None:
+        self.server, self.request = server, stream
 
     def handle(self) -> None:
         self.request.settimeout(CONNECTION_IDLE)
@@ -166,8 +173,8 @@ class _Handler(socketserver.BaseRequestHandler):
         return answer
 
 
-def write_endpoint(port: int, pid: int, version: str) -> None:
-    atomic_write_json(run_dir() / "endpoint.json", {"version": 1, "protocol": PROTOCOL, "port": port, "pid": pid, "driver": version, "started": time.time()})
+def write_endpoint(address: str, pid: int, version: str) -> None:
+    atomic_write_json(run_dir() / "endpoint.json", {"version": 1, "protocol": PROTOCOL, "address": address, "pid": pid, "driver": version, "started": time.time()})
 
 
 def read_endpoint() -> dict[str, Any] | None:
@@ -175,7 +182,7 @@ def read_endpoint() -> dict[str, Any] | None:
         data = json.loads((run_dir() / "endpoint.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    return data if isinstance(data, dict) and isinstance(data.get("port"), int) else None
+    return data if isinstance(data, dict) and isinstance(data.get("address"), str) else None
 
 
 class Client:
@@ -189,10 +196,9 @@ class Client:
             raise DriverError("format_unsupported", f"the runtime speaks protocol {endpoint.get('protocol')}; this client speaks {PROTOCOL}")
         self.secret = load_secret()
         try:
-            self.sock = socket.create_connection(("127.0.0.1", endpoint["port"]), timeout=timeout)
+            self.sock = transport.connect(endpoint["address"], timeout)
         except OSError as error:
             raise DriverError("driver_required", f"the AV Driver runtime did not answer: {error}") from error
-        self.sock.settimeout(timeout)
         self.counter = 0
 
     def close(self) -> None:
@@ -229,7 +235,7 @@ class Client:
         payload = answer.get("result") if answer.get("ok") else answer.get("error")
         expected = sign_answer(self.secret, self.counter, bool(answer.get("ok")), payload)
         if answer.get("id") != self.counter or not hmac.compare_digest(str(answer.get("mac", "")), expected):
-            raise DriverError("auth_failed", "the answer on the runtime's port did not carry a valid signature; it is not the AV Driver runtime")
+            raise DriverError("auth_failed", "the answer of the runtime did not carry a valid signature; it is not the AV Driver runtime")
         if not answer["ok"]:
             failure = payload if isinstance(payload, dict) else {}
             reason = str(failure.get("reason", ""))

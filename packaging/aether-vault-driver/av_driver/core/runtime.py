@@ -308,7 +308,7 @@ class Runtime:
             secret = ipc.load_secret(create=True)
             self.server = ipc.Server(self.methods(), secret, self.touch, self.gate)
             threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.2}, daemon=True).start()
-            ipc.write_endpoint(self.server.port, os.getpid(), driver_version())
+            ipc.write_endpoint(self.server.address, os.getpid(), driver_version())
             drop_old_beats()
             self.heart = threading.Thread(target=self.beats.run, args=(self.stop,), daemon=True)
             self.heart.start()

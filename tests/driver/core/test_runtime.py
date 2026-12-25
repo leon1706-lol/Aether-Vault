@@ -1,10 +1,10 @@
 """The runtime and its wire protocol, with real sockets and one real process."""
 from __future__ import annotations
 
+import contextlib
 import hmac
 import json
 import os
-import socket
 import subprocess
 import sys
 import threading
@@ -13,7 +13,7 @@ import time
 import pytest
 
 from av_driver import api
-from av_driver.core import ipc, runtime, state
+from av_driver.core import ipc, runtime, state, transport
 from av_driver.errors import DriverError
 
 
@@ -32,10 +32,26 @@ def serve(rt: "runtime.Runtime"):
     return thread
 
 
-def raw_request(port, **fields):
-    with socket.create_connection(("127.0.0.1", port), timeout=5) as sock:
-        sock.sendall(ipc.frame_encode(fields))
-        return ipc.frame_decode(lambda n: sock.recv(n))
+def raw_request(address, **fields):
+    link = transport.connect(address, 5)
+    try:
+        link.sendall(ipc.frame_encode(fields))
+        return ipc.frame_decode(lambda n: link.recv(n))
+    finally:
+        link.close()
+
+
+@contextlib.contextmanager
+def stand_in(answer):
+    """Something else listening where the runtime would: `answer` gets each connection."""
+    listener = transport.Listener(ipc.run_dir(), answer)
+    thread = threading.Thread(target=listener.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield listener.address
+    finally:
+        listener.shutdown()
+        listener.server_close()
 
 
 def test_a_runtime_answers_authenticated_calls_and_stops_when_asked(monkeypatch):
@@ -65,22 +81,22 @@ def test_requests_without_a_valid_mac_nonce_or_time_are_refused():
     rt = runtime.Runtime()
     thread = serve(rt)
     try:
-        port = ipc.read_endpoint()["port"]
+        address = ipc.read_endpoint()["address"]
         secret = ipc.load_secret()
         now = int(time.time())
         good = {"v": 1, "id": 1, "method": "ping", "params": {}, "nonce": 7, "ts": now, "mac": ipc.sign_request(secret, "ping", {}, 7, now)}
-        assert raw_request(port, **good)["ok"] is True
-        replay = raw_request(port, **good)
+        assert raw_request(address, **good)["ok"] is True
+        replay = raw_request(address, **good)
         assert replay["ok"] is False and replay["error"]["reason"] == "replay"
         stale = {**good, "nonce": 8, "ts": now - 500}
         stale["mac"] = ipc.sign_request(secret, "ping", {}, 8, now - 500)
-        assert raw_request(port, **stale)["error"]["reason"] == "stale"
+        assert raw_request(address, **stale)["error"]["reason"] == "stale"
         forged = {**good, "nonce": 9, "mac": "0" * 64}
-        assert raw_request(port, **forged)["error"]["reason"] == "bad_mac"
+        assert raw_request(address, **forged)["error"]["reason"] == "bad_mac"
         for broken in ({"id": 3}, {"id": "x", "method": 5, "params": {}, "nonce": 1, "ts": 1, "mac": "a"},
                        {"id": 4, "method": "ping", "params": [], "nonce": "z", "ts": 1, "mac": "a"}):
-            assert raw_request(port, **broken)["error"]["reason"] == "bad_mac"
-        answer = raw_request(port, **forged)
+            assert raw_request(address, **broken)["error"]["reason"] == "bad_mac"
+        answer = raw_request(address, **forged)
         assert answer["mac"] == ipc.sign_answer(secret, 1, False, answer["error"])
     finally:
         rt.request_stop("test")
@@ -93,11 +109,11 @@ def test_a_full_nonce_memory_refuses_instead_of_forgetting(monkeypatch):
     rt = runtime.Runtime()
     thread = serve(rt)
     try:
-        port, secret, now = ipc.read_endpoint()["port"], ipc.load_secret(), int(time.time())
+        address, secret, now = ipc.read_endpoint()["address"], ipc.load_secret(), int(time.time())
         verdicts = []
         for nonce in (1, 2, 3):
             request = {"v": 1, "id": nonce, "method": "ping", "params": {}, "nonce": nonce, "ts": now, "mac": ipc.sign_request(secret, "ping", {}, nonce, now)}
-            answer = raw_request(port, **request)
+            answer = raw_request(address, **request)
             verdicts.append("ok" if answer["ok"] else answer["error"]["reason"])
         assert verdicts == ["ok", "ok", "busy"]
     finally:
@@ -108,23 +124,16 @@ def test_a_full_nonce_memory_refuses_instead_of_forgetting(monkeypatch):
 def test_a_client_refuses_an_answer_that_is_not_signed_by_the_runtime(driver_home):
     api.enable()
     secret = ipc.load_secret(create=True)
-    listener = socket.socket()
-    listener.bind(("127.0.0.1", 0))
-    listener.listen(1)
-    ipc.write_endpoint(listener.getsockname()[1], os.getpid(), "1.0.0")
-
-    def impostor():
-        conn, _ = listener.accept()
+    def impostor(conn):
         request = ipc.frame_decode(lambda n: conn.recv(n))
         conn.sendall(ipc.frame_encode({"ok": True, "id": request["id"], "result": {"pong": True}, "mac": "f" * 64}))
-        conn.close()
 
-    threading.Thread(target=impostor, daemon=True).start()
-    with ipc.Client() as client:
-        with pytest.raises(DriverError, match="not the AV Driver runtime") as caught:
-            client.call("ping")
+    with stand_in(impostor) as address:
+        ipc.write_endpoint(address, os.getpid(), "1.0.0")
+        with ipc.Client() as client:
+            with pytest.raises(DriverError, match="not the AV Driver runtime") as caught:
+                client.call("ping")
     assert caught.value.exit_code == 12 and secret
-    listener.close()
 
 
 def test_a_dead_or_foreign_endpoint_is_reported_clearly(driver_home):
@@ -134,30 +143,21 @@ def test_a_dead_or_foreign_endpoint_is_reported_clearly(driver_home):
         ipc.load_secret()
     api.enable()
     ipc.load_secret(create=True)
-    ipc.write_endpoint(1, 2**22, "1.0.0")
+    ipc.write_endpoint("nowhere", 2**22, "1.0.0")
     assert runtime.running() is None
     assert api.stop()["was_running"] is False and ipc.read_endpoint() is None
-    (ipc.run_dir() / "endpoint.json").write_text(json.dumps({"port": 1, "protocol": 99, "pid": os.getpid()}))
+    (ipc.run_dir() / "endpoint.json").write_text(json.dumps({"address": "nowhere", "protocol": 99, "pid": os.getpid()}))
     with pytest.raises(DriverError, match="protocol 99"):
         ipc.Client()
     (ipc.run_dir() / "endpoint.json").write_text("{broken")
     assert ipc.read_endpoint() is None
-    (ipc.run_dir() / "endpoint.json").write_text(json.dumps({"port": 9, "protocol": 1, "pid": os.getpid()}))
+    ipc.write_endpoint("nowhere", os.getpid(), "1.0.0")
     with pytest.raises(DriverError, match="did not answer"):
         ipc.Client(timeout=1)
-    listener = socket.socket()
-    listener.bind(("127.0.0.1", 0))
-    listener.listen(1)
-    (ipc.run_dir() / "endpoint.json").write_text(json.dumps({"port": listener.getsockname()[1], "protocol": 1, "pid": os.getpid()}))
-    def read_then_close():
-        conn = listener.accept()[0]
-        conn.recv(65536)
-        conn.close()
-
-    threading.Thread(target=read_then_close, daemon=True).start()
-    with pytest.raises(DriverError, match="did not answer"):
-        ipc.Client(timeout=2).call("ping")
-    listener.close()
+    with stand_in(lambda conn: conn.recv(65536)) as address:  # reads, says nothing and hangs up
+        ipc.write_endpoint(address, os.getpid(), "1.0.0")
+        with pytest.raises(DriverError, match="did not answer"):
+            ipc.Client(timeout=2).call("ping")
 
 
 def test_the_runtime_ends_by_itself_when_idle_and_when_switched_off(idle):
@@ -214,7 +214,7 @@ def test_ensure_runtime_gives_up_when_the_runtime_does_not_come_up(monkeypatch):
 def test_ensure_runtime_keeps_waiting_while_the_endpoint_exists_but_does_not_answer(monkeypatch):
     api.enable()
     ipc.load_secret(create=True)
-    ipc.write_endpoint(1, os.getpid(), "1.0.0")
+    ipc.write_endpoint("nowhere", os.getpid(), "1.0.0")
     with pytest.raises(DriverError, match="did not start"):
         runtime.ensure_runtime(wait=0.4)
 
@@ -313,15 +313,13 @@ def test_handlers_turn_errors_into_signed_answers_and_a_lost_peer_ends_the_conne
         answers = []
         for nonce, name in ((1, "bad"), (2, "crash")):
             request = {"id": nonce, "method": name, "params": {}, "nonce": nonce, "ts": now, "mac": ipc.sign_request(secret, name, {}, nonce, now)}
-            answers.append(ipc._Handler.__new__(ipc._Handler))
-            answers[-1].server = server
-            answers[-1].request = None
+            answers.append(ipc._Connection(server, None))
             result = answers[-1]._answer(request)
             assert result["ok"] is False and result["mac"] == ipc.sign_answer(secret, nonce, False, result["error"])
             answers[-1] = result
         assert answers[0]["error"]["code"] == "integrity_failed" and answers[1]["error"]["reason"] == "internal"
         conn = FakeConnection(ipc.frame_encode({"id": 1, "method": "ping", "params": {}, "nonce": 9, "ts": now, "mac": "0" * 64}))
-        ipc._Handler(conn, ("127.0.0.1", 1), server)  # returns because sending fails
+        ipc._Connection(server, conn).handle()  # returns because sending fails
     finally:
         server.server_close()
 
@@ -330,8 +328,8 @@ def test_a_shutdown_without_a_server_or_files_is_harmless_and_stop_survives_a_si
     runtime.Runtime().shutdown()
     api.enable()
     ipc.load_secret(create=True)
-    ipc.write_endpoint(1, os.getpid(), "1.0.0")
-    monkeypatch.setattr(ipc.socket, "create_connection", lambda *a, **k: (_ for _ in ()).throw(OSError("refused")))
+    ipc.write_endpoint("nowhere", os.getpid(), "1.0.0")
+    monkeypatch.setattr(ipc.transport, "connect", lambda *a, **k: (_ for _ in ()).throw(OSError("refused")))
     assert runtime.stop_runtime(wait=0.2) is True  # the pid is this process, which never ends: the wait times out
 
 

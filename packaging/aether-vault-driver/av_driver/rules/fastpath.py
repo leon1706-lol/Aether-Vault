@@ -28,8 +28,6 @@ def expired(age: float) -> bool:
 def covered(pieces: Sequence[tuple[int, int]], size: int, offset: int, length: int) -> list[tuple[int, int, int]] | None:
     """For armed pieces `(start, length)`, sorted and not overlapping: the `(piece, position in it, bytes)` that make up the
     read, cut at the end of the file, or None when a byte of it is in no armed piece."""
-    if offset >= size:
-        return []
     end = offset + min(length, size - offset)
     out: list[tuple[int, int, int]] = []
     for index, (start, count) in enumerate(pieces):
