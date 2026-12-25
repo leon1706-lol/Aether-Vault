@@ -13,6 +13,30 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 326. Other users of a Linux machine could read the Driver's cache
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** The Driver folder and its cache were created with the default umask, so with a 755 home folder another user could read cached objects.
+**Fix:** Both are created (and reset) to 0700.
+**Verification:** `tests/driver/security/test_two_users.py` runs a second user in a Linux container: reading, listing and connecting are refused.
+
+### 325. Registry export lost the checksum lists of large files
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** `av registry export` collected pieces only, so a restored registry could no longer serve ranges of large files.
+**Fix:** The lists a commit names are exported too; one the registry does not have is skipped.
+**Verification:** `tests/test_blocklist.py::test_an_export_takes_the_checksum_lists_along`.
+
+### 324. A replaced ctypes callback was freed while FUSE still called it
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** Swapping an entry of the Linux operations table dropped the only reference to the old Python callback, which the new one still called (use after free; a hang in tests).
+**Fix:** The adapter keeps every replaced callback alive with the table.
+**Verification:** `tests/driver/filesystem/test_passthrough.py` collects garbage and checks the callback survives; the Linux mount suite passes with passthrough on.
+
 ### 323. Case-only renames and `fs commit --allow-open` failed in editable folders
 **Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-25)
 

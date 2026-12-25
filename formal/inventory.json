@@ -1543,6 +1543,7 @@
   "av_driver.core.files": {
    "atomic_write_json": "excluded:io",
    "driver_home": "excluded:io",
+   "make_private": "excluded:io",
    "read_versioned": "excluded:io"
   },
   "av_driver.core.ipc": {

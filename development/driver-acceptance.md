@@ -13,7 +13,7 @@ they start with another folder. "Partly" names what is not proven.
 | Snapshot consistency | `filesystem/test_conformance.py`, Lean `DriverPinned` | Passes |
 | Integrity | `cache/test_ranged.py`, `cache/test_trace.py`, Lean `DriverServe`, `DriverBlocks`, `DriverFailClosed`, soak damage action | Passes |
 | Filesystem semantics | `filesystem/test_conformance.py`, `test_windows_mount.py`, `test_linux_mount.py` | Passes on Linux and Windows |
-| Cache | `cache/test_store.py`, `cache/test_concurrency.py`, `core/test_isolation.py` | Partly: two operating-system users are not tested |
+| Cache | `cache/test_store.py`, `cache/test_concurrency.py`, `core/test_isolation.py`, `security/test_two_users.py` | Passes on Windows and Linux; a second Linux user is refused |
 | I/O bounds | `io/test_engine_property.py`, Lean `DriverScheduler` | Passes |
 | Remote access | `io/test_transfers_aio.py`, `lake/test_http.py` | Passes against the fault server |
 | Security | `core/test_access.py`, `security/test_damaged_state.py`, `filesystem/test_naming.py`, fuzz targets in `fuzz/targets.py` | Partly: cross-user and kernel paths are tested in VMs or not at all |

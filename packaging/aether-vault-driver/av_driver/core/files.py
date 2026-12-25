@@ -1,6 +1,7 @@
 """Small durable-file helpers. The Driver owns its folder and never writes to a repository's `.av`."""
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import tempfile
@@ -16,8 +17,20 @@ def driver_home() -> Path:
     return Path(override) if override else Path.home() / ".aether-vault" / "driver"
 
 
+def make_private(folder: Path) -> None:
+    """Creates the folder for its owner alone. Cached objects, overlays, logs and records lie below, and a home folder is
+    often readable by other users of a Linux machine. On Windows the user profile is closed to them already."""
+    folder.mkdir(parents=True, exist_ok=True)
+    if os.name != "nt":
+        with contextlib.suppress(OSError):  # somebody else's folder (a shared location): its owner decides
+            os.chmod(folder, 0o700)
+
+
 def atomic_write_json(path: Path, data: Any) -> None:
     """Write beside the target, flush to disk, then rename over it: a crash leaves the old file or the new one."""
+    home = driver_home()
+    if home == path.parent or home in path.parent.parents:
+        make_private(home)
     path.parent.mkdir(parents=True, exist_ok=True)
     handle, tmp = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=path.parent)
     try:

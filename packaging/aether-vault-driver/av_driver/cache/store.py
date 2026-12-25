@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from av_driver.core import trace
+from av_driver.core.files import make_private
 from av_driver.errors import DriverError
 from av_driver.rules import cacheindex, eviction, grants, protect, verifylevel
 
@@ -138,7 +139,7 @@ class Cache:
         #: digest -> [last read, reads] not yet in the index: writing on every read cost more than the read itself
         self._touched: dict[str, list[float]] = {}
         self._flushed = clock()
-        self.root.mkdir(parents=True, exist_ok=True)
+        make_private(self.root)
         for sub in ("objects", "partial", "quarantine"):
             (self.root / sub).mkdir(exist_ok=True)
         self._db = _Index(self.root / "index.sqlite", self._lock)
