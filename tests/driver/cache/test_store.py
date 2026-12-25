@@ -1,6 +1,7 @@
 """The object cache: rights, verification, eviction, repair."""
 from __future__ import annotations
 
+import shutil
 import hashlib
 import os
 
@@ -373,3 +374,12 @@ def test_a_local_object_is_copied_where_no_second_name_can_be_made(tmp_path, mon
     stored = cache.adopt_local(source, hashlib.sha256(b"kept on another disk").hexdigest(), "me")
     assert stored.read_bytes() == b"kept on another disk" and source.exists()
     cache.close()
+
+
+def test_a_cache_folder_that_vanishes_is_filled_again(cache, tmp_path):
+    digest = put(cache, tmp_path, b"unplugged" * 10)
+    shutil.rmtree(cache.root / "objects")
+    assert cache.open("a", digest) is None
+    assert put(cache, tmp_path, b"unplugged" * 10) == digest
+    with cache.open("a", digest) as held:
+        assert held.path.read_bytes() == b"unplugged" * 10
