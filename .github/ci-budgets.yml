@@ -7,7 +7,7 @@
 workflows:
   tests.yml:
     test: 42                      # ~35min with branch + subprocess coverage (both matrix legs) + margin
-    test-linux: 12                # estimated
+    test-linux: 18                # observed 10-15min with the Driver's tests
     coverage: 3                   # estimated
     cpp-coverage: 8               # estimated
     flaky-quarantine: 6           # estimated (empty registry today — should be seconds)

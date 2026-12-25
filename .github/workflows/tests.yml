@@ -135,7 +135,7 @@ jobs:
   # deploys containers on), plus the coverage gate and slowest-tests report.
   test-linux:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25  # the Driver's tests run here too: a slow runner took over 15
     strategy:
       fail-fast: false
       matrix:
