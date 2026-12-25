@@ -17,6 +17,7 @@ from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+SECRETS = ROOT / "tests" / "driver" / "container" / "csi_sanity_secrets.yaml"
 
 
 def registry(repo: Path):
@@ -51,9 +52,6 @@ def main(argv: list[str]) -> int:
     stub = registry(repo)
     commit = stub.branches["main"]
     (base / "parameters.yaml").write_text(json.dumps({"server": stub.url, "commit": commit, "guarantee": "on-demand"}))
-    secret = {"token": "pod-token"}
-    (base / "secrets.yaml").write_text(json.dumps({"CreateVolumeSecret": secret, "NodePublishVolumeSecret": secret,
-                                                   "ControllerValidateVolumeCapabilitiesSecret": secret}))
     plugin = [sys.executable, "-m", "av_driver.container.csi", "--allow-insecure", stub.url]
     sockets = {name: f"unix://{base}/{name}.sock" for name in ("node", "controller")}
     servers = [subprocess.Popen(plugin + ["--endpoint", sockets["node"], "--node-id", "sanity", "--state", str(base / "state")], env=env),
@@ -66,7 +64,7 @@ def main(argv: list[str]) -> int:
                 return 1
             time.sleep(0.1)
         done = subprocess.run([program, f"--csi.endpoint={sockets['node']}", f"--csi.controllerendpoint={sockets['controller']}",
-                               f"--csi.testvolumeparameters={base / 'parameters.yaml'}", f"--csi.secrets={base / 'secrets.yaml'}",
+                               f"--csi.testvolumeparameters={base / 'parameters.yaml'}", f"--csi.secrets={SECRETS}",
                                f"--csi.mountdir={base / 'mount'}", f"--csi.stagingdir={base / 'staging'}", "--ginkgo.no-color",
                                "--ginkgo.succinct", *argv], env=env, check=False, timeout=600)
         return done.returncode
