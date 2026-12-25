@@ -35,6 +35,8 @@ def _amd(torch: Any) -> bool:
 def load(path: str | Path, device: str = "cuda:0", names: list[str] | None = None) -> dict[str, Any]:
     """name -> PyTorch tensor. Falls back to `load_safetensors`, with a warning, when direct access is not available."""
     why = available()
+    if not why and device.startswith("hip") and not _amd(loader._torch()):
+        why = "this PyTorch is not built for AMD cards"
     if why or device.partition(":")[0] not in ("cuda", "hip"):
         warnings.warn(f"loading the normal way: {why or 'only graphics cards read directly'}", stacklevel=2)
         return loader.load_safetensors(path, device, names)

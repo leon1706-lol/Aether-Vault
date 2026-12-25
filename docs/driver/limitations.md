@@ -1,6 +1,6 @@
 # Limitations
 
-- macOS mounts are a preview; AMD graphics cards are untested; the Windows filter driver is not released.
+- macOS mounts are a preview; AMD loading has only run on the built-in Radeon of one Ryzen processor, never on an add-in card; the Windows filter driver is not released.
 - The kernel module is for Linux only, and there is no macOS kernel part.
 - ProjFS mounts are read-only and keep opened files as copies until unmount.
 - Agent rules do not stop a program of your own user from opening a mounted folder.

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import hashlib
 
+import types
+
 import pytest
 
 from av_driver.accel import loader
@@ -40,3 +42,13 @@ def test_an_opened_file_is_a_source(model):
     opened = open_tensors(storage.Snapshot("0" * 64, "", 0.0, {entry.path: entry}), entry.path,
                           lambda digest, size, offset, length: data[offset:offset + length])
     assert list(loader.open_model(opened).tensors) == ["w"]
+
+
+@pytest.mark.parametrize("build,kind,used", [({"cuda": "12.6"}, "cuda", True), ({"cuda": "12.6"}, "hip", False),
+                                             ({"hip": "6.0", "cuda": None}, "hip", True), ({"hip": "6.0"}, "cuda", False),
+                                             ({}, "cuda", False), ({"cuda": "12.6"}, "standin", False)])
+def test_pytorch_is_used_only_for_the_make_of_card_it_was_built_for(monkeypatch, build, kind, used):
+    torch = types.SimpleNamespace(version=types.SimpleNamespace(**build))
+    monkeypatch.setattr(loader, "_torch", lambda: torch)
+    assert (loader.torch_for(kind) is torch) is used
+

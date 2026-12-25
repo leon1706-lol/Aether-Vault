@@ -6,7 +6,7 @@ buffers while earlier ones are copied.
 | Backend | State |
 |---|---|
 | NVIDIA CUDA | Own code against the driver library; no PyTorch or toolkit needed |
-| AMD HIP | Implemented, **not tested on an AMD card** |
+| AMD HIP | Loading run on a Ryzen built-in Radeon (Windows); **no add-in card, kernels not run** |
 | Apple, Intel | Through PyTorch tensors, preview |
 | None | The processor path |
 

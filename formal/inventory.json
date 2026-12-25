@@ -1242,7 +1242,8 @@
    "load_into": "excluded:tested",
    "load_safetensors": "excluded:io",
    "open_model": "excluded:io",
-   "session_for": "excluded:tested"
+   "session_for": "excluded:tested",
+   "torch_for": "excluded:third-party"
   },
   "av_driver.accel.models": {
    "_as_torch": "excluded:third-party",

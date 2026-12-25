@@ -278,7 +278,7 @@ av fs unmount ./data
 | Linux | FUSE; optional GPL-2.0 kernel module | tested |
 | macOS | macFUSE or FUSE-T | preview |
 
-Limits: AMD graphics cards are untested, the Windows filter driver is not released, and agent rules cannot stop a program of
+Limits: AMD loading has only run on a built-in Radeon, the Windows filter driver is not released, and agent rules cannot stop a program of
 your own user from opening a mounted folder. Guide: [`docs/driver/`](docs/driver/index.md).
 
 ---
@@ -2027,7 +2027,7 @@ Show the identity the currently configured registry resolves you as.
 ## Roadmap
 
 - Evaluate whether the shared engine can be licensed more permissively, after the legal review (decides AV Lite's licence long-term).
-- AV Driver: test AMD graphics cards and macOS on real hardware, and sign the Windows filter driver.
+- AV Driver: test add-in AMD graphics cards and macOS on real hardware, and sign the Windows filter driver.
 - Shipped milestones live in the [CHANGELOG](development/CHANGELOG.md) and GitHub Releases.
 - **Enterprise surface** (SSO, SCIM, RBAC, multi-tenancy, audit chain, HA, DR, metrics) is a functional demo of the architecture, not a sold or operated product. Still missing: Terraform/OpenTofu module, a drilled Kubernetes story (the Helm chart is schema-verified only), a hosted offering, and billing.
 

@@ -271,9 +271,20 @@ def load_safetensors(source: Any, device: str = "cuda:0", names: Sequence[str] |
                 raise
 
 
+def torch_for(kind: str) -> Any:
+    """PyTorch, when its tensors live on the same make of card as a session of `kind`, else None. "cuda" in a ROCm build of
+    PyTorch is the AMD card: handing its address to the other runtime crashes the process."""
+    torch = _torch()
+    if torch is None or kind not in ("cuda", "hip"):
+        return None
+    version = getattr(torch, "version", None)
+    built = "hip" if getattr(version, "hip", None) else "cuda" if getattr(version, "cuda", None) else ""
+    return torch if built == kind else None
+
+
 def _load_on_card(session: backend.Session, model: Model, names: list[str], types: list[str], chunk: int, buffers: int,
                   verify: bool, cancelled: Callable[[], bool]) -> dict[str, Any]:
-    torch = _torch() if session.device.kind != "standin" else None
+    torch = torch_for(session.device.kind)
     out: dict[str, Any] = {}
     staged: list[tuple[int, int, str, str]] = []  # (raw address, target address, from, to)
     addresses: list[int] = []
@@ -354,6 +365,8 @@ def load_into(module: Any, source: Any, device: str = "cuda:0", **options: Any) 
         if tuple(value.shape) != model.tensors[name][1]:
             raise DriverError("validation", f"'{name}' has shape {model.tensors[name][1]} in the file and {tuple(value.shape)} in the model")
     loaded = load_safetensors(source, device, **options)
+    if any(isinstance(tensor, dlpack.DeviceTensor) for tensor in loaded.values()) and device.partition(":")[0] != "standin":
+        raise DriverError("validation", f"the PyTorch installed here cannot hold tensors on '{device}'")
     for name, value in state.items():
         value.copy_(loaded[name])
     return sorted(state)

@@ -259,3 +259,22 @@ def test_two_programs_use_one_copy_of_a_model(tmp_path, monkeypatch):
         time.sleep(0.2)
     assert sharing.attach(address, sharing.secret(), session) is None  # the owner ended with its last user
     loader.close_sessions()
+
+
+def test_loading_on_an_amd_card_reads_back_bit_for_bit(tmp_path):
+    """With PyTorch built for NVIDIA installed this once handed an NVIDIA address to the AMD runtime and crashed."""
+    from tests.driver.accel.test_pipeline import TENSORS, model_file
+
+    try:
+        session = loader.session_for("hip:0")
+    except (DriverError, AttributeError, OSError) as error:
+        pytest.skip(f"no AMD card: {error}")
+    expected = model_file(tmp_path / "m.safetensors", TENSORS)
+    got = loader.load_safetensors(tmp_path / "m.safetensors", "hip:0", verify_device=True)
+    held = loader.torch_for("hip")
+    for name, raw in expected.items():
+        tensor = got[name]
+        read = tensor.tobytes() if held is None else tensor.cpu().reshape(-1).view(held.uint8).numpy().tobytes()
+        assert read == raw, name
+    assert session.device.kind == "hip"
+

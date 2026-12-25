@@ -116,6 +116,17 @@ cache's own bookkeeping per read outweighs. The Driver therefore reads files and
 **Checked again 2026-12-25:** reads of pages that are already mapped are far faster (4 KiB on Windows 15 GB/s against
 0.37 GB/s), but the mount-host result above, where each new page faults, is what a program sees. Unchanged.
 
+## Raw limits of this PC (2026-12-25, `av driver hardware --tune`)
+
+Ryzen 9 9950X3D, RTX 5080, PCIe 5.0 x16, Windows 11. These are the ceilings the paths above are compared with.
+
+| What | Measured |
+|---|---|
+| SHA-256, one thread (SHA-NI) | 2.5 GB/s |
+| SHA-256, 8 / 32 threads | 5.0 / 5.2 GB/s |
+| Byte-ungrouping, scalar / SSE2 | 0.68 / 4.4 GB/s |
+| Disk read, 64 KiB requests (page cache) | 2.2 GB/s |
+
 ## Data folders against rclone (2026-12-25, Linux container on this PC)
 
 One 1 GiB file and 2,000 files of 4 KiB in a local folder, mounted read-only; "again" is the median of three repeats.

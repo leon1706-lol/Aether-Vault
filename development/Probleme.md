@@ -13,6 +13,14 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 329. Loading to an AMD card crashed the program when PyTorch was built for NVIDIA
+
+**Severity:** 9/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** A `hip:0` load made its PyTorch tensor on the NVIDIA card and let HIP copy into that address: access violation. The AMD test hid PyTorch, so it never ran this way.
+**Fix:** PyTorch tensors are used only when its build matches the card's make; otherwise the result is a `DeviceTensor`, and `load_into` refuses clearly.
+**Verification:** `test_loading_on_an_amd_card_reads_back_bit_for_bit` on this PC's Radeon with CUDA PyTorch installed, and `test_pytorch_is_used_only_for_the_make_of_card_it_was_built_for`.
+
 ### 328. A file parked by FUSE could be committed on macOS
 
 **Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)

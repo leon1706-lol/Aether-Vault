@@ -362,3 +362,26 @@ def test_the_posix_start_and_liveness_branches(monkeypatch):
     monkeypatch.setattr(runtime.os, "kill", kill)
     assert runtime.pid_alive(5) is True and runtime.pid_alive(111) is False and runtime.pid_alive(222) is True
     assert calls[0] == (5, 0)
+
+
+def test_two_runtimes_started_at_once_leave_exactly_one(driver_home, monkeypatch):
+    monkeypatch.setenv("AV_DRIVER_IDLE_SECONDS", "30")
+    api.enable()
+    started = [subprocess.Popen([sys.executable, "-m", "av_driver.core.runtime"], stdin=subprocess.DEVNULL) for _ in range(4)]
+    try:
+        deadline = time.time() + 30
+        while time.time() < deadline and sum(p.poll() is None for p in started) > 1:
+            time.sleep(0.1)
+        alive = [p for p in started if p.poll() is None]
+        assert len(alive) == 1 and all(p.returncode == 0 for p in started if p not in alive)
+        while time.time() < deadline and runtime.running() is None:
+            time.sleep(0.1)
+        with ipc.Client() as client:
+            assert client.call("ping")["pong"] is True
+    finally:
+        api.stop()
+        for process in started:
+            try:
+                process.wait(20)
+            except subprocess.TimeoutExpired:
+                process.kill()
