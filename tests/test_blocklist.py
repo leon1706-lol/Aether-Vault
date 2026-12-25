@@ -124,6 +124,16 @@ def test_a_large_file_gets_a_list_in_the_cas_and_the_entry(big_repo):
     assert doc["sha256"] == [_sha(data[i:i + MIB]) for i in range(0, len(data), MIB)]
 
 
+def test_a_large_file_below_the_splitting_threshold_gets_a_list_too(big_repo):
+    cfg = core.load_config(big_repo)
+    cfg["lfs_threshold_mb"] = 50
+    core.save_config(big_repo, cfg)
+    (big_repo / "plain.csv").write_bytes(os.urandom(3 * MIB))
+    assert CliRunner().invoke(cli, ["add", "plain.csv"]).exit_code == 0
+    entry = _entry(big_repo, "plain.csv")
+    assert not entry.get("layers") and entry["blocks"]
+
+
 def test_a_small_file_gets_none(big_repo):
     (big_repo / "s.dat").write_bytes(os.urandom(MIB))
     CliRunner().invoke(cli, ["add", "s.dat"])

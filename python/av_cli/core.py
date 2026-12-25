@@ -1956,7 +1956,7 @@ def _compute_stage_result(
     return {
         "rel_path": rel_path, "hash": file_hash, "size": meta["size"],
         "mtime_ns": meta["mtime_ns"], "file_type": file_type, "pointer": None,
-        "layers": [], "chunks": [], "blocks": None,
+        "layers": [], "chunks": [], "blocks": _attach_blocklists(repo_root, fpath, file_hash, meta["size"], [], []),
         "message": f"Staged [{file_type.upper()}] {rel_path}",
     }
 
