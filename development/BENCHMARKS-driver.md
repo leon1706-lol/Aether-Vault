@@ -246,3 +246,15 @@ firm result: a real network between nodes will be slower than loopback.
 | 3 | 1.54 | 0.29 (0) | 0.63 (0) |
 | 4 | 1.63 | 0.40 (0) | 0.70 (0) |
 | 5 | 1.70 | 0.48 (0) | 0.74 (0) |
+
+## Write-back (2026-12-25, this PC, Dokany)
+
+Written into a write-back mount and waited for until the registry had it. The registry is the test suite's, in the same
+process, so no network is in these times. One run, with soak tests running on the machine.
+
+| Written | Into a plain folder | Into the write-back mount | On the registry |
+|---|---|---|---|
+| 200 files of 64 KiB | 0.05 s | 1.50 s | 3.96 s |
+| one file of 64 MiB | 0.05 s | 0.08 s | 0.81 s |
+
+Many small files are slow to write through the mount (about 7 ms each); one large file is not.
