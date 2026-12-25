@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 349. A stranger on the network could keep every peer connection
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** A client certificate is optional for pairing, so a computer without one could send request after request, or a 16 GiB upload that was read to its end, and hold all 8 slots; a malformed list also printed a traceback.
+**Fix:** A caller without a certificate gets one answer and is disconnected without anything more being read; malformed values close the connection quietly.
+**Verification:** Three tests against the real TLS server failed before the change and pass after it.
+
+---
+
 ### 348. Readers of a local repository copied the same piece several times
 
 **Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)

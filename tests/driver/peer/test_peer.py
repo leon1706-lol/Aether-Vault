@@ -6,6 +6,7 @@ import os
 import socket
 import ssl
 import struct
+import time
 import io
 
 import pytest
@@ -339,3 +340,36 @@ def test_commands(vault, listening, monkeypatch):
     assert "Paused" in av("driver", "peer", "list")
     monkeypatch.setattr(host, "public_network", lambda: False)
     assert "192.168.7.7:1" in av("driver", "peer", "pair")
+
+
+def test_a_caller_without_a_certificate_gets_one_answer_and_is_let_go(listening):
+    """Pairing needs one exchange. More than that would let a stranger on the network keep every connection slot."""
+    served = listening
+    with client.Connection(served.address, None, None, 5.0) as link:
+        assert link.call({"op": "ping"}) == {"found": False}
+        with pytest.raises((DriverError, OSError)):
+            link.call({"op": "ping"})
+
+
+def test_an_unwanted_upload_from_a_stranger_is_not_read(listening):
+    served = listening
+    with client.Connection(served.address, None, None, 5.0) as link:
+        link.stream.write(struct.pack(">I", 12) + b'{"op":"put"}')
+        link.socket.settimeout(20)
+        started = time.monotonic()
+        try:
+            link.stream.write(struct.pack(">I", wire.BLOCK) + bytes(wire.BLOCK))  # no end: the server must not wait for one
+            link.stream.flush()
+            assert wire.receive(link.stream) == {"found": False}
+        except (OSError, DriverError):
+            pass  # closed with data unread: some systems reset the connection before the answer is taken
+        assert time.monotonic() - started < 10
+
+
+def test_a_malformed_request_only_loses_its_own_connection(listening, capsys):
+    served = listening
+    paired(served)
+    with client.Connection(served.address, client.my_identity(), None, 5.0) as link:
+        with pytest.raises((DriverError, OSError)):
+            link.call({"op": "have", "digests": 5})
+    assert "Traceback" not in capsys.readouterr().err

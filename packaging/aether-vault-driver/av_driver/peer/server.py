@@ -157,6 +157,13 @@ class PeerServer:
                         shown = secure.getpeercert(binary_form=True)
                         while True:
                             request = wire.receive(stream)
+                            if shown is None:  # a stranger: one answer (pairing needs no more), and nothing else is read
+                                try:
+                                    answer, blocks = outer.service.handle(None, request)
+                                except (DriverError, storage.StorageError):
+                                    answer, blocks = MISSING
+                                wire.send(stream, answer, None if blocks is None else paced(blocks))
+                                break
                             if request.get("op") == "put" and hasattr(outer.service, "receive"):
                                 incoming = wire.blocks(stream, PUT_LIMIT)
                                 answer, blocks = outer.service.receive(shown, request, incoming)
@@ -168,7 +175,7 @@ class PeerServer:
                                 except (DriverError, storage.StorageError):
                                     answer, blocks = MISSING  # "not allowed" looks like "not here"
                             wire.send(stream, answer, None if blocks is None else paced(blocks))
-                except (OSError, ssl.SSLError, DriverError, storage.StorageError, ValueError):
+                except (OSError, ssl.SSLError, DriverError, storage.StorageError, ValueError, TypeError, KeyError):
                     pass  # a hostile or broken peer only loses its own connection
                 finally:
                     slots.release()
