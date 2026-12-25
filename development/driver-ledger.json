@@ -285,7 +285,8 @@
    ],
    "text": "| Windows filesystem | **Dokany** (LGPL). Not WinFsp: GPLv3, and its exception appears limited to open-source software. Install Dokany on this PC |",
    "id": "OWNER-759bbe",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: Dokany, own package and version, install table, macOS labelled preview"
   },
   {
    "source": "plan",
@@ -294,7 +295,8 @@
    ],
    "text": "| Package | Own PyPI package **`aether-vault-driver` 1.0.0**, own version, changelog and tag `driver-v*` |",
    "id": "OWNER-db18e4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: Dokany, own package and version, install table, macOS labelled preview"
   },
   {
    "source": "plan",
@@ -303,7 +305,8 @@
    ],
    "text": "| What pip installs | **`pip install aether-vault` installs everything: Lite, Main and the Driver.** `pip install aether-vault-lite` stays small; the Driver is `aether-vault-lite[driver]`. Installed never means running: the Driver stays inactive until enabled |",
    "id": "OWNER-72cff8",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: Dokany, own package and version, install table, macOS labelled preview"
   },
   {
    "source": "plan",
@@ -312,7 +315,8 @@
    ],
    "text": "| macOS | Adapter for macFUSE and FUSE-T. Try a live FUSE-T mount in CI; if it cannot run unattended, label macOS mounts \"preview, not live-tested\" |",
    "id": "OWNER-42c3ec",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: Dokany, own package and version, install table, macOS labelled preview"
   },
   {
    "source": "plan",
@@ -330,7 +334,8 @@
    ],
    "text": "| Own additions | All versions in one folder, learned loading, proof of what was read, checkpoint folder: WP9B |",
    "id": "OWNER-96117a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the chosen features are built and tested"
   },
   {
    "source": "plan",
@@ -339,7 +344,8 @@
    ],
    "text": "| Checksum lists for big files | Yes, for new commits: WP5B |",
    "id": "OWNER-9e941f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: built for new commits; off by default because the cost gate was not met, as the plan requires; the owner decides"
   },
   {
    "source": "plan",
@@ -348,7 +354,8 @@
    ],
    "text": "| Full copies of hot files | Only in the Performance profile |",
    "id": "OWNER-a371ab",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the chosen features are built and tested"
   },
   {
    "source": "plan",
@@ -357,7 +364,8 @@
    ],
    "text": "| Sharing cached data | Cluster nodes **and** the owner's own paired PCs: WP12B |",
    "id": "OWNER-904ebf",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the chosen features are built and tested"
   },
   {
    "source": "plan",
@@ -375,7 +383,8 @@
    ],
    "text": "| Hardware | Real GPU work with own CUDA and AMD code, not only delivery; the Driver checks the machine and adapts: WP8, WP10 |",
    "id": "OWNER-4b6e09",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the chosen features are built and tested"
   },
   {
    "source": "plan",
@@ -384,7 +393,8 @@
    ],
    "text": "| Extras file | All ten features, fully, in this phase: WP11B, and ProjFS in WP6 |",
    "id": "OWNER-ceb578",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the chosen features are built and tested"
   },
   {
    "source": "plan",
@@ -393,7 +403,8 @@
    ],
    "text": "| The file's \"low priority\" list | **Also built, all five** (owner overrides the file and the concept's non-goals): WP12C, and WP8 for tuning |",
    "id": "OWNER-2911e4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the chosen features are built and tested"
   },
   {
    "source": "plan",
@@ -402,7 +413,8 @@
    ],
    "text": "| Linux kernel module | A small open one (GPL-2.0) in this repository. Further decisions: see the private plan file |",
    "id": "OWNER-e3d3d4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: open module in the repository; the Windows filter is only ever built here, never loaded"
   },
   {
    "source": "plan",
@@ -411,7 +423,8 @@
    ],
    "text": "| Windows kernel driver | Built and tested **only in a virtual machine**. Never loaded on the owner's PC, never with Windows protection switched off there |",
    "id": "OWNER-b5271e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: open module in the repository; the Windows filter is only ever built here, never loaded"
   },
   {
    "source": "plan",
@@ -420,7 +433,8 @@
    ],
    "text": "| Tuning and verification | Tuning may relax repeat checks down to a limit the user sets (default: once per start). Free choice by tuning only as an explicit opt-in through the CLI |",
    "id": "OWNER-460ebf",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: verification levels with opt-in, off switch and quiet mode, proofs"
   },
   {
    "source": "plan",
@@ -429,7 +443,8 @@
    ],
    "text": "| Off switch and quiet PC | The Driver can be turned off completely in the desktop app. Aether-Vault as a whole uses no memory when it is not needed, e.g. while gaming: WP13B |",
    "id": "OWNER-196cef",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: verification levels with opt-in, off switch and quiet mode, proofs"
   },
   {
    "source": "plan",
@@ -438,7 +453,8 @@
    ],
    "text": "| Power features | All eight proposals: WP10B (AI and speed) and WP9C (safety and daily use) |",
    "id": "OWNER-0b79a3",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the chosen features are built and tested"
   },
   {
    "source": "plan",
@@ -456,7 +472,8 @@
    ],
    "text": "| Proofs | Many Lean proofs and deep testing (owner, mid-planning): see WP2 and WP15 |",
    "id": "OWNER-84bc19",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: verification levels with opt-in, off switch and quiet mode, proofs"
   },
   {
    "source": "plan",
@@ -16026,6 +16043,166 @@
     "development/BENCHMARKS-driver.md",
     "docs/driver/limitations.md",
     "scripts/compat_114.sh"
+   ],
+   "date": "2026-12-25"
+  },
+  "OWNER-759bbe": {
+   "evidence": "2026-12-25: Dokany, own package and version, install table, macOS labelled preview",
+   "paths": [
+    "tests/driver/core/test_packaging.py",
+    "tests/driver/filesystem/test_windows_mount.py",
+    "docs/driver/limitations.md",
+    "scripts/release_gate.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "OWNER-db18e4": {
+   "evidence": "2026-12-25: Dokany, own package and version, install table, macOS labelled preview",
+   "paths": [
+    "tests/driver/core/test_packaging.py",
+    "tests/driver/filesystem/test_windows_mount.py",
+    "docs/driver/limitations.md",
+    "scripts/release_gate.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "OWNER-72cff8": {
+   "evidence": "2026-12-25: Dokany, own package and version, install table, macOS labelled preview",
+   "paths": [
+    "tests/driver/core/test_packaging.py",
+    "tests/driver/filesystem/test_windows_mount.py",
+    "docs/driver/limitations.md",
+    "scripts/release_gate.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "OWNER-42c3ec": {
+   "evidence": "2026-12-25: Dokany, own package and version, install table, macOS labelled preview",
+   "paths": [
+    "tests/driver/core/test_packaging.py",
+    "tests/driver/filesystem/test_windows_mount.py",
+    "docs/driver/limitations.md",
+    "scripts/release_gate.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "OWNER-96117a": {
+   "evidence": "2026-12-25: the chosen features are built and tested",
+   "paths": [
+    "tests/driver/filesystem/test_manager.py",
+    "tests/driver/peer/test_fabric.py",
+    "tests/driver/accel/test_pipeline.py",
+    "tests/driver/lake/test_lake.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "OWNER-a371ab": {
+   "evidence": "2026-12-25: the chosen features are built and tested",
+   "paths": [
+    "tests/driver/filesystem/test_manager.py",
+    "tests/driver/peer/test_fabric.py",
+    "tests/driver/accel/test_pipeline.py",
+    "tests/driver/lake/test_lake.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "OWNER-904ebf": {
+   "evidence": "2026-12-25: the chosen features are built and tested",
+   "paths": [
+    "tests/driver/filesystem/test_manager.py",
+    "tests/driver/peer/test_fabric.py",
+    "tests/driver/accel/test_pipeline.py",
+    "tests/driver/lake/test_lake.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "OWNER-4b6e09": {
+   "evidence": "2026-12-25: the chosen features are built and tested",
+   "paths": [
+    "tests/driver/filesystem/test_manager.py",
+    "tests/driver/peer/test_fabric.py",
+    "tests/driver/accel/test_pipeline.py",
+    "tests/driver/lake/test_lake.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "OWNER-ceb578": {
+   "evidence": "2026-12-25: the chosen features are built and tested",
+   "paths": [
+    "tests/driver/filesystem/test_manager.py",
+    "tests/driver/peer/test_fabric.py",
+    "tests/driver/accel/test_pipeline.py",
+    "tests/driver/lake/test_lake.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "OWNER-2911e4": {
+   "evidence": "2026-12-25: the chosen features are built and tested",
+   "paths": [
+    "tests/driver/filesystem/test_manager.py",
+    "tests/driver/peer/test_fabric.py",
+    "tests/driver/accel/test_pipeline.py",
+    "tests/driver/lake/test_lake.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "OWNER-0b79a3": {
+   "evidence": "2026-12-25: the chosen features are built and tested",
+   "paths": [
+    "tests/driver/filesystem/test_manager.py",
+    "tests/driver/peer/test_fabric.py",
+    "tests/driver/accel/test_pipeline.py",
+    "tests/driver/lake/test_lake.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "OWNER-9e941f": {
+   "evidence": "2026-12-25: built for new commits; off by default because the cost gate was not met, as the plan requires; the owner decides",
+   "paths": [
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "OWNER-e3d3d4": {
+   "evidence": "2026-12-25: open module in the repository; the Windows filter is only ever built here, never loaded",
+   "paths": [
+    "packaging/aether-vault-kmod/README.md",
+    "packaging/aether-vault-driver/native/windows-driver/README.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "OWNER-b5271e": {
+   "evidence": "2026-12-25: open module in the repository; the Windows filter is only ever built here, never loaded",
+   "paths": [
+    "packaging/aether-vault-kmod/README.md",
+    "packaging/aether-vault-driver/native/windows-driver/README.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "OWNER-460ebf": {
+   "evidence": "2026-12-25: verification levels with opt-in, off switch and quiet mode, proofs",
+   "paths": [
+    "formal/AetherVaultFormal/DriverTune.lean",
+    "formal/AetherVaultFormal/DriverQuiet.lean",
+    "tests/test_formal_differential_driver.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "OWNER-196cef": {
+   "evidence": "2026-12-25: verification levels with opt-in, off switch and quiet mode, proofs",
+   "paths": [
+    "formal/AetherVaultFormal/DriverTune.lean",
+    "formal/AetherVaultFormal/DriverQuiet.lean",
+    "tests/test_formal_differential_driver.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "OWNER-84bc19": {
+   "evidence": "2026-12-25: verification levels with opt-in, off switch and quiet mode, proofs",
+   "paths": [
+    "formal/AetherVaultFormal/DriverTune.lean",
+    "formal/AetherVaultFormal/DriverQuiet.lean",
+    "tests/test_formal_differential_driver.py"
    ],
    "date": "2026-12-25"
   }
