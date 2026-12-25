@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import hashlib
 import threading
-import types
 
 import pytest
 
@@ -13,7 +12,6 @@ from av_driver.errors import DriverError
 from av_driver.fs import archives, overlay
 from av_driver.fs.manager import MountManager
 from av_driver.peer import client, server, store
-from av_sdk import storage
 from av_sdk.storage import FileEntry
 
 from ..filesystem.test_manager import FakeAdapter, home, repo, spec  # noqa: F401
