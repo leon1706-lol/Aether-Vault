@@ -38,6 +38,8 @@ regexes = [
   '''alice-token-123''',
   # tests/desktop_vectors.json: fixed made-up keys and ciphertext that keep the Rust and Python formats identical.
   '''AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=''',
+  # scripts/storage_standins.sh: the base64 of a sentence, set as the account key of the throwaway Azurite container.
+  '''YXYtc3RhbmQtaW4tdGVzdC1rZXktbm90LWEtc2VjcmV0''',
   '''M0RwqsadbF40/BRhWZ7K0eLaATi8s2y1AvIqSXLPDMs=''',
   '''Q8O9zRIGyCaBfHK5I5QO8bSjYx/e5CwzYVoq\+d52ZzM=''',
   '''AwMDAwMDAwMDAwMDXtzCYDlNLTFYemN\+ijScaZ5P''',
