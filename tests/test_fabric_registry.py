@@ -79,3 +79,20 @@ def test_a_node_joins_and_reports_through_the_contract(db, monkeypatch, tmp_path
     assert [m["state"] for m in group.members(group.load())] == ["alive"]
     registry.revoke("node1")
     assert db.get("/api/fabric/members").json()[0]["revoked"] is True
+
+
+def test_a_reader_may_ask_for_a_grant_and_report_a_mount_but_not_move_a_node(db, monkeypatch):
+    """A GPU node usually holds a read-only token."""
+    commit, _ = push(db, "proj-a", b"alpha")
+    assert db.put("/api/org-rules", json={"rules": {"driver": {"audit_mounts": True}}}).status_code == 200
+    server_module._AUTH_USERS["reader"] = {"token": "read-only-token", "scopes": ["read"]}
+    headers = {"Authorization": "Bearer read-only-token"}
+    try:
+        grant = db.post("/api/fabric/grant", json={"project_id": "proj-a", "commit": commit}, headers=headers)
+        assert grant.status_code == 200, grant.text
+        event = db.post("/api/driver/events", json={"event": "mount", "mount_id": "m1"}, headers=headers)
+        assert event.status_code == 200 and event.json() == {"recorded": True}
+        moved = db.post("/api/fabric/heartbeat", json={"name": "node1", "address": "evil:1"}, headers=headers)
+        assert moved.status_code == 403
+    finally:
+        server_module._AUTH_USERS.pop("reader", None)

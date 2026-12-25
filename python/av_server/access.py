@@ -13,7 +13,10 @@ from .database import async_session_factory
 PLATFORM_ROLES = ("developer", "admin")
 
 #: POSTs that only read, and routes where callers act on their own account.
-_READ_ONLY_WRITES_ALLOWED = ("/api/sync/batch-objects", "/api/sync/batch-download", "/api/account/", "/api/auth/")
+# POSTs that change no project data: a grant is a signature over what the caller may read, an event an audit entry.
+_DRIVER_READS = ("/api/fabric/grant", "/api/driver/events")
+_READ_ONLY_WRITES_ALLOWED = ("/api/sync/batch-objects", "/api/sync/batch-download", "/api/account/", "/api/auth/",
+                             *_DRIVER_READS)
 
 #: A caller with only project roles may call these without naming a project.
 _PROJECT_FREE_PATHS = ("/api/health", "/api/ready", "/api/projects", "/api/tenants/me", "/api/pricing")
@@ -103,7 +106,7 @@ def _exempt(path: str, allowed: tuple[str, ...]) -> bool:
 
 #: Writes that stay open when a plan has ended: the account, paying, asking for help and fetching data.
 _PLAN_FREE_PATHS = ("/api/account/", "/api/auth/", "/api/billing/", "/api/support/", "/api/licenses/", "/api/tenants",
-                    "/api/admin/", "/api/sync/batch-objects", "/api/sync/batch-download")
+                    "/api/admin/", "/api/sync/batch-objects", "/api/sync/batch-download", *_DRIVER_READS)
 
 
 async def enforce_plan_state(request: Request) -> None:

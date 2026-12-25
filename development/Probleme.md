@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 350. A read-only token could not use the fabric or be audited
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** `POST /api/fabric/grant` and `POST /api/driver/events` counted as writes, so a node with a read-only token got no grant, and with `audit_mounts` on its mounts were never recorded.
+**Fix:** Both are on the lists of POSTs that readers and read-only workspaces may call; project restrictions still apply.
+**Verification:** A test with a read-only token got 403 before; it now gets a grant and records an event, and still cannot move a node.
+
+---
+
 ### 349. A stranger on the network could keep every peer connection
 
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
