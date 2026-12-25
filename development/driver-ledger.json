@@ -4219,7 +4219,8 @@
    ],
    "text": "| Differential | Lean cases against Python, C++ and the GPU kernels (WP2) |",
    "id": "WP15-90c165",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: differential cases green on Windows"
   },
   {
    "source": "plan",
@@ -4228,7 +4229,8 @@
    ],
    "text": "| Trace checking | Recorded steps of the real runtime checked against the Lean state machine, in fault, stateful and soak tests |",
    "id": "WP15-3c3689",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: trace replayed in the state machine, a damage run and the soak"
   },
   {
    "source": "plan",
@@ -4237,7 +4239,8 @@
    ],
    "text": "| Property, stateful | Hypothesis machines for scheduler, cache, mounts and overlay against simple models |",
    "id": "WP15-a9902b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: four state machines green"
   },
   {
    "source": "plan",
@@ -4246,7 +4249,8 @@
    ],
    "text": "| Filesystem conformance | One suite on all platforms: open, read at any offset, list, stat, errors, long and Unicode paths, locking, 64 parallel readers, `mmap`; real programs (Python, PyTorch, `robocopy`/`cp`, Explorer listing) |",
    "id": "WP15-bd98da",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: green on Windows and Linux; macOS runs in CI without gating"
   },
   {
    "source": "plan",
@@ -4255,7 +4259,8 @@
    ],
    "text": "| Security (section 11.4) | Every bullet, one test file each: paths, links, traversal, hostile metadata, expired credentials, cache isolation, cross-user, mount races, interrupted writes, corrupt objects, IPC auth, privileges |",
    "id": "WP15-2bcedb",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: one file per threat, green on Windows and Linux"
   },
   {
    "source": "plan",
@@ -4273,7 +4278,8 @@
    ],
    "text": "| Sanitizers | Native module under ASan/UBSan and TSan with concurrent reads, hydration and unmount |",
    "id": "WP15-6dc5a9",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: ASan/UBSan and TSan clean on Linux with parallel reads, release and unmount"
   },
   {
    "source": "plan",
@@ -4291,7 +4297,8 @@
    ],
    "text": "| Compatibility (section 17.1) | The 11 steps as one automated test, plus Lite→Main→Lite with an active Driver, old Driver with new Lite and the reverse |",
    "id": "WP15-4d0547",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: eleven steps with a real mount, protocol mismatch refused, contract snapshot"
   },
   {
    "source": "plan",
@@ -4300,7 +4307,8 @@
    ],
    "text": "| No artificial limits (13.3) | Hundreds of mounts and repositories; only the user's own limits apply |",
    "id": "WP15-761c86",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: 200 mounts of one repository and of 200 repositories"
   },
   {
    "source": "plan",
@@ -9601,7 +9609,8 @@
    ],
    "text": "Remote connection loss.",
    "id": "WP15-e2ca6a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: reset, stall, cut and refused connections against the fault server"
   },
   {
    "source": "concept",
@@ -9610,7 +9619,8 @@
    ],
    "text": "Interrupted transfers.",
    "id": "WP15-4e4567",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: broken downloads and writes leave no half file"
   },
   {
    "source": "concept",
@@ -9619,7 +9629,8 @@
    ],
    "text": "Process crashes.",
    "id": "WP15-d12f34",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: process ended at every named point, nothing acknowledged lost"
   },
   {
    "source": "concept",
@@ -9628,7 +9639,8 @@
    ],
    "text": "Unmount during active reads.",
    "id": "WP15-b7cba5",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: unmount waits for running reads"
   },
   {
    "source": "concept",
@@ -9637,7 +9649,8 @@
    ],
    "text": "Cache corruption.",
    "id": "WP15-a3f72c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: wrong and changed bytes are never served"
   },
   {
    "source": "concept",
@@ -9646,7 +9659,8 @@
    ],
    "text": "Disk exhaustion.",
    "id": "WP15-a0d3a5",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: a full disk refuses cleanly"
   },
   {
    "source": "concept",
@@ -9655,7 +9669,8 @@
    ],
    "text": "Permission changes.",
    "id": "WP15-67b0d2",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: sign-out, lock and refusal end rights"
   },
   {
    "source": "concept",
@@ -9664,7 +9679,8 @@
    ],
    "text": "Credential expiration.",
    "id": "WP15-98799c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: sign-out, lock and refusal end rights"
   },
   {
    "source": "concept",
@@ -9673,7 +9689,8 @@
    ],
    "text": "Repository locks.",
    "id": "WP15-ec04b5",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: another av holding the lock blocks no read and loses no change"
   },
   {
    "source": "concept",
@@ -9682,7 +9699,8 @@
    ],
    "text": "Concurrent access.",
    "id": "WP15-6fabac",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: parallel mounts, unmounts and reads"
   },
   {
    "source": "concept",
@@ -9700,7 +9718,8 @@
    ],
    "text": "Application termination.",
    "id": "WP15-712d0b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: a killed reading program and a killed runtime leave nothing behind"
   },
   {
    "source": "concept",
@@ -9772,7 +9791,8 @@
    ],
    "text": "Malformed filesystem paths.",
    "id": "WP15-4feb79",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: malformed names never looked up"
   },
   {
    "source": "concept",
@@ -9781,7 +9801,8 @@
    ],
    "text": "Symlink attacks.",
    "id": "WP15-eea4d4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: links refused as mount points, junctions included"
   },
   {
    "source": "concept",
@@ -9790,7 +9811,8 @@
    ],
    "text": "Path traversal.",
    "id": "WP15-475100",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: commit paths that leave the folder are refused"
   },
   {
    "source": "concept",
@@ -9799,7 +9821,8 @@
    ],
    "text": "Malformed remote metadata.",
    "id": "WP15-45818d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: wrong remote metadata refused"
   },
   {
    "source": "concept",
@@ -9808,7 +9831,8 @@
    ],
    "text": "Invalid or expired credentials.",
    "id": "WP15-510363",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: sign-out, lock and refusal end rights"
   },
   {
    "source": "concept",
@@ -9817,7 +9841,8 @@
    ],
    "text": "Cache isolation tests.",
    "id": "WP15-f9d588",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: a digest alone gives nothing; two users are separate"
   },
   {
    "source": "concept",
@@ -9826,7 +9851,8 @@
    ],
    "text": "Cross-user access attempts.",
    "id": "WP15-3bef4f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: a digest alone gives nothing; two users are separate"
   },
   {
    "source": "concept",
@@ -9835,7 +9861,8 @@
    ],
    "text": "Concurrent mount and unmount operations.",
    "id": "WP15-832963",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: parallel mounts, unmounts and reads"
   },
   {
    "source": "concept",
@@ -9844,7 +9871,8 @@
    ],
    "text": "Interrupted writes.",
    "id": "WP15-a5bde6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: broken downloads and writes leave no half file"
   },
   {
    "source": "concept",
@@ -9853,7 +9881,8 @@
    ],
    "text": "Corrupt object injection.",
    "id": "WP15-892028",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: wrong and changed bytes are never served"
   },
   {
    "source": "concept",
@@ -9862,7 +9891,8 @@
    ],
    "text": "IPC authentication and authorization.",
    "id": "WP15-9927b5",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: unsigned, stale and repeated requests refused"
   },
   {
    "source": "concept",
@@ -9871,7 +9901,8 @@
    ],
    "text": "Privilege-boundary tests.",
    "id": "WP15-39a2c1",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: agents limited to what is offered; endpoint private"
   },
   {
    "source": "concept",
@@ -9880,7 +9911,8 @@
    ],
    "text": "Fuzzing of filesystem and IPC inputs.",
    "id": "WP15-e2da2b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: mount path, address, index and IPC frame targets green over their corpora"
   },
   {
    "source": "concept",
@@ -11809,5 +11841,243 @@
    "status": "done",
    "evidence": "2026-12-25 row audit: detection, tuning on this PC (measured winners chosen, shown by --show-choices), overrides by hand, separate limits, thread placement, fs-verity, ARM runner job in CI; card block checksums are measured but not used (processor wins here)"
   }
- ]
+ ],
+ "proven": {
+  "WP15-90c165": {
+   "evidence": "2026-12-25: differential cases green on Windows",
+   "paths": [
+    "tests/test_formal_differential_driver.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-3c3689": {
+   "evidence": "2026-12-25: trace replayed in the state machine, a damage run and the soak",
+   "paths": [
+    "tests/driver/cache/test_trace.py",
+    "tests/driver/cache/test_cache_machine.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-a9902b": {
+   "evidence": "2026-12-25: four state machines green",
+   "paths": [
+    "tests/driver/cache/test_cache_machine.py",
+    "tests/driver/filesystem/test_mount_machine.py",
+    "tests/driver/filesystem/test_overlay_model.py",
+    "tests/driver/io/test_scheduler_machine.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-bd98da": {
+   "evidence": "2026-12-25: green on Windows and Linux; macOS runs in CI without gating",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-2bcedb": {
+   "evidence": "2026-12-25: one file per threat, green on Windows and Linux",
+   "paths": [
+    "tests/driver/security"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-6dc5a9": {
+   "evidence": "2026-12-25: ASan/UBSan and TSan clean on Linux with parallel reads, release and unmount",
+   "paths": [
+    "tests/driver/filesystem/test_fastpath.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-761c86": {
+   "evidence": "2026-12-25: 200 mounts of one repository and of 200 repositories",
+   "paths": [
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-475100": {
+   "evidence": "2026-12-25: commit paths that leave the folder are refused",
+   "paths": [
+    "tests/driver/security/test_traversal.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-4feb79": {
+   "evidence": "2026-12-25: malformed names never looked up",
+   "paths": [
+    "tests/driver/security/test_paths.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-eea4d4": {
+   "evidence": "2026-12-25: links refused as mount points, junctions included",
+   "paths": [
+    "tests/driver/security/test_links.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-45818d": {
+   "evidence": "2026-12-25: wrong remote metadata refused",
+   "paths": [
+    "tests/driver/security/test_hostile_metadata.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-f9d588": {
+   "evidence": "2026-12-25: a digest alone gives nothing; two users are separate",
+   "paths": [
+    "tests/driver/security/test_cache_isolation.py",
+    "tests/driver/security/test_two_users.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-3bef4f": {
+   "evidence": "2026-12-25: a digest alone gives nothing; two users are separate",
+   "paths": [
+    "tests/driver/security/test_cache_isolation.py",
+    "tests/driver/security/test_two_users.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-67b0d2": {
+   "evidence": "2026-12-25: sign-out, lock and refusal end rights",
+   "paths": [
+    "tests/driver/security/test_rights_end.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-98799c": {
+   "evidence": "2026-12-25: sign-out, lock and refusal end rights",
+   "paths": [
+    "tests/driver/security/test_rights_end.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-510363": {
+   "evidence": "2026-12-25: sign-out, lock and refusal end rights",
+   "paths": [
+    "tests/driver/security/test_rights_end.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-6fabac": {
+   "evidence": "2026-12-25: parallel mounts, unmounts and reads",
+   "paths": [
+    "tests/driver/security/test_mount_races.py",
+    "tests/driver/filesystem/test_linux_mount.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-832963": {
+   "evidence": "2026-12-25: parallel mounts, unmounts and reads",
+   "paths": [
+    "tests/driver/security/test_mount_races.py",
+    "tests/driver/filesystem/test_linux_mount.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-4e4567": {
+   "evidence": "2026-12-25: broken downloads and writes leave no half file",
+   "paths": [
+    "tests/driver/security/test_interrupted_writes.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-a5bde6": {
+   "evidence": "2026-12-25: broken downloads and writes leave no half file",
+   "paths": [
+    "tests/driver/security/test_interrupted_writes.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-a3f72c": {
+   "evidence": "2026-12-25: wrong and changed bytes are never served",
+   "paths": [
+    "tests/driver/security/test_corrupt_objects.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-892028": {
+   "evidence": "2026-12-25: wrong and changed bytes are never served",
+   "paths": [
+    "tests/driver/security/test_corrupt_objects.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-9927b5": {
+   "evidence": "2026-12-25: unsigned, stale and repeated requests refused",
+   "paths": [
+    "tests/driver/security/test_ipc_auth.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-39a2c1": {
+   "evidence": "2026-12-25: agents limited to what is offered; endpoint private",
+   "paths": [
+    "tests/driver/security/test_privileges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-ec04b5": {
+   "evidence": "2026-12-25: another av holding the lock blocks no read and loses no change",
+   "paths": [
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-712d0b": {
+   "evidence": "2026-12-25: a killed reading program and a killed runtime leave nothing behind",
+   "paths": [
+    "tests/driver/filesystem/test_linux_mount.py",
+    "tests/driver/writeback/test_kill.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-e2da2b": {
+   "evidence": "2026-12-25: mount path, address, index and IPC frame targets green over their corpora",
+   "paths": [
+    "tests/test_fuzz_targets.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-e2ca6a": {
+   "evidence": "2026-12-25: reset, stall, cut and refused connections against the fault server",
+   "paths": [
+    "tests/driver/io/test_engine.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-d12f34": {
+   "evidence": "2026-12-25: process ended at every named point, nothing acknowledged lost",
+   "paths": [
+    "tests/driver/writeback/test_kill.py",
+    "tests/driver/lake/test_lake_kill.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-b7cba5": {
+   "evidence": "2026-12-25: unmount waits for running reads",
+   "paths": [
+    "tests/driver/core/test_branch_paths_ten.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-a0d3a5": {
+   "evidence": "2026-12-25: a full disk refuses cleanly",
+   "paths": [
+    "tests/driver/cache/test_store.py",
+    "tests/driver/io/test_engine.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-4d0547": {
+   "evidence": "2026-12-25: eleven steps with a real mount, protocol mismatch refused, contract snapshot",
+   "paths": [
+    "tests/driver/compatibility",
+    "tests/driver/core/test_storage_contract.py"
+   ],
+   "date": "2026-12-25"
+  }
+ }
 }
