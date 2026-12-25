@@ -390,3 +390,10 @@ def test_a_refused_request_of_a_stranger_looks_like_not_here():
             assert link.call({"op": "anything"}) == {"found": False}
     finally:
         served.stop()
+
+
+def test_a_refused_request_of_a_known_computer_looks_like_not_here(listening):
+    paired(listening)
+    with client.Connection(listening.address, client.my_identity(), None, 5.0) as link:
+        assert link.call({"op": "have", "digests": ["not a digest"]}) == {"found": False}
+        assert link.call({"op": "ping"}) == {"found": True}  # the connection stays

@@ -38,7 +38,9 @@ def test_a_cached_file_that_was_changed_is_set_aside_not_served(tmp_path):
         source.write_bytes(DATA)
         stored = cache.adopt(source, DIGEST, "a")
         os.chmod(stored, 0o600)
+        before = stored.stat().st_mtime_ns
         stored.write_bytes(b"x" + DATA[1:])
+        os.utime(stored, ns=(before + 10**9, before + 10**9))  # a checked file is looked at again when its date or size moved
         assert cache.open("a", DIGEST) is None
         assert not stored.exists() and cache.stats()["quarantined"] == 1
     finally:

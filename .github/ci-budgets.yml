@@ -108,6 +108,11 @@ workflows:
   formal.yml:
     prove: 40                     # estimated (Mathlib cache fetch + full build)
 
+  driver-nightly.yml:
+    soak: 40                      # estimated (30 min of soak + setup)
+    macos: 15                     # estimated
+    apps: 10                      # estimated
+
   fuzz.yml:
     atheris: 6                    # estimated (120s fuzz + setup), per matrix leg
     libfuzzer-cpp: 6              # estimated, per matrix leg
