@@ -430,6 +430,10 @@
     "python/av_sdk/storage.py": {
       "tried": 2,
       "survivors": []
+    },
+    "packaging/aether-vault-driver/av_driver/rules/fastpath.py": {
+      "tried": 18,
+      "survivors": []
     }
   }
 }

@@ -355,3 +355,21 @@ def test_a_timed_pin_protects_until_it_ends(tmp_path, clock):
     clock.now += 10**9
     assert c.evict(0) == []
     c.close()
+
+
+def test_a_local_object_is_copied_where_no_second_name_can_be_made(tmp_path, monkeypatch):
+    import hashlib
+    import os
+
+    from av_driver.cache.store import Cache
+
+    def refuse(*_):
+        raise OSError("another disk")
+
+    monkeypatch.setattr(os, "link", refuse)
+    source = tmp_path / "object"
+    source.write_bytes(b"kept on another disk")
+    cache = Cache(tmp_path / "cache", budget_bytes=1 << 20)
+    stored = cache.adopt_local(source, hashlib.sha256(b"kept on another disk").hexdigest(), "me")
+    assert stored.read_bytes() == b"kept on another disk" and source.exists()
+    cache.close()

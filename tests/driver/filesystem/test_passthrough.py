@@ -114,6 +114,13 @@ def test_folders_and_unknown_handles_are_never_handed_over(mounted):  # noqa: F8
     mounted.host.handed_over(12345)  # nothing to list
 
 
+def test_a_handed_over_file_is_noted_for_learned_loading(mounted):  # noqa: F811
+    host, noted = mounted.host, []
+    host.trace = types.SimpleNamespace(note=lambda entry, offset: noted.append((entry.path, offset)))
+    host.handed_over(host.open(host.lookup(ROOT, "data.bin")))
+    assert noted == [("data.bin", 0)]
+
+
 def test_the_open_callback_names_the_backing_file_or_fails_the_open():
     """The wrapped `open` of the table `mfusepy` hands to libfuse, called as libfuse calls it."""
 

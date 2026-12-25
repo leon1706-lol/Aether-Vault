@@ -108,3 +108,27 @@ def test_the_origin_of_a_file_is_an_extended_attribute(ops, monkeypatch):
 @pytest.mark.parametrize("host, kept", [({}, True), ({"every_open": True}, False), ({"writable": True}, False)])
 def test_the_kernel_keeps_pages_only_where_content_cannot_change(host, kept):
     assert linux.cache_options(types.SimpleNamespace(**host)) == ({"auto_cache": True} if kept else {})
+
+
+def test_with_every_compiled_entry_taken_the_mount_answers_in_python(monkeypatch):
+    import ctypes
+    import types
+
+    from av_driver.fs.adapters import linux
+
+    read_type = ctypes.CFUNCTYPE(ctypes.c_int)
+
+    class Table(ctypes.Structure):
+        _fields_ = [("read", read_type)]
+
+    closed = []
+    monkeypatch.setattr(linux.fastpath, "FastPath", lambda host, module, original: types.SimpleNamespace(
+        mount=1, close=lambda: closed.append(original)))
+    table = Table(read_type(lambda: 0))
+    mfusepy = types.SimpleNamespace(fuse_main_real=lambda *a: 0, fuse_file_info=types.SimpleNamespace(fh=types.SimpleNamespace(offset=8)))
+    host = types.SimpleNamespace(passthrough=None, fast=None)
+    before = ctypes.cast(table.read, ctypes.c_void_p).value
+    kept = linux.with_compiled_reads(mfusepy, host, types.SimpleNamespace(fuse_read_address=lambda mount, offset: 0))
+    mfusepy.fuse_main_real(0, None, types.SimpleNamespace(contents=table), 0, None)
+    assert host.fast is None and closed == [before] and kept == []
+    assert ctypes.cast(table.read, ctypes.c_void_p).value == before

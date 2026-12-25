@@ -267,3 +267,15 @@ def test_warming_keeps_the_member_list_of_older_versions(home, repo):  # noqa: F
     assert api.cache_clear() and archives.saved(entry.hash) is None
     out = CliRunner().invoke(cli, ["driver", "cache", "warm", "--repo", str(repo), "--archives", "--path", "data.tar"])
     assert out.exit_code == 0 and "1 archive lists kept." in out.output, out.output
+
+
+def test_a_refusal_from_below_while_indexing_is_passed_on_as_it_is():
+    entry, _ = entry_of(b"x" * 100, "a.zip")
+    refused = DriverError("integrity_failed", "a piece did not match")
+
+    def read(_entry, _offset, _length):
+        raise refused
+
+    with pytest.raises(DriverError) as caught:
+        archives.Archives(read).index(entry)
+    assert caught.value is refused
