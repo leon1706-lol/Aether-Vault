@@ -5,6 +5,7 @@ import ctypes
 import os
 import random
 import sys
+import threading
 import types
 
 import pytest
@@ -295,3 +296,31 @@ def test_only_so_many_mounts_get_an_entry_point():
     finally:
         for mount in mounts:
             native.unmount(mount)
+
+
+def test_reads_on_many_threads_while_pieces_are_dropped_and_the_mount_ends(mounted):
+    """What the thread sanitizer looks at: compiled reads against hydration, release and unmount."""
+    host = mounted.host
+    handle = host.open(host.lookup(1, "data.bin"))
+    wrong, stop = [], threading.Event()
+
+    def reader():
+        while not stop.is_set():
+            got = native.read(host.fast.mount, 1, 1000, 500)
+            if got is not None and got != mounted.content[1000:1500]:
+                wrong.append(got)
+
+    threads = [threading.Thread(target=reader) for _ in range(8)]
+    for thread in threads:
+        thread.start()
+    try:
+        for _ in range(200):
+            python_read(mounted, 1, handle, 0, 10)  # arms the piece again
+            host.fast.drop(1)
+        python_read(mounted, 1, handle, 0, 10)
+        host.unmount()
+    finally:
+        stop.set()
+        for thread in threads:
+            thread.join(20)
+    assert not wrong and native.read(host.fast.mount, 1, 0, 10) is None

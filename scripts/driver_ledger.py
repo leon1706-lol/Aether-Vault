@@ -5,6 +5,7 @@ with `finish`, which needs a gate evidence text and existing code and test paths
 
     python scripts/driver_ledger.py build --plan todo.md [--concept FILE] [--extras FILE]
     python scripts/driver_ledger.py finish WP5 --evidence "gate green" --test tests/driver/cache
+    python scripts/driver_ledger.py prove ID... --evidence "..." --test PATH      (single rows)
     python scripts/driver_ledger.py block ID... --cause owner-click --reason "needs the Dokany install"
     python scripts/driver_ledger.py status
 """
@@ -168,7 +169,7 @@ def build(plan: str, concept: str | None, previous: dict | None) -> dict:
     if concept is None:  # keep the concept rows of an earlier build, the file is not in the repository
         rows += [r for r in old.values() if r["source"] == "concept" and r["id"] not in seen]
     return {"version": 1, "generated": date.today().isoformat(),
-            "finished": (previous or {}).get("finished", {}), "rows": rows}
+            "finished": (previous or {}).get("finished", {}), "proven": (previous or {}).get("proven", {}), "rows": rows}
 
 
 def settle(ledger: dict) -> None:
@@ -176,6 +177,9 @@ def settle(ledger: dict) -> None:
     finished = set(ledger["finished"])
     for row in ledger["rows"]:
         if row["status"] == "blocked":
+            continue
+        if row["id"] in ledger.get("proven", {}):
+            row["status"], row["evidence"] = "done", ledger["proven"][row["id"]]["evidence"]
             continue
         wanted = {n for n in row["needs"] if n not in FINAL}
         final_ok = "WP17" in finished or not any(n in FINAL for n in row["needs"])
@@ -195,6 +199,21 @@ def finish(ledger: dict, wp: str, evidence: str, paths: list[str], root: Path = 
     if problems:
         return problems
     ledger["finished"][wp] = {"evidence": evidence.strip(), "paths": paths, "date": date.today().isoformat()}
+    settle(ledger)
+    return []
+
+
+def prove(ledger: dict, ids: list[str], evidence: str, paths: list[str], root: Path = ROOT) -> list[str]:
+    """Closes single rows of a work package that is not finished as a whole; the same demands as `finish`, per row."""
+    known = {row["id"] for row in ledger["rows"]}
+    problems = [f"unknown row {i}" for i in ids if i not in known]
+    problems += [f"{p} does not exist" for p in paths if not (root / p).exists()]
+    if len(evidence.strip()) < 8 or not paths:
+        problems.append("a row needs evidence and a test or code path")
+    if problems:
+        return problems
+    for i in ids:
+        ledger.setdefault("proven", {})[i] = {"evidence": evidence.strip(), "paths": paths, "date": date.today().isoformat()}
     settle(ledger)
     return []
 
@@ -222,7 +241,7 @@ def check(ledger: dict, root: Path = ROOT) -> list[str]:
         problems.append(f"{len(open_rows)} open rows: " + ", ".join(f"{k} {v}" for k, v in sorted(by_wp.items())))
     problems += [f"{r['id']} is blocked without an allowed cause" for r in ledger["rows"]
                  if r["status"] == "blocked" and r.get("cause") not in CAUSES]
-    for wp, info in ledger["finished"].items():
+    for wp, info in {**ledger["finished"], **ledger.get("proven", {})}.items():
         problems += [f"{wp}: {p} is gone" for p in info["paths"] if not (root / p).exists()]
     return problems
 
@@ -258,6 +277,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--evidence", required=True)
     p.add_argument("--test", action="append", default=[])
     p.add_argument("--code", action="append", default=[])
+    p = sub.add_parser("prove")
+    p.add_argument("ids", nargs="+")
+    p.add_argument("--evidence", required=True)
+    p.add_argument("--test", action="append", default=[])
+    p.add_argument("--code", action="append", default=[])
     p = sub.add_parser("block")
     p.add_argument("ids", nargs="+")
     p.add_argument("--cause", required=True)
@@ -277,19 +301,21 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     elif args.cmd == "finish":
         problems = finish(ledger, args.wp, args.evidence, args.test + args.code)
+    elif args.cmd == "prove":
+        problems = prove(ledger, args.ids, args.evidence, args.test + args.code)
     elif args.cmd == "block":
         problems = block(ledger, args.ids, args.cause, args.reason)
     else:
         problems = check(ledger) if args.cmd == "check" else []
         if args.cmd == "status":
             print(status(ledger))
-    if args.cmd in ("finish", "block") and problems:
+    if args.cmd in ("finish", "prove", "block") and problems:
         print("\n".join(problems), file=sys.stderr)
         return 1
     if args.cmd == "check":
         print("\n".join(problems) or "ledger complete")
         return 1 if problems else 0
-    if args.cmd in ("build", "finish", "block"):
+    if args.cmd in ("build", "finish", "prove", "block"):
         _save(args.ledger, ledger)
         print(status(ledger))
     return 0

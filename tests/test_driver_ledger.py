@@ -271,3 +271,16 @@ def test_problems_and_main(tmp_path, monkeypatch, capsys):
     assert complete.main() == 1 and "one problem" in capsys.readouterr().out
     monkeypatch.setattr(complete, "problems", lambda: [])
     assert complete.main() == 0 and "complete" in capsys.readouterr().out
+
+
+def test_single_rows_close_with_evidence_and_stay_closed(tmp_path):
+    ledger = _built()
+    row = ledger["rows"][0]["id"]
+    assert ledger_mod.prove(ledger, ["nope"], "tests pass", ["x"], tmp_path) == ["unknown row nope", "x does not exist"]
+    assert ledger_mod.prove(ledger, [row], "tests pass", [], tmp_path) == ["a row needs evidence and a test or code path"]
+    (tmp_path / "tests").mkdir()
+    assert ledger_mod.prove(ledger, [row], "tests pass", ["tests"], tmp_path) == []
+    ledger_mod.settle(ledger)
+    assert ledger["rows"][0]["status"] == "done" and ledger["rows"][0]["evidence"] == "tests pass"
+    (tmp_path / "tests").rmdir()
+    assert f"{row}: tests is gone" in ledger_mod.check(ledger, tmp_path)
