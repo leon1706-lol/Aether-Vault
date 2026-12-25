@@ -112,3 +112,20 @@ weak case: a warm mount serves them at less than a fifth of local speed, and an 
 On a 512 MiB local file, 9 runs each, on this PC: hashing through `mmap` took 429 ms against 349 ms with plain 1 MiB reads;
 20,000 random 64 KiB reads took 181 ms mapped against 306 ms with seek and read, about 6 microseconds per read, which the
 cache's own bookkeeping per read outweighs. The Driver therefore reads files and does not map them.
+
+## Data folders against rclone (2026-12-25, Linux container on this PC)
+
+One 1 GiB file and 2,000 files of 4 KiB in a local folder, mounted read-only; "again" is the median of three repeats.
+rclone 1.60.1 with `--vfs-cache-mode full`. One run per tool, so read the gaps, not the last digit.
+
+| Read | Direct | AV before | AV now | rclone |
+|---|---|---|---|---|
+| Large file, first (MB/s) | 12,592 | 77 | 240 | 378 |
+| Large file, again (MB/s) | 22,593 | 227 | 23,314 | 1,086 |
+| Small files, first (per second) | 102,982 | 43 | 674 | 798 |
+| Small files, again (per second) | 122,558 | 1,392 | 2,080 | 1,420 |
+
+"Before" read a whole 4 MiB block for every request, synchronised the index on every write and did not keep the kernel's
+page cache. The first read of a large file is still slower than rclone's: each block is hashed when it arrives, when it is
+stored and once more for the whole file. JuiceFS was not measured: its released binary needs a FoundationDB library that
+this container does not have. Alluxio was not tried.

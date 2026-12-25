@@ -394,6 +394,7 @@ class MountManager:
             host = Overlay(snapshot, service, root, ranged, temporary=temporary, adopt=bool(branch or back))
         else:
             host = MountHost(snapshot, service, ranged)
+        host.every_open = strict
         absent: list[str] = []
         if snapshot is not None and promise == guarantee.OFFLINE:
             pieces = {p.digest for entry in snapshot.files.values() for p in entry.pieces}

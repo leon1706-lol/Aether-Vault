@@ -103,7 +103,9 @@ def test_a_changed_date_is_rechecked_at_once_in_every_mode(tmp_path, clock):
         path, digest = make_file(tmp_path, data, f"date-{mode}")
         c.adopt(path, digest, "a")
         stored = c.path_of(digest)
+        written = stored.stat().st_mtime_ns
         stored.write_bytes(b"xyz" * 50)  # same size, new date
+        os.utime(stored, ns=(written + 10**9, written + 10**9))  # one tick of the file system may hold both writes
         assert c.open("a", digest) is None
         c.close()
 

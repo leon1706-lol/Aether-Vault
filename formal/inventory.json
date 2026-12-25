@@ -1702,6 +1702,7 @@
   "av_driver.fs.adapters.linux": {
    "_run_without_the_lock": "excluded:io",
    "build_operations": "excluded:io",
+   "cache_options": "excluded:tested",
    "errno_of": "excluded:tested",
    "may_share": "excluded:io",
    "resolve": "excluded:tested"

@@ -68,6 +68,7 @@ VIRTUAL = 1 << 48  # inodes of the unlisted `.av-provenance` folder: VIRTUAL | t
 class MountHost:
     writable = False
     shared = False  # readable by other users: set only for containers
+    every_open = False  # `--guarantee strict`: nothing may be answered from the kernel's memory
     provenance_folder = True
     hot: HotCopies | None = None  # set in the Performance profile, or with `cache.hot_copies`
 

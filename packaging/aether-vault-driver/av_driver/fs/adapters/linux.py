@@ -18,6 +18,13 @@ from av_driver.fs.host import MountHost
 from av_driver.fs.tree import DIR, ROOT
 
 
+def cache_options(host: Any) -> dict[str, bool]:
+    """A read-only mount's content never changes, so the kernel may keep what it has read (`auto_cache` drops a file whose size or
+    date differs, as a provenance page's does). Not where every open must be checked again, and not where files are written."""
+    keep = not getattr(host, "writable", False) and not getattr(host, "every_open", False)
+    return {"auto_cache": True} if keep else {}
+
+
 def errno_of(error: BaseException) -> int:
     """The POSIX error a failure becomes: the table's name for a Driver reason, EIO for anything else (never a different file)."""
     reason = getattr(error, "reason", None)
@@ -213,7 +220,7 @@ class FuseAdapter:
 
         threading.Thread(target=watch, daemon=True).start()
         mfusepy.FUSE(build_operations(host), point, foreground=True, ro=not getattr(host, "writable", False), nosuid=True, nodev=True, fsname="aether-vault",
-                     allow_other=shared, nothreads=False)
+                     allow_other=shared, nothreads=False, **cache_options(host))
 
     def unmount(self, point: str) -> None:  # pragma: no cover - needs a real mount
         import shutil

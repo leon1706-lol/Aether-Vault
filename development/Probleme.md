@@ -13,6 +13,15 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 321. Mounted folders read far slower than they should
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** A data folder read 77 MB/s where rclone read 378, and 43 small files a second against 798: every 128 KiB request read a whole 4 MiB block, the cache index synchronised on every write, and Linux mounts dropped the kernel's page cache at each open.
+
+**Fix:** Only the asked bytes are read, the index uses `synchronous=normal` (a revocation is still flushed), and read-only, non-strict Linux mounts use `auto_cache`.
+
+**Verification:** The same container comparison: 240 MB/s first and 23 GB/s repeat for the large file, 674 and 2,080 files a second; Linux mount tests 284 passed. The first large read stays slower than rclone.
+
 ### 320. The Driver ignored per-layer checksum lists
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
 

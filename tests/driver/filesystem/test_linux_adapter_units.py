@@ -103,3 +103,8 @@ def test_the_origin_of_a_file_is_an_extended_attribute(ops, monkeypatch):
     monkeypatch.setattr(host, "provenance_of", lambda ino: {"commit": "c" * 64, "object": "o" * 64}, raising=False)
     assert "user.av.object" in operations.listxattr("/README.md") and operations.listxattr("/") == []
     assert operations.getxattr("/README.md", "user.av.commit", 2) == b"c" * 62
+
+
+@pytest.mark.parametrize("host, kept", [({}, True), ({"every_open": True}, False), ({"writable": True}, False)])
+def test_the_kernel_keeps_pages_only_where_content_cannot_change(host, kept):
+    assert linux.cache_options(types.SimpleNamespace(**host)) == ({"auto_cache": True} if kept else {})

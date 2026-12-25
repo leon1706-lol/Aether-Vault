@@ -46,6 +46,8 @@ class Blocks:
         self._lock = threading.RLock()
         self._busy: dict[tuple[str, int], threading.Lock] = {}
         self._index = sqlite3.connect(folder / "blocks.sqlite", check_same_thread=False, isolation_level=None)
+        self._index.execute("PRAGMA journal_mode=WAL")  # a lost last entry is only a second download
+        self._index.execute("PRAGMA synchronous=NORMAL")
         self._index.execute("CREATE TABLE IF NOT EXISTS blocks (path TEXT, version TEXT, n INTEGER, digest TEXT, "
                             "PRIMARY KEY (path, version, n))")
         self._index.execute("CREATE TABLE IF NOT EXISTS whole (path TEXT, version TEXT, digest TEXT, PRIMARY KEY (path, version))")
@@ -79,7 +81,7 @@ class Blocks:
     def _fetch_ahead(self, path: str, version: str, size: int, first: int) -> None:
         def fetch(n: int) -> None:
             try:
-                self._block(path, version, size, n)
+                self._block(path, version, size, n, 0, 0)
             except DriverError:
                 pass  # the read that needs it reports it
             finally:
@@ -102,8 +104,8 @@ class Blocks:
         end = min(size, offset + max(0, length))
         out = bytearray()
         for n in range(offset // BLOCK, (end + BLOCK - 1) // BLOCK if end > offset else 0):
-            data = self._block(path, version, size, n)
-            out += data[max(0, offset - n * BLOCK):end - n * BLOCK]
+            start = max(0, offset - n * BLOCK)
+            out += self._block(path, version, size, n, start, end - n * BLOCK - start)
         if self._pool is not None and out:
             sequential = self._next.get(path, 0) == offset
             self._next[path] = end
@@ -111,7 +113,8 @@ class Blocks:
                 self._fetch_ahead(path, version, size, (end + BLOCK - 1) // BLOCK)
         return bytes(out)
 
-    def _kept(self, path: str, version: str, n: int) -> bytes | None:
+    def _kept(self, path: str, version: str, n: int, start: int = 0, count: int = BLOCK) -> bytes | None:
+        """The asked part of a block that is here: a small read must not cost the whole block."""
         with self._lock:
             row = self._index.execute("SELECT digest FROM blocks WHERE path=? AND version=? AND n=?", (path, version, n)).fetchone()
         lease = None if row is None else self.cache.open(self.scope, str(row[0]))
@@ -119,14 +122,15 @@ class Blocks:
             return None
         if self.pin is not None:
             self.cache.pin(self.pin, str(row[0]))
-        with lease:
-            return lease.path.read_bytes()
+        with lease, open(lease.path, "rb") as handle:
+            handle.seek(start)
+            return handle.read(count)
 
-    def _block(self, path: str, version: str, size: int, n: int) -> bytes:
+    def _block(self, path: str, version: str, size: int, n: int, start: int = 0, count: int = BLOCK) -> bytes:
         with self._lock:
             busy = self._busy.setdefault((path, n), threading.Lock())
         with busy:
-            found = self._kept(path, version, n)
+            found = self._kept(path, version, n, start, count)
             if found is not None:
                 self.hits += 1
                 return found
@@ -152,7 +156,7 @@ class Blocks:
             with self._lock:
                 self.fetched += len(data)
             self._check_whole(path, version, size)
-            return data
+            return data[start:start + count]
 
     def _keep(self, path: str, version: str, n: int, data: bytes) -> None:
         digest = hashlib.sha256(data).hexdigest()

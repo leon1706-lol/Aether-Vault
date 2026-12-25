@@ -60,9 +60,17 @@ class _Index:
         with self._lock:
             return _Rows(self._connection.execute(sql, parameters).fetchall())
 
-    def executescript(self, script: str) -> None:
+    def prepare(self) -> None:
+        """No sync per statement: the files are the truth and the index can be rebuilt, so a power cut may lose the last
+        entries but never damages it. What must not come back afterwards is written with `settle`."""
         with self._lock:
-            self._connection.executescript(script)
+            self._connection.execute("pragma journal_mode=wal")
+            self._connection.execute("pragma synchronous=normal")
+            self._connection.executescript(_SCHEMA)
+
+    def settle(self) -> None:
+        """Puts everything written so far on the disk."""
+        self.execute("pragma wal_checkpoint(full)")
 
     def close(self) -> None:
         with self._lock:
@@ -124,8 +132,7 @@ class Cache:
             (self.root / sub).mkdir(exist_ok=True)
         self._db = _Index(self.root / "index.sqlite", self._lock)
         try:
-            self._db.execute("pragma journal_mode=wal")
-            self._db.executescript(_SCHEMA)
+            self._db.prepare()
         except sqlite3.DatabaseError:
             self._reset_index()
 
@@ -144,8 +151,7 @@ class Cache:
         for suffix in ("", "-wal", "-shm"):
             (self.root / f"index.sqlite{suffix}").unlink(missing_ok=True)
         self._db = _Index(self.root / "index.sqlite", self._lock)
-        self._db.execute("pragma journal_mode=wal")
-        self._db.executescript(_SCHEMA)
+        self._db.prepare()
 
     def rebuild_index(self) -> int:
         """Recreates the index from the files. Sizes and files come back; grants, pins and counters do not, so nobody gains
@@ -268,6 +274,7 @@ class Cache:
         """Logout, lock, or a 401/403: the scope loses every right at once."""
         with self._lock:
             self._db.execute("delete from grants where scope=?", (scope,))
+            self._db.settle()
 
     def may_read(self, scope: str, digest: str) -> bool:
         rows = self._db.execute("select scope,digest,expires from grants where scope=? and digest=?", (scope, digest)).fetchall()
