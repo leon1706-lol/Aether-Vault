@@ -27,6 +27,7 @@ class FakeAdapter:
 
     def __init__(self, fail=None, never_ready=False):
         self.fail, self.never_ready = fail, never_ready
+        self.hold = 20.0  # seconds after which a stand-in mount ends by itself
         self.hosts: dict[str, MountHost] = {}
         self.stop = {}
         self.unmounted = []
@@ -41,7 +42,7 @@ class FakeAdapter:
         self.stop[point] = threading.Event()
         if not self.never_ready:
             ready()
-        self.stop[point].wait(20)
+        self.stop[point].wait(self.hold)
 
     def unmount(self, point):
         self.unmounted.append(point)
@@ -517,6 +518,7 @@ def test_a_nested_file_has_its_provenance_under_the_same_folders(home, repo):
 def test_hundreds_of_mounts_are_bounded_by_no_limit_of_the_drivers_own(home, repo):
     """Only the limits a user sets apply (concept section 13.3): every mount is listed, serves the commit and ends."""
     adapter = FakeAdapter()
+    adapter.hold = 600
     manager = MountManager(adapter, wait=30)
     records = [manager.mount(spec(home, repo, name=f"m{number}")) for number in range(200)]
     assert manager.count() == 200 and len({r["id"] for r in records}) == 200 and len({r["commit"] for r in records}) == 1
@@ -583,7 +585,9 @@ def test_another_av_holding_the_repository_lock_blocks_no_read_and_loses_no_chan
 
 def test_hundreds_of_repositories_can_be_mounted_at_once(home, repo, tmp_path_factory):
     base = tmp_path_factory.mktemp("repos")
-    manager = MountManager(FakeAdapter(), wait=30)
+    adapter = FakeAdapter()
+    adapter.hold = 600
+    manager = MountManager(adapter, wait=30)
     for number in range(200):
         root = base / f"r{number}"
         shutil.copytree(repo, root)
@@ -634,3 +638,32 @@ def test_dokany_shows_a_system_mount_to_every_session():
     private = windows.mount_options(type("H", (), {})())
     shared = windows.mount_options(type("H", (), {"shared": True})())
     assert private & windows.OPT_CURRENT_SESSION and not shared & windows.OPT_CURRENT_SESSION and shared & windows.OPT_MOUNT_MANAGER
+
+
+def test_records_written_at_the_same_moment_are_all_kept(home):
+    threads = [threading.Thread(target=manager_mod.update_records, args=(lambda r: True, {"id": str(n), "path": str(n)}))
+               for n in range(40)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(30)
+    assert sorted(int(r["id"]) for r in manager_mod.read_records()) == list(range(40))
+
+
+def test_a_file_held_open_for_a_moment_is_replaced_all_the_same(tmp_path, monkeypatch):
+    from av_driver.core import files
+
+    real, calls = os.replace, []
+
+    def busy(source, target):
+        calls.append(1)
+        if len(calls) < 3:
+            raise PermissionError("in use")
+        real(source, target)
+
+    monkeypatch.setattr(files.os, "replace", busy)
+    files.atomic_write_json(tmp_path / "x.json", {"a": 1})
+    assert len(calls) == 3 and json.loads((tmp_path / "x.json").read_text(encoding="utf-8")) == {"a": 1}
+    calls.clear()
+    with pytest.raises(PermissionError):
+        files.replace_retrying("a", tmp_path / "b", attempts=1)

@@ -72,6 +72,15 @@ def write_records(records: list[dict[str, Any]]) -> None:
     atomic_write_json(mounts_path(), {"version": MOUNTS_VERSION, "mounts": records})
 
 
+_RECORDS = threading.Lock()
+
+
+def update_records(keep: Callable[[dict[str, Any]], bool], *added: dict[str, Any]) -> None:
+    """Read, filter and write as one step: mounts that start and end at the same moment must not lose each other's records."""
+    with _RECORDS:
+        write_records([r for r in read_records() if keep(r)] + list(added))
+
+
 def open_repo(repo: dict[str, Any]) -> tuple[Any, str]:  # noqa: D401
     """(repository, scope) for {"kind": "local", "root"} or {"kind": "remote", "url", "project", "token"}. The scope names who is
     reading, so the cache never hands one scope's data to another without that scope's own proof."""
@@ -507,7 +516,7 @@ class MountManager:
 
             def committed(commit: str) -> None:
                 record.update(commit=commit, ref=str(branch))
-                write_records([r for r in read_records() if r.get("id") != record["id"]] + [record])
+                update_records(lambda r: r.get("id") != record["id"], record)
 
             mounted.committer = checkpoints.Committer(host, str(repo["root"]), str(branch), settle, committed)
             record["checkpoints"] = str(branch)
@@ -517,7 +526,7 @@ class MountManager:
 
             def sent(commit: str, onto: str) -> None:
                 record.update(commit=commit, ref=onto, writeback=onto)
-                write_records([r for r in read_records() if r.get("id") != record["id"]] + [record])
+                update_records(lambda r: r.get("id") != record["id"], record)
 
             unsent = spec.get("unsent_limit")
             mounted.committer = writeback.Writer(
@@ -592,7 +601,7 @@ class MountManager:
             raise DriverError("mount_failed", f"{path} did not become ready in {self._wait:.0f}s")
 
     def listed(self, record: dict[str, Any]) -> dict[str, Any]:
-        write_records([r for r in read_records() if r["path"] != record["path"]] + [record])
+        update_records(lambda r: r["path"] != record["path"], record)
         return record
 
     def _not_over_own_mount(self, path: str, name: str | None = None) -> None:
@@ -717,7 +726,7 @@ class MountManager:
             raise
         host.rebase(local.resolve(result.commit))
         mounted.record.update(commit=result.commit, ref=target)
-        write_records([r for r in read_records() if r.get("id") != mounted.record["id"]] + [mounted.record])
+        update_records(lambda r: r.get("id") != mounted.record["id"], mounted.record)
         return {"commit": result.commit, "branch": target, "base": result.base, "mount": mounted.record["path"]}
 
     def adopt(self, key: str, into: str, message: str, branch: str | None = None, push: bool = False) -> dict[str, Any]:
@@ -776,7 +785,7 @@ class MountManager:
             snapshot = host.snapshot if mounted.repository is None else mounted.repository.resolve(host.point_commit(number))
             host.restore_point(number, snapshot)
             mounted.record["commit"] = snapshot.commit
-            write_records([r for r in read_records() if r.get("id") != mounted.record["id"]] + [mounted.record])
+            update_records(lambda r: r.get("id") != mounted.record["id"], mounted.record)
         elif action != "list":
             raise DriverError("validation", f"unknown restore point action '{action}'")
         return {"path": mounted.record["path"], "points": host.points()}
@@ -873,7 +882,7 @@ class MountManager:
     def _forget(self, mount_id: str, mounted: Mounted) -> None:
         with self._lock:
             self._mounted.pop(mount_id, None)
-        write_records([r for r in read_records() if r.get("id") != mount_id])
+        update_records(lambda r: r.get("id") != mount_id)
 
     def receipt(self, key: str) -> dict[str, Any]:
         mounted = self._find(key)

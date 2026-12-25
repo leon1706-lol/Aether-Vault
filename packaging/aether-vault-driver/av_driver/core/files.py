@@ -5,6 +5,7 @@ import contextlib
 import json
 import os
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +27,18 @@ def make_private(folder: Path) -> None:
             os.chmod(folder, 0o700)
 
 
+def replace_retrying(source: str, target: Path, attempts: int = 100) -> None:
+    """Windows refuses to replace a file another program has open at that moment (a reader, a virus scanner)."""
+    for attempt in range(attempts):
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(0.01)
+
+
 def atomic_write_json(path: Path, data: Any) -> None:
     """Write beside the target, flush to disk, then rename over it: a crash leaves the old file or the new one."""
     home = driver_home()
@@ -38,7 +51,7 @@ def atomic_write_json(path: Path, data: Any) -> None:
             out.write(json.dumps(data, indent=2, sort_keys=True).encode("utf-8") + b"\n")
             out.flush()
             os.fsync(out.fileno())
-        os.replace(tmp, path)
+        replace_retrying(tmp, path)
     except BaseException:
         try:
             os.unlink(tmp)

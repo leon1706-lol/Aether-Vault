@@ -8,7 +8,6 @@ import os
 import stat
 import sys
 import threading
-import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -317,12 +316,14 @@ class FuseAdapter:
         if shared and sys.platform != "darwin" and not may_share(os.getuid()):
             raise DriverError("mount_failed", "containers read as another user, which needs the line user_allow_other in /etc/fuse.conf")
 
-        def watch() -> None:
-            for _ in range(200):
+        ended = threading.Event()
+
+        def watch() -> None:  # for as long as the adapter runs: how long to wait is the manager's decision
+            while not ended.is_set():
                 if os.path.ismount(point):
                     ready()
                     return
-                time.sleep(0.05)
+                ended.wait(0.05)
 
         threading.Thread(target=watch, daemon=True).start()
         module = fastpath.native() if sys.platform.startswith("linux") else None
@@ -334,6 +335,7 @@ class FuseAdapter:
             mfusepy.FUSE(build_operations(host), point, foreground=True, ro=not getattr(host, "writable", False), nosuid=True,
                          nodev=True, fsname="aether-vault", allow_other=shared, nothreads=False, **cache_options(host))
         finally:
+            ended.set()
             _starting.change = None
             if host.fast is not None:
                 host.fast.close()

@@ -895,7 +895,9 @@ jobs:
         run: |
           for kind in address,undefined thread; do
             (cd packaging/aether-vault-driver && AV_REQUIRE_DRIVER_NATIVE=1 AV_NATIVE_SANITIZE_FLAGS="-fsanitize=$kind -fno-sanitize-recover=all -g" python setup.py -q build_ext --inplace --force)
-            preload=$(gcc -print-file-name=$([ $kind = thread ] && echo libtsan.so || echo libasan.so))
+            lib=libasan.so
+            if [ "$kind" = thread ]; then lib=libtsan.so; fi
+            preload="$(gcc -print-file-name="$lib")"
             # setarch -R: ThreadSanitizer cannot map its memory with this much address randomisation
             ASAN_OPTIONS=detect_leaks=0 TSAN_OPTIONS=report_signal_unsafe=0 setarch "$(uname -m)" -R \
               env LD_PRELOAD="$preload:$(gcc -print-file-name=libstdc++.so)" python -m pytest tests/driver/filesystem/test_fastpath.py -q -rs -p no:cacheprovider

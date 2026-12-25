@@ -1553,7 +1553,8 @@
    "atomic_write_json": "excluded:io",
    "driver_home": "excluded:io",
    "make_private": "excluded:io",
-   "read_versioned": "excluded:io"
+   "read_versioned": "excluded:io",
+   "replace_retrying": "excluded:io"
   },
   "av_driver.core.ipc": {
    "_body": "excluded:tested",
@@ -1817,6 +1818,7 @@
    "refuse_system": "excluded:tested",
    "release_stale": "excluded:io",
    "report": "excluded:io",
+   "update_records": "excluded:tested",
    "write_records": "excluded:tested"
   },
   "av_driver.fs.mountpoint": {

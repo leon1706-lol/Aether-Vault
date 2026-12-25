@@ -13,6 +13,26 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 343. A mount that took more than 10 seconds to appear on Linux was reported as failed
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** The adapter stopped looking for the mount after 10 s, while the manager waits 30 s, so a slow machine failed (CI on ARM).
+**Fix:** The adapter looks for as long as it runs; only the manager decides how long to wait.
+**Verification:** Linux container mount tests; the CI `driver-arm` job.
+
+---
+
+### 342. Mounts ending at the same moment lost each other's records
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** `mounts.json` was read, changed and written without a lock, so records were lost, and on Windows the replace failed with "Access is denied".
+**Fix:** One lock around the whole step, and the replace is retried while another program holds the file open.
+**Verification:** `tests/driver/filesystem/test_manager.py` (40 records at once; 200 mounts).
+
+---
+
 ### 341. `av fs mount --system` was accepted and ignored
 
 **Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
