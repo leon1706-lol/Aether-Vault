@@ -75,7 +75,7 @@ def node_identity() -> identity.Identity:
 def _write_node(key: str, cert: str) -> None:
     (folder() / "node").mkdir(mode=0o700, parents=True, exist_ok=True)
     identity.write_private(folder() / "node" / "key.pem", key.encode())
-    (folder() / "node" / "cert.pem").write_bytes(cert.encode())
+    identity.write_private(folder() / "node" / "cert.pem", cert.encode())
 
 
 def create(name: str, listen: str, copies: int = 2) -> dict[str, Any]:

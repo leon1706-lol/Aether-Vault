@@ -4,7 +4,7 @@ All click definitions live here; the work is done by `av_driver`, imported lazil
 import re
 import time
 
-from .cmd_driver import _guard, _show, require_driver
+from .cmd_driver import _driver_error, _guard, _show, require_driver
 from .core import *  # noqa: F401,F403 -- shared prelude (stdlib + helpers)
 from .core import fail
 
@@ -116,9 +116,14 @@ def fs_mount(ctx, path, repo, ref, mode, all_versions, checkpoints, settle, diff
             fail(None, "validation", "--profile-name needs --repo remote://NAME: profiles are kept on the registry")
         from .driver_repo import with_profile
 
-        resolved = _guard(lambda: remote_spec(repo, None))
-        limited = _guard(lambda: with_profile(profile_name, resolved, {"ref": ref, "mode": mode, "cache_limit": cache_limit, "bandwidth": bandwidth},
-                                              ctx.get_parameter_source("mode") == click.core.ParameterSource.COMMANDLINE))
+        from av_sdk.storage import StorageError
+
+        wanted = {"ref": ref, "mode": mode, "cache_limit": cache_limit, "bandwidth": bandwidth}
+        try:  # not through `_guard`: what passes here carries the registry token, which must stay out of every other result
+            limited = with_profile(profile_name, remote_spec(repo, None), wanted,
+                                   ctx.get_parameter_source("mode") == click.core.ParameterSource.COMMANDLINE)
+        except StorageError as error:
+            _driver_error(error)
         ref, mode, cache_limit, bandwidth = limited["ref"], limited["mode"], limited["cache_limit"], limited["bandwidth"]
         options.update(ref=ref, mode=mode)
     data = _guard(lambda: api.mount(path, local_root, **{**options, "repo": repo, "repo_spec": repo_spec, "name": name, "labels": list(labels),

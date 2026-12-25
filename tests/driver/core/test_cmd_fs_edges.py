@@ -1,8 +1,11 @@
 """What `av fs` refuses and prints for the answers a plain mount rarely gives."""
 from __future__ import annotations
 
+import pytest
+
 from click.testing import CliRunner
 
+from av_sdk import storage
 from av_cli import cmd_fs, driver_repo
 from av_cli.main import cli
 from av_driver import api
@@ -40,6 +43,15 @@ def test_a_profile_from_the_registry_sets_the_mount(monkeypatch, tmp_path):
     monkeypatch.setattr(api, "mount", lambda path, root, **options: seen.update(options) or {})
     run("fs", "mount", str(tmp_path / "m"), "--repo", "remote://p", "--profile-name", "train")
     assert (seen["ref"], seen["mode"], seen["cache_limit"]) == ("v2", "overlay", "1G")
+
+
+def test_a_profile_that_cannot_be_read_stops_the_mount(monkeypatch, tmp_path):
+    def refused(repo, given):
+        raise storage.StorageError("validation", "no such profile here", "no_profile")
+
+    monkeypatch.setattr(driver_repo, "remote_spec", refused)
+    monkeypatch.setattr(api, "mount", lambda *a, **k: pytest.fail("mounted although the profile was refused"))
+    assert "no such profile here" in run("fs", "mount", str(tmp_path / "m"), "--repo", "remote://p", "--profile-name", "x", code=15)
 
 
 def test_unmount_sync_refresh_and_adopt_report(monkeypatch):
