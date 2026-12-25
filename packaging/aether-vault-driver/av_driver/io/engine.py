@@ -278,6 +278,28 @@ class Engine:
             if job.token.cancelled:
                 raise StorageError("validation", "the operation was cancelled", "cancelled")
 
+    def read_range(self, source: ObjectSource, digest: str, start: int, end: int) -> bytes:
+        """Bytes `start`..`end` of an object for a caller that checks them itself (the blocks of a checksum list). They hold a
+        request slot, pass the rate limit, are retried and are counted like a whole piece."""
+        waits = retry.schedule(RETRY_ATTEMPTS, RETRY_BASE_MS, RETRY_CAP_MS, RETRY_TOTAL_MS)
+        attempt = 0
+        while True:
+            try:
+                data = bytearray()
+                with self._requests:
+                    for block in source.read(digest, start, end):
+                        self.limiter.acquire(len(block))
+                        data += block
+                        self.stats.add("bytes", len(block))
+                return bytes(data)
+            except (StorageError, OSError) as exc:
+                if not retry.retryable(status_of(exc)) or attempt >= len(waits):
+                    raise
+                asked = min(int(getattr(exc, "retry_after", 0) * 1000), RETRY_CAP_MS)
+            self.stats.add("retries")
+            self._sleep(max(self._jitter(waits[attempt]), asked) / 1000)
+            attempt += 1
+
     def _compressed(self, digest: str) -> bool:
         """A local object that is not stored as its raw bytes was unpacked on the way."""
         raw = getattr(self.source, "raw_path_or_none", None)

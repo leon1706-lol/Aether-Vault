@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 337. Block reads ignored the bandwidth limit
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** Reads of single blocks through a checksum list went straight to the source, so `--bandwidth`, retries, the request cap and the transfer metrics did not apply to them.
+**Fix:** They go through the engine (`Engine.read_range`) like whole pieces.
+**Verification:** `tests/driver/cache/test_ranged.py`; found by `scripts/driver_bench_scenarios.py`, which showed 0 MB fetched.
+
+---
+
 ### 336. Metrics could stay reachable after `av driver metrics --off`
 
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)

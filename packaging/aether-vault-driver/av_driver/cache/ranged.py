@@ -88,7 +88,7 @@ class RangedReader:
             cached = self.memory.get(key)
             if cached is not None:
                 return cached
-        data = b"".join(self.source.read(object_id, start, start + count))
+        data = self.service.engine.read_range(self.source, object_id, start, start + count)
         if len(data) != count or not blocks.serve_ok(hashes, index, hashlib.sha256(data).hexdigest()):
             raise DriverError("integrity_failed", f"block {index} of {object_id[:12]} does not match its checksum list")
         if self.memory is not None:

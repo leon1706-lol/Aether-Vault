@@ -12,6 +12,7 @@ from av_driver.cache.service import ObjectService
 from av_driver.cache.store import Cache
 from av_driver.errors import DriverError
 from av_driver.io.engine import Engine
+from av_sdk.storage import StorageError
 from tests.driver.io.faultsource import FaultySource, digest_of
 
 B = 1000
@@ -155,3 +156,24 @@ def test_an_object_of_a_local_repository_is_taken_without_a_transfer(tmp_path):
     finally:
         engine.close()
         cache.close()
+
+
+def test_blocks_are_retried_counted_and_rate_limited(setup):
+    source, service, data, oid, lid, lsize = setup
+    taken: list[int] = []
+    service.engine.limiter.acquire = lambda size, cancel=None: taken.append(size) or True
+    before = service.engine.stats.snapshot()
+    source.script[oid] = [("fail", "unavailable_offline")]
+    assert RangedReader(service, source).read(oid, len(data), 2000, 1000, lid, lsize) == data[2000:3000]
+    after = service.engine.stats.snapshot()
+    assert after["retries"] == before["retries"] + 1 and after["bytes"] - before["bytes"] == lsize + B
+    assert sum(taken) == lsize + B
+
+
+def test_a_block_that_stays_unavailable_is_reported(setup):
+    source, service, data, oid, lid, lsize = setup
+    reader = RangedReader(service, source)
+    reader.read(oid, len(data), 0, 1, lid, lsize)
+    source.script[oid] = [("fail", "unavailable_offline")] * 20
+    with pytest.raises(StorageError):
+        reader.read(oid, len(data), 5000, 10, lid, lsize)

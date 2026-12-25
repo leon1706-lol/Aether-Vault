@@ -192,3 +192,21 @@ blocks were hashed alongside staging). `av commit`: no difference. The limit was
 |---|---|
 | Windows, with PyTorch | 33 of 33 pass, including one shared copy used by two programs |
 | Linux container (`--gpus all`, WSL2), without PyTorch | 28 pass; skipped: PyTorch cases, AMD, and sharing (`cuIpcOpenMemHandle_v2` is refused under WSL) |
+
+## A remote over a narrow line (2026-12-25, Windows, this PC)
+
+`python scripts/driver_bench_scenarios.py --runs 3`: a stand-in registry sends at 20 MB/s per connection; every case starts
+with an empty cache. Two 8-hour soaks of the kernel modules and one of the Driver ran on the machine at the same time.
+
+| Case | Seconds | Fetched, MB |
+|---|---|---|
+| Two tensors of sixteen, mounted | 2.58 | 16.8 |
+| The whole safetensors file, mounted | 4.52 | 67.1 |
+| One epoch of 8 shards with 0.3 s work each, no hint | 7.57 | 33.6 |
+| The same with `--pattern shard` | 5.40 | 33.6 |
+| One member of a 32 MiB archive (checksum lists on) | 0.21 | 1.1 |
+| The whole archive | 5.57 | 33.8 |
+
+Reading some layers of a model is the case that is clearly better than a full download here: a quarter of the data and 1.8
+times faster. The member of an archive needs checksum lists, which are off by default.
+
