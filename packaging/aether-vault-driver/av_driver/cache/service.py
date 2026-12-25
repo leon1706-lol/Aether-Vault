@@ -14,6 +14,7 @@ from typing import BinaryIO
 from av_driver.cache.memory import MAX_PIECE, MemoryCache
 from av_driver.cache.store import Cache, Lease
 from av_driver.errors import DriverError
+from av_driver.io import transfers
 from av_driver.io.engine import Engine
 from av_driver.rules import admission
 from av_sdk.storage import StorageError
@@ -197,25 +198,54 @@ class ObjectService:
                 pass
 
     def warm(self, pieces: Mapping[str, int], cls: int = admission.WARM) -> list[Future[str]]:
-        """Starts downloads without waiting; each completed one is adopted into the cache by its callback."""
+        """Starts downloads without waiting; each completed one is adopted into the cache by its callback. Many small pieces
+        from a registry are asked for in batches."""
+        missing = {d: n for d, n in pieces.items() if n <= self.cache.budget and not self.cache.may_read(self.scope, d)}
         futures: list[Future[str]] = []
-        for digest, size in pieces.items():
-            if size > self.cache.budget or self.cache.may_read(self.scope, digest):
-                continue  # larger than the cache: fetched when it is read
-            inner = self.engine.submit(digest, size, cls)
+        small = {d: n for d, n in missing.items() if n <= transfers.SMALL_PIECE}
+        if len(small) >= transfers.BATCH_FROM and hasattr(self.engine.source, "download_objects_batch") \
+                and self.engine.source.capabilities().batch_download:
+            waiting: dict[str, Future[str]] = {d: Future() for d in small}
+            threading.Thread(target=self._batches, args=(small, waiting, cls), daemon=True, name="av-driver-batch").start()
+            futures.extend(waiting.values())
+            missing = {d: n for d, n in missing.items() if d not in small}
+        for digest, size in missing.items():
             outer: Future[str] = Future()
-
-            def done(f: Future[Path], digest: str = digest, outer: Future[str] = outer) -> None:
-                try:
-                    self.cache.adopt(f.result(), digest, self.scope, move=True)
-                    outer.set_result(digest)
-                except BaseException as exc:
-                    self._refused(exc)
-                    outer.set_exception(exc)
-
-            inner.add_done_callback(done)
+            self._adopt_when_done(self.engine.submit(digest, size, cls), digest, outer)
             futures.append(outer)
         return futures
+
+    def _adopt_when_done(self, inner: Future[Path], digest: str, outer: Future[str]) -> None:
+        def done(finished: Future[Path]) -> None:
+            try:
+                self.cache.adopt(finished.result(), digest, self.scope, move=True)
+                outer.set_result(digest)
+            except BaseException as exc:
+                self._refused(exc)
+                outer.set_exception(exc)
+
+        inner.add_done_callback(done)
+
+    def _batches(self, small: Mapping[str, int], waiting: Mapping[str, Future[str]], cls: int) -> None:
+        digests = list(small)
+        for start in range(0, len(digests), transfers.BATCH_FILES):
+            group = {d: small[d] for d in digests[start:start + transfers.BATCH_FILES]}
+            try:
+                got = transfers.fetch_batch(self.engine.source, group, self.cache.partial_dir(), self.engine.limiter)
+            except BaseException as exc:  # the batch as a whole: every piece of it is told why
+                self._refused(exc)
+                for digest in group:
+                    waiting[digest].set_exception(exc)
+                continue
+            for digest, size in group.items():
+                try:
+                    if digest in got:
+                        self.cache.adopt(self.cache.partial_dir() / digest, digest, self.scope, move=True)
+                        waiting[digest].set_result(digest)
+                    else:  # not in the answer: the ordinary way, which says what is wrong
+                        self._adopt_when_done(self.engine.submit(digest, size, cls), digest, waiting[digest])
+                except BaseException as exc:
+                    waiting[digest].set_exception(exc)
 
     def know(self, digest: str) -> bool:
         """The caller found `digest` in a commit this scope resolved: if the bytes are already cached, grant the read without

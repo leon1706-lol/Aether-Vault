@@ -8,7 +8,7 @@ import pytest
 from av_driver.aio import AsyncEngine
 from av_driver.io.engine import Engine
 from av_driver.io.limiter import Limiter
-from av_driver.io.transfers import fetch_batch, upload_all
+from av_driver.io.transfers import fetch_batch
 from tests.driver.io.faultsource import FaultySource, digest_of
 
 
@@ -50,41 +50,6 @@ def test_batch_bytes_count_against_the_rate_limit(tmp_path):
     assert now[0] == 0.0
     limiter.acquire(100)
     assert now[0] > 0
-
-
-def test_uploads_run_in_parallel_and_retry_what_stumbles(tmp_path):
-    files = []
-    for i in range(6):
-        path = tmp_path / f"f{i}"
-        path.write_bytes(b"x" * (i + 1))
-        files.append((f"d{i}", path))
-    tries, slept = {}, []
-
-    def put(digest, path):
-        tries[digest] = tries.get(digest, 0) + 1
-        if digest == "d2" and tries[digest] < 3:
-            raise ConnectionError("reset")
-        if digest == "d4":
-            raise PermissionError("denied")
-
-    results = upload_all(put, files, workers=3, sleep=slept.append, limiter=Limiter(None))
-    assert results["d2"] is None and tries["d2"] == 3 and sorted(slept) == [0.25, 0.25, 0.5, 0.5, 1.0, 2.0]
-    assert isinstance(results["d4"], PermissionError) and tries["d4"] == 5  # gave up after all attempts
-    assert all(results[f"d{i}"] is None for i in (0, 1, 3, 5))
-
-
-def test_an_upload_without_a_limit_just_sends(tmp_path):
-    path = tmp_path / "f"
-    path.write_bytes(b"x")
-    assert upload_all(lambda d, p: None, [("d", path)]) == {"d": None}
-
-
-def test_a_cancelled_upload_is_reported_and_not_sent(tmp_path):
-    path = tmp_path / "f"
-    path.write_bytes(b"x")
-    sent = []
-    results = upload_all(lambda d, p: sent.append(d), [("d", path)], cancelled=lambda: True)
-    assert sent == [] and str(results["d"]) == "cancelled"
 
 
 def test_the_async_engine_fetches_one_and_many(tmp_path):

@@ -21,6 +21,7 @@ class ObjectSource
 class Piece
 class RemoteObjects
   capabilities(self) -> 'Capabilities'
+  download_objects_batch(self, items: 'dict[str, Path]') -> 'set[str]'
   fetch(self, digest: 'str', dest: 'Path', *, cancel: 'CancelToken | None' = None, progress: 'Callable[[int], None] | None' = None) -> 'Path'
   has(self, digest: 'str') -> 'bool'
   read(self, digest: 'str', start: 'int' = 0, end: 'int | None' = None, cancel: 'CancelToken | None' = None) -> 'Iterator[bytes]'

@@ -1881,8 +1881,7 @@
    "status_of": "excluded:tested"
   },
   "av_driver.io.transfers": {
-   "fetch_batch": "excluded:io",
-   "upload_all": "excluded:io"
+   "fetch_batch": "excluded:io"
   },
   "av_driver.jobs": {
    "_pairs": "excluded:tested",

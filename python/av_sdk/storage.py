@@ -976,6 +976,15 @@ class RemoteObjects(ObjectSource):
             if stream is not None:
                 stream.close()
 
+    def download_objects_batch(self, items: dict[str, Path]) -> set[str]:
+        """Many small objects in one request, each checked against its hash; empty where the registry cannot."""
+        if not self._flags.get("batch_download"):
+            return set()
+        try:
+            return set(self.client.download_objects_batch(items))
+        except Exception as exc:
+            raise _remote_error(exc) from exc
+
     def fetch(self, digest: str, dest: Path, *, cancel: CancelToken | None = None,
               progress: Callable[[int], None] | None = None) -> Path:
         part = dest.with_name(dest.name + f".part.{os.getpid()}")
