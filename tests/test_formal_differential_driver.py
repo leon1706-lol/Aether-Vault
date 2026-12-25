@@ -887,3 +887,5 @@ def test_driver_fastpath_matches_the_lean_model():
         armed = fastpath.may_arm(given["writable"], given["strict"], given["always"], given["safe"], given["plain"], given["active"])
         assert armed == expected["arm"], (index, given)
         assert fastpath.expired(given["age"] / 1000) == expected["expired"], (index, given)
+        assert fastpath.way(given["enabled"], given["armable"], given["allowed"], given["one"], given["cached"],
+                            given["handed"], given["others"]) == expected["way"], (index, given)

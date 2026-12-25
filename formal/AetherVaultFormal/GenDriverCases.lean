@@ -1658,17 +1658,27 @@ def fastpathCases : Gen Json := do
     let plain := (← nextNat 4) != 0
     let active := (← nextNat 4) != 0
     let age ← nextNat 4001
+    let enabled := (← nextNat 5) != 0
+    let armable := (← nextNat 4) != 0
+    let allowed := (← nextNat 4) != 0
+    let one := (← nextNat 4) != 0
+    let cached := (← nextNat 4) != 0
+    let handed := (← nextNat 5) - 3
+    let others := (← nextNat 5) - 3
     cases := cases ++ [Json.mkObj [
       ("input", Json.mkObj [("pieces", toJson (pieces.map (fun p => [p.1, p.2]))), ("size", toJson size),
         ("offset", toJson offset), ("length", toJson length), ("writable", toJson writable), ("strict", toJson strict),
         ("always", toJson always), ("safe", toJson safe), ("plain", toJson plain), ("active", toJson active),
-        ("age", toJson age)]),
+        ("age", toJson age), ("enabled", toJson enabled), ("armable", toJson armable), ("allowed", toJson allowed),
+        ("one", toJson one), ("cached", toJson cached), ("handed", toJson handed), ("others", toJson others)]),
       ("expected", Json.mkObj [
         ("steps", match DriverFastPath.covered pieces size offset length with
           | none => Json.null
           | some found => toJson (found.map (fun s => [s.1, s.2.1, s.2.2]))),
         ("arm", toJson (DriverFastPath.mayArm writable strict always safe plain active)),
-        ("expired", toJson (DriverFastPath.expired age))])]]
+        ("expired", toJson (DriverFastPath.expired age)),
+        ("way", toJson (match DriverFastPath.way enabled armable allowed one cached handed others with
+          | .keep => "keep" | .new => "new" | .refuse => "refuse" | .plain => "plain"))])]]
   return file "driver_fastpath" ["AetherVaultFormal/DriverFastPath.lean"] cases
 
 

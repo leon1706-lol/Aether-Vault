@@ -8,6 +8,7 @@ The first release.
 - Verified shared cache, scheduler, resumable downloads, block-level reads of large files.
 - A compiled read path (`av_driver._fastread`) answers reads of verified bytes on read-only mounts without Python
   (Dokany and FUSE); objects of a local repository are taken into the cache without a transfer.
+- FUSE passthrough on Linux (`fs.passthrough`, off by default), for containers and Kubernetes.
 - Safetensors, GGUF and checkpoint data access; CPU tuning; CUDA loading (HIP untested on real cards).
 - Containers, a Kubernetes CSI driver, paired computers and a group cache.
 - Off switch, quiet mode, safe mode, self-repair and restore points.

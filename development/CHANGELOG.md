@@ -9,6 +9,7 @@ AV Driver 1.0.0, an optional layer that shows any version as a folder, with on-d
 - **AV Driver.** Own package `aether-vault-driver`, installed with `pip install aether-vault` (inactive until enabled) or as `aether-vault-lite[driver]`; guide in `docs/driver/`.
 - **Mounts.** `av fs mount` on Windows (Dokany, ProjFS), Linux (FUSE) and macOS (preview), with overlays committed through the normal commit writer, write-back, data folders, difference and all-version folders.
 - **Compiled read path.** Mount reads of verified bytes no longer run Python, which doubled 64 KiB reads through Dokany (about 940 to 1,850 MB/s here); the Driver wheel is now built per platform.
+- **FUSE passthrough.** With `CAP_SYS_ADMIN` the kernel reads whole cached files itself (`fs.passthrough`, chart value `node.passthrough`); 1,900 to 14,000 MB/s with the cache on tmpfs.
 - **Faster data paths.** Verified cache, one scheduler, 1 MiB block checksums for large files, GGUF tensor layers and index, CPU tuning and CUDA/HIP loading with in-place version switching.
 - **Containers and Kubernetes.** `av driver container run`, a CSI driver and per-pod workload credentials on the registry (migrations 0026-0027).
 - **Sharing.** Paired computers and a group cache (`fabric`), both off by default, and an optional GPL-2.0 Linux kernel module.

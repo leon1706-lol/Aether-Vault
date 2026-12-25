@@ -51,8 +51,20 @@ Those files are then downloaded whole before the first byte can be read.
 | `AV_DRIVER=off` | As if switched off |
 | `AV_DRIVER_CPU=scalar` | Portable processor kernels only |
 | `AV_DRIVER_FASTREAD=off` | Every mount read is answered by Python, not by the compiled read path |
+| `AV_DRIVER_PASSTHROUGH=1` | Linux: the kernel reads whole cached files itself (as `fs.passthrough=true`) |
 | `AV_DRIVER_GPU` | `off` loads on the processor; `cuda` or `hip` picks the backend; `auto` is the default |
 | `AV_DRIVER_ADAPTER` | Filesystem adapter when `--adapter` is not given (`dokany`, `projfs`, `kernel`, `fuse3`) |
 | `AV_DRIVER_LOG` | Log level of the runtime (`debug`, `info`, `warning`) |
 | `AV_DRIVER_TRACE`, `AV_DRIVER_FAULT` | For tests: record steps for the model checker; make a named step fail |
 | `AV_AGENT_TOKEN` | Identifies an agent (see `av driver agent create`) |
+
+## Passthrough on Linux
+
+`av driver configure --set fs.passthrough=true` (in Kubernetes: the chart value `node.passthrough`) lets the kernel read a
+file itself once it is cached, verified and stored as one piece. It needs `CAP_SYS_ADMIN` (containers, the CSI plugin),
+kernel 6.9, libfuse 3.17 and a cache on a plain disk: overlayfs under the cache is refused by the kernel. Without any of
+these, files are read the ordinary way. It applies to read-only mounts without `--guarantee strict` or `verify=always`.
+
+A file handed to the kernel stays readable until it is closed, like any open file, and the receipt lists it as handed out in
+full. Files of many pieces (layered or chunked models) are not handed over.
+

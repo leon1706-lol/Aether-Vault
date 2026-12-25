@@ -100,6 +100,70 @@ theorem expiry_stays (age later : Nat) (h : expired age = true) (after : age ≤
   simp only [expired, decide_eq_true_eq] at h ⊢
   omega
 
+/-! ### Handing a whole file to the kernel -/
+
+inductive Way | keep | new | refuse | plain
+deriving DecidableEq
+
+def way (enabled armable allowed onePiece cached : Bool) (handed plain : Nat) : Way :=
+  if 0 < handed then (if armable && allowed then .keep else .refuse)
+  else if enabled && armable && allowed && onePiece && cached && plain == 0 then .new else .plain
+
+/-- The running opens of one file, by way. -/
+structure Opens where
+  handed : Nat
+  plain : Nat
+
+def opened (s : Opens) : Way → Opens
+  | .keep | .new => { s with handed := s.handed + 1 }
+  | .plain => { s with plain := s.plain + 1 }
+  | .refuse => s
+
+/-- One file is never read both ways at once. -/
+def OneWay (s : Opens) : Prop := s.handed = 0 ∨ s.plain = 0
+
+theorem one_way_at_first : OneWay ⟨0, 0⟩ := Or.inl rfl
+
+theorem opening_keeps_one_way (e a l o c : Bool) (s : Opens) (h : OneWay s) :
+    OneWay (opened s (way e a l o c s.handed s.plain)) := by
+  unfold way
+  split
+  · rename_i held
+    have none_plain : s.plain = 0 := h.resolve_left (by omega)
+    split <;> simp [opened, OneWay, none_plain] <;> omega
+  · rename_i held
+    have none_handed : s.handed = 0 := by omega
+    split
+    · rename_i ok
+      have : s.plain = 0 := by simp_all
+      simp [opened, OneWay, this]
+    · simp [opened, OneWay, none_handed]
+
+theorem closing_keeps_one_way (s : Opens) (h : OneWay s) :
+    OneWay { s with handed := s.handed - 1 } ∧ OneWay { s with plain := s.plain - 1 } := by
+  unfold OneWay at *
+  constructor <;> simp only <;> omega
+
+/-- A file is handed over only when this mount may read it, it is one cached piece, and nothing reads it the other way. -/
+theorem handed_only_when_allowed (e a l o c : Bool) (handed plain : Nat) (h : way e a l o c handed plain = .new) :
+    e = true ∧ a = true ∧ l = true ∧ o = true ∧ c = true ∧ handed = 0 ∧ plain = 0 := by
+  unfold way at h
+  split at h
+  · split at h <;> simp at h
+  · split at h
+    · simp_all <;> omega
+    · simp at h
+
+/-- A new open of a handed file is checked again. -/
+theorem joining_is_checked (e a l o c : Bool) (handed plain : Nat) (h : way e a l o c handed plain = .keep) :
+    a = true ∧ l = true := by
+  unfold way at h
+  split at h
+  · split at h
+    · simp_all
+    · simp at h
+  · split at h <;> simp at h
+
 example : covered [(0, 4), (4, 4)] 8 2 4 = some [(0, 2, 2), (1, 0, 2)] := by decide
 
 end AetherVaultFormal.DriverFastPath

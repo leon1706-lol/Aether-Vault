@@ -4,8 +4,8 @@
 - The kernel module is for Linux only, and there is no macOS kernel part.
 - ProjFS mounts are read-only and keep opened files as copies until unmount.
 - Agent rules do not stop a program of your own user from opening a mounted folder.
-- Linux mounts do not use FUSE passthrough: it needs libfuse's low-level interface. The optional kernel module serves
-  complete files at disk speed instead.
+- FUSE passthrough needs `CAP_SYS_ADMIN`, so a desktop user's Linux mounts do not use it, and it covers only files stored
+  as one piece. The optional kernel module is the other way to disk speed.
 - The compiled read path answers reads of already verified bytes on read-only mounts. Editable mounts, `strict` mounts,
   `verify=always` and every first read of a piece go through Python.
 - Branch names are flat, as everywhere in `av`: `training-run-7`, not `training/run-7`.

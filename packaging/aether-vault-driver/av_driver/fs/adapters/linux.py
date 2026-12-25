@@ -17,13 +17,15 @@ from av_driver import errors
 from av_driver.errors import DriverError
 from av_driver.fs import fastpath
 from av_driver.fs.host import MountHost
+from av_driver.fs.passthrough import Passthrough
 from av_driver.fs.tree import DIR, ROOT
 
 
 def cache_options(host: Any) -> dict[str, bool]:
     """A read-only mount's content never changes, so the kernel may keep what it has read (`auto_cache` drops a file whose size or
     date differs, as a provenance page's does). Not where every open must be checked again, and not where files are written."""
-    keep = not getattr(host, "writable", False) and not getattr(host, "every_open", False)
+    # A file the kernel reads itself may not also be kept by it: the two exclude each other.
+    keep = not (getattr(host, "writable", False) or getattr(host, "every_open", False) or getattr(host, "passthrough", None))
     return {"auto_cache": True} if keep else {}
 
 
@@ -89,6 +91,10 @@ def build_operations(host: MountHost) -> Any:
             host.opened_by(handle, caller())
             return handle
 
+        def init_with_config(self, conn: Any, config: Any) -> None:
+            if host.passthrough is not None:
+                host.passthrough.device = accept_passthrough(mfusepy, conn)
+
         def read(self, path: str, size: int, offset: int, fh: int) -> bytes:
             fast = host.fast
             if fast is not None:
@@ -120,6 +126,8 @@ def build_operations(host: MountHost) -> Any:
         def release(self, path: str, fh: int) -> int:
             if host.fast is not None:
                 host.fast.drop(fh)
+            if host.passthrough is not None:
+                host.passthrough.closed(fh)
             host.release(fh)
             return 0
 
@@ -180,38 +188,88 @@ _starting = threading.local()  # the mount whose `fuse_main` this thread is abou
 _hooked = threading.Lock()
 
 
-def with_compiled_reads(mfusepy: Any, host: MountHost, module: Any) -> list[Any]:
-    """Arranges that the mount this thread starts next answers reads through the compiled path first. `mfusepy` builds the
-    table of callbacks inside its constructor and hands it straight to `fuse_main`, so the table is changed at that call.
-    Returns a list that keeps what the table points at alive, for as long as the mount runs."""
-    keep: list[Any] = []
+def accept_passthrough(mfusepy: Any, conn: Any) -> int | None:  # pragma: no cover - needs a real mount; the live test
+    """Asks the kernel for passthrough while a mount starts, and returns that mount's /dev/fuse, or None."""
+    try:
+        if not conn.is_capable(mfusepy.FuseCapability.PASSTHROUGH):
+            return None
+        conn.want_ext |= conn._CAPABILITY_BITS[mfusepy.FuseCapability.PASSTHROUGH]
+        fuse3 = ctypes.CDLL(mfusepy._libfuse._name)  # a handle of its own, so that mfusepy's types stay as they are
+        fuse3.fuse_get_context.restype = fuse3.fuse_get_session.restype = ctypes.c_void_p
+        fuse3.fuse_get_session.argtypes = fuse3.fuse_session_fd.argtypes = [ctypes.c_void_p]
+        fuse = ctypes.c_void_p.from_address(fuse3.fuse_get_context()).value  # the first field of `struct fuse_context`
+        return int(fuse3.fuse_session_fd(fuse3.fuse_get_session(fuse)))
+    except (AttributeError, KeyError, OSError, ValueError):  # an older libfuse or binding
+        return None
+
+
+def with_table(mfusepy: Any, change: Callable[[Any], None]) -> None:
+    """Has `change` called with the table of callbacks of the mount this thread starts next. `mfusepy` builds that table
+    inside its constructor and hands it straight to `fuse_main`, so it is changed at that call."""
     with _hooked:
         if not getattr(mfusepy.fuse_main_real, "av_hooked", False):
             original = mfusepy.fuse_main_real
 
             def fuse_main(argc: Any, argv: Any, operations: Any, size: Any, data: Any) -> Any:
-                change = getattr(_starting, "change", None)
-                if change is not None:
+                pending = getattr(_starting, "change", None)
+                if pending is not None:
                     _starting.change = None
-                    change(operations.contents)
+                    pending(operations.contents)
                 return original(argc, argv, operations, size, data)
 
             fuse_main.av_hooked = True  # type: ignore[attr-defined]
             mfusepy.fuse_main_real = fuse_main
+    _starting.change = change
 
-    def change(table: Any) -> None:
-        kind = dict(field[:2] for field in type(table)._fields_)["read"]
-        answer = ctypes.cast(table.read, ctypes.c_void_p).value or 0
-        host.fast = fastpath.FastPath(host, module, answer)
+
+def _replace(table: Any, name: str, make: Callable[[Any, Any], Any], keep: list[Any]) -> None:
+    """Puts `make(type, original)` in the place of the callback `name`, keeping the original callable."""
+    kind = dict(field[:2] for field in type(table)._fields_)[name]
+    original = kind(ctypes.cast(getattr(table, name), ctypes.c_void_p).value)
+    new = make(kind, original)
+    if new is not None:
+        # The table holds the only reference to the callback behind `original`, and replacing the field drops it.
+        keep.extend((dict(getattr(table, "_objects", None) or {}), original, new))
+        setattr(table, name, new)
+
+
+def with_compiled_reads(mfusepy: Any, host: MountHost, module: Any) -> list[Any]:
+    """Arranges that the mount this thread starts next hands whole files to the kernel where it may, and answers other
+    reads through the compiled path first. Returns a list that keeps what the table points at alive while the mount runs."""
+    keep: list[Any] = []
+
+    def reads(kind: Any, original: Any) -> Any:
+        host.fast = fastpath.FastPath(host, module, ctypes.cast(original, ctypes.c_void_p).value or 0)
         address = module.fuse_read_address(host.fast.mount, mfusepy.fuse_file_info.fh.offset)
         if address:
-            keep.append(kind(ctypes.cast(table.read, ctypes.c_void_p).value))  # Python's own callback stays callable
-            table.read = kind(address)
-        else:  # every entry point is taken: this mount answers in Python only
-            host.fast.close()
-            host.fast = None
+            return kind(address)
+        host.fast.close()  # every entry point is taken: this mount answers in Python only
+        host.fast = None
+        return None
 
-    _starting.change = change
+    def opens(kind: Any, original: Any) -> Any:
+        def open_(path: Any, info: Any) -> int:
+            result = original(path, info)
+            if result == 0 and host.passthrough is not None:
+                handle = info.contents.fh
+                try:
+                    number = host.passthrough.opened(handle)
+                except Exception as exc:
+                    host.release(handle)
+                    return -errno_of(exc)
+                if number:
+                    info.contents.backing_id = number
+            return int(result)
+
+        return kind(open_)
+
+    def change(table: Any) -> None:
+        if module is not None:
+            _replace(table, "read", reads, keep)
+        if host.passthrough is not None:
+            _replace(table, "open", opens, keep)
+
+    with_table(mfusepy, change)
     return keep
 
 
@@ -268,7 +326,10 @@ class FuseAdapter:
 
         threading.Thread(target=watch, daemon=True).start()
         module = fastpath.native() if sys.platform.startswith("linux") else None
-        keep = [] if module is None or getattr(host, "writable", False) else with_compiled_reads(mfusepy, host, module)
+        writable = getattr(host, "writable", False)
+        if host.wants_passthrough and sys.platform.startswith("linux") and not writable:
+            host.passthrough = Passthrough(host)
+        keep = [] if writable or (module is None and host.passthrough is None) else with_compiled_reads(mfusepy, host, module)
         try:
             mfusepy.FUSE(build_operations(host), point, foreground=True, ro=not getattr(host, "writable", False), nosuid=True,
                          nodev=True, fsname="aether-vault", allow_other=shared, nothreads=False, **cache_options(host))
@@ -276,6 +337,8 @@ class FuseAdapter:
             _starting.change = None
             if host.fast is not None:
                 host.fast.close()
+            if host.passthrough is not None:
+                host.passthrough.close()
             del keep[:]
 
     def unmount(self, point: str) -> None:  # pragma: no cover - needs a real mount

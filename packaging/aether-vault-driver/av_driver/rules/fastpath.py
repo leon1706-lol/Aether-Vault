@@ -12,6 +12,15 @@ def may_arm(writable: bool, strict: bool, verify_always: bool, safe_mode: bool, 
     return plain_file and active and not (writable or strict or verify_always or safe_mode)
 
 
+def way(enabled: bool, armable: bool, allowed: bool, one_piece: bool, cached: bool, handed: int, plain: int) -> str:
+    """How an open of a file is answered when the kernel could read it itself: "new" hands the file over, "keep" joins the
+    opens that already have it, "plain" asks the Driver at every read, "refuse" fails the open. `handed` and `plain` count
+    the opens of this file that are running."""
+    if handed > 0:
+        return "keep" if armable and allowed else "refuse"
+    return "new" if enabled and armable and allowed and one_piece and cached and plain == 0 else "plain"
+
+
 def expired(age: float) -> bool:
     return age >= SECONDS
 

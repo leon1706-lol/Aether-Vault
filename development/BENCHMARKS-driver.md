@@ -154,3 +154,14 @@ On Linux (container, FUSE, 512 MiB, warm Driver cache, cold page cache of the mo
 measured on the mount host, 109 to 740 MB/s on Linux (hard link, one hash) and about 220 to 235 MB/s on Windows, where
 each open of a new file is scanned.
 
+## FUSE passthrough (2026-12-25)
+
+Same desktop, privileged container, kernel 6.18, one 512 MiB file, 1 MiB reads, three runs. A minimal filesystem, not the
+Driver: it shows what handing a file to the kernel changes.
+
+| Backing file on | answered by Python, MB/s | passthrough, MB/s | the file itself, MB/s |
+|---|---|---|---|
+| tmpfs | 1,928-1,964 | 9,216-14,406 | about 14,000 |
+| ext4 volume | 1,725-1,737 | 37,000-40,800 (page cache) | about 2,300 |
+| overlayfs | 1,726-1,771 | refused (ELOOP), ordinary way | about 2,200 |
+

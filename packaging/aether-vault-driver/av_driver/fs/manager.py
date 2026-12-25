@@ -401,6 +401,7 @@ class MountManager:
         else:
             host = MountHost(snapshot, service, ranged)
         host.every_open = strict
+        host.wants_passthrough = settings["fs.passthrough"] or os.environ.get("AV_DRIVER_PASSTHROUGH") == "1"
         absent: list[str] = []
         if snapshot is not None and promise == guarantee.OFFLINE:
             pieces = {p.digest for entry in snapshot.files.values() for p in entry.pieces}

@@ -12,6 +12,9 @@ node:
   stateDir: /var/lib/av-csi        # what is mounted; survives a restart of the plugin
   cacheDir: /var/lib/av-driver     # verified data, shared by the pods of a node
   cacheGb: 20
+  # FUSE passthrough (kernel 6.9 or newer, cache on a plain disk): the kernel reads whole cached files itself. Receipts
+  # then list such a file as handed out in full, since its reads are not seen.
+  passthrough: false
   # Registries that may get credentials over plain HTTP, for one inside the cluster. Everything else needs https.
   allowInsecureRegistries: []
   resources: {}

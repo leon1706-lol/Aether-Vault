@@ -254,6 +254,7 @@ AV_WORKLOAD_ISSUER_ALLOW  (unset = public addresses only; host names of cluster 
 AV_DRIVER_CPU  (unset = auto; AV Driver) `scalar` uses only the portable processor kernels and one hashing thread.
 
 AV_DRIVER_FASTREAD  (unset = on; AV Driver) `off` answers every mount read in Python instead of the compiled read path.
+AV_DRIVER_PASSTHROUGH  (unset = the `fs.passthrough` setting; AV Driver, Linux) `1` hands whole cached files to the kernel.
 AV_REQUIRE_DRIVER_NATIVE  (build only) `1` fails a Driver build whose compiled read path does not compile; release builds set it.
 AV_DRIVER_TRACE  (test only, source checkout only) the cache appends what it did with each object to this file,
 checked by av_driver.core.trace.check.

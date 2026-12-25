@@ -21,6 +21,7 @@ from av_driver.fs.archives import Archives
 from av_driver.fs.fastpath import FastPath
 from av_driver.fs.readahead import ReadAhead
 from av_driver.cache.hot import HotCopies
+from av_driver.fs.passthrough import Passthrough
 from av_driver.fs.receipts import Receipt
 from av_driver.fs.tree import DIR, FILE, ROOT, Node, Tree
 from av_driver.rules import fastpath, hotcopy, mountstate, readplan
@@ -74,6 +75,8 @@ class MountHost:
     provenance_folder = True
     hot: HotCopies | None = None  # set in the Performance profile, or with `cache.hot_copies`
     fast: FastPath | None = None  # set by an adapter that has the compiled read path
+    passthrough: Passthrough | None = None  # set by the Linux adapter when `wants_passthrough`
+    wants_passthrough = False
 
     def __init__(self, snapshot: Snapshot, service: ObjectService, ranged: RangedReader | None = None,
                  on_idle: Callable[[], None] | None = None) -> None:
@@ -310,6 +313,23 @@ class MountHost:
             if lease is not None:
                 room -= 1
                 yield piece.offset, piece.size, lease
+
+    def fast_inode(self, handle: int) -> int | None:
+        return self._open.get(handle)
+
+    def handed_over(self, handle: int) -> None:
+        """The kernel reads this file itself from now on. No read of it is seen, so all of it is listed: in the receipt, for
+        learned loading and as verified (handing over opened the cached piece, which checks it)."""
+        ino = self._open.get(handle)
+        node = None if ino is None else self.node(ino)
+        if ino is None or node is None or node.entry is None:
+            return
+        entry = node.entry
+        if self.trace is not None:
+            self.trace.note(entry, 0)
+        self.seen.setdefault(entry.path, {}).setdefault((0, entry.pieces[0].digest), (True, time.time()))
+        if self.receipt is not None:
+            self.receipt.note(self._commit_of(ino), entry, 0, entry.size)
 
     def fast_account(self, handle: int, ranges: list[tuple[int, int]]) -> None:
         """What the compiled side served, for the totals, the receipt and read-ahead."""

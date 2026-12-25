@@ -1711,13 +1711,16 @@
    "default_adapter": "excluded:io"
   },
   "av_driver.fs.adapters.linux": {
+   "_replace": "excluded:io",
    "_run_without_the_lock": "excluded:io",
+   "accept_passthrough": "excluded:io",
    "build_operations": "excluded:io",
    "cache_options": "excluded:tested",
    "errno_of": "excluded:tested",
    "may_share": "excluded:io",
    "resolve": "excluded:tested",
-   "with_compiled_reads": "excluded:io"
+   "with_compiled_reads": "excluded:io",
+   "with_table": "excluded:tested"
   },
   "av_driver.fs.adapters.projfs": {
    "_on_disk_state": "excluded:io",
@@ -1820,6 +1823,9 @@
    "_pread": "excluded:io",
    "_pwrite": "excluded:io",
    "folder_for": "excluded:io"
+  },
+  "av_driver.fs.passthrough": {
+   "ioctl_backing": "excluded:io"
   },
   "av_driver.fs.programs": {
    "name_of": "excluded:io"
@@ -2053,7 +2059,8 @@
   "av_driver.rules.fastpath": {
    "covered": "excluded:tested",
    "expired": "excluded:tested",
-   "may_arm": "excluded:tested"
+   "may_arm": "excluded:tested",
+   "way": "excluded:tested"
   },
   "av_driver.rules.gguflayout": {
    "piece_sizes": "spec:GgufLayout"
