@@ -231,6 +231,7 @@ def test_part_of_a_large_layer_needs_only_its_blocks(vault, monkeypatch):  # noq
         def __init__(self):
             self.cache = types.SimpleNamespace(may_read=lambda scope, digest: False)
             self.memory = None
+            self.engine = types.SimpleNamespace(read_range=lambda held, digest, start, end: b"".join(held.read(digest, start, end)))
 
         def get(self, digest, size):
             return contextlib.nullcontext(types.SimpleNamespace(path=repository.objects.local_path(digest)))

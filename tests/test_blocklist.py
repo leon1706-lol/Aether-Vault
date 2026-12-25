@@ -391,3 +391,14 @@ def test_the_environment_wins_over_the_repository_setting(monkeypatch, environme
         monkeypatch.setenv("AV_BLOCKLISTS", environment)
     assert blocklist.enabled(repository) is expected
     assert blocklist.wanted(blocklist.MIN_SIZE + 1, repository) is expected and not blocklist.wanted(1, repository)
+
+
+def test_layer_lists_are_skipped_for_a_header_nobody_could_read(tmp_path, monkeypatch):
+    from av_cli import blocklist, core
+
+    monkeypatch.setattr(blocklist, "wanted", lambda size, setting: True)
+    monkeypatch.setattr(blocklist, "MAX_HEADER", 1024)
+    path = tmp_path / "m.safetensors"
+    for content in ((2048).to_bytes(8, "little"), (4).to_bytes(8, "little") + b"nope"):
+        path.write_bytes(content)
+        assert core._start_layer_blocklists(tmp_path, path) == {}

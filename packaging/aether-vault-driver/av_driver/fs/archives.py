@@ -135,8 +135,6 @@ class Archives:
                 members = self._zip(source) if entry.path.lower().endswith(".zip") else self._tar(source)
         except (zipfile.BadZipFile, tarfile.TarError, OSError, ValueError, EOFError, struct.error, NotImplementedError,
                 RuntimeError, OverflowError, KeyError, IndexError) as error:
-            if isinstance(error, DriverError):
-                raise
             raise DriverError("validation", f"'{entry.path}' is not a readable archive: {error}") from error
         problem = archive.problem([(m.start, m.stored, m.size) for m in members], entry.size)
         if problem:

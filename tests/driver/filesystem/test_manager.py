@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import subprocess
+import sys
 import threading
 from unittest import mock
 from dataclasses import replace
@@ -548,3 +550,32 @@ def test_a_process_nobody_can_name_is_given_by_its_number(monkeypatch):
     assert str(os.getpid()) in programs.name_of(os.getpid())
     monkeypatch.setattr(programs.sys, "platform", "linux")
     assert programs.name_of(0x7FFFFFF0) == f"pid {0x7FFFFFF0}"
+
+
+def test_another_av_holding_the_repository_lock_blocks_no_read_and_loses_no_change(home, repo, monkeypatch):
+    holder = ("import sys\nfrom pathlib import Path\nfrom av_cli.fsutil import RepoLock\n"
+              "with RepoLock(Path(sys.argv[1])):\n    print('held', flush=True)\n    sys.stdin.readline()\n")
+    monkeypatch.setenv("AV_LOCK_TIMEOUT", "0.3")
+    adapter = FakeAdapter()
+    manager = MountManager(adapter, wait=5)
+    other = subprocess.Popen([sys.executable, "-c", holder, str(repo)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    try:
+        assert other.stdout.readline().strip() == "held"
+        record = manager.mount(spec(home, repo, mode="overlay"))
+        host = adapter.hosts[record["path"]]
+        reading = host.open(host.lookup(1, "a.txt"))
+        assert host.read(reading, 0, 100) == b"alpha\n"
+        host.release(reading)
+        handle = host.create(1, "new.txt")
+        host.write(handle, 0, b"kept")
+        host.release(handle)
+        with pytest.raises(Exception) as caught:
+            manager.commit("m", "while locked", "side", False, False)
+        assert "locked" in str(caught.value)
+        assert manager.diff("m")["added"] == ["new.txt"]
+        other.communicate("\n", timeout=30)
+        assert manager.commit("m", "after", "side", False, False)["commit"]
+    finally:
+        if other.poll() is None:
+            other.kill()
+        manager.unmount_all()

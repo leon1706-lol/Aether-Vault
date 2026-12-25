@@ -162,3 +162,45 @@ def test_an_object_written_as_one_frame_and_a_raw_one_still_give_ranges(tmp_path
     old.write_bytes(old.read_bytes()[:-50])
     with pytest.raises(oc.CodecError):
         b"".join(oc.iter_range(old, 0))
+
+
+class Trickle(io.BytesIO):
+    def read(self, size=-1):
+        return super().read(min(size, 1000) if size >= 0 else size)
+
+
+def test_short_reads_do_not_move_the_block_borders_and_threads_keep_the_order(tmp_path, monkeypatch):
+    raw = os.urandom(1024) * (3 * oc.BLOCK // 1024 + 5)
+    monkeypatch.setattr(oc, "THREADED_FROM", 1)
+    monkeypatch.setattr(oc.os, "cpu_count", lambda: 2)
+    path = tmp_path / "object"
+    with open(path, "wb") as out:
+        oc.encode_stream(Trickle(raw), len(raw), out, 2)
+    assert b"".join(oc.iter_object(path)) == raw
+    with open(tmp_path / "short", "wb") as out, pytest.raises(oc.CodecError, match="before its declared length"):
+        oc.encode_stream(Trickle(raw), len(raw) + 1, out, 1)
+
+
+def test_a_frame_that_does_not_say_its_size_is_not_skipped():
+    import zstandard
+
+    squeezer = zstandard.ZstdCompressor().compressobj()
+    unsized = squeezer.compress(b"x" * 1000) + squeezer.flush()
+    sized = zstandard.ZstdCompressor().compress(os.urandom(1000))
+    assert oc._frame_span(io.BytesIO(sized), 0) == (1000, len(sized))
+    for bad in (b"not a frame at all", unsized, sized[:8]):
+        assert oc._frame_span(io.BytesIO(bad), 0) is None
+
+
+def test_truncated_and_damaged_objects_are_said_to_be(tmp_path):
+    raw = os.urandom(5000)
+    stored = tmp_path / "stored"
+    with open(stored, "wb") as out:
+        oc.wrap_stored(io.BytesIO(raw), len(raw), out)
+    stored.write_bytes(stored.read_bytes()[:-100])
+    with pytest.raises(oc.CodecError, match="truncated"):
+        b"".join(oc.iter_range(stored, 4000))
+    damaged = tmp_path / "damaged"
+    damaged.write_bytes(oc.header(oc.CODEC_ZSTD, 1, len(raw)) + b"not a frame at all, but long enough")
+    with pytest.raises(oc.CodecError, match="damaged"):
+        b"".join(oc.iter_range(damaged, 0))

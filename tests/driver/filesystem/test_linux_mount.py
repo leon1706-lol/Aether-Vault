@@ -138,3 +138,19 @@ def test_a_shutdown_unmounts_and_keeps_unsaved_changes(repo, tmp_path_factory, m
     finally:
         api.unmount(str(point), discard=True)
         runtime.stop_runtime()
+
+
+def test_a_reading_program_that_is_killed_leaves_nothing_open(mounted):
+    point, _snapshot, host = mounted
+    reader = ("import sys, time\nhandle = open(sys.argv[1], 'rb')\nhandle.read(4096)\nprint('reading', flush=True)\n"
+              "time.sleep(60)\n")
+    process = subprocess.Popen([sys.executable, "-c", reader, str(point / "data" / "a.dat")], stdout=subprocess.PIPE, text=True)
+    try:
+        assert process.stdout.readline().strip() == "reading" and host.open_count() == 1
+    finally:
+        process.kill()
+        process.wait(20)
+    end = time.time() + 20
+    while host.open_count() and time.time() < end:
+        time.sleep(0.05)
+    assert host.open_count() == 0 and (point / "data" / "a.dat").stat().st_size == 3_000_000

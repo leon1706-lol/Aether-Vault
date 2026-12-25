@@ -19,7 +19,7 @@ from typing import Any, Callable
 from av_sdk.storage import StorageError, frame_decode, frame_encode, user_runtime_dir
 
 from av_driver.core import transport
-from av_driver.core.files import atomic_write_json, driver_home
+from av_driver.core.files import atomic_write_json, driver_home, make_private
 from av_driver.errors import TABLE, DriverError
 from av_driver.rules import ipcauth
 
@@ -43,7 +43,7 @@ def load_secret(create: bool = False) -> bytes:
     except (OSError, ValueError):
         if not create:
             raise DriverError("driver_required", "the AV Driver runtime is not running") from None
-    path.parent.mkdir(parents=True, exist_ok=True)
+    make_private(path.parent)
     value = secrets.token_bytes(32)
     handle = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(handle, "w", encoding="ascii") as out:

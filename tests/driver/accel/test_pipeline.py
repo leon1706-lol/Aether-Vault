@@ -407,3 +407,61 @@ def test_direct_storage_access_reads_each_tensor_at_its_place(tmp_path, monkeypa
         direct.load(tmp_path / "m.safetensors", "cuda:0", ["a"])
     monkeypatch.setitem(sys.modules, "kvikio", None)
     assert "kvikio" in direct.available()
+
+
+def amd_torch():
+    torch = types.SimpleNamespace(float32="f32", version=types.SimpleNamespace(hip="6.0"))
+    torch.empty = lambda shape, dtype, device: types.SimpleNamespace(data_ptr=lambda: 0)
+    return torch
+
+
+def test_an_amd_device_without_an_amd_build_and_damaged_direct_reads(tmp_path, monkeypatch):
+    from av_driver.accel import hipfile
+
+    model_file(tmp_path / "m.safetensors", {"a": ("F32", [4])})
+    monkeypatch.setattr(direct, "available", lambda: "")
+    monkeypatch.setattr(loader, "_torch", lambda: types.SimpleNamespace(version=types.SimpleNamespace(hip=None)))
+    monkeypatch.setattr(loader, "load_safetensors", lambda path, device, names: {"normal": device})
+    with pytest.warns(UserWarning, match="not built for AMD"):
+        assert direct.load(tmp_path / "m.safetensors", "hip:0") == {"normal": "hip:0"}
+
+    class Damaged:
+        def __init__(self, *_):
+            raise DriverError("integrity_failed", "not the bytes")
+
+    monkeypatch.setattr(loader, "_torch", amd_torch)
+    monkeypatch.setattr(hipfile, "load_library", lambda: object())
+    monkeypatch.setattr(hipfile, "HipFile", Damaged)
+    with pytest.raises(DriverError, match="not the bytes"):
+        direct.load(tmp_path / "m.safetensors", "cuda:0")
+
+
+def test_hipfile_without_the_library_and_without_direct_access(tmp_path, monkeypatch):
+    from av_driver.accel import hipfile
+
+    assert hipfile.load_library((str(tmp_path / "absent.so"),)) is None
+    (tmp_path / "f").write_bytes(b"abc")
+    real, opened = os.open, []
+
+    def no_direct(path, flags, *rest):
+        opened.append(flags)
+        if len(opened) == 1:
+            raise OSError("no direct access here")
+        return real(path, flags, *rest)
+
+    monkeypatch.setattr(hipfile.os, "open", no_direct)
+    library = types.SimpleNamespace(hipFileHandleRegister=lambda *a: types.SimpleNamespace(err=0, hip_drv_err=0),
+                                    hipFileHandleDeregister=lambda *a: None)
+    with hipfile.HipFile(tmp_path / "f", library) as source:
+        assert source.direct == 0 and len(opened) == 2
+
+
+def test_a_module_cannot_be_filled_on_a_device_pytorch_cannot_hold(tmp_path, monkeypatch):
+    from av_driver.accel import dlpack
+
+    model_file(tmp_path / "m.safetensors", {"a": ("F32", [4])})
+    module = types.SimpleNamespace(state_dict=lambda: {"a": types.SimpleNamespace(shape=(4,))})
+    held = dlpack.DeviceTensor.__new__(dlpack.DeviceTensor)
+    monkeypatch.setattr(loader, "load_safetensors", lambda source, device, **options: {"a": held})
+    with pytest.raises(DriverError, match="cannot hold tensors"):
+        loader.load_into(module, tmp_path / "m.safetensors", "cuda:0")
