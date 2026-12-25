@@ -150,6 +150,14 @@
     "python/av_cli/blocklist.py"
    ],
    "date": "2026-12-25"
+  },
+  "WP6": {
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down",
+   "paths": [
+    "tests/driver/filesystem",
+    "packaging/aether-vault-driver/av_driver/fs"
+   ],
+   "date": "2026-12-25"
   }
  },
  "rows": [
@@ -2132,7 +2140,8 @@
    ],
    "text": "`native/tree`: immutable node table. Listing and `stat` never fetch content. `native/hydrate`: per-piece state Missing → Fetching → Verified → Ready, or Failed with an error code.",
    "id": "WP6-a040fa",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -2141,7 +2150,8 @@
    ],
    "text": "`native/fuse`: libfuse3, multi-threaded, kernel cache kept (safe because content is immutable), read-only, `nosuid,nodev`, no `allow_other` by default.",
    "id": "WP6-289229",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -2150,7 +2160,8 @@
    ],
    "text": "`native/dokan`: folder and drive-letter mounts, write protection, case-insensitive lookup, long paths, Unicode, share modes, correct NTSTATUS codes, volume name \"Aether-Vault\".",
    "id": "WP6-5ee557",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -2159,7 +2170,8 @@
    ],
    "text": "`native/projfs`: **second Windows adapter, fully built** on Windows Projected File System (part of Windows, no third-party driver). Read-only mounts only. Chosen with `--adapter projfs`, or offered when Dokany is missing; never switched silently.",
    "id": "WP6-96e7fe",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -2168,7 +2180,8 @@
    ],
    "text": "Changing, renaming and deleting are refused through its notifications. Known limits, shown by `status` and in the docs: opened files stay on disk as real copies until unmount; **new** files created by a program cannot be blocked, so they are reported and never enter a commit; no overlay, no drive letters. On unmount the folder is emptied of our files only.",
    "id": "WP6-fdda71",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -2177,7 +2190,8 @@
    ],
    "text": "Turning the Windows feature on needs an administrator and perhaps a restart: explain, ask, and plan it together with the Dokany click.",
    "id": "WP6-7e3851",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -2186,7 +2200,8 @@
    ],
    "text": "Same conformance suite, with the limits above as named, tested exceptions. Same benchmarks as Dokany; the docs show both numbers.",
    "id": "WP6-e0eece",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -2195,7 +2210,8 @@
    ],
    "text": "`adapters/macos`: macFUSE (libfuse3) or FUSE-T, found at run time.",
    "id": "WP6-73b747",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -2204,7 +2220,8 @@
    ],
    "text": "Errors: integrity failure → `EIO`, offline and missing → `EIO` (logged with the fix), no permission → `EACCES`, any write → `EROFS`. Never a different commit. Verified cached data keeps working offline.",
    "id": "WP6-66425f",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -2213,7 +2230,8 @@
    ],
    "text": "Names a platform cannot show (reserved, case collisions) fail the mount with a clear list, or `--rename-conflicts` adds a visible suffix.",
    "id": "WP6-33aab9",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -2222,7 +2240,8 @@
    ],
    "text": "Mount point must be an empty, user-owned, non-link folder outside `.av` and outside any working tree of the same repository.",
    "id": "WP6-a342c1",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -2231,7 +2250,8 @@
    ],
    "text": "`fs refresh` resolves the ref again and remounts at the new commit. If files are open it refuses and names the programs; nothing changes underneath a running job. It downloads only pieces that differ.",
    "id": "WP6-6f4ce6",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -2240,7 +2260,8 @@
    ],
    "text": "Every error says what is missing and what to do (`status`, `doctor`, log). Permission changes and expired credentials during a mount: cached data the account may still see keeps working, new downloads fail clearly, a new login resumes them.",
    "id": "WP6-d1eaf2",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -2249,7 +2270,8 @@
    ],
    "text": "Lifecycle: many mounts, unmount during reads (drain with a deadline, then fail open reads), `mounts.json`, stale-mount repair, clean shutdown on logoff.",
    "id": "WP6-334a61",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -2258,7 +2280,8 @@
    ],
    "text": "Fast settings from the start: large requests (up to 1 MiB on Linux), splice where possible, parallel reads of neighbouring pieces, small reads answered from a read-ahead buffer (Dokany has reports of slow 4 KB reads). On Linux with the needed privilege (containers, CSI), hand complete files to the kernel (FUSE passthrough); ordinary desktop users do not have that privilege.",
    "id": "WP6-f121bc",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -2267,7 +2290,8 @@
    ],
    "text": "Read-ahead: sequential detection per open file; next-shard prediction only in Performance or when enabled.",
    "id": "WP6-33aca8",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -2276,7 +2300,8 @@
    ],
    "text": "**Gate:** the same filesystem conformance suite passes on Linux and on Windows with both adapters; every file's hash equals the commit's; macOS result recorded honestly.",
    "id": "WP6-0642f2",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -4941,7 +4966,8 @@
    ],
    "text": "**Adapter interface** (C++): `start`, `stop(deadline)`, `stats`, `open_files`. Tree, read planner, hydration and errors are shared; an adapter only translates.",
    "id": "WP6-728a4b",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -4950,7 +4976,8 @@
    ],
    "text": "| Look up | `lookup`, `getattr` | `CreateFile`, `GetFileInformation` | `GetPlaceholderInfo` |",
    "id": "WP6-5d8c4f",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -4959,7 +4986,8 @@
    ],
    "text": "| List | `readdirplus` | `FindFiles` with patterns | enumeration callbacks, names in `PrjFileNameCompare` order |",
    "id": "WP6-55f954",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -4968,7 +4996,8 @@
    ],
    "text": "| Read | `read_buf`, splice | `ReadFile`, mapped reads | `GetFileData`, aligned ranges |",
    "id": "WP6-cb039e",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -4977,7 +5006,8 @@
    ],
    "text": "| Refuse writes | mount option, open flags | `STATUS_MEDIA_WRITE_PROTECTED` | pre-delete, pre-rename, pre-convert |",
    "id": "WP6-5810e1",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -4986,7 +5016,8 @@
    ],
    "text": "| Cancel | `interrupt` | reset the timeout while data is on its way | `CancelCommandCallback` |",
    "id": "WP6-7052e6",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -4995,7 +5026,8 @@
    ],
    "text": "**Windows:** share modes, delete-pending, `desktop.ini` and `autorun.inf` from a negative cache. Explorer previews and antivirus scans never start read-ahead on files over 64 MiB. `status` names the reading program where known.",
    "id": "WP6-cd866e",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -5004,7 +5036,8 @@
    ],
    "text": "**Linux:** missing `fusermount3`, SELinux, `user_allow_other`, `mmap`. File-change notifications do not fire; document it.",
    "id": "WP6-6e52a6",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -5013,7 +5046,8 @@
    ],
    "text": "100,000 entries in one folder are listed in pages from a compact table.",
    "id": "WP6-16e6e4",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -5022,7 +5056,8 @@
    ],
    "text": "**Conformance suite** `tests/driver/filesystem/test_conformance.py`, adapter as fixture: 1-byte reads at every piece boundary; empty file; 1 and 10,000 pieces; 64 threads and 16 processes; branch moves while a file is open; unmount during reads; very long paths; both Unicode forms; names that differ only in case.",
    "id": "WP6-3f6254",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "plan",
@@ -6409,7 +6444,8 @@
    ],
    "text": "Mount local repositories.",
    "id": "WP5B-ad98a1",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6419,7 +6455,8 @@
    ],
    "text": "Mount remote repositories where permissions and connectivity allow.",
    "id": "WP5B-8d7fe1",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6429,7 +6466,8 @@
    ],
    "text": "Mount branches, tags and immutable commit references.",
    "id": "WP5B-0cea3a",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6439,7 +6477,8 @@
    ],
    "text": "Snapshot-pinned read-only mounts.",
    "id": "WP5B-e73ecc",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6449,7 +6488,8 @@
    ],
    "text": "On-demand hydration of missing data.",
    "id": "WP5B-61d0bf",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6459,7 +6499,8 @@
    ],
    "text": "Lazy directory and metadata access where supported.",
    "id": "WP5B-b98556",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6469,7 +6510,8 @@
    ],
    "text": "File-level and, where possible, range-level access.",
    "id": "WP5B-dbe627",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6479,7 +6521,8 @@
    ],
    "text": "Automatic cache integration.",
    "id": "WP5B-db216c",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6489,7 +6532,8 @@
    ],
    "text": "Explicit unmount and mount lifecycle management.",
    "id": "WP5B-679376",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6499,7 +6543,8 @@
    ],
    "text": "Multiple concurrent mounts.",
    "id": "WP5B-003a96",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6509,7 +6554,8 @@
    ],
    "text": "Mount status and diagnostics.",
    "id": "WP5B-4c0e41",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6519,7 +6565,8 @@
    ],
    "text": "Graceful handling of unavailable remote objects.",
    "id": "WP5B-68c0ea",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6529,7 +6576,8 @@
    ],
    "text": "Read-only operation as the initial default.",
    "id": "WP5B-ea8b97",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6539,7 +6587,8 @@
    ],
    "text": "| Platform | Proposed integration |",
    "id": "WP5B-e5010c",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6549,7 +6598,8 @@
    ],
    "text": "| Linux | FUSE, initially |",
    "id": "WP5B-05f377",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6559,7 +6609,8 @@
    ],
    "text": "| Windows | WinFsp, initially |",
    "id": "WP5B-2d00dc",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6569,7 +6620,8 @@
    ],
    "text": "| macOS | macFUSE or supported user-space filesystem integration |",
    "id": "WP5B-6cff85",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6579,7 +6631,8 @@
    ],
    "text": "Avoid downloading complete repositories unnecessarily.",
    "id": "WP5B-d3b205",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6589,7 +6642,8 @@
    ],
    "text": "Avoid fetching file contents merely to list directories.",
    "id": "WP5B-5743ce",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6599,7 +6653,8 @@
    ],
    "text": "Fetch only the required content where the storage format permits it.",
    "id": "WP5B-8afda2",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6609,7 +6664,8 @@
    ],
    "text": "Coalesce concurrent requests for the same object.",
    "id": "WP5B-bb621a",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6619,7 +6675,8 @@
    ],
    "text": "Support bounded prefetching.",
    "id": "WP5B-494a10",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6629,7 +6686,8 @@
    ],
    "text": "Reuse verified cached content.",
    "id": "WP5B-c3b634",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6639,7 +6697,8 @@
    ],
    "text": "Handle interrupted downloads safely.",
    "id": "WP5B-3cd00a",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -6649,7 +6708,8 @@
    ],
    "text": "Never expose unverified bytes as trusted content.",
    "id": "WP5B-86fde1",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "concept",
@@ -11457,7 +11517,8 @@
    ],
    "text": "Windows ProjFS adapter",
    "id": "WP6-4ffeab",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: filesystem suite 253 passed on Windows with Dokany and ProjFS plus new extremes; Linux FUSE in the container run; macOS stays preview with its limits written down"
   },
   {
    "source": "extras",
