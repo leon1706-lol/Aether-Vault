@@ -40840,6 +40840,4092 @@
     "start": 0
    },
    "expected": 1
+  },
+  {
+   "input": {
+    "total": 10,
+    "tensors": [
+     [
+      2,
+      4,
+      2,
+      1
+     ],
+     [
+      1,
+      2,
+      1,
+      1
+     ]
+    ],
+    "start": 1
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 9,
+    "tensors": [],
+    "start": 9
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 4,
+    "tensors": [
+     [
+      0,
+      3,
+      3,
+      1
+     ]
+    ],
+    "start": 1
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 35,
+    "tensors": [
+     [
+      0,
+      6,
+      3,
+      2
+     ],
+     [
+      9,
+      12,
+      3,
+      1
+     ],
+     [
+      13,
+      16,
+      1,
+      0
+     ]
+    ],
+    "start": 14
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 41,
+    "tensors": [
+     [
+      26,
+      26,
+      0,
+      2
+     ],
+     [
+      15,
+      24,
+      3,
+      0
+     ],
+     [
+      10,
+      14,
+      2,
+      2
+     ],
+     [
+      2,
+      8,
+      2,
+      0
+     ]
+    ],
+    "start": 12
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 21,
+    "tensors": [
+     [
+      1,
+      7,
+      2,
+      0
+     ],
+     [
+      9,
+      12,
+      3,
+      1
+     ],
+     [
+      14,
+      17,
+      3,
+      1
+     ]
+    ],
+    "start": 1
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 19,
+    "tensors": [
+     [
+      1,
+      1,
+      0,
+      2
+     ]
+    ],
+    "start": 15
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 23,
+    "tensors": [
+     [
+      9,
+      18,
+      3,
+      0
+     ],
+     [
+      6,
+      8,
+      1,
+      2
+     ],
+     [
+      3,
+      5,
+      1,
+      2
+     ],
+     [
+      2,
+      3,
+      1,
+      1
+     ]
+    ],
+    "start": 5
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 14,
+    "tensors": [],
+    "start": 10
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 15,
+    "tensors": [
+     [
+      7,
+      5,
+      1,
+      2
+     ],
+     [
+      2,
+      4,
+      1,
+      2
+     ]
+    ],
+    "start": 6
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 18,
+    "tensors": [],
+    "start": 14
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 15,
+    "tensors": [],
+    "start": 15
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 17,
+    "tensors": [
+     [
+      5,
+      6,
+      1,
+      1
+     ],
+     [
+      4,
+      5,
+      1,
+      1
+     ],
+     [
+      1,
+      4,
+      1,
+      0
+     ]
+    ],
+    "start": 11
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 12,
+    "tensors": [],
+    "start": 10
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 6,
+    "tensors": [
+     [
+      0,
+      3,
+      3,
+      1
+     ],
+     [
+      3,
+      6,
+      1,
+      0
+     ],
+     [
+      6,
+      8,
+      1,
+      2
+     ]
+    ],
+    "start": 8
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 13,
+    "tensors": [
+     [
+      2,
+      5,
+      3,
+      1
+     ],
+     [
+      7,
+      7,
+      0,
+      2
+     ]
+    ],
+    "start": 3
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 13,
+    "tensors": [],
+    "start": 13
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 13,
+    "tensors": [],
+    "start": 10
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 28,
+    "tensors": [
+     [
+      8,
+      10,
+      1,
+      2
+     ],
+     [
+      2,
+      8,
+      3,
+      2
+     ]
+    ],
+    "start": 13
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 23,
+    "tensors": [
+     [
+      4,
+      6,
+      1,
+      2
+     ],
+     [
+      3,
+      5,
+      2,
+      1
+     ],
+     [
+      2,
+      2,
+      0,
+      2
+     ]
+    ],
+    "start": 10
+   },
+   "expected": 3
+  },
+  {
+   "input": {
+    "total": 27,
+    "tensors": [
+     [
+      2,
+      11,
+      3,
+      0
+     ],
+     [
+      11,
+      13,
+      2,
+      1
+     ],
+     [
+      15,
+      17,
+      2,
+      1
+     ],
+     [
+      19,
+      23,
+      2,
+      2
+     ]
+    ],
+    "start": 0
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 21,
+    "tensors": [
+     [
+      4,
+      5,
+      1,
+      1
+     ],
+     [
+      3,
+      4,
+      1,
+      1
+     ],
+     [
+      1,
+      1,
+      0,
+      2
+     ]
+    ],
+    "start": 11
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 0,
+    "tensors": [
+     [
+      3,
+      0,
+      3,
+      1
+     ],
+     [
+      5,
+      7,
+      1,
+      2
+     ]
+    ],
+    "start": 10
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 30,
+    "tensors": [
+     [
+      0,
+      6,
+      3,
+      2
+     ],
+     [
+      9,
+      12,
+      3,
+      1
+     ],
+     [
+      12,
+      15,
+      1,
+      0
+     ]
+    ],
+    "start": 12
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 20,
+    "tensors": [
+     [
+      6,
+      15,
+      3,
+      0
+     ],
+     [
+      2,
+      4,
+      1,
+      2
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "start": 1
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 34,
+    "tensors": [
+     [
+      18,
+      19,
+      0,
+      2
+     ],
+     [
+      18,
+      18,
+      0,
+      1
+     ],
+     [
+      12,
+      18,
+      2,
+      0
+     ],
+     [
+      1,
+      10,
+      3,
+      0
+     ]
+    ],
+    "start": 13
+   },
+   "expected": 2
+  },
+  {
+   "input": {
+    "total": 11,
+    "tensors": [],
+    "start": 8
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 42,
+    "tensors": [
+     [
+      22,
+      28,
+      2,
+      0
+     ],
+     [
+      16,
+      22,
+      3,
+      2
+     ],
+     [
+      7,
+      16,
+      3,
+      0
+     ],
+     [
+      2,
+      6,
+      2,
+      2
+     ]
+    ],
+    "start": 14
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 30,
+    "tensors": [
+     [
+      0,
+      6,
+      2,
+      0
+     ],
+     [
+      8,
+      17,
+      3,
+      0
+     ],
+     [
+      17,
+      20,
+      1,
+      2
+     ],
+     [
+      22,
+      19,
+      1,
+      0
+     ]
+    ],
+    "start": 5
+   },
+   "expected": 2
+  },
+  {
+   "input": {
+    "total": 24,
+    "tensors": [
+     [
+      11,
+      17,
+      2,
+      0
+     ],
+     [
+      8,
+      10,
+      2,
+      1
+     ],
+     [
+      1,
+      7,
+      3,
+      2
+     ]
+    ],
+    "start": 5
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 16,
+    "tensors": [
+     [
+      1,
+      1,
+      0,
+      1
+     ],
+     [
+      1,
+      2,
+      0,
+      0
+     ],
+     [
+      1,
+      1,
+      0,
+      2
+     ]
+    ],
+    "start": 13
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 24,
+    "tensors": [
+     [
+      0,
+      3,
+      3,
+      1
+     ],
+     [
+      3,
+      7,
+      2,
+      2
+     ],
+     [
+      7,
+      8,
+      1,
+      1
+     ]
+    ],
+    "start": 9
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 20,
+    "tensors": [
+     [
+      4,
+      2,
+      2,
+      1
+     ],
+     [
+      4,
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      7,
+      1,
+      2
+     ]
+    ],
+    "start": 13
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 6,
+    "tensors": [
+     [
+      1,
+      7,
+      2,
+      0
+     ],
+     [
+      9,
+      9,
+      0,
+      1
+     ]
+    ],
+    "start": 3
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 33,
+    "tensors": [
+     [
+      4,
+      1,
+      1,
+      0
+     ],
+     [
+      3,
+      12,
+      3,
+      0
+     ],
+     [
+      20,
+      14,
+      2,
+      0
+     ]
+    ],
+    "start": 9
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 18,
+    "tensors": [
+     [
+      1,
+      3,
+      2,
+      1
+     ]
+    ],
+    "start": 10
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 6,
+    "tensors": [],
+    "start": 4
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 21,
+    "tensors": [
+     [
+      3,
+      3,
+      0,
+      2
+     ],
+     [
+      2,
+      2,
+      0,
+      1
+     ]
+    ],
+    "start": 13
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 9,
+    "tensors": [],
+    "start": 11
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 12,
+    "tensors": [
+     [
+      0,
+      2,
+      1,
+      1
+     ],
+     [
+      2,
+      3,
+      1,
+      1
+     ]
+    ],
+    "start": 8
+   },
+   "expected": 2
+  },
+  {
+   "input": {
+    "total": 21,
+    "tensors": [
+     [
+      12,
+      15,
+      2,
+      1
+     ],
+     [
+      11,
+      11,
+      0,
+      0
+     ],
+     [
+      9,
+      11,
+      1,
+      2
+     ],
+     [
+      1,
+      7,
+      2,
+      0
+     ]
+    ],
+    "start": 3
+   },
+   "expected": 2
+  },
+  {
+   "input": {
+    "total": 5,
+    "tensors": [
+     [
+      0,
+      3,
+      3,
+      1
+     ]
+    ],
+    "start": 0
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 32,
+    "tensors": [
+     [
+      17,
+      17,
+      0,
+      1
+     ],
+     [
+      10,
+      17,
+      3,
+      2
+     ],
+     [
+      6,
+      9,
+      3,
+      1
+     ],
+     [
+      1,
+      5,
+      2,
+      2
+     ]
+    ],
+    "start": 13
+   },
+   "expected": 2
+  },
+  {
+   "input": {
+    "total": 20,
+    "tensors": [
+     [
+      0,
+      2,
+      1,
+      2
+     ]
+    ],
+    "start": 15
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 15,
+    "tensors": [
+     [
+      9,
+      12,
+      3,
+      1
+     ],
+     [
+      3,
+      9,
+      2,
+      0
+     ],
+     [
+      0,
+      3,
+      3,
+      1
+     ]
+    ],
+    "start": 3
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 6,
+    "tensors": [
+     [
+      7,
+      1,
+      2,
+      0
+     ],
+     [
+      7,
+      8,
+      1,
+      1
+     ],
+     [
+      6,
+      8,
+      2,
+      1
+     ]
+    ],
+    "start": 11
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 13,
+    "tensors": [],
+    "start": 11
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 6,
+    "tensors": [
+     [
+      0,
+      3,
+      3,
+      1
+     ],
+     [
+      3,
+      3,
+      0,
+      2
+     ]
+    ],
+    "start": 9
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 17,
+    "tensors": [
+     [
+      0,
+      9,
+      3,
+      0
+     ],
+     [
+      9,
+      9,
+      0,
+      2
+     ],
+     [
+      9,
+      9,
+      0,
+      1
+     ],
+     [
+      11,
+      15,
+      2,
+      2
+     ]
+    ],
+    "start": 1
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 26,
+    "tensors": [
+     [
+      0,
+      4,
+      2,
+      2
+     ],
+     [
+      6,
+      6,
+      0,
+      1
+     ],
+     [
+      5,
+      6,
+      1,
+      1
+     ]
+    ],
+    "start": 15
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 16,
+    "tensors": [
+     [
+      4,
+      10,
+      3,
+      2
+     ],
+     [
+      1,
+      3,
+      2,
+      1
+     ]
+    ],
+    "start": 1
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 29,
+    "tensors": [
+     [
+      14,
+      17,
+      3,
+      1
+     ],
+     [
+      10,
+      13,
+      1,
+      0
+     ],
+     [
+      4,
+      7,
+      1,
+      0
+     ],
+     [
+      0,
+      4,
+      2,
+      2
+     ]
+    ],
+    "start": 12
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 6,
+    "tensors": [
+     [
+      0,
+      0,
+      0,
+      2
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      1,
+      1
+     ]
+    ],
+    "start": 3
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 39,
+    "tensors": [
+     [
+      11,
+      2,
+      3,
+      0
+     ],
+     [
+      12,
+      16,
+      2,
+      2
+     ],
+     [
+      18,
+      22,
+      2,
+      2
+     ],
+     [
+      23,
+      24,
+      0,
+      2
+     ]
+    ],
+    "start": 11
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 18,
+    "tensors": [],
+    "start": 13
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 20,
+    "tensors": [
+     [
+      10,
+      13,
+      3,
+      1
+     ],
+     [
+      0,
+      6,
+      2,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      0,
+      0,
+      2
+     ]
+    ],
+    "start": 2
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 33,
+    "tensors": [
+     [
+      2,
+      8,
+      2,
+      0
+     ],
+     [
+      8,
+      14,
+      3,
+      2
+     ],
+     [
+      14,
+      15,
+      1,
+      1
+     ],
+     [
+      15,
+      18,
+      3,
+      1
+     ]
+    ],
+    "start": 12
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 12,
+    "tensors": [
+     [
+      9,
+      9,
+      0,
+      1
+     ],
+     [
+      1,
+      5,
+      2,
+      2
+     ],
+     [
+      1,
+      3,
+      2,
+      1
+     ],
+     [
+      1,
+      1,
+      0,
+      0
+     ]
+    ],
+    "start": 0
+   },
+   "expected": 3
+  },
+  {
+   "input": {
+    "total": 8,
+    "tensors": [],
+    "start": 5
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 13,
+    "tensors": [
+     [
+      0,
+      2,
+      1,
+      1
+     ]
+    ],
+    "start": 12
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 25,
+    "tensors": [
+     [
+      2,
+      8,
+      3,
+      2
+     ],
+     [
+      11,
+      8,
+      3,
+      1
+     ],
+     [
+      11,
+      15,
+      2,
+      2
+     ]
+    ],
+    "start": 5
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 24,
+    "tensors": [
+     [
+      2,
+      5,
+      1,
+      0
+     ],
+     [
+      8,
+      6,
+      2,
+      1
+     ],
+     [
+      10,
+      14,
+      2,
+      2
+     ],
+     [
+      15,
+      16,
+      0,
+      0
+     ]
+    ],
+    "start": 5
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 22,
+    "tensors": [
+     [
+      2,
+      8,
+      2,
+      0
+     ],
+     [
+      10,
+      10,
+      0,
+      1
+     ]
+    ],
+    "start": 7
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 17,
+    "tensors": [
+     [
+      7,
+      10,
+      3,
+      1
+     ],
+     [
+      2,
+      6,
+      2,
+      2
+     ]
+    ],
+    "start": 2
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 13,
+    "tensors": [
+     [
+      7,
+      10,
+      1,
+      0
+     ],
+     [
+      0,
+      6,
+      3,
+      2
+     ]
+    ],
+    "start": 0
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 15,
+    "tensors": [
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      1,
+      1,
+      1
+     ]
+    ],
+    "start": 3
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 11,
+    "tensors": [],
+    "start": 6
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 19,
+    "tensors": [
+     [
+      11,
+      9,
+      2,
+      1
+     ],
+     [
+      6,
+      9,
+      1,
+      0
+     ],
+     [
+      2,
+      6,
+      1,
+      0
+     ],
+     [
+      0,
+      2,
+      2,
+      1
+     ]
+    ],
+    "start": 5
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 5,
+    "tensors": [],
+    "start": 4
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 13,
+    "tensors": [
+     [
+      9,
+      9,
+      0,
+      2
+     ],
+     [
+      0,
+      9,
+      3,
+      0
+     ]
+    ],
+    "start": 0
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 15,
+    "tensors": [
+     [
+      1,
+      1,
+      0,
+      1
+     ]
+    ],
+    "start": 13
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 36,
+    "tensors": [
+     [
+      1,
+      4,
+      3,
+      1
+     ],
+     [
+      6,
+      12,
+      3,
+      2
+     ],
+     [
+      14,
+      21,
+      2,
+      0
+     ],
+     [
+      20,
+      21,
+      1,
+      1
+     ]
+    ],
+    "start": 8
+   },
+   "expected": 3
+  },
+  {
+   "input": {
+    "total": 9,
+    "tensors": [
+     [
+      0,
+      3,
+      1,
+      0
+     ]
+    ],
+    "start": 6
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 16,
+    "tensors": [
+     [
+      1,
+      3,
+      1,
+      2
+     ]
+    ],
+    "start": 10
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 12,
+    "tensors": [],
+    "start": 12
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 15,
+    "tensors": [
+     [
+      0,
+      2,
+      2,
+      1
+     ],
+     [
+      2,
+      2,
+      0,
+      2
+     ],
+     [
+      3,
+      3,
+      0,
+      2
+     ],
+     [
+      4,
+      4,
+      0,
+      1
+     ]
+    ],
+    "start": 9
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 18,
+    "tensors": [
+     [
+      5,
+      9,
+      2,
+      2
+     ],
+     [
+      2,
+      5,
+      3,
+      1
+     ]
+    ],
+    "start": 7
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 20,
+    "tensors": [
+     [
+      1,
+      7,
+      2,
+      0
+     ]
+    ],
+    "start": 8
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 18,
+    "tensors": [
+     [
+      7,
+      8,
+      0,
+      2
+     ],
+     [
+      3,
+      6,
+      3,
+      1
+     ],
+     [
+      0,
+      3,
+      1,
+      2
+     ]
+    ],
+    "start": 6
+   },
+   "expected": 2
+  },
+  {
+   "input": {
+    "total": 17,
+    "tensors": [
+     [
+      2,
+      5,
+      3,
+      1
+     ],
+     [
+      0,
+      2,
+      1,
+      2
+     ]
+    ],
+    "start": 9
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 19,
+    "tensors": [
+     [
+      6,
+      6,
+      0,
+      0
+     ],
+     [
+      4,
+      6,
+      1,
+      1
+     ],
+     [
+      1,
+      4,
+      1,
+      0
+     ]
+    ],
+    "start": 13
+   },
+   "expected": 2
+  },
+  {
+   "input": {
+    "total": 13,
+    "tensors": [
+     [
+      9,
+      12,
+      3,
+      1
+     ],
+     [
+      2,
+      8,
+      2,
+      0
+     ]
+    ],
+    "start": 1
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 12,
+    "tensors": [
+     [
+      1,
+      10,
+      3,
+      0
+     ]
+    ],
+    "start": 1
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 3,
+    "tensors": [
+     [
+      0,
+      3,
+      1,
+      0
+     ],
+     [
+      3,
+      5,
+      2,
+      1
+     ]
+    ],
+    "start": 0
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 6,
+    "tensors": [
+     [
+      2,
+      6,
+      2,
+      2
+     ],
+     [
+      8,
+      14,
+      3,
+      2
+     ],
+     [
+      16,
+      18,
+      2,
+      1
+     ],
+     [
+      20,
+      29,
+      3,
+      0
+     ]
+    ],
+    "start": 13
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 10,
+    "tensors": [],
+    "start": 9
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 5,
+    "tensors": [
+     [
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "start": 4
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 14,
+    "tensors": [
+     [
+      9,
+      9,
+      0,
+      2
+     ],
+     [
+      9,
+      9,
+      0,
+      0
+     ],
+     [
+      3,
+      9,
+      2,
+      0
+     ],
+     [
+      2,
+      2,
+      0,
+      0
+     ]
+    ],
+    "start": 2
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 20,
+    "tensors": [
+     [
+      0,
+      4,
+      2,
+      2
+     ],
+     [
+      6,
+      6,
+      0,
+      1
+     ],
+     [
+      6,
+      8,
+      1,
+      2
+     ]
+    ],
+    "start": 6
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 13,
+    "tensors": [
+     [
+      1,
+      10,
+      3,
+      0
+     ]
+    ],
+    "start": 2
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 26,
+    "tensors": [
+     [
+      2,
+      8,
+      2,
+      0
+     ],
+     [
+      9,
+      9,
+      0,
+      2
+     ],
+     [
+      9,
+      9,
+      0,
+      1
+     ],
+     [
+      11,
+      17,
+      2,
+      0
+     ]
+    ],
+    "start": 5
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 25,
+    "tensors": [
+     [
+      3,
+      6,
+      3,
+      1
+     ],
+     [
+      1,
+      1,
+      0,
+      1
+     ]
+    ],
+    "start": 14
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 17,
+    "tensors": [
+     [
+      2,
+      4,
+      1,
+      2
+     ],
+     [
+      6,
+      10,
+      2,
+      2
+     ]
+    ],
+    "start": 5
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 15,
+    "tensors": [
+     [
+      0,
+      9,
+      3,
+      0
+     ]
+    ],
+    "start": 3
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 5,
+    "tensors": [],
+    "start": 2
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 13,
+    "tensors": [
+     [
+      0,
+      1,
+      0,
+      2
+     ],
+     [
+      1,
+      10,
+      3,
+      0
+     ]
+    ],
+    "start": 0
+   },
+   "expected": 2
+  },
+  {
+   "input": {
+    "total": 13,
+    "tensors": [
+     [
+      0,
+      0,
+      0,
+      2
+     ]
+    ],
+    "start": 10
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 9,
+    "tensors": [
+     [
+      1,
+      4,
+      1,
+      0
+     ],
+     [
+      4,
+      8,
+      2,
+      2
+     ],
+     [
+      8,
+      10,
+      2,
+      1
+     ],
+     [
+      11,
+      17,
+      3,
+      2
+     ]
+    ],
+    "start": 13
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 15,
+    "tensors": [],
+    "start": 3
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 6,
+    "tensors": [
+     [
+      0,
+      4,
+      2,
+      2
+     ],
+     [
+      4,
+      4,
+      0,
+      1
+     ],
+     [
+      5,
+      5,
+      0,
+      1
+     ],
+     [
+      6,
+      8,
+      2,
+      1
+     ]
+    ],
+    "start": 3
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 14,
+    "tensors": [
+     [
+      9,
+      0,
+      3,
+      0
+     ],
+     [
+      11,
+      13,
+      1,
+      2
+     ]
+    ],
+    "start": 1
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 19,
+    "tensors": [
+     [
+      2,
+      8,
+      3,
+      2
+     ]
+    ],
+    "start": 6
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 9,
+    "tensors": [
+     [
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      0,
+      0,
+      2
+     ],
+     [
+      0,
+      2,
+      2,
+      1
+     ]
+    ],
+    "start": 6
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 16,
+    "tensors": [
+     [
+      0,
+      2,
+      1,
+      2
+     ],
+     [
+      4,
+      4,
+      0,
+      1
+     ],
+     [
+      4,
+      6,
+      2,
+      1
+     ]
+    ],
+    "start": 4
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 15,
+    "tensors": [],
+    "start": 10
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 1,
+    "tensors": [],
+    "start": 0
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 18,
+    "tensors": [],
+    "start": 13
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 7,
+    "tensors": [],
+    "start": 7
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 15,
+    "tensors": [
+     [
+      2,
+      4,
+      2,
+      1
+     ]
+    ],
+    "start": 6
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 23,
+    "tensors": [
+     [
+      1,
+      2,
+      0,
+      0
+     ],
+     [
+      1,
+      7,
+      2,
+      0
+     ],
+     [
+      8,
+      11,
+      1,
+      0
+     ],
+     [
+      17,
+      13,
+      2,
+      2
+     ]
+    ],
+    "start": 4
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 9,
+    "tensors": [
+     [
+      0,
+      3,
+      3,
+      1
+     ],
+     [
+      4,
+      4,
+      0,
+      1
+     ],
+     [
+      4,
+      7,
+      1,
+      0
+     ]
+    ],
+    "start": 8
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 8,
+    "tensors": [],
+    "start": 8
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 13,
+    "tensors": [
+     [
+      9,
+      11,
+      1,
+      2
+     ],
+     [
+      0,
+      9,
+      3,
+      0
+     ]
+    ],
+    "start": 1
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 16,
+    "tensors": [],
+    "start": 14
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 9,
+    "tensors": [],
+    "start": 9
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 19,
+    "tensors": [
+     [
+      0,
+      3,
+      1,
+      0
+     ],
+     [
+      3,
+      5,
+      1,
+      2
+     ]
+    ],
+    "start": 13
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 18,
+    "tensors": [
+     [
+      0,
+      2,
+      1,
+      2
+     ],
+     [
+      5,
+      7,
+      1,
+      2
+     ],
+     [
+      12,
+      9,
+      1,
+      0
+     ],
+     [
+      12,
+      13,
+      0,
+      0
+     ]
+    ],
+    "start": 2
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 10,
+    "tensors": [],
+    "start": 6
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 26,
+    "tensors": [
+     [
+      0,
+      4,
+      2,
+      2
+     ],
+     [
+      8,
+      5,
+      1,
+      0
+     ],
+     [
+      9,
+      13,
+      2,
+      2
+     ],
+     [
+      14,
+      15,
+      1,
+      1
+     ]
+    ],
+    "start": 8
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 14,
+    "tensors": [
+     [
+      1,
+      1,
+      0,
+      1
+     ]
+    ],
+    "start": 12
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 8,
+    "tensors": [
+     [
+      0,
+      0,
+      0,
+      2
+     ]
+    ],
+    "start": 7
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 21,
+    "tensors": [
+     [
+      1,
+      2,
+      0,
+      2
+     ],
+     [
+      2,
+      6,
+      1,
+      0
+     ],
+     [
+      6,
+      12,
+      2,
+      0
+     ]
+    ],
+    "start": 4
+   },
+   "expected": 2
+  },
+  {
+   "input": {
+    "total": 17,
+    "tensors": [],
+    "start": 15
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 17,
+    "tensors": [
+     [
+      7,
+      8,
+      1,
+      1
+     ],
+     [
+      7,
+      7,
+      0,
+      1
+     ],
+     [
+      2,
+      5,
+      3,
+      1
+     ]
+    ],
+    "start": 9
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 22,
+    "tensors": [
+     [
+      2,
+      5,
+      3,
+      1
+     ]
+    ],
+    "start": 15
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 22,
+    "tensors": [
+     [
+      0,
+      0,
+      0,
+      2
+     ],
+     [
+      1,
+      4,
+      3,
+      1
+     ],
+     [
+      4,
+      6,
+      1,
+      2
+     ],
+     [
+      7,
+      16,
+      3,
+      0
+     ]
+    ],
+    "start": 4
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 17,
+    "tensors": [],
+    "start": 14
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 25,
+    "tensors": [
+     [
+      1,
+      7,
+      2,
+      0
+     ],
+     [
+      7,
+      9,
+      2,
+      1
+     ],
+     [
+      10,
+      11,
+      0,
+      1
+     ],
+     [
+      12,
+      12,
+      0,
+      1
+     ]
+    ],
+    "start": 12
+   },
+   "expected": 2
+  },
+  {
+   "input": {
+    "total": 23,
+    "tensors": [
+     [
+      5,
+      7,
+      1,
+      2
+     ],
+     [
+      1,
+      3,
+      2,
+      1
+     ],
+     [
+      1,
+      1,
+      0,
+      2
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "start": 11
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 15,
+    "tensors": [
+     [
+      0,
+      9,
+      3,
+      0
+     ],
+     [
+      11,
+      11,
+      0,
+      2
+     ]
+    ],
+    "start": 3
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 5,
+    "tensors": [],
+    "start": 4
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 9,
+    "tensors": [
+     [
+      0,
+      3,
+      3,
+      1
+     ]
+    ],
+    "start": 4
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 12,
+    "tensors": [],
+    "start": 8
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 12,
+    "tensors": [
+     [
+      5,
+      5,
+      0,
+      0
+     ],
+     [
+      0,
+      3,
+      3,
+      1
+     ]
+    ],
+    "start": 6
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 5,
+    "tensors": [],
+    "start": 0
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 6,
+    "tensors": [],
+    "start": 7
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 27,
+    "tensors": [
+     [
+      4,
+      10,
+      2,
+      0
+     ],
+     [
+      4,
+      6,
+      1,
+      2
+     ],
+     [
+      2,
+      2,
+      0,
+      2
+     ]
+    ],
+    "start": 13
+   },
+   "expected": 3
+  },
+  {
+   "input": {
+    "total": 18,
+    "tensors": [
+     [
+      2,
+      11,
+      3,
+      0
+     ],
+     [
+      11,
+      13,
+      2,
+      1
+     ]
+    ],
+    "start": 0
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 17,
+    "tensors": [
+     [
+      1,
+      3,
+      2,
+      1
+     ]
+    ],
+    "start": 9
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 32,
+    "tensors": [
+     [
+      9,
+      15,
+      2,
+      0
+     ],
+     [
+      2,
+      9,
+      3,
+      2
+     ]
+    ],
+    "start": 13
+   },
+   "expected": 2
+  },
+  {
+   "input": {
+    "total": 20,
+    "tensors": [
+     [
+      2,
+      5,
+      1,
+      0
+     ]
+    ],
+    "start": 13
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 13,
+    "tensors": [],
+    "start": 12
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 15,
+    "tensors": [
+     [
+      0,
+      1,
+      1,
+      1
+     ]
+    ],
+    "start": 13
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 12,
+    "tensors": [],
+    "start": 7
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 19,
+    "tensors": [
+     [
+      1,
+      4,
+      1,
+      0
+     ]
+    ],
+    "start": 11
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 28,
+    "tensors": [
+     [
+      15,
+      21,
+      3,
+      2
+     ],
+     [
+      12,
+      13,
+      1,
+      1
+     ],
+     [
+      3,
+      12,
+      3,
+      0
+     ],
+     [
+      0,
+      2,
+      1,
+      2
+     ]
+    ],
+    "start": 3
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 19,
+    "tensors": [
+     [
+      11,
+      12,
+      1,
+      1
+     ],
+     [
+      10,
+      10,
+      0,
+      1
+     ],
+     [
+      9,
+      10,
+      1,
+      1
+     ],
+     [
+      0,
+      9,
+      3,
+      0
+     ]
+    ],
+    "start": 4
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 17,
+    "tensors": [
+     [
+      6,
+      8,
+      1,
+      2
+     ],
+     [
+      4,
+      4,
+      0,
+      0
+     ],
+     [
+      1,
+      2,
+      1,
+      1
+     ],
+     [
+      1,
+      1,
+      0,
+      1
+     ]
+    ],
+    "start": 6
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 29,
+    "tensors": [
+     [
+      12,
+      13,
+      1,
+      1
+     ],
+     [
+      0,
+      9,
+      3,
+      0
+     ],
+     [
+      2,
+      2,
+      0,
+      2
+     ],
+     [
+      0,
+      0,
+      0,
+      1
+     ]
+    ],
+    "start": 13
+   },
+   "expected": 3
+  },
+  {
+   "input": {
+    "total": 7,
+    "tensors": [],
+    "start": 6
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 22,
+    "tensors": [
+     [
+      0,
+      0,
+      0,
+      2
+     ],
+     [
+      1,
+      10,
+      3,
+      0
+     ],
+     [
+      12,
+      12,
+      0,
+      2
+     ]
+    ],
+    "start": 7
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 18,
+    "tensors": [
+     [
+      14,
+      12,
+      2,
+      1
+     ],
+     [
+      9,
+      10,
+      1,
+      1
+     ],
+     [
+      2,
+      8,
+      3,
+      2
+     ]
+    ],
+    "start": 3
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 10,
+    "tensors": [
+     [
+      0,
+      1,
+      1,
+      1
+     ]
+    ],
+    "start": 9
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 11,
+    "tensors": [
+     [
+      0,
+      2,
+      2,
+      1
+     ]
+    ],
+    "start": 8
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 3,
+    "tensors": [],
+    "start": 3
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 10,
+    "tensors": [
+     [
+      0,
+      9,
+      3,
+      0
+     ]
+    ],
+    "start": 1
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 9,
+    "tensors": [
+     [
+      0,
+      6,
+      2,
+      0
+     ]
+    ],
+    "start": 2
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 12,
+    "tensors": [
+     [
+      1,
+      7,
+      3,
+      2
+     ]
+    ],
+    "start": 4
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 3,
+    "tensors": [
+     [
+      0,
+      6,
+      2,
+      0
+     ],
+     [
+      8,
+      11,
+      3,
+      1
+     ],
+     [
+      11,
+      11,
+      0,
+      1
+     ],
+     [
+      12,
+      12,
+      0,
+      2
+     ]
+    ],
+    "start": 0
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 15,
+    "tensors": [
+     [
+      11,
+      13,
+      2,
+      1
+     ],
+     [
+      3,
+      9,
+      2,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      2
+     ]
+    ],
+    "start": 1
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 13,
+    "tensors": [
+     [
+      2,
+      2,
+      0,
+      1
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      3,
+      9,
+      2,
+      0
+     ]
+    ],
+    "start": 0
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 9,
+    "tensors": [],
+    "start": 7
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 24,
+    "tensors": [
+     [
+      0,
+      3,
+      3,
+      1
+     ],
+     [
+      5,
+      7,
+      1,
+      2
+     ]
+    ],
+    "start": 15
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 21,
+    "tensors": [
+     [
+      3,
+      5,
+      1,
+      2
+     ],
+     [
+      3,
+      5,
+      2,
+      1
+     ],
+     [
+      1,
+      3,
+      1,
+      2
+     ]
+    ],
+    "start": 14
+   },
+   "expected": 3
+  },
+  {
+   "input": {
+    "total": 37,
+    "tensors": [
+     [
+      23,
+      26,
+      1,
+      0
+     ],
+     [
+      12,
+      22,
+      3,
+      0
+     ],
+     [
+      6,
+      10,
+      2,
+      2
+     ],
+     [
+      2,
+      5,
+      3,
+      1
+     ]
+    ],
+    "start": 9
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 6,
+    "tensors": [
+     [
+      1,
+      3,
+      2,
+      1
+     ],
+     [
+      3,
+      9,
+      2,
+      0
+     ],
+     [
+      11,
+      13,
+      1,
+      2
+     ],
+     [
+      14,
+      16,
+      1,
+      2
+     ]
+    ],
+    "start": 7
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 20,
+    "tensors": [
+     [
+      2,
+      6,
+      2,
+      2
+     ],
+     [
+      7,
+      8,
+      1,
+      1
+     ],
+     [
+      10,
+      12,
+      1,
+      2
+     ]
+    ],
+    "start": 5
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 11,
+    "tensors": [],
+    "start": 7
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 15,
+    "tensors": [
+     [
+      3,
+      1,
+      2,
+      1
+     ],
+     [
+      3,
+      3,
+      0,
+      1
+     ],
+     [
+      4,
+      10,
+      2,
+      0
+     ]
+    ],
+    "start": 5
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 19,
+    "tensors": [],
+    "start": 14
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 16,
+    "tensors": [
+     [
+      1,
+      7,
+      2,
+      0
+     ]
+    ],
+    "start": 9
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 11,
+    "tensors": [],
+    "start": 7
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 12,
+    "tensors": [
+     [
+      2,
+      5,
+      3,
+      1
+     ]
+    ],
+    "start": 3
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 6,
+    "tensors": [
+     [
+      1,
+      4,
+      3,
+      1
+     ]
+    ],
+    "start": 8
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 38,
+    "tensors": [
+     [
+      2,
+      12,
+      3,
+      0
+     ],
+     [
+      12,
+      14,
+      1,
+      2
+     ],
+     [
+      21,
+      15,
+      2,
+      0
+     ]
+    ],
+    "start": 12
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 24,
+    "tensors": [
+     [
+      7,
+      7,
+      0,
+      1
+     ],
+     [
+      2,
+      5,
+      3,
+      1
+     ],
+     [
+      0,
+      1,
+      1,
+      1
+     ]
+    ],
+    "start": 14
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 14,
+    "tensors": [],
+    "start": 10
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 19,
+    "tensors": [
+     [
+      7,
+      16,
+      3,
+      0
+     ],
+     [
+      5,
+      8,
+      1,
+      2
+     ],
+     [
+      1,
+      4,
+      1,
+      0
+     ]
+    ],
+    "start": 2
+   },
+   "expected": 2
+  },
+  {
+   "input": {
+    "total": 31,
+    "tensors": [
+     [
+      9,
+      18,
+      3,
+      0
+     ],
+     [
+      5,
+      9,
+      1,
+      0
+     ],
+     [
+      1,
+      3,
+      1,
+      2
+     ]
+    ],
+    "start": 13
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 22,
+    "tensors": [
+     [
+      0,
+      6,
+      3,
+      2
+     ],
+     [
+      6,
+      9,
+      1,
+      0
+     ]
+    ],
+    "start": 8
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 20,
+    "tensors": [
+     [
+      11,
+      11,
+      0,
+      0
+     ],
+     [
+      9,
+      9,
+      0,
+      0
+     ],
+     [
+      2,
+      8,
+      2,
+      0
+     ]
+    ],
+    "start": 6
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 28,
+    "tensors": [
+     [
+      16,
+      19,
+      3,
+      1
+     ],
+     [
+      13,
+      14,
+      1,
+      1
+     ],
+     [
+      6,
+      12,
+      2,
+      0
+     ],
+     [
+      1,
+      4,
+      1,
+      0
+     ]
+    ],
+    "start": 6
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 14,
+    "tensors": [
+     [
+      8,
+      2,
+      3,
+      2
+     ]
+    ],
+    "start": 1
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 15,
+    "tensors": [],
+    "start": 11
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 3,
+    "tensors": [
+     [
+      0,
+      2,
+      2,
+      1
+     ],
+     [
+      2,
+      5,
+      1,
+      2
+     ],
+     [
+      12,
+      6,
+      3,
+      2
+     ]
+    ],
+    "start": 8
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 7,
+    "tensors": [
+     [
+      0,
+      0,
+      0,
+      1
+     ]
+    ],
+    "start": 2
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 32,
+    "tensors": [
+     [
+      11,
+      14,
+      3,
+      1
+     ],
+     [
+      6,
+      9,
+      3,
+      1
+     ],
+     [
+      5,
+      5,
+      0,
+      2
+     ],
+     [
+      2,
+      5,
+      1,
+      0
+     ]
+    ],
+    "start": 15
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 25,
+    "tensors": [
+     [
+      5,
+      11,
+      2,
+      0
+     ],
+     [
+      3,
+      3,
+      0,
+      0
+     ],
+     [
+      2,
+      2,
+      0,
+      0
+     ]
+    ],
+    "start": 14
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 3,
+    "tensors": [
+     [
+      1,
+      1,
+      0,
+      1
+     ]
+    ],
+    "start": 6
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 18,
+    "tensors": [
+     [
+      1,
+      1,
+      0,
+      1
+     ]
+    ],
+    "start": 14
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 13,
+    "tensors": [],
+    "start": 8
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 17,
+    "tensors": [
+     [
+      2,
+      4,
+      2,
+      1
+     ]
+    ],
+    "start": 10
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 17,
+    "tensors": [],
+    "start": 14
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 26,
+    "tensors": [
+     [
+      0,
+      6,
+      3,
+      2
+     ],
+     [
+      7,
+      13,
+      2,
+      0
+     ],
+     [
+      13,
+      17,
+      2,
+      2
+     ]
+    ],
+    "start": 8
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 32,
+    "tensors": [
+     [
+      10,
+      14,
+      2,
+      2
+     ],
+     [
+      6,
+      10,
+      2,
+      2
+     ],
+     [
+      0,
+      4,
+      2,
+      2
+     ]
+    ],
+    "start": 14
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 9,
+    "tensors": [],
+    "start": 4
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 0,
+    "tensors": [
+     [
+      1,
+      7,
+      3,
+      2
+     ],
+     [
+      8,
+      10,
+      2,
+      1
+     ],
+     [
+      12,
+      12,
+      0,
+      1
+     ],
+     [
+      12,
+      15,
+      3,
+      1
+     ]
+    ],
+    "start": 7
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 8,
+    "tensors": [
+     [
+      3,
+      1,
+      1,
+      2
+     ],
+     [
+      3,
+      3,
+      0,
+      1
+     ],
+     [
+      3,
+      5,
+      2,
+      1
+     ],
+     [
+      5,
+      5,
+      0,
+      0
+     ]
+    ],
+    "start": 0
+   },
+   "expected": 1
+  },
+  {
+   "input": {
+    "total": 6,
+    "tensors": [],
+    "start": 5
+   },
+   "expected": null
+  },
+  {
+   "input": {
+    "total": 16,
+    "tensors": [],
+    "start": 13
+   },
+   "expected": null
   }
  ],
  "spec_sha256": "dfd105e177e2a79c500b5d5ea301dd809766e00b3d76410292dc507198b836fc"

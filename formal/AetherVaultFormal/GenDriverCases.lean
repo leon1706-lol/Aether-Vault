@@ -128,7 +128,7 @@ def readPlanCases : Gen Json := do
 open DriverSnapshot in
 def snapshotCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:1500] do
+  for _ in [0:2200] do
     let n ← nextNat 6
     let mut spans : List (Nat × Nat) := []
     let mut next := 0
@@ -154,7 +154,7 @@ def snapshotCases : Gen Json := do
 open DriverServe in
 def serveCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:1800] do
+  for _ in [0:2200] do
     let key ← nextNat 3
     let n ← nextNat 14
     let mut evs : List Event := []
@@ -180,7 +180,7 @@ open DriverPaths in
 def pathsCases : Gen Json := do
   let names : List String := ["a", "b", "A", "B", "ab", "Ab", "..", ".", "", "a/b", "x", "X"]
   let mut cases : List Json := []
-  for _ in [0:1500] do
+  for _ in [0:2200] do
     let tn ← nextNat 7
     let mut tree : List Path := []
     for _ in [0:tn] do
@@ -214,7 +214,7 @@ def lifecycleCases : Gen Json := do
   let all : List (String × Event) := [("install", .install), ("enable", .enable), ("disable", .disable), ("uninstall", .uninstall),
     ("start", .start), ("stop", .stop), ("crash", .crash), ("idle_exit", .idleExit), ("switch_off", .switchOff), ("switch_on", .switchOn)]
   let mut cases : List Json := []
-  for _ in [0:1800] do
+  for _ in [0:2200] do
     let n ← nextNat 16
     let mut evs : List (String × Event) := []
     for _ in [0:n] do
@@ -233,7 +233,7 @@ def lifecycleCases : Gen Json := do
 open DriverIpcAuth in
 def ipcAuthCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:1500] do
+  for _ in [0:2200] do
     let w ← nextNat 6
     let c ← nextNat 5
     let n ← nextNat 14
@@ -263,7 +263,7 @@ open DriverConfig in
 def configCases : Gen Json := do
   let keys : List String := ["workers", "requests", "disk_cache_gb", "min_free_gb", "bogus", "profile"]
   let mut cases : List Json := []
-  for _ in [0:1500] do
+  for _ in [0:2200] do
     let tn ← nextNat 5
     let mut table : Table := []
     let mut names : List String := []
@@ -294,7 +294,7 @@ def configCases : Gen Json := do
 open DriverCapability in
 def capabilityCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:1500] do
+  for _ in [0:2200] do
     let n ← nextNat 6
     let mut layers : List Nat := []
     for _ in [0:n] do
@@ -317,7 +317,7 @@ def capabilityCases : Gen Json := do
 open DriverRetry in
 def retryCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:1500] do
+  for _ in [0:2200] do
     let attempts ← nextNat 9
     let base ← nextNat 600
     let cap ← nextNat 9000
@@ -333,7 +333,7 @@ def retryCases : Gen Json := do
 open DriverBandwidth in
 def bandwidthCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:1500] do
+  for _ in [0:2200] do
     let burst ← nextNat 200
     let rate ← nextNat 6
     let t0 ← nextNat (burst + 1)
@@ -360,7 +360,7 @@ def bandwidthCases : Gen Json := do
 open DriverAdmission in
 def admissionCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:1800] do
+  for _ in [0:2200] do
     let w ← nextNat 6
     let lim ← nextNat 200
     let running ← nextNat 7
@@ -384,7 +384,7 @@ def admissionCases : Gen Json := do
 open DriverCoalesce in
 def coalesceCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:1800] do
+  for _ in [0:2200] do
     let n ← nextNat 14
     let mut events : List String := []
     let mut s := init
@@ -409,7 +409,7 @@ def coalesceCases : Gen Json := do
 open DriverEvict in
 def evictCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:1800] do
+  for _ in [0:2200] do
     let n ← nextNat 9
     let mut raw : List Json := []
     let mut es : List Entry := []
@@ -431,7 +431,7 @@ def evictCases : Gen Json := do
 open DriverGrants in
 def grantsCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:1800] do
+  for _ in [0:2200] do
     let n ← nextNat 8
     let mut gs : List Grant := []
     let mut raw : List Json := []
@@ -456,7 +456,7 @@ def grantsCases : Gen Json := do
 open DriverBlocks in
 def blocksCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:1800] do
+  for _ in [0:2200] do
     let n ← nextNat 70
     let b := (← nextNat 9) + 1
     let m ← nextNat 6
@@ -479,7 +479,7 @@ def blocksCases : Gen Json := do
 open DriverVerifyLevel in
 def verifyLevelCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:1600] do
+  for _ in [0:2200] do
     let u ← nextNat 3
     let c ← nextNat 3
     let m ← nextNat 3
@@ -501,7 +501,7 @@ def verifyLevelCases : Gen Json := do
 open DriverIndexRebuild in
 def indexRebuildCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:1600] do
+  for _ in [0:2200] do
     let n ← nextNat 7
     let mut files : List (Nat × Nat × Bool) := []
     for i in [0:n] do
@@ -520,7 +520,7 @@ def indexRebuildCases : Gen Json := do
 open DriverJobExpiry in
 def jobExpiryCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:1600] do
+  for _ in [0:2200] do
     let n ← nextNat 6
     let mut holds : List (Nat × Bool × Nat) := []
     for _ in [0:n] do
@@ -540,7 +540,7 @@ def jobExpiryCases : Gen Json := do
 open DriverHotCopy in
 def hotCopyCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:1600] do
+  for _ in [0:2200] do
     let p ← nextNat 2
     let r ← nextNat 5
     let v ← nextNat 2
@@ -558,7 +558,7 @@ def hotCopyCases : Gen Json := do
 open DriverReadahead in
 def readaheadCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:1600] do
+  for _ in [0:2200] do
     let e ← nextNat 2
     let p ← nextNat 2
     let r ← nextNat 5
@@ -572,7 +572,7 @@ def readaheadCases : Gen Json := do
 open DriverPinned in
 def pinnedCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:1600] do
+  for _ in [0:2200] do
     let c ← nextNat 5
     let n ← nextNat 7
     let mut es : List (Nat × Nat) := []
@@ -586,7 +586,7 @@ def pinnedCases : Gen Json := do
 open DriverUnmount in
 def unmountCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:1600] do
+  for _ in [0:2200] do
     let s ← nextNat 3
     let d ← nextNat 2
     let x ← nextNat 2
@@ -604,7 +604,7 @@ def unmountCases : Gen Json := do
 open DriverOverlay in
 def overlayCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:1600] do
+  for _ in [0:2200] do
     let n := 1 + (← nextNat 5)
     let mut base : Tree := []
     for _ in [0:n] do
@@ -638,7 +638,7 @@ def overlayCases : Gen Json := do
 open DriverJournal in
 def journalCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:1600] do
+  for _ in [0:2200] do
     let n ← nextNat 12
     let mut log : List Rec := []
     for _ in [0:n] do
@@ -656,7 +656,7 @@ def journalCases : Gen Json := do
 open GgufLayout in
 def ggufCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:2000] do
+  for _ in [0:2200] do
     let pick ← nextNat 8
     let alignment := [1, 2, 4, 8, 32, 0, 3, 32].getD pick 32
     let headerEnd := (← nextNat 120) + 1
@@ -684,7 +684,7 @@ def ggufCases : Gen Json := do
 open DriverTensorView in
 def tensorViewCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:2000] do
+  for _ in [0:2200] do
     let start ← nextNat 16
     let count ← nextNat 5
     let bend ← nextNat 6
@@ -714,7 +714,7 @@ def tensorViewCases : Gen Json := do
 open DriverTune in
 def tuneCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:2000] do
+  for _ in [0:2200] do
     let count ← nextNat 5
     let mut rows : List DriverTune.C := []
     for _ in [0:count] do
@@ -744,7 +744,7 @@ def tuneCases : Gen Json := do
 open DriverCpuPlan in
 def cpuPlanCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:2000] do
+  for _ in [0:2200] do
     let allowed ← nextNat 40
     let quota ← nextNat 12
     let limit ← nextNat 40
@@ -782,7 +782,7 @@ def cpuPlanCases : Gen Json := do
 
 def codecCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:2000] do
+  for _ in [0:2200] do
     let n ← nextNat 70
     let s ← nextNat 6
     let stride := [1, 2, 4, 3, 2, 4].getD s 2
@@ -1776,7 +1776,7 @@ def ipcframeCases : Gen Json := do
 open DriverConnections in
 def connectionCases : Gen Json := do
   let mut cases : List Json := []
-  for _ in [0:2000] do
+  for _ in [0:2200] do
     let size ← nextNat 400
     let piece ← nextNat 60
     let count ← nextNat 20

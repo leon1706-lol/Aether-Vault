@@ -20,7 +20,7 @@ def test_snapshot_cover_matches_the_lean_model():
     from av_sdk.storage import cover_problem
 
     cases = load_cases("driver_snapshot")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         g = case["input"]
         assert cover_problem(g["size"], [tuple(s) for s in g["spans"]]) == case["expected"]["problem"], (index, g)
@@ -32,7 +32,7 @@ def test_serve_matches_the_lean_model():
     from av_driver.rules import hydration
 
     cases = load_cases("driver_serve")["cases"]
-    assert len(cases) >= 1800
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         g = case["input"]
         state = hydration.run(g["key"], [tuple(e) for e in g["events"]])
@@ -46,7 +46,7 @@ def test_paths_match_the_lean_model():
     from av_driver.rules import names
 
     cases = load_cases("driver_paths")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         g, want = case["input"], case["expected"]
         tree = [tuple(p) for p in g["tree"]]
@@ -63,7 +63,7 @@ def test_lifecycle_matches_the_lean_model():
     from av_driver.rules import lifecycle
 
     cases = load_cases("driver_lifecycle")["cases"]
-    assert len(cases) >= 1800
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         phase, running, off = lifecycle.run(case["input"]["events"])
         want = case["expected"]
@@ -76,7 +76,7 @@ def test_ipc_auth_matches_the_lean_model():
     from av_driver.rules import ipcauth
 
     cases = load_cases("driver_ipc_auth")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         g, want = case["input"], case["expected"]
         seen: list = []
@@ -94,7 +94,7 @@ def test_config_matches_the_lean_model():
     from av_driver.rules import config
 
     cases = load_cases("driver_config")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         g, want = case["input"], case["expected"]
         table = {k: (lo, hi) for k, lo, hi in g["table"]}
@@ -109,7 +109,7 @@ def test_capability_matches_the_lean_model():
     from av_driver.rules import capability
 
     cases = load_cases("driver_capability")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         g, want = case["input"], case["expected"]
         assert capability.effective(g["layers"]) == want["effective"], (index, g)
@@ -136,7 +136,7 @@ def test_retry_matches_the_lean_model():
     from av_driver.rules import retry
 
     cases = load_cases("driver_retry")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         g, want = case["input"], case["expected"]
         assert retry.schedule(g["attempts"], g["base"], g["cap"], g["total"]) == want["schedule"], (index, g)
@@ -148,7 +148,7 @@ def test_bandwidth_matches_the_lean_model():
     from av_driver.rules import bandwidth
 
     cases = load_cases("driver_bandwidth")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         g, want = case["input"], case["expected"]
         tokens, granted = bandwidth.run(g["burst"], g["rate"], g["tokens"], [tuple(e) for e in g["events"]])
@@ -160,7 +160,7 @@ def test_admission_matches_the_lean_model():
     from av_driver.rules import admission
 
     cases = load_cases("driver_admission")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         g, want = case["input"], case["expected"]
         assert admission.admit(g["workers"], g["limit"], g["running"], g["inflight"], g["size"]) is want["start"], (index, g)
@@ -173,7 +173,7 @@ def test_coalesce_matches_the_lean_model():
     from av_driver.rules import coalesce
 
     cases = load_cases("driver_coalesce")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         want = case["expected"]
         state, effects = coalesce.run(coalesce.INIT, case["input"]["events"])
@@ -186,7 +186,7 @@ def test_eviction_matches_the_lean_model():
     from av_driver.rules import eviction
 
     cases = load_cases("driver_evict")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         g = case["input"]
         entries = [(size, prot) for size, prot in g["entries"]]
@@ -198,7 +198,7 @@ def test_grants_match_the_lean_model():
     from av_driver.rules import grants
 
     cases = load_cases("driver_grants")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         g, want = case["input"], case["expected"]
         table = [tuple(x) for x in g["grants"]]
@@ -212,7 +212,7 @@ def test_blocks_match_the_lean_model():
     from av_driver.rules import blocks
 
     cases = load_cases("driver_blocks")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         g, want = case["input"], case["expected"]
         assert [list(p) for p in blocks.layout(g["size"], g["block"])] == want["layout"], (index, g)
@@ -225,7 +225,7 @@ def test_verifylevel_matches_the_lean_model():
     from av_driver.rules import verifylevel
 
     cases = load_cases("driver_verifylevel")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         g, want = case["input"], case["expected"]
         assert verifylevel.effective(g["user"], g["company"], g["mount"]) == want["effective"], (index, g)
@@ -236,13 +236,13 @@ def test_cacheindex_and_protect_match_the_lean_model():
     from av_driver.rules import cacheindex, protect
 
     cases = load_cases("driver_indexrebuild")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         g, want = case["input"], case["expected"]
         assert cacheindex.rebuild([tuple(f) for f in g["files"]]) == want["rebuild"], (index, g)
         assert cacheindex.usable(g["len"], g["is_file"], g["intact"]) is want["usable"], (index, g)
     cases = load_cases("driver_jobexpiry")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         g = case["input"]
         assert protect.kept(g["now"], [tuple(h) for h in g["holds"]]) == case["expected"]["kept"], (index, g)
@@ -252,7 +252,7 @@ def test_hotcopy_matches_the_lean_model():
     from av_driver.rules import hotcopy
 
     cases = load_cases("driver_hotcopy")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         g, want = case["input"], case["expected"]
         assert hotcopy.wanted(g["performance"], g["reads"]) is want["wanted"], (index, g)
@@ -264,17 +264,17 @@ def test_readahead_pinned_unmount_match_the_lean_model():
     from av_driver.rules import mountstate, readahead
 
     cases = load_cases("driver_readahead")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         g = case["input"]
         assert readahead.window(g["enabled"], g["pressure"], g["reads"], g["bytes"], g["budget"]) == case["expected"], (index, g)
     cases = load_cases("driver_pinned")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         g = case["input"]
         assert mountstate.run(g["commit"], [tuple(e) for e in g["events"]]) == case["expected"], (index, g)
     cases = load_cases("driver_unmount")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         g, want = case["input"], case["expected"]
         assert mountstate.may_start_read(g["state"]) is want["read"], (index, g)
@@ -286,7 +286,7 @@ def test_overlay_matches_the_lean_model():
     from av_driver.rules import overlay
 
     cases = load_cases("driver_overlay")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         g, want = case["input"], case["expected"]
         names = [f"p{i}" for i in range(len(g["base"]))]
@@ -304,7 +304,7 @@ def test_journal_matches_the_lean_model():
     from av_driver.rules import ovjournal
 
     cases = load_cases("driver_journal")["cases"]
-    assert len(cases) >= 1500
+    assert len(cases) >= 2000
     for index, case in enumerate(cases):
         log = [tuple(r) for r in case["input"]["log"]]
         assert ovjournal.recover(log) == case["expected"]["recover"], (index, log)

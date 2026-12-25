@@ -37150,6 +37150,17049 @@
     "found": null,
     "collisions": []
    }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab"
+     ],
+     [
+      "a/b"
+     ],
+     [
+      "",
+      "X",
+      "x"
+     ],
+     [
+      "a/b",
+      "Ab",
+      "."
+     ],
+     [
+      ".."
+     ],
+     [
+      "x"
+     ]
+    ],
+    "request": [
+     "a/b",
+     "Ab",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "a/b",
+      "Ab"
+     ],
+     [
+      "a",
+      "A",
+      "Ab"
+     ],
+     [
+      "b",
+      "a",
+      "x"
+     ]
+    ],
+    "request": [
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b"
+     ],
+     [],
+     [
+      "x"
+     ],
+     [
+      "a",
+      ".",
+      "a/b"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "A",
+      "A"
+     ],
+     [
+      "B",
+      "ab",
+      "ab"
+     ],
+     [
+      "a/b",
+      "a"
+     ],
+     [
+      "a",
+      ".",
+      "a/b"
+     ],
+     [
+      "Ab",
+      "",
+      "X"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [],
+     [
+      "B",
+      "ab",
+      "x"
+     ],
+     [
+      "",
+      "Ab"
+     ]
+    ],
+    "request": [
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "X"
+     ],
+     [
+      "Ab"
+     ]
+    ],
+    "request": [
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "X"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "B"
+     ],
+     [
+      "A"
+     ],
+     [
+      "b",
+      "b",
+      "ab"
+     ],
+     [
+      "B"
+     ]
+    ],
+    "request": [
+     "b",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "b",
+     "B"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B",
+      "b",
+      "ab"
+     ],
+     [
+      "x",
+      "B"
+     ],
+     [
+      "ab",
+      "b",
+      "X"
+     ],
+     [],
+     [
+      "."
+     ],
+     [
+      "..",
+      ".",
+      "."
+     ]
+    ],
+    "request": [
+     "B",
+     "b",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "B",
+     "b",
+     "ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".",
+      ".."
+     ],
+     [
+      "Ab"
+     ],
+     [
+      "a/b"
+     ],
+     [
+      "..",
+      "x",
+      ""
+     ]
+    ],
+    "request": [
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "Ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "x"
+     ],
+     [
+      "",
+      "X",
+      "A"
+     ]
+    ],
+    "request": [
+     "A",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "A",
+     "x"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [
+      "a"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "A",
+      "",
+      "x"
+     ],
+     [
+      "a/b",
+      "."
+     ],
+     [
+      ""
+     ],
+     [
+      "a/b"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "a",
+      "B",
+      "A"
+     ],
+     []
+    ],
+    "request": [
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "",
+      "ab"
+     ],
+     [
+      "ab",
+      "x"
+     ],
+     [],
+     [
+      "a/b",
+      ""
+     ],
+     [
+      "Ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "A",
+      "."
+     ],
+     [
+      "a",
+      "a/b",
+      "ab"
+     ],
+     [
+      "a/b"
+     ],
+     [
+      "a/b",
+      ".",
+      ""
+     ],
+     [
+      "b"
+     ]
+    ],
+    "request": [
+     "..",
+     "b",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B"
+     ],
+     [
+      "a/b",
+      "a",
+      "A"
+     ],
+     [
+      "B"
+     ],
+     [
+      "B",
+      "a",
+      "a/b"
+     ]
+    ],
+    "request": [
+     "a/b",
+     "a",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab"
+     ],
+     [
+      "..",
+      "..",
+      "a/b"
+     ],
+     [],
+     []
+    ],
+    "request": [
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "Ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A"
+     ],
+     [
+      ".",
+      "."
+     ]
+    ],
+    "request": [
+     "b",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "..",
+      "B",
+      ""
+     ],
+     [
+      ".",
+      "b"
+     ],
+     [
+      ".",
+      "X"
+     ],
+     [
+      "a/b",
+      "b",
+      ".."
+     ]
+    ],
+    "request": [
+     "B",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B",
+      "B",
+      ".."
+     ]
+    ],
+    "request": [
+     "ab",
+     "Ab",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "x",
+      "A"
+     ],
+     [],
+     [
+      "a/b"
+     ],
+     [
+      "A"
+     ]
+    ],
+    "request": [
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "A"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "X",
+     "B",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "b",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      "Ab"
+     ],
+     [
+      "A",
+      "..",
+      "a"
+     ],
+     [
+      "ab"
+     ]
+    ],
+    "request": [
+     "ab",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".."
+     ],
+     [
+      "X",
+      ".."
+     ]
+    ],
+    "request": [
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     ".",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "Ab"
+     ],
+     [],
+     [
+      ".."
+     ],
+     [
+      "a"
+     ],
+     [],
+     []
+    ],
+    "request": [
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b"
+     ]
+    ],
+    "request": [
+     "b",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B",
+      "B"
+     ],
+     [
+      "B",
+      "ab"
+     ],
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b"
+     ],
+     [
+      "b",
+      "x"
+     ]
+    ],
+    "request": [
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "ab",
+      "ab"
+     ],
+     [
+      ".."
+     ],
+     [
+      "x",
+      "a/b",
+      "Ab"
+     ],
+     [
+      ".",
+      "a/b",
+      "a/b"
+     ]
+    ],
+    "request": [
+     "ab",
+     "ab",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "ab",
+     "ab",
+     "ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "a",
+      ".."
+     ],
+     [
+      "x"
+     ],
+     [
+      "A",
+      "a"
+     ],
+     [
+      "."
+     ],
+     [
+      "A",
+      "x",
+      "Ab"
+     ],
+     [
+      "B",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "B",
+      "x"
+     ],
+     [
+      "A",
+      ".."
+     ],
+     [
+      "a",
+      "",
+      "ab"
+     ]
+    ],
+    "request": [
+     "a",
+     "",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B"
+     ],
+     [
+      "..",
+      "A"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".",
+      "b"
+     ]
+    ],
+    "request": [
+     ".",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "..",
+      "a"
+     ],
+     [
+      "a",
+      "x"
+     ],
+     [],
+     [],
+     [
+      "Ab",
+      "ab",
+      "Ab"
+     ],
+     [
+      "b",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "Ab",
+     "ab",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "Ab",
+     "ab",
+     "Ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "",
+      "b",
+      "b"
+     ],
+     [
+      "Ab"
+     ],
+     [
+      "",
+      "x"
+     ],
+     [
+      "a",
+      "",
+      "b"
+     ],
+     []
+    ],
+    "request": [
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "Ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [],
+     [
+      "."
+     ],
+     [
+      "a",
+      "X"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "Ab",
+     "..",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      "a/b",
+      "a"
+     ],
+     [],
+     [
+      "B",
+      "..",
+      "a/b"
+     ],
+     [],
+     [
+      "b",
+      "",
+      "ab"
+     ]
+    ],
+    "request": [
+     "b",
+     "",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "a/b",
+      "B"
+     ],
+     [
+      ".",
+      "x",
+      "B"
+     ],
+     [
+      "b"
+     ]
+    ],
+    "request": [
+     "A",
+     "x",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "x",
+      "X",
+      "x"
+     ],
+     [
+      "a"
+     ],
+     [],
+     [
+      "..",
+      "a/b",
+      "ab"
+     ]
+    ],
+    "request": [
+     "b",
+     ".",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      ".."
+     ],
+     [
+      "",
+      "A",
+      "B"
+     ]
+    ],
+    "request": [
+     "",
+     "A",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "",
+      "B"
+     ],
+     [
+      "A",
+      "X"
+     ],
+     [
+      "ab",
+      "A",
+      "X"
+     ],
+     [
+      "a"
+     ],
+     [
+      "b",
+      "Ab",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "A",
+     "",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "b",
+      "Ab",
+      "B"
+     ]
+    ],
+    "request": [
+     "b",
+     "Ab",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "b",
+     "Ab",
+     "B"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "Ab",
+      "x"
+     ],
+     [
+      "A",
+      "a",
+      "B"
+     ],
+     [
+      "ab"
+     ],
+     [
+      "B",
+      "a/b"
+     ]
+    ],
+    "request": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab"
+     ],
+     [
+      "B",
+      ""
+     ]
+    ],
+    "request": [
+     "B",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "x"
+     ],
+     [],
+     []
+    ],
+    "request": [
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "x"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "a/b"
+     ],
+     [
+      "",
+      "X"
+     ],
+     [],
+     [
+      "a/b"
+     ]
+    ],
+    "request": [
+     "",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "",
+      "ab"
+     ],
+     [
+      ".",
+      ""
+     ]
+    ],
+    "request": [
+     "",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B",
+      "..",
+      ".."
+     ],
+     [
+      "Ab",
+      "A"
+     ],
+     [
+      "",
+      ".",
+      "Ab"
+     ],
+     [
+      "a",
+      "A",
+      "B"
+     ],
+     [
+      "",
+      "Ab"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X"
+     ],
+     [
+      "ab"
+     ],
+     [
+      "x",
+      "A",
+      "A"
+     ],
+     [
+      ""
+     ]
+    ],
+    "request": [
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      ""
+     ],
+     [],
+     [],
+     [
+      ".",
+      ""
+     ]
+    ],
+    "request": [
+     "X",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".",
+      ""
+     ],
+     [
+      "B",
+      "x",
+      ""
+     ],
+     [
+      "x"
+     ],
+     [
+      "a"
+     ]
+    ],
+    "request": [
+     ".",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "ab",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "ab",
+     "Ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "..",
+      "Ab",
+      "."
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "..",
+     "A",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".."
+     ],
+     [
+      "A",
+      "..",
+      ""
+     ],
+     [
+      "A",
+      ".",
+      "A"
+     ]
+    ],
+    "request": [
+     "A",
+     "..",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B"
+     ],
+     [
+      "..",
+      "."
+     ],
+     [],
+     [
+      "B"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "ab",
+      "X"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x"
+     ],
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab"
+     ]
+    ],
+    "request": [
+     "",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B"
+     ],
+     [
+      "a/b"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "b",
+      "."
+     ],
+     [
+      ""
+     ],
+     [
+      "A"
+     ]
+    ],
+    "request": [
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      ""
+     ],
+     [
+      "a"
+     ],
+     [],
+     [
+      "a",
+      ""
+     ],
+     [
+      "ab",
+      "B",
+      "x"
+     ]
+    ],
+    "request": [
+     "a",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "",
+      "A",
+      "a"
+     ]
+    ],
+    "request": [
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "B",
+      "a/b"
+     ],
+     [],
+     [
+      ""
+     ],
+     [
+      "b",
+      "A",
+      "A"
+     ]
+    ],
+    "request": [
+     "..",
+     "b",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b"
+     ],
+     [
+      "A",
+      "Ab",
+      "A"
+     ],
+     [],
+     []
+    ],
+    "request": [
+     "Ab",
+     "a",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "B",
+      "."
+     ],
+     [],
+     [
+      "a/b",
+      "a"
+     ],
+     [
+      "ab",
+      "a"
+     ],
+     [
+      "x",
+      "Ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "a",
+     "ab",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "a/b",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [
+      "ab",
+      "ab"
+     ],
+     [
+      "A",
+      "a/b",
+      "ab"
+     ],
+     [
+      "",
+      "a/b"
+     ],
+     [
+      "X",
+      "A",
+      "a"
+     ]
+    ],
+    "request": [
+     ".",
+     "ab",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "..",
+      "a/b",
+      ""
+     ],
+     [
+      ".."
+     ],
+     [
+      "a",
+      "",
+      ".."
+     ],
+     [
+      "a/b",
+      "",
+      ""
+     ],
+     [
+      "x",
+      "a/b",
+      "X"
+     ]
+    ],
+    "request": [
+     "a",
+     "",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B"
+     ],
+     [
+      "..",
+      "X",
+      "."
+     ],
+     [],
+     [],
+     [
+      "a",
+      "a",
+      ""
+     ],
+     []
+    ],
+    "request": [
+     "a",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "Ab",
+      "x",
+      "X"
+     ]
+    ],
+    "request": [
+     ".",
+     "Ab",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B",
+      "ab"
+     ],
+     [
+      "a"
+     ],
+     [
+      "A",
+      ".",
+      "ab"
+     ],
+     [
+      "Ab",
+      "x"
+     ],
+     [
+      "b"
+     ],
+     []
+    ],
+    "request": [
+     "Ab",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "Ab",
+     "x"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "."
+     ],
+     [
+      "B",
+      "x",
+      "."
+     ],
+     [
+      "b",
+      "x"
+     ],
+     [
+      ""
+     ],
+     [],
+     [
+      "",
+      ".."
+     ]
+    ],
+    "request": [
+     "B",
+     "x",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x"
+     ],
+     [
+      "."
+     ],
+     [],
+     [
+      "b",
+      "a/b"
+     ]
+    ],
+    "request": [
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".",
+      "a/b"
+     ],
+     [
+      "a/b",
+      "a/b",
+      "a/b"
+     ],
+     [],
+     [
+      "a",
+      "a/b",
+      "X"
+     ],
+     [
+      "x",
+      "a/b"
+     ],
+     []
+    ],
+    "request": [
+     "a/b",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "..",
+      "."
+     ],
+     [
+      "ab",
+      "a",
+      "Ab"
+     ],
+     [
+      "a"
+     ],
+     [
+      "b",
+      "ab",
+      "ab"
+     ]
+    ],
+    "request": [
+     "b",
+     "ab",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "b",
+     "ab",
+     "ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      ".",
+      "Ab",
+      "a/b"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B"
+     ]
+    ],
+    "request": [
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "B"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab"
+     ],
+     [
+      "a",
+      "..",
+      ""
+     ]
+    ],
+    "request": [
+     "a",
+     "..",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b"
+     ],
+     [
+      "Ab",
+      "..",
+      "x"
+     ]
+    ],
+    "request": [
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "..",
+      "a/b"
+     ],
+     [],
+     [],
+     [
+      "x",
+      "x"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "..",
+      "B",
+      "ab"
+     ]
+    ],
+    "request": [
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [
+      "Ab"
+     ],
+     [
+      "A",
+      "x",
+      "ab"
+     ],
+     [
+      "..",
+      ".."
+     ],
+     []
+    ],
+    "request": [
+     "..",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "."
+     ]
+    ],
+    "request": [
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "..",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a"
+     ],
+     [
+      "A"
+     ],
+     [
+      "ab",
+      ".",
+      "ab"
+     ]
+    ],
+    "request": [
+     "A",
+     "B",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": [
+     [
+      [
+       "a"
+      ],
+      [
+       "A"
+      ]
+     ],
+     [
+      [
+       "A"
+      ],
+      [
+       "a"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "X",
+     "x",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [],
+     [
+      "b"
+     ],
+     [],
+     [
+      "a/b",
+      "B",
+      "x"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      "X",
+      "Ab"
+     ],
+     [
+      "",
+      "",
+      "."
+     ],
+     [
+      "",
+      "a/b"
+     ],
+     [
+      "..",
+      "a",
+      "X"
+     ],
+     [
+      "..",
+      "B"
+     ]
+    ],
+    "request": [
+     "..",
+     "a",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      "A",
+      "X"
+     ]
+    ],
+    "request": [
+     "a",
+     "ab",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "a/b",
+     ".",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "X"
+     ],
+     [
+      "..",
+      "a",
+      "a/b"
+     ],
+     [
+      "a/b",
+      "X"
+     ],
+     [
+      "X"
+     ],
+     [
+      "x"
+     ]
+    ],
+    "request": [
+     "a",
+     ".",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": [
+     [
+      [
+       "X"
+      ],
+      [
+       "x"
+      ]
+     ],
+     [
+      [
+       "x"
+      ],
+      [
+       "X"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "A"
+     ],
+     [
+      "x",
+      "b",
+      ".."
+     ],
+     [
+      "b"
+     ]
+    ],
+    "request": [
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "b"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a"
+     ],
+     [
+      ".."
+     ],
+     [
+      "b",
+      "ab",
+      ""
+     ]
+    ],
+    "request": [
+     "a",
+     "ab",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      ".."
+     ],
+     []
+    ],
+    "request": [
+     "Ab",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "b",
+      "A"
+     ],
+     [
+      "a/b"
+     ],
+     [
+      "..",
+      "B"
+     ],
+     [
+      "a/b"
+     ],
+     [
+      "B",
+      "b"
+     ],
+     []
+    ],
+    "request": [
+     "b",
+     "A",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ""
+     ],
+     [
+      "X",
+      "A",
+      "a"
+     ],
+     [
+      ".."
+     ],
+     [],
+     [
+      "ab",
+      "A",
+      "x"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a"
+     ],
+     [
+      "X"
+     ],
+     [
+      "",
+      "X",
+      ".."
+     ],
+     [],
+     [],
+     [
+      "b"
+     ]
+    ],
+    "request": [
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "a"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "x",
+      "B"
+     ],
+     [
+      "b",
+      "X"
+     ],
+     [],
+     [
+      "A",
+      "B",
+      "."
+     ],
+     []
+    ],
+    "request": [
+     "B",
+     "Ab",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [],
+     [
+      "X"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "."
+     ],
+     [
+      "ab",
+      "ab",
+      ".."
+     ],
+     [
+      "ab",
+      "a",
+      "ab"
+     ],
+     [
+      "."
+     ],
+     [
+      "a/b",
+      "X",
+      "Ab"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".",
+      "ab"
+     ]
+    ],
+    "request": [
+     ".",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      "a",
+      "X"
+     ],
+     [
+      "a",
+      "A",
+      "X"
+     ],
+     [
+      "ab",
+      ""
+     ],
+     [
+      "X",
+      "a",
+      ""
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": [
+     [
+      [
+       "a",
+       "a",
+       "X"
+      ],
+      [
+       "a",
+       "A",
+       "X"
+      ]
+     ],
+     [
+      [
+       "a",
+       "A",
+       "X"
+      ],
+      [
+       "a",
+       "a",
+       "X"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".",
+      "A",
+      "."
+     ],
+     [
+      "a/b"
+     ],
+     [
+      ".",
+      "Ab"
+     ],
+     [
+      "B",
+      "B"
+     ],
+     [
+      "A",
+      "",
+      "ab"
+     ],
+     []
+    ],
+    "request": [
+     ".",
+     "a/b",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "A"
+     ],
+     [
+      "a",
+      ""
+     ],
+     [
+      ".",
+      "."
+     ],
+     [
+      "",
+      ""
+     ]
+    ],
+    "request": [
+     "Ab",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab"
+     ],
+     [
+      "Ab",
+      "a/b",
+      ""
+     ],
+     [
+      "B",
+      "a/b",
+      "B"
+     ],
+     [
+      "a"
+     ]
+    ],
+    "request": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     []
+    ],
+    "request": [
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "B"
+     ],
+     [
+      "X"
+     ],
+     [
+      "",
+      "Ab"
+     ],
+     [
+      "Ab",
+      ".."
+     ]
+    ],
+    "request": [
+     "Ab",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "Ab",
+     "B"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "b",
+      "X",
+      "B"
+     ],
+     [
+      "a",
+      "B"
+     ],
+     [
+      "Ab",
+      "."
+     ],
+     [
+      "b"
+     ],
+     [
+      "a"
+     ]
+    ],
+    "request": [
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "b"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "."
+     ]
+    ],
+    "request": [
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "a/b",
+      "b"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B"
+     ],
+     [],
+     [
+      "..",
+      ""
+     ],
+     [
+      "a/b"
+     ],
+     [
+      ".",
+      ".",
+      "Ab"
+     ],
+     []
+    ],
+    "request": [
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "a",
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "B",
+      "a",
+      "a"
+     ],
+     [
+      "",
+      "Ab"
+     ],
+     []
+    ],
+    "request": [
+     "",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "."
+     ],
+     [
+      "B",
+      "b",
+      "ab"
+     ],
+     [
+      "B",
+      "b"
+     ],
+     [
+      "x",
+      "b",
+      "Ab"
+     ],
+     [
+      "Ab",
+      ""
+     ]
+    ],
+    "request": [
+     "B",
+     "A",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a"
+     ],
+     [
+      "a/b"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "A",
+     "a",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "x"
+     ],
+     [
+      "",
+      "ab",
+      "b"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "ab",
+      "Ab"
+     ],
+     [
+      "ab"
+     ],
+     [
+      ""
+     ],
+     [
+      "Ab"
+     ]
+    ],
+    "request": [
+     "X",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": [
+     [
+      [
+       "ab"
+      ],
+      [
+       "Ab"
+      ]
+     ],
+     [
+      [
+       "Ab"
+      ],
+      [
+       "ab"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "x"
+     ]
+    ],
+    "request": [
+     "a",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      "x"
+     ],
+     [],
+     [
+      "A",
+      ".."
+     ],
+     [
+      "Ab",
+      "a/b"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab"
+     ],
+     [
+      "ab",
+      "x"
+     ],
+     [
+      "a/b",
+      ".."
+     ],
+     [
+      "B",
+      "B"
+     ],
+     [],
+     []
+    ],
+    "request": [
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "Ab",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "Ab",
+     "Ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "ab",
+      "b"
+     ]
+    ],
+    "request": [
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      ".",
+      "."
+     ],
+     [
+      "Ab",
+      "a/b",
+      "A"
+     ],
+     [
+      "..",
+      "b",
+      "a/b"
+     ],
+     [
+      "b",
+      "b",
+      "X"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "a"
+     ]
+    ],
+    "request": [
+     "Ab",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "Ab",
+     "a"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      "..",
+      "a"
+     ],
+     [
+      "B"
+     ]
+    ],
+    "request": [
+     "X",
+     "..",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b"
+     ],
+     [
+      "b",
+      ".."
+     ],
+     []
+    ],
+    "request": [
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A"
+     ],
+     [
+      "a",
+      "b",
+      "A"
+     ],
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      ".."
+     ],
+     [
+      "a",
+      "."
+     ]
+    ],
+    "request": [
+     "a",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      ".",
+      ""
+     ],
+     [],
+     [
+      "a",
+      ".",
+      "B"
+     ]
+    ],
+    "request": [
+     "a",
+     ".",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [],
+     [
+      "a/b"
+     ],
+     [
+      "b",
+      "b"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      "X",
+      ".."
+     ],
+     [
+      "X",
+      "",
+      "b"
+     ],
+     []
+    ],
+    "request": [
+     "a",
+     "X",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "."
+     ],
+     [
+      "X",
+      "Ab",
+      "ab"
+     ],
+     [
+      "ab"
+     ],
+     [
+      "a/b"
+     ],
+     []
+    ],
+    "request": [
+     "ab",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "a"
+     ],
+     [
+      "a/b",
+      "B"
+     ],
+     [
+      "Ab",
+      ""
+     ]
+    ],
+    "request": [
+     "A",
+     "ab",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b"
+     ]
+    ],
+    "request": [
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "x",
+      "ab"
+     ],
+     [
+      "Ab"
+     ],
+     [],
+     [
+      "Ab",
+      "Ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b"
+     ],
+     [
+      "a",
+      "a",
+      "B"
+     ],
+     [
+      ".",
+      ""
+     ],
+     []
+    ],
+    "request": [
+     "a",
+     "a",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "a",
+     "a",
+     "B"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ""
+     ],
+     [
+      "ab"
+     ],
+     [],
+     [
+      "B",
+      "",
+      ".."
+     ],
+     [
+      "ab",
+      "b"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "B",
+      "X",
+      "X"
+     ],
+     [
+      "x",
+      "a/b",
+      "X"
+     ],
+     [
+      "a",
+      "A"
+     ]
+    ],
+    "request": [
+     "..",
+     "A",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "X",
+      ""
+     ],
+     [
+      "x"
+     ],
+     [
+      "B"
+     ],
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [
+      "A"
+     ],
+     [
+      "B"
+     ],
+     [
+      "Ab",
+      "a"
+     ],
+     [
+      "a/b",
+      "a/b",
+      "X"
+     ]
+    ],
+    "request": [
+     "a",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab"
+     ],
+     [],
+     [
+      ""
+     ],
+     [
+      "a/b",
+      "a/b"
+     ],
+     [
+      "B",
+      "B",
+      "ab"
+     ]
+    ],
+    "request": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "Ab"
+     ],
+     [],
+     [],
+     [
+      "b"
+     ],
+     [
+      "B",
+      "A",
+      ".."
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a"
+     ],
+     [
+      "ab",
+      "x"
+     ],
+     [
+      "a/b"
+     ]
+    ],
+    "request": [
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "a"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b"
+     ],
+     []
+    ],
+    "request": [
+     "b",
+     ".",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     []
+    ],
+    "request": [
+     "X",
+     "b",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "b",
+      "a"
+     ],
+     [],
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [
+      "a/b"
+     ],
+     [
+      "",
+      "b",
+      "."
+     ],
+     []
+    ],
+    "request": [
+     "",
+     "b",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "A"
+     ],
+     [
+      "x",
+      "a/b"
+     ],
+     [
+      "b",
+      "A",
+      "Ab"
+     ],
+     [
+      "ab",
+      "B",
+      "b"
+     ]
+    ],
+    "request": [
+     "b",
+     "A",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "b",
+     "A",
+     "Ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab"
+     ],
+     [],
+     [
+      "a/b",
+      "."
+     ],
+     [
+      "."
+     ],
+     [
+      "Ab",
+      "a/b",
+      ".."
+     ]
+    ],
+    "request": [
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "."
+     ],
+     [
+      "a",
+      "A",
+      "Ab"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "x",
+      "B"
+     ]
+    ],
+    "request": [
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "b"
+     ],
+     [
+      "A",
+      ".",
+      "a"
+     ],
+     [
+      "B",
+      ".",
+      "X"
+     ]
+    ],
+    "request": [
+     "x",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "x",
+     "b"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "x",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "..",
+      "X"
+     ]
+    ],
+    "request": [
+     "a/b",
+     "..",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "",
+      "a"
+     ],
+     [
+      "."
+     ],
+     [
+      "",
+      "x"
+     ],
+     [
+      "B"
+     ],
+     [
+      "",
+      ".."
+     ],
+     [
+      "a/b",
+      "."
+     ]
+    ],
+    "request": [
+     "a/b",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "."
+     ],
+     [],
+     [
+      "B",
+      "A"
+     ],
+     [],
+     [
+      "ab",
+      "a/b",
+      "a"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "B",
+      "."
+     ],
+     [
+      "x",
+      "ab"
+     ],
+     [
+      "x",
+      "x",
+      "x"
+     ],
+     [],
+     []
+    ],
+    "request": [
+     "..",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "x",
+      "B",
+      "."
+     ],
+     [
+      "Ab"
+     ]
+    ],
+    "request": [
+     "a",
+     "B",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "A",
+      ""
+     ]
+    ],
+    "request": [
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab"
+     ],
+     [
+      "b",
+      "x"
+     ],
+     [
+      "ab",
+      ".."
+     ],
+     [
+      ""
+     ],
+     [
+      "..",
+      "a/b",
+      "a"
+     ],
+     [
+      "a/b",
+      "a"
+     ]
+    ],
+    "request": [
+     "x",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "x",
+      ""
+     ],
+     [
+      ".",
+      "B",
+      "B"
+     ],
+     [],
+     [
+      "ab",
+      "x",
+      "Ab"
+     ],
+     [
+      "B",
+      "x"
+     ],
+     [
+      "a",
+      "a",
+      "ab"
+     ]
+    ],
+    "request": [
+     ".",
+     "B",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "",
+      "X"
+     ],
+     [
+      "A"
+     ],
+     []
+    ],
+    "request": [
+     "b",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A"
+     ],
+     [
+      "a"
+     ],
+     [
+      "a/b",
+      "."
+     ],
+     [],
+     [
+      "b",
+      "",
+      ".."
+     ],
+     [
+      "ab",
+      "X"
+     ]
+    ],
+    "request": [
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": [
+     [
+      [
+       "A"
+      ],
+      [
+       "a"
+      ]
+     ],
+     [
+      [
+       "a"
+      ],
+      [
+       "A"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "Ab",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "X",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      "A",
+      "."
+     ]
+    ],
+    "request": [
+     "A",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B",
+      "B"
+     ],
+     [],
+     [],
+     [
+      "A",
+      "."
+     ],
+     []
+    ],
+    "request": [
+     "..",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      ".."
+     ],
+     [
+      "Ab"
+     ],
+     [
+      ""
+     ],
+     [
+      "A"
+     ],
+     [
+      "."
+     ],
+     [
+      "Ab",
+      "A"
+     ]
+    ],
+    "request": [
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "A"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "."
+     ],
+     [],
+     []
+    ],
+    "request": [
+     "B",
+     "a/b",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "",
+      "b"
+     ],
+     [
+      "a"
+     ],
+     [
+      "X",
+      ".",
+      "."
+     ]
+    ],
+    "request": [
+     "",
+     "..",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "B",
+      "ab",
+      "A"
+     ],
+     [
+      "x",
+      "a/b"
+     ],
+     [
+      "B",
+      "a"
+     ],
+     [
+      "B",
+      "ab"
+     ]
+    ],
+    "request": [
+     "B",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "B",
+     "ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "X",
+      "..",
+      "x"
+     ],
+     [
+      "..",
+      "X",
+      "A"
+     ],
+     [
+      "x"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b"
+     ],
+     [
+      "x",
+      "A",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "x",
+     "A",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "x",
+     "A",
+     "Ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      ".",
+      "b"
+     ],
+     [
+      "X"
+     ],
+     [
+      "A",
+      "Ab"
+     ],
+     [
+      "X"
+     ]
+    ],
+    "request": [
+     "A",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "..",
+      "b"
+     ],
+     [
+      "a"
+     ],
+     [],
+     [],
+     []
+    ],
+    "request": [
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "a"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "X",
+      "ab"
+     ],
+     [
+      "b"
+     ],
+     [],
+     [
+      "x",
+      ".."
+     ],
+     [
+      ".",
+      ".",
+      "a/b"
+     ],
+     [
+      "b",
+      ".."
+     ]
+    ],
+    "request": [
+     "A",
+     "A",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b"
+     ],
+     [
+      "a",
+      "b",
+      "x"
+     ]
+    ],
+    "request": [
+     "a/b",
+     "a",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "..",
+      "."
+     ],
+     [
+      "x",
+      "B",
+      "B"
+     ],
+     []
+    ],
+    "request": [
+     "A",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab"
+     ],
+     [
+      "A"
+     ],
+     [
+      "..",
+      "b"
+     ]
+    ],
+    "request": [
+     "..",
+     "..",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "B",
+      ".",
+      "ab"
+     ],
+     [
+      "B",
+      "a"
+     ],
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      ".."
+     ]
+    ],
+    "request": [
+     "A",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b"
+     ],
+     [],
+     [
+      "..",
+      "a",
+      "X"
+     ],
+     [
+      "a/b",
+      ""
+     ],
+     []
+    ],
+    "request": [
+     "",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "ab",
+      "b",
+      "b"
+     ],
+     [
+      ".."
+     ],
+     [
+      "..",
+      ".",
+      "X"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".."
+     ],
+     [
+      "B"
+     ],
+     [
+      "a",
+      "x",
+      "."
+     ],
+     []
+    ],
+    "request": [
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab"
+     ],
+     [
+      "B",
+      "Ab",
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "B"
+     ],
+     [
+      "a",
+      "ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     []
+    ],
+    "request": [
+     "x",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "."
+     ],
+     [],
+     [
+      "a/b",
+      "B",
+      "x"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "ab"
+     ],
+     [
+      "ab",
+      "X"
+     ]
+    ],
+    "request": [
+     "X",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab"
+     ],
+     [
+      "b"
+     ],
+     [
+      "."
+     ],
+     [
+      "a",
+      "b"
+     ],
+     [
+      "X"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "..",
+      "ab",
+      "a"
+     ],
+     [
+      "Ab",
+      "X"
+     ],
+     [
+      "x",
+      "a",
+      "a/b"
+     ],
+     [
+      "b"
+     ],
+     [
+      "ab",
+      "B",
+      "."
+     ],
+     []
+    ],
+    "request": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "ab"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "B"
+     ],
+     [
+      ""
+     ],
+     [
+      "a/b",
+      "x",
+      "B"
+     ],
+     [
+      "Ab",
+      "b",
+      "x"
+     ],
+     [
+      "A",
+      "x"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab"
+     ],
+     [],
+     [
+      "a",
+      "a/b"
+     ],
+     [
+      "x",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "b",
+      ".",
+      "ab"
+     ],
+     [],
+     [],
+     [
+      "B"
+     ],
+     [
+      "A",
+      "x",
+      "x"
+     ]
+    ],
+    "request": [
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "a/b",
+      ".."
+     ],
+     [],
+     [
+      "B",
+      "B",
+      "b"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      "A"
+     ],
+     [
+      "B",
+      "B"
+     ],
+     [
+      "A",
+      "a/b",
+      "."
+     ]
+    ],
+    "request": [
+     "",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B"
+     ],
+     [],
+     [
+      "B",
+      "A",
+      "."
+     ],
+     [
+      "B"
+     ]
+    ],
+    "request": [
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "B"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "a/b",
+      "Ab"
+     ],
+     [],
+     []
+    ],
+    "request": [
+     "A",
+     "a/b",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "Ab",
+      "A"
+     ],
+     [
+      "a"
+     ],
+     [
+      "x",
+      "a"
+     ],
+     [
+      "X",
+      "X"
+     ],
+     []
+    ],
+    "request": [
+     "Ab",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "Ab",
+     "A"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "B",
+      ""
+     ],
+     [],
+     [
+      "b"
+     ],
+     [
+      "a",
+      ".",
+      "."
+     ],
+     [
+      ".."
+     ]
+    ],
+    "request": [
+     "X",
+     "B",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      "X",
+      "A"
+     ],
+     [
+      "..",
+      "b",
+      "X"
+     ],
+     [
+      "x",
+      "a/b",
+      ".."
+     ],
+     [],
+     [],
+     [
+      "A"
+     ]
+    ],
+    "request": [
+     "b",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      "Ab"
+     ],
+     [
+      "b",
+      "a/b"
+     ],
+     [],
+     [
+      "a/b",
+      "b"
+     ]
+    ],
+    "request": [
+     "ab",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".."
+     ],
+     [
+      "b"
+     ],
+     [
+      ".",
+      "X",
+      "B"
+     ],
+     [
+      "ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "A",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "A",
+     "Ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "ab",
+      "ab"
+     ],
+     [
+      "ab",
+      "Ab",
+      "."
+     ]
+    ],
+    "request": [
+     "A",
+     "ab",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "A",
+     "ab",
+     "ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "."
+     ],
+     [
+      "ab",
+      "b"
+     ],
+     [
+      "A",
+      "x",
+      ""
+     ]
+    ],
+    "request": [
+     "a/b",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A"
+     ],
+     [
+      "X"
+     ],
+     [
+      "B",
+      ".",
+      "ab"
+     ]
+    ],
+    "request": [
+     "x",
+     "",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "a/b",
+      "x"
+     ],
+     [
+      "",
+      "X"
+     ],
+     [
+      "X"
+     ]
+    ],
+    "request": [
+     "ab",
+     "b",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "B"
+     ]
+    ],
+    "request": [
+     "",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "A",
+      "A"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ""
+     ],
+     [],
+     [
+      "Ab"
+     ]
+    ],
+    "request": [
+     "X",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "A"
+     ],
+     [
+      ".."
+     ],
+     [],
+     [],
+     [],
+     [
+      "ab",
+      "ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "ab"
+     ],
+     [
+      "B",
+      "A"
+     ]
+    ],
+    "request": [
+     "B",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "B",
+     "A"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x"
+     ]
+    ],
+    "request": [
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "x"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "a/b",
+      "A"
+     ],
+     [
+      "a/b"
+     ],
+     [],
+     [
+      "ab",
+      "x",
+      "b"
+     ],
+     []
+    ],
+    "request": [
+     "b",
+     "a/b",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a"
+     ],
+     [
+      "..",
+      ".."
+     ],
+     [
+      "A",
+      "b",
+      ""
+     ]
+    ],
+    "request": [
+     "..",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "a"
+     ]
+    ],
+    "request": [
+     "b",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "b",
+     "a"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "."
+     ],
+     [
+      "A"
+     ],
+     [
+      "a",
+      "Ab",
+      "B"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "b",
+     "x",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "X",
+      "A"
+     ],
+     [
+      "A",
+      "X",
+      "a/b"
+     ],
+     [
+      "B",
+      "B"
+     ],
+     [
+      "a/b",
+      "A",
+      "Ab"
+     ],
+     [
+      "a",
+      "ab",
+      "B"
+     ],
+     [
+      "x"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "A",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      "a"
+     ],
+     [
+      ".",
+      ""
+     ],
+     [
+      "x",
+      "b"
+     ],
+     [
+      "",
+      "a"
+     ]
+    ],
+    "request": [
+     ".",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "A",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "b",
+     "",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "..",
+      "A"
+     ],
+     [
+      ".",
+      "ab"
+     ]
+    ],
+    "request": [
+     "A",
+     "ab",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      "B"
+     ],
+     [
+      ".",
+      "b",
+      "B"
+     ],
+     [
+      "x"
+     ],
+     [
+      "X"
+     ]
+    ],
+    "request": [
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": [
+     [
+      [
+       "x"
+      ],
+      [
+       "X"
+      ]
+     ],
+     [
+      [
+       "X"
+      ],
+      [
+       "x"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "ab"
+     ],
+     [
+      "X"
+     ],
+     [
+      "ab",
+      "a/b",
+      "Ab"
+     ],
+     [
+      "b",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "a/b",
+     "ab",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "A",
+      "A"
+     ],
+     [
+      "Ab"
+     ],
+     [
+      "a/b",
+      "a"
+     ]
+    ],
+    "request": [
+     "x",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "ab",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "a/b",
+     "ab",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "ab",
+      "A"
+     ],
+     [],
+     [
+      "A",
+      "a",
+      "B"
+     ],
+     [
+      "ab",
+      "B",
+      "."
+     ],
+     []
+    ],
+    "request": [
+     "Ab",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "a/b"
+     ],
+     [
+      ".",
+      ""
+     ],
+     [
+      "."
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "A",
+      "A"
+     ],
+     [
+      "a",
+      "A"
+     ],
+     [
+      "b"
+     ],
+     [],
+     [
+      ""
+     ]
+    ],
+    "request": [
+     "b",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "Ab",
+     "Ab",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [
+      "a",
+      "a/b",
+      "Ab"
+     ],
+     [
+      "x",
+      "a/b",
+      "a/b"
+     ],
+     [
+      ".",
+      "x"
+     ],
+     [
+      ".",
+      "a/b"
+     ]
+    ],
+    "request": [
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "",
+      "."
+     ],
+     [
+      ".",
+      "A"
+     ],
+     [
+      "a",
+      "A"
+     ],
+     [
+      "Ab"
+     ],
+     [
+      "X",
+      "."
+     ]
+    ],
+    "request": [
+     "",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab"
+     ],
+     [
+      "A",
+      "ab",
+      "B"
+     ],
+     [
+      "a",
+      "Ab"
+     ]
+    ],
+    "request": [
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "A"
+     ],
+     [
+      "X",
+      "x"
+     ],
+     [
+      "B"
+     ]
+    ],
+    "request": [
+     "a/b",
+     "Ab",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "x",
+      "b"
+     ]
+    ],
+    "request": [
+     "Ab",
+     "x",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "Ab",
+     "x",
+     "b"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".."
+     ],
+     [
+      "X",
+      "x"
+     ],
+     [
+      "b",
+      "B"
+     ],
+     [
+      ".."
+     ]
+    ],
+    "request": [
+     "X",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "X",
+     "x"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "a/b",
+      "A",
+      "b"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "",
+      "b"
+     ],
+     [
+      "a",
+      "ab"
+     ],
+     [
+      "Ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B",
+      "x"
+     ],
+     [
+      "X",
+      "b"
+     ]
+    ],
+    "request": [
+     "a/b",
+     "",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      ".."
+     ],
+     [
+      "Ab",
+      ""
+     ],
+     [
+      "..",
+      "b"
+     ],
+     [
+      "x",
+      ".."
+     ]
+    ],
+    "request": [
+     "..",
+     "A",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab"
+     ]
+    ],
+    "request": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x"
+     ],
+     [
+      "A",
+      "B",
+      "X"
+     ],
+     [
+      "..",
+      "X",
+      "B"
+     ]
+    ],
+    "request": [
+     "a/b",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "",
+      "b"
+     ],
+     [
+      "B",
+      ".."
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".",
+      "a",
+      "b"
+     ],
+     [
+      "X"
+     ],
+     [
+      "a/b"
+     ],
+     [
+      "."
+     ],
+     [
+      "Ab",
+      "ab"
+     ]
+    ],
+    "request": [
+     "",
+     "b",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      "Ab"
+     ],
+     [],
+     [
+      "A",
+      "."
+     ],
+     [
+      "a"
+     ]
+    ],
+    "request": [
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "B"
+     ],
+     [
+      "B"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".."
+     ],
+     [
+      "Ab"
+     ],
+     [
+      "B",
+      "X"
+     ]
+    ],
+    "request": [
+     "",
+     "a/b",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "x",
+      "x"
+     ],
+     [
+      "a",
+      "X",
+      "x"
+     ]
+    ],
+    "request": [
+     "a",
+     "X",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "a",
+     "X",
+     "x"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     []
+    ],
+    "request": [
+     "a/b",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "X"
+     ],
+     [
+      "ab",
+      "ab",
+      "b"
+     ],
+     [
+      ".",
+      "B"
+     ],
+     [
+      "a/b"
+     ],
+     [
+      "a",
+      "..",
+      "x"
+     ]
+    ],
+    "request": [
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "A"
+     ],
+     [
+      "b",
+      "a",
+      ".."
+     ],
+     [
+      "a",
+      "."
+     ],
+     [],
+     [],
+     [
+      "a/b"
+     ]
+    ],
+    "request": [
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "a",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A"
+     ]
+    ],
+    "request": [
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      ".."
+     ],
+     [],
+     [
+      "X",
+      "ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "b"
+     ],
+     [
+      "Ab",
+      ""
+     ],
+     [
+      "a",
+      "b"
+     ]
+    ],
+    "request": [
+     "Ab",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x"
+     ],
+     [
+      "x",
+      "A",
+      "."
+     ],
+     [],
+     [],
+     [
+      "a",
+      ""
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "A"
+     ],
+     [],
+     [],
+     [
+      "x",
+      "B",
+      "a"
+     ]
+    ],
+    "request": [
+     "A",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "A",
+     "A"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "b",
+      ""
+     ],
+     [],
+     [
+      "b"
+     ],
+     [
+      "Ab"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "ab"
+     ],
+     [],
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x"
+     ],
+     [],
+     [
+      "a/b"
+     ],
+     [],
+     [
+      "B"
+     ]
+    ],
+    "request": [
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "x"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "a"
+     ],
+     [
+      "b",
+      "X",
+      "a"
+     ],
+     [
+      "B",
+      "a/b"
+     ]
+    ],
+    "request": [
+     "Ab",
+     "a/b",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      "a"
+     ],
+     [
+      ".",
+      "a"
+     ],
+     [
+      "a"
+     ],
+     [
+      "x",
+      "a"
+     ],
+     [
+      "B"
+     ],
+     [
+      "ab"
+     ]
+    ],
+    "request": [
+     "X",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "X",
+     "a"
+    ],
+    "collisions": [
+     [
+      [
+       "X",
+       "a"
+      ],
+      [
+       "x",
+       "a"
+      ]
+     ],
+     [
+      [
+       "x",
+       "a"
+      ],
+      [
+       "X",
+       "a"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "",
+      "B",
+      ".."
+     ]
+    ],
+    "request": [
+     "",
+     "B",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "a",
+     "A",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x"
+     ]
+    ],
+    "request": [
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "x"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "A"
+     ]
+    ],
+    "request": [
+     "ab",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "ab",
+     "A"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B"
+     ]
+    ],
+    "request": [
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "B"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "A",
+      "b"
+     ],
+     [
+      ""
+     ],
+     [
+      "b",
+      ""
+     ],
+     [
+      "."
+     ],
+     []
+    ],
+    "request": [
+     "a",
+     "..",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      ".."
+     ],
+     [],
+     [
+      "ab",
+      "X"
+     ]
+    ],
+    "request": [
+     "ab",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B",
+      "..",
+      "x"
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "a"
+     ],
+     [
+      "b",
+      ""
+     ],
+     [
+      "ab",
+      "B"
+     ]
+    ],
+    "request": [
+     "x",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B",
+      "a/b",
+      "a"
+     ],
+     [
+      "."
+     ],
+     [
+      "x"
+     ],
+     []
+    ],
+    "request": [
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "x"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ""
+     ],
+     [
+      "a",
+      "X"
+     ],
+     [],
+     [
+      "X",
+      "a/b"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ""
+     ],
+     [
+      "",
+      "x"
+     ]
+    ],
+    "request": [
+     "",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "x",
+      "x"
+     ],
+     [
+      "x",
+      "b"
+     ],
+     [
+      "a/b",
+      "x"
+     ],
+     [
+      "a/b"
+     ],
+     [
+      "a",
+      "a/b",
+      ".."
+     ],
+     [
+      "Ab",
+      "."
+     ]
+    ],
+    "request": [
+     "Ab",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "..",
+      "b",
+      ""
+     ],
+     [],
+     [
+      ".."
+     ],
+     [
+      "x",
+      "a",
+      "X"
+     ],
+     [
+      "b"
+     ]
+    ],
+    "request": [
+     "a",
+     "b",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "B"
+     ],
+     [],
+     [],
+     [
+      "A"
+     ]
+    ],
+    "request": [
+     ".",
+     "..",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "a/b",
+      "A"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      ".."
+     ]
+    ],
+    "request": [
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "a/b",
+      "a",
+      "ab"
+     ],
+     [
+      "."
+     ],
+     [
+      "X"
+     ]
+    ],
+    "request": [
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "A",
+      "A"
+     ],
+     [
+      "A",
+      "a",
+      "b"
+     ],
+     [
+      "",
+      "A",
+      "ab"
+     ],
+     [
+      "x",
+      "x",
+      "."
+     ]
+    ],
+    "request": [
+     "x",
+     "x",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "B"
+     ]
+    ],
+    "request": [
+     "ab",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "ab",
+     "B"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A"
+     ],
+     [
+      "ab"
+     ],
+     [
+      "a/b"
+     ],
+     [
+      "",
+      "a",
+      "ab"
+     ],
+     [
+      "a/b",
+      "a"
+     ],
+     [
+      "a/b",
+      ".",
+      "a"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x"
+     ],
+     [],
+     [
+      "..",
+      "",
+      "a"
+     ],
+     [],
+     [
+      "a",
+      "X",
+      "x"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "Ab"
+     ]
+    ],
+    "request": [
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "Ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "A"
+     ]
+    ],
+    "request": [
+     "b",
+     "A",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "x",
+      "a/b"
+     ],
+     [],
+     [
+      "Ab",
+      "b"
+     ]
+    ],
+    "request": [
+     "Ab",
+     "x",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X"
+     ],
+     [
+      "A"
+     ],
+     []
+    ],
+    "request": [
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "A"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "x",
+      "a/b"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "Ab",
+      "a"
+     ],
+     [],
+     [
+      "A",
+      "A",
+      ".."
+     ],
+     [
+      "A",
+      "Ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "..",
+      "Ab"
+     ],
+     [
+      "x"
+     ],
+     [
+      "."
+     ],
+     [
+      "B"
+     ],
+     [
+      "a"
+     ]
+    ],
+    "request": [
+     "..",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      "X",
+      "Ab"
+     ],
+     [
+      ".."
+     ],
+     [],
+     [
+      "Ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".",
+      "X"
+     ],
+     [
+      "Ab"
+     ],
+     [
+      "A"
+     ]
+    ],
+    "request": [
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab"
+     ]
+    ],
+    "request": [
+     "Ab",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "."
+     ],
+     [
+      "",
+      "ab"
+     ]
+    ],
+    "request": [
+     "",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "x"
+     ],
+     [
+      "",
+      "b"
+     ]
+    ],
+    "request": [
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "a",
+      "a/b"
+     ],
+     [
+      "X",
+      "a/b",
+      ".."
+     ],
+     [
+      "a/b"
+     ],
+     [],
+     [
+      "a",
+      "",
+      "x"
+     ]
+    ],
+    "request": [
+     "x",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "x",
+      "a/b"
+     ],
+     [
+      "X",
+      "..",
+      "b"
+     ]
+    ],
+    "request": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      "A"
+     ],
+     [
+      "..",
+      "ab"
+     ],
+     []
+    ],
+    "request": [
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "",
+      ".."
+     ]
+    ],
+    "request": [
+     ".",
+     "X",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "..",
+      "X"
+     ],
+     [
+      "X"
+     ]
+    ],
+    "request": [
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "X"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "..",
+      "",
+      "x"
+     ],
+     [
+      "..",
+      "ab",
+      ".."
+     ],
+     [
+      "",
+      "a/b"
+     ]
+    ],
+    "request": [
+     "b",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "X",
+      "a/b",
+      "a"
+     ],
+     [
+      "A",
+      "."
+     ]
+    ],
+    "request": [
+     "A",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B",
+      "A",
+      "."
+     ],
+     [],
+     [
+      ".",
+      "A"
+     ],
+     [
+      "B",
+      "ab"
+     ],
+     [],
+     []
+    ],
+    "request": [
+     "B",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "B",
+     "ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "a/b",
+      "a"
+     ],
+     [
+      "Ab",
+      "a/b",
+      ""
+     ],
+     []
+    ],
+    "request": [
+     "a",
+     "ab",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      ""
+     ],
+     [
+      "a/b"
+     ]
+    ],
+    "request": [
+     "b",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b"
+     ]
+    ],
+    "request": [
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "b"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "X"
+     ],
+     [
+      "B",
+      "A"
+     ],
+     [
+      "B"
+     ],
+     [
+      "a/b",
+      "A"
+     ],
+     [
+      "ab",
+      "Ab",
+      "A"
+     ],
+     [
+      ""
+     ]
+    ],
+    "request": [
+     ".",
+     "ab",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B",
+      "Ab"
+     ],
+     [
+      "a",
+      "b",
+      "X"
+     ],
+     [],
+     [
+      "b"
+     ]
+    ],
+    "request": [
+     "a",
+     "b",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "a",
+     "b",
+     "X"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab"
+     ],
+     []
+    ],
+    "request": [
+     "a/b",
+     "b",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ""
+     ],
+     [
+      "..",
+      ".."
+     ]
+    ],
+    "request": [
+     "",
+     "..",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [
+      "Ab"
+     ],
+     [
+      "b"
+     ]
+    ],
+    "request": [
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "Ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "B",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "a",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "B",
+      "ab",
+      "A"
+     ],
+     [
+      "a"
+     ]
+    ],
+    "request": [
+     "B",
+     "ab",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "B",
+     "ab",
+     "A"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "a/b"
+     ],
+     [
+      "A",
+      "B",
+      "x"
+     ],
+     [
+      "a/b"
+     ],
+     [
+      "a/b"
+     ]
+    ],
+    "request": [
+     "X",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     ".",
+     "b",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [],
+     [
+      "A",
+      ""
+     ],
+     [
+      "b",
+      "Ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "",
+      "a/b"
+     ]
+    ],
+    "request": [
+     "A",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab"
+     ],
+     [
+      "."
+     ],
+     [],
+     [
+      "..",
+      "b",
+      "a/b"
+     ]
+    ],
+    "request": [
+     "a/b",
+     "ab",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab"
+     ],
+     [
+      "A",
+      "a/b",
+      "."
+     ],
+     [],
+     [
+      "ab",
+      ".."
+     ],
+     [
+      "..",
+      "b"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "X",
+     "B",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "x",
+      "Ab"
+     ],
+     [
+      "A",
+      "a",
+      ".."
+     ],
+     [],
+     [
+      "b",
+      "ab",
+      "."
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [
+      "A"
+     ],
+     [
+      "a",
+      "b"
+     ]
+    ],
+    "request": [
+     "B",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [
+      "A",
+      ".."
+     ],
+     [
+      "a/b",
+      "X",
+      "Ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "A",
+      "x"
+     ],
+     [],
+     [],
+     [],
+     [
+      "ab",
+      ".",
+      "X"
+     ]
+    ],
+    "request": [
+     "x",
+     "a/b",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab"
+     ],
+     [
+      "a"
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "."
+     ]
+    ],
+    "request": [
+     "",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "Ab",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "b"
+     ],
+     [
+      "a"
+     ]
+    ],
+    "request": [
+     "..",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "",
+      "A"
+     ],
+     [
+      "b"
+     ]
+    ],
+    "request": [
+     "x",
+     "",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B"
+     ],
+     [],
+     [
+      "a/b"
+     ],
+     [
+      "A"
+     ],
+     [],
+     [
+      ".."
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "B"
+     ],
+     [],
+     [
+      "B"
+     ],
+     [
+      ".",
+      ".",
+      ".."
+     ]
+    ],
+    "request": [
+     "a",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "x",
+      "ab",
+      "X"
+     ],
+     [
+      "Ab",
+      "b"
+     ]
+    ],
+    "request": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".",
+      "a/b"
+     ],
+     [],
+     [
+      "a/b",
+      "a"
+     ],
+     [],
+     [
+      "B"
+     ],
+     [
+      "A"
+     ]
+    ],
+    "request": [
+     "A",
+     "A",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      ".",
+      "Ab",
+      "b"
+     ],
+     [
+      "X",
+      "b",
+      ".."
+     ],
+     [
+      "Ab",
+      "B",
+      "X"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "x",
+      ".."
+     ],
+     [],
+     [],
+     [],
+     [
+      "",
+      "b",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "ab",
+     "x",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab"
+     ],
+     [
+      "",
+      "A",
+      "ab"
+     ]
+    ],
+    "request": [
+     "",
+     "A",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "A"
+     ],
+     [
+      "ab"
+     ],
+     [
+      "B"
+     ],
+     [
+      ".",
+      "ab",
+      "X"
+     ],
+     [
+      "ab"
+     ]
+    ],
+    "request": [
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "B"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "",
+      ".."
+     ],
+     [
+      ".",
+      "A"
+     ],
+     [],
+     [
+      "",
+      "",
+      ""
+     ],
+     []
+    ],
+    "request": [
+     "",
+     "",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "a/b",
+      ".."
+     ],
+     [
+      "x",
+      "b",
+      "X"
+     ]
+    ],
+    "request": [
+     "",
+     "",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      "x"
+     ],
+     [
+      "x",
+      "."
+     ],
+     []
+    ],
+    "request": [
+     "a",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "a",
+     "x"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "ab",
+      "."
+     ],
+     [
+      "a",
+      "a",
+      "ab"
+     ],
+     [
+      "",
+      ".."
+     ],
+     [
+      ".",
+      "a/b",
+      ".."
+     ],
+     []
+    ],
+    "request": [
+     "x",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".",
+      "Ab",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "A",
+     "ab",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     ".",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "a",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      ".",
+      ".."
+     ],
+     [],
+     [
+      "b"
+     ],
+     [
+      "A",
+      "X",
+      "X"
+     ],
+     [
+      "a"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "..",
+      ".",
+      "x"
+     ],
+     [
+      "X",
+      "b",
+      "b"
+     ],
+     [
+      ".",
+      "B"
+     ],
+     []
+    ],
+    "request": [
+     "",
+     "..",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ""
+     ],
+     [],
+     [
+      "B"
+     ],
+     [
+      "X",
+      "a/b"
+     ],
+     [
+      "a/b",
+      "A"
+     ],
+     []
+    ],
+    "request": [
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "B"
+     ],
+     [],
+     [
+      "",
+      "..",
+      "a/b"
+     ]
+    ],
+    "request": [
+     ".",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "",
+      "ab",
+      "b"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B"
+     ],
+     [
+      "b"
+     ]
+    ],
+    "request": [
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "B"
+    ],
+    "collisions": [
+     [
+      [
+       "B"
+      ],
+      [
+       "b"
+      ]
+     ],
+     [
+      [
+       "b"
+      ],
+      [
+       "B"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "X"
+     ],
+     [
+      "a"
+     ],
+     [],
+     []
+    ],
+    "request": [
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "ab",
+      "a"
+     ],
+     [],
+     [],
+     [],
+     [
+      ".."
+     ],
+     [
+      "",
+      "",
+      "B"
+     ]
+    ],
+    "request": [
+     "Ab",
+     "ab",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "Ab",
+     "ab",
+     "a"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "ab",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "A",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      ".",
+      "Ab"
+     ],
+     [
+      "X",
+      "Ab",
+      ".."
+     ],
+     [
+      "b"
+     ],
+     [
+      ""
+     ]
+    ],
+    "request": [
+     "b",
+     "x",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "Ab"
+     ],
+     [
+      "a",
+      "."
+     ],
+     [
+      "a/b",
+      "A",
+      "."
+     ],
+     [],
+     [
+      "B",
+      ".",
+      "."
+     ]
+    ],
+    "request": [
+     "x",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B"
+     ],
+     []
+    ],
+    "request": [
+     "A",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "..",
+      "a/b"
+     ],
+     [],
+     [
+      "ab",
+      "X",
+      "Ab"
+     ],
+     [
+      "ab"
+     ],
+     [
+      "A"
+     ],
+     [
+      "",
+      "a",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "..",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "A",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [
+      "a/b",
+      "a",
+      "a/b"
+     ]
+    ],
+    "request": [
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "A",
+      "a"
+     ],
+     []
+    ],
+    "request": [
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "A",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "a",
+      "Ab"
+     ],
+     [
+      "b",
+      "."
+     ],
+     []
+    ],
+    "request": [
+     "X",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "x",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab"
+     ]
+    ],
+    "request": [
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "Ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b"
+     ],
+     [
+      "Ab",
+      "",
+      ""
+     ],
+     []
+    ],
+    "request": [
+     "ab",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "ab",
+      "b"
+     ],
+     [
+      "b"
+     ],
+     [
+      "Ab"
+     ],
+     [
+      "x",
+      ".",
+      "x"
+     ]
+    ],
+    "request": [
+     "",
+     "x",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "",
+      "X"
+     ]
+    ],
+    "request": [
+     "a",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      ".."
+     ],
+     [
+      "b",
+      "ab"
+     ]
+    ],
+    "request": [
+     "x",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ""
+     ],
+     [
+      "Ab",
+      "X",
+      ".."
+     ]
+    ],
+    "request": [
+     "Ab",
+     "X",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b"
+     ],
+     [
+      "Ab",
+      "a"
+     ],
+     [
+      "..",
+      "..",
+      "b"
+     ],
+     [
+      "X",
+      "b",
+      "A"
+     ]
+    ],
+    "request": [
+     "a/b",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab"
+     ],
+     [
+      "x"
+     ],
+     [
+      ".."
+     ],
+     [],
+     [
+      "A",
+      "."
+     ],
+     [
+      "ab",
+      "x",
+      "Ab"
+     ]
+    ],
+    "request": [
+     ".",
+     ".",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "B",
+      "b",
+      "ab"
+     ],
+     [
+      "X",
+      "..",
+      "a"
+     ],
+     [
+      "Ab"
+     ]
+    ],
+    "request": [
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      "X"
+     ]
+    ],
+    "request": [
+     "X",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "X",
+     "X"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "a",
+      "B"
+     ],
+     [
+      "a/b"
+     ],
+     [
+      "B",
+      "ab"
+     ],
+     [
+      "B"
+     ],
+     [],
+     [
+      ""
+     ]
+    ],
+    "request": [
+     "B",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "B",
+     "ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "B",
+     "ab",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".",
+      "b",
+      "Ab"
+     ],
+     [],
+     [
+      "B",
+      "B"
+     ],
+     [
+      "Ab",
+      "x"
+     ],
+     [
+      "."
+     ]
+    ],
+    "request": [
+     "a/b",
+     "..",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "."
+     ],
+     [
+      "X",
+      "."
+     ],
+     [
+      "a",
+      "a"
+     ]
+    ],
+    "request": [
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "a",
+     "a"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".",
+      "b",
+      "Ab"
+     ],
+     [
+      "x",
+      "Ab",
+      "ab"
+     ],
+     [
+      "..",
+      "B"
+     ],
+     [
+      "a",
+      ".",
+      "A"
+     ]
+    ],
+    "request": [
+     "a",
+     ".",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "B",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "B",
+     "Ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      "x"
+     ],
+     [
+      "."
+     ],
+     [
+      "a/b",
+      ".."
+     ],
+     [
+      "b",
+      "a/b"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "",
+      "Ab",
+      "A"
+     ],
+     [],
+     [],
+     [
+      "A",
+      "Ab"
+     ],
+     [
+      "..",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "",
+     "Ab",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "A",
+      "ab"
+     ],
+     [
+      "Ab"
+     ],
+     [
+      "ab",
+      "ab",
+      "B"
+     ]
+    ],
+    "request": [
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "..",
+      "X"
+     ],
+     [
+      ".."
+     ],
+     [],
+     [
+      "X"
+     ],
+     [
+      "ab",
+      "a",
+      "a/b"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ""
+     ],
+     [],
+     [
+      "X",
+      "a"
+     ],
+     [
+      "..",
+      "x",
+      ".."
+     ],
+     [],
+     [
+      "x"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "",
+      "a",
+      "A"
+     ],
+     [
+      "b",
+      ""
+     ],
+     [
+      "b",
+      ".."
+     ],
+     [],
+     [
+      "B",
+      "B"
+     ],
+     [
+      "Ab"
+     ]
+    ],
+    "request": [
+     "b",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "..",
+      ".."
+     ],
+     [
+      "ab",
+      "..",
+      "A"
+     ],
+     [
+      "A",
+      "B",
+      "ab"
+     ]
+    ],
+    "request": [
+     "ab",
+     "..",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab"
+     ],
+     [
+      "."
+     ]
+    ],
+    "request": [
+     "",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [
+      "a"
+     ],
+     [
+      "a",
+      "A"
+     ],
+     [
+      "b",
+      "ab"
+     ]
+    ],
+    "request": [
+     "ab",
+     "x",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a"
+     ],
+     [
+      "X",
+      "A"
+     ],
+     [
+      "x",
+      ""
+     ]
+    ],
+    "request": [
+     "b",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      "a/b",
+      "ab"
+     ],
+     [
+      "",
+      "..",
+      ""
+     ],
+     [
+      "a",
+      "B"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "a/b",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      ""
+     ]
+    ],
+    "request": [
+     "b",
+     "x",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "A",
+      "a"
+     ],
+     [
+      "",
+      "B",
+      "ab"
+     ],
+     [
+      "B"
+     ]
+    ],
+    "request": [
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "B"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "B"
+     ],
+     [
+      "",
+      "ab"
+     ],
+     [],
+     [
+      ".",
+      "a/b",
+      "x"
+     ]
+    ],
+    "request": [
+     ".",
+     "a/b",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "..",
+     "x",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "..",
+      "x",
+      "x"
+     ],
+     [
+      "B",
+      "..",
+      "b"
+     ],
+     [],
+     [
+      "."
+     ],
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "",
+      "..",
+      ""
+     ],
+     [
+      "a/b",
+      ".."
+     ]
+    ],
+    "request": [
+     "a/b",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".."
+     ],
+     [],
+     [
+      "ab",
+      "."
+     ],
+     [
+      "b",
+      "Ab"
+     ],
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "a"
+     ]
+    ],
+    "request": [
+     "ab",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      ".",
+      "a"
+     ]
+    ],
+    "request": [
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "",
+      "..",
+      "b"
+     ],
+     [
+      "X",
+      ".."
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      ".."
+     ],
+     [
+      "",
+      "B",
+      "b"
+     ],
+     []
+    ],
+    "request": [
+     "X",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "",
+      ".."
+     ],
+     []
+    ],
+    "request": [
+     "",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".",
+      "x",
+      "b"
+     ],
+     [
+      "a/b",
+      "ab",
+      "x"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B",
+      "a/b",
+      "X"
+     ],
+     [],
+     [
+      "Ab",
+      "."
+     ],
+     [
+      "a",
+      "b",
+      "a/b"
+     ],
+     [
+      "A",
+      "B"
+     ],
+     [
+      ""
+     ]
+    ],
+    "request": [
+     "B",
+     "a/b",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "a",
+     ".",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "A",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     []
+    ],
+    "request": [
+     "x",
+     "A",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".",
+      "B",
+      ""
+     ],
+     [],
+     [
+      "Ab",
+      "Ab"
+     ],
+     [
+      "x"
+     ],
+     [
+      "b"
+     ]
+    ],
+    "request": [
+     "Ab",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "Ab",
+     "Ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "x",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [
+      "",
+      ""
+     ]
+    ],
+    "request": [
+     "Ab",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a"
+     ],
+     [
+      "a"
+     ],
+     [
+      "b"
+     ],
+     [
+      ""
+     ]
+    ],
+    "request": [
+     "x",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "B",
+     "A",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "ab",
+      ".."
+     ]
+    ],
+    "request": [
+     "Ab",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      "X"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ""
+     ],
+     [
+      "x",
+      "a"
+     ],
+     [
+      "b",
+      "a/b"
+     ],
+     [
+      "A"
+     ]
+    ],
+    "request": [
+     "x",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "x",
+     "a"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      ".."
+     ],
+     []
+    ],
+    "request": [
+     "",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      "x",
+      "Ab"
+     ],
+     [
+      ""
+     ],
+     [
+      ".",
+      ".."
+     ],
+     [
+      "ab",
+      "b",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "x",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "B",
+      "X"
+     ]
+    ],
+    "request": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      "A",
+      "A"
+     ],
+     [
+      "B",
+      ".",
+      "B"
+     ],
+     [
+      "a/b"
+     ]
+    ],
+    "request": [
+     "a",
+     "..",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a"
+     ],
+     [],
+     [
+      "A"
+     ],
+     [
+      ""
+     ],
+     [
+      "X",
+      "a/b",
+      "ab"
+     ]
+    ],
+    "request": [
+     "X",
+     "a/b",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": [
+     [
+      [
+       "a"
+      ],
+      [
+       "A"
+      ]
+     ],
+     [
+      [
+       "A"
+      ],
+      [
+       "a"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "b",
+      "b"
+     ],
+     [
+      "..",
+      "A",
+      "X"
+     ],
+     [
+      "a/b"
+     ],
+     [],
+     [
+      "X",
+      "B"
+     ]
+    ],
+    "request": [
+     "..",
+     "A",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X"
+     ],
+     [
+      "X",
+      "x"
+     ],
+     []
+    ],
+    "request": [
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "X"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "ab",
+      "Ab"
+     ],
+     [
+      "x"
+     ],
+     [
+      "b",
+      ".",
+      "B"
+     ]
+    ],
+    "request": [
+     "b",
+     ".",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "ab",
+      "ab"
+     ],
+     [
+      "a/b",
+      "X",
+      "b"
+     ],
+     [
+      "A",
+      "Ab",
+      "B"
+     ],
+     [
+      "Ab",
+      "ab",
+      "X"
+     ],
+     [
+      "X"
+     ]
+    ],
+    "request": [
+     "X",
+     "ab",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "A",
+      "."
+     ],
+     [
+      "X",
+      "Ab",
+      "X"
+     ],
+     [],
+     []
+    ],
+    "request": [
+     "a/b",
+     "a",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B"
+     ],
+     [
+      ".",
+      "",
+      "b"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A"
+     ],
+     [
+      "a",
+      "x"
+     ],
+     [],
+     [
+      ".."
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      ""
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab"
+     ],
+     [
+      "a",
+      "",
+      "a"
+     ]
+    ],
+    "request": [
+     "a",
+     "",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "..",
+      "B",
+      "x"
+     ],
+     [
+      ".",
+      "X"
+     ],
+     []
+    ],
+    "request": [
+     "X",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "Ab"
+     ],
+     [
+      ".",
+      "a"
+     ],
+     [
+      "",
+      "Ab"
+     ],
+     [
+      "Ab",
+      "a",
+      "ab"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab"
+     ],
+     [
+      "X"
+     ],
+     [
+      "X",
+      "A",
+      "X"
+     ],
+     [],
+     [
+      "Ab",
+      "x"
+     ],
+     []
+    ],
+    "request": [
+     "Ab",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "Ab",
+     "x"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "X",
+      "b"
+     ],
+     [
+      "x"
+     ],
+     [
+      "..",
+      "..",
+      ".."
+     ],
+     [
+      "a",
+      "B"
+     ]
+    ],
+    "request": [
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".."
+     ],
+     [
+      "",
+      "Ab",
+      "A"
+     ],
+     [],
+     [
+      "x"
+     ]
+    ],
+    "request": [
+     ".",
+     ".",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".."
+     ]
+    ],
+    "request": [
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "x",
+      "ab"
+     ],
+     [
+      "a/b",
+      "x",
+      "A"
+     ],
+     [],
+     [
+      "b",
+      "a/b"
+     ]
+    ],
+    "request": [
+     "ab",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a"
+     ],
+     [],
+     [
+      "X",
+      "",
+      "B"
+     ]
+    ],
+    "request": [
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a"
+     ],
+     [
+      ""
+     ]
+    ],
+    "request": [
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ""
+     ],
+     [
+      "B",
+      "."
+     ],
+     [
+      "ab",
+      ""
+     ],
+     [
+      ""
+     ]
+    ],
+    "request": [
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a"
+     ]
+    ],
+    "request": [
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "a"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "B",
+      "a"
+     ],
+     [],
+     [
+      "A"
+     ],
+     [
+      ".."
+     ],
+     [
+      "",
+      "ab",
+      "ab"
+     ],
+     [
+      "",
+      "A",
+      "a/b"
+     ]
+    ],
+    "request": [
+     "a/b",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".",
+      "X",
+      "a"
+     ],
+     [
+      "A",
+      "b"
+     ],
+     [
+      "a/b"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "ab",
+      ".."
+     ],
+     [],
+     [
+      "X"
+     ],
+     [
+      "Ab",
+      "X"
+     ],
+     [
+      "b",
+      "A",
+      "a/b"
+     ],
+     [
+      "x",
+      "a"
+     ]
+    ],
+    "request": [
+     "Ab",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "Ab",
+     "X"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      "..",
+      "a"
+     ],
+     [
+      "ab",
+      "A",
+      "."
+     ],
+     [
+      "B",
+      "X"
+     ]
+    ],
+    "request": [
+     "",
+     "x",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "..",
+      "A",
+      "X"
+     ],
+     [
+      "a/b"
+     ]
+    ],
+    "request": [
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "Ab",
+     "x",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [
+      "",
+      "."
+     ]
+    ],
+    "request": [
+     "b",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b"
+     ]
+    ],
+    "request": [
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "b"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [
+      ".",
+      "..",
+      ".."
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x"
+     ],
+     [
+      "ab",
+      ".."
+     ],
+     [
+      "A"
+     ],
+     []
+    ],
+    "request": [
+     "ab",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "..",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "a/b",
+      "b"
+     ],
+     [
+      "x",
+      "A"
+     ],
+     [
+      "b",
+      ".",
+      "a"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a"
+     ],
+     [],
+     [
+      "B",
+      "ab"
+     ],
+     [
+      "A"
+     ],
+     [
+      ".."
+     ],
+     [
+      "a/b",
+      "",
+      "X"
+     ]
+    ],
+    "request": [
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": [
+     [
+      [
+       "a"
+      ],
+      [
+       "A"
+      ]
+     ],
+     [
+      [
+       "A"
+      ],
+      [
+       "a"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "Ab"
+     ],
+     [
+      "."
+     ],
+     [
+      "b",
+      "x"
+     ],
+     [
+      "B",
+      "A",
+      "."
+     ],
+     [
+      "a/b",
+      ".."
+     ]
+    ],
+    "request": [
+     "a",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [
+      "x",
+      "a",
+      "Ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab"
+     ],
+     [
+      "Ab",
+      ".",
+      "x"
+     ],
+     [
+      "x"
+     ],
+     [],
+     [
+      "..",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      "Ab"
+     ],
+     [
+      "B",
+      "Ab",
+      "."
+     ],
+     [
+      "a"
+     ],
+     [
+      "a",
+      "a/b",
+      "x"
+     ]
+    ],
+    "request": [
+     "B",
+     "Ab",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "B",
+      ".."
+     ],
+     [
+      "X"
+     ],
+     [
+      "A"
+     ],
+     [
+      "b",
+      "..",
+      "x"
+     ],
+     [],
+     [
+      "ab"
+     ]
+    ],
+    "request": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [],
+     [
+      "Ab"
+     ],
+     [
+      "x",
+      ""
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b"
+     ],
+     [],
+     [
+      "B",
+      "B",
+      "a"
+     ],
+     [
+      "ab",
+      "X"
+     ],
+     [
+      "B",
+      "X"
+     ]
+    ],
+    "request": [
+     "",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B",
+      "X"
+     ]
+    ],
+    "request": [
+     "B",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "B",
+     "X"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      "Ab",
+      ".."
+     ],
+     [
+      "X"
+     ],
+     [
+      "b",
+      "x",
+      "B"
+     ],
+     [
+      "ab"
+     ],
+     [
+      "X",
+      "x"
+     ]
+    ],
+    "request": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".",
+      "a",
+      "X"
+     ],
+     [
+      ""
+     ],
+     [
+      "."
+     ]
+    ],
+    "request": [
+     ".",
+     "x",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      ""
+     ],
+     [
+      "a",
+      "b"
+     ],
+     [
+      "",
+      "."
+     ]
+    ],
+    "request": [
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     ".",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      "..",
+      "x"
+     ],
+     [
+      "",
+      "A"
+     ],
+     [
+      "A",
+      "a/b"
+     ],
+     [
+      "a/b",
+      "ab",
+      "a"
+     ],
+     [
+      "Ab"
+     ],
+     [
+      ".."
+     ]
+    ],
+    "request": [
+     "A",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "x",
+      "ab"
+     ],
+     [
+      "a",
+      "."
+     ],
+     [
+      "X",
+      "Ab",
+      ".."
+     ]
+    ],
+    "request": [
+     "ab",
+     "x",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "ab",
+     "x",
+     "ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "B",
+      "a"
+     ],
+     [
+      "X",
+      "X"
+     ],
+     [],
+     [
+      "X",
+      "a/b",
+      ".."
+     ],
+     []
+    ],
+    "request": [
+     "ab",
+     "Ab",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "x"
+     ],
+     [
+      "B",
+      "B"
+     ],
+     [
+      "..",
+      "b",
+      "X"
+     ],
+     [
+      "..",
+      ""
+     ],
+     [
+      "..",
+      "x"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "..",
+      ""
+     ],
+     [
+      "B",
+      ".",
+      "."
+     ],
+     [
+      "b",
+      "Ab"
+     ],
+     [],
+     [
+      "."
+     ]
+    ],
+    "request": [
+     "B",
+     ".",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "X",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "a",
+      "b"
+     ],
+     [
+      "X",
+      "a"
+     ]
+    ],
+    "request": [
+     "a",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "a",
+     "b"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "X",
+     "X",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "X"
+     ],
+     [
+      "..",
+      "A"
+     ],
+     [
+      "a"
+     ]
+    ],
+    "request": [
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "a"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "",
+     "a/b",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "a"
+     ],
+     [],
+     [
+      "A",
+      ""
+     ],
+     [
+      "Ab",
+      "a/b",
+      "A"
+     ],
+     [
+      "a"
+     ]
+    ],
+    "request": [
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B"
+     ],
+     [],
+     [
+      "..",
+      "",
+      ""
+     ]
+    ],
+    "request": [
+     "..",
+     "",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B",
+      "x"
+     ],
+     [
+      "a",
+      "b"
+     ],
+     [
+      "B"
+     ]
+    ],
+    "request": [
+     "B",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "B",
+     "x"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "",
+      "Ab"
+     ],
+     [],
+     [],
+     [],
+     [
+      "A",
+      ""
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "b",
+      "",
+      "b"
+     ],
+     [
+      "X"
+     ]
+    ],
+    "request": [
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      "X",
+      "x"
+     ],
+     [
+      "ab"
+     ]
+    ],
+    "request": [
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "..",
+      "a"
+     ],
+     [
+      "Ab",
+      "x",
+      "x"
+     ]
+    ],
+    "request": [
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab"
+     ],
+     [
+      ".."
+     ],
+     []
+    ],
+    "request": [
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "X",
+      ".."
+     ],
+     [],
+     []
+    ],
+    "request": [
+     "x",
+     "X",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "x"
+     ],
+     [
+      "a/b"
+     ],
+     [
+      "A",
+      "a/b",
+      "."
+     ],
+     [
+      "b",
+      "X"
+     ]
+    ],
+    "request": [
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "",
+      ".",
+      "B"
+     ],
+     [
+      ".."
+     ],
+     [
+      "a/b",
+      "Ab",
+      "a/b"
+     ],
+     [
+      "A",
+      "a"
+     ]
+    ],
+    "request": [
+     "",
+     "x",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "a/b"
+     ],
+     [],
+     [
+      "B"
+     ],
+     [],
+     [
+      "..",
+      ".."
+     ]
+    ],
+    "request": [
+     "b",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      ".."
+     ],
+     [
+      "a"
+     ],
+     [
+      "Ab"
+     ]
+    ],
+    "request": [
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B",
+      "a/b"
+     ],
+     [],
+     [],
+     [
+      "Ab",
+      ".",
+      "X"
+     ],
+     [
+      "ab",
+      "b",
+      "Ab"
+     ],
+     [
+      "A"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [
+      "x",
+      ""
+     ]
+    ],
+    "request": [
+     "x",
+     "A",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B",
+      ""
+     ],
+     [
+      "",
+      "a/b",
+      ""
+     ]
+    ],
+    "request": [
+     "",
+     "a/b",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "",
+      "X",
+      "b"
+     ]
+    ],
+    "request": [
+     "..",
+     ".",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "..",
+      "a",
+      "Ab"
+     ],
+     [
+      "a",
+      "a",
+      "Ab"
+     ],
+     [
+      "",
+      ".."
+     ],
+     [
+      "a/b",
+      "..",
+      ".."
+     ],
+     [],
+     [
+      "ab",
+      "ab",
+      "Ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "b"
+     ],
+     [
+      "B"
+     ],
+     [
+      "ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "..",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "a/b",
+     "B",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ""
+     ],
+     [],
+     [],
+     [
+      "b"
+     ],
+     []
+    ],
+    "request": [
+     "A",
+     "",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "."
+     ],
+     [
+      "a/b",
+      "Ab",
+      "."
+     ]
+    ],
+    "request": [
+     "ab",
+     ".",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ""
+     ],
+     [
+      "ab",
+      "."
+     ],
+     [
+      "a"
+     ],
+     [
+      "X",
+      "Ab"
+     ],
+     [
+      ".."
+     ]
+    ],
+    "request": [
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      "x"
+     ],
+     [
+      "b"
+     ]
+    ],
+    "request": [
+     "X",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "X",
+     "x"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      "x",
+      "b"
+     ],
+     [
+      "A"
+     ],
+     [
+      "X",
+      "B"
+     ],
+     [
+      "X"
+     ],
+     [
+      "a/b"
+     ],
+     [
+      "a/b",
+      "A"
+     ]
+    ],
+    "request": [
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "."
+     ],
+     [],
+     [
+      "a/b"
+     ],
+     [
+      "",
+      "A",
+      "X"
+     ],
+     []
+    ],
+    "request": [
+     "a/b",
+     "b",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "b"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "..",
+      ".",
+      ""
+     ]
+    ],
+    "request": [
+     "b",
+     "a",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "x"
+     ],
+     [
+      "B"
+     ],
+     [
+      "a/b",
+      "Ab",
+      "Ab"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "x"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      ""
+     ],
+     [
+      "A",
+      ""
+     ],
+     [],
+     [],
+     [
+      ".."
+     ]
+    ],
+    "request": [
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".",
+      "a/b",
+      ".."
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "..",
+      ".",
+      "Ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     []
+    ],
+    "request": [
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a"
+     ],
+     [
+      "..",
+      "b",
+      "ab"
+     ],
+     [],
+     []
+    ],
+    "request": [
+     "",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".",
+      "a",
+      "Ab"
+     ],
+     [
+      "a",
+      "ab",
+      "x"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "X"
+     ],
+     [
+      "Ab"
+     ],
+     [],
+     [
+      "b",
+      "a",
+      "a/b"
+     ],
+     []
+    ],
+    "request": [
+     "a",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B"
+     ],
+     [
+      ".."
+     ]
+    ],
+    "request": [
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "b",
+      "",
+      "ab"
+     ]
+    ],
+    "request": [
+     "b",
+     "",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      "Ab",
+      "x"
+     ]
+    ],
+    "request": [
+     "X",
+     "Ab",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "X",
+     "Ab",
+     "x"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "B"
+     ],
+     [
+      "B",
+      ".."
+     ],
+     [
+      "ab",
+      "B",
+      "ab"
+     ],
+     [
+      "ab",
+      "A",
+      "x"
+     ]
+    ],
+    "request": [
+     "..",
+     "x",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a"
+     ],
+     [
+      "a",
+      "A"
+     ],
+     [
+      "X"
+     ],
+     [
+      "a",
+      "B",
+      "Ab"
+     ],
+     [
+      "ab"
+     ]
+    ],
+    "request": [
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "x"
+     ],
+     [
+      "..",
+      "a"
+     ],
+     [
+      "",
+      "a"
+     ],
+     [
+      ".",
+      "b",
+      "."
+     ],
+     [
+      "x",
+      "b",
+      "B"
+     ],
+     []
+    ],
+    "request": [
+     ".",
+     "b",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "",
+      "..",
+      "X"
+     ],
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "B",
+      ""
+     ],
+     [
+      "a"
+     ],
+     [],
+     [
+      "",
+      "X"
+     ],
+     [
+      "X",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "ab",
+     "A",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "a"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "A"
+     ],
+     [
+      "a"
+     ],
+     [
+      "b"
+     ]
+    ],
+    "request": [
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "A"
+    ],
+    "collisions": [
+     [
+      [
+       "A"
+      ],
+      [
+       "a"
+      ]
+     ],
+     [
+      [
+       "a"
+      ],
+      [
+       "A"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "a",
+      "a/b",
+      "b"
+     ],
+     [
+      "a/b",
+      "x"
+     ],
+     [
+      "X"
+     ],
+     [],
+     [
+      "B"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b"
+     ],
+     [
+      ""
+     ],
+     [
+      ".."
+     ],
+     [
+      "ab",
+      "X",
+      "b"
+     ],
+     [
+      "Ab",
+      "a",
+      "."
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      ".",
+      "."
+     ],
+     [
+      "a/b",
+      "A"
+     ],
+     [
+      "X"
+     ],
+     [],
+     [
+      "a/b"
+     ],
+     [
+      ""
+     ]
+    ],
+    "request": [
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "X"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "X",
+      "A"
+     ],
+     [
+      "..",
+      "B",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "..",
+     "B",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab"
+     ],
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "X",
+      "ab"
+     ],
+     [
+      "ab",
+      "a"
+     ],
+     [
+      "x"
+     ]
+    ],
+    "request": [
+     "ab",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "ab",
+     "a"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "."
+     ],
+     [
+      "",
+      "b",
+      "b"
+     ],
+     [],
+     [
+      "Ab"
+     ],
+     [
+      "..",
+      "a/b"
+     ],
+     [
+      "a",
+      ".."
+     ]
+    ],
+    "request": [
+     "..",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ""
+     ],
+     [
+      ".",
+      "ab",
+      "a"
+     ],
+     [
+      "..",
+      ""
+     ],
+     [
+      "X"
+     ],
+     [
+      "ab"
+     ],
+     [
+      "",
+      "A"
+     ]
+    ],
+    "request": [
+     ".",
+     "ab",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A"
+     ]
+    ],
+    "request": [
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "ab",
+     "X",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B"
+     ],
+     [],
+     [
+      "a"
+     ],
+     [
+      "a"
+     ],
+     [
+      "A",
+      ".",
+      "B"
+     ],
+     [
+      "",
+      "a",
+      "B"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [
+      "..",
+      "ab"
+     ],
+     [
+      ".",
+      ".."
+     ],
+     [
+      "A",
+      "."
+     ]
+    ],
+    "request": [
+     "..",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b"
+     ],
+     [
+      "a",
+      ".",
+      "."
+     ],
+     [
+      "b"
+     ]
+    ],
+    "request": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "X",
+      "a"
+     ],
+     [],
+     [
+      "x",
+      "."
+     ]
+    ],
+    "request": [
+     "x",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "A",
+      "..",
+      "."
+     ],
+     [
+      "X",
+      "X"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "b"
+     ],
+     [
+      "a/b",
+      "a",
+      "a/b"
+     ],
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      "B"
+     ],
+     [
+      ".",
+      "b",
+      "a/b"
+     ],
+     [],
+     [],
+     [
+      "B"
+     ]
+    ],
+    "request": [
+     "..",
+     "X",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "B"
+     ],
+     [
+      "Ab",
+      "Ab",
+      "X"
+     ],
+     [
+      ""
+     ],
+     []
+    ],
+    "request": [
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab"
+     ],
+     [
+      ""
+     ],
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "b"
+     ],
+     [
+      "ab",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      "b",
+      ""
+     ],
+     [
+      "X",
+      "B"
+     ],
+     [
+      "a/b"
+     ],
+     [
+      "A",
+      "a/b",
+      ""
+     ]
+    ],
+    "request": [
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ""
+     ],
+     [
+      "ab",
+      "ab",
+      "Ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      "b"
+     ],
+     [],
+     [],
+     [
+      "B",
+      "x",
+      "x"
+     ],
+     [
+      "b"
+     ]
+    ],
+    "request": [
+     "a/b",
+     "x",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a"
+     ],
+     [],
+     [
+      "X",
+      "x"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "..",
+      "B",
+      "X"
+     ],
+     [
+      "B",
+      "a/b"
+     ],
+     [
+      "a/b",
+      "Ab",
+      "a"
+     ],
+     [
+      "b"
+     ],
+     [
+      "X",
+      "",
+      "x"
+     ],
+     [
+      "a/b",
+      "Ab"
+     ]
+    ],
+    "request": [
+     "B",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a",
+      "..",
+      "a"
+     ],
+     [],
+     [
+      "a",
+      "Ab"
+     ],
+     [
+      "a",
+      "Ab"
+     ],
+     [
+      "b"
+     ]
+    ],
+    "request": [
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B",
+      "X"
+     ]
+    ],
+    "request": [
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "X",
+     "a",
+     "x"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "A",
+      "B"
+     ],
+     [
+      "ab"
+     ],
+     [
+      "X",
+      "a/b",
+      "b"
+     ],
+     [
+      "X"
+     ],
+     [
+      ".",
+      "X",
+      "a/b"
+     ]
+    ],
+    "request": [
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "X",
+      "x",
+      "x"
+     ],
+     [],
+     [
+      "X",
+      "."
+     ],
+     [
+      "B",
+      "..",
+      "b"
+     ]
+    ],
+    "request": [
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A",
+      ""
+     ],
+     [
+      "X"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "",
+      "x"
+     ],
+     [],
+     [
+      "X",
+      "A",
+      "X"
+     ],
+     [
+      ".",
+      "a/b"
+     ],
+     [
+      "ab",
+      "a/b",
+      "b"
+     ]
+    ],
+    "request": [
+     ".",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".",
+      "x",
+      ""
+     ],
+     [
+      "a",
+      "a"
+     ],
+     [
+      "x"
+     ]
+    ],
+    "request": [
+     "A",
+     "A",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "",
+      "."
+     ],
+     [
+      "X",
+      "ab"
+     ],
+     [],
+     [
+      "ab"
+     ],
+     [
+      "x"
+     ]
+    ],
+    "request": [
+     "x",
+     ".",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "A"
+     ],
+     [
+      "ab",
+      "."
+     ],
+     [
+      "B"
+     ]
+    ],
+    "request": [
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "B"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "",
+      "X",
+      "b"
+     ],
+     [
+      "a",
+      ".."
+     ]
+    ],
+    "request": [
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b",
+      "a/b"
+     ],
+     [],
+     [
+      "Ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".."
+     ],
+     [
+      "X",
+      "x",
+      "A"
+     ],
+     [
+      "X",
+      "a/b",
+      "A"
+     ]
+    ],
+    "request": [
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "X",
+      "b",
+      "B"
+     ],
+     [
+      "A",
+      ""
+     ],
+     [
+      "A"
+     ],
+     [],
+     [
+      "A",
+      "a",
+      "ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "a/b",
+      "ab"
+     ],
+     [
+      "a"
+     ],
+     [
+      "a",
+      ".."
+     ],
+     [
+      "a/b",
+      "."
+     ]
+    ],
+    "request": [
+     "a/b",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "b",
+     "b",
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "..",
+      "..",
+      "A"
+     ],
+     [
+      "A"
+     ],
+     [
+      "b",
+      "B"
+     ],
+     [
+      "B"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      "A"
+     ],
+     [],
+     [],
+     [],
+     [
+      ""
+     ],
+     [
+      "Ab",
+      ""
+     ]
+    ],
+    "request": [
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "a"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "",
+      "."
+     ],
+     [
+      ".",
+      "ab"
+     ]
+    ],
+    "request": [
+     "A",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      "b"
+     ],
+     [
+      "a",
+      "x",
+      "x"
+     ],
+     [
+      "..",
+      ".."
+     ],
+     [
+      ".",
+      "b",
+      "X"
+     ]
+    ],
+    "request": [
+     "Ab",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "B",
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      "A",
+      "b"
+     ]
+    ],
+    "request": [
+     "b",
+     "..",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "a",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     ".",
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "B"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "A"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "b",
+      ""
+     ],
+     [],
+     [
+      "b",
+      "b",
+      "ab"
+     ],
+     [
+      "a/b"
+     ],
+     [
+      "b",
+      "ab"
+     ],
+     [
+      "..",
+      "A"
+     ]
+    ],
+    "request": [
+     "b",
+     "b",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "b",
+     "b",
+     "ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      ".",
+      ".."
+     ],
+     [
+      "A"
+     ],
+     [
+      "A",
+      "x"
+     ],
+     [
+      "a"
+     ],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": [
+     [
+      [
+       "A"
+      ],
+      [
+       "a"
+      ]
+     ],
+     [
+      [
+       "a"
+      ],
+      [
+       "A"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B",
+      "Ab"
+     ],
+     [
+      "b",
+      ".",
+      ".."
+     ],
+     [
+      "A",
+      "ab",
+      "A"
+     ],
+     [
+      "b",
+      "ab",
+      "ab"
+     ]
+    ],
+    "request": [
+     "B",
+     "Ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "B",
+     "Ab"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b",
+      "B"
+     ],
+     [],
+     [
+      ""
+     ],
+     [
+      "Ab",
+      "A"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "A",
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [
+      "x",
+      "a",
+      "Ab"
+     ],
+     [
+      ".",
+      "ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "A"
+     ]
+    ],
+    "request": [
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "A"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "b",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "ab",
+      "X",
+      "X"
+     ],
+     [],
+     [],
+     [
+      "a"
+     ],
+     [
+      "A"
+     ],
+     []
+    ],
+    "request": [
+     "ab",
+     "X",
+     "X"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "ab",
+     "X",
+     "X"
+    ],
+    "collisions": [
+     [
+      [
+       "a"
+      ],
+      [
+       "A"
+      ]
+     ],
+     [
+      [
+       "A"
+      ],
+      [
+       "a"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     ".",
+     "B"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b"
+     ],
+     [
+      "",
+      "x",
+      "Ab"
+     ],
+     [],
+     [
+      "a/b",
+      "..",
+      ""
+     ]
+    ],
+    "request": [
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "b"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [
+      "Ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "a/b"
+     ],
+     [
+      "B",
+      "Ab"
+     ],
+     [
+      "a/b"
+     ],
+     [
+      "..",
+      ".",
+      "B"
+     ]
+    ],
+    "request": [
+     "a/b"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     ".",
+     ".."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": [
+     "a",
+     "..",
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "b"
+     ],
+     [
+      "b",
+      "a/b",
+      "b"
+     ],
+     [
+      "a",
+      "b"
+     ],
+     [
+      "B",
+      "B",
+      "x"
+     ],
+     [
+      ".",
+      "b"
+     ],
+     [
+      ".",
+      "A",
+      "a"
+     ]
+    ],
+    "request": [
+     "b"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "b"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "ab"
+     ],
+     [
+      "b",
+      "..",
+      "X"
+     ],
+     [
+      "x",
+      "X"
+     ],
+     [],
+     [
+      "."
+     ],
+     [
+      "..",
+      "a/b",
+      "."
+     ]
+    ],
+    "request": [
+     "."
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "."
+     ],
+     [
+      "ab",
+      "X",
+      "X"
+     ],
+     [],
+     [
+      "Ab",
+      "a",
+      "B"
+     ],
+     [
+      "Ab"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "Ab",
+      "",
+      ""
+     ],
+     [
+      "X",
+      "B",
+      "ab"
+     ],
+     [
+      "Ab"
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      ".."
+     ],
+     [
+      "ab"
+     ]
+    ],
+    "request": [
+     "",
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": [
+     [
+      [
+       "Ab"
+      ],
+      [
+       "ab"
+      ]
+     ],
+     [
+      [
+       "ab"
+      ],
+      [
+       "Ab"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "x",
+      "..",
+      "B"
+     ],
+     [],
+     [
+      "B"
+     ],
+     [
+      "b"
+     ],
+     []
+    ],
+    "request": [
+     "ab"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": [
+     [
+      [
+       "B"
+      ],
+      [
+       "b"
+      ]
+     ],
+     [
+      [
+       "b"
+      ],
+      [
+       "B"
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     [
+      "X",
+      "Ab",
+      "a"
+     ]
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "X",
+      "A"
+     ],
+     [
+      "Ab",
+      "A"
+     ]
+    ],
+    "request": [
+     "X",
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": [
+     "X",
+     "A"
+    ],
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "B",
+      "B"
+     ],
+     [
+      "b",
+      "b",
+      "a/b"
+     ],
+     [
+      "B",
+      "",
+      "X"
+     ],
+     [
+      "B",
+      "a"
+     ],
+     [
+      "a"
+     ]
+    ],
+    "request": [
+     "A"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      "..",
+      "Ab"
+     ],
+     [
+      "x",
+      ".."
+     ],
+     [
+      "b",
+      "a",
+      "a/b"
+     ]
+    ],
+    "request": [
+     "a"
+    ]
+   },
+   "expected": {
+    "good": true,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [],
+     [],
+     []
+    ],
+    "request": []
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
+  },
+  {
+   "input": {
+    "tree": [
+     [
+      ".",
+      "a/b",
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "X",
+      "ab",
+      "x"
+     ],
+     [
+      "X",
+      "",
+      "a/b"
+     ],
+     [
+      "A",
+      "b",
+      ".."
+     ],
+     [
+      "x",
+      ""
+     ]
+    ],
+    "request": [
+     ""
+    ]
+   },
+   "expected": {
+    "good": false,
+    "found": null,
+    "collisions": []
+   }
   }
  ],
  "spec_sha256": "61513587ffd966a045a4949d2d62571851ab2c7338ed8578deae33fb6c8214aa"

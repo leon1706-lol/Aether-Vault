@@ -29727,6 +29727,14062 @@
    "expected": {
     "problem": null
    }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      8,
+      4
+     ],
+     [
+      12,
+      2
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      4
+     ],
+     [
+      10,
+      2
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      9,
+      5
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      8,
+      5
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      2
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      5,
+      1
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      5
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      9,
+      5
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      0
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      8,
+      0
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      11,
+      0
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      7,
+      5
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      7,
+      4
+     ],
+     [
+      11,
+      2
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      11,
+      0
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      9,
+      0
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      9,
+      0
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      6,
+      4
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      4
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "size": 16
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      9,
+      1
+     ],
+     [
+      10,
+      1
+     ],
+     [
+      11,
+      2
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      0
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      5,
+      0
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      4
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      13,
+      1
+     ],
+     [
+      14,
+      1
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      7,
+      5
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      3
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      12,
+      4
+     ],
+     [
+      16,
+      4
+     ]
+    ],
+    "size": 16
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      0
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      5
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      10,
+      4
+     ],
+     [
+      14,
+      2
+     ]
+    ],
+    "size": 15
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      8,
+      5
+     ],
+     [
+      13,
+      1
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      2
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      5
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      5
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      0
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      5
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "size": 15
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      3
+     ],
+     [
+      4,
+      2
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      8,
+      2
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      6,
+      0
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      3
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      7,
+      1
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      4
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      9,
+      3
+     ],
+     [
+      12,
+      3
+     ],
+     [
+      15,
+      3
+     ]
+    ],
+    "size": 16
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      8,
+      4
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      8,
+      3
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      8,
+      1
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      9,
+      3
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      3
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      11,
+      0
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      6,
+      4
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      13,
+      5
+     ]
+    ],
+    "size": 18
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      8,
+      3
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      12,
+      4
+     ]
+    ],
+    "size": 16
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      9,
+      3
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      2
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      4,
+      2
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      7,
+      1
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      8,
+      0
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      11,
+      2
+     ],
+     [
+      13,
+      4
+     ]
+    ],
+    "size": 17
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      6,
+      4
+     ],
+     [
+      10,
+      4
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      7,
+      3
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      2
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      11,
+      1
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      7,
+      3
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      6,
+      4
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      5
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      9,
+      4
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      0
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      0
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      8,
+      0
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      8,
+      3
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      13,
+      5
+     ]
+    ],
+    "size": 18
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      8,
+      3
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      5
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      8,
+      0
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      5
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      10,
+      1
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      6,
+      4
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      0
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      8,
+      2
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "size": 15
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      9,
+      5
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      10,
+      1
+     ],
+     [
+      11,
+      2
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      5
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      8,
+      4
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      3
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      1
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      8,
+      4
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      8,
+      3
+     ],
+     [
+      11,
+      4
+     ]
+    ],
+    "size": 15
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      8,
+      4
+     ],
+     [
+      12,
+      3
+     ]
+    ],
+    "size": 15
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      1
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      3,
+      5
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      7,
+      2
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      9,
+      1
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      9,
+      2
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      0
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      7,
+      1
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      5
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      8,
+      1
+     ],
+     [
+      9,
+      1
+     ],
+     [
+      10,
+      3
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      5,
+      1
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      1
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      9,
+      3
+     ],
+     [
+      12,
+      4
+     ]
+    ],
+    "size": 17
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      9,
+      2
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      8,
+      1
+     ],
+     [
+      9,
+      5
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      9,
+      4
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      9,
+      1
+     ],
+     [
+      9,
+      5
+     ]
+    ],
+    "size": 16
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      0
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      7,
+      0
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      7,
+      4
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      9,
+      0
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      8,
+      4
+     ],
+     [
+      12,
+      1
+     ],
+     [
+      12,
+      3
+     ]
+    ],
+    "size": 17
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      5
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      1
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      5
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      0
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      9,
+      2
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      9,
+      2
+     ],
+     [
+      11,
+      0
+     ],
+     [
+      11,
+      3
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      2
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      11,
+      4
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      7,
+      4
+     ],
+     [
+      10,
+      1
+     ],
+     [
+      11,
+      3
+     ]
+    ],
+    "size": 15
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      5
+     ],
+     [
+      6,
+      4
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      7,
+      3
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      1
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      1
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      7,
+      4
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      11,
+      3
+     ],
+     [
+      14,
+      0
+     ]
+    ],
+    "size": 15
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      1
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      9,
+      2
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      7,
+      4
+     ],
+     [
+      11,
+      2
+     ],
+     [
+      13,
+      0
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      5,
+      2
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      11,
+      0
+     ],
+     [
+      11,
+      0
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      7,
+      5
+     ],
+     [
+      12,
+      3
+     ]
+    ],
+    "size": 15
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      9,
+      2
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      6,
+      5
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      6,
+      1
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      13,
+      4
+     ],
+     [
+      17,
+      5
+     ]
+    ],
+    "size": 22
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      0
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      8,
+      0
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      8,
+      2
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      7,
+      3
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      4
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      7,
+      4
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      8,
+      1
+     ],
+     [
+      9,
+      4
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      10,
+      2
+     ],
+     [
+      12,
+      5
+     ]
+    ],
+    "size": 17
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      5,
+      2
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      7,
+      5
+     ],
+     [
+      12,
+      0
+     ],
+     [
+      12,
+      3
+     ]
+    ],
+    "size": 15
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      0
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      2,
+      5
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      7,
+      3
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      13,
+      5
+     ]
+    ],
+    "size": 18
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      4
+     ],
+     [
+      9,
+      5
+     ],
+     [
+      14,
+      2
+     ]
+    ],
+    "size": 17
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      4
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      8,
+      2
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      13,
+      1
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      8,
+      4
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      1
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      5
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      6,
+      4
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "size": 15
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      6,
+      4
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      7,
+      2
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      7,
+      3
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      2
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      7,
+      1
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      9,
+      3
+     ],
+     [
+      11,
+      2
+     ],
+     [
+      13,
+      1
+     ]
+    ],
+    "size": 15
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      0
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      4
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      3
+     ],
+     [
+      4,
+      0
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      4,
+      0
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      13,
+      0
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      9,
+      2
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      7,
+      5
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      10,
+      3
+     ],
+     [
+      13,
+      2
+     ]
+    ],
+    "size": 15
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      13,
+      4
+     ]
+    ],
+    "size": 16
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      7,
+      5
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      3
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      9,
+      1
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      9,
+      3
+     ],
+     [
+      12,
+      5
+     ]
+    ],
+    "size": 15
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      8,
+      5
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      7,
+      0
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      10,
+      0
+     ],
+     [
+      10,
+      3
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      7,
+      5
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      2
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      6,
+      4
+     ],
+     [
+      10,
+      3
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      7,
+      5
+     ],
+     [
+      12,
+      4
+     ]
+    ],
+    "size": 15
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      6,
+      2
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      1
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      8,
+      2
+     ],
+     [
+      10,
+      3
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      6,
+      4
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "size": 15
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      2
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      8,
+      1
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      13,
+      5
+     ]
+    ],
+    "size": 17
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      3,
+      2
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      5,
+      5
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      6,
+      0
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      5,
+      5
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      9,
+      0
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      10,
+      5
+     ],
+     [
+      15,
+      4
+     ]
+    ],
+    "size": 19
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      4
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      7,
+      1
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      5
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      9,
+      0
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      9,
+      3
+     ],
+     [
+      12,
+      0
+     ],
+     [
+      12,
+      1
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      5
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      4
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      8,
+      5
+     ],
+     [
+      14,
+      4
+     ],
+     [
+      18,
+      3
+     ]
+    ],
+    "size": 19
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      8,
+      2
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      8,
+      5
+     ],
+     [
+      13,
+      4
+     ],
+     [
+      17,
+      2
+     ]
+    ],
+    "size": 19
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      7,
+      4
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      5
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      1
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      0
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      1
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      3
+     ],
+     [
+      4,
+      5
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      8,
+      2
+     ],
+     [
+      10,
+      3
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      7,
+      2
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      5
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      0
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      5
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      9,
+      1
+     ],
+     [
+      10,
+      1
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      5
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      13,
+      5
+     ]
+    ],
+    "size": 18
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      5,
+      0
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      3
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      9,
+      2
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      12,
+      3
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      4
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      2
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      9,
+      0
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      1
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      3
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      7,
+      1
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      1
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      5
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      5,
+      5
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      6,
+      4
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      0
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      5,
+      0
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      9,
+      3
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      10,
+      2
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      3
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      3
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      9,
+      3
+     ],
+     [
+      12,
+      0
+     ],
+     [
+      12,
+      2
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      5,
+      0
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      9,
+      1
+     ],
+     [
+      10,
+      1
+     ],
+     [
+      11,
+      2
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      7,
+      4
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      4
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      7,
+      4
+     ],
+     [
+      11,
+      4
+     ],
+     [
+      15,
+      5
+     ]
+    ],
+    "size": 19
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      4
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      7,
+      4
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      8,
+      5
+     ],
+     [
+      13,
+      2
+     ],
+     [
+      15,
+      2
+     ]
+    ],
+    "size": 16
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      3
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      8,
+      3
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      8,
+      5
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      3
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      8,
+      2
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      9,
+      4
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      4
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      4
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      8,
+      3
+     ],
+     [
+      11,
+      1
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      8,
+      4
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      1
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      9,
+      1
+     ],
+     [
+      10,
+      5
+     ],
+     [
+      15,
+      3
+     ]
+    ],
+    "size": 18
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      6,
+      0
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      7,
+      3
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      1
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      1
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      2
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      8,
+      1
+     ],
+     [
+      9,
+      4
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      8,
+      2
+     ],
+     [
+      10,
+      1
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      4
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      4
+     ],
+     [
+      10,
+      2
+     ],
+     [
+      13,
+      4
+     ]
+    ],
+    "size": 15
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      4
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      5
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      7,
+      0
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      9,
+      4
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      8,
+      5
+     ],
+     [
+      13,
+      4
+     ],
+     [
+      17,
+      5
+     ]
+    ],
+    "size": 22
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      4
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      11,
+      3
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      5
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      7,
+      3
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      4
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      6,
+      2
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      7,
+      4
+     ],
+     [
+      11,
+      1
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      5
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      7,
+      2
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      7,
+      4
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      8,
+      2
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    "size": 15
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      5
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      8,
+      1
+     ],
+     [
+      9,
+      3
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      9,
+      1
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      10,
+      1
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      8,
+      3
+     ],
+     [
+      10,
+      3
+     ]
+    ],
+    "size": 16
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      10,
+      4
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      8,
+      4
+     ],
+     [
+      12,
+      5
+     ],
+     [
+      17,
+      3
+     ]
+    ],
+    "size": 19
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      2
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      6,
+      1
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      4
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      4,
+      5
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      5
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      3
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      8,
+      0
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      7,
+      3
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      3
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      9,
+      3
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      8,
+      5
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      5,
+      0
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      2
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      10,
+      4
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      7,
+      0
+     ],
+     [
+      7,
+      5
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      8,
+      3
+     ],
+     [
+      11,
+      4
+     ]
+    ],
+    "size": 15
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      10,
+      2
+     ],
+     [
+      12,
+      2
+     ],
+     [
+      14,
+      1
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      9,
+      3
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      0
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      10,
+      2
+     ],
+     [
+      13,
+      1
+     ],
+     [
+      14,
+      3
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      5
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      8,
+      2
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      2
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      5
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      4
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      9,
+      3
+     ],
+     [
+      12,
+      4
+     ]
+    ],
+    "size": 15
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      9,
+      3
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      5
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      8,
+      4
+     ],
+     [
+      12,
+      1
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      4
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      10,
+      0
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      5
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      5
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      4,
+      0
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      5
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      7,
+      3
+     ],
+     [
+      10,
+      4
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      3
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      8,
+      4
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      10,
+      4
+     ],
+     [
+      13,
+      3
+     ]
+    ],
+    "size": 17
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      9,
+      4
+     ],
+     [
+      13,
+      5
+     ]
+    ],
+    "size": 17
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      10,
+      0
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      3
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      5
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      10,
+      2
+     ],
+     [
+      12,
+      5
+     ],
+     [
+      17,
+      2
+     ]
+    ],
+    "size": 18
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      4
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      10,
+      0
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      7,
+      0
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      9,
+      1
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      9,
+      1
+     ],
+     [
+      10,
+      0
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      8,
+      2
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      8,
+      1
+     ],
+     [
+      9,
+      3
+     ],
+     [
+      12,
+      0
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      6,
+      5
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      5
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      5
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      2
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      9,
+      1
+     ],
+     [
+      10,
+      3
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      0
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      8,
+      1
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      4,
+      0
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      8,
+      5
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      0
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      9,
+      2
+     ],
+     [
+      11,
+      3
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      8,
+      1
+     ],
+     [
+      10,
+      2
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      5
+     ]
+    ],
+    "size": 10
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      3
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      5
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      10,
+      2
+     ],
+     [
+      12,
+      4
+     ]
+    ],
+    "size": 17
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      2
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      0
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      1
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      4
+     ],
+     [
+      5,
+      1
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      7,
+      5
+     ],
+     [
+      11,
+      0
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ]
+    ],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      4,
+      0
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      1
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      8,
+      4
+     ],
+     [
+      12,
+      1
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      10,
+      4
+     ],
+     [
+      14,
+      0
+     ]
+    ],
+    "size": 13
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      5,
+      4
+     ],
+     [
+      9,
+      5
+     ],
+     [
+      14,
+      4
+     ]
+    ],
+    "size": 17
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      8,
+      4
+     ]
+    ],
+    "size": 12
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      7,
+      5
+     ],
+     [
+      12,
+      2
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      6,
+      1
+     ]
+    ],
+    "size": 6
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      8,
+      2
+     ],
+     [
+      10,
+      1
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      8,
+      3
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      5
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [],
+    "size": 0
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      4,
+      5
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      1
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ]
+    ],
+    "size": 1
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      3,
+      5
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      5,
+      4
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      7,
+      3
+     ]
+    ],
+    "size": 9
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      4
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      9,
+      5
+     ]
+    ],
+    "size": 14
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      5
+     ]
+    ],
+    "size": 5
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      1,
+      3
+     ]
+    ],
+    "size": 3
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      2
+     ]
+    ],
+    "size": 4
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      5
+     ]
+    ],
+    "size": 8
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      6,
+      1
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      1
+     ]
+    ],
+    "size": 2
+   },
+   "expected": {
+    "problem": "piece_sum"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      9,
+      4
+     ]
+    ],
+    "size": 15
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      2
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      6,
+      1
+     ]
+    ],
+    "size": 7
+   },
+   "expected": {
+    "problem": null
+   }
+  },
+  {
+   "input": {
+    "spans": [
+     [
+      0,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      7,
+      4
+     ]
+    ],
+    "size": 11
+   },
+   "expected": {
+    "problem": "piece_gap"
+   }
   }
  ],
  "spec_sha256": "ebe3ea40631964a84bde130c02cf9968d45e248996d4141ce8e4c3f2b83f5e4e"

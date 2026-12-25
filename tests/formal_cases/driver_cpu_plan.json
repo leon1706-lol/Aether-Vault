@@ -81252,6 +81252,8079 @@
      0
     ]
    }
+  },
+  {
+   "input": {
+    "workers": [
+     2,
+     9,
+     25,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": -1,
+    "background": true,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     24,
+     3,
+     35,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": 0,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     14,
+     8,
+     10,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3
+     ],
+     []
+    ],
+    "efficiency": [
+     1
+    ],
+    "big": 0,
+    "background": true,
+    "allowed": [
+     1,
+     4
+    ]
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     21,
+     6,
+     28,
+     true,
+     true
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ]
+    ],
+    "efficiency": [
+     1,
+     4,
+     5
+    ],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     0,
+     1,
+     2,
+     3,
+     6
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     36,
+     8,
+     0,
+     true,
+     true
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": 2,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     5,
+     11,
+     21,
+     true,
+     true
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [
+     0
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     13,
+     5,
+     37,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [
+     0
+    ],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     5,
+     2,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     25,
+     6,
+     13,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [],
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "efficiency": [
+     3,
+     5
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     0,
+     1,
+     3,
+     5
+    ]
+   },
+   "expected": {
+    "workers": [
+     6,
+     3,
+     4
+    ],
+    "classed": [
+     0,
+     1
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     30,
+     8,
+     38,
+     false,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [
+     0,
+     1,
+     2
+    ],
+    "affinity": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     18,
+     8,
+     35,
+     true,
+     true
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     []
+    ],
+    "efficiency": [
+     2
+    ],
+    "big": 0,
+    "background": true,
+    "allowed": [
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [
+     2
+    ],
+    "affinity": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     0,
+     2,
+     28,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [
+     0
+    ],
+    "big": 0,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     28,
+     6,
+     33,
+     false,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ]
+    ],
+    "efficiency": [
+     3
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     7
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     0,
+     1
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     38,
+     3,
+     13,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ]
+    ],
+    "efficiency": [
+     5,
+     6
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     2,
+     3,
+     5,
+     6
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     3
+    ],
+    "affinity": [
+     3,
+     5
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     34,
+     10,
+     34,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [
+     0
+    ],
+    "big": 2,
+    "background": true,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     5,
+     2,
+     4
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     12,
+     5,
+     33,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0
+     ]
+    ],
+    "efficiency": [],
+    "big": 2,
+    "background": true,
+    "allowed": [
+     0,
+     1
+    ]
+   },
+   "expected": {
+    "workers": [
+     5,
+     2,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     16,
+     1,
+     7,
+     false,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1
+     ]
+    ],
+    "efficiency": [
+     0,
+     1
+    ],
+    "big": 1,
+    "background": true,
+    "allowed": [
+     1,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     10,
+     2,
+     2,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [],
+     [
+      3,
+      4
+     ]
+    ],
+    "efficiency": [
+     0,
+     1,
+     3,
+     4
+    ],
+    "big": 0,
+    "background": false,
+    "allowed": [
+     0,
+     2,
+     5
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     2
+    ],
+    "affinity": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     39,
+     6,
+     24,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [],
+    "big": -1,
+    "background": false,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     13,
+     11,
+     8,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0
+     ],
+     []
+    ],
+    "efficiency": [
+     1
+    ],
+    "big": 0,
+    "background": false,
+    "allowed": [
+     0,
+     1
+    ]
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     36,
+     0,
+     38,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "efficiency": [
+     0,
+     1,
+     5
+    ],
+    "big": 2,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "expected": {
+    "workers": [
+     36,
+     18,
+     4
+    ],
+    "classed": [
+     2,
+     3,
+     4
+    ],
+    "affinity": [
+     2,
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     1,
+     7,
+     18,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [],
+     [
+      2
+     ]
+    ],
+    "efficiency": [
+     0
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     1,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     20,
+     5,
+     5,
+     false,
+     true
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      5
+     ]
+    ],
+    "efficiency": [
+     2,
+     4
+    ],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     0,
+     1,
+     2,
+     4,
+     5,
+     6
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     0,
+     1
+    ],
+    "affinity": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     12,
+     9,
+     32,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [],
+     [
+      3,
+      4,
+      5
+     ]
+    ],
+    "efficiency": [
+     4
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2,
+     3,
+     5,
+     6
+    ]
+   },
+   "expected": {
+    "workers": [
+     9,
+     4,
+     4
+    ],
+    "classed": [
+     0,
+     1,
+     2
+    ],
+    "affinity": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     17,
+     8,
+     14,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "efficiency": [
+     2,
+     3
+    ],
+    "big": 1,
+    "background": false,
+    "allowed": [
+     0,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     13,
+     4,
+     0,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [
+     0,
+     2
+    ],
+    "big": 0,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0,
+     2
+    ],
+    "affinity": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     17,
+     6,
+     32,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [],
+    "big": 0,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     32,
+     10,
+     29,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [
+     0
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     5,
+     2,
+     4
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     29,
+     8,
+     30,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      4,
+      5
+     ]
+    ],
+    "efficiency": [
+     5
+    ],
+    "big": 1,
+    "background": false,
+    "allowed": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "expected": {
+    "workers": [
+     8,
+     4,
+     4
+    ],
+    "classed": [
+     4
+    ],
+    "affinity": [
+     4,
+     5
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     15,
+     10,
+     3,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [
+     0
+    ],
+    "big": 0,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     32,
+     9,
+     9,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [
+     0
+    ],
+    "big": 0,
+    "background": false,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     9,
+     4,
+     4
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     13,
+     7,
+     25,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": 2,
+    "background": true,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     7,
+     3,
+     4
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     31,
+     4,
+     29,
+     true,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [],
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [],
+    "big": 2,
+    "background": true,
+    "allowed": [
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     1,
+     2
+    ],
+    "affinity": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     17,
+     0,
+     7,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [
+     0,
+     1
+    ],
+    "big": 0,
+    "background": false,
+    "allowed": [
+     1,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     7,
+     3,
+     4
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     9,
+     9,
+     1,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     4,
+     1,
+     22,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [],
+    "big": 2,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     30,
+     9,
+     36,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [],
+    "big": 1,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     9,
+     4,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     0,
+     9,
+     8,
+     true,
+     true
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ]
+    ],
+    "efficiency": [
+     1
+    ],
+    "big": 1,
+    "background": false,
+    "allowed": [
+     1,
+     3,
+     5,
+     6
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     3,
+     5
+    ],
+    "affinity": [
+     3,
+     5
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     4,
+     1,
+     33,
+     false,
+     true
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [],
+    "big": 1,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     29,
+     11,
+     12,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [
+     3
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     11,
+     5,
+     4
+    ],
+    "classed": [
+     2
+    ],
+    "affinity": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     10,
+     1,
+     4,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ],
+    "efficiency": [
+     0,
+     5
+    ],
+    "big": 1,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     36,
+     10,
+     13,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0
+     ],
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      4
+     ]
+    ],
+    "efficiency": [
+     3,
+     5
+    ],
+    "big": 1,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     3,
+     5
+    ]
+   },
+   "expected": {
+    "workers": [
+     10,
+     5,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     28,
+     11,
+     28,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [
+     0
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     11,
+     5,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     21,
+     9,
+     39,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [
+     1,
+     3
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     9,
+     4,
+     4
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     14,
+     9,
+     27,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     []
+    ],
+    "efficiency": [],
+    "big": 1,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     9,
+     4,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     23,
+     0,
+     25,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ]
+    ],
+    "efficiency": [
+     4,
+     5,
+     6
+    ],
+    "big": 1,
+    "background": false,
+    "allowed": [
+     0,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "expected": {
+    "workers": [
+     11,
+     5,
+     4
+    ],
+    "classed": [
+     3
+    ],
+    "affinity": [
+     3,
+     4,
+     5
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     16,
+     6,
+     30,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [
+     0
+    ],
+    "big": 0,
+    "background": false,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     6,
+     3,
+     4
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     29,
+     9,
+     28,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": 0,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     9,
+     4,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     19,
+     9,
+     0,
+     true,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     []
+    ],
+    "efficiency": [
+     0,
+     2
+    ],
+    "big": 1,
+    "background": false,
+    "allowed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     28,
+     4,
+     6,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ],
+     []
+    ],
+    "efficiency": [
+     3,
+     6
+    ],
+    "big": 0,
+    "background": true,
+    "allowed": [
+     1,
+     3,
+     4
+    ]
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [
+     3
+    ],
+    "affinity": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     17,
+     9,
+     2,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": -1,
+    "background": false,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     2,
+     5,
+     7,
+     false,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "efficiency": [
+     0,
+     2,
+     5
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     1,
+     3,
+     4
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     3,
+     4
+    ],
+    "affinity": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     11,
+     4,
+     25,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ]
+    ],
+    "efficiency": [
+     3
+    ],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     1,
+     2,
+     4
+    ]
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     22,
+     3,
+     16,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "efficiency": [],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     2,
+     3,
+     4
+    ],
+    "affinity": [
+     2,
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     20,
+     1,
+     38,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "efficiency": [],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     1,
+     2
+    ],
+    "affinity": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     25,
+     6,
+     4,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0
+     ]
+    ],
+    "efficiency": [],
+    "big": 1,
+    "background": true,
+    "allowed": [
+     1
+    ]
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     33,
+     1,
+     29,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [],
+     [
+      0,
+      1
+     ]
+    ],
+    "efficiency": [
+     2
+    ],
+    "big": 0,
+    "background": true,
+    "allowed": [
+     1,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     32,
+     7,
+     37,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "efficiency": [
+     2
+    ],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     1
+    ]
+   },
+   "expected": {
+    "workers": [
+     7,
+     3,
+     4
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     26,
+     3,
+     16,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     1,
+     2
+    ],
+    "affinity": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     30,
+     11,
+     19,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "efficiency": [
+     0
+    ],
+    "big": 2,
+    "background": true,
+    "allowed": [
+     0,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     5,
+     2,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     14,
+     1,
+     18,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0
+     ],
+     [],
+     [
+      1
+     ]
+    ],
+    "efficiency": [
+     2
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     1,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     30,
+     11,
+     36,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0
+     ]
+    ],
+    "efficiency": [
+     1
+    ],
+    "big": 1,
+    "background": true,
+    "allowed": [
+     1
+    ]
+   },
+   "expected": {
+    "workers": [
+     11,
+     5,
+     4
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     18,
+     5,
+     3,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [
+     0
+    ],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     9,
+     4,
+     35,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [],
+    "big": 0,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     8,
+     4,
+     36,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "efficiency": [
+     0,
+     4,
+     5
+    ],
+    "big": 1,
+    "background": true,
+    "allowed": [
+     1,
+     4,
+     5
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     21,
+     7,
+     33,
+     true,
+     true
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [],
+    "big": 2,
+    "background": true,
+    "allowed": [
+     0,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     0,
+     2
+    ],
+    "affinity": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     34,
+     4,
+     39,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1
+     ]
+    ],
+    "efficiency": [],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     29,
+     11,
+     4,
+     false,
+     true
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     39,
+     0,
+     11,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [
+     0
+    ],
+    "big": 2,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     11,
+     5,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     35,
+     6,
+     18,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ],
+     [
+      6,
+      7
+     ]
+    ],
+    "efficiency": [
+     0,
+     1,
+     2,
+     4
+    ],
+    "big": 2,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2,
+     3,
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   "expected": {
+    "workers": [
+     6,
+     3,
+     4
+    ],
+    "classed": [
+     0,
+     1,
+     2
+    ],
+    "affinity": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     8,
+     3,
+     11,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1
+     ]
+    ],
+    "efficiency": [
+     0,
+     2
+    ],
+    "big": 1,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     14,
+     3,
+     14,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [
+     0
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     1,
+     2,
+     17,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ]
+    ],
+    "efficiency": [
+     0,
+     4,
+     6
+    ],
+    "big": 1,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2,
+     3,
+     6
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     19,
+     5,
+     38,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     []
+    ],
+    "efficiency": [
+     0
+    ],
+    "big": 1,
+    "background": false,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     5,
+     2,
+     4
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     37,
+     8,
+     17,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0
+     ],
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ]
+    ],
+    "efficiency": [
+     1
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2,
+     4,
+     6
+    ]
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     34,
+     1,
+     2,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0
+     ],
+     []
+    ],
+    "efficiency": [],
+    "big": 1,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     16,
+     9,
+     3,
+     false,
+     true
+    ],
+    "on_big": false,
+    "groups": [
+     [],
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [
+     1,
+     3
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     2
+    ],
+    "affinity": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     26,
+     2,
+     19,
+     false,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      5
+     ]
+    ],
+    "efficiency": [
+     3,
+     4,
+     6
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0,
+     1,
+     2
+    ],
+    "affinity": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     39,
+     5,
+     17,
+     false,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ]
+    ],
+    "efficiency": [
+     3
+    ],
+    "big": 0,
+    "background": true,
+    "allowed": [
+     0,
+     2,
+     6
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     2
+    ],
+    "affinity": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     29,
+     8,
+     16,
+     true,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0
+     ]
+    ],
+    "efficiency": [
+     1
+    ],
+    "big": 2,
+    "background": true,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     24,
+     9,
+     35,
+     true,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [],
+     [
+      3
+     ]
+    ],
+    "efficiency": [
+     4
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [
+     1,
+     2
+    ],
+    "affinity": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     24,
+     2,
+     33,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [],
+     []
+    ],
+    "efficiency": [
+     0
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     0,
+     1
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     18,
+     8,
+     26,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ]
+    ],
+    "efficiency": [
+     1,
+     2,
+     3
+    ],
+    "big": 0,
+    "background": true,
+    "allowed": [
+     1,
+     3,
+     4,
+     5
+    ]
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [
+     3
+    ],
+    "affinity": [
+     3,
+     4,
+     5
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     9,
+     0,
+     37,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1
+     ]
+    ],
+    "efficiency": [
+     1
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     9,
+     4,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     11,
+     6,
+     19,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [
+     0
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     6,
+     3,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     31,
+     2,
+     24,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "efficiency": [
+     1,
+     2,
+     3
+    ],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     2
+    ],
+    "affinity": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     23,
+     4,
+     20,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": 1,
+    "background": true,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     3,
+     4,
+     0,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0
+     ]
+    ],
+    "efficiency": [],
+    "big": 1,
+    "background": true,
+    "allowed": [
+     0,
+     1
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     8,
+     3,
+     26,
+     false,
+     true
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ],
+    "efficiency": [
+     1
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     2
+    ],
+    "affinity": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     37,
+     8,
+     20,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0
+     ],
+     []
+    ],
+    "efficiency": [
+     1
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0,
+     1
+    ]
+   },
+   "expected": {
+    "workers": [
+     8,
+     4,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     14,
+     5,
+     22,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [
+     0
+    ],
+    "big": 1,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     5,
+     2,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     29,
+     10,
+     20,
+     true,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0
+     ]
+    ],
+    "efficiency": [
+     1
+    ],
+    "big": 2,
+    "background": true,
+    "allowed": [
+     0,
+     1
+    ]
+   },
+   "expected": {
+    "workers": [
+     5,
+     2,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     12,
+     8,
+     16,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     8,
+     4,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     15,
+     4,
+     21,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     []
+    ],
+    "efficiency": [],
+    "big": 2,
+    "background": true,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     28,
+     10,
+     34,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     []
+    ],
+    "efficiency": [],
+    "big": 1,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     5,
+     2,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     2,
+     6,
+     6,
+     false,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1
+     ]
+    ],
+    "efficiency": [
+     0,
+     1,
+     2
+    ],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0,
+     1
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     17,
+     10,
+     32,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [],
+     [
+      0,
+      1
+     ]
+    ],
+    "efficiency": [
+     0
+    ],
+    "big": 2,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     5,
+     2,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     39,
+     2,
+     24,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [
+     0
+    ],
+    "big": 0,
+    "background": false,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     17,
+     3,
+     1,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1
+     ]
+    ],
+    "efficiency": [
+     0
+    ],
+    "big": 2,
+    "background": true,
+    "allowed": [
+     0,
+     1
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     3,
+     2,
+     16,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0
+     ],
+     [
+      1,
+      2,
+      3
+     ]
+    ],
+    "efficiency": [
+     0,
+     1,
+     2
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     11,
+     3,
+     34,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "efficiency": [
+     4,
+     5
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     1,
+     3,
+     4,
+     5
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     4
+    ],
+    "affinity": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     6,
+     6,
+     19,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1
+     ]
+    ],
+    "efficiency": [
+     1
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     6,
+     3,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     30,
+     0,
+     28,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [],
+     [
+      0
+     ]
+    ],
+    "efficiency": [
+     0
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0,
+     1
+    ]
+   },
+   "expected": {
+    "workers": [
+     14,
+     7,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     13,
+     2,
+     5,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     []
+    ],
+    "efficiency": [],
+    "big": -1,
+    "background": false,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     21,
+     6,
+     36,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": 1,
+    "background": false,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     9,
+     7,
+     23,
+     true,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1
+     ]
+    ],
+    "efficiency": [
+     0
+    ],
+    "big": 0,
+    "background": false,
+    "allowed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     27,
+     6,
+     5,
+     false,
+     true
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [
+     1,
+     3
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     21,
+     0,
+     10,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ]
+    ],
+    "efficiency": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "big": 1,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6
+    ]
+   },
+   "expected": {
+    "workers": [
+     10,
+     5,
+     4
+    ],
+    "classed": [
+     1,
+     2
+    ],
+    "affinity": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     29,
+     5,
+     33,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": 0,
+    "background": true,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     5,
+     2,
+     4
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     23,
+     7,
+     27,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [],
+    "big": 2,
+    "background": true,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     4,
+     4,
+     38,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     26,
+     3,
+     28,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [
+     3
+    ],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     0,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     0,
+     2
+    ],
+    "affinity": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     5,
+     10,
+     31,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [
+     1,
+     3
+    ],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     1,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     3,
+     1,
+     36,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "efficiency": [
+     1,
+     3,
+     4,
+     5
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     1,
+     2,
+     5
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     17,
+     7,
+     34,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1
+     ]
+    ],
+    "efficiency": [],
+    "big": 2,
+    "background": true,
+    "allowed": [
+     1
+    ]
+   },
+   "expected": {
+    "workers": [
+     7,
+     3,
+     4
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     13,
+     2,
+     36,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": 1,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     33,
+     6,
+     0,
+     false,
+     true
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0
+     ],
+     []
+    ],
+    "efficiency": [
+     0
+    ],
+    "big": 2,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     26,
+     8,
+     13,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [
+     0
+    ],
+    "big": 0,
+    "background": true,
+    "allowed": [
+     0,
+     1
+    ]
+   },
+   "expected": {
+    "workers": [
+     8,
+     4,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     16,
+     2,
+     14,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [
+     0
+    ],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     27,
+     6,
+     8,
+     false,
+     true
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [
+     2
+    ],
+    "big": 0,
+    "background": false,
+    "allowed": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     0,
+     1
+    ],
+    "affinity": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     37,
+     6,
+     15,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3
+     ]
+    ],
+    "efficiency": [
+     2
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     1,
+     2,
+     4
+    ]
+   },
+   "expected": {
+    "workers": [
+     6,
+     3,
+     4
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     25,
+     9,
+     9,
+     false,
+     true
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0
+     ]
+    ],
+    "efficiency": [
+     1
+    ],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     0,
+     1
+    ]
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     38,
+     4,
+     10,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3
+     ]
+    ],
+    "efficiency": [
+     0,
+     1
+    ],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     0,
+     1,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     0,
+     1
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     30,
+     8,
+     1,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ]
+    ],
+    "efficiency": [
+     4,
+     5
+    ],
+    "big": 1,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     4,
+     5
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0,
+     1
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     18,
+     11,
+     7,
+     true,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1
+     ]
+    ],
+    "efficiency": [
+     0,
+     1,
+     2
+    ],
+    "big": 2,
+    "background": true,
+    "allowed": [
+     0,
+     1
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     0,
+     1
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     8,
+     3,
+     38,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ],
+     []
+    ],
+    "efficiency": [
+     1,
+     2,
+     5
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     1,
+     2
+    ],
+    "affinity": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     38,
+     2,
+     6,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     7,
+     3,
+     4,
+     false,
+     true
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      5,
+      6,
+      7
+     ]
+    ],
+    "efficiency": [
+     0,
+     4,
+     5,
+     7,
+     8
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     0,
+     3,
+     4,
+     5,
+     6,
+     8
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     3
+    ],
+    "affinity": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     5,
+     4,
+     36,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [
+     0,
+     1,
+     2
+    ],
+    "affinity": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     18,
+     10,
+     9,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [],
+     [],
+     [
+      0,
+      1
+     ]
+    ],
+    "efficiency": [],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     0,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     9,
+     4,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     1,
+     11,
+     30,
+     false,
+     true
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ]
+    ],
+    "efficiency": [
+     1,
+     3
+    ],
+    "big": 1,
+    "background": false,
+    "allowed": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     24,
+     10,
+     38,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     []
+    ],
+    "efficiency": [],
+    "big": 2,
+    "background": false,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     10,
+     5,
+     4
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     7,
+     9,
+     35,
+     false,
+     true
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     15,
+     0,
+     19,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [],
+     [],
+     []
+    ],
+    "efficiency": [],
+    "big": 2,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     15,
+     7,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     31,
+     9,
+     39,
+     false,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [
+     1,
+     3
+    ],
+    "big": 0,
+    "background": false,
+    "allowed": [
+     0,
+     1,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     30,
+     3,
+     32,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [
+     2
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     7,
+     11,
+     9,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [],
+     []
+    ],
+    "efficiency": [
+     0
+    ],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     7,
+     3,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     38,
+     3,
+     22,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     33,
+     3,
+     21,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ],
+    "efficiency": [
+     2
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0,
+     1
+    ],
+    "affinity": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     33,
+     11,
+     10,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     10,
+     5,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     7,
+     3,
+     12,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "efficiency": [
+     4
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     4,
+     5
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0,
+     1
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     15,
+     2,
+     27,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [],
+     [
+      0,
+      1
+     ]
+    ],
+    "efficiency": [
+     1
+    ],
+    "big": 1,
+    "background": true,
+    "allowed": [
+     1
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     39,
+     7,
+     8,
+     false,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [
+     1,
+     3
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     0,
+     2
+    ],
+    "affinity": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     38,
+     7,
+     33,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ]
+    ],
+    "efficiency": [
+     0,
+     2,
+     5
+    ],
+    "big": 2,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2,
+     4,
+     5,
+     6
+    ]
+   },
+   "expected": {
+    "workers": [
+     7,
+     3,
+     4
+    ],
+    "classed": [
+     0,
+     2
+    ],
+    "affinity": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     18,
+     0,
+     38,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     18,
+     9,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     8,
+     4,
+     17,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [],
+    "big": 1,
+    "background": true,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     9,
+     0,
+     15,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [
+     0
+    ],
+    "big": 1,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     9,
+     4,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     35,
+     4,
+     13,
+     false,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0
+     ]
+    ],
+    "efficiency": [],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     1
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     15,
+     10,
+     15,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [],
+     [
+      0
+     ]
+    ],
+    "efficiency": [],
+    "big": 0,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     10,
+     5,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     0,
+     0,
+     25,
+     false,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     []
+    ],
+    "efficiency": [],
+    "big": 1,
+    "background": false,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     3,
+     9,
+     25,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [],
+    "big": -1,
+    "background": true,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     7,
+     6,
+     8,
+     true,
+     true
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": 1,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     17,
+     8,
+     28,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [],
+    "big": 0,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     8,
+     4,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     27,
+     6,
+     17,
+     false,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     0,
+     1
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     34,
+     8,
+     39,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0
+     ]
+    ],
+    "efficiency": [
+     1
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     28,
+     5,
+     34,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "efficiency": [
+     2,
+     5
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2,
+     4,
+     5
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     2
+    ],
+    "affinity": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     27,
+     7,
+     6,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3
+     ]
+    ],
+    "efficiency": [
+     1,
+     4
+    ],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "expected": {
+    "workers": [
+     6,
+     3,
+     4
+    ],
+    "classed": [
+     0,
+     2
+    ],
+    "affinity": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     33,
+     5,
+     11,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [
+     1,
+     3
+    ],
+    "big": 0,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     5,
+     2,
+     4
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     11,
+     1,
+     13,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [
+     1,
+     2,
+     3
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     1,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     1,
+     2
+    ],
+    "affinity": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     13,
+     3,
+     32,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ]
+    ],
+    "efficiency": [
+     0,
+     1,
+     4,
+     6
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     1,
+     2,
+     3,
+     4,
+     6
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     2
+    ],
+    "affinity": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     38,
+     0,
+     9,
+     false,
+     true
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": 1,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     16,
+     4,
+     5,
+     true,
+     true
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [
+     0
+    ],
+    "big": 0,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     29,
+     11,
+     39,
+     false,
+     true
+    ],
+    "on_big": false,
+    "groups": [
+     [],
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "efficiency": [
+     0,
+     1
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     5,
+     2,
+     4
+    ],
+    "classed": [
+     0,
+     1
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     15,
+     0,
+     21,
+     true,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [],
+     [
+      3
+     ]
+    ],
+    "efficiency": [
+     1,
+     2
+    ],
+    "big": 1,
+    "background": false,
+    "allowed": [
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     7,
+     3,
+     4
+    ],
+    "classed": [
+     2
+    ],
+    "affinity": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     13,
+     11,
+     18,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": 1,
+    "background": true,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     11,
+     5,
+     4
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     39,
+     8,
+     21,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0
+     ]
+    ],
+    "efficiency": [
+     1
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     37,
+     8,
+     15,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [
+     2
+    ],
+    "big": 2,
+    "background": true,
+    "allowed": [
+     0,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     8,
+     4,
+     4
+    ],
+    "classed": [
+     2
+    ],
+    "affinity": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     24,
+     9,
+     26,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     []
+    ],
+    "efficiency": [],
+    "big": -1,
+    "background": false,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     36,
+     0,
+     18,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [],
+     [
+      0,
+      1
+     ]
+    ],
+    "efficiency": [
+     2
+    ],
+    "big": 2,
+    "background": true,
+    "allowed": [
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     9,
+     4,
+     4
+    ],
+    "classed": [
+     2
+    ],
+    "affinity": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     39,
+     7,
+     0,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "efficiency": [
+     3,
+     4
+    ],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     2
+    ],
+    "affinity": [
+     2,
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     4,
+     8,
+     30,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ]
+    ],
+    "efficiency": [
+     4,
+     5,
+     6
+    ],
+    "big": 0,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     3,
+     4,
+     6
+    ]
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [
+     0,
+     1
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     16,
+     10,
+     21,
+     true,
+     true
+    ],
+    "on_big": false,
+    "groups": [
+     [],
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ],
+    "efficiency": [
+     2
+    ],
+    "big": 0,
+    "background": false,
+    "allowed": [
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     5,
+     2,
+     4
+    ],
+    "classed": [
+     2
+    ],
+    "affinity": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     23,
+     3,
+     23,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0
+     ]
+    ],
+    "efficiency": [
+     1
+    ],
+    "big": 1,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     39,
+     8,
+     33,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [
+     0
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     8,
+     4,
+     4
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     4,
+     7,
+     33,
+     false,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [],
+     [],
+     []
+    ],
+    "efficiency": [],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     6,
+     5,
+     17,
+     true,
+     true
+    ],
+    "on_big": true,
+    "groups": [
+     [],
+     []
+    ],
+    "efficiency": [
+     0
+    ],
+    "big": 2,
+    "background": true,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     13,
+     9,
+     22,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0
+     ]
+    ],
+    "efficiency": [],
+    "big": 1,
+    "background": false,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     9,
+     4,
+     4
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     22,
+     10,
+     19,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     5,
+     2,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     22,
+     11,
+     10,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1
+     ]
+    ],
+    "efficiency": [
+     1
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     10,
+     5,
+     4
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     10,
+     5,
+     22,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1
+     ]
+    ],
+    "efficiency": [
+     2
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     1,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     5,
+     2,
+     4
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     28,
+     4,
+     30,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [],
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4,
+      5
+     ]
+    ],
+    "efficiency": [
+     4,
+     6
+    ],
+    "big": 0,
+    "background": false,
+    "allowed": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [
+     1,
+     2
+    ],
+    "affinity": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     4,
+     2,
+     12,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     26,
+     1,
+     36,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3
+     ],
+     [
+      4
+     ]
+    ],
+    "efficiency": [
+     1,
+     2,
+     3
+    ],
+    "big": 1,
+    "background": true,
+    "allowed": [
+     0,
+     4,
+     5
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     31,
+     11,
+     29,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1
+     ]
+    ],
+    "efficiency": [
+     1
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2
+    ]
+   },
+   "expected": {
+    "workers": [
+     11,
+     5,
+     4
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     13,
+     0,
+     29,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0
+     ]
+    ],
+    "efficiency": [
+     1
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     6,
+     3,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     34,
+     9,
+     5,
+     true,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "efficiency": [
+     1,
+     2,
+     3,
+     5
+    ],
+    "big": 0,
+    "background": true,
+    "allowed": [
+     0,
+     1,
+     2,
+     3,
+     5
+    ]
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     39,
+     3,
+     2,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0
+     ]
+    ],
+    "efficiency": [],
+    "big": -1,
+    "background": false,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     2,
+     1,
+     2
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     8,
+     6,
+     19,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0
+     ],
+     [
+      1
+     ],
+     [
+      2,
+      3,
+      4
+     ]
+    ],
+    "efficiency": [
+     2,
+     5
+    ],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     0,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "expected": {
+    "workers": [
+     6,
+     3,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     35,
+     8,
+     24,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [],
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "efficiency": [
+     0,
+     1,
+     4
+    ],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0,
+     2,
+     5
+    ]
+   },
+   "expected": {
+    "workers": [
+     8,
+     4,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     29,
+     10,
+     17,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0
+     ],
+     []
+    ],
+    "efficiency": [
+     1
+    ],
+    "big": 2,
+    "background": true,
+    "allowed": [
+     0,
+     1
+    ]
+   },
+   "expected": {
+    "workers": [
+     10,
+     5,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     10,
+     9,
+     11,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ],
+    "efficiency": [
+     0,
+     2
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     0,
+     1
+    ]
+   },
+   "expected": {
+    "workers": [
+     9,
+     4,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     31,
+     10,
+     29,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ]
+    ],
+    "efficiency": [],
+    "big": 1,
+    "background": false,
+    "allowed": [
+     0,
+     1,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     5,
+     2,
+     4
+    ],
+    "classed": [
+     0,
+     1
+    ],
+    "affinity": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     0,
+     4,
+     12,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3
+     ]
+    ],
+    "efficiency": [
+     2
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": [
+     1,
+     2,
+     4
+    ]
+   },
+   "expected": {
+    "workers": [
+     1,
+     1,
+     1
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     39,
+     8,
+     36,
+     true,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [],
+     []
+    ],
+    "efficiency": [
+     0
+    ],
+    "big": -1,
+    "background": false,
+    "allowed": []
+   },
+   "expected": {
+    "workers": [
+     4,
+     2,
+     4
+    ],
+    "classed": [],
+    "affinity": []
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     14,
+     3,
+     20,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ]
+    ],
+    "efficiency": [],
+    "big": 1,
+    "background": true,
+    "allowed": [
+     0,
+     2,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     3,
+     1,
+     3
+    ],
+    "classed": [
+     0,
+     2
+    ],
+    "affinity": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     16,
+     11,
+     36,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [],
+    "efficiency": [],
+    "big": -1,
+    "background": true,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     11,
+     5,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     32,
+     10,
+     36,
+     true,
+     true
+    ],
+    "on_big": false,
+    "groups": [
+     [],
+     [
+      0
+     ]
+    ],
+    "efficiency": [],
+    "big": 1,
+    "background": true,
+    "allowed": [
+     0,
+     1
+    ]
+   },
+   "expected": {
+    "workers": [
+     5,
+     2,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     17,
+     11,
+     26,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     11,
+     5,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     13,
+     5,
+     27,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [],
+    "efficiency": [],
+    "big": 2,
+    "background": false,
+    "allowed": [
+     0
+    ]
+   },
+   "expected": {
+    "workers": [
+     5,
+     2,
+     4
+    ],
+    "classed": [
+     0
+    ],
+    "affinity": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     29,
+     8,
+     22,
+     false,
+     false
+    ],
+    "on_big": true,
+    "groups": [
+     [
+      0,
+      1
+     ],
+     [
+      2
+     ],
+     [
+      3
+     ]
+    ],
+    "efficiency": [
+     0,
+     1,
+     2,
+     4
+    ],
+    "big": 0,
+    "background": false,
+    "allowed": [
+     0,
+     1,
+     3
+    ]
+   },
+   "expected": {
+    "workers": [
+     8,
+     4,
+     4
+    ],
+    "classed": [
+     3
+    ],
+    "affinity": [
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "workers": [
+     7,
+     5,
+     5,
+     false,
+     false
+    ],
+    "on_big": false,
+    "groups": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      3
+     ]
+    ],
+    "efficiency": [
+     1,
+     3,
+     4
+    ],
+    "big": 1,
+    "background": true,
+    "allowed": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "expected": {
+    "workers": [
+     5,
+     2,
+     4
+    ],
+    "classed": [
+     1
+    ],
+    "affinity": [
+     1,
+     2
+    ]
+   }
   }
  ],
  "spec_sha256": "5ead5d0b8da83c7f7af1207ff1c362acc1700bcc449cafce851702e2f0dc1bb0"

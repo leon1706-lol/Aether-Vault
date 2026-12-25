@@ -72908,6 +72908,7506 @@
      0
     ]
    }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     2,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      110,
+      1
+     ],
+     [
+      true,
+      true,
+      102,
+      1
+     ],
+     [
+      true,
+      false,
+      107,
+      1
+     ],
+     [
+      true,
+      false,
+      113,
+      2
+     ]
+    ],
+    "clamp": [
+     53,
+     62,
+     48,
+     51
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 48,
+    "chosen": [
+     110,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      100,
+      1
+     ],
+     [
+      false,
+      true,
+      111,
+      2
+     ],
+     [
+      true,
+      true,
+      107,
+      1
+     ],
+     [
+      false,
+      true,
+      102,
+      2
+     ]
+    ],
+    "clamp": [
+     44,
+     7,
+     48,
+     42
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 7,
+    "chosen": [
+     107,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     1,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      false,
+      false,
+      112,
+      3
+     ],
+     [
+      true,
+      true,
+      112,
+      0
+     ]
+    ],
+    "clamp": [
+     2,
+     62,
+     16,
+     6
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 2,
+    "chosen": [
+     112,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     0,
+     true
+    ],
+    "rows": [],
+    "clamp": [
+     12,
+     17,
+     0,
+     6
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 6,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      111,
+      3
+     ]
+    ],
+    "clamp": [
+     22,
+     26,
+     40,
+     34
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 22,
+    "chosen": [
+     111,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     1,
+     false
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      110,
+      0
+     ]
+    ],
+    "clamp": [
+     66,
+     60,
+     56,
+     15
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 15,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     1,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      113,
+      2
+     ]
+    ],
+    "clamp": [
+     14,
+     41,
+     0,
+     16
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 14,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     0,
+     true
+    ],
+    "rows": [],
+    "clamp": [
+     37,
+     16,
+     40,
+     64
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 16,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     0,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      105,
+      2
+     ]
+    ],
+    "clamp": [
+     69,
+     42,
+     16,
+     27
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 16,
+    "chosen": [
+     105,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     2,
+     1,
+     true
+    ],
+    "rows": [],
+    "clamp": [
+     21,
+     56,
+     48,
+     20
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 20,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     1,
+     2,
+     false
+    ],
+    "rows": [],
+    "clamp": [
+     54,
+     48,
+     24,
+     19
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 19,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     1,
+     true
+    ],
+    "rows": [],
+    "clamp": [
+     20,
+     5,
+     24,
+     32
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 5,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     2,
+     1,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      110,
+      0
+     ]
+    ],
+    "clamp": [
+     55,
+     60,
+     48,
+     58
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 48,
+    "chosen": [
+     110,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      110,
+      1
+     ],
+     [
+      true,
+      false,
+      108,
+      0
+     ]
+    ],
+    "clamp": [
+     36,
+     42,
+     40,
+     23
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 23,
+    "chosen": [
+     110,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     0,
+     0,
+     false
+    ],
+    "rows": [],
+    "clamp": [
+     58,
+     58,
+     48,
+     61
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 48,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      100,
+      2
+     ],
+     [
+      true,
+      true,
+      105,
+      1
+     ],
+     [
+      true,
+      false,
+      103,
+      3
+     ],
+     [
+      true,
+      false,
+      101,
+      2
+     ]
+    ],
+    "clamp": [
+     57,
+     29,
+     40,
+     5
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 5,
+    "chosen": [
+     105,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     2,
+     1,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      111,
+      0
+     ]
+    ],
+    "clamp": [
+     63,
+     33,
+     40,
+     26
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 26,
+    "chosen": [
+     111,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     2,
+     false
+    ],
+    "rows": [],
+    "clamp": [
+     24,
+     29,
+     32,
+     34
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 24,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      101,
+      0
+     ],
+     [
+      true,
+      true,
+      104,
+      3
+     ]
+    ],
+    "clamp": [
+     41,
+     30,
+     24,
+     60
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 24,
+    "chosen": [
+     104,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     0,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      105,
+      3
+     ]
+    ],
+    "clamp": [
+     52,
+     62,
+     56,
+     19
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 19,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      106,
+      2
+     ],
+     [
+      true,
+      true,
+      112,
+      0
+     ],
+     [
+      true,
+      true,
+      110,
+      1
+     ]
+    ],
+    "clamp": [
+     26,
+     53,
+     8,
+     14
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 8,
+    "chosen": [
+     112,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     1,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      105,
+      1
+     ],
+     [
+      false,
+      true,
+      112,
+      1
+     ],
+     [
+      true,
+      true,
+      111,
+      2
+     ],
+     [
+      false,
+      true,
+      111,
+      0
+     ]
+    ],
+    "clamp": [
+     26,
+     53,
+     24,
+     51
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 24,
+    "chosen": [
+     111,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     2,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      108,
+      3
+     ],
+     [
+      true,
+      true,
+      104,
+      3
+     ]
+    ],
+    "clamp": [
+     53,
+     32,
+     40,
+     46
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 32,
+    "chosen": [
+     104,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     2,
+     false
+    ],
+    "rows": [],
+    "clamp": [
+     52,
+     49,
+     40,
+     62
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 40,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     1,
+     false
+    ],
+    "rows": [],
+    "clamp": [
+     10,
+     1,
+     16,
+     47
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 1,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      109,
+      3
+     ],
+     [
+      true,
+      false,
+      111,
+      0
+     ],
+     [
+      false,
+      true,
+      100,
+      2
+     ],
+     [
+      true,
+      false,
+      105,
+      3
+     ]
+    ],
+    "clamp": [
+     21,
+     15,
+     8,
+     40
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 8,
+    "chosen": [
+     109,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      107,
+      2
+     ]
+    ],
+    "clamp": [
+     12,
+     30,
+     56,
+     7
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 7,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      100,
+      3
+     ]
+    ],
+    "clamp": [
+     31,
+     61,
+     56,
+     19
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 19,
+    "chosen": [
+     100,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     0,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      100,
+      1
+     ]
+    ],
+    "clamp": [
+     45,
+     57,
+     8,
+     40
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 8,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      100,
+      0
+     ],
+     [
+      false,
+      true,
+      101,
+      2
+     ],
+     [
+      false,
+      true,
+      112,
+      0
+     ],
+     [
+      true,
+      true,
+      111,
+      1
+     ]
+    ],
+    "clamp": [
+     51,
+     9,
+     40,
+     29
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 9,
+    "chosen": [
+     111,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      105,
+      1
+     ],
+     [
+      false,
+      true,
+      101,
+      0
+     ],
+     [
+      true,
+      true,
+      110,
+      0
+     ]
+    ],
+    "clamp": [
+     57,
+     26,
+     8,
+     35
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 8,
+    "chosen": [
+     105,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     2,
+     1,
+     false
+    ],
+    "rows": [],
+    "clamp": [
+     28,
+     16,
+     40,
+     29
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 16,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     1,
+     true
+    ],
+    "rows": [],
+    "clamp": [
+     56,
+     58,
+     40,
+     63
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 40,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      104,
+      2
+     ],
+     [
+      true,
+      true,
+      103,
+      3
+     ]
+    ],
+    "clamp": [
+     15,
+     4,
+     24,
+     56
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 4,
+    "chosen": [
+     104,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     0,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      105,
+      0
+     ],
+     [
+      true,
+      true,
+      112,
+      3
+     ],
+     [
+      false,
+      true,
+      100,
+      2
+     ],
+     [
+      true,
+      true,
+      109,
+      0
+     ]
+    ],
+    "clamp": [
+     24,
+     51,
+     24,
+     56
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 24,
+    "chosen": [
+     112,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      102,
+      2
+     ],
+     [
+      true,
+      true,
+      103,
+      3
+     ],
+     [
+      true,
+      true,
+      104,
+      1
+     ],
+     [
+      true,
+      true,
+      110,
+      1
+     ]
+    ],
+    "clamp": [
+     11,
+     22,
+     48,
+     44
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 11,
+    "chosen": [
+     110,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      113,
+      3
+     ],
+     [
+      true,
+      true,
+      113,
+      3
+     ],
+     [
+      true,
+      true,
+      100,
+      2
+     ]
+    ],
+    "clamp": [
+     5,
+     57,
+     16,
+     31
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 5,
+    "chosen": [
+     113,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      109,
+      0
+     ],
+     [
+      true,
+      true,
+      109,
+      3
+     ],
+     [
+      true,
+      true,
+      101,
+      1
+     ],
+     [
+      true,
+      true,
+      107,
+      3
+     ]
+    ],
+    "clamp": [
+     23,
+     23,
+     0,
+     46
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 23,
+    "chosen": [
+     109,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     0,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      109,
+      0
+     ],
+     [
+      true,
+      false,
+      109,
+      2
+     ],
+     [
+      true,
+      true,
+      108,
+      2
+     ],
+     [
+      false,
+      true,
+      108,
+      1
+     ]
+    ],
+    "clamp": [
+     23,
+     23,
+     24,
+     48
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 23,
+    "chosen": [
+     109,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      105,
+      0
+     ],
+     [
+      true,
+      false,
+      106,
+      3
+     ],
+     [
+      true,
+      false,
+      107,
+      3
+     ],
+     [
+      true,
+      true,
+      112,
+      2
+     ]
+    ],
+    "clamp": [
+     34,
+     45,
+     56,
+     5
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 5,
+    "chosen": [
+     112,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     0,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      111,
+      1
+     ],
+     [
+      true,
+      true,
+      101,
+      3
+     ]
+    ],
+    "clamp": [
+     19,
+     19,
+     32,
+     57
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 19,
+    "chosen": [
+     111,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      109,
+      2
+     ],
+     [
+      true,
+      true,
+      112,
+      0
+     ]
+    ],
+    "clamp": [
+     48,
+     22,
+     16,
+     4
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 4,
+    "chosen": [
+     109,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      104,
+      3
+     ],
+     [
+      true,
+      true,
+      106,
+      1
+     ]
+    ],
+    "clamp": [
+     9,
+     48,
+     24,
+     64
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 9,
+    "chosen": [
+     104,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     0,
+     0,
+     true
+    ],
+    "rows": [],
+    "clamp": [
+     42,
+     38,
+     24,
+     40
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 24,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      109,
+      2
+     ],
+     [
+      true,
+      true,
+      101,
+      1
+     ],
+     [
+      false,
+      true,
+      105,
+      1
+     ],
+     [
+      true,
+      true,
+      101,
+      2
+     ]
+    ],
+    "clamp": [
+     27,
+     23,
+     8,
+     23
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 8,
+    "chosen": [
+     109,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     2,
+     1,
+     false
+    ],
+    "rows": [],
+    "clamp": [
+     65,
+     33,
+     0,
+     16
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 16,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      108,
+      0
+     ],
+     [
+      true,
+      true,
+      113,
+      2
+     ],
+     [
+      false,
+      false,
+      109,
+      1
+     ]
+    ],
+    "clamp": [
+     50,
+     29,
+     16,
+     27
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 16,
+    "chosen": [
+     113,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      104,
+      0
+     ],
+     [
+      false,
+      false,
+      100,
+      2
+     ]
+    ],
+    "clamp": [
+     2,
+     56,
+     0,
+     53
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 2,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      107,
+      3
+     ],
+     [
+      true,
+      true,
+      101,
+      2
+     ],
+     [
+      true,
+      false,
+      101,
+      1
+     ],
+     [
+      true,
+      true,
+      105,
+      2
+     ]
+    ],
+    "clamp": [
+     55,
+     33,
+     24,
+     28
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 24,
+    "chosen": [
+     107,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      101,
+      0
+     ]
+    ],
+    "clamp": [
+     48,
+     22,
+     0,
+     40
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 22,
+    "chosen": [
+     101,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      113,
+      2
+     ],
+     [
+      true,
+      false,
+      104,
+      2
+     ],
+     [
+      true,
+      true,
+      110,
+      3
+     ],
+     [
+      false,
+      true,
+      112,
+      3
+     ]
+    ],
+    "clamp": [
+     59,
+     17,
+     32,
+     43
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 17,
+    "chosen": [
+     113,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      107,
+      2
+     ],
+     [
+      true,
+      false,
+      102,
+      3
+     ],
+     [
+      true,
+      true,
+      108,
+      0
+     ]
+    ],
+    "clamp": [
+     8,
+     47,
+     48,
+     38
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 8,
+    "chosen": [
+     108,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      105,
+      0
+     ],
+     [
+      true,
+      true,
+      113,
+      0
+     ]
+    ],
+    "clamp": [
+     8,
+     32,
+     24,
+     38
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 8,
+    "chosen": [
+     113,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     0,
+     1,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      101,
+      0
+     ],
+     [
+      true,
+      true,
+      104,
+      1
+     ],
+     [
+      false,
+      true,
+      112,
+      2
+     ]
+    ],
+    "clamp": [
+     26,
+     34,
+     48,
+     38
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 26,
+    "chosen": [
+     101,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      108,
+      3
+     ]
+    ],
+    "clamp": [
+     20,
+     30,
+     8,
+     16
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 8,
+    "chosen": [
+     108,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      111,
+      0
+     ]
+    ],
+    "clamp": [
+     58,
+     45,
+     32,
+     61
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 32,
+    "chosen": [
+     111,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     1,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      101,
+      3
+     ]
+    ],
+    "clamp": [
+     38,
+     54,
+     40,
+     44
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 38,
+    "chosen": [
+     101,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      false,
+      false,
+      113,
+      3
+     ],
+     [
+      true,
+      true,
+      108,
+      1
+     ]
+    ],
+    "clamp": [
+     56,
+     46,
+     8,
+     64
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 8,
+    "chosen": [
+     108,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      105,
+      0
+     ],
+     [
+      true,
+      false,
+      112,
+      2
+     ],
+     [
+      true,
+      false,
+      113,
+      0
+     ]
+    ],
+    "clamp": [
+     38,
+     23,
+     16,
+     50
+    ]
+   },
+   "expected": {
+    "verify": 0,
+    "clamp": 16,
+    "chosen": [
+     105,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      109,
+      2
+     ],
+     [
+      true,
+      true,
+      103,
+      2
+     ],
+     [
+      true,
+      true,
+      113,
+      1
+     ],
+     [
+      true,
+      true,
+      102,
+      0
+     ]
+    ],
+    "clamp": [
+     27,
+     34,
+     56,
+     64
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 27,
+    "chosen": [
+     113,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     1,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      113,
+      1
+     ]
+    ],
+    "clamp": [
+     47,
+     63,
+     0,
+     46
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 46,
+    "chosen": [
+     113,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      false,
+      false,
+      100,
+      1
+     ],
+     [
+      true,
+      true,
+      111,
+      3
+     ]
+    ],
+    "clamp": [
+     12,
+     32,
+     0,
+     52
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 12,
+    "chosen": [
+     111,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      false,
+      false,
+      113,
+      2
+     ],
+     [
+      true,
+      true,
+      101,
+      3
+     ],
+     [
+      true,
+      false,
+      105,
+      0
+     ]
+    ],
+    "clamp": [
+     37,
+     55,
+     24,
+     22
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 22,
+    "chosen": [
+     101,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      104,
+      3
+     ],
+     [
+      true,
+      true,
+      105,
+      2
+     ],
+     [
+      false,
+      true,
+      107,
+      0
+     ]
+    ],
+    "clamp": [
+     31,
+     48,
+     56,
+     50
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 31,
+    "chosen": [
+     105,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     2,
+     true
+    ],
+    "rows": [],
+    "clamp": [
+     18,
+     57,
+     32,
+     17
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 17,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      100,
+      3
+     ],
+     [
+      false,
+      true,
+      110,
+      1
+     ],
+     [
+      true,
+      true,
+      111,
+      0
+     ]
+    ],
+    "clamp": [
+     20,
+     49,
+     56,
+     15
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 15,
+    "chosen": [
+     111,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      108,
+      0
+     ],
+     [
+      true,
+      true,
+      103,
+      3
+     ]
+    ],
+    "clamp": [
+     31,
+     32,
+     24,
+     43
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 24,
+    "chosen": [
+     103,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     2,
+     0,
+     false
+    ],
+    "rows": [],
+    "clamp": [
+     38,
+     8,
+     48,
+     52
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 8,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     2,
+     2,
+     false
+    ],
+    "rows": [],
+    "clamp": [
+     39,
+     50,
+     48,
+     2
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 2,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     0,
+     false
+    ],
+    "rows": [],
+    "clamp": [
+     33,
+     52,
+     0,
+     45
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 33,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      109,
+      3
+     ]
+    ],
+    "clamp": [
+     32,
+     47,
+     48,
+     62
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 32,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      110,
+      0
+     ],
+     [
+      true,
+      true,
+      103,
+      1
+     ]
+    ],
+    "clamp": [
+     33,
+     48,
+     48,
+     19
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 19,
+    "chosen": [
+     110,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      112,
+      1
+     ],
+     [
+      true,
+      true,
+      100,
+      3
+     ],
+     [
+      true,
+      true,
+      102,
+      1
+     ]
+    ],
+    "clamp": [
+     27,
+     35,
+     56,
+     43
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 27,
+    "chosen": [
+     112,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     0,
+     false
+    ],
+    "rows": [],
+    "clamp": [
+     57,
+     22,
+     0,
+     28
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 22,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      107,
+      0
+     ],
+     [
+      true,
+      false,
+      109,
+      1
+     ]
+    ],
+    "clamp": [
+     54,
+     11,
+     24,
+     37
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 11,
+    "chosen": [
+     107,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     2,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      112,
+      2
+     ],
+     [
+      true,
+      true,
+      106,
+      1
+     ]
+    ],
+    "clamp": [
+     67,
+     14,
+     16,
+     48
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 14,
+    "chosen": [
+     112,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      110,
+      3
+     ]
+    ],
+    "clamp": [
+     33,
+     20,
+     32,
+     12
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 12,
+    "chosen": [
+     110,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     1,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      100,
+      0
+     ],
+     [
+      true,
+      true,
+      109,
+      2
+     ]
+    ],
+    "clamp": [
+     52,
+     23,
+     8,
+     23
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 8,
+    "chosen": [
+     109,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      106,
+      1
+     ],
+     [
+      true,
+      true,
+      107,
+      1
+     ],
+     [
+      true,
+      true,
+      108,
+      2
+     ]
+    ],
+    "clamp": [
+     44,
+     44,
+     32,
+     48
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 32,
+    "chosen": [
+     106,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     0,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      105,
+      1
+     ],
+     [
+      true,
+      true,
+      101,
+      2
+     ]
+    ],
+    "clamp": [
+     18,
+     49,
+     56,
+     23
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 18,
+    "chosen": [
+     101,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     0,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      108,
+      1
+     ]
+    ],
+    "clamp": [
+     54,
+     8,
+     32,
+     58
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 8,
+    "chosen": [
+     108,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      106,
+      2
+     ],
+     [
+      true,
+      true,
+      108,
+      2
+     ],
+     [
+      true,
+      false,
+      100,
+      3
+     ],
+     [
+      false,
+      true,
+      107,
+      0
+     ]
+    ],
+    "clamp": [
+     31,
+     41,
+     48,
+     21
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 21,
+    "chosen": [
+     106,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      100,
+      2
+     ]
+    ],
+    "clamp": [
+     51,
+     60,
+     32,
+     4
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 4,
+    "chosen": [
+     100,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     2,
+     1,
+     false
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      106,
+      1
+     ],
+     [
+      true,
+      true,
+      102,
+      0
+     ],
+     [
+      true,
+      true,
+      109,
+      2
+     ]
+    ],
+    "clamp": [
+     3,
+     11,
+     48,
+     61
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 3,
+    "chosen": [
+     109,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     2,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      109,
+      1
+     ],
+     [
+      true,
+      true,
+      111,
+      2
+     ]
+    ],
+    "clamp": [
+     63,
+     4,
+     48,
+     59
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 4,
+    "chosen": [
+     109,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     0,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      102,
+      1
+     ],
+     [
+      true,
+      true,
+      106,
+      2
+     ],
+     [
+      true,
+      true,
+      101,
+      1
+     ]
+    ],
+    "clamp": [
+     69,
+     38,
+     8,
+     7
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 7,
+    "chosen": [
+     106,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     2,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      101,
+      3
+     ],
+     [
+      false,
+      true,
+      108,
+      2
+     ],
+     [
+      true,
+      true,
+      100,
+      2
+     ]
+    ],
+    "clamp": [
+     16,
+     30,
+     56,
+     58
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 16,
+    "chosen": [
+     101,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      104,
+      1
+     ],
+     [
+      false,
+      true,
+      100,
+      1
+     ]
+    ],
+    "clamp": [
+     43,
+     57,
+     8,
+     31
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 8,
+    "chosen": [
+     104,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      106,
+      1
+     ],
+     [
+      true,
+      true,
+      102,
+      3
+     ],
+     [
+      true,
+      false,
+      103,
+      3
+     ],
+     [
+      true,
+      true,
+      107,
+      0
+     ]
+    ],
+    "clamp": [
+     17,
+     2,
+     48,
+     42
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 2,
+    "chosen": [
+     106,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      105,
+      1
+     ],
+     [
+      true,
+      true,
+      103,
+      2
+     ],
+     [
+      true,
+      true,
+      104,
+      3
+     ]
+    ],
+    "clamp": [
+     37,
+     9,
+     8,
+     3
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 3,
+    "chosen": [
+     105,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      102,
+      2
+     ]
+    ],
+    "clamp": [
+     56,
+     7,
+     0,
+     12
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 7,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     2,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      101,
+      3
+     ],
+     [
+      true,
+      true,
+      113,
+      2
+     ],
+     [
+      true,
+      true,
+      100,
+      3
+     ]
+    ],
+    "clamp": [
+     61,
+     23,
+     56,
+     24
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 23,
+    "chosen": [
+     113,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     2,
+     1,
+     false
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      110,
+      2
+     ],
+     [
+      true,
+      true,
+      103,
+      0
+     ],
+     [
+      true,
+      true,
+      105,
+      1
+     ],
+     [
+      false,
+      true,
+      111,
+      1
+     ]
+    ],
+    "clamp": [
+     66,
+     34,
+     48,
+     34
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 34,
+    "chosen": [
+     103,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      101,
+      3
+     ],
+     [
+      false,
+      true,
+      112,
+      1
+     ]
+    ],
+    "clamp": [
+     5,
+     38,
+     56,
+     30
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 5,
+    "chosen": [
+     101,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      103,
+      3
+     ],
+     [
+      true,
+      true,
+      100,
+      3
+     ],
+     [
+      true,
+      true,
+      101,
+      2
+     ]
+    ],
+    "clamp": [
+     16,
+     17,
+     40,
+     21
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 16,
+    "chosen": [
+     103,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     2,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      113,
+      2
+     ],
+     [
+      true,
+      true,
+      106,
+      1
+     ]
+    ],
+    "clamp": [
+     61,
+     12,
+     8,
+     28
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 8,
+    "chosen": [
+     113,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     2,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      110,
+      3
+     ],
+     [
+      true,
+      true,
+      107,
+      0
+     ],
+     [
+      false,
+      true,
+      113,
+      0
+     ]
+    ],
+    "clamp": [
+     30,
+     48,
+     16,
+     51
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 16,
+    "chosen": [
+     110,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     1,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      111,
+      0
+     ],
+     [
+      true,
+      true,
+      100,
+      2
+     ],
+     [
+      true,
+      true,
+      108,
+      1
+     ]
+    ],
+    "clamp": [
+     39,
+     28,
+     40,
+     35
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 28,
+    "chosen": [
+     111,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     1,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      100,
+      2
+     ],
+     [
+      false,
+      true,
+      100,
+      3
+     ],
+     [
+      true,
+      true,
+      111,
+      0
+     ],
+     [
+      true,
+      true,
+      107,
+      1
+     ]
+    ],
+    "clamp": [
+     30,
+     37,
+     0,
+     48
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 30,
+    "chosen": [
+     111,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      101,
+      0
+     ]
+    ],
+    "clamp": [
+     30,
+     43,
+     0,
+     1
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 1,
+    "chosen": [
+     101,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     1,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      110,
+      2
+     ],
+     [
+      true,
+      true,
+      110,
+      1
+     ],
+     [
+      true,
+      true,
+      103,
+      3
+     ],
+     [
+      true,
+      true,
+      108,
+      3
+     ]
+    ],
+    "clamp": [
+     46,
+     23,
+     40,
+     60
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 23,
+    "chosen": [
+     110,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     1,
+     true
+    ],
+    "rows": [],
+    "clamp": [
+     59,
+     54,
+     0,
+     54
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 54,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     1,
+     1,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      104,
+      2
+     ],
+     [
+      true,
+      true,
+      103,
+      3
+     ],
+     [
+      true,
+      true,
+      101,
+      1
+     ],
+     [
+      true,
+      false,
+      103,
+      3
+     ]
+    ],
+    "clamp": [
+     5,
+     18,
+     0,
+     9
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 5,
+    "chosen": [
+     104,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      109,
+      3
+     ],
+     [
+      true,
+      true,
+      105,
+      2
+     ]
+    ],
+    "clamp": [
+     27,
+     18,
+     8,
+     19
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 8,
+    "chosen": [
+     109,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     0,
+     true
+    ],
+    "rows": [],
+    "clamp": [
+     63,
+     15,
+     48,
+     59
+    ]
+   },
+   "expected": {
+    "verify": 0,
+    "clamp": 15,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      105,
+      3
+     ],
+     [
+      true,
+      false,
+      108,
+      1
+     ],
+     [
+      false,
+      true,
+      103,
+      0
+     ],
+     [
+      true,
+      true,
+      108,
+      1
+     ]
+    ],
+    "clamp": [
+     48,
+     22,
+     32,
+     34
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 22,
+    "chosen": [
+     108,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      107,
+      2
+     ],
+     [
+      true,
+      true,
+      111,
+      0
+     ]
+    ],
+    "clamp": [
+     7,
+     31,
+     48,
+     17
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 7,
+    "chosen": [
+     111,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     0,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      102,
+      3
+     ],
+     [
+      true,
+      true,
+      107,
+      0
+     ]
+    ],
+    "clamp": [
+     54,
+     64,
+     24,
+     6
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 6,
+    "chosen": [
+     102,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     2,
+     true
+    ],
+    "rows": [],
+    "clamp": [
+     45,
+     32,
+     56,
+     44
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 32,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     2,
+     0,
+     true
+    ],
+    "rows": [],
+    "clamp": [
+     26,
+     36,
+     0,
+     57
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 26,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     1,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      108,
+      3
+     ],
+     [
+      true,
+      false,
+      105,
+      0
+     ]
+    ],
+    "clamp": [
+     22,
+     3,
+     32,
+     18
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 3,
+    "chosen": [
+     108,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      107,
+      0
+     ],
+     [
+      false,
+      true,
+      107,
+      2
+     ],
+     [
+      true,
+      false,
+      112,
+      2
+     ]
+    ],
+    "clamp": [
+     18,
+     43,
+     40,
+     34
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 18,
+    "chosen": [
+     107,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     2,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      105,
+      1
+     ],
+     [
+      true,
+      true,
+      111,
+      0
+     ]
+    ],
+    "clamp": [
+     61,
+     20,
+     48,
+     10
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 10,
+    "chosen": [
+     111,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     1,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      110,
+      1
+     ],
+     [
+      true,
+      true,
+      104,
+      1
+     ],
+     [
+      true,
+      false,
+      108,
+      2
+     ]
+    ],
+    "clamp": [
+     21,
+     49,
+     0,
+     10
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 10,
+    "chosen": [
+     110,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      109,
+      0
+     ],
+     [
+      true,
+      true,
+      110,
+      2
+     ]
+    ],
+    "clamp": [
+     52,
+     64,
+     56,
+     5
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 5,
+    "chosen": [
+     110,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     2,
+     1,
+     false
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      105,
+      2
+     ],
+     [
+      true,
+      true,
+      112,
+      3
+     ]
+    ],
+    "clamp": [
+     6,
+     39,
+     24,
+     49
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 6,
+    "chosen": [
+     112,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      107,
+      1
+     ],
+     [
+      false,
+      true,
+      113,
+      1
+     ]
+    ],
+    "clamp": [
+     26,
+     32,
+     24,
+     36
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 24,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     1,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      100,
+      1
+     ]
+    ],
+    "clamp": [
+     0,
+     35,
+     24,
+     28
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 1,
+    "chosen": [
+     100,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     2,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      113,
+      0
+     ],
+     [
+      true,
+      true,
+      110,
+      1
+     ]
+    ],
+    "clamp": [
+     45,
+     7,
+     56,
+     51
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 7,
+    "chosen": [
+     113,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     0,
+     false
+    ],
+    "rows": [],
+    "clamp": [
+     48,
+     41,
+     16,
+     8
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 8,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     2,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      105,
+      2
+     ]
+    ],
+    "clamp": [
+     39,
+     21,
+     32,
+     48
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 21,
+    "chosen": [
+     105,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     1,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      107,
+      3
+     ],
+     [
+      true,
+      true,
+      101,
+      3
+     ],
+     [
+      true,
+      true,
+      104,
+      2
+     ],
+     [
+      false,
+      false,
+      103,
+      2
+     ]
+    ],
+    "clamp": [
+     47,
+     49,
+     48,
+     58
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 47,
+    "chosen": [
+     101,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     0,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      101,
+      0
+     ],
+     [
+      false,
+      true,
+      104,
+      0
+     ],
+     [
+      true,
+      false,
+      112,
+      1
+     ],
+     [
+      true,
+      true,
+      100,
+      3
+     ]
+    ],
+    "clamp": [
+     4,
+     23,
+     56,
+     55
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 4,
+    "chosen": [
+     100,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     2,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      106,
+      1
+     ],
+     [
+      true,
+      false,
+      106,
+      2
+     ],
+     [
+      true,
+      true,
+      113,
+      3
+     ],
+     [
+      true,
+      false,
+      107,
+      3
+     ]
+    ],
+    "clamp": [
+     1,
+     24,
+     0,
+     52
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 1,
+    "chosen": [
+     113,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      100,
+      0
+     ],
+     [
+      true,
+      true,
+      111,
+      0
+     ],
+     [
+      true,
+      true,
+      106,
+      0
+     ]
+    ],
+    "clamp": [
+     22,
+     25,
+     56,
+     60
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 22,
+    "chosen": [
+     111,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      107,
+      0
+     ],
+     [
+      true,
+      true,
+      108,
+      1
+     ],
+     [
+      false,
+      true,
+      110,
+      0
+     ]
+    ],
+    "clamp": [
+     3,
+     27,
+     32,
+     49
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 3,
+    "chosen": [
+     107,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     0,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      100,
+      0
+     ],
+     [
+      true,
+      true,
+      111,
+      3
+     ],
+     [
+      false,
+      true,
+      110,
+      0
+     ]
+    ],
+    "clamp": [
+     3,
+     53,
+     40,
+     54
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 3,
+    "chosen": [
+     111,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     1,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      104,
+      2
+     ],
+     [
+      true,
+      false,
+      101,
+      0
+     ],
+     [
+      true,
+      true,
+      106,
+      0
+     ],
+     [
+      true,
+      true,
+      106,
+      1
+     ]
+    ],
+    "clamp": [
+     20,
+     25,
+     32,
+     51
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 20,
+    "chosen": [
+     106,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      113,
+      2
+     ],
+     [
+      false,
+      false,
+      111,
+      1
+     ],
+     [
+      false,
+      true,
+      112,
+      1
+     ],
+     [
+      true,
+      true,
+      108,
+      1
+     ]
+    ],
+    "clamp": [
+     2,
+     63,
+     8,
+     12
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 2,
+    "chosen": [
+     113,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     2,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      109,
+      3
+     ],
+     [
+      false,
+      false,
+      102,
+      1
+     ]
+    ],
+    "clamp": [
+     23,
+     19,
+     0,
+     59
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 19,
+    "chosen": [
+     109,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      110,
+      2
+     ]
+    ],
+    "clamp": [
+     2,
+     30,
+     40,
+     63
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 2,
+    "chosen": [
+     110,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      110,
+      2
+     ],
+     [
+      true,
+      true,
+      102,
+      0
+     ],
+     [
+      false,
+      false,
+      106,
+      0
+     ]
+    ],
+    "clamp": [
+     32,
+     20,
+     8,
+     52
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 8,
+    "chosen": [
+     110,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     2,
+     0,
+     false
+    ],
+    "rows": [],
+    "clamp": [
+     28,
+     31,
+     56,
+     31
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 28,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      106,
+      1
+     ],
+     [
+      true,
+      true,
+      110,
+      3
+     ],
+     [
+      true,
+      true,
+      107,
+      3
+     ],
+     [
+      true,
+      false,
+      101,
+      0
+     ]
+    ],
+    "clamp": [
+     25,
+     24,
+     0,
+     45
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 24,
+    "chosen": [
+     110,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      102,
+      1
+     ],
+     [
+      true,
+      true,
+      106,
+      2
+     ],
+     [
+      true,
+      true,
+      113,
+      3
+     ]
+    ],
+    "clamp": [
+     41,
+     47,
+     8,
+     17
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 8,
+    "chosen": [
+     113,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     2,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      101,
+      2
+     ],
+     [
+      true,
+      true,
+      105,
+      0
+     ],
+     [
+      true,
+      true,
+      113,
+      1
+     ]
+    ],
+    "clamp": [
+     51,
+     62,
+     0,
+     35
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 35,
+    "chosen": [
+     113,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     0,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      102,
+      3
+     ],
+     [
+      true,
+      true,
+      103,
+      2
+     ],
+     [
+      true,
+      true,
+      102,
+      2
+     ],
+     [
+      false,
+      true,
+      103,
+      0
+     ]
+    ],
+    "clamp": [
+     3,
+     60,
+     40,
+     28
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 3,
+    "chosen": [
+     103,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      108,
+      3
+     ],
+     [
+      true,
+      true,
+      105,
+      0
+     ],
+     [
+      true,
+      true,
+      103,
+      3
+     ]
+    ],
+    "clamp": [
+     5,
+     55,
+     8,
+     7
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 5,
+    "chosen": [
+     108,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     2,
+     2,
+     true
+    ],
+    "rows": [],
+    "clamp": [
+     33,
+     8,
+     56,
+     1
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 1,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      103,
+      3
+     ]
+    ],
+    "clamp": [
+     44,
+     58,
+     56,
+     42
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 42,
+    "chosen": [
+     103,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      111,
+      0
+     ],
+     [
+      false,
+      true,
+      109,
+      2
+     ],
+     [
+      true,
+      true,
+      108,
+      0
+     ]
+    ],
+    "clamp": [
+     34,
+     57,
+     24,
+     4
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 4,
+    "chosen": [
+     111,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     2,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      113,
+      2
+     ]
+    ],
+    "clamp": [
+     63,
+     2,
+     24,
+     58
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 2,
+    "chosen": [
+     113,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     2,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      105,
+      3
+     ],
+     [
+      true,
+      true,
+      113,
+      1
+     ],
+     [
+      true,
+      true,
+      109,
+      1
+     ],
+     [
+      false,
+      true,
+      107,
+      2
+     ]
+    ],
+    "clamp": [
+     55,
+     14,
+     48,
+     3
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 3,
+    "chosen": [
+     113,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     1,
+     0,
+     true
+    ],
+    "rows": [],
+    "clamp": [
+     28,
+     17,
+     0,
+     35
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 17,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     2,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      105,
+      1
+     ],
+     [
+      true,
+      true,
+      107,
+      1
+     ],
+     [
+      true,
+      true,
+      113,
+      3
+     ]
+    ],
+    "clamp": [
+     58,
+     60,
+     16,
+     44
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 16,
+    "chosen": [
+     113,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      109,
+      1
+     ],
+     [
+      true,
+      true,
+      107,
+      1
+     ],
+     [
+      true,
+      true,
+      102,
+      0
+     ]
+    ],
+    "clamp": [
+     14,
+     58,
+     16,
+     54
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 14,
+    "chosen": [
+     109,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     1,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      108,
+      0
+     ],
+     [
+      true,
+      true,
+      107,
+      2
+     ],
+     [
+      true,
+      true,
+      106,
+      0
+     ]
+    ],
+    "clamp": [
+     6,
+     17,
+     16,
+     14
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 6,
+    "chosen": [
+     108,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     1,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      106,
+      2
+     ],
+     [
+      false,
+      true,
+      111,
+      2
+     ]
+    ],
+    "clamp": [
+     41,
+     34,
+     56,
+     50
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 34,
+    "chosen": [
+     106,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     1,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      103,
+      2
+     ],
+     [
+      true,
+      true,
+      112,
+      2
+     ],
+     [
+      true,
+      true,
+      101,
+      3
+     ]
+    ],
+    "clamp": [
+     63,
+     17,
+     56,
+     22
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 17,
+    "chosen": [
+     112,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      111,
+      1
+     ],
+     [
+      true,
+      false,
+      100,
+      3
+     ]
+    ],
+    "clamp": [
+     6,
+     59,
+     24,
+     29
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 6,
+    "chosen": [
+     111,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      111,
+      0
+     ],
+     [
+      true,
+      true,
+      111,
+      3
+     ],
+     [
+      true,
+      true,
+      100,
+      0
+     ],
+     [
+      true,
+      true,
+      110,
+      2
+     ]
+    ],
+    "clamp": [
+     26,
+     25,
+     56,
+     28
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 25,
+    "chosen": [
+     111,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     1,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      113,
+      0
+     ]
+    ],
+    "clamp": [
+     65,
+     41,
+     24,
+     64
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 24,
+    "chosen": [
+     113,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     2,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      100,
+      1
+     ],
+     [
+      true,
+      true,
+      101,
+      2
+     ],
+     [
+      true,
+      false,
+      101,
+      3
+     ]
+    ],
+    "clamp": [
+     67,
+     58,
+     24,
+     25
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 24,
+    "chosen": [
+     100,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      101,
+      0
+     ]
+    ],
+    "clamp": [
+     63,
+     45,
+     8,
+     36
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 8,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      110,
+      0
+     ],
+     [
+      true,
+      true,
+      110,
+      3
+     ]
+    ],
+    "clamp": [
+     38,
+     50,
+     0,
+     18
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 18,
+    "chosen": [
+     110,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     2,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      101,
+      3
+     ],
+     [
+      true,
+      true,
+      103,
+      1
+     ],
+     [
+      true,
+      true,
+      106,
+      3
+     ]
+    ],
+    "clamp": [
+     47,
+     18,
+     48,
+     2
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 2,
+    "chosen": [
+     103,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      103,
+      2
+     ],
+     [
+      true,
+      true,
+      101,
+      0
+     ],
+     [
+      true,
+      true,
+      106,
+      0
+     ]
+    ],
+    "clamp": [
+     9,
+     47,
+     48,
+     40
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 9,
+    "chosen": [
+     101,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     0,
+     2,
+     false
+    ],
+    "rows": [],
+    "clamp": [
+     58,
+     13,
+     40,
+     36
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 13,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      108,
+      1
+     ]
+    ],
+    "clamp": [
+     34,
+     50,
+     0,
+     2
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 2,
+    "chosen": [
+     108,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     2,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      111,
+      1
+     ]
+    ],
+    "clamp": [
+     60,
+     49,
+     48,
+     32
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 32,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      105,
+      3
+     ]
+    ],
+    "clamp": [
+     32,
+     40,
+     40,
+     43
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 32,
+    "chosen": [
+     105,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     1,
+     false
+    ],
+    "rows": [],
+    "clamp": [
+     64,
+     39,
+     40,
+     27
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 27,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     2,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      107,
+      1
+     ]
+    ],
+    "clamp": [
+     2,
+     26,
+     40,
+     25
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 2,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     1,
+     true
+    ],
+    "rows": [],
+    "clamp": [
+     34,
+     12,
+     48,
+     63
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 12,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      103,
+      1
+     ]
+    ],
+    "clamp": [
+     54,
+     63,
+     16,
+     60
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 16,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      100,
+      1
+     ],
+     [
+      true,
+      true,
+      104,
+      2
+     ],
+     [
+      true,
+      true,
+      100,
+      3
+     ],
+     [
+      true,
+      false,
+      113,
+      3
+     ]
+    ],
+    "clamp": [
+     64,
+     13,
+     24,
+     37
+    ]
+   },
+   "expected": {
+    "verify": 0,
+    "clamp": 13,
+    "chosen": [
+     104,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     2,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      104,
+      2
+     ],
+     [
+      false,
+      true,
+      104,
+      2
+     ],
+     [
+      true,
+      true,
+      110,
+      0
+     ]
+    ],
+    "clamp": [
+     33,
+     42,
+     16,
+     23
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 16,
+    "chosen": [
+     110,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     0,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      109,
+      1
+     ],
+     [
+      true,
+      true,
+      101,
+      2
+     ],
+     [
+      true,
+      true,
+      101,
+      2
+     ]
+    ],
+    "clamp": [
+     13,
+     14,
+     24,
+     64
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 13,
+    "chosen": [
+     109,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      112,
+      3
+     ],
+     [
+      true,
+      false,
+      111,
+      2
+     ],
+     [
+      false,
+      false,
+      100,
+      1
+     ]
+    ],
+    "clamp": [
+     27,
+     30,
+     24,
+     43
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 24,
+    "chosen": [
+     112,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     1,
+     2,
+     true
+    ],
+    "rows": [],
+    "clamp": [
+     5,
+     40,
+     0,
+     33
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 5,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     0,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      108,
+      3
+     ],
+     [
+      true,
+      false,
+      103,
+      1
+     ]
+    ],
+    "clamp": [
+     51,
+     63,
+     32,
+     7
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 7,
+    "chosen": [
+     108,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      107,
+      2
+     ],
+     [
+      true,
+      true,
+      104,
+      3
+     ],
+     [
+      false,
+      true,
+      113,
+      2
+     ],
+     [
+      true,
+      true,
+      112,
+      0
+     ]
+    ],
+    "clamp": [
+     63,
+     31,
+     48,
+     44
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 31,
+    "chosen": [
+     112,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      109,
+      0
+     ]
+    ],
+    "clamp": [
+     14,
+     16,
+     16,
+     37
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 14,
+    "chosen": [
+     109,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     2,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      111,
+      3
+     ],
+     [
+      true,
+      false,
+      109,
+      2
+     ],
+     [
+      true,
+      true,
+      102,
+      2
+     ]
+    ],
+    "clamp": [
+     24,
+     38,
+     40,
+     12
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 12,
+    "chosen": [
+     102,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     1,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      106,
+      1
+     ],
+     [
+      false,
+      true,
+      104,
+      1
+     ]
+    ],
+    "clamp": [
+     59,
+     9,
+     56,
+     20
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 9,
+    "chosen": [
+     106,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      105,
+      2
+     ],
+     [
+      true,
+      true,
+      113,
+      3
+     ],
+     [
+      true,
+      false,
+      104,
+      0
+     ]
+    ],
+    "clamp": [
+     31,
+     17,
+     0,
+     62
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 17,
+    "chosen": [
+     113,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      101,
+      2
+     ],
+     [
+      true,
+      true,
+      109,
+      2
+     ],
+     [
+      true,
+      true,
+      110,
+      2
+     ]
+    ],
+    "clamp": [
+     20,
+     48,
+     48,
+     42
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 20,
+    "chosen": [
+     109,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      112,
+      3
+     ],
+     [
+      true,
+      false,
+      109,
+      2
+     ]
+    ],
+    "clamp": [
+     5,
+     3,
+     56,
+     51
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 3,
+    "chosen": [
+     112,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     1,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      100,
+      1
+     ],
+     [
+      true,
+      true,
+      100,
+      3
+     ],
+     [
+      true,
+      true,
+      111,
+      1
+     ]
+    ],
+    "clamp": [
+     8,
+     33,
+     48,
+     26
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 8,
+    "chosen": [
+     111,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      104,
+      2
+     ],
+     [
+      true,
+      true,
+      110,
+      1
+     ],
+     [
+      true,
+      true,
+      110,
+      3
+     ],
+     [
+      false,
+      false,
+      102,
+      0
+     ]
+    ],
+    "clamp": [
+     5,
+     47,
+     48,
+     34
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 5,
+    "chosen": [
+     110,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     1,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      109,
+      2
+     ],
+     [
+      true,
+      false,
+      108,
+      0
+     ]
+    ],
+    "clamp": [
+     27,
+     63,
+     24,
+     21
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 21,
+    "chosen": [
+     109,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      109,
+      2
+     ],
+     [
+      true,
+      true,
+      104,
+      3
+     ]
+    ],
+    "clamp": [
+     60,
+     28,
+     48,
+     33
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 28,
+    "chosen": [
+     109,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     2,
+     1,
+     false
+    ],
+    "rows": [],
+    "clamp": [
+     36,
+     41,
+     16,
+     59
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 16,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      103,
+      0
+     ],
+     [
+      false,
+      true,
+      108,
+      0
+     ],
+     [
+      true,
+      false,
+      112,
+      0
+     ]
+    ],
+    "clamp": [
+     1,
+     64,
+     48,
+     52
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 1,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      103,
+      1
+     ],
+     [
+      true,
+      true,
+      108,
+      0
+     ],
+     [
+      true,
+      false,
+      103,
+      0
+     ],
+     [
+      true,
+      false,
+      101,
+      0
+     ]
+    ],
+    "clamp": [
+     46,
+     56,
+     48,
+     30
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 30,
+    "chosen": [
+     108,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     2,
+     true
+    ],
+    "rows": [],
+    "clamp": [
+     20,
+     4,
+     32,
+     38
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 4,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      110,
+      2
+     ],
+     [
+      true,
+      true,
+      111,
+      3
+     ]
+    ],
+    "clamp": [
+     35,
+     22,
+     16,
+     59
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 16,
+    "chosen": [
+     110,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     1,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      111,
+      2
+     ]
+    ],
+    "clamp": [
+     8,
+     55,
+     40,
+     54
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 8,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     2,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      103,
+      2
+     ],
+     [
+      false,
+      true,
+      100,
+      1
+     ]
+    ],
+    "clamp": [
+     29,
+     44,
+     56,
+     29
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 29,
+    "chosen": [
+     103,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     0,
+     0,
+     false
+    ],
+    "rows": [],
+    "clamp": [
+     48,
+     51,
+     56,
+     48
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 48,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     1,
+     0,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      106,
+      3
+     ]
+    ],
+    "clamp": [
+     8,
+     58,
+     32,
+     1
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 1,
+    "chosen": [
+     106,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      100,
+      2
+     ],
+     [
+      false,
+      true,
+      110,
+      0
+     ],
+     [
+      true,
+      true,
+      107,
+      3
+     ],
+     [
+      true,
+      true,
+      104,
+      2
+     ]
+    ],
+    "clamp": [
+     45,
+     2,
+     48,
+     7
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 2,
+    "chosen": [
+     107,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     0,
+     0,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      103,
+      0
+     ],
+     [
+      true,
+      false,
+      100,
+      0
+     ],
+     [
+      true,
+      true,
+      100,
+      1
+     ]
+    ],
+    "clamp": [
+     61,
+     9,
+     48,
+     29
+    ]
+   },
+   "expected": {
+    "verify": 0,
+    "clamp": 9,
+    "chosen": [
+     103,
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     1,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      false,
+      true,
+      104,
+      0
+     ]
+    ],
+    "clamp": [
+     25,
+     51,
+     56,
+     45
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 25,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     0,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      false,
+      103,
+      0
+     ],
+     [
+      true,
+      true,
+      101,
+      2
+     ]
+    ],
+    "clamp": [
+     37,
+     33,
+     24,
+     49
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 24,
+    "chosen": [
+     101,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     1,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      108,
+      2
+     ]
+    ],
+    "clamp": [
+     46,
+     18,
+     0,
+     58
+    ]
+   },
+   "expected": {
+    "verify": 1,
+    "clamp": 18,
+    "chosen": [
+     108,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     1,
+     2,
+     1,
+     true
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      109,
+      1
+     ],
+     [
+      true,
+      false,
+      100,
+      2
+     ]
+    ],
+    "clamp": [
+     38,
+     38,
+     32,
+     64
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 32,
+    "chosen": [
+     109,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     2,
+     1,
+     1,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      110,
+      3
+     ],
+     [
+      true,
+      true,
+      109,
+      3
+     ]
+    ],
+    "clamp": [
+     7,
+     38,
+     8,
+     23
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 7,
+    "chosen": [
+     110,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     1,
+     2,
+     true
+    ],
+    "rows": [],
+    "clamp": [
+     66,
+     33,
+     56,
+     31
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 31,
+    "chosen": null
+   }
+  },
+  {
+   "input": {
+    "verify": [
+     0,
+     2,
+     2,
+     false
+    ],
+    "rows": [
+     [
+      true,
+      true,
+      101,
+      2
+     ],
+     [
+      true,
+      true,
+      111,
+      0
+     ],
+     [
+      true,
+      true,
+      107,
+      1
+     ],
+     [
+      true,
+      true,
+      104,
+      2
+     ]
+    ],
+    "clamp": [
+     1,
+     62,
+     24,
+     23
+    ]
+   },
+   "expected": {
+    "verify": 2,
+    "clamp": 1,
+    "chosen": [
+     111,
+     0
+    ]
+   }
   }
  ],
  "spec_sha256": "b66331235e543a151c3e9a41cbc137bb94fedc692f7ceb368a4a808fce421e7a"

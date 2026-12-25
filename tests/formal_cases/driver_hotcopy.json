@@ -22403,6 +22403,8406 @@
     "visible": false,
     "remove": true
    }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 1,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 0,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 0,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": false,
+    "reads": 2,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 0
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 1,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 3,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 1,
+    "performance": true,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 2,
+    "performance": true,
+    "others": 2
+   },
+   "expected": {
+    "wanted": true,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 0,
+    "performance": true,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 0,
+    "performance": false,
+    "others": 1
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": false,
+    "same": true,
+    "reads": 4,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": true,
+    "reads": 3,
+    "performance": false,
+    "others": 3
+   },
+   "expected": {
+    "wanted": false,
+    "visible": true,
+    "remove": true
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 2,
+    "performance": true,
+    "others": 0
+   },
+   "expected": {
+    "wanted": true,
+    "visible": false,
+    "remove": false
+   }
+  },
+  {
+   "input": {
+    "verified": true,
+    "same": false,
+    "reads": 4,
+    "performance": false,
+    "others": 2
+   },
+   "expected": {
+    "wanted": false,
+    "visible": false,
+    "remove": true
+   }
   }
  ],
  "spec_sha256": "edc3e4b02efd1b25db93b9a5e0344eaf200bf2f3a4653ccfa406a81591eeb5d7"

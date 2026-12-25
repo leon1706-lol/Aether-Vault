@@ -33567,6 +33567,7453 @@
     "phase": "not_installed",
     "off": false
    }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "uninstall",
+     "idle_exit",
+     "install",
+     "switch_on",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "switch_on",
+     "enable",
+     "idle_exit",
+     "enable",
+     "idle_exit",
+     "install",
+     "idle_exit",
+     "install",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "enable",
+     "install",
+     "switch_off",
+     "switch_off",
+     "enable",
+     "switch_on",
+     "enable",
+     "uninstall",
+     "uninstall",
+     "enable",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "disable",
+     "idle_exit",
+     "disable",
+     "install",
+     "crash",
+     "uninstall",
+     "install",
+     "disable",
+     "disable",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "install",
+     "uninstall",
+     "stop",
+     "idle_exit",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "stop",
+     "switch_on",
+     "enable",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "idle_exit",
+     "stop",
+     "enable",
+     "disable",
+     "crash",
+     "enable",
+     "install",
+     "switch_on",
+     "idle_exit",
+     "switch_off",
+     "crash",
+     "install",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "install",
+     "crash",
+     "crash",
+     "install",
+     "install",
+     "start",
+     "idle_exit",
+     "enable",
+     "idle_exit",
+     "disable",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "install",
+     "idle_exit",
+     "uninstall",
+     "install",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "install",
+     "enable",
+     "enable",
+     "switch_off",
+     "start",
+     "install",
+     "install",
+     "switch_on",
+     "idle_exit",
+     "switch_off",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "disable",
+     "install",
+     "install",
+     "enable",
+     "crash",
+     "install",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "uninstall",
+     "disable",
+     "enable",
+     "crash",
+     "install",
+     "install",
+     "crash",
+     "uninstall",
+     "install",
+     "enable",
+     "disable",
+     "stop",
+     "stop",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "switch_off",
+     "install",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "disable",
+     "install",
+     "install",
+     "enable",
+     "enable",
+     "crash",
+     "start",
+     "stop",
+     "switch_off",
+     "install",
+     "start",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "enable",
+     "disable",
+     "stop",
+     "install",
+     "stop",
+     "enable",
+     "crash",
+     "install",
+     "uninstall",
+     "switch_off",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "switch_off",
+     "crash",
+     "enable",
+     "uninstall",
+     "enable",
+     "crash",
+     "disable",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "install",
+     "enable",
+     "stop",
+     "enable",
+     "disable",
+     "install",
+     "install",
+     "stop",
+     "crash",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "crash",
+     "idle_exit",
+     "crash",
+     "idle_exit",
+     "idle_exit",
+     "switch_off",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": []
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "install",
+     "crash",
+     "enable",
+     "install",
+     "install",
+     "switch_on",
+     "uninstall",
+     "switch_on",
+     "stop",
+     "switch_on",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "start",
+     "uninstall",
+     "disable",
+     "disable",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "stop",
+     "stop",
+     "enable",
+     "install",
+     "install",
+     "switch_off",
+     "enable",
+     "idle_exit",
+     "install",
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "install",
+     "install",
+     "switch_on",
+     "switch_off",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "crash",
+     "switch_on",
+     "crash",
+     "enable",
+     "start",
+     "stop",
+     "start",
+     "uninstall",
+     "crash",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "crash",
+     "idle_exit",
+     "enable",
+     "switch_on",
+     "enable",
+     "crash",
+     "switch_on",
+     "enable",
+     "switch_on",
+     "install",
+     "enable",
+     "crash",
+     "enable",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "switch_on",
+     "uninstall",
+     "enable",
+     "uninstall",
+     "install",
+     "switch_on",
+     "disable",
+     "enable",
+     "enable",
+     "crash",
+     "stop",
+     "enable",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "idle_exit",
+     "crash",
+     "disable",
+     "enable",
+     "switch_on",
+     "uninstall",
+     "switch_on",
+     "enable",
+     "enable",
+     "enable",
+     "uninstall",
+     "uninstall",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "install",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "uninstall",
+     "crash",
+     "enable",
+     "install",
+     "start",
+     "enable",
+     "crash",
+     "crash",
+     "crash",
+     "enable",
+     "enable",
+     "idle_exit",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "disable",
+     "disable",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "switch_on",
+     "enable",
+     "install",
+     "install",
+     "switch_on",
+     "idle_exit",
+     "stop",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "switch_off",
+     "disable",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "uninstall",
+     "enable",
+     "enable",
+     "enable",
+     "idle_exit",
+     "start",
+     "switch_on",
+     "install",
+     "start",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "switch_on",
+     "disable",
+     "crash",
+     "install",
+     "install",
+     "idle_exit",
+     "disable",
+     "crash",
+     "install",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "enable",
+     "uninstall",
+     "install",
+     "disable",
+     "install",
+     "enable",
+     "crash",
+     "enable",
+     "switch_on",
+     "install",
+     "start",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "enable",
+     "uninstall",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "install",
+     "crash",
+     "switch_off",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "enable",
+     "crash",
+     "uninstall",
+     "idle_exit",
+     "disable",
+     "crash",
+     "uninstall",
+     "idle_exit",
+     "uninstall",
+     "switch_on",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "stop",
+     "switch_off",
+     "switch_on",
+     "crash",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "crash",
+     "enable",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": []
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "start",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "disable",
+     "enable",
+     "install",
+     "start",
+     "disable",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "uninstall",
+     "uninstall",
+     "install",
+     "stop",
+     "switch_on",
+     "switch_on",
+     "idle_exit",
+     "uninstall",
+     "enable",
+     "enable",
+     "disable",
+     "idle_exit",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "switch_off",
+     "switch_on",
+     "uninstall",
+     "stop",
+     "start",
+     "enable",
+     "install",
+     "switch_off",
+     "enable",
+     "enable",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "switch_on",
+     "install",
+     "stop",
+     "install",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "idle_exit",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "switch_off",
+     "disable",
+     "idle_exit",
+     "enable",
+     "start",
+     "uninstall",
+     "switch_on",
+     "install",
+     "install",
+     "switch_off",
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "install",
+     "disable",
+     "switch_on",
+     "install",
+     "install",
+     "disable",
+     "uninstall",
+     "install",
+     "start",
+     "start",
+     "switch_off",
+     "enable",
+     "enable",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": []
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "disable",
+     "crash",
+     "install",
+     "stop",
+     "install",
+     "start",
+     "disable",
+     "start",
+     "enable",
+     "install",
+     "uninstall",
+     "switch_on",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "start",
+     "install",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "disable",
+     "start",
+     "crash",
+     "enable",
+     "install",
+     "crash",
+     "enable",
+     "install",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "crash",
+     "enable",
+     "enable",
+     "stop",
+     "uninstall",
+     "install",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "install",
+     "disable",
+     "idle_exit",
+     "uninstall",
+     "enable",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "install",
+     "switch_on",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "start",
+     "switch_off",
+     "enable",
+     "install",
+     "switch_on",
+     "enable",
+     "install",
+     "switch_off",
+     "install",
+     "idle_exit",
+     "stop",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "disable",
+     "idle_exit",
+     "disable",
+     "install",
+     "disable",
+     "idle_exit",
+     "install",
+     "install",
+     "install",
+     "install",
+     "enable",
+     "switch_on",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "stop",
+     "switch_off",
+     "enable",
+     "switch_on",
+     "install",
+     "switch_off",
+     "enable",
+     "switch_off",
+     "stop",
+     "disable",
+     "start",
+     "switch_on",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "switch_off",
+     "start",
+     "idle_exit",
+     "switch_on",
+     "idle_exit",
+     "crash",
+     "crash",
+     "uninstall",
+     "crash",
+     "uninstall",
+     "enable",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "start",
+     "start",
+     "start",
+     "install",
+     "idle_exit",
+     "idle_exit",
+     "crash",
+     "idle_exit",
+     "install",
+     "switch_on",
+     "enable",
+     "enable",
+     "switch_off",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "install",
+     "enable",
+     "crash",
+     "stop",
+     "uninstall",
+     "switch_on",
+     "install",
+     "enable",
+     "enable",
+     "install",
+     "crash",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": true,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "enable",
+     "crash",
+     "start",
+     "install",
+     "enable",
+     "stop",
+     "enable",
+     "crash",
+     "switch_off",
+     "start",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "idle_exit",
+     "install",
+     "install",
+     "uninstall",
+     "install",
+     "switch_on",
+     "crash",
+     "disable",
+     "crash",
+     "stop",
+     "disable",
+     "idle_exit",
+     "crash",
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "idle_exit",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "crash",
+     "install",
+     "switch_off",
+     "install",
+     "idle_exit",
+     "enable",
+     "crash",
+     "switch_on",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "install",
+     "install",
+     "uninstall",
+     "crash",
+     "install",
+     "enable",
+     "stop",
+     "install",
+     "idle_exit",
+     "switch_off",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "idle_exit",
+     "enable",
+     "install",
+     "enable",
+     "enable",
+     "switch_off",
+     "start",
+     "uninstall",
+     "enable",
+     "enable",
+     "switch_on",
+     "idle_exit",
+     "crash",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": []
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "start",
+     "crash",
+     "idle_exit",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "uninstall",
+     "switch_on",
+     "enable",
+     "uninstall",
+     "switch_on",
+     "disable",
+     "crash",
+     "idle_exit",
+     "install",
+     "install",
+     "install",
+     "crash",
+     "disable",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "stop",
+     "install",
+     "uninstall",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "enable",
+     "uninstall",
+     "disable",
+     "switch_off",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "disable",
+     "install",
+     "stop",
+     "idle_exit",
+     "install",
+     "enable",
+     "disable",
+     "switch_on",
+     "start",
+     "stop",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "switch_on",
+     "enable",
+     "disable",
+     "idle_exit",
+     "stop",
+     "idle_exit",
+     "enable",
+     "enable",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "switch_off",
+     "switch_on",
+     "install",
+     "idle_exit",
+     "enable",
+     "idle_exit",
+     "install",
+     "stop",
+     "start",
+     "uninstall",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "disable",
+     "idle_exit",
+     "switch_on",
+     "start",
+     "install",
+     "install",
+     "enable",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "stop",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "disable",
+     "stop",
+     "enable",
+     "disable",
+     "start",
+     "crash",
+     "switch_on",
+     "disable",
+     "switch_off",
+     "install",
+     "start",
+     "switch_on",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "stop",
+     "enable",
+     "uninstall",
+     "switch_off",
+     "switch_on",
+     "enable",
+     "install",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "install",
+     "disable",
+     "disable",
+     "switch_off",
+     "disable",
+     "crash",
+     "crash",
+     "idle_exit",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": []
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "start",
+     "enable",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "crash",
+     "install",
+     "install",
+     "install",
+     "uninstall",
+     "install",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "crash",
+     "enable",
+     "idle_exit",
+     "start",
+     "start",
+     "enable",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "idle_exit",
+     "enable",
+     "install",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "install",
+     "stop",
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "stop",
+     "enable",
+     "switch_on",
+     "switch_off",
+     "switch_on",
+     "stop",
+     "enable",
+     "uninstall",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "idle_exit",
+     "uninstall",
+     "switch_off",
+     "disable",
+     "switch_off",
+     "crash",
+     "enable",
+     "idle_exit",
+     "stop",
+     "start",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": []
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "switch_on",
+     "stop",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "enable",
+     "switch_on",
+     "enable",
+     "stop",
+     "enable",
+     "install",
+     "crash",
+     "stop",
+     "install",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": []
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "enable",
+     "disable",
+     "switch_on",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "switch_off",
+     "stop",
+     "enable",
+     "install",
+     "start",
+     "install",
+     "start",
+     "crash",
+     "disable",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "install",
+     "install",
+     "enable",
+     "switch_off",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "disable",
+     "stop",
+     "start",
+     "switch_on",
+     "install",
+     "enable",
+     "crash",
+     "start",
+     "enable",
+     "enable",
+     "start",
+     "idle_exit",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "crash",
+     "crash",
+     "switch_off",
+     "disable",
+     "install",
+     "uninstall",
+     "enable",
+     "stop",
+     "install",
+     "install",
+     "switch_off",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "switch_on",
+     "uninstall",
+     "idle_exit",
+     "disable",
+     "install",
+     "disable",
+     "uninstall",
+     "switch_off",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "stop",
+     "enable",
+     "idle_exit",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "switch_off",
+     "switch_on",
+     "disable",
+     "switch_on",
+     "install",
+     "disable",
+     "enable",
+     "switch_off",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "install",
+     "idle_exit",
+     "disable",
+     "disable",
+     "enable",
+     "disable",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "uninstall",
+     "uninstall",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "disable",
+     "switch_on",
+     "stop",
+     "start",
+     "idle_exit",
+     "enable",
+     "disable",
+     "enable",
+     "enable",
+     "enable",
+     "disable",
+     "start",
+     "disable",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "install",
+     "start",
+     "stop",
+     "crash",
+     "disable",
+     "switch_off",
+     "install",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "install",
+     "disable",
+     "stop",
+     "switch_on",
+     "disable",
+     "start",
+     "disable",
+     "crash",
+     "start",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "switch_off",
+     "idle_exit",
+     "enable",
+     "switch_off",
+     "install",
+     "switch_on",
+     "start",
+     "stop",
+     "switch_on",
+     "enable",
+     "disable",
+     "install",
+     "stop",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "idle_exit",
+     "stop",
+     "enable",
+     "enable",
+     "idle_exit",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "install",
+     "switch_on",
+     "enable",
+     "install",
+     "switch_off",
+     "stop",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "switch_on",
+     "crash",
+     "crash",
+     "idle_exit",
+     "enable",
+     "uninstall",
+     "idle_exit",
+     "start",
+     "switch_on",
+     "install",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "disable",
+     "crash",
+     "install",
+     "crash",
+     "uninstall",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "disable",
+     "idle_exit",
+     "crash",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "start",
+     "start",
+     "uninstall",
+     "enable",
+     "start",
+     "switch_off",
+     "disable",
+     "install",
+     "uninstall",
+     "uninstall",
+     "install",
+     "idle_exit",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "enable",
+     "crash",
+     "switch_on",
+     "crash",
+     "enable",
+     "enable",
+     "disable",
+     "crash",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "install",
+     "stop",
+     "install",
+     "stop",
+     "switch_off",
+     "install",
+     "enable",
+     "switch_on",
+     "enable",
+     "idle_exit",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "switch_on",
+     "install",
+     "disable",
+     "install",
+     "install",
+     "uninstall",
+     "enable",
+     "start",
+     "disable",
+     "disable",
+     "idle_exit",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "uninstall",
+     "uninstall",
+     "uninstall",
+     "crash",
+     "idle_exit",
+     "enable",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "idle_exit",
+     "disable",
+     "switch_on",
+     "uninstall",
+     "switch_on",
+     "enable",
+     "install",
+     "install",
+     "stop",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "crash",
+     "install",
+     "crash",
+     "start",
+     "switch_off",
+     "install",
+     "install",
+     "switch_on",
+     "install",
+     "enable",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "switch_on",
+     "install",
+     "uninstall",
+     "disable",
+     "uninstall",
+     "idle_exit",
+     "stop",
+     "enable",
+     "enable",
+     "enable",
+     "uninstall",
+     "install",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "start",
+     "idle_exit",
+     "idle_exit",
+     "crash",
+     "stop",
+     "switch_on",
+     "switch_on",
+     "install",
+     "install",
+     "uninstall",
+     "start",
+     "switch_off",
+     "stop",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": []
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "switch_on",
+     "disable",
+     "enable",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "switch_off",
+     "switch_on",
+     "enable",
+     "start",
+     "stop",
+     "disable",
+     "idle_exit",
+     "switch_off",
+     "install",
+     "disable",
+     "install",
+     "stop",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "stop",
+     "install",
+     "switch_off",
+     "idle_exit",
+     "disable",
+     "stop",
+     "stop",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "idle_exit",
+     "start",
+     "stop",
+     "crash",
+     "idle_exit",
+     "start",
+     "start",
+     "crash",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "idle_exit",
+     "enable",
+     "crash",
+     "start",
+     "idle_exit",
+     "uninstall",
+     "switch_on",
+     "start",
+     "crash",
+     "uninstall",
+     "idle_exit",
+     "switch_on",
+     "stop",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "install",
+     "start",
+     "install",
+     "crash",
+     "start",
+     "crash",
+     "enable",
+     "install",
+     "stop",
+     "enable",
+     "idle_exit",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "uninstall",
+     "uninstall",
+     "install",
+     "install",
+     "switch_on",
+     "idle_exit",
+     "stop",
+     "install",
+     "uninstall",
+     "switch_off",
+     "switch_off",
+     "enable",
+     "install",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "disable",
+     "uninstall",
+     "uninstall",
+     "crash",
+     "start",
+     "install",
+     "install",
+     "enable",
+     "crash",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "uninstall",
+     "disable",
+     "switch_off",
+     "enable",
+     "start",
+     "uninstall",
+     "install",
+     "switch_on",
+     "disable",
+     "disable",
+     "start",
+     "crash",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "disable",
+     "crash",
+     "install",
+     "install",
+     "start",
+     "uninstall",
+     "uninstall",
+     "switch_off",
+     "start",
+     "enable",
+     "crash",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "switch_off",
+     "enable",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "switch_on",
+     "install",
+     "disable",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "enable",
+     "switch_on",
+     "switch_off",
+     "stop",
+     "enable",
+     "stop",
+     "install",
+     "install",
+     "crash",
+     "idle_exit",
+     "crash",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "install",
+     "idle_exit",
+     "install",
+     "switch_off",
+     "enable",
+     "install",
+     "disable",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "switch_on",
+     "disable",
+     "install",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "enable",
+     "uninstall",
+     "enable",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "install",
+     "switch_off",
+     "idle_exit",
+     "stop",
+     "uninstall",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "uninstall",
+     "enable",
+     "enable",
+     "disable",
+     "idle_exit",
+     "start",
+     "stop",
+     "start",
+     "enable",
+     "enable",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "switch_off",
+     "install",
+     "stop",
+     "idle_exit",
+     "install",
+     "enable",
+     "enable",
+     "crash",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": []
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "enable",
+     "install",
+     "start",
+     "disable",
+     "enable",
+     "stop",
+     "enable",
+     "idle_exit",
+     "crash",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "idle_exit",
+     "disable",
+     "stop",
+     "install",
+     "stop",
+     "disable",
+     "crash",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "switch_on",
+     "switch_off",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "disable",
+     "stop",
+     "switch_off",
+     "uninstall",
+     "start",
+     "enable",
+     "idle_exit",
+     "enable",
+     "crash",
+     "enable",
+     "enable",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": []
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "disable",
+     "stop",
+     "install",
+     "uninstall",
+     "idle_exit",
+     "stop",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "install",
+     "start",
+     "switch_on",
+     "start",
+     "install",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": []
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "disable",
+     "crash",
+     "switch_off",
+     "switch_on",
+     "disable",
+     "crash",
+     "idle_exit",
+     "stop",
+     "stop",
+     "uninstall",
+     "switch_off",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "uninstall",
+     "start",
+     "disable",
+     "switch_on",
+     "crash",
+     "crash",
+     "switch_on",
+     "switch_on",
+     "disable",
+     "uninstall",
+     "install",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "start",
+     "switch_on",
+     "start",
+     "uninstall",
+     "enable",
+     "enable",
+     "enable",
+     "switch_on",
+     "switch_on",
+     "uninstall",
+     "uninstall",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "enable",
+     "switch_on",
+     "start",
+     "stop",
+     "crash",
+     "install",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "idle_exit",
+     "switch_off",
+     "install",
+     "switch_on",
+     "switch_off",
+     "crash",
+     "switch_off",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "enable",
+     "start",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "crash",
+     "start",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "install",
+     "idle_exit",
+     "install",
+     "switch_off",
+     "idle_exit",
+     "enable",
+     "install",
+     "start",
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "idle_exit",
+     "start",
+     "install",
+     "install",
+     "disable",
+     "crash",
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "switch_on",
+     "switch_off",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "enable",
+     "disable",
+     "stop",
+     "enable",
+     "install",
+     "stop",
+     "crash",
+     "enable",
+     "switch_on",
+     "crash",
+     "install",
+     "enable",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": []
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "disable",
+     "install",
+     "switch_on",
+     "enable",
+     "enable",
+     "start",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "disable",
+     "install",
+     "start",
+     "crash",
+     "enable",
+     "start",
+     "enable",
+     "enable",
+     "crash",
+     "enable",
+     "switch_on",
+     "crash",
+     "switch_off",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "stop",
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "stop",
+     "crash",
+     "enable",
+     "install",
+     "idle_exit",
+     "uninstall",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "stop",
+     "switch_on",
+     "switch_off",
+     "uninstall",
+     "crash",
+     "idle_exit",
+     "enable",
+     "stop",
+     "install",
+     "stop",
+     "enable",
+     "enable",
+     "install",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "install",
+     "enable",
+     "switch_off",
+     "idle_exit",
+     "install",
+     "enable",
+     "enable",
+     "install",
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "uninstall",
+     "enable",
+     "idle_exit",
+     "switch_on",
+     "start",
+     "start",
+     "idle_exit",
+     "enable",
+     "switch_off",
+     "idle_exit",
+     "switch_off",
+     "install",
+     "start",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "idle_exit",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "switch_off",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "disable",
+     "switch_on",
+     "install",
+     "disable",
+     "switch_off",
+     "uninstall",
+     "install",
+     "install",
+     "idle_exit",
+     "enable",
+     "enable",
+     "enable",
+     "switch_off",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "crash",
+     "enable",
+     "crash",
+     "enable",
+     "enable",
+     "switch_off",
+     "install",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "install",
+     "enable",
+     "start",
+     "crash",
+     "idle_exit",
+     "switch_on",
+     "switch_on",
+     "start",
+     "install",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": true,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "switch_off",
+     "enable",
+     "idle_exit",
+     "uninstall",
+     "enable",
+     "enable",
+     "uninstall",
+     "switch_off",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "enable",
+     "stop",
+     "enable",
+     "switch_off",
+     "install",
+     "disable",
+     "disable",
+     "idle_exit",
+     "start",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "install",
+     "enable",
+     "enable",
+     "start",
+     "enable",
+     "install",
+     "switch_on",
+     "stop",
+     "switch_on",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "stop",
+     "switch_off",
+     "install",
+     "start",
+     "install",
+     "install",
+     "start",
+     "crash",
+     "uninstall",
+     "install",
+     "enable",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "uninstall",
+     "install",
+     "crash",
+     "enable",
+     "disable",
+     "stop",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "switch_on",
+     "crash",
+     "start",
+     "start",
+     "start",
+     "disable",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "disable",
+     "switch_off",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "uninstall",
+     "stop",
+     "enable",
+     "switch_off",
+     "switch_off",
+     "disable",
+     "install",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "uninstall",
+     "start",
+     "install",
+     "crash",
+     "crash",
+     "start",
+     "enable",
+     "install",
+     "disable",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "stop",
+     "enable",
+     "uninstall",
+     "install",
+     "enable",
+     "enable",
+     "uninstall",
+     "enable",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "switch_off",
+     "switch_on",
+     "uninstall",
+     "switch_off",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": []
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "switch_on",
+     "switch_off",
+     "install",
+     "switch_off",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "enable",
+     "start",
+     "crash",
+     "disable",
+     "switch_off",
+     "stop",
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "start",
+     "start",
+     "switch_off",
+     "stop",
+     "install",
+     "uninstall",
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "disable",
+     "start",
+     "start",
+     "switch_on",
+     "switch_off",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "enable",
+     "uninstall",
+     "install",
+     "start",
+     "disable",
+     "start",
+     "enable",
+     "uninstall",
+     "start",
+     "start",
+     "enable",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "enable",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "switch_on",
+     "stop",
+     "start",
+     "enable",
+     "start",
+     "crash",
+     "install",
+     "uninstall",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "switch_on",
+     "disable",
+     "install",
+     "enable",
+     "switch_on",
+     "install",
+     "enable",
+     "enable",
+     "switch_on",
+     "start",
+     "start",
+     "install",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": true,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "enable",
+     "switch_on",
+     "stop",
+     "install",
+     "install",
+     "start",
+     "install",
+     "disable",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": []
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "install",
+     "disable",
+     "idle_exit",
+     "crash",
+     "install",
+     "stop",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "disable",
+     "disable",
+     "start",
+     "disable",
+     "crash",
+     "start",
+     "idle_exit",
+     "crash",
+     "enable",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "switch_off",
+     "enable",
+     "disable",
+     "start",
+     "uninstall",
+     "uninstall",
+     "enable",
+     "disable",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "switch_on",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "start",
+     "stop",
+     "start",
+     "install",
+     "install",
+     "enable",
+     "start",
+     "start",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": true,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "install",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "start",
+     "start",
+     "crash",
+     "install",
+     "switch_off",
+     "install",
+     "install",
+     "switch_on",
+     "switch_off",
+     "disable",
+     "enable",
+     "stop",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "idle_exit",
+     "uninstall",
+     "enable",
+     "crash",
+     "crash",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "disable",
+     "enable",
+     "crash",
+     "idle_exit",
+     "install",
+     "enable",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "disable",
+     "switch_on",
+     "install",
+     "install",
+     "disable",
+     "stop",
+     "switch_off",
+     "start",
+     "crash",
+     "start",
+     "crash",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "idle_exit",
+     "idle_exit",
+     "switch_on",
+     "idle_exit",
+     "switch_on",
+     "disable",
+     "stop",
+     "enable",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "stop",
+     "stop",
+     "crash",
+     "switch_off",
+     "stop",
+     "install",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "enable",
+     "start",
+     "uninstall",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "enable",
+     "stop",
+     "idle_exit",
+     "disable",
+     "switch_off",
+     "install",
+     "install",
+     "uninstall",
+     "disable",
+     "crash",
+     "install",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "enable",
+     "switch_off",
+     "idle_exit",
+     "enable",
+     "switch_on",
+     "disable",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "switch_on",
+     "stop",
+     "disable",
+     "disable",
+     "install",
+     "enable",
+     "install",
+     "switch_off",
+     "enable",
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "enable",
+     "crash",
+     "start",
+     "switch_on",
+     "uninstall",
+     "disable",
+     "disable",
+     "start",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "install",
+     "enable",
+     "disable",
+     "enable",
+     "enable",
+     "install",
+     "crash",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "disable",
+     "install",
+     "crash",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "stop",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "disable",
+     "switch_on",
+     "install",
+     "enable",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "enable",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "idle_exit",
+     "disable",
+     "install",
+     "install",
+     "stop",
+     "switch_off",
+     "switch_on",
+     "crash",
+     "install",
+     "start",
+     "start",
+     "install",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "install",
+     "crash",
+     "idle_exit",
+     "switch_on",
+     "switch_off",
+     "switch_on",
+     "crash",
+     "stop",
+     "install",
+     "crash",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "enable",
+     "disable",
+     "install",
+     "install",
+     "install",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "switch_on",
+     "uninstall",
+     "switch_off",
+     "uninstall",
+     "crash",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "switch_off",
+     "install",
+     "switch_on",
+     "crash",
+     "install",
+     "switch_off",
+     "start",
+     "crash",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "start",
+     "stop",
+     "enable",
+     "crash",
+     "crash",
+     "start",
+     "uninstall",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "switch_off",
+     "stop",
+     "install",
+     "install",
+     "idle_exit",
+     "switch_off",
+     "switch_on",
+     "uninstall",
+     "crash",
+     "switch_off",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "start",
+     "enable",
+     "crash",
+     "disable",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "install",
+     "stop",
+     "enable",
+     "install",
+     "enable",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "install",
+     "install",
+     "install",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "crash",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "crash",
+     "install",
+     "switch_on",
+     "install",
+     "crash",
+     "install",
+     "stop",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "stop",
+     "uninstall",
+     "install",
+     "enable",
+     "crash",
+     "uninstall",
+     "uninstall",
+     "start",
+     "install",
+     "enable",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "uninstall",
+     "enable",
+     "start",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "disable",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "install",
+     "switch_on",
+     "stop",
+     "install",
+     "start",
+     "install",
+     "crash",
+     "install",
+     "start",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "uninstall",
+     "switch_off",
+     "idle_exit",
+     "install",
+     "enable",
+     "switch_off",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "crash",
+     "crash",
+     "crash",
+     "switch_on",
+     "enable",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "crash",
+     "enable",
+     "stop",
+     "uninstall",
+     "disable",
+     "switch_off",
+     "uninstall",
+     "disable",
+     "disable",
+     "switch_off",
+     "uninstall",
+     "switch_off",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "install",
+     "enable",
+     "idle_exit",
+     "switch_off",
+     "crash",
+     "uninstall",
+     "switch_off",
+     "install",
+     "disable",
+     "stop",
+     "install",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "uninstall",
+     "stop",
+     "disable",
+     "stop",
+     "install",
+     "stop",
+     "stop",
+     "enable",
+     "crash",
+     "switch_on",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "enable",
+     "switch_on",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "enable",
+     "uninstall",
+     "crash",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "switch_on",
+     "switch_off",
+     "switch_off",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "enable",
+     "install",
+     "enable",
+     "install",
+     "enable",
+     "enable",
+     "switch_off",
+     "switch_on",
+     "switch_on",
+     "start",
+     "enable",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "switch_off",
+     "idle_exit",
+     "stop",
+     "install",
+     "enable",
+     "enable",
+     "crash",
+     "enable",
+     "enable",
+     "install",
+     "install",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "uninstall",
+     "uninstall",
+     "enable",
+     "uninstall",
+     "enable",
+     "uninstall",
+     "enable",
+     "start",
+     "stop",
+     "install",
+     "start",
+     "disable",
+     "enable",
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "crash",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "install",
+     "idle_exit",
+     "install",
+     "install",
+     "disable",
+     "switch_on",
+     "stop",
+     "switch_on",
+     "uninstall",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "idle_exit",
+     "enable",
+     "idle_exit",
+     "switch_on",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "install",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "uninstall",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "start",
+     "enable",
+     "install",
+     "disable",
+     "crash",
+     "crash",
+     "enable",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": true,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "install",
+     "idle_exit",
+     "install",
+     "stop",
+     "enable",
+     "switch_on",
+     "idle_exit",
+     "install",
+     "disable",
+     "enable",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "idle_exit",
+     "idle_exit",
+     "install",
+     "stop",
+     "uninstall",
+     "enable",
+     "uninstall",
+     "crash",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "disable",
+     "install",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "disable",
+     "switch_off",
+     "disable",
+     "start",
+     "enable",
+     "switch_off",
+     "start",
+     "uninstall",
+     "uninstall",
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "stop",
+     "idle_exit",
+     "switch_on",
+     "install",
+     "install",
+     "disable",
+     "uninstall",
+     "crash",
+     "crash",
+     "idle_exit",
+     "install",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "switch_off",
+     "enable",
+     "install",
+     "stop",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "stop",
+     "crash",
+     "uninstall",
+     "install",
+     "disable",
+     "disable",
+     "start",
+     "switch_on",
+     "switch_on",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "uninstall",
+     "install",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "stop",
+     "install",
+     "start",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "idle_exit",
+     "enable",
+     "install",
+     "switch_on",
+     "crash",
+     "start",
+     "stop",
+     "idle_exit",
+     "install",
+     "disable",
+     "idle_exit",
+     "install",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "idle_exit",
+     "crash",
+     "switch_on",
+     "switch_on",
+     "start",
+     "enable",
+     "install",
+     "switch_on",
+     "install",
+     "start",
+     "disable",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "switch_on",
+     "enable",
+     "install",
+     "disable",
+     "enable",
+     "enable",
+     "start",
+     "enable",
+     "install",
+     "uninstall",
+     "install",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "uninstall",
+     "install",
+     "start",
+     "install",
+     "install",
+     "switch_off",
+     "enable",
+     "switch_on",
+     "disable",
+     "disable",
+     "uninstall",
+     "install",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "install",
+     "start",
+     "start",
+     "stop",
+     "disable",
+     "enable",
+     "install",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "switch_off",
+     "install",
+     "install",
+     "install",
+     "uninstall",
+     "install",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "uninstall",
+     "start",
+     "stop",
+     "uninstall",
+     "install",
+     "stop",
+     "switch_on",
+     "disable",
+     "disable",
+     "install",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "enable",
+     "stop",
+     "stop",
+     "enable",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "uninstall",
+     "crash",
+     "disable",
+     "install",
+     "stop",
+     "start",
+     "uninstall",
+     "stop",
+     "enable",
+     "uninstall",
+     "enable",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "crash",
+     "stop",
+     "idle_exit",
+     "start",
+     "install",
+     "crash",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "enable",
+     "switch_off",
+     "enable",
+     "crash",
+     "enable",
+     "install",
+     "install",
+     "switch_off",
+     "install",
+     "enable",
+     "switch_off",
+     "switch_off",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "enable",
+     "install",
+     "idle_exit",
+     "stop",
+     "idle_exit",
+     "start",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": true,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "switch_on",
+     "stop",
+     "idle_exit",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": []
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "uninstall",
+     "start",
+     "install",
+     "install",
+     "enable",
+     "install",
+     "enable",
+     "stop",
+     "switch_on",
+     "stop",
+     "install",
+     "install",
+     "uninstall",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "disable",
+     "stop",
+     "crash",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "disable",
+     "enable",
+     "switch_off",
+     "disable",
+     "enable",
+     "enable",
+     "switch_on",
+     "switch_off",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "switch_off",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": []
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": []
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "enable",
+     "crash",
+     "switch_on",
+     "install",
+     "crash",
+     "enable",
+     "crash",
+     "crash",
+     "switch_off",
+     "enable",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "switch_on",
+     "stop",
+     "switch_on",
+     "switch_on",
+     "stop",
+     "crash",
+     "uninstall",
+     "switch_on",
+     "crash",
+     "idle_exit",
+     "idle_exit",
+     "idle_exit",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "enable",
+     "disable",
+     "enable",
+     "install",
+     "switch_on",
+     "disable",
+     "install",
+     "switch_on",
+     "switch_on",
+     "stop",
+     "enable",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "switch_off",
+     "idle_exit",
+     "enable",
+     "install",
+     "crash",
+     "install",
+     "uninstall",
+     "install",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "install",
+     "crash",
+     "uninstall",
+     "uninstall",
+     "idle_exit",
+     "idle_exit",
+     "switch_on",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "idle_exit",
+     "start",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "enable",
+     "install",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "enable",
+     "switch_on",
+     "stop",
+     "install",
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "enable",
+     "start",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "switch_off",
+     "enable",
+     "enable",
+     "stop",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "enable",
+     "start",
+     "install",
+     "idle_exit",
+     "switch_off",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "enable",
+     "uninstall",
+     "enable",
+     "crash",
+     "start",
+     "disable",
+     "crash",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "install",
+     "switch_off",
+     "enable",
+     "stop",
+     "install",
+     "enable",
+     "enable",
+     "idle_exit",
+     "start",
+     "start",
+     "uninstall",
+     "install",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "switch_off",
+     "install",
+     "stop",
+     "switch_off",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "install",
+     "crash",
+     "uninstall",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "stop",
+     "idle_exit",
+     "switch_on",
+     "stop",
+     "enable",
+     "switch_off",
+     "crash",
+     "crash",
+     "switch_off",
+     "install",
+     "switch_on",
+     "switch_off",
+     "disable",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "disable",
+     "uninstall",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "install",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "stop",
+     "crash",
+     "switch_on",
+     "install",
+     "uninstall",
+     "enable",
+     "install",
+     "idle_exit",
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "enable",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "switch_off",
+     "install",
+     "crash",
+     "idle_exit",
+     "disable",
+     "stop",
+     "idle_exit",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "install",
+     "enable",
+     "start",
+     "install",
+     "crash",
+     "switch_on",
+     "start",
+     "idle_exit",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": []
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "enable",
+     "crash",
+     "enable",
+     "enable",
+     "idle_exit",
+     "disable",
+     "enable",
+     "stop",
+     "uninstall",
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "uninstall",
+     "start",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "install",
+     "install",
+     "idle_exit",
+     "uninstall",
+     "install",
+     "idle_exit",
+     "start",
+     "enable",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "stop",
+     "stop",
+     "enable",
+     "uninstall",
+     "idle_exit",
+     "switch_on",
+     "stop",
+     "enable",
+     "start",
+     "idle_exit",
+     "install",
+     "uninstall",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "start",
+     "start",
+     "switch_on",
+     "enable",
+     "stop",
+     "crash",
+     "disable",
+     "install",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "stop",
+     "install",
+     "disable",
+     "idle_exit",
+     "start",
+     "switch_off",
+     "install",
+     "start",
+     "enable",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "enable",
+     "start",
+     "switch_off",
+     "uninstall",
+     "start",
+     "stop",
+     "switch_off",
+     "stop",
+     "enable",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "switch_on",
+     "switch_on",
+     "crash",
+     "stop",
+     "switch_on",
+     "stop",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "enable",
+     "enable",
+     "start",
+     "switch_on",
+     "switch_off",
+     "idle_exit",
+     "install",
+     "disable",
+     "idle_exit",
+     "install",
+     "switch_off",
+     "uninstall",
+     "enable",
+     "disable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "enable",
+     "enable",
+     "crash",
+     "idle_exit",
+     "idle_exit",
+     "switch_on",
+     "crash",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "switch_on",
+     "install",
+     "install",
+     "start",
+     "enable",
+     "uninstall",
+     "start",
+     "start",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "start",
+     "install",
+     "install",
+     "switch_off",
+     "install",
+     "crash",
+     "switch_on",
+     "switch_on",
+     "enable",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "switch_on",
+     "crash",
+     "idle_exit",
+     "idle_exit",
+     "disable",
+     "install",
+     "uninstall",
+     "uninstall",
+     "stop",
+     "uninstall",
+     "enable",
+     "stop",
+     "install",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "idle_exit",
+     "install",
+     "disable",
+     "disable",
+     "enable",
+     "enable",
+     "install",
+     "switch_on",
+     "switch_off",
+     "enable",
+     "switch_on",
+     "crash",
+     "enable",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "uninstall",
+     "install",
+     "switch_on",
+     "install",
+     "crash",
+     "start",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "enable",
+     "crash",
+     "switch_on",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "stop",
+     "uninstall",
+     "disable",
+     "enable",
+     "enable",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "switch_on",
+     "enable",
+     "install",
+     "stop",
+     "disable",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "enable",
+     "disable",
+     "enable",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "idle_exit",
+     "idle_exit",
+     "stop",
+     "switch_on",
+     "switch_off",
+     "switch_on",
+     "stop",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "install",
+     "start",
+     "uninstall",
+     "uninstall",
+     "enable",
+     "idle_exit",
+     "start",
+     "enable",
+     "disable",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "switch_on",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": []
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "switch_on",
+     "start",
+     "idle_exit",
+     "idle_exit",
+     "disable",
+     "idle_exit",
+     "install",
+     "disable",
+     "enable",
+     "stop",
+     "enable",
+     "stop",
+     "stop",
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "start",
+     "crash",
+     "install",
+     "install",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "uninstall",
+     "crash",
+     "idle_exit",
+     "install",
+     "install",
+     "crash",
+     "enable",
+     "stop",
+     "stop",
+     "switch_on",
+     "install",
+     "crash",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "install",
+     "start",
+     "switch_on",
+     "install",
+     "disable",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "start",
+     "enable",
+     "idle_exit",
+     "start",
+     "install",
+     "enable",
+     "switch_off",
+     "install",
+     "uninstall",
+     "disable",
+     "switch_off",
+     "idle_exit"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "switch_off",
+     "start",
+     "uninstall",
+     "enable",
+     "enable",
+     "install",
+     "idle_exit",
+     "switch_off",
+     "uninstall",
+     "uninstall"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "uninstall",
+     "switch_on",
+     "crash",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "idle_exit",
+     "disable",
+     "install",
+     "install",
+     "install",
+     "idle_exit",
+     "start",
+     "switch_on",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "uninstall",
+     "uninstall",
+     "enable",
+     "enable",
+     "disable",
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "idle_exit",
+     "install",
+     "uninstall",
+     "enable",
+     "crash",
+     "switch_off",
+     "enable",
+     "enable",
+     "install",
+     "enable",
+     "switch_off",
+     "start"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "start",
+     "enable",
+     "enable",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_on",
+     "enable",
+     "uninstall",
+     "stop",
+     "install",
+     "disable",
+     "switch_on"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "crash",
+     "uninstall",
+     "enable",
+     "start",
+     "switch_off",
+     "idle_exit",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "switch_off",
+     "disable",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "install",
+     "stop",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "idle_exit",
+     "install",
+     "idle_exit",
+     "enable",
+     "install",
+     "crash",
+     "start",
+     "start",
+     "switch_on",
+     "enable",
+     "switch_on",
+     "switch_off",
+     "idle_exit",
+     "install",
+     "enable"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "active",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "disable",
+     "start",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "install",
+     "idle_exit",
+     "stop",
+     "idle_exit",
+     "switch_off",
+     "install",
+     "disable",
+     "switch_on",
+     "crash",
+     "switch_off"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "enable",
+     "uninstall",
+     "start",
+     "enable",
+     "enable",
+     "enable",
+     "idle_exit",
+     "install"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "inactive",
+    "off": false
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "stop",
+     "install",
+     "crash",
+     "uninstall",
+     "switch_off",
+     "start",
+     "stop",
+     "stop"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": true
+   }
+  },
+  {
+   "input": {
+    "events": [
+     "crash",
+     "idle_exit",
+     "enable",
+     "start",
+     "enable",
+     "crash",
+     "switch_on",
+     "disable",
+     "crash"
+    ]
+   },
+   "expected": {
+    "running": false,
+    "phase": "not_installed",
+    "off": false
+   }
   }
  ],
  "spec_sha256": "e592893321a58cbd433d802ab5b5bf57721ee9387b1a90ac5919950d183ac01a"

@@ -167,6 +167,19 @@ class Soak:
             self.done["safe mode"] += 1
             api.safe_mode("leave")
 
+    def replay(self) -> None:
+        """Every recorded step of the cache is one the model allows: nothing was served that had not been checked."""
+        from av_driver.core import trace
+
+        record = self.base / "trace.jsonl"
+        if not record.is_file():
+            return  # an installed Driver does not record; a source checkout does
+        with open(record, encoding="utf-8") as lines:
+            broken = trace.check(lines)
+        if broken:
+            self.fail(f"the record breaks the serving rule: {broken[:3]}")
+        self.done["traced steps"] += sum(1 for _ in open(record, encoding="utf-8"))
+
     # -- the run --------------------------------------------------------------------------------------------------
 
     def run(self, minutes: float, say=print) -> dict:
@@ -193,6 +206,7 @@ class Soak:
         if leftovers:
             self.fail(f"partial files were left over: {leftovers[:5]}")
         self.w.av(self.repo, "fsck")
+        self.replay()
         return {"actions": dict(self.done), "minutes": minutes}
 
 
@@ -205,18 +219,20 @@ def main(argv: list[str] | None = None) -> int:
     seed = args.seed if args.seed is not None else random.SystemRandom().randrange(1 << 31)
     print(f"seed {seed}", flush=True)
     base = Path(tempfile.mkdtemp(prefix="av-soak-"))
-    before = os.environ.get("AV_DRIVER_HOME")
+    before = {name: os.environ.get(name) for name in ("AV_DRIVER_HOME", "AV_DRIVER_TRACE")}
     os.environ["AV_DRIVER_HOME"] = str(base / "home" / "driver")
+    os.environ["AV_DRIVER_TRACE"] = str(base / "trace.jsonl")  # what the cache did, replayed against the proven rule
     try:
         result = Soak(base, seed).run(args.minutes, say=lambda text: print(text, flush=True))
     except BaseException:
         print(f"FAILED with seed {seed}; the scratch folder is kept: {base}", file=sys.stderr)
         raise
     finally:
-        if before is None:
-            del os.environ["AV_DRIVER_HOME"]
-        else:
-            os.environ["AV_DRIVER_HOME"] = before
+        for name, value in before.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
     print(json.dumps(result))
     if args.json:
         args.json.write_text(json.dumps({**result, "seed": seed}), encoding="utf-8")

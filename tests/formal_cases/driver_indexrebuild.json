@@ -45713,6 +45713,16936 @@
     "usable": true,
     "rebuild": []
    }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      64,
+      true
+     ],
+     [
+      4,
+      64,
+      false
+     ],
+     [
+      5,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      63,
+      true
+     ],
+     [
+      5,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      64,
+      true
+     ],
+     [
+      5,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      63,
+      false
+     ],
+     [
+      5,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      64,
+      false
+     ],
+     [
+      5,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      62,
+      false
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      64,
+      true
+     ],
+     [
+      5,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      64,
+      true
+     ],
+     [
+      4,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      62,
+      false
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      62,
+      false
+     ],
+     [
+      5,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": [
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      63,
+      true
+     ],
+     [
+      4,
+      64,
+      true
+     ],
+     [
+      5,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      63,
+      true
+     ],
+     [
+      4,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      63,
+      true
+     ],
+     [
+      5,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     5
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      64,
+      true
+     ],
+     [
+      4,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      63,
+      true
+     ],
+     [
+      4,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      64,
+      true
+     ],
+     [
+      5,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     2,
+     4,
+     5
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      63,
+      false
+     ],
+     [
+      5,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      63,
+      true
+     ],
+     [
+      4,
+      64,
+      true
+     ],
+     [
+      5,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1,
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      63,
+      false
+     ],
+     [
+      5,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2,
+     5
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      64,
+      true
+     ],
+     [
+      4,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      64,
+      true
+     ],
+     [
+      4,
+      62,
+      false
+     ],
+     [
+      5,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      64,
+      true
+     ],
+     [
+      4,
+      63,
+      true
+     ],
+     [
+      5,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      64,
+      true
+     ],
+     [
+      4,
+      64,
+      true
+     ],
+     [
+      5,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      62,
+      false
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      63,
+      true
+     ],
+     [
+      5,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      63,
+      true
+     ],
+     [
+      4,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      64,
+      false
+     ],
+     [
+      5,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      63,
+      true
+     ],
+     [
+      5,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      63,
+      false
+     ],
+     [
+      5,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      64,
+      true
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1,
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      63,
+      true
+     ],
+     [
+      4,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      64,
+      true
+     ],
+     [
+      4,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      64,
+      true
+     ],
+     [
+      4,
+      62,
+      true
+     ],
+     [
+      5,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     3,
+     5
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      63,
+      false
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      63,
+      true
+     ],
+     [
+      4,
+      62,
+      false
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      62,
+      true
+     ],
+     [
+      5,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      62,
+      true
+     ],
+     [
+      5,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      62,
+      false
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      63,
+      true
+     ],
+     [
+      4,
+      62,
+      false
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      63,
+      true
+     ],
+     [
+      5,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     1,
+     5
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      63,
+      true
+     ],
+     [
+      4,
+      63,
+      false
+     ],
+     [
+      5,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      63,
+      true
+     ],
+     [
+      5,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      62,
+      false
+     ],
+     [
+      5,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      63,
+      true
+     ],
+     [
+      4,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      63,
+      true
+     ],
+     [
+      4,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      62,
+      true
+     ],
+     [
+      5,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1,
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      63,
+      true
+     ],
+     [
+      4,
+      62,
+      false
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      62,
+      false
+     ],
+     [
+      5,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      63,
+      true
+     ],
+     [
+      5,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      63,
+      false
+     ],
+     [
+      5,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     5
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      63,
+      true
+     ],
+     [
+      4,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      63,
+      true
+     ],
+     [
+      4,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      64,
+      true
+     ],
+     [
+      4,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      62,
+      true
+     ],
+     [
+      5,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      63,
+      false
+     ],
+     [
+      5,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      64,
+      true
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      64,
+      true
+     ],
+     [
+      4,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      64,
+      true
+     ],
+     [
+      4,
+      63,
+      false
+     ],
+     [
+      5,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      63,
+      true
+     ],
+     [
+      4,
+      64,
+      false
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      64,
+      false
+     ],
+     [
+      5,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      64,
+      true
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      62,
+      true
+     ],
+     [
+      5,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     5
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      62,
+      true
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      64,
+      false
+     ],
+     [
+      5,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      63,
+      true
+     ],
+     [
+      4,
+      63,
+      false
+     ],
+     [
+      5,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      64,
+      true
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      64,
+      true
+     ],
+     [
+      4,
+      64,
+      false
+     ],
+     [
+      5,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      63,
+      true
+     ],
+     [
+      4,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      63,
+      true
+     ],
+     [
+      4,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      62,
+      true
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      64,
+      false
+     ],
+     [
+      5,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      64,
+      false
+     ],
+     [
+      5,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      64,
+      true
+     ],
+     [
+      4,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      62,
+      true
+     ],
+     [
+      5,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      63,
+      true
+     ],
+     [
+      5,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      62,
+      true
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      63,
+      false
+     ],
+     [
+      5,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     2,
+     5
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      63,
+      false
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      64,
+      true
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      62,
+      true
+     ],
+     [
+      5,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      64,
+      false
+     ],
+     [
+      5,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      63,
+      true
+     ],
+     [
+      5,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      63,
+      false
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      62,
+      true
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      64,
+      true
+     ],
+     [
+      4,
+      64,
+      false
+     ],
+     [
+      5,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     3,
+     5
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      63,
+      true
+     ],
+     [
+      5,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     5
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      64,
+      true
+     ],
+     [
+      4,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      63,
+      true
+     ],
+     [
+      4,
+      64,
+      false
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      64,
+      true
+     ],
+     [
+      5,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     4,
+     5
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      63,
+      true
+     ],
+     [
+      5,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": [
+     5
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      62,
+      false
+     ],
+     [
+      5,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": true,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      63,
+      false
+     ],
+     [
+      5,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2,
+     5
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      63,
+      false
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      62,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      64,
+      true
+     ],
+     [
+      4,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     3
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      63,
+      true
+     ],
+     [
+      2,
+      62,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      62,
+      false
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": true,
+    "files": []
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      64,
+      false
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      64,
+      false
+     ],
+     [
+      4,
+      62,
+      true
+     ],
+     [
+      5,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 65,
+    "is_file": false,
+    "intact": true,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      false
+     ],
+     [
+      1,
+      64,
+      false
+     ],
+     [
+      2,
+      64,
+      true
+     ],
+     [
+      3,
+      63,
+      false
+     ],
+     [
+      4,
+      64,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     2
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      64,
+      true
+     ],
+     [
+      1,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     0
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": false,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      62,
+      false
+     ],
+     [
+      2,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      63,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 62,
+    "is_file": true,
+    "intact": true,
+    "files": [
+     [
+      0,
+      63,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      63,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": []
+   }
+  },
+  {
+   "input": {
+    "len": 63,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      63,
+      false
+     ],
+     [
+      1,
+      64,
+      true
+     ],
+     [
+      2,
+      63,
+      true
+     ],
+     [
+      3,
+      62,
+      false
+     ],
+     [
+      4,
+      62,
+      false
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     1
+    ]
+   }
+  },
+  {
+   "input": {
+    "len": 64,
+    "is_file": true,
+    "intact": false,
+    "files": [
+     [
+      0,
+      62,
+      true
+     ],
+     [
+      1,
+      62,
+      true
+     ],
+     [
+      2,
+      64,
+      false
+     ],
+     [
+      3,
+      62,
+      true
+     ],
+     [
+      4,
+      64,
+      true
+     ]
+    ]
+   },
+   "expected": {
+    "usable": false,
+    "rebuild": [
+     4
+    ]
+   }
   }
  ],
  "spec_sha256": "ad6f514d6646f6e6e5192b593ab220c1d47158d2bcc9266564181d84b030bcbd"
