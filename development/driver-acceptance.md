@@ -16,8 +16,8 @@ they start with another folder. "Partly" names what is not proven.
 | Cache | `cache/test_store.py`, `cache/test_concurrency.py`, `core/test_isolation.py`, `security/test_two_users.py` | Passes on Windows and Linux; a second Linux user is refused |
 | I/O bounds | `io/test_engine_property.py`, Lean `DriverScheduler` | Passes |
 | Remote access | `io/test_transfers_aio.py`, `lake/test_http.py` | Passes against the fault server |
-| Security | `core/test_access.py`, `security/test_damaged_state.py`, `filesystem/test_naming.py`, fuzz targets in `fuzz/targets.py` | Partly: cross-user and kernel paths are tested in VMs or not at all |
+| Security | One file per threat in `security/` (paths, links, traversal, hostile metadata, expired rights, cache isolation, two users, mount races, interrupted writes, corrupt objects, IPC, privileges, damaged state), `core/test_access.py`, fuzz targets in `fuzz/targets.py` | Passes on Windows and Linux; kernel paths are tested in test machines |
 | Concurrency | `cache/test_concurrent_index.py`, `filesystem/test_manager.py`, Lean `DriverConcurrent` | Passes |
-| Recovery | `lake/test_lake_kill.py`, `writeback/test_kill.py`, soak kill action | Partly: system shutdown and logoff are not tested |
+| Recovery | `lake/test_lake_kill.py`, `writeback/test_kill.py`, soak kill action, `filesystem/test_linux_mount.py` (the shutdown signal) | Partly: a real Windows logoff is not tested; it ends the runtime like the kill test does |
 | Performance | `av driver benchmark`, `performance/test_benchmark.py`, `BENCHMARKS-driver.md` | Measured; the Windows mount goal of 50% of local speed is not reached |
 | Cross-platform | CI `driver-linux`, `driver-windows`, `driver-arm`, `driver-macos` | Partly: macOS has not passed |

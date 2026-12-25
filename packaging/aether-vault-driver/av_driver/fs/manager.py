@@ -216,6 +216,7 @@ class MountManager:
         self._adapter, self._wait = adapter, wait
         self._lock = threading.Lock()
         self._mounted: dict[str, Mounted] = {}
+        self._claimed: list[tuple[str, str | None]] = []  # (folder, name) of mounts being made right now
         self._retired: dict[str, float] = {}  # counters of mounts that ended, so that no total ever goes down
         self.quiet = False
 
@@ -258,6 +259,19 @@ class MountManager:
             return len(self._mounted)
 
     def mount(self, spec: dict[str, Any]) -> dict[str, Any]:
+        """Claims the folder and name first: a mount takes a while, and a second request for either must not slip in."""
+        claim = (os.path.normcase(os.path.abspath(str(spec["path"]))), spec.get("name"))
+        with self._lock:
+            if any(claim[0] == path or (claim[1] and claim[1] == name) for path, name in self._claimed):
+                raise DriverError("name_conflict", f"{claim[1] or spec['path']} is already being mounted")
+            self._claimed.append(claim)
+        try:
+            return self._mount(spec)
+        finally:
+            with self._lock:
+                self._claimed.remove(claim)
+
+    def _mount(self, spec: dict[str, Any]) -> dict[str, Any]:
         if spec.get("source"):
             from av_driver.lake import mounting
 

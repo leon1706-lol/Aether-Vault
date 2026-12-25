@@ -13,6 +13,16 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 340. Two requests at once could mount one folder twice
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** A mount checked for a taken folder or name, then registered itself only when it was ready, so a second request in between passed the check.
+**Fix:** A mount claims its folder and name before it starts.
+**Verification:** `tests/driver/security/test_mount_races.py` (four requests at once, four unmounts at once).
+
+---
+
 ### 339. A shutdown or logoff killed the Driver without unmounting
 
 **Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
