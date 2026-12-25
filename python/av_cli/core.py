@@ -1812,6 +1812,7 @@ def _compute_stage_result(
 
         aether_core = _get_aether_core()
         kind = {".safetensors": "safetensors", ".gguf": "gguf"}.get(Path(rel_path).suffix.lower())
+        pending_layers = _start_layer_blocklists(repo_root, fpath) if kind == "safetensors" else {}
         if kind and "no-layer-split" not in attr_flags and aether_core:
             stage_layers = getattr(aether_core, f"stage_{kind}", None)
             split_layers = getattr(aether_core, f"split_and_hash_{kind}", None)
@@ -1920,7 +1921,7 @@ def _compute_stage_result(
 
         # The block hashes of a whole file are read in the pool while this thread hashes and copies the same bytes, so the list costs
         # almost no wall time.
-        pending_blocks = _start_blocklist(fpath, meta["size"]) if not layers and not chunks else None
+        pending_blocks = _start_blocklist(repo_root, fpath, meta["size"]) if not layers and not chunks else None
         if file_hash is None:
             file_hash = hash_file_safe(str(fpath))
 
@@ -1937,7 +1938,7 @@ def _compute_stage_result(
             with open(ptr_path, "w") as ptr_f:
                 ptr_f.write(ptr_content)
 
-        blocks = _attach_blocklists(repo_root, fpath, file_hash, meta["size"], layers, chunks, pending_blocks)
+        blocks = _attach_blocklists(repo_root, fpath, file_hash, meta["size"], layers, chunks, pending_blocks, pending_layers)
         split_desc = (
             f"{len(layers)} layers" if layers
             else (f"{len(chunks)} chunks" if chunks else "whole-file")
@@ -1961,11 +1962,11 @@ def _compute_stage_result(
     }
 
 
-def _start_blocklist(fpath: Path, size: int):
+def _start_blocklist(repo_root: Path, fpath: Path, size: int):
     """Starts hashing the blocks of a whole file on a helper thread, or returns None when it needs no list."""
     from . import blocklist
 
-    if not blocklist.wanted(size):
+    if not blocklist.wanted(size, load_config(repo_root).get("blocklists")):
         return None
     from concurrent.futures import ThreadPoolExecutor
 
@@ -1973,6 +1974,31 @@ def _start_blocklist(fpath: Path, size: int):
     future = pool.submit(blocklist.hash_region, fpath, 0, size)
     pool.shutdown(wait=False)
     return future
+
+
+def _start_layer_blocklists(repo_root: Path, fpath: Path) -> dict:
+    """For a safetensors file: {(offset, size): block hashes being computed} of every large tensor, so that they are read
+    while the layers are staged and not a second time afterwards. Empty when lists are off or the header does not read."""
+    from . import blocklist
+
+    try:
+        if not blocklist.wanted(fpath.stat().st_size, load_config(repo_root).get("blocklists")):
+            return {}
+        with open(fpath, "rb") as handle:
+            length = int.from_bytes(handle.read(8), "little")
+            if length > blocklist.MAX_HEADER:
+                return {}
+            header = json.loads(handle.read(length))
+        regions = [(8 + length + begin, end - begin) for name, info in header.items() if name != "__metadata__"
+                   for begin, end in [info["data_offsets"]]]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}
+    from concurrent.futures import ThreadPoolExecutor
+
+    pool = ThreadPoolExecutor(max_workers=1)
+    futures = {(at, size): pool.submit(blocklist.hash_region, fpath, at, size) for at, size in regions if size > blocklist.MIN_SIZE}
+    pool.shutdown(wait=False)
+    return futures
 
 
 def _publish_blocklist(repo_root: Path, fpath: Path, object_id: str, offset: int, size: int, hashes=None,
@@ -1991,27 +2017,29 @@ def _publish_blocklist(repo_root: Path, fpath: Path, object_id: str, offset: int
         return None
 
 
-def _attach_blocklists(repo_root: Path, fpath: Path, file_hash: str, size: int, layers: list, chunks: list, pending=None) -> str | None:
+def _attach_blocklists(repo_root: Path, fpath: Path, file_hash: str, size: int, layers: list, chunks: list, pending=None, pending_layers=None) -> str | None:
     """Gives every layer over the size limit a `blocks` key and returns the list digest for a whole file, if it needs one.
     Chunks are at most 8 MiB and never get a list, but a chunked archive gets one for its member index, and a GGUF file one
     for its tensor index, however it is split."""
     from . import blocklist
 
-    archive = not layers and blocklist.wanted(size) and blocklist.is_archive(fpath)
-    gguf = fpath.suffix.lower() == ".gguf" and blocklist.wanted(size)
-    if (chunks and not (archive or gguf)) or load_config(repo_root).get("blocklists") == "off":
+    setting = load_config(repo_root).get("blocklists")
+    archive = not layers and blocklist.wanted(size, setting) and blocklist.is_archive(fpath)
+    gguf = fpath.suffix.lower() == ".gguf" and blocklist.wanted(size, setting)
+    if (chunks and not (archive or gguf)) or not blocklist.enabled(setting):
         return None
     if layers:
         offset = 0
         for layer in layers:
-            if blocklist.wanted(layer["size"]):
-                digest = _publish_blocklist(repo_root, fpath, layer["hash"], offset, layer["size"])
+            if blocklist.wanted(layer["size"], setting):
+                digest = _publish_blocklist(repo_root, fpath, layer["hash"], offset, layer["size"],
+                                            (pending_layers or {}).get((offset, layer["size"])))
                 if digest:
                     layer[blocklist.KEY] = digest
             offset += layer["size"]
         if not gguf:
             return None
-    if not blocklist.wanted(size):
+    if not blocklist.wanted(size, setting):
         return None
     name = "gguf" if gguf else "archive"
     index = blocklist.gguf_index(fpath) if gguf else blocklist.archive_index(fpath) if archive else None

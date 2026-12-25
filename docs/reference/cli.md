@@ -1677,7 +1677,7 @@ Options:
   --author TEXT           Name recorded as the author of commits in this repo (AV_AUTHOR overrides
                           it; default: anonymous).
   --blocklists [on|off]   Store 1 MiB block checksums for large files, so a part can be verified on
-                          its own (default: on).
+                          its own (default: off).
   --help                  Show this message and exit.
 ```
 

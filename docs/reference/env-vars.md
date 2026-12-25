@@ -272,7 +272,7 @@ AV_NO_DAEMON  (unset = normal; CLI-side)
                overriding everything below). The one hard, unconditional escape hatch.
 AV_BLOCKLISTS  (unset = off; CLI-side)
                on → files over 16 MiB get a per-block checksum list at commit, so AV Driver can verify and fetch them in parts.
-               Off by default: staging a 256 MiB file is about 10% slower with lists. Also `av config blocklists on`.
+               Off by default: staging a 256 MiB file is about 10% slower with lists. Also per repository: `av config --blocklists on`.
 AV_DAEMON  (unset = per-repo default; CLI-side)
                0/false/no → "use_only" (use an already-running daemon for this repo, but
                never auto-spawn one). 1/true/yes → "auto_spawn" this invocation regardless

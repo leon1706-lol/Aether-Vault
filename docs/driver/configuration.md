@@ -40,7 +40,7 @@ A single choice can be set by hand with `av driver configure --set tune.NAME=VAL
 
 ## Block checksums
 
-`av config --blocklists off` stops new commits of this repository from storing the 1 MiB block checksums of large files.
+The 1 MiB block checksums of large files are **off by default** (staging is about 10% slower with them). `av config --blocklists on` turns them on for new commits of this repository; `AV_BLOCKLISTS` overrides it.
 Those files are then downloaded whole before the first byte can be read.
 
 ## Environment variables

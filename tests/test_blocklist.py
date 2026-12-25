@@ -379,3 +379,15 @@ def test_an_export_takes_the_checksum_lists_along():
                {"tree": None}, {"tree": {"code": {"a.py": "f" * 64}}}]
     assert cmd_registry._collect_checksum_lists(commits) == {whole, layer}
     assert not cmd_registry._collect_checksum_lists(commits) & cmd_registry._collect_exportable_object_hashes(commits[:1])
+
+
+@pytest.mark.parametrize("environment,repository,expected", [
+    (None, None, False), (None, "on", True), (None, "off", False), ("on", "off", True), ("off", "on", False)])
+def test_the_environment_wins_over_the_repository_setting(monkeypatch, environment, repository, expected):
+    from av_cli import blocklist
+
+    monkeypatch.delenv("AV_BLOCKLISTS", raising=False)
+    if environment:
+        monkeypatch.setenv("AV_BLOCKLISTS", environment)
+    assert blocklist.enabled(repository) is expected
+    assert blocklist.wanted(blocklist.MIN_SIZE + 1, repository) is expected and not blocklist.wanted(1, repository)

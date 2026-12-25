@@ -13,6 +13,22 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 335. The native commit dropped a file's checksum list
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** The launcher's commit and checkout left out `blocks`, and its push did not send the list objects.
+**Fix:** `native_remote.cpp` carries the key through tree and index and uploads the lists.
+**Verification:** `tests/lite/test_native_commit.py::test_checksum_lists_come_out_the_same_both_ways`.
+
+### 334. `av config --blocklists on` did nothing
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** Only `AV_BLOCKLISTS` turned lists on, and the help and `av config` claimed they were on by default.
+**Fix:** The repository setting counts when the variable is unset; help, output and docs say the default is off.
+**Verification:** `tests/test_blocklist.py::test_the_environment_wins_over_the_repository_setting`.
+
 ### 333. The configured bandwidth limit applied to each mount on its own
 
 **Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)

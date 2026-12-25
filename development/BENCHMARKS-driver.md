@@ -179,3 +179,9 @@ Driver: it shows what handing a file to the kernel changes.
 | ext4 volume | 1,725-1,737 | 37,000-40,800 (page cache) | about 2,300 |
 | overlayfs | 1,726-1,771 | refused (ELOOP), ordinary way | about 2,200 |
 
+
+## Cost of checksum lists (2026-12-25)
+
+`av add` of one 256 MiB safetensors file, median of 12 runs, 9950X3D: 0.431 s without lists, 0.485 s with (**+12.6%**; 18% before the
+blocks were hashed alongside staging). `av commit`: no difference. The limit was 5%, so lists stay **off by default**
+(`av config --blocklists on`). Chunked files (`.pt`, `.bin`) get no list.

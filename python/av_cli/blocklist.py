@@ -25,15 +25,18 @@ TENSORS = 100_000
 FIRST_HEADER, MAX_HEADER = 1 << 20, 256 << 20  # GGUF: vocabularies make headers large
 
 
-# Off until the owner has seen the cost: staging a 256 MiB file is ~10% slower with lists (target: 5%). `AV_BLOCKLISTS=on` enables them.
+# Off until the owner has seen the cost: staging a 256 MiB file is ~10% slower with lists (target: 5%).
 DEFAULT_ON = False
 
 
-def wanted(size: int) -> bool:
-    if size <= MIN_SIZE:
-        return False
-    setting = os.environ.get("AV_BLOCKLISTS", "").strip().lower()
+def enabled(repository: str | None = None) -> bool:
+    """Whether new commits get lists: `AV_BLOCKLISTS` if set, else the repository's `blocklists` setting, else the default."""
+    setting = os.environ.get("AV_BLOCKLISTS", "").strip().lower() or (repository or "").strip().lower()
     return setting in ("1", "on", "true", "yes") if setting else DEFAULT_ON
+
+
+def wanted(size: int, repository: str | None = None) -> bool:
+    return size > MIN_SIZE and enabled(repository)
 
 
 def canonical(doc: dict[str, Any]) -> bytes:
