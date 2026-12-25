@@ -374,3 +374,12 @@ def test_main_tells_the_mounts_about_neighbours_and_stops_them(tmp_path, monkeyp
     assert seen == ["http://inside", "3", "https://registry", "stopped"]
     with pytest.raises(SystemExit):
         entry.main(base + ["--peers", "svc"], stop)
+
+
+def test_publishing_again_after_the_mount_process_died_releases_the_old_mount_first(tmp_path):
+    world = World(tmp_path)
+    target = str(tmp_path / "pod" / "data")
+    world.node.publish("vol-1", target, dict(CONTEXT))
+    world.processes[0].ended = 1
+    world.node.publish("vol-1", target, dict(CONTEXT))
+    assert world.released == [target] and len(world.processes) == 2

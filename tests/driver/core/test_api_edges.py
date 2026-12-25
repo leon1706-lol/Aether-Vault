@@ -122,8 +122,9 @@ def test_switching_on_starts_at_login_when_asked(monkeypatch):
 @pytest.mark.parametrize("kind, blocks, says", [("layered", None, "single tensors"), ("chunked", None, "chunks"),
                                                 ("whole", "d" * 64, "1 MiB blocks"), ("whole", None, "the whole file")])
 def test_what_partial_reading_a_file_allows(kind, blocks, says):
-    entry = types.SimpleNamespace(kind=kind, blocks=blocks, size=4, type="data", pieces=(1,))
-    repository = types.SimpleNamespace(resolve=lambda ref: types.SimpleNamespace(commit="c" * 64, files={"f": entry}))
+    entry = types.SimpleNamespace(kind=kind, blocks=blocks, size=4, type="data", pieces=(types.SimpleNamespace(digest="e" * 64, blocks=None),))
+    repository = types.SimpleNamespace(resolve=lambda ref: types.SimpleNamespace(commit="c" * 64, files={"f": entry}),
+                                       objects=types.SimpleNamespace())
     assert says in api.inspect_file(repository, "f")["partial_access"]
     with pytest.raises(DriverError, match="is not in"):
         api.inspect_file(repository, "g")

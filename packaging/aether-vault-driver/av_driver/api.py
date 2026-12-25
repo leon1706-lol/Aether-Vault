@@ -408,7 +408,7 @@ def inspect_file(repository: Any, path: str, ref: str = "HEAD") -> dict[str, Any
     if raw is not None:
         packed = sum(1 for piece in entry.pieces if repository.objects.has(piece.digest) and raw(piece.digest) is None)
     return {"path": path, "commit": snapshot.commit, "size": entry.size, "type": entry.type, "kind": entry.kind,
-            "pieces": len(entry.pieces), "block_checksums": bool(entry.blocks), "compressed_pieces": packed,
+            "pieces": len(entry.pieces), "block_checksums": bool(entry.blocks or any(piece.blocks for piece in entry.pieces)), "compressed_pieces": packed,
             "partial_access": access}
 
 

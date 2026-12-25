@@ -96,3 +96,10 @@ def test_adapter_discovery(monkeypatch):
     assert default_adapter() is None
     monkeypatch.setattr(sys, "modules", {**sys.modules, "mfusepy": None})
     assert linux.FuseAdapter().available() is False
+
+
+def test_the_origin_of_a_file_is_an_extended_attribute(ops, monkeypatch):
+    operations, host = ops
+    monkeypatch.setattr(host, "provenance_of", lambda ino: {"commit": "c" * 64, "object": "o" * 64}, raising=False)
+    assert "user.av.object" in operations.listxattr("/README.md") and operations.listxattr("/") == []
+    assert operations.getxattr("/README.md", "user.av.commit", 2) == b"c" * 62

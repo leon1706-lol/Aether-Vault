@@ -318,7 +318,7 @@ def test_inspect_counts_the_pieces_stored_compressed(tmp_path):
     from av_driver import api
 
     entry = SimpleNamespace(kind="chunked", size=3, type="file", blocks=None,
-                            pieces=[SimpleNamespace(digest=d) for d in ("packed", "plain", "gone")])
+                            pieces=[SimpleNamespace(digest=d, blocks=None) for d in ("packed", "plain", "gone")])
     snapshot = SimpleNamespace(files={"f": entry}, commit="c" * 64)
     local = SimpleNamespace(has=lambda d: d != "gone", raw_path_or_none=lambda d: None if d != "plain" else tmp_path)
     assert api.inspect_file(SimpleNamespace(resolve=lambda ref: snapshot, objects=local), "f")["compressed_pieces"] == 1

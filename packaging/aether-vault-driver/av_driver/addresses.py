@@ -43,6 +43,8 @@ class Version:
     def read(self, entry: storage.FileEntry, offset: int = 0, length: int | None = None) -> bytes:
         for piece in entry.pieces:  # found in a version this caller resolved, so cached bytes need no second download
             self.service.know(piece.digest)
+            if piece.blocks:
+                self.service.know(piece.blocks)
         length = entry.size if length is None else length
         return read_entry(entry, self.service, self.ranged, max(0, offset), max(0, length))
 

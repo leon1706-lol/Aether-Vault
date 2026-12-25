@@ -282,7 +282,7 @@ def _load_on_card(session: backend.Session, model: Model, names: list[str], type
             have, shape, size = model.tensors[name]
             elements = size // WIDTHS[have]
             tensor: Any
-            if torch is not None:
+            if torch is not None:  # pragma: no cover - PyTorch on a real card: tests/driver/accel/test_live_gpu.py
                 try:
                     tensor = torch.empty(shape, dtype=getattr(torch, TORCH_TYPES[target]), device=f"cuda:{session.device.index}")
                 except torch.cuda.OutOfMemoryError as exc:

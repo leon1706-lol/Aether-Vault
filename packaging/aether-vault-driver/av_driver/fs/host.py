@@ -37,8 +37,9 @@ def read_entry(entry: FileEntry, service: ObjectService, ranged: RangedReader | 
             piece = pieces[index]
             if touched is not None:
                 touched(index)
-            if ranged is not None and len(pieces) == 1 and entry.blocks:
-                out.append(ranged.read(piece.digest, piece.size, start, count, entry.blocks, 0))
+            listed = piece.blocks or (entry.blocks if len(pieces) == 1 else None)
+            if ranged is not None and listed:
+                out.append(ranged.read(piece.digest, piece.size, start, count, listed, 0))
                 whole = False
             else:
                 out.append(service.read(piece.digest, piece.size, start, count))

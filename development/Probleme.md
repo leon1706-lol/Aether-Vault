@@ -13,6 +13,15 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 320. The Driver ignored per-layer checksum lists
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** A large layer's own `blocks` list was stored and uploaded but never read, so reading a few bytes of that layer fetched all of it, and `commit_digests` left the list out of what a peer may ask for.
+
+**Fix:** `Piece.blocks` in `av_sdk.storage` carries the list, the mount and `av://` read paths use it, and `commit_digests` includes it.
+
+**Verification:** `tests/driver/core/test_branch_paths_eight.py` reads 100 bytes of a 3 MiB layer and asserts that exactly one 1 MiB block was requested.
+
 ### 319. A mount point with a NUL character crashed
 **Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-25)
 

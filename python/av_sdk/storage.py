@@ -77,6 +77,7 @@ class Piece:
     offset: int
     size: int
     name: str = ""
+    blocks: str | None = None  # digest of this layer's own checksum list
 
 
 @dataclass(frozen=True)
@@ -282,12 +283,12 @@ def pieces_of(path: str, entry: Mapping[str, object]) -> tuple[str, tuple[Piece,
     if layers:
         out = []
         offset = 0
-        for i, (piece_hash, piece_size, _, name) in enumerate(_rows(path, layers)):
-            out.append(Piece(piece_hash, offset, piece_size, name or ("__header__" if i == 0 else "")))
+        for i, (piece_hash, piece_size, _, name, listed) in enumerate(_rows(path, layers)):
+            out.append(Piece(piece_hash, offset, piece_size, name or ("__header__" if i == 0 else ""), listed))
             offset += piece_size
         kind = "layered"
     elif chunks:
-        out = [Piece(h, o, s) for h, s, o, _ in sorted(_rows(path, chunks, offsets=True), key=lambda r: r[2])]
+        out = [Piece(h, o, s) for h, s, o, _, _ in sorted(_rows(path, chunks, offsets=True), key=lambda r: r[2])]
         kind = "chunked"
     else:
         return "whole", (Piece(digest, 0, size),)
@@ -299,8 +300,8 @@ def pieces_of(path: str, entry: Mapping[str, object]) -> tuple[str, tuple[Piece,
     return kind, tuple(out)
 
 
-def _rows(path: str, rows: object, offsets: bool = False) -> list[tuple[str, int, int, str]]:
-    """(hash, size, offset, name) of each piece row, validated."""
+def _rows(path: str, rows: object, offsets: bool = False) -> list[tuple[str, int, int, str, str | None]]:
+    """(hash, size, offset, name, checksum list) of each piece row, validated."""
     if not isinstance(rows, list):
         raise _fail("integrity_failed", f"'{path}' has a malformed piece list", "bad_entry")
     out = []
@@ -311,7 +312,9 @@ def _rows(path: str, rows: object, offsets: bool = False) -> list[tuple[str, int
         name = row.get("name") if isinstance(row, dict) else None
         if not isinstance(piece_hash, str) or not _count(size) or (offsets and not _count(row.get("offset"))):
             raise _fail("integrity_failed", f"'{path}' has a malformed piece entry", "bad_entry")
-        out.append((piece_hash, int(size), int(offset or 0), name if isinstance(name, str) else ""))  # type: ignore[arg-type]
+        listed = row.get("blocks")
+        out.append((piece_hash, int(size), int(offset or 0), name if isinstance(name, str) else "",  # type: ignore[arg-type]
+                    listed if isinstance(listed, str) else None))
     return out
 
 
@@ -627,6 +630,7 @@ class Repository:
         found: set[str] = set()
         for entry in snapshot.files.values():
             found.update(piece.digest for piece in entry.pieces)
+            found.update(piece.blocks for piece in entry.pieces if piece.blocks)
             if entry.blocks:
                 found.add(entry.blocks)
         return frozenset(found)

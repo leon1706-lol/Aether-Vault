@@ -22,8 +22,6 @@ def errno_of(error: BaseException) -> int:
     """The POSIX error a failure becomes: the table's name for a Driver reason, EIO for anything else (never a different file)."""
     reason = getattr(error, "reason", None)
     name = errors.errno_name(reason) if reason in errors.TABLE else None
-    if name is None and reason == "not_found":
-        name = "ENOENT"
     if name is None and isinstance(error, DriverError) and error.reason in ("switched_off", "mount_failed"):
         name = "ENOTCONN"
     return getattr(errno, name) if name else errno.EIO
