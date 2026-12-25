@@ -15,7 +15,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import delete, select
 
-from . import authz, netguard, org_rules, workload_rules
+from . import authz, netguard, org_rules, rate_limit, workload_rules
 from .database import get_session, system_session_factory
 from .identity import Principal, hash_token
 from .models import (DBAuditLog, DBCommit, DBProject, DBTenant, DBWorkloadBinding, DBWorkloadIssuer, DBWorkloadProfile, DBWorkloadToken,
@@ -26,6 +26,8 @@ PREFIX = "avw_"
 TOKEN_SECONDS = 900
 ALGORITHMS = ["RS256", "ES256"]
 KEY_CACHE_S = 600
+# Exchanges per client address, also without any other limit set: the route takes no credential of ours. A node's pods share one.
+_limiter = rate_limit.WindowRateLimiter({"workload": rate_limit.parse_limit(os.environ.get("AV_WORKLOAD_TOKEN_LIMIT", "300/minute"))})
 EVENTS = ("mount", "unmount", "denied", "overlay-commit")
 MODES = ("read-only", "overlay")
 _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
@@ -116,10 +118,13 @@ def _subject(claims: dict) -> tuple[str, str]:
 
 
 @router.post("/api/workload/token")
-async def exchange(body: dict = Body(...)):
+async def exchange(request: Request, body: dict = Body(...)):
     """Unauthenticated by design: the cluster's signed token is the credential. Says only "refused" to anything wrong."""
     import jwt as pyjwt
 
+    wait = _limiter.check(request.client.host if request.client else "unknown", "workload")
+    if wait is not None:
+        raise HTTPException(status_code=429, detail="too many token exchanges", headers={"Retry-After": str(wait)})
     refused = HTTPException(status_code=401, detail="workload token refused")
     token, project = body.get("token"), body.get("project_id")
     if not isinstance(token, str) or len(token) > 16_384:

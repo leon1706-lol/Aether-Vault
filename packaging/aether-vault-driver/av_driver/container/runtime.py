@@ -60,6 +60,12 @@ class Containers:
     def _folder(self, job: str) -> Path:
         return driver_home() / "containers" / job
 
+    def _run_folder(self, job: str) -> Path:
+        """What a helper container is handed, its credential included: in the user's runtime folder where there is one
+        (held in memory on Linux), else beside the job's record."""
+        memory = os.environ.get("XDG_RUNTIME_DIR")
+        return Path(memory) / "aether-vault" / "containers" / job if memory else self._folder(job) / "run"
+
     def _record(self, job: str, **fields: Any) -> None:
         folder = self._folder(job)
         folder.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -87,7 +93,7 @@ class Containers:
         if self._call("image", "inspect", self.helper_image, check=False).returncode != 0:
             raise DriverError("driver_required", f"helper mode needs the image {self.helper_image} "
                                                  "(packaging/aether-vault-driver/Dockerfile.csi)")
-        folder = self._folder(job) / "run"
+        folder = self._run_folder(job)
         folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         inside = dict(repo)
         volumes = ["-v", f"{HOST_DIR}/{job}:/mnt:rshared", "-v", f"{folder}:/run/av:ro"]
@@ -204,10 +210,10 @@ class Containers:
         if record.get("host_dir"):
             self._call("run", "--rm", "-v", f"{HOST_DIR}:/h", "--entrypoint", "rm", record.get("image") or self.helper_image,
                        "-rf", f"/h/{job}", check=False)
-        secret = self._folder(job) / "run" / "credential"
+        secret = self._run_folder(job) / "credential"
         if secret.exists():
             os.chmod(secret, 0o600)
-        shutil.rmtree(self._folder(job) / "run", ignore_errors=True)
+        shutil.rmtree(self._run_folder(job), ignore_errors=True)
 
     def remove(self, job: str) -> None:
         self._remove_parts(job)

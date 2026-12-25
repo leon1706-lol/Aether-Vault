@@ -108,6 +108,7 @@ AV_WEBHOOK_DISABLE_AFTER  20   (default; 0 = off)
 AV_ENGINE_ROLE  all   (container-side default)
                 Engine dispatch: all | server | webui. Unset means all.
 AV_AUTH_RATE_LIMIT  20/minute   (default; "off" or empty disables)
+AV_WORKLOAD_TOKEN_LIMIT  300/minute per client address for /api/workload/token ("off" disables)
                 Failed authentications per client per window; over the limit the answer
                 is 429 with Retry-After (Redis when available, in memory otherwise).
 AV_TOKEN_DEFAULT_TTL_DAYS  90   (default; 0 = never)

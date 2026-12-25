@@ -12,7 +12,7 @@ from jwt.algorithms import RSAAlgorithm
 
 from test_accounts import sql  # noqa: F401
 from test_server import _make_commit, client, db, protected_token, server_module, tenancy_enforced  # noqa: F401
-from python.av_server import netguard, workload  # noqa: E402
+from python.av_server import netguard, rate_limit, workload  # noqa: E402
 
 ISSUER = "https://kubernetes.example"
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -283,3 +283,10 @@ def test_suspended_tenants_expired_credentials_and_other_tenants(cluster):
     change(update(DBWorkloadIssuer).values(tenant_id=other))
     assert db.get("/api/workload/issuers").json() == [] and db.get("/api/workload/bindings").json() == []
     assert db.delete(f"/api/workload/bindings/{binding}").status_code == 404
+
+
+def test_exchanges_are_limited_for_each_client_without_any_setting(db, monkeypatch):
+    assert workload._limiter._limits["workload"].max_requests == 300
+    monkeypatch.setattr(workload, "_limiter", rate_limit.WindowRateLimiter({"workload": rate_limit.parse_limit("2/minute")}))
+    answers = [db.post("/api/workload/token", json={"token": "no", "project_id": "p"}) for _ in range(3)]
+    assert [a.status_code for a in answers] == [401, 401, 429] and int(answers[-1].headers["Retry-After"]) > 0

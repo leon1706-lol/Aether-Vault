@@ -4389,7 +4389,8 @@
    ],
    "text": "| Acceptance (section 17) | `development/driver-acceptance.md`: all 15 rows, each with the test that proves it and its result |",
    "id": "WP15-6f3c2b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: all fifteen areas with their proof and result"
   },
   {
    "source": "plan",
@@ -5812,7 +5813,8 @@
    ],
    "text": "**CSI:** Identity, Controller and Node services; proto file pinned with checksum; the official `csi-sanity` test passes; unknown volume attributes are refused.",
    "id": "WP12-2582fb",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: CSI services, pinned protocol file, csi-sanity in CI; each mount survives a plugin restart"
   },
   {
    "source": "plan",
@@ -5823,7 +5825,8 @@
    ],
    "text": "**Restart of the node plugin** would kill its FUSE mounts. Run each mount in its own process that survives the plugin, or make pods notice and remount. Decide by an early test in kind and document it.",
    "id": "WP12-d1204c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: CSI services, pinned protocol file, csi-sanity in CI; each mount survives a plugin restart"
   },
   {
    "source": "plan",
@@ -5834,7 +5837,8 @@
    ],
    "text": "**Workload tokens:** algorithm allow-list, exact issuer and audience, 30 s clock tolerance, keys cached 10 minutes, issuer address through `netguard` with an allow-list for the cluster, rate limit.",
    "id": "WP12-7894a5",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: exchange checks, rate limit, per-commit object check and row-level security from the plain role"
   },
   {
    "source": "plan",
@@ -5845,7 +5849,8 @@
    ],
    "text": "**Object check:** reachable objects of a commit, including `layers`, `chunks` and `blocks`, cached by commit.",
    "id": "WP12-7c87ad",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: exchange checks, rate limit, per-commit object check and row-level security from the plain role"
   },
   {
    "source": "plan",
@@ -5856,7 +5861,8 @@
    ],
    "text": "**Server tests per new route:** other tenant, suspended tenant, expired token, wrong namespace, missing header, row-level security as the plain database role; update `test_tenancy_coverage.py`.",
    "id": "WP12-5cb957",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: exchange checks, rate limit, per-commit object check and row-level security from the plain role"
   },
   {
    "source": "plan",
@@ -5867,7 +5873,8 @@
    ],
    "text": "**Containers:** credential file on a memory disk, mode 0400; labels, so `cleanup` never touches foreign containers.",
    "id": "WP12-2d75fd",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: job labels, 0400 credential in the runtime folder, own chart"
   },
   {
    "source": "plan",
@@ -5878,7 +5885,8 @@
    ],
    "text": "The kind test uses its own chart `deploy/helm/av-csi/`. Writes with `deploy/helm/aether-vault/` stay with CI or the owner's explicit yes.",
    "id": "WP12-ddf54d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: job labels, 0400 credential in the runtime folder, own chart"
   },
   {
    "source": "plan",
@@ -5889,7 +5897,8 @@
    ],
    "text": "**Peers:** only `object`, `have` and `ping` over mutual TLS; changed certificate → refused. Ask the registry too if the peer has not answered after 150 ms. A peer failing twice rests 5 minutes. Pause on public Windows networks.",
    "id": "WP12-897507",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: peer, fabric, write-back and storage-client details"
   },
   {
    "source": "plan",
@@ -5900,7 +5909,8 @@
    ],
    "text": "**Fabric:** heartbeat 5 s, suspect after 15 s, removed after 60 s; copies are repaired only after removal. Grants are signed and valid for at most 15 minutes.",
    "id": "WP12-673245",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: peer, fabric, write-back and storage-client details"
   },
   {
    "source": "plan",
@@ -5911,7 +5921,8 @@
    ],
    "text": "**Write-back:** groups of 5 s or 256 MiB; per file `local → committed → uploaded`; unsent data is found and sent on the next start. Protected branches need `--allow-protected` **and** company permission.",
    "id": "WP12-d09384",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: peer, fabric, write-back and storage-client details"
   },
   {
    "source": "plan",
@@ -5922,7 +5933,8 @@
    ],
    "text": "**General folders:** move the storage clients from `own_storage.py` to `python/av_cli/remotes_io.py` without changing server behaviour. Stand-ins: MinIO, Azurite, `fake-gcs-server`, HTTP with and without ranges.",
    "id": "WP12-c2736a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: peer, fabric, write-back and storage-client details"
   },
   {
    "source": "plan",
@@ -5944,7 +5956,9 @@
    ],
    "text": "**VMs:** Linux with QEMU in a container (KVM where available); Windows in Hyper-V with a snapshot before each run, test signing only inside the VM. Check the Windows evaluation licence first.",
    "id": "WP12-ed4022",
-   "status": "open"
+   "status": "blocked",
+   "cause": "owner-click",
+   "reason": "Linux VMs with QEMU run in CI. The Windows Hyper-V run needs a Windows evaluation image whose licence the owner accepts."
   },
   {
    "source": "plan",
@@ -9920,7 +9934,8 @@
    ],
    "text": "System shutdown.",
    "id": "WP15-7e28ad",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the shutdown signal unmounts and leaves"
   },
   {
    "source": "concept",
@@ -14572,6 +14587,125 @@
     "docs/driver/linux-kernel-module.md",
     "development/BENCHMARKS-driver.md",
     "packaging/aether-vault-driver/native/windows-driver/avfltr.c"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-2582fb": {
+   "evidence": "2026-12-25: CSI services, pinned protocol file, csi-sanity in CI; each mount survives a plugin restart",
+   "paths": [
+    "tests/driver/container/test_csi.py",
+    "tests/driver/container/test_csi_proto.py",
+    "scripts/csi_sanity.py",
+    "docs/driver/integrations/kubernetes.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-d1204c": {
+   "evidence": "2026-12-25: CSI services, pinned protocol file, csi-sanity in CI; each mount survives a plugin restart",
+   "paths": [
+    "tests/driver/container/test_csi.py",
+    "tests/driver/container/test_csi_proto.py",
+    "scripts/csi_sanity.py",
+    "docs/driver/integrations/kubernetes.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-7894a5": {
+   "evidence": "2026-12-25: exchange checks, rate limit, per-commit object check and row-level security from the plain role",
+   "paths": [
+    "tests/test_workload_tokens.py",
+    "tests/test_migrations_platform.py",
+    "python/av_server/workload.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-7c87ad": {
+   "evidence": "2026-12-25: exchange checks, rate limit, per-commit object check and row-level security from the plain role",
+   "paths": [
+    "tests/test_workload_tokens.py",
+    "tests/test_migrations_platform.py",
+    "python/av_server/workload.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-5cb957": {
+   "evidence": "2026-12-25: exchange checks, rate limit, per-commit object check and row-level security from the plain role",
+   "paths": [
+    "tests/test_workload_tokens.py",
+    "tests/test_migrations_platform.py",
+    "python/av_server/workload.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-2d75fd": {
+   "evidence": "2026-12-25: job labels, 0400 credential in the runtime folder, own chart",
+   "paths": [
+    "tests/driver/container/test_runtime.py",
+    "tests/driver/container/test_credential_place.py",
+    "docs/driver/integrations/containers.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-ddf54d": {
+   "evidence": "2026-12-25: job labels, 0400 credential in the runtime folder, own chart",
+   "paths": [
+    "tests/driver/container/test_runtime.py",
+    "tests/driver/container/test_credential_place.py",
+    "docs/driver/integrations/containers.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-897507": {
+   "evidence": "2026-12-25: peer, fabric, write-back and storage-client details",
+   "paths": [
+    "tests/driver/peer/test_peer.py",
+    "tests/driver/peer/test_fabric.py",
+    "tests/driver/writeback/test_writeback.py",
+    "tests/driver/lake/test_sources.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-673245": {
+   "evidence": "2026-12-25: peer, fabric, write-back and storage-client details",
+   "paths": [
+    "tests/driver/peer/test_peer.py",
+    "tests/driver/peer/test_fabric.py",
+    "tests/driver/writeback/test_writeback.py",
+    "tests/driver/lake/test_sources.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-d09384": {
+   "evidence": "2026-12-25: peer, fabric, write-back and storage-client details",
+   "paths": [
+    "tests/driver/peer/test_peer.py",
+    "tests/driver/peer/test_fabric.py",
+    "tests/driver/writeback/test_writeback.py",
+    "tests/driver/lake/test_sources.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP12-c2736a": {
+   "evidence": "2026-12-25: peer, fabric, write-back and storage-client details",
+   "paths": [
+    "tests/driver/peer/test_peer.py",
+    "tests/driver/peer/test_fabric.py",
+    "tests/driver/writeback/test_writeback.py",
+    "tests/driver/lake/test_sources.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-6f3c2b": {
+   "evidence": "2026-12-25: all fifteen areas with their proof and result",
+   "paths": [
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP15-7e28ad": {
+   "evidence": "2026-12-25: the shutdown signal unmounts and leaves",
+   "paths": [
+    "tests/driver/filesystem/test_linux_mount.py"
    ],
    "date": "2026-12-25"
   }
