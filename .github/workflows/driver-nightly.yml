@@ -4,6 +4,7 @@ name: Driver nightly
 on:
   schedule:
     - cron: "23 2 * * *"
+    - cron: "41 3 * * 1"
   workflow_dispatch:
 
 permissions: {}
@@ -14,6 +15,7 @@ concurrency:
 
 jobs:
   soak:
+    if: github.event.schedule != '41 3 * * 1'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     permissions:
@@ -35,3 +37,28 @@ jobs:
 
       - name: Soak with real mounts
         run: python scripts/driver_soak.py --minutes 30
+
+  # The AI apps change their folder layouts: ask their newest releases, once a week.
+  apps:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '41 3 * * 1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+          pip install --upgrade huggingface_hub  # unpinned on purpose: the newest release is what is being tested
+
+      - name: Ask the apps
+        run: python scripts/driver_apps_check.py

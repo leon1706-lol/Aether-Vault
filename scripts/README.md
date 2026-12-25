@@ -28,6 +28,7 @@ you run by hand, occasionally, while working on the codebase.
 - `csi_sanity.py` - the CSI project's `csi-sanity` suite against the CSI driver, with a scratch repository and a stand-in registry (Linux, FUSE).
 - `driver_bench_scenarios.py` - benchmark cases that need a remote and a narrow line (some layers, training hint, archive member).
 - `driver_bench_compare.py` - fails when a Driver benchmark is clearly worse than the base commit's on the same machine.
+- `driver_apps_check.py` - asks Hugging Face, a real Ollama and ComfyUI's source whether `--layout` still reads as they expect.
 - `driver_soak.py` - random mounts, reads, edits, commits, damaged objects and killed runtimes, checking every byte. `watchdog_drill.py` - kills or freezes the runtime under load and measures how soon the folder is free, checking that no change is lost.
 - `formal_inventory.py` / `check_axioms.py` - the formal inventory (`--draft` proposes entries) and the Lean axiom allow-list check.
 - `mutation_check.py` - one AST change at a time over the safety modules; survivors are compared with `development/mutation-baseline.json`.

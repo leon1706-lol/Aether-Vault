@@ -16,8 +16,8 @@ from av_sdk import storage
 
 OLLAMA = "ollama"
 NAMES = (layouts.HUGGINGFACE, layouts.COMFYUI, OLLAMA)
-# the app versions the layouts are tested against
-TESTED = {layouts.HUGGINGFACE: "huggingface_hub 2.7 (checked)", layouts.COMFYUI: "ComfyUI extra_model_paths", OLLAMA: "Ollama manifests v2"}
+# what the layouts were last checked against (`scripts/driver_apps_check.py`, weekly in CI)
+TESTED = {layouts.HUGGINGFACE: "huggingface_hub 2.7.0", layouts.COMFYUI: "ComfyUI folder_paths.py of 2026-12-25", OLLAMA: "Ollama 0.40.25"}
 OLLAMA_MODEL = "application/vnd.ollama.image.model"
 OLLAMA_CONFIG = "application/vnd.docker.container.image.v1+json"
 OLLAMA_MANIFEST = "application/vnd.docker.distribution.manifest.v2+json"

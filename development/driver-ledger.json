@@ -6165,7 +6165,8 @@
    ],
    "text": "| Dokany too slow or unstable for parallel reads | Spike in WP3: a trivial in-memory Dokany mount with 64 readers |",
    "id": "WP17-dbac80",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the early check of each risk was made and its outcome recorded"
   },
   {
    "source": "plan",
@@ -6174,7 +6175,8 @@
    ],
    "text": "| Mount sharing between containers on Docker Desktop | Spike before WP12; `staged` is the fallback |",
    "id": "WP17-92a182",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the early check of each risk was made and its outcome recorded"
   },
   {
    "source": "plan",
@@ -6183,7 +6185,8 @@
    ],
    "text": "| macOS or Windows runners refuse the filesystem driver | Push a throwaway CI job early on the phase branch |",
    "id": "WP17-86621f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the early check of each risk was made and its outcome recorded"
   },
   {
    "source": "plan",
@@ -6192,7 +6195,8 @@
    ],
    "text": "| Python call-up slows the first read of small files | Measure in WP6; batch hydration for small files |",
    "id": "WP17-889466",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the early check of each risk was made and its outcome recorded"
   },
   {
    "source": "plan",
@@ -6201,7 +6205,8 @@
    ],
    "text": "| Checksum lists break an old av or registry | Compatibility test against real 1.14 before any other WP5B work |",
    "id": "WP17-c2620e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the early check of each risk was made and its outcome recorded"
   },
   {
    "source": "plan",
@@ -6210,7 +6215,8 @@
    ],
    "text": "| GPU code needs libraries a PC does not have | Everything is loaded at run time and optional; a spike in WP3 runs one small kernel on the RTX 5080 without PyTorch |",
    "id": "WP17-0d4ca9",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the early check of each risk was made and its outcome recorded"
   },
   {
    "source": "plan",
@@ -6228,7 +6234,8 @@
    ],
    "text": "| ProjFS cannot be switched on in CI | Try it in the early throwaway CI job; otherwise test on this PC and say so |",
    "id": "WP17-ee8518",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the early check of each risk was made and its outcome recorded"
   },
   {
    "source": "plan",
@@ -6237,7 +6244,8 @@
    ],
    "text": "| Windows kernel driver cannot be signed | Known. VM only; Dokany and ProjFS stay the released paths |",
    "id": "WP17-075261",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the early check of each risk was made and its outcome recorded"
   },
   {
    "source": "plan",
@@ -6246,7 +6254,8 @@
    ],
    "text": "| AI apps change their folder layouts | Versions pinned in tests, checked weekly by a scheduled CI job |",
    "id": "WP17-dc07af",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: asked the real apps; weekly in CI"
   },
   {
    "source": "plan",
@@ -6255,7 +6264,8 @@
    ],
    "text": "| The owner sees problems late, because first use is at the end | Full conformance, fault and soak tests on this PC in a separate environment from WP6 on, so WP16 is not the first real run |",
    "id": "WP17-e9263a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the early check of each risk was made and its outcome recorded"
   },
   {
    "source": "plan",
@@ -6264,7 +6274,8 @@
    ],
    "text": "| Phase is very large | Gates are hard stops; unfinished parts are reported, never marked done |",
    "id": "WP17-33a6ed",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the early check of each risk was made and its outcome recorded"
   },
   {
    "source": "plan",
@@ -6273,7 +6284,8 @@
    ],
    "text": "| 1–3 vision, editions, gaps | all | 8.1 Python API | 11 |",
    "id": "WP17-806b4e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every section has its rows in this ledger"
   },
   {
    "source": "plan",
@@ -6282,7 +6294,8 @@
    ],
    "text": "| 4.1 Core | 3 | 8.2 native API | 11 |",
    "id": "WP17-f0cdfc",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every section has its rows in this ledger"
   },
   {
    "source": "plan",
@@ -6291,7 +6304,8 @@
    ],
    "text": "| 4.2 AVFS, snapshots, range reads | 5B, 6 | 8.3 frameworks, inference, CI | 11 |",
    "id": "WP17-88ac30",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every section has its rows in this ledger"
   },
   {
    "source": "plan",
@@ -6300,7 +6314,8 @@
    ],
    "text": "| 4.3 I/O, scheduler | 4 | 9 writable overlay | 9 |",
    "id": "WP17-0aa14c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every section has its rows in this ledger"
   },
   {
    "source": "plan",
@@ -6309,7 +6324,8 @@
    ],
    "text": "| 4.4 cache layers, six policies, quotas | 5, 9B | 10 profiles, measurements, limits | 3, 14 |",
    "id": "WP17-f9a7c9",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every section has its rows in this ledger"
   },
   {
    "source": "plan",
@@ -6318,7 +6334,8 @@
    ],
    "text": "| 4.5 Data | 5B, 7 | 11.1–11.3 user space, reliability, diagnosis | 3, 6, 15 |",
    "id": "WP17-b7f564",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every section has its rows in this ledger"
   },
   {
    "source": "plan",
@@ -6327,7 +6344,8 @@
    ],
    "text": "| 4.6 Compute | 8 | 11.4 security tests | 15 |",
    "id": "WP17-ce80d6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every section has its rows in this ledger"
   },
   {
    "source": "plan",
@@ -6336,7 +6354,8 @@
    ],
    "text": "| 4.7 Accelerator | 10 | 12.1–12.3 navigation, `/driver`, comparison | 13 |",
    "id": "WP17-e99b02",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every section has its rows in this ledger"
   },
   {
    "source": "plan",
@@ -6345,7 +6364,8 @@
    ],
    "text": "| 4.8 Container, Kubernetes | 12 | 12.4–12.5 docs, all surfaces, desktop | 13 |",
    "id": "WP17-a8646a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every section has its rows in this ledger"
   },
   {
    "source": "plan",
@@ -6354,7 +6374,8 @@
    ],
    "text": "| 4.9 Security | 2, 3, 5, 12, 15 | 13 licence, no artificial limits | 13, 15 |",
    "id": "WP17-ee3972",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every section has its rows in this ledger"
   },
   {
    "source": "plan",
@@ -6363,7 +6384,8 @@
    ],
    "text": "| 5 modules, no second engine | Architecture, 1 | 14 non-goals | Architecture, 8, 12C (five built after all) |",
    "id": "WP17-ae3e6c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every section has its rows in this ledger"
   },
   {
    "source": "plan",
@@ -6372,7 +6394,8 @@
    ],
    "text": "| 6.1–6.2 Lite, Main, central configuration | 1, 12 | 15 roadmap phases 0–9 | 1–12 |",
    "id": "WP17-e8e963",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every section has its rows in this ledger"
   },
   {
    "source": "plan",
@@ -6381,7 +6404,8 @@
    ],
    "text": "| 6.3 capability negotiation | 3 | 16 structure, own version | 3, 15 |",
    "id": "WP17-0d4062",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every section has its rows in this ledger"
   },
   {
    "source": "plan",
@@ -6390,7 +6414,8 @@
    ],
    "text": "| 6.4–6.5 upgrades, stable contracts | 1, 15 | 17 acceptance, test matrix | 14, 15 |",
    "id": "WP17-fd9eff",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every section has its rows in this ledger"
   },
   {
    "source": "plan",
@@ -6399,7 +6424,8 @@
    ],
    "text": "| 7 install, states, rights, lifecycle | 3 | 18 success criteria, opt-in telemetry | 12, 14, 16 |",
    "id": "WP17-b7c9e9",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every section has its rows in this ledger"
   },
   {
    "source": "concept",
@@ -6408,7 +6434,8 @@
    ],
    "text": "Virtual filesystem integration.",
    "id": "WP17-12840d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour"
   },
   {
    "source": "concept",
@@ -6417,7 +6444,8 @@
    ],
    "text": "High-performance asynchronous I/O.",
    "id": "WP17-52ee3b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: transfers, scheduling and read-ahead"
   },
   {
    "source": "concept",
@@ -6426,7 +6454,8 @@
    ],
    "text": "Intelligent memory and disk caching.",
    "id": "WP17-e88daf",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: memory and disk cache"
   },
   {
    "source": "concept",
@@ -6435,7 +6464,8 @@
    ],
    "text": "On-demand data hydration.",
    "id": "WP17-6e76f3",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour"
   },
   {
    "source": "concept",
@@ -6444,7 +6474,8 @@
    ],
    "text": "CPU-aware processing and scheduling.",
    "id": "WP17-a08191",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path"
   },
   {
    "source": "concept",
@@ -6453,7 +6484,8 @@
    ],
    "text": "Optional accelerator integration.",
    "id": "WP17-28f693",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path"
   },
   {
    "source": "concept",
@@ -6462,7 +6494,8 @@
    ],
    "text": "Container and workload integration.",
    "id": "WP17-fc7938",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: containers and Kubernetes"
   },
   {
    "source": "concept",
@@ -6471,7 +6504,8 @@
    ],
    "text": "Security and integrity enforcement.",
    "id": "WP17-46e265",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the published contract and the Driver core"
   },
   {
    "source": "concept",
@@ -6480,7 +6514,8 @@
    ],
    "text": "Reproducible, snapshot-based data access.",
    "id": "WP17-f0810f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour"
   },
   {
    "source": "concept",
@@ -6489,7 +6524,8 @@
    ],
    "text": "| Combination | Supported? | Purpose |",
    "id": "WP17-5f208e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every edition combination, both directions"
   },
   {
    "source": "concept",
@@ -6498,7 +6534,8 @@
    ],
    "text": "| Lite without Driver | Yes | Lightweight local workflows |",
    "id": "WP17-c60404",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every edition combination, both directions"
   },
   {
    "source": "concept",
@@ -6507,7 +6544,8 @@
    ],
    "text": "| Main without Driver | Yes | Full Aether Vault platform |",
    "id": "WP17-123414",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every edition combination, both directions"
   },
   {
    "source": "concept",
@@ -6516,7 +6554,8 @@
    ],
    "text": "| Lite with Driver | Yes | Local and supported remote data integration |",
    "id": "WP17-cb7449",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every edition combination, both directions"
   },
   {
    "source": "concept",
@@ -6525,7 +6564,8 @@
    ],
    "text": "| Main with Driver | Yes | Full system and workload integration |",
    "id": "WP17-521147",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every edition combination, both directions"
   },
   {
    "source": "concept",
@@ -6534,7 +6574,8 @@
    ],
    "text": "| Driver without Aether Vault | No | Driver requires an Aether Vault installation |",
    "id": "WP17-ae0b8e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every edition combination, both directions"
   },
   {
    "source": "concept",
@@ -6543,7 +6584,8 @@
    ],
    "text": "| Current problem | AV Driver capability |",
    "id": "WP17-e61d21",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each listed problem has its tested answer"
   },
   {
    "source": "concept",
@@ -6552,7 +6594,8 @@
    ],
    "text": "| Applications require custom SDK integration | Standard filesystem and I/O interfaces |",
    "id": "WP17-2fa30a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each listed problem has its tested answer"
   },
   {
    "source": "concept",
@@ -6561,7 +6604,8 @@
    ],
    "text": "| Large datasets must be downloaded in advance | On-demand hydration |",
    "id": "WP17-172f41",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each listed problem has its tested answer"
   },
   {
    "source": "concept",
@@ -6570,7 +6614,8 @@
    ],
    "text": "| Applications fetch entire checkpoints unnecessarily | Layer- and chunk-aware reads |",
    "id": "WP17-096ab7",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each listed problem has its tested answer"
   },
   {
    "source": "concept",
@@ -6579,7 +6624,8 @@
    ],
    "text": "| Multiple applications download identical objects | Shared cache and request coalescing |",
    "id": "WP17-bc2e96",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each listed problem has its tested answer"
   },
   {
    "source": "concept",
@@ -6588,7 +6634,8 @@
    ],
    "text": "| Training jobs need reproducible inputs | Immutable snapshot mounts |",
    "id": "WP17-f9695d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each listed problem has its tested answer"
   },
   {
    "source": "concept",
@@ -6597,7 +6644,8 @@
    ],
    "text": "| Data pipelines become I/O-bound | Parallel and adaptive I/O |",
    "id": "WP17-e4ed87",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each listed problem has its tested answer"
   },
   {
    "source": "concept",
@@ -6606,7 +6654,8 @@
    ],
    "text": "| Applications independently manage cache policies | Shared resource-aware cache |",
    "id": "WP17-b65f2a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each listed problem has its tested answer"
   },
   {
    "source": "concept",
@@ -6615,7 +6664,8 @@
    ],
    "text": "| Containers need artifact access | Controlled workload mounts |",
    "id": "WP17-5b2013",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each listed problem has its tested answer"
   },
   {
    "source": "concept",
@@ -6624,7 +6674,8 @@
    ],
    "text": "| GPU workloads wait for data | Prefetching and optimized data delivery |",
    "id": "WP17-1fdc92",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each listed problem has its tested answer"
   },
   {
    "source": "concept",
@@ -6633,7 +6684,8 @@
    ],
    "text": "| Different platforms implement access differently | Common cross-platform API |",
    "id": "WP17-bed854",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: each listed problem has its tested answer"
   },
   {
    "source": "concept",
@@ -10819,7 +10871,8 @@
    ],
    "text": "| Avoid | Reason |",
    "id": "WP17-d5624b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots"
   },
   {
    "source": "concept",
@@ -10828,7 +10881,8 @@
    ],
    "text": "| A mandatory Aether Vault component | Undermines Lite and Main independence |",
    "id": "WP17-ec43cc",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots"
   },
   {
    "source": "concept",
@@ -10837,7 +10891,8 @@
    ],
    "text": "| A second storage engine | Creates divergent integrity and format implementations |",
    "id": "WP17-09b619",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots"
   },
   {
    "source": "concept",
@@ -10846,7 +10901,8 @@
    ],
    "text": "| An immediate kernel-mode driver | Unnecessary complexity and attack surface |",
    "id": "WP17-896d4e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots"
   },
   {
    "source": "concept",
@@ -10855,7 +10911,8 @@
    ],
    "text": "| A replacement GPU driver | Outside Aether Vault's core purpose |",
    "id": "WP17-909008",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots"
   },
   {
    "source": "concept",
@@ -10864,7 +10921,8 @@
    ],
    "text": "| An unbounded background service | Conflicts with resource efficiency |",
    "id": "WP17-4bb52e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots"
   },
   {
    "source": "concept",
@@ -10873,7 +10931,8 @@
    ],
    "text": "| A general-purpose distributed filesystem | Excessive scope |",
    "id": "WP17-1c8ebf",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots"
   },
   {
    "source": "concept",
@@ -10882,7 +10941,8 @@
    ],
    "text": "| A new MLOps platform | Duplicates Main and external tools |",
    "id": "WP17-8aa18b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots"
   },
   {
    "source": "concept",
@@ -10891,7 +10951,8 @@
    ],
    "text": "| A replacement Kubernetes scheduler | Not its responsibility |",
    "id": "WP17-582c17",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots"
   },
   {
    "source": "concept",
@@ -10900,7 +10961,8 @@
    ],
    "text": "| A separate repository format | Breaks interoperability |",
    "id": "WP17-9e5da7",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots"
   },
   {
    "source": "concept",
@@ -10909,7 +10971,8 @@
    ],
    "text": "| A proprietary cache that becomes the source of truth | Creates data integrity and recovery risks |",
    "id": "WP17-4253cb",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots"
   },
   {
    "source": "concept",
@@ -10918,7 +10981,8 @@
    ],
    "text": "| Automatic modification of immutable snapshots | Breaks reproducibility |",
    "id": "WP17-6c2527",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots"
   },
   {
    "source": "concept",
@@ -10927,7 +10991,8 @@
    ],
    "text": "| Mandatory predictive prefetching | Can waste bandwidth and memory |",
    "id": "WP17-85abaa",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots"
   },
   {
    "source": "concept",
@@ -10936,7 +11001,8 @@
    ],
    "text": "| A collection of unrelated daemons | Adds operational complexity |",
    "id": "WP17-c5d306",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots"
   },
   {
    "source": "concept",
@@ -10945,7 +11011,8 @@
    ],
    "text": "Stabilize repository APIs.",
    "id": "WP17-a0a216",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the published contract and the Driver core"
   },
   {
    "source": "concept",
@@ -10954,7 +11021,8 @@
    ],
    "text": "Document CAS and chunk access.",
    "id": "WP17-edae6f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the published contract and the Driver core"
   },
   {
    "source": "concept",
@@ -10963,7 +11031,8 @@
    ],
    "text": "Stabilize commit resolution.",
    "id": "WP17-056f74",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the published contract and the Driver core"
   },
   {
    "source": "concept",
@@ -10972,7 +11041,8 @@
    ],
    "text": "Define remote access contracts.",
    "id": "WP17-d9a7b2",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the published contract and the Driver core"
   },
   {
    "source": "concept",
@@ -10981,7 +11051,8 @@
    ],
    "text": "Define integrity verification interfaces.",
    "id": "WP17-67735a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the published contract and the Driver core"
   },
   {
    "source": "concept",
@@ -10990,7 +11061,8 @@
    ],
    "text": "Establish compatibility and versioning rules.",
    "id": "WP17-1a2a81",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the published contract and the Driver core"
   },
   {
    "source": "concept",
@@ -10999,7 +11071,8 @@
    ],
    "text": "Ensure Lite does not import unnecessary server components.",
    "id": "WP17-b3924a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the published contract and the Driver core"
   },
   {
    "source": "concept",
@@ -11008,7 +11081,8 @@
    ],
    "text": "Driver Core.",
    "id": "WP17-cb86e5",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the published contract and the Driver core"
   },
   {
    "source": "concept",
@@ -11017,7 +11091,8 @@
    ],
    "text": "Runtime lifecycle.",
    "id": "WP17-c20242",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the published contract and the Driver core"
   },
   {
    "source": "concept",
@@ -11026,7 +11101,8 @@
    ],
    "text": "IPC.",
    "id": "WP17-37424d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the published contract and the Driver core"
   },
   {
    "source": "concept",
@@ -11035,7 +11111,8 @@
    ],
    "text": "Configuration.",
    "id": "WP17-f039bc",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the published contract and the Driver core"
   },
   {
    "source": "concept",
@@ -11044,7 +11121,8 @@
    ],
    "text": "Module discovery.",
    "id": "WP17-fb384d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the published contract and the Driver core"
   },
   {
    "source": "concept",
@@ -11053,7 +11131,8 @@
    ],
    "text": "Capability negotiation.",
    "id": "WP17-36a3cf",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the published contract and the Driver core"
   },
   {
    "source": "concept",
@@ -11062,7 +11141,8 @@
    ],
    "text": "Resource limits.",
    "id": "WP17-38d151",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the published contract and the Driver core"
   },
   {
    "source": "concept",
@@ -11071,7 +11151,8 @@
    ],
    "text": "Security model.",
    "id": "WP17-7db836",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: the published contract and the Driver core"
   },
   {
    "source": "concept",
@@ -11080,7 +11161,8 @@
    ],
    "text": "Asynchronous transfer engine.",
    "id": "WP17-56ea54",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: transfers, scheduling and read-ahead"
   },
   {
    "source": "concept",
@@ -11089,7 +11171,8 @@
    ],
    "text": "Bounded scheduler.",
    "id": "WP17-9f62fb",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: transfers, scheduling and read-ahead"
   },
   {
    "source": "concept",
@@ -11098,7 +11181,8 @@
    ],
    "text": "Parallel reads.",
    "id": "WP17-49d0b2",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: transfers, scheduling and read-ahead"
   },
   {
    "source": "concept",
@@ -11107,7 +11191,8 @@
    ],
    "text": "Request coalescing.",
    "id": "WP17-d9718a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: transfers, scheduling and read-ahead"
   },
   {
    "source": "concept",
@@ -11116,7 +11201,8 @@
    ],
    "text": "Cancellation.",
    "id": "WP17-3dd6c8",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: transfers, scheduling and read-ahead"
   },
   {
    "source": "concept",
@@ -11125,7 +11211,8 @@
    ],
    "text": "Retry and backoff.",
    "id": "WP17-a4b203",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: transfers, scheduling and read-ahead"
   },
   {
    "source": "concept",
@@ -11134,7 +11221,8 @@
    ],
    "text": "Transfer statistics.",
    "id": "WP17-bcdac8",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: transfers, scheduling and read-ahead"
   },
   {
    "source": "concept",
@@ -11152,7 +11240,8 @@
    ],
    "text": "Commit-pinned references.",
    "id": "WP17-0d4e70",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour"
   },
   {
    "source": "concept",
@@ -11161,7 +11250,8 @@
    ],
    "text": "Directory and metadata access.",
    "id": "WP17-998efe",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour"
   },
   {
    "source": "concept",
@@ -11170,7 +11260,8 @@
    ],
    "text": "Lazy hydration.",
    "id": "WP17-cbd7ef",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour"
   },
   {
    "source": "concept",
@@ -11179,7 +11270,8 @@
    ],
    "text": "Verified file reads.",
    "id": "WP17-34aedd",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour"
   },
   {
    "source": "concept",
@@ -11188,7 +11280,8 @@
    ],
    "text": "Mount lifecycle.",
    "id": "WP17-17ee15",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour"
   },
   {
    "source": "concept",
@@ -11197,7 +11290,8 @@
    ],
    "text": "Error handling.",
    "id": "WP17-5cd44f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour"
   },
   {
    "source": "concept",
@@ -11206,7 +11300,8 @@
    ],
    "text": "Remote hydration.",
    "id": "WP17-9df553",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: transfers, scheduling and read-ahead"
   },
   {
    "source": "concept",
@@ -11215,7 +11310,8 @@
    ],
    "text": "Memory cache.",
    "id": "WP17-af6f96",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: memory and disk cache"
   },
   {
    "source": "concept",
@@ -11224,7 +11320,8 @@
    ],
    "text": "Disk cache.",
    "id": "WP17-95a43f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: memory and disk cache"
   },
   {
    "source": "concept",
@@ -11233,7 +11330,8 @@
    ],
    "text": "Concurrent request sharing.",
    "id": "WP17-6a4609",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: memory and disk cache"
   },
   {
    "source": "concept",
@@ -11242,7 +11340,8 @@
    ],
    "text": "Cache eviction.",
    "id": "WP17-6c9cb6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: memory and disk cache"
   },
   {
    "source": "concept",
@@ -11251,7 +11350,8 @@
    ],
    "text": "Cache integrity.",
    "id": "WP17-194f40",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: memory and disk cache"
   },
   {
    "source": "concept",
@@ -11260,7 +11360,8 @@
    ],
    "text": "Bounded read-ahead.",
    "id": "WP17-88b528",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: transfers, scheduling and read-ahead"
   },
   {
    "source": "concept",
@@ -11269,7 +11370,8 @@
    ],
    "text": "Offline reuse of verified content.",
    "id": "WP17-ce778b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: memory and disk cache"
   },
   {
    "source": "concept",
@@ -11278,7 +11380,8 @@
    ],
    "text": "Lite + Driver.",
    "id": "WP17-0a2f0b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every edition combination, both directions"
   },
   {
    "source": "concept",
@@ -11287,7 +11390,8 @@
    ],
    "text": "Main + Driver.",
    "id": "WP17-14ef4d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every edition combination, both directions"
   },
   {
    "source": "concept",
@@ -11296,7 +11400,8 @@
    ],
    "text": "Lite to Main upgrades.",
    "id": "WP17-49e41a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every edition combination, both directions"
   },
   {
    "source": "concept",
@@ -11305,7 +11410,8 @@
    ],
    "text": "Main to Lite compatibility.",
    "id": "WP17-7b21ff",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every edition combination, both directions"
   },
   {
    "source": "concept",
@@ -11314,7 +11420,8 @@
    ],
    "text": "Remote capability negotiation.",
    "id": "WP17-2b9739",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every edition combination, both directions"
   },
   {
    "source": "concept",
@@ -11323,7 +11430,8 @@
    ],
    "text": "Repository format compatibility.",
    "id": "WP17-b39fd5",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: every edition combination, both directions"
   },
   {
    "source": "concept",
@@ -11332,7 +11440,8 @@
    ],
    "text": "Filesystem semantics.",
    "id": "WP17-4f4abf",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour"
   },
   {
    "source": "concept",
@@ -11341,7 +11450,8 @@
    ],
    "text": "Mount permissions.",
    "id": "WP17-9a4ff4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour"
   },
   {
    "source": "concept",
@@ -11350,7 +11460,8 @@
    ],
    "text": "File locking.",
    "id": "WP17-cd7787",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour"
   },
   {
    "source": "concept",
@@ -11359,7 +11470,8 @@
    ],
    "text": "Long paths.",
    "id": "WP17-49ebdc",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour"
   },
   {
    "source": "concept",
@@ -11368,7 +11480,8 @@
    ],
    "text": "Unicode paths.",
    "id": "WP17-96e690",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour"
   },
   {
    "source": "concept",
@@ -11377,7 +11490,8 @@
    ],
    "text": "Interrupted operations.",
    "id": "WP17-0ae631",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour"
   },
   {
    "source": "concept",
@@ -11386,7 +11500,8 @@
    ],
    "text": "Platform-specific failure handling.",
    "id": "WP17-e8f937",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour"
   },
   {
    "source": "concept",
@@ -11395,7 +11510,8 @@
    ],
    "text": "Safetensors-aware retrieval.",
    "id": "WP17-6ea728",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path"
   },
   {
    "source": "concept",
@@ -11404,7 +11520,8 @@
    ],
    "text": "Chunk-aware access.",
    "id": "WP17-54cead",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path"
   },
   {
    "source": "concept",
@@ -11413,7 +11530,8 @@
    ],
    "text": "CPU feature detection.",
    "id": "WP17-5eed51",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path"
   },
   {
    "source": "concept",
@@ -11422,7 +11540,8 @@
    ],
    "text": "SIMD optimization.",
    "id": "WP17-4da491",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path"
   },
   {
    "source": "concept",
@@ -11431,7 +11550,8 @@
    ],
    "text": "NUMA-aware scheduling.",
    "id": "WP17-11ba0d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path"
   },
   {
    "source": "concept",
@@ -11440,7 +11560,8 @@
    ],
    "text": "Workload-sensitive processing.",
    "id": "WP17-84e99e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path"
   },
   {
    "source": "concept",
@@ -11449,7 +11570,8 @@
    ],
    "text": "Container mount integration.",
    "id": "WP17-82f122",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: containers and Kubernetes"
   },
   {
    "source": "concept",
@@ -11458,7 +11580,8 @@
    ],
    "text": "Workload identity.",
    "id": "WP17-5b48a2",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: containers and Kubernetes"
   },
   {
    "source": "concept",
@@ -11467,7 +11590,8 @@
    ],
    "text": "Resource policies.",
    "id": "WP17-0e0c0e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: containers and Kubernetes"
   },
   {
    "source": "concept",
@@ -11476,7 +11600,8 @@
    ],
    "text": "Kubernetes integration.",
    "id": "WP17-b1da8e",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: containers and Kubernetes"
   },
   {
    "source": "concept",
@@ -11485,7 +11610,8 @@
    ],
    "text": "Training workload support.",
    "id": "WP17-b6e823",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path"
   },
   {
    "source": "concept",
@@ -11494,7 +11620,8 @@
    ],
    "text": "Accelerator-aware data delivery.",
    "id": "WP17-36e4c3",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path"
   },
   {
    "source": "concept",
@@ -11503,7 +11630,8 @@
    ],
    "text": "GPU-oriented prefetch.",
    "id": "WP17-77b3eb",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path"
   },
   {
    "source": "concept",
@@ -11512,7 +11640,8 @@
    ],
    "text": "Pinned memory.",
    "id": "WP17-d75832",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path"
   },
   {
    "source": "concept",
@@ -11521,7 +11650,8 @@
    ],
    "text": "Copy-on-write filesystem overlay.",
    "id": "WP17-9bf3d6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: overlay and explicit commit"
   },
   {
    "source": "concept",
@@ -11530,7 +11660,8 @@
    ],
    "text": "Explicit commit workflows.",
    "id": "WP17-136c7f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: overlay and explicit commit"
   },
   {
    "source": "concept",
@@ -14706,6 +14837,1195 @@
    "evidence": "2026-12-25: the shutdown signal unmounts and leaves",
    "paths": [
     "tests/driver/filesystem/test_linux_mount.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-12840d": {
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-6e76f3": {
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-f0810f": {
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-0d4e70": {
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-998efe": {
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-cbd7ef": {
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-34aedd": {
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-17ee15": {
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-5cd44f": {
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-4f4abf": {
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-9a4ff4": {
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-cd7787": {
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-49ebdc": {
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-96e690": {
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-0ae631": {
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-e8f937": {
+   "evidence": "2026-12-25: mounting, snapshots and filesystem behaviour",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-52ee3b": {
+   "evidence": "2026-12-25: transfers, scheduling and read-ahead",
+   "paths": [
+    "tests/driver/io/test_engine_property.py",
+    "tests/driver/io/test_transfers_aio.py",
+    "tests/driver/filesystem/test_conformance.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-56ea54": {
+   "evidence": "2026-12-25: transfers, scheduling and read-ahead",
+   "paths": [
+    "tests/driver/io/test_engine_property.py",
+    "tests/driver/io/test_transfers_aio.py",
+    "tests/driver/filesystem/test_conformance.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-9f62fb": {
+   "evidence": "2026-12-25: transfers, scheduling and read-ahead",
+   "paths": [
+    "tests/driver/io/test_engine_property.py",
+    "tests/driver/io/test_transfers_aio.py",
+    "tests/driver/filesystem/test_conformance.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-49d0b2": {
+   "evidence": "2026-12-25: transfers, scheduling and read-ahead",
+   "paths": [
+    "tests/driver/io/test_engine_property.py",
+    "tests/driver/io/test_transfers_aio.py",
+    "tests/driver/filesystem/test_conformance.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-d9718a": {
+   "evidence": "2026-12-25: transfers, scheduling and read-ahead",
+   "paths": [
+    "tests/driver/io/test_engine_property.py",
+    "tests/driver/io/test_transfers_aio.py",
+    "tests/driver/filesystem/test_conformance.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-3dd6c8": {
+   "evidence": "2026-12-25: transfers, scheduling and read-ahead",
+   "paths": [
+    "tests/driver/io/test_engine_property.py",
+    "tests/driver/io/test_transfers_aio.py",
+    "tests/driver/filesystem/test_conformance.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-a4b203": {
+   "evidence": "2026-12-25: transfers, scheduling and read-ahead",
+   "paths": [
+    "tests/driver/io/test_engine_property.py",
+    "tests/driver/io/test_transfers_aio.py",
+    "tests/driver/filesystem/test_conformance.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-bcdac8": {
+   "evidence": "2026-12-25: transfers, scheduling and read-ahead",
+   "paths": [
+    "tests/driver/io/test_engine_property.py",
+    "tests/driver/io/test_transfers_aio.py",
+    "tests/driver/filesystem/test_conformance.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-9df553": {
+   "evidence": "2026-12-25: transfers, scheduling and read-ahead",
+   "paths": [
+    "tests/driver/io/test_engine_property.py",
+    "tests/driver/io/test_transfers_aio.py",
+    "tests/driver/filesystem/test_conformance.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-88b528": {
+   "evidence": "2026-12-25: transfers, scheduling and read-ahead",
+   "paths": [
+    "tests/driver/io/test_engine_property.py",
+    "tests/driver/io/test_transfers_aio.py",
+    "tests/driver/filesystem/test_conformance.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-e88daf": {
+   "evidence": "2026-12-25: memory and disk cache",
+   "paths": [
+    "tests/driver/cache/test_store.py",
+    "tests/driver/cache/test_service.py",
+    "tests/driver/cache/test_concurrency.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-af6f96": {
+   "evidence": "2026-12-25: memory and disk cache",
+   "paths": [
+    "tests/driver/cache/test_store.py",
+    "tests/driver/cache/test_service.py",
+    "tests/driver/cache/test_concurrency.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-95a43f": {
+   "evidence": "2026-12-25: memory and disk cache",
+   "paths": [
+    "tests/driver/cache/test_store.py",
+    "tests/driver/cache/test_service.py",
+    "tests/driver/cache/test_concurrency.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-6a4609": {
+   "evidence": "2026-12-25: memory and disk cache",
+   "paths": [
+    "tests/driver/cache/test_store.py",
+    "tests/driver/cache/test_service.py",
+    "tests/driver/cache/test_concurrency.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-6c9cb6": {
+   "evidence": "2026-12-25: memory and disk cache",
+   "paths": [
+    "tests/driver/cache/test_store.py",
+    "tests/driver/cache/test_service.py",
+    "tests/driver/cache/test_concurrency.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-194f40": {
+   "evidence": "2026-12-25: memory and disk cache",
+   "paths": [
+    "tests/driver/cache/test_store.py",
+    "tests/driver/cache/test_service.py",
+    "tests/driver/cache/test_concurrency.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-ce778b": {
+   "evidence": "2026-12-25: memory and disk cache",
+   "paths": [
+    "tests/driver/cache/test_store.py",
+    "tests/driver/cache/test_service.py",
+    "tests/driver/cache/test_concurrency.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-a08191": {
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path",
+   "paths": [
+    "tests/driver/core/test_branch_paths_six.py",
+    "tests/driver/accel/test_pipeline.py",
+    "tests/driver/accel/test_loader_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-28f693": {
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path",
+   "paths": [
+    "tests/driver/core/test_branch_paths_six.py",
+    "tests/driver/accel/test_pipeline.py",
+    "tests/driver/accel/test_loader_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-6ea728": {
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path",
+   "paths": [
+    "tests/driver/core/test_branch_paths_six.py",
+    "tests/driver/accel/test_pipeline.py",
+    "tests/driver/accel/test_loader_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-54cead": {
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path",
+   "paths": [
+    "tests/driver/core/test_branch_paths_six.py",
+    "tests/driver/accel/test_pipeline.py",
+    "tests/driver/accel/test_loader_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-5eed51": {
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path",
+   "paths": [
+    "tests/driver/core/test_branch_paths_six.py",
+    "tests/driver/accel/test_pipeline.py",
+    "tests/driver/accel/test_loader_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-4da491": {
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path",
+   "paths": [
+    "tests/driver/core/test_branch_paths_six.py",
+    "tests/driver/accel/test_pipeline.py",
+    "tests/driver/accel/test_loader_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-11ba0d": {
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path",
+   "paths": [
+    "tests/driver/core/test_branch_paths_six.py",
+    "tests/driver/accel/test_pipeline.py",
+    "tests/driver/accel/test_loader_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-84e99e": {
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path",
+   "paths": [
+    "tests/driver/core/test_branch_paths_six.py",
+    "tests/driver/accel/test_pipeline.py",
+    "tests/driver/accel/test_loader_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-b6e823": {
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path",
+   "paths": [
+    "tests/driver/core/test_branch_paths_six.py",
+    "tests/driver/accel/test_pipeline.py",
+    "tests/driver/accel/test_loader_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-36e4c3": {
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path",
+   "paths": [
+    "tests/driver/core/test_branch_paths_six.py",
+    "tests/driver/accel/test_pipeline.py",
+    "tests/driver/accel/test_loader_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-77b3eb": {
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path",
+   "paths": [
+    "tests/driver/core/test_branch_paths_six.py",
+    "tests/driver/accel/test_pipeline.py",
+    "tests/driver/accel/test_loader_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-d75832": {
+   "evidence": "2026-12-25: CPU detection and scheduling, format-aware reads and the accelerator path",
+   "paths": [
+    "tests/driver/core/test_branch_paths_six.py",
+    "tests/driver/accel/test_pipeline.py",
+    "tests/driver/accel/test_loader_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-fc7938": {
+   "evidence": "2026-12-25: containers and Kubernetes",
+   "paths": [
+    "tests/driver/container/test_runtime.py",
+    "tests/driver/container/test_csi.py",
+    "tests/test_workload_tokens.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-82f122": {
+   "evidence": "2026-12-25: containers and Kubernetes",
+   "paths": [
+    "tests/driver/container/test_runtime.py",
+    "tests/driver/container/test_csi.py",
+    "tests/test_workload_tokens.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-5b48a2": {
+   "evidence": "2026-12-25: containers and Kubernetes",
+   "paths": [
+    "tests/driver/container/test_runtime.py",
+    "tests/driver/container/test_csi.py",
+    "tests/test_workload_tokens.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-0e0c0e": {
+   "evidence": "2026-12-25: containers and Kubernetes",
+   "paths": [
+    "tests/driver/container/test_runtime.py",
+    "tests/driver/container/test_csi.py",
+    "tests/test_workload_tokens.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-b1da8e": {
+   "evidence": "2026-12-25: containers and Kubernetes",
+   "paths": [
+    "tests/driver/container/test_runtime.py",
+    "tests/driver/container/test_csi.py",
+    "tests/test_workload_tokens.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-46e265": {
+   "evidence": "2026-12-25: the published contract and the Driver core",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_modules.py",
+    "tests/test_import_graph.py",
+    "docs/agents/sdk.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-a0a216": {
+   "evidence": "2026-12-25: the published contract and the Driver core",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_modules.py",
+    "tests/test_import_graph.py",
+    "docs/agents/sdk.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-edae6f": {
+   "evidence": "2026-12-25: the published contract and the Driver core",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_modules.py",
+    "tests/test_import_graph.py",
+    "docs/agents/sdk.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-056f74": {
+   "evidence": "2026-12-25: the published contract and the Driver core",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_modules.py",
+    "tests/test_import_graph.py",
+    "docs/agents/sdk.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-d9a7b2": {
+   "evidence": "2026-12-25: the published contract and the Driver core",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_modules.py",
+    "tests/test_import_graph.py",
+    "docs/agents/sdk.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-67735a": {
+   "evidence": "2026-12-25: the published contract and the Driver core",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_modules.py",
+    "tests/test_import_graph.py",
+    "docs/agents/sdk.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-1a2a81": {
+   "evidence": "2026-12-25: the published contract and the Driver core",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_modules.py",
+    "tests/test_import_graph.py",
+    "docs/agents/sdk.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-b3924a": {
+   "evidence": "2026-12-25: the published contract and the Driver core",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_modules.py",
+    "tests/test_import_graph.py",
+    "docs/agents/sdk.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-cb86e5": {
+   "evidence": "2026-12-25: the published contract and the Driver core",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_modules.py",
+    "tests/test_import_graph.py",
+    "docs/agents/sdk.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-c20242": {
+   "evidence": "2026-12-25: the published contract and the Driver core",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_modules.py",
+    "tests/test_import_graph.py",
+    "docs/agents/sdk.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-37424d": {
+   "evidence": "2026-12-25: the published contract and the Driver core",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_modules.py",
+    "tests/test_import_graph.py",
+    "docs/agents/sdk.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-f039bc": {
+   "evidence": "2026-12-25: the published contract and the Driver core",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_modules.py",
+    "tests/test_import_graph.py",
+    "docs/agents/sdk.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-fb384d": {
+   "evidence": "2026-12-25: the published contract and the Driver core",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_modules.py",
+    "tests/test_import_graph.py",
+    "docs/agents/sdk.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-36a3cf": {
+   "evidence": "2026-12-25: the published contract and the Driver core",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_modules.py",
+    "tests/test_import_graph.py",
+    "docs/agents/sdk.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-38d151": {
+   "evidence": "2026-12-25: the published contract and the Driver core",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_modules.py",
+    "tests/test_import_graph.py",
+    "docs/agents/sdk.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-7db836": {
+   "evidence": "2026-12-25: the published contract and the Driver core",
+   "paths": [
+    "tests/driver/core/test_storage_contract.py",
+    "tests/driver/core/test_runtime.py",
+    "tests/driver/core/test_modules.py",
+    "tests/test_import_graph.py",
+    "docs/agents/sdk.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-9bf3d6": {
+   "evidence": "2026-12-25: overlay and explicit commit",
+   "paths": [
+    "tests/driver/filesystem/test_overlay.py",
+    "tests/driver/core/test_overlay_commit_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-136c7f": {
+   "evidence": "2026-12-25: overlay and explicit commit",
+   "paths": [
+    "tests/driver/filesystem/test_overlay.py",
+    "tests/driver/core/test_overlay_commit_edges.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-5f208e": {
+   "evidence": "2026-12-25: every edition combination, both directions",
+   "paths": [
+    "tests/driver/compatibility/test_lite_main_compat.py",
+    "tests/driver/compatibility/test_versions.py",
+    "tests/driver/core/test_packaging.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-c60404": {
+   "evidence": "2026-12-25: every edition combination, both directions",
+   "paths": [
+    "tests/driver/compatibility/test_lite_main_compat.py",
+    "tests/driver/compatibility/test_versions.py",
+    "tests/driver/core/test_packaging.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-123414": {
+   "evidence": "2026-12-25: every edition combination, both directions",
+   "paths": [
+    "tests/driver/compatibility/test_lite_main_compat.py",
+    "tests/driver/compatibility/test_versions.py",
+    "tests/driver/core/test_packaging.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-cb7449": {
+   "evidence": "2026-12-25: every edition combination, both directions",
+   "paths": [
+    "tests/driver/compatibility/test_lite_main_compat.py",
+    "tests/driver/compatibility/test_versions.py",
+    "tests/driver/core/test_packaging.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-521147": {
+   "evidence": "2026-12-25: every edition combination, both directions",
+   "paths": [
+    "tests/driver/compatibility/test_lite_main_compat.py",
+    "tests/driver/compatibility/test_versions.py",
+    "tests/driver/core/test_packaging.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-ae0b8e": {
+   "evidence": "2026-12-25: every edition combination, both directions",
+   "paths": [
+    "tests/driver/compatibility/test_lite_main_compat.py",
+    "tests/driver/compatibility/test_versions.py",
+    "tests/driver/core/test_packaging.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-0a2f0b": {
+   "evidence": "2026-12-25: every edition combination, both directions",
+   "paths": [
+    "tests/driver/compatibility/test_lite_main_compat.py",
+    "tests/driver/compatibility/test_versions.py",
+    "tests/driver/core/test_packaging.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-14ef4d": {
+   "evidence": "2026-12-25: every edition combination, both directions",
+   "paths": [
+    "tests/driver/compatibility/test_lite_main_compat.py",
+    "tests/driver/compatibility/test_versions.py",
+    "tests/driver/core/test_packaging.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-49e41a": {
+   "evidence": "2026-12-25: every edition combination, both directions",
+   "paths": [
+    "tests/driver/compatibility/test_lite_main_compat.py",
+    "tests/driver/compatibility/test_versions.py",
+    "tests/driver/core/test_packaging.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-7b21ff": {
+   "evidence": "2026-12-25: every edition combination, both directions",
+   "paths": [
+    "tests/driver/compatibility/test_lite_main_compat.py",
+    "tests/driver/compatibility/test_versions.py",
+    "tests/driver/core/test_packaging.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-2b9739": {
+   "evidence": "2026-12-25: every edition combination, both directions",
+   "paths": [
+    "tests/driver/compatibility/test_lite_main_compat.py",
+    "tests/driver/compatibility/test_versions.py",
+    "tests/driver/core/test_packaging.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-b39fd5": {
+   "evidence": "2026-12-25: every edition combination, both directions",
+   "paths": [
+    "tests/driver/compatibility/test_lite_main_compat.py",
+    "tests/driver/compatibility/test_versions.py",
+    "tests/driver/core/test_packaging.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-e61d21": {
+   "evidence": "2026-12-25: each listed problem has its tested answer",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py",
+    "tests/driver/cache/test_concurrency.py",
+    "tests/driver/container/test_runtime.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-2fa30a": {
+   "evidence": "2026-12-25: each listed problem has its tested answer",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py",
+    "tests/driver/cache/test_concurrency.py",
+    "tests/driver/container/test_runtime.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-172f41": {
+   "evidence": "2026-12-25: each listed problem has its tested answer",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py",
+    "tests/driver/cache/test_concurrency.py",
+    "tests/driver/container/test_runtime.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-096ab7": {
+   "evidence": "2026-12-25: each listed problem has its tested answer",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py",
+    "tests/driver/cache/test_concurrency.py",
+    "tests/driver/container/test_runtime.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-bc2e96": {
+   "evidence": "2026-12-25: each listed problem has its tested answer",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py",
+    "tests/driver/cache/test_concurrency.py",
+    "tests/driver/container/test_runtime.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-f9695d": {
+   "evidence": "2026-12-25: each listed problem has its tested answer",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py",
+    "tests/driver/cache/test_concurrency.py",
+    "tests/driver/container/test_runtime.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-e4ed87": {
+   "evidence": "2026-12-25: each listed problem has its tested answer",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py",
+    "tests/driver/cache/test_concurrency.py",
+    "tests/driver/container/test_runtime.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-b65f2a": {
+   "evidence": "2026-12-25: each listed problem has its tested answer",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py",
+    "tests/driver/cache/test_concurrency.py",
+    "tests/driver/container/test_runtime.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-5b2013": {
+   "evidence": "2026-12-25: each listed problem has its tested answer",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py",
+    "tests/driver/cache/test_concurrency.py",
+    "tests/driver/container/test_runtime.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-1fdc92": {
+   "evidence": "2026-12-25: each listed problem has its tested answer",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py",
+    "tests/driver/cache/test_concurrency.py",
+    "tests/driver/container/test_runtime.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-bed854": {
+   "evidence": "2026-12-25: each listed problem has its tested answer",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py",
+    "tests/driver/filesystem/test_manager.py",
+    "tests/driver/cache/test_concurrency.py",
+    "tests/driver/container/test_runtime.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-d5624b": {
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots",
+   "paths": [
+    "tests/driver/core/test_contract_only.py",
+    "tests/driver/performance/test_footprint.py",
+    "docs/driver/architecture.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-ec43cc": {
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots",
+   "paths": [
+    "tests/driver/core/test_contract_only.py",
+    "tests/driver/performance/test_footprint.py",
+    "docs/driver/architecture.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-09b619": {
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots",
+   "paths": [
+    "tests/driver/core/test_contract_only.py",
+    "tests/driver/performance/test_footprint.py",
+    "docs/driver/architecture.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-896d4e": {
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots",
+   "paths": [
+    "tests/driver/core/test_contract_only.py",
+    "tests/driver/performance/test_footprint.py",
+    "docs/driver/architecture.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-909008": {
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots",
+   "paths": [
+    "tests/driver/core/test_contract_only.py",
+    "tests/driver/performance/test_footprint.py",
+    "docs/driver/architecture.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-4bb52e": {
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots",
+   "paths": [
+    "tests/driver/core/test_contract_only.py",
+    "tests/driver/performance/test_footprint.py",
+    "docs/driver/architecture.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-1c8ebf": {
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots",
+   "paths": [
+    "tests/driver/core/test_contract_only.py",
+    "tests/driver/performance/test_footprint.py",
+    "docs/driver/architecture.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-8aa18b": {
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots",
+   "paths": [
+    "tests/driver/core/test_contract_only.py",
+    "tests/driver/performance/test_footprint.py",
+    "docs/driver/architecture.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-582c17": {
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots",
+   "paths": [
+    "tests/driver/core/test_contract_only.py",
+    "tests/driver/performance/test_footprint.py",
+    "docs/driver/architecture.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-9e5da7": {
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots",
+   "paths": [
+    "tests/driver/core/test_contract_only.py",
+    "tests/driver/performance/test_footprint.py",
+    "docs/driver/architecture.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-4253cb": {
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots",
+   "paths": [
+    "tests/driver/core/test_contract_only.py",
+    "tests/driver/performance/test_footprint.py",
+    "docs/driver/architecture.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-6c2527": {
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots",
+   "paths": [
+    "tests/driver/core/test_contract_only.py",
+    "tests/driver/performance/test_footprint.py",
+    "docs/driver/architecture.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-85abaa": {
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots",
+   "paths": [
+    "tests/driver/core/test_contract_only.py",
+    "tests/driver/performance/test_footprint.py",
+    "docs/driver/architecture.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-c5d306": {
+   "evidence": "2026-12-25: kept: optional package, one engine and format, bounded runtime, immutable snapshots",
+   "paths": [
+    "tests/driver/core/test_contract_only.py",
+    "tests/driver/performance/test_footprint.py",
+    "docs/driver/architecture.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-806b4e": {
+   "evidence": "2026-12-25: every section has its rows in this ledger",
+   "paths": [
+    "development/driver-ledger.json",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-f0cdfc": {
+   "evidence": "2026-12-25: every section has its rows in this ledger",
+   "paths": [
+    "development/driver-ledger.json",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-88ac30": {
+   "evidence": "2026-12-25: every section has its rows in this ledger",
+   "paths": [
+    "development/driver-ledger.json",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-0aa14c": {
+   "evidence": "2026-12-25: every section has its rows in this ledger",
+   "paths": [
+    "development/driver-ledger.json",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-f9a7c9": {
+   "evidence": "2026-12-25: every section has its rows in this ledger",
+   "paths": [
+    "development/driver-ledger.json",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-b7f564": {
+   "evidence": "2026-12-25: every section has its rows in this ledger",
+   "paths": [
+    "development/driver-ledger.json",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-ce80d6": {
+   "evidence": "2026-12-25: every section has its rows in this ledger",
+   "paths": [
+    "development/driver-ledger.json",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-e99b02": {
+   "evidence": "2026-12-25: every section has its rows in this ledger",
+   "paths": [
+    "development/driver-ledger.json",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-a8646a": {
+   "evidence": "2026-12-25: every section has its rows in this ledger",
+   "paths": [
+    "development/driver-ledger.json",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-ee3972": {
+   "evidence": "2026-12-25: every section has its rows in this ledger",
+   "paths": [
+    "development/driver-ledger.json",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-ae3e6c": {
+   "evidence": "2026-12-25: every section has its rows in this ledger",
+   "paths": [
+    "development/driver-ledger.json",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-e8e963": {
+   "evidence": "2026-12-25: every section has its rows in this ledger",
+   "paths": [
+    "development/driver-ledger.json",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-0d4062": {
+   "evidence": "2026-12-25: every section has its rows in this ledger",
+   "paths": [
+    "development/driver-ledger.json",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-fd9eff": {
+   "evidence": "2026-12-25: every section has its rows in this ledger",
+   "paths": [
+    "development/driver-ledger.json",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-b7c9e9": {
+   "evidence": "2026-12-25: every section has its rows in this ledger",
+   "paths": [
+    "development/driver-ledger.json",
+    "development/driver-acceptance.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-dc07af": {
+   "evidence": "2026-12-25: asked the real apps; weekly in CI",
+   "paths": [
+    "scripts/driver_apps_check.py",
+    "tests/test_driver_apps_check.py",
+    ".github/workflows/driver-nightly.yml"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-dbac80": {
+   "evidence": "2026-12-25: the early check of each risk was made and its outcome recorded",
+   "paths": [
+    "development/BENCHMARKS-driver.md",
+    "docs/driver/limitations.md",
+    "scripts/compat_114.sh"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-92a182": {
+   "evidence": "2026-12-25: the early check of each risk was made and its outcome recorded",
+   "paths": [
+    "development/BENCHMARKS-driver.md",
+    "docs/driver/limitations.md",
+    "scripts/compat_114.sh"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-86621f": {
+   "evidence": "2026-12-25: the early check of each risk was made and its outcome recorded",
+   "paths": [
+    "development/BENCHMARKS-driver.md",
+    "docs/driver/limitations.md",
+    "scripts/compat_114.sh"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-889466": {
+   "evidence": "2026-12-25: the early check of each risk was made and its outcome recorded",
+   "paths": [
+    "development/BENCHMARKS-driver.md",
+    "docs/driver/limitations.md",
+    "scripts/compat_114.sh"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-c2620e": {
+   "evidence": "2026-12-25: the early check of each risk was made and its outcome recorded",
+   "paths": [
+    "development/BENCHMARKS-driver.md",
+    "docs/driver/limitations.md",
+    "scripts/compat_114.sh"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-0d4ca9": {
+   "evidence": "2026-12-25: the early check of each risk was made and its outcome recorded",
+   "paths": [
+    "development/BENCHMARKS-driver.md",
+    "docs/driver/limitations.md",
+    "scripts/compat_114.sh"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-ee8518": {
+   "evidence": "2026-12-25: the early check of each risk was made and its outcome recorded",
+   "paths": [
+    "development/BENCHMARKS-driver.md",
+    "docs/driver/limitations.md",
+    "scripts/compat_114.sh"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-075261": {
+   "evidence": "2026-12-25: the early check of each risk was made and its outcome recorded",
+   "paths": [
+    "development/BENCHMARKS-driver.md",
+    "docs/driver/limitations.md",
+    "scripts/compat_114.sh"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-e9263a": {
+   "evidence": "2026-12-25: the early check of each risk was made and its outcome recorded",
+   "paths": [
+    "development/BENCHMARKS-driver.md",
+    "docs/driver/limitations.md",
+    "scripts/compat_114.sh"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-33a6ed": {
+   "evidence": "2026-12-25: the early check of each risk was made and its outcome recorded",
+   "paths": [
+    "development/BENCHMARKS-driver.md",
+    "docs/driver/limitations.md",
+    "scripts/compat_114.sh"
    ],
    "date": "2026-12-25"
   }
