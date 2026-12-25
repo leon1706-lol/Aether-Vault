@@ -71,7 +71,7 @@ def test_editor_saves_and_a_commit_with_an_open_file(repository, tmp_path):  # n
     assert "sub/Note.txt" in files and "sub/note.txt" not in files and made
 
 
-def test_what_a_program_writes_after_an_allowed_commit_is_kept(env):
+def test_what_a_program_writes_after_an_allowed_commit_is_kept(env):  # noqa: F811
     make, snap, _ = env
     host = make()
     handle = host.create(host.lookup(ROOT, "models"), "log.txt")
