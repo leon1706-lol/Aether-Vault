@@ -64,6 +64,23 @@
     "webui/src/components/driver/Tools.tsx"
    ],
    "date": "2026-12-25"
+  },
+  "WP7": {
+   "evidence": "2026-12-25 row audit: data module, GGUF layers, dtypes incl. BF16 against the libraries, released 1.14.0 restores 1.15 repositories, GGUF fuzz target, detection incl. container memory limit and core kinds, recorded machine probes",
+   "paths": [
+    "tests/driver/core/test_data.py",
+    "tests/test_gguf_layers.py",
+    "tests/driver/core/test_tune.py",
+    "tests/test_sysres_platforms.py",
+    "tests/test_fuzz_targets.py",
+    "packaging/aether-vault-driver/av_driver/data/safetensors.py",
+    "packaging/aether-vault-driver/av_driver/data/gguf.py",
+    "packaging/aether-vault-driver/av_driver/data/checkpoints.py",
+    "packaging/aether-vault-driver/av_driver/data/chunks.py",
+    "packaging/aether-vault-driver/av_driver/compute/topology.py",
+    "packaging/aether-vault-driver/av_driver/tune/select.py"
+   ],
+   "date": "2026-12-25"
   }
  },
  "rows": [
@@ -2083,7 +2100,8 @@
    ],
    "text": "`formats.py` reports per file: layered, chunked, whole, compressed, and what partial access that allows.",
    "id": "WP7-23c946",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: data module, GGUF layers, dtypes incl. BF16 against the libraries, released 1.14.0 restores 1.15 repositories, GGUF fuzz target, detection incl. container memory limit and core kinds, recorded machine probes"
   },
   {
    "source": "plan",
@@ -2092,7 +2110,8 @@
    ],
    "text": "`safetensors.py`: tensor list, dtype, shape and metadata from the `__header__` piece alone; `open_tensors(snapshot, path)`, `get_tensor(name)`, `get_slice` (fetches the whole tensor, returns a slice), prefetch by name or prefix. Read-only view, no new format.",
    "id": "WP7-187bb0",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: data module, GGUF layers, dtypes incl. BF16 against the libraries, released 1.14.0 restores 1.15 repositories, GGUF fuzz target, detection incl. container memory limit and core kinds, recorded machine probes"
   },
   {
    "source": "plan",
@@ -2101,7 +2120,8 @@
    ],
    "text": "**GGUF layers (shared engine, `src/core.cpp` and `_compute_stage_result`):** new commits store GGUF files as header plus one layer per tensor, like safetensors, with the same `layers` entries. Padding between tensors belongs to a layer, so the pieces always add up to the exact file. Malformed files are stored as ordinary files. Check that av 1.14 restores such commits correctly; add a Lean spec `G",
    "id": "WP7-bf7a97",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: data module, GGUF layers, dtypes incl. BF16 against the libraries, released 1.14.0 restores 1.15 repositories, GGUF fuzz target, detection incl. container memory limit and core kinds, recorded machine probes"
   },
   {
    "source": "plan",
@@ -2110,7 +2130,8 @@
    ],
    "text": "`checkpoints.py`: sharded models (`model.safetensors.index.json`) and `.pt` metadata without unpickling. `chunks.py`: chunk-level fetch and reuse between versions.",
    "id": "WP7-fa5d8d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: data module, GGUF layers, dtypes incl. BF16 against the libraries, released 1.14.0 restores 1.15 repositories, GGUF fuzz target, detection incl. container memory limit and core kinds, recorded machine probes"
   },
   {
    "source": "plan",
@@ -2119,7 +2140,8 @@
    ],
    "text": "**Gate:** tensors are bit-identical to the `safetensors` library on F16, BF16, F32, I64, empty and scalar tensors; bytes fetched equal the chosen layers plus header.",
    "id": "WP7-8a2455",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: data module, GGUF layers, dtypes incl. BF16 against the libraries, released 1.14.0 restores 1.15 repositories, GGUF fuzz target, detection incl. container memory limit and core kinds, recorded machine probes"
   },
   {
    "source": "plan",

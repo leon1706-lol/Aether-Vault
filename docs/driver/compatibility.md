@@ -13,3 +13,9 @@ the repository and the remote. A feature needs all four.
 
 Without AV Main these exit with code 27. Without the Driver package, Driver commands exit with code 28 and name the pip
 command.
+
+## Repositories used with the Driver and an older av
+
+Checked on 2026-12-25 with the released av 1.14.0 against a repository written by 1.15 with GGUF tensor layers and checksum
+lists: it restored every file byte for byte, `status`, `fsck`, `log` and `gc --local` worked, and 1.15 found the repository
+sound afterwards.
