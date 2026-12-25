@@ -261,3 +261,52 @@ def test_numa_nodes_of_a_windows_answer():
     assert topology.parse_windows_nodes(record(topology.RELATION_NUMA, 0, 1, group=1)) == ((64,),)
     assert topology.parse_windows_nodes(struct.pack("<II40x", 1, 0)) == ()
     assert topology.detect().allowed
+
+
+def test_the_kind_of_disk_is_read_where_the_system_says(tmp_path, monkeypatch):
+    import os
+
+    from av_driver.compute import disk
+
+    assert disk.kind(tmp_path / "not" / "yet" / "there") in ("ssd", "hdd", "unknown")
+    monkeypatch.setattr(disk.sys, "platform", "win32")
+    for answer, kind in ((False, "ssd"), (True, "hdd"), (None, "unknown")):
+        monkeypatch.setattr(disk, "_windows_seek_penalty", lambda drive, a=answer: a)
+        assert disk.kind(tmp_path) == kind
+    monkeypatch.setattr(disk.sys, "platform", "linux")
+    monkeypatch.setattr(disk.os, "major", lambda device: 8, raising=False)
+    monkeypatch.setattr(disk.os, "minor", lambda device: 1, raising=False)
+
+    class Root:  # Linux names a device "8:1", which Windows does not allow as a file name
+        def __truediv__(self, name: str):
+            return tmp_path / "sys" / name.replace(":", "-")
+
+    assert disk.kind(tmp_path, Root()) == "unknown"
+    partition = tmp_path / "sys" / "8-1"
+    partition.mkdir(parents=True)
+    (tmp_path / "sys" / "queue").mkdir()
+    (tmp_path / "sys" / "queue" / "rotational").write_text("1\n")
+    assert disk.kind(tmp_path, Root()) == "hdd"  # the disk above the partition
+    (partition / "queue").mkdir()
+    (partition / "queue" / "rotational").write_text("0\n")
+    assert disk.kind(tmp_path, Root()) == "ssd"
+    assert os.path.isdir(partition)
+
+
+def test_the_card_connection_comes_from_the_vendors_tool():
+    import subprocess
+    from types import SimpleNamespace
+
+    from av_driver.compute import disk
+
+    def answers(code, text):
+        return lambda *a, **k: SimpleNamespace(returncode=code, stdout=text)
+
+    assert disk.pcie_links(answers(0, "4, 16\n[N/A], [N/A]\n")) == ["PCIe 4.0 x16"]
+    assert disk.pcie_links(answers(9, "4, 16\n")) == []
+
+    def missing(*a, **k):
+        raise FileNotFoundError("nvidia-smi")
+
+    assert disk.pcie_links(missing) == [] and isinstance(disk.pcie_links(), list)
+    assert subprocess.run  # the real one is only called, never replaced

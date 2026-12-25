@@ -1427,6 +1427,11 @@
   "av_driver.cache.warm": {
    "pieces_for": "excluded:tested"
   },
+  "av_driver.compute.disk": {
+   "_windows_seek_penalty": "excluded:io",
+   "kind": "excluded:io",
+   "pcie_links": "excluded:io"
+  },
   "av_driver.compute.pools": {
    "low_memory": "excluded:tested"
   },

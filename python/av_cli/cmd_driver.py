@@ -424,7 +424,10 @@ def driver_hardware(tune: bool, show_choices: bool) -> None:
     lines = [f"Processor: {cpu.get('name', 'unknown')} ({cpu.get('physical', '?')} cores, {cpu.get('logical', '?')} threads)",
              f"Memory: {data['ram_gb']} GB",
              "Graphics card: " + (f"{gpu['name']} ({gpu['vram_gb']} GB, driver {gpu['driver']})" if gpu else "none found"),
-             f"Workers: {workers['hash']} checksum, {workers['decode']} decompression, {workers['disk']} disk"]
+             f"Workers: {workers['hash']} checksum, {workers['decode']} decompression, {workers['disk']} disk",
+             f"Disk of the cache: {data['disk']}. Direct storage to the graphics card: {data['direct_storage']}."]
+    if data["pcie"]:
+        lines.append("Graphics card connection: " + ", ".join(data["pcie"]) + ".")
     for kind, label in (("cuda", "NVIDIA"), ("hip", "AMD")):
         card = data["cards"][kind]
         if card["available"]:

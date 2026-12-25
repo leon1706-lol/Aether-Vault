@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from av_driver.accel import probe
+from av_driver.accel import direct, probe
 from av_driver import driver_version
 from av_driver.core import config as config_mod
 from av_driver.core import autostart, ipc
@@ -22,6 +22,7 @@ from av_driver.core import state as state_mod
 from av_driver.core.files import atomic_write_json, driver_home
 from av_driver.cache import warm as warm_mod
 from av_driver.cache.hydrate import source_of
+from av_driver.compute import disk as disk_mod
 from av_driver.compute import pools as pools_mod
 from av_driver.compute import topology as topology_mod
 from av_driver.fs import learn as learn_mod
@@ -240,6 +241,8 @@ def hardware(tune: bool = False) -> dict[str, Any]:
     return {"cpu": facts.get("cpu"), "ram_gb": facts.get("ram_gb"), "gpu": facts.get("gpu"), "sha": facts.get("sha"),
             "topology": topology.to_dict(), "workers": dict(zip(pools_mod.KINDS, plan)),
             "transfer_cpus": cpuplan.affinity(topology.groups, topology.big, topology.allowed, False), "cards": probe.cards(),
+            "disk": disk_mod.kind(driver_home()), "pcie": disk_mod.pcie_links(),
+            "direct_storage": direct.available() or "works for plain files",
             "tuned": bool(tuning.get("choices")), "choices": tuning.get("choices", {})}
 
 
