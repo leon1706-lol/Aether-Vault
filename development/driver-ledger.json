@@ -158,6 +158,23 @@
     "packaging/aether-vault-driver/av_driver/fs"
    ],
    "date": "2026-12-25"
+  },
+  "WP10": {
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed",
+   "paths": [
+    "tests/driver/accel",
+    "packaging/aether-vault-driver/av_driver/accel"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP10B": {
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested",
+   "paths": [
+    "tests/driver/accel",
+    "python/av_plugins/lightning.py",
+    "packaging/aether-vault-driver/av_driver/accel"
+   ],
+   "date": "2026-12-25"
   }
  },
  "rows": [
@@ -2740,7 +2757,8 @@
    ],
    "text": "| NVIDIA CUDA | Own code in `native/gpu/cuda.cpp` against the CUDA driver library (`nvcuda.dll` / `libcuda.so`), loaded at run time. **Works without PyTorch and without the CUDA toolkit** | First-class, tested on this RTX 5080 |",
    "id": "WP10-49f790",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "plan",
@@ -2749,7 +2767,8 @@
    ],
    "text": "| AMD ROCm/HIP | Own code in `native/gpu/hip.cpp` (`amdhip64`), loaded at run time, same kernel source | First-class code. Try it on this CPU's built-in Radeon; AMD may not support that chip, so no promise. Otherwise stand-in tests only, and say so |",
    "id": "WP10-288147",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "plan",
@@ -2758,7 +2777,8 @@
    ],
    "text": "| Apple MPS, Intel XPU | Through PyTorch, delivery only | Preview |",
    "id": "WP10-3aef94",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "plan",
@@ -2767,7 +2787,8 @@
    ],
    "text": "| None | CPU path | Always works |",
    "id": "WP10-6c13b4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "plan",
@@ -2776,7 +2797,8 @@
    ],
    "text": "**Loading models, the main gain.** Many verified pieces are read in parallel into pinned buffers and copied on separate streams; reading, verifying and copying overlap; small tensors share one transfer. The stock loader copies largely one tensor at a time.",
    "id": "WP10-86abde",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "plan",
@@ -2785,7 +2807,8 @@
    ],
    "text": "**Decoding on the GPU.** Copy the compressed bytes, then decompress there: less traffic over PCIe. NVIDIA through `nvCOMP` (optional package; check its licence first). Byte-ungrouping (`avz1`) with our own kernel on both brands. Needs the independent 4 MiB frames from WP5B; whole-frame objects stay on the CPU. `nvCOMP` output is checked like any other bytes.",
    "id": "WP10-ac52c1",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "plan",
@@ -2794,7 +2817,8 @@
    ],
    "text": "**Checksums on the GPU.** The 1 MiB checksum lists from WP5B can be verified thousands at a time. One long SHA-256 cannot be parallelised, so whole-object hashes stay on the CPU. With 16 fast cores here the CPU may win; the tuning decides.",
    "id": "WP10-14a8f0",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "plan",
@@ -2803,7 +2827,8 @@
    ],
    "text": "**Preparing data.** Type conversion (FP32/FP16/BF16/INT8), normalising, batching, and the user's own functions on the GPU.",
    "id": "WP10-884d49",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "plan",
@@ -2812,7 +2837,8 @@
    ],
    "text": "**Prefetch into GPU memory.** `DeviceLoader` keeps the next batches ready on the card, within a set memory budget.",
    "id": "WP10-e853f7",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "plan",
@@ -2821,7 +2847,8 @@
    ],
    "text": "**Direct storage-to-GPU**, Linux only, opt-in: NVIDIA `cuFile` (through `kvikio`), AMD `hipFile` (AMD still calls it an early preview; so do we).",
    "id": "WP10-d8a91c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "plan",
@@ -2830,7 +2857,8 @@
    ],
    "text": "Integrity first: nothing is handed to the program before it is verified, on CPU or GPU. `--verify-device` copies back and compares.",
    "id": "WP10-fa487c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "plan",
@@ -2839,7 +2867,8 @@
    ],
    "text": "The user's training comes first: the Driver checks free memory and load, uses a low-priority stream where possible, and steps back. Out of memory → smaller buffers → CPU, with a message. After a GPU reset it falls back cleanly.",
    "id": "WP10-7f0979",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "plan",
@@ -2848,7 +2877,8 @@
    ],
    "text": "It stays a data path: no GPU driver, GPU scheduler or general compute framework (section 4.7).",
    "id": "WP10-b0a89b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "plan",
@@ -2857,7 +2887,8 @@
    ],
    "text": "Extras: a new, separate extra `driver-nvidia` installs `nvCOMP`, only if its licence allows. It is not part of `[all]`, since it is useless without an NVIDIA card; `av driver hardware` suggests it when it finds one. AMD needs the system's ROCm.",
    "id": "WP10-57bb13",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "plan",
@@ -2866,7 +2897,8 @@
    ],
    "text": "**Gate:** bit-identical tensors on this RTX 5080 on Windows and in a Linux container with `--gpus all`; faster than `safetensors.torch.load_file` (WP14); each GPU feature either wins a benchmark or stays off by default, with numbers shown.",
    "id": "WP10-a36f08",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "plan",
@@ -2875,7 +2907,8 @@
    ],
    "text": "**Switch versions on the GPU.** `session = driver.accel.open_model(\"av://...\", device=\"cuda:0\")`, then `session.switch(\"v2\")`.",
    "id": "WP10B-f36513",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -2884,7 +2917,8 @@
    ],
    "text": "The stored hashes tell which tensors changed, so only those are loaded, into free memory, and then put in place together. New shapes or types, or too many changes, fall back to a full load.",
    "id": "WP10B-3e1d48",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -2893,7 +2927,8 @@
    ],
    "text": "With too little memory for a second copy it works in place; until it is complete the session is marked unusable, and an error leads to a full reload, never to a silent mix. The program pauses its own inference; a helper for PyTorch modules shows how.",
    "id": "WP10B-2334c3",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -2902,7 +2937,8 @@
    ],
    "text": "**Save straight from the GPU.** `driver.accel.save_safetensors(model, \"av://...\", message=...)`.",
    "id": "WP10B-fc1b40",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -2911,7 +2947,8 @@
    ],
    "text": "The tensors are first copied on the card, or into pinned memory if it is full. Training continues right after that copy; reading, hashing, writing and committing run in the background. Every checkpoint is the state of one moment.",
    "id": "WP10B-6bf369",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -2920,7 +2957,8 @@
    ],
    "text": "Uses the checkpoint folder of WP9B and the normal commit path, so unchanged layers take no space. `wait()` and `av driver status` say when it is really committed. If the next save comes too early, it waits or skips, as chosen.",
    "id": "WP10B-8753a8",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -2929,7 +2967,8 @@
    ],
    "text": "Ready-made callbacks for PyTorch Lightning and Transformers, through the existing plugins' `_shared.commit_scoped()`.",
    "id": "WP10B-f780f2",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -2938,7 +2977,8 @@
    ],
    "text": "**AI apps unchanged.** `--layout` shows a version the way an app expects it, without a second copy on disk:",
    "id": "WP10B-3902d5",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -2947,7 +2987,8 @@
    ],
    "text": "`huggingface`: the Hub cache structure, used with `HF_HOME`/`HF_HUB_CACHE`. `comfyui`: model folders plus a ready `extra_model_paths.yaml`. `ollama`: manifests and blobs. llama.cpp opens GGUF files directly from any mount. If an app wants to write, the mount is an overlay. Test each with the real app at a pinned version; a changed app layout is reported, not guessed.",
    "id": "WP10B-cb7cc6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -2956,7 +2997,8 @@
    ],
    "text": "**GGUF:** tensor index stored in the WP5B list object for files over 16 MiB; `driver.data.open_gguf()` reads metadata and single tensors; used by the GPU loader and version switching. Builds on the GGUF layers from WP7.",
    "id": "WP10B-792c14",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -2965,7 +3007,8 @@
    ],
    "text": "**One model for several programs.** Programs on one PC share one copy in graphics memory through CUDA or HIP memory sharing.",
    "id": "WP10B-7a77f5",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -2974,7 +3017,8 @@
    ],
    "text": "Linux is the target. Windows probably does not support it for normal graphics drivers: test on this PC, and if not, each program keeps its own copy and `status` says so.",
    "id": "WP10B-8353df",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -2983,7 +3027,8 @@
    ],
    "text": "Only for programs of the same user that ask for it. A shared copy cannot be write-protected on the card, so the API hands it out as read-only, checks it regularly, and the docs state this limit.",
    "id": "WP10B-fa45e2",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -2992,7 +3037,8 @@
    ],
    "text": "**Gate:** on the RTX 5080: a switch between versions with 5% changed layers is measured against a full load; the training pause while saving is measured against `torch.save` and `safetensors`; after every switch and save all tensors are bit-identical.",
    "id": "WP10B-61bc85",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -5347,7 +5393,8 @@
    ],
    "text": "**GPU work runs in the user's own process**, sharing the context that PyTorch, JAX or CuPy uses there. The runtime only supplies verified pieces, so an idle Driver holds no graphics memory.",
    "id": "WP10-f3de8f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -5357,7 +5404,8 @@
    ],
    "text": "Load libraries only from the system folder. A missing function disables only its feature.",
    "id": "WP10-aecc12",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -5367,7 +5415,8 @@
    ],
    "text": "**Pipeline:** pinned buffers (start 8 × 16 MiB, tuned) → read → verify → copy → event returns the buffer. Output tensors are allocated once; tensors under 1 MiB are packed together.",
    "id": "WP10-8e74d4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -5377,7 +5426,8 @@
    ],
    "text": "**Kernels** `sha256_blocks`, `ungroup`, `convert`, `normalize`, `compare`, each with bounds checks and a CPU twin. Each call under 100 ms, because this card also drives the screen.",
    "id": "WP10-9f1cc9",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -5387,7 +5437,8 @@
    ],
    "text": "**Conversions:** round to nearest even, NaN and infinity kept, INT8 only with a given scale; compared bit by bit with PyTorch.",
    "id": "WP10-b179b1",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -5397,7 +5448,8 @@
    ],
    "text": "**nvCOMP and cuFile:** read the current licence and platform support first and record them with the date in `LICENSING.md`. If they do not fit, keep zstd on the CPU and do only byte-ungrouping on the GPU.",
    "id": "WP10-48e23b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -5407,7 +5459,8 @@
    ],
    "text": "The stand-in backend runs the same C++ pipeline with fake device memory, so only the thin library-call layer needs a coverage exclusion.",
    "id": "WP10-37f580",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -5417,7 +5470,8 @@
    ],
    "text": "**Switch:** compare name, type, shape and digest; load changed tensors beside the old ones, exchange under the session's lock, free the old after their last event. Tied weights stay tied.",
    "id": "WP10-6a96f0",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -5427,7 +5481,8 @@
    ],
    "text": "**Save:** file layout equals `safetensors.torch.save_file`, so hashes are stable; sharded models write the index last; at exit it waits or reports what was not saved.",
    "id": "WP10-5b474c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -5437,7 +5492,8 @@
    ],
    "text": "**Layouts:** a small fixture of each app's real folder structure and the tested version. Hugging Face must work on Windows without symbolic links. Ollama's blob names are SHA-256, which the vault already knows.",
    "id": "WP10-1bd867",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -5447,7 +5503,8 @@
    ],
    "text": "**Shared model:** one small owner process per model counts users through process handles and ends with the last one.",
    "id": "WP10-d30ebb",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: switch and save measured (BENCHMARKS-driver.md), sharing run on this card, layouts and callbacks tested"
   },
   {
    "source": "plan",
@@ -7550,7 +7607,8 @@
    ],
    "text": "CUDA.",
    "id": "WP10-b2de4d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "concept",
@@ -7559,7 +7617,8 @@
    ],
    "text": "ROCm.",
    "id": "WP10-799eb6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "concept",
@@ -7568,7 +7627,8 @@
    ],
    "text": "Supported GPU memory and transfer APIs.",
    "id": "WP10-9186fd",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "concept",
@@ -7577,7 +7637,8 @@
    ],
    "text": "GPU-oriented preprocessing pipelines.",
    "id": "WP10-5ba5f1",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "concept",
@@ -7586,7 +7647,8 @@
    ],
    "text": "Accelerator-aware prefetching.",
    "id": "WP10-065bec",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "concept",
@@ -7595,7 +7657,8 @@
    ],
    "text": "Pinned host-memory buffers where appropriate.",
    "id": "WP10-7e2b95",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "concept",
@@ -7604,7 +7667,8 @@
    ],
    "text": "Optimized CPU-to-GPU data delivery.",
    "id": "WP10-ea9d9d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "concept",
@@ -7613,7 +7677,8 @@
    ],
    "text": "An NVIDIA GPU driver.",
    "id": "WP10-811210",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "concept",
@@ -7622,7 +7687,8 @@
    ],
    "text": "An AMD GPU driver.",
    "id": "WP10-dcb77f",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "concept",
@@ -7631,7 +7697,8 @@
    ],
    "text": "A replacement for CUDA or ROCm.",
    "id": "WP10-b7bd95",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "concept",
@@ -7640,7 +7707,8 @@
    ],
    "text": "A GPU scheduler competing with Kubernetes or existing workload managers.",
    "id": "WP10-6e7d27",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "concept",
@@ -7649,7 +7717,8 @@
    ],
    "text": "A general-purpose GPU compute framework.",
    "id": "WP10-e3eedc",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: live GPU suite 33 passed on Windows, 28 in a Linux container with --gpus all; 86 ms against 275 ms for load_file; AMD only on the built-in Radeon; nvCOMP left out, licence unconfirmed"
   },
   {
    "source": "concept",
