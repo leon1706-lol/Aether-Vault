@@ -52,16 +52,17 @@ class Job:
     waited: float = 0.0
     checking: float = 0.0
     done: set[tuple[int, int]] = field(default_factory=set)  # ranges already written, kept across retries
+    damaged: bool = False  # it arrived with the wrong bytes once already
 
 
 class Engine:
     def __init__(self, source: ObjectSource, dest_dir: Path, *, workers: int = 8, inflight_bytes: int = 128 << 20,
                  bytes_per_second: int | None = None, clock: Callable[[], float] = time.monotonic,
                  sleep: Callable[[float], None] = time.sleep, jitter: Callable[[int], float] | None = None,
-                 decoders: int = 4) -> None:
+                 decoders: int = 4, total: Limiter | None = None) -> None:
         self.source, self.dest_dir = source, Path(dest_dir)
         self.workers, self.inflight_limit = max(1, workers), inflight_bytes
-        self.limiter = Limiter(bytes_per_second, clock=clock, sleep=sleep)
+        self.limiter = Limiter(bytes_per_second, clock=clock, sleep=sleep, total=total)
         self.stats = Stats()
         self._decoding = threading.BoundedSemaphore(max(1, decoders))  # unpacking costs processor, unlike waiting for bytes
         self.placement: Callable[[int], None] | None = None  # pins a worker before a job (`compute.pools.Placement`)
@@ -251,15 +252,14 @@ class Engine:
         """Downloads, retrying with jittered backoff. A hash mismatch is tried once more from scratch, then it is a failure."""
         waits = retry.schedule(RETRY_ATTEMPTS, RETRY_BASE_MS, RETRY_CAP_MS, RETRY_TOTAL_MS)
         attempt = 0
-        damaged = False
         while True:
             try:
                 return self._attempt(job)
             except StorageError as exc:
                 if exc.reason == "cancelled" or job.token.cancelled:
                     raise
-                if exc.reason == "hash_mismatch" and not damaged:
-                    damaged = True
+                if exc.reason == "hash_mismatch" and not job.damaged:
+                    job.damaged = True
                     self._part(job).unlink(missing_ok=True)
                     continue
                 if exc.reason == "hash_mismatch" or not retry.retryable(status_of(exc)):
@@ -285,6 +285,15 @@ class Engine:
             return raw is not None and raw(digest) is None
         except (StorageError, OSError):
             return False
+
+    def _reject(self, job: Job, path: Path) -> None:
+        """Wrong bytes are dropped the first time; the second time they are set aside, to be looked at."""
+        if job.damaged and self.dest_dir.name == "partial":  # only a cache has a quarantine beside its downloads
+            aside = self.dest_dir.parent / "quarantine"
+            aside.mkdir(parents=True, exist_ok=True)
+            path.replace(aside / f"{job.digest}.download")
+        else:
+            path.unlink(missing_ok=True)
 
     def _part(self, job: Job) -> Path:
         return self.dest_dir / (job.digest + ".part")
@@ -321,7 +330,7 @@ class Engine:
             if self.durable:
                 os.fsync(out.fileno())
         if h.hexdigest() != job.digest:
-            part.unlink(missing_ok=True)
+            self._reject(job, part)
             raise StorageError("integrity_failed", f"object {job.digest[:12]} does not match its hash", "hash_mismatch")
         part.replace(dest)
         return dest
@@ -382,7 +391,7 @@ class Engine:
         job.checking += time.perf_counter() - started
         if h.hexdigest() != job.digest:
             job.done = set()
-            whole.unlink(missing_ok=True)
+            self._reject(job, whole)
             raise StorageError("integrity_failed", f"object {job.digest[:12]} does not match its hash", "hash_mismatch")
         whole.replace(dest)
         return dest

@@ -47,6 +47,7 @@ from av_driver.fs.overlay import POINT_EVERY, Overlay, folder_for
 from av_driver.fs.readahead import ReadAhead
 from av_driver.fs import why as explain_mod
 from av_driver.fs.receipts import Receipt
+from av_driver.io import limiter
 from av_driver.io.engine import Engine
 from av_driver.rules import admission, guarantee, hints, policy
 from av_sdk import storage
@@ -368,7 +369,8 @@ class MountManager:
             objects = cluster.around(objects, repository, snapshot.commit)
             objects = fabric.around(objects, repository.project_id, snapshot.commit)
         engine = Engine(objects, cache.partial_dir(), workers=config_mod.engine_workers(limits), inflight_bytes=int(limits["inflight_mb"]) << 20,
-                        bytes_per_second=rate, decoders=pools.decoders(limits))
+                        bytes_per_second=rate, decoders=pools.decoders(limits),
+                        total=limiter.total(limits.get("bandwidth_mbps")))
         if settings["cpu.affinity"]:
             engine.placement = Placement(topology.detect())
         strict = promise == guarantee.STRICT  # checked on every open: nothing answered from memory, no partial pieces

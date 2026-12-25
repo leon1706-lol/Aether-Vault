@@ -13,6 +13,14 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 333. The configured bandwidth limit applied to each mount on its own
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** Every mount had its own limiter, so two mounts downloaded at twice `bandwidth_mbps`.
+**Fix:** The mounts of one runtime share one limiter for the setting, on top of their own.
+**Verification:** `tests/driver/io/test_total_limit.py`.
+
 ### 332. An object larger than the cache could not be read
 
 **Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)

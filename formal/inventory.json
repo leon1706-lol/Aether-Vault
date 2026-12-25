@@ -1880,6 +1880,9 @@
   "av_driver.io.engine": {
    "status_of": "excluded:tested"
   },
+  "av_driver.io.limiter": {
+   "total": "excluded:tested"
+  },
   "av_driver.io.transfers": {
    "fetch_batch": "excluded:io"
   },
