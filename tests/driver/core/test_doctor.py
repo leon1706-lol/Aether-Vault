@@ -127,3 +127,15 @@ def test_the_cli_groups_the_report_by_class_and_passes_the_repository_and_remote
     report = data(run("doctor", "--fix", json_mode=True))
     assert by_name(report)["registry support"]["ok"] and by_name(report)["repository"]["ok"]
     assert "fixed" in report
+
+
+def test_what_a_module_says_is_wrong_shows_without_blocking(monkeypatch):
+    from av_driver.core import modules as catalogue
+    from av_driver.core import state
+
+    state.enable(["fabric"])
+    monkeypatch.setattr(type(catalogue.MODULES["fabric"]), "health",
+                        lambda self: ["first thing", "second thing"] if self.name == "fabric" else [])
+    found = [c for c in api.doctor()["checks"] if c["name"].startswith("module fabric")]
+    assert [(c["name"], c["detail"], c["ok"], c["blocking"]) for c in found] == [
+        ("module fabric", "first thing", False, False), ("module fabric 2", "second thing", False, False)]

@@ -70,3 +70,13 @@ def test_an_operation_nobody_knows_is_answered_like_a_missing_object(monkeypatch
     host = service.FabricService()
     monkeypatch.setattr(host, "_member", lambda state, shown: {"fingerprint": "f"})
     assert host.handle(b"shown", {"op": "nonsense"}) == server.MISSING
+
+
+def test_a_node_serves_the_copy_it_keeps_itself():
+    from av_driver.core.files import driver_home
+
+    digest = "ab" * 32
+    kept = driver_home() / "cache" / "objects" / digest[:2] / digest[2:]
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    kept.write_bytes(b"kept here")
+    assert service.FabricService()._have(digest) == kept
