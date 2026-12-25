@@ -28,10 +28,13 @@ interface CacheStatus {
 
 // Read-only views of the rest; each runs only when asked for.
 const VIEWS: [string, string[]][] = [
-  ["Learned loading", ["driver", "learn", "status"]],
   ["Workloads", ["driver", "workload", "list"]],
   ["Kernel module", ["driver", "kernel", "status"]],
   ["Log", ["driver", "logs"]],
+];
+
+const LEARN: [string, string][] = [
+  ["Show learned loading", "status"], ["Learn", "on"], ["Stop learning", "off"], ["Forget what was learned", "clear"],
 ];
 
 /** Cache, hardware, health and the views of the less used parts. */
@@ -81,6 +84,17 @@ export function Tools() {
             <li key={c.name}>{c.ok ? "✓" : "✗"} {c.name}: {c.detail}{!c.ok && c.fix ? ` — ${c.fix}` : ""}</li>
           ))}
         </ul>
+      </Section>
+      <Section title="Learned loading">
+        <p>Remembers what a training run reads and in which order, and fetches it ahead the next time. It stays on this PC.</p>
+        <div className="button-row">
+          {LEARN.map(([title, action]) => (
+            <button key={title} type="button" className="btn btn-ghost" disabled={busy}
+              onClick={() => load<unknown>(["driver", "learn", action], (data) => setView({ title: "Learned loading", text: JSON.stringify(data, null, 2) }))}>
+              {title}
+            </button>
+          ))}
+        </div>
       </Section>
       <Section title="More">
         <div className="button-row">

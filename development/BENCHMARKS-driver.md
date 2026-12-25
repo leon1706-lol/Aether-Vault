@@ -129,3 +129,8 @@ rclone 1.60.1 with `--vfs-cache-mode full`. One run per tool, so read the gaps, 
 page cache. The first read of a large file is still slower than rclone's: each block is hashed when it arrives, when it is
 stored and once more for the whole file. JuiceFS was not measured: its released binary needs a FoundationDB library that
 this container does not have. Alluxio was not tried.
+
+## Learned loading (2026-12-25, this PC)
+
+48 tensors of 256 KiB read in a fixed shuffled order with 10 ms of work each, from a stand-in registry at 1 Gbit/s and 20 ms delay, empty cache every run
+(`tests/driver/performance/test_learned_gain.py -s`). First run 2.12 s, second 2.13 s, third (two runs learned) 0.59 s. It stays.

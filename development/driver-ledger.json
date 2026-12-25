@@ -48,6 +48,22 @@
     "packaging/aether-vault-driver/av_driver/fs/why.py"
    ],
    "date": "2026-12-25"
+  },
+  "WP9B": {
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)",
+   "paths": [
+    "tests/driver/filesystem/test_history.py",
+    "tests/driver/filesystem/test_learn.py",
+    "tests/driver/filesystem/test_receipts.py",
+    "tests/driver/filesystem/test_checkpoints.py",
+    "tests/driver/performance/test_learned_gain.py",
+    "packaging/aether-vault-driver/av_driver/fs/history.py",
+    "packaging/aether-vault-driver/av_driver/fs/learn.py",
+    "packaging/aether-vault-driver/av_driver/fs/receipts.py",
+    "packaging/aether-vault-driver/av_driver/fs/checkpoints.py",
+    "webui/src/components/driver/Tools.tsx"
+   ],
+   "date": "2026-12-25"
   }
  },
  "rows": [
@@ -2328,7 +2344,8 @@
    ],
    "text": "**All versions in one folder.** `av fs mount ./history --repo . --all-versions` shows `branches/<name>/`, `tags/<name>/` and `commits/<hash>/`. The list is fixed at mount time and each version loads only when opened. `commits/` lists the newest 1,000; any other full hash still opens by name. Read-only.",
    "id": "WP9B-51e7ae",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "plan",
@@ -2337,7 +2354,8 @@
    ],
    "text": "**Learned loading.** The Driver records which parts a workload reads, in which order, and fetches them ahead on the next run, also for a new version of the same model (matched by path and tensor name). Within the prefetch budget, below foreground reads. Stored only on this PC, never sent; `learn off` and `learn clear`. Kept only if WP14 shows a gain.",
    "id": "WP9B-3742bd",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "plan",
@@ -2346,7 +2364,8 @@
    ],
    "text": "**Proof of what was read.** `av fs receipt` writes `driver-receipt-1.0`: repository, exact commit, files with hashes, fully or partly read, times, workload. Signed with the existing ed25519 key if there is one. With `AV_RUN_ID` or `--attach-run` (Main) it is stored with the run and visible in lineage. State the limit: it proves what the mount served, not what a program did with it.",
    "id": "WP9B-4bd321",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "plan",
@@ -2355,7 +2374,8 @@
    ],
    "text": "**Checkpoint folder.** `av fs mount ./ckpt --repo . --checkpoints training/run-7`: an overlay that commits each finished checkpoint. Finished means: closed, unchanged for a set time, and, for safetensors, a valid header and length. Never commits to a checked-out branch or to `main`. Uses WP9's commit path, so only changed layers are stored; respects `av freeze`; queues offline. A failed commit kee",
    "id": "WP9B-2e7cce",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "plan",
@@ -2364,7 +2384,8 @@
    ],
    "text": "**Gate:** each works through the CLI, the Python API and the desktop app, with tests for a crash in the middle.",
    "id": "WP9B-169cd0",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: all four work through CLI, Python API and desktop app (learning switches added), crash tests, learned loading 3.6x faster on the third run (BENCHMARKS-driver.md)"
   },
   {
    "source": "plan",

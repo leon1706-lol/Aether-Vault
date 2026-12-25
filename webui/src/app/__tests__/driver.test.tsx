@@ -252,8 +252,11 @@ describe("working", () => {
     await click("Tune for this PC");
     await click("Run the doctor");
     expect(await screen.findByText(/adapter: missing — install it/)).toBeTruthy();
-    await click("Learned loading");
-    expect(await screen.findByLabelText("Learned loading")).toHaveTextContent("{}");
+    for (const [button, action] of [["Show learned loading", "status"], ["Learn", "on"], ["Stop learning", "off"], ["Forget what was learned", "clear"]]) {
+      await click(button);
+      await waitFor(() => ranLine(`driver learn ${action}`));
+    }
+    expect(await screen.findByLabelText("Learned loading", { selector: "pre" })).toHaveTextContent("{}");
   });
 
   it("reloads only when the state file changes while visible", async () => {

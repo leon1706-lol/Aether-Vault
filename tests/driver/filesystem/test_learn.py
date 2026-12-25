@@ -94,3 +94,20 @@ def test_a_third_mount_has_the_bytes_before_anyone_reads(repository, tmp_path): 
         assert mounted.cache.may_read(mounted.host.service.scope, digest)
     finally:
         manager.unmount_all()
+
+
+def test_a_crash_while_remembering_keeps_what_was_known(monkeypatch):
+    from av_driver.core import files
+
+    learn.set_on(True)
+    learn.record("w", ["a"], [])
+
+    def killed(*_a):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(files.os, "replace", killed)
+    try:
+        learn.record("w", ["b"], [])
+    except KeyboardInterrupt:
+        pass
+    assert learn.load()["workloads"]["w"] == [["a"]] and not list(learn.path().parent.glob("*.tmp"))
