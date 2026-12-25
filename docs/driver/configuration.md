@@ -34,6 +34,10 @@ the mount.
 `AV_DRIVER_CPU=scalar` uses the portable kernels and one hashing thread instead of what tuning chose. Use it to rule the
 fast kernels out when results look wrong.
 
+A single choice can be set by hand with `av driver configure --set tune.NAME=VALUE`, and given back with `auto`:
+`tune.hash_workers` (checking threads), `tune.ungroup` (`scalar`, `sse2`, `avx2`, `neon`), `tune.read_block` and `tune.gpu_chunk`
+(bytes).
+
 ## Block checksums
 
 `av config --blocklists off` stops new commits of this repository from storing the 1 MiB block checksums of large files.

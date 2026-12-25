@@ -29,6 +29,11 @@ SETTINGS: dict[str, tuple[type, Any, tuple[str, ...]]] = {
     "start_at_login": (bool, False, ()),
     "cpu.affinity": (bool, False, ()),  # transfer threads stay on one cache group, background work on small cores
     "profile": (str, "balanced", ("minimal", "balanced", "performance", "custom")),
+    # a tuned choice set by hand; "auto" leaves it to `av driver hardware --tune`
+    "tune.hash_workers": (str, "auto", ("auto", "1", "2", "4", "8", "16", "32")),
+    "tune.ungroup": (str, "auto", ("auto", "scalar", "sse2", "avx2", "neon")),
+    "tune.read_block": (str, "auto", ("auto", "65536", "1048576", "8388608")),
+    "tune.gpu_chunk": (str, "auto", ("auto", "4194304", "16777216", "67108864")),
 }
 
 

@@ -11,6 +11,7 @@ from typing import Any
 
 from av_driver import driver_version
 from av_driver.accel import probe
+from av_driver.core import config as config_mod
 from av_driver.core.files import atomic_write_json, driver_home, read_versioned
 from av_driver.rules import tune
 from av_driver.tune import jobs as jobs_mod
@@ -70,6 +71,9 @@ def load(facts: dict[str, Any] | None = None) -> dict[str, Any]:
 
 
 def choice(name: str, default: str) -> str:
+    by_hand = config_mod.load()["settings"].get(f"tune.{name}", "auto")
+    if by_hand != "auto":
+        return str(by_hand)
     found = load().get("choices", {}).get(name, {}).get("choice")
     return found if isinstance(found, str) else default
 

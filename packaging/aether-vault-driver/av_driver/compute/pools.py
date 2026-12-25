@@ -38,7 +38,7 @@ class Placement:
     """Called by a transfer thread before each job: one group sharing a cache, the small cores for background work."""
 
     def __init__(self, topology: Topology) -> None:
-        cpus = cpuplan.affinity(topology.groups, topology.big, topology.allowed, False)
+        cpus = cpuplan.affinity(topology.groups, topology.big, topology.allowed, True)  # the large cache is left to the user's programs
         if topology.efficiency:  # a group of small cores alone would leave nothing for waiting reads
             cpus = list(topology.allowed)
         self.sets = {background: cpuplan.classed(cpus, topology.efficiency, background) for background in (False, True)}

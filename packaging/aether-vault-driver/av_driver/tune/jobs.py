@@ -125,7 +125,7 @@ def checksums(session: Any, size: int = 64 << 20) -> Job:
         session.launch("av_sha256_blocks", [("p", source), ("u64", size), ("u64", block), ("u64", count), ("p", out)], count)
         return bytes(session.copy_out(out, 32 * count))
 
-    return Job("block_checksums", "Checksums of blocks: processor or graphics card",
+    return Job("block_checksums", "Checksums of blocks, processor against graphics card (comparison only: the Driver checks on the processor)",
                (Candidate("processor", processor, size), Candidate("graphics card", card, size)))
 
 

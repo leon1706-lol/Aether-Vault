@@ -111,7 +111,7 @@ def test_transfer_threads_are_placed_by_the_kind_of_work(monkeypatch):
         hybrid(cls)
     assert pinned == [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 2, 3]]  # only a change of kind moves the thread
     two = pools_mod.Placement(topo.Topology(tuple(range(16)), groups=(tuple(range(8)), tuple(range(8, 16))), cache_mb=(96, 32)))
-    assert two.sets[False] == two.sets[True] == list(range(8))
+    assert two.sets[False] == two.sets[True] == list(range(8, 16))  # not the large cache
     assert not pools_mod.low_memory(None) and pools_mod.low_memory(100.0)
 
 
@@ -251,3 +251,16 @@ def test_a_processor_layout_that_cannot_be_read_is_left_unknown(tmp_path, monkey
     monkeypatch.setattr(topo.sys, "platform", "linux")
     found = topo.detect(tmp_path, tmp_path / "missing")
     assert found.allowed == tuple(range(os.cpu_count() or 1)) and found.groups == ()
+
+
+def test_a_choice_set_by_hand_wins_over_tuning():
+    from av_driver.core import config as config_mod
+    from av_driver.errors import DriverError
+
+    assert select.choice("ungroup", "auto") == "auto"
+    config_mod.configure(sets={"tune.ungroup": "scalar"})
+    assert select.choice("ungroup", "auto") == "scalar"
+    config_mod.configure(sets={"tune.ungroup": "auto"})
+    assert select.choice("ungroup", "auto") == "auto"
+    with pytest.raises(DriverError):
+        config_mod.configure(sets={"tune.read_block": "3"})
