@@ -140,6 +140,16 @@
     "packaging/aether-vault-driver/av_driver/cache"
    ],
    "date": "2026-12-25"
+  },
+  "WP5B": {
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides",
+   "paths": [
+    "tests/test_blocklist.py",
+    "tests/driver/cache/test_ranged.py",
+    "tests/lite/test_native_commit.py",
+    "python/av_cli/blocklist.py"
+   ],
+   "date": "2026-12-25"
   }
  },
  "rows": [
@@ -2002,7 +2012,8 @@
    ],
    "text": "New `python/av_cli/blocklist.py`, part of the canonical engine, used by every commit path. For each layer or whole file **over 16 MiB** it stores a small JSON object in the CAS: block size (1 MiB), object id, size, SHA-256 of each block. The layer or file entry names it with one additive key, `blocks`. So the commit hash covers the list. CDC chunks (≤ 8 MiB) do not need one.",
    "id": "WP5B-630370",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -2011,7 +2022,8 @@
    ],
    "text": "**Archive index in the same list object** (extras file: archives only with a stored index): for `.zip` and plain `.tar` files over 16 MiB the list also holds each member's name, offset, stored size, real size and method, up to 100,000 members. No further key in the commit. A chunked archive gets a list holding only this index.",
    "id": "WP5B-995bfc",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -2020,7 +2032,8 @@
    ],
    "text": "Computed in C++ during staging, in the same read as the main hash, on the worker pool. `av config blocklists off` disables it.",
    "id": "WP5B-3eb29d",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -2029,7 +2042,8 @@
    ],
    "text": "**Traps:**",
    "id": "WP5B-332ddd",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -2038,7 +2052,8 @@
    ],
    "text": "Many places copy entry keys by name (`core.py` 1933–1961, 2443, 2851; `journal.py` 165; `mergeflow.py` 92; `cmd_history.py` 464–658; `cmd_registry.py` 94). Each must keep `blocks` for whole files. Add one shared key list and a test that fails when a place drops a key.",
    "id": "WP5B-d79eda",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -2047,7 +2062,8 @@
    ],
    "text": "Server: piece validation (`server.py` 851), the `trees` columns (migration `0026_entry_blocks`), upload and missing-object checks, GC reachability, registry export and restore, `fsck`.",
    "id": "WP5B-a40526",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -2056,7 +2072,8 @@
    ],
    "text": "An identical file must give the same commit on every platform and backend. Re-adding an unchanged file must not create a new version just because it now gets a list.",
    "id": "WP5B-c821c1",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -2065,7 +2082,8 @@
    ],
    "text": "**Trust, stated honestly:** the list proves the blocks are what the committer recorded. Once all blocks are present, the whole object is hashed too; a mismatch quarantines it and is reported. `av fsck` and the registry check lists as well.",
    "id": "WP5B-7c834c",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -2074,7 +2092,8 @@
    ],
    "text": "**Compatibility gate:** av 1.14 and a 1.14 registry must read, push, pull and verify commits that carry lists. Test against the real old versions. If an old registry refuses them, stop and find a compatible form; never ship a break.",
    "id": "WP5B-8e3204",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -2083,7 +2102,8 @@
    ],
    "text": "**Cost gate:** `av add` and `av commit` at most 5% slower than before (median, same machine). If not reached, report the numbers to the owner before turning it on by default.",
    "id": "WP5B-070da2",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -2092,7 +2112,8 @@
    ],
    "text": "Compressed (`avz1`) objects cannot be read from the middle. Test whether independent 4 MiB frames stay readable by 1.14; if yes, write them that way; otherwise ranges on compressed objects fall back to the whole piece.",
    "id": "WP5B-c0eebc",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -2101,7 +2122,8 @@
    ],
    "text": "**Gate:** first byte of a 2 GiB remote layer arrives after about one block, and corruption in any block is caught.",
    "id": "WP5B-a7ea8b",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -4819,7 +4841,8 @@
    ],
    "text": "**List object, canonical JSON:** `{\"av_blocks\": 1, \"object\", \"size\", \"block\": 1048576, \"sha256\": [...], \"archive\"?, \"gguf\"?}`, the same bytes on every platform.",
    "id": "WP5B-e07307",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -4828,7 +4851,8 @@
    ],
    "text": "**Every writer must produce it, also the native path:** the C++ code can commit without Python (`persist_commit`, `src/launcher`, `tests/lite/test_native_commit.py`). One test commits the same folder through every path and compares the commit trees.",
    "id": "WP5B-656e19",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -4837,7 +4861,8 @@
    ],
    "text": "**Further places that must know the key:** `objstore._pieces`, `sync.collect_tree_hashes`, `sync.py` 185 and 370, `upload_commit_objects`, `integrity.tree_entries`; server `_file_entry`, the Merkle insert and read (`server.py` 894, 956, 1523), `gc_mark.TreeRow`.",
    "id": "WP5B-b62dcc",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -4846,7 +4871,8 @@
    ],
    "text": "**Old and new versions together:**",
    "id": "WP5B-00cd4f",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -4855,7 +4881,8 @@
    ],
    "text": "| 1.14 registry receives a commit with `blocks` | `tree_problem` ignores unknown keys, `payload` keeps the original | Prove it against the real 1.14 image |",
    "id": "WP5B-2e262f",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -4864,7 +4891,8 @@
    ],
    "text": "| 1.14 registry collects garbage | It does not know the list objects and deletes them | **A missing list is never an error:** use whole pieces, upload the list again later |",
    "id": "WP5B-5e0d49",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -4873,7 +4901,8 @@
    ],
    "text": "| 1.14 client pushes such a commit or runs `gc --local` | The list is not uploaded, or is deleted | Same rule; `fsck` says \"can be rebuilt\", not \"damaged\" |",
    "id": "WP5B-6471b3",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -4882,7 +4911,8 @@
    ],
    "text": "| List does not match the object | Wrong or hostile list | Ignore it, use the whole piece, report it |",
    "id": "WP5B-e4580b",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -4891,7 +4921,8 @@
    ],
    "text": "The Merkle hash of entries without a list must not change. The migration adds one nullable column with a downgrade; update heads, chain and downgrade map in `test_migrations.py` and both version checks in `test_server.py`.",
    "id": "WP5B-d39639",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -4900,7 +4931,8 @@
    ],
    "text": "If a file's content is equal but the old entry has no list, **keep the old entry**, so no commit appears out of nothing.",
    "id": "WP5B-dd6666",
-   "status": "open"
+   "status": "done",
+   "evidence": "audit 2026-12-25: lite 599 passed incl. both commit writers, blocklist and ranged tests; real 1.14 compatibility passed; cost gate missed (+12.6% add), so lists stay off by default until the owner decides"
   },
   {
    "source": "plan",
@@ -7170,7 +7202,8 @@
    ],
    "text": "Safetensors layer-aware access.",
    "id": "WP5B-5ec1db",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: data module, GGUF layers, dtypes incl. BF16 against the libraries, released 1.14.0 restores 1.15 repositories, GGUF fuzz target, detection incl. container memory limit and core kinds, recorded machine probes"
   },
   {
    "source": "concept",
@@ -7180,7 +7213,8 @@
    ],
    "text": "Checkpoint metadata access.",
    "id": "WP5B-0314f1",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: data module, GGUF layers, dtypes incl. BF16 against the libraries, released 1.14.0 restores 1.15 repositories, GGUF fuzz target, detection incl. container memory limit and core kinds, recorded machine probes"
   },
   {
    "source": "concept",
@@ -7190,7 +7224,8 @@
    ],
    "text": "CDC chunk-aware retrieval.",
    "id": "WP5B-95ae46",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: data module, GGUF layers, dtypes incl. BF16 against the libraries, released 1.14.0 restores 1.15 repositories, GGUF fuzz target, detection incl. container memory limit and core kinds, recorded machine probes"
   },
   {
    "source": "concept",
@@ -7200,7 +7235,8 @@
    ],
    "text": "Partial object retrieval where supported.",
    "id": "WP5B-c34c80",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: data module, GGUF layers, dtypes incl. BF16 against the libraries, released 1.14.0 restores 1.15 repositories, GGUF fuzz target, detection incl. container memory limit and core kinds, recorded machine probes"
   },
   {
    "source": "concept",
@@ -7210,7 +7246,8 @@
    ],
    "text": "Chunk-level cache management.",
    "id": "WP5B-48e061",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: data module, GGUF layers, dtypes incl. BF16 against the libraries, released 1.14.0 restores 1.15 repositories, GGUF fuzz target, detection incl. container memory limit and core kinds, recorded machine probes"
   },
   {
    "source": "concept",
@@ -7220,7 +7257,8 @@
    ],
    "text": "Layer-level prefetching.",
    "id": "WP5B-f08fb9",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: data module, GGUF layers, dtypes incl. BF16 against the libraries, released 1.14.0 restores 1.15 repositories, GGUF fuzz target, detection incl. container memory limit and core kinds, recorded machine probes"
   },
   {
    "source": "concept",
@@ -7230,7 +7268,8 @@
    ],
    "text": "Efficient checkpoint loading.",
    "id": "WP5B-2bd40d",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: data module, GGUF layers, dtypes incl. BF16 against the libraries, released 1.14.0 restores 1.15 repositories, GGUF fuzz target, detection incl. container memory limit and core kinds, recorded machine probes"
   },
   {
    "source": "concept",
@@ -7240,7 +7279,8 @@
    ],
    "text": "Format capability detection.",
    "id": "WP5B-66258a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: data module, GGUF layers, dtypes incl. BF16 against the libraries, released 1.14.0 restores 1.15 repositories, GGUF fuzz target, detection incl. container memory limit and core kinds, recorded machine probes"
   },
   {
    "source": "concept",
@@ -7250,7 +7290,8 @@
    ],
    "text": "Integrity verification at object, chunk and layer boundaries.",
    "id": "WP5B-7b947c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25 row audit: data module, GGUF layers, dtypes incl. BF16 against the libraries, released 1.14.0 restores 1.15 repositories, GGUF fuzz target, detection incl. container memory limit and core kinds, recorded machine probes"
   },
   {
    "source": "concept",
