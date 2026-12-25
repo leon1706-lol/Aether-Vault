@@ -829,6 +829,7 @@ class MountManager:
     def listing(self) -> list[dict[str, Any]]:
         with self._lock:
             return [{**m.record, "open_files": m.host.open_count(), "state": m.host.state,
+                     **({"programs": [programs.name_of(pid) for pid in m.host.open_programs()]} if m.host.open_programs() else {}),
                      **({} if m.committer is None else
                         {"writeback_status" if hasattr(m.committer, "sync_file") else "checkpoint_status": m.committer.status()})} for m in self._mounted.values()]
 

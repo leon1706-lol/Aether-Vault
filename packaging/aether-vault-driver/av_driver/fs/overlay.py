@@ -432,6 +432,7 @@ class Overlay(MountHost):
             if info is None or not mountstate.may_start_read(self.state):
                 raise DriverError("switched_off" if info is not None else "not_found", "this handle is closed or the mount is going away")
             self._running += 1
+        self.note_reader(handle)
         try:
             offset, length = max(0, offset), max(0, length)
             kind, ref = info["ref"]

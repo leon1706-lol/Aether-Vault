@@ -19,6 +19,7 @@ from av_driver.errors import DriverError, as_driver_error
 from av_driver.fs import archives, learn, provenance, why
 from av_driver.fs.archives import Archives
 from av_driver.fs.fastpath import FastPath
+from av_driver.fs import programs
 from av_driver.fs.readahead import ReadAhead
 from av_driver.cache.hot import HotCopies
 from av_driver.fs.passthrough import Passthrough
@@ -100,6 +101,8 @@ class MountHost:
         self._open: dict[int, int] = {}  # handle -> inode
         self._quiet: set[int] = set()
         self.openers: dict[int, int] = {}  # handle -> process id, where the adapter is told it
+        self._scanners: set[int] = set()  # handles of previews and scans
+        self._reader = threading.local()  # whether the read this thread is answering is one of theirs
         self._running = 0
         self._on_idle = on_idle
 
@@ -266,6 +269,7 @@ class MountHost:
             self._quiet.discard(handle)
             self._open.pop(handle, None)
             self.openers.pop(handle, None)
+            self._scanners.discard(handle)
 
     def quiesce(self, handle: int) -> None:
         """The program closed its file but the system may still write through the handle (Windows lazy writer): it stays usable and
@@ -276,6 +280,14 @@ class MountHost:
     def opened_by(self, handle: int, pid: int) -> None:
         if pid > 0:
             self.openers[handle] = pid
+            if programs.is_scanner(pid):
+                self._scanners.add(handle)
+
+    def note_reader(self, handle: int) -> None:
+        self._reader.scanner = handle in self._scanners
+
+    def _fetches_ahead(self, entry: FileEntry) -> bool:
+        return self.readahead is not None and not (entry.size > programs.PREVIEW_LIMIT and getattr(self._reader, "scanner", False))
 
     def open_programs(self) -> list[int]:
         """The processes that hold a file open now."""
@@ -341,7 +353,9 @@ class MountHost:
             self.served += length
             if self.receipt is not None:
                 self.receipt.note(self._commit_of(ino), node.entry, offset, length)
-            if self.readahead is not None:
+            self.note_reader(handle)
+            if self._fetches_ahead(node.entry):
+                assert self.readahead is not None
                 self.readahead.observe(node.entry, offset, length)
 
     def read(self, handle: int, offset: int, length: int) -> bytes:
@@ -350,6 +364,7 @@ class MountHost:
             if ino is None or not mountstate.may_start_read(self.state):
                 raise DriverError("switched_off" if ino is not None else "not_found", "this handle is closed or the mount is going away")
             self._running += 1
+        self.note_reader(handle)
         try:
             node = self.node(ino)
             if ino >= MEMBER and ino in self._members:
@@ -397,7 +412,8 @@ class MountHost:
                 self._count_for_hot_copy(entry, len(out))
         self.times.setdefault(entry.path, why.FileTimes()).note(started, time.perf_counter(), len(out))
         self.served += len(out)
-        if self.readahead is not None:
+        if self._fetches_ahead(entry):
+            assert self.readahead is not None
             self.readahead.observe(entry, offset, len(out))
         return out
 

@@ -6,10 +6,24 @@ import sys
 from pathlib import Path
 
 QUERY_LIMITED = 0x1000  # PROCESS_QUERY_LIMITED_INFORMATION
+# Programs that look into files nobody asked them to: previews, the search index, the antivirus scan.
+SCANNERS = frozenset({"explorer.exe", "msmpeng.exe", "searchindexer.exe", "searchprotocolhost.exe", "searchfilterhost.exe",
+                      "prevhost.exe", "dllhost.exe"})
+PREVIEW_LIMIT = 64 << 20  # above this size, a scanner's reads never start fetching ahead
+
+
+def is_scanner(pid: int) -> bool:
+    return executable(pid).lower() in SCANNERS
 
 
 def name_of(pid: int) -> str:
     """`editor.exe (pid 41)`; only the number where the system will not say."""
+    name = executable(pid)
+    return f"{name} (pid {pid})" if name else f"pid {pid}"
+
+
+def executable(pid: int) -> str:
+    """The file name of the program, or nothing where the system will not say."""
     name = ""
     try:
         if sys.platform == "win32":
@@ -25,4 +39,4 @@ def name_of(pid: int) -> str:
             name = Path(f"/proc/{int(pid)}/comm").read_text(encoding="utf-8", errors="replace").strip()
     except OSError:
         pass
-    return f"{name} (pid {pid})" if name else f"pid {pid}"
+    return name

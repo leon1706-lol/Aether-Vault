@@ -1838,6 +1838,8 @@
    "ioctl_backing": "excluded:io"
   },
   "av_driver.fs.programs": {
+   "executable": "excluded:io",
+   "is_scanner": "excluded:tested",
    "name_of": "excluded:io"
   },
   "av_driver.fs.provenance": {
