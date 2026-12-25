@@ -190,6 +190,28 @@ echo "$METRICS" | grep -q '^av_driver_mounts 1$' || fail "metrics: $METRICS"
 if in_node "python -c \"import urllib.request as u; u.urlopen('http://127.0.0.1:9478/metrics')\"" >/dev/null 2>&1; then fail "metrics without token"; fi
 ok "metrics need the token and count the volume"
 
+# -- guarantees, sealed jobs and agent rules on a node ------------------------------------------------------------------------
+pod team-a strict trainer "guarantee: strict"
+$K -n team-a wait pod/strict --for=condition=Ready --timeout=240s >/dev/null || fail "no strict volume"
+[ "$($K -n team-a exec strict -- cat /data/data.txt)" = secret-of-team-a ] || fail "wrong data with guarantee strict"
+$K -n team-a delete pod strict --wait=true --timeout=120s >/dev/null
+ok "a strict volume reads its data"
+
+in_node 'set -eu
+export HOME=/tmp/j/home AV_HOME=/tmp/j/home AV_DRIVER_HOME=/tmp/j/drv AV_NO_DAEMON=1
+mkdir -p /tmp/j/repo /tmp/j/m; cd /tmp/j/repo
+av init --mode local >/dev/null; echo sealed-input > f.txt; av add f.txt >/dev/null; av commit -m one --no-upload >/dev/null
+av driver enable >/dev/null; av driver enable fs >/dev/null
+av driver job seal --repo . --ref main -o job.json >/dev/null
+av driver job run job.json -- sh -c "cat \"\$1/f.txt\"" sh "{mount}" | grep -qx sealed-input
+av driver job verify job.json >/dev/null; av driver job release job.json >/dev/null
+av fs mount /tmp/j/m --repo . --ref main --guarantee offline >/dev/null; grep -qx sealed-input /tmp/j/m/f.txt; av fs unmount /tmp/j/m >/dev/null
+token="$(av --output json driver agent create trainer | python -c "import json,sys; print(json.load(sys.stdin)[\"data\"][\"token\"])")"
+av driver access deny trainer --mount frozen >/dev/null
+if AV_AGENT_TOKEN="$token" av fs mount /tmp/j/m --repo . --ref main --name frozen >/dev/null 2>&1; then exit 1; fi
+av driver stop >/dev/null' || fail "guarantee offline, sealed job or agent rule on a node"
+ok "offline guarantee, a sealed job and an agent rule work on a node"
+
 # -- restart of the node plugin ----------------------------------------------------------------------------------------------
 $K -n av-csi rollout restart ds/av-csi-node >/dev/null
 $K -n av-csi rollout status ds/av-csi-node --timeout=240s >/dev/null || fail "node plugin did not come back"

@@ -742,6 +742,9 @@ jobs:
       - name: Storage stand-ins
         run: bash scripts/storage_standins.sh up >> "$GITHUB_ENV"
 
+      - name: The C client also builds with Clang
+        run: CC=clang CXX=clang++ pytest tests/driver/core/test_c_abi.py -q -rs
+
       - name: Driver tests with real mounts
         run: pytest tests/driver -q -rs -n auto -o faulthandler_timeout=300 --cov --cov-config=.coveragerc-driver --cov-fail-under=0 --cov-report=
 

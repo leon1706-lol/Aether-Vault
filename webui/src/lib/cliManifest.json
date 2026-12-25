@@ -3314,7 +3314,7 @@
      "required": false,
      "multiple": false,
      "flag": "--blocklists",
-     "help": "Store 1 MiB block checksums for large files, so a part can be verified on its own (default: on).",
+     "help": "Store 1 MiB block checksums for large files, so a part can be verified on its own (default: off).",
      "choices": [
       "on",
       "off"
