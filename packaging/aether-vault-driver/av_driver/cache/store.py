@@ -77,6 +77,17 @@ class _Index:
             self._connection.close()
 
 
+def _copy_hashed(source: Path, dest: Path, block_size: int = 1 << 20) -> str:
+    """Copies and hashes what it writes, in one pass: the new file is not opened a second time (on Windows each open of a new
+    file is scanned)."""
+    h = hashlib.sha256()
+    with open(source, "rb") as read, open(dest, "wb") as write:
+        while block := read.read(block_size):
+            h.update(block)
+            write.write(block)
+    return h.hexdigest()
+
+
 def _hash_file(path: Path, block_size: int = 1 << 20) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as handle:
@@ -209,9 +220,33 @@ class Cache:
                 return target
             return self._store(source, digest, scope, ttl, move)
 
-    def _store(self, source: Path, digest: str, scope: str, ttl: int, move: bool) -> Path:
+    def adopt_local(self, source: Path, digest: str, scope: str, *, ttl: int = GRANT_SECONDS) -> Path:
+        """Takes an object straight from a local repository: a second name for the same file where the system allows a
+        file to be removed while it is read, else a copy made by the system. Hashed once, as it lands in the store."""
+        with self._storing[int(digest[:4], 16) % len(self._storing)]:
+            target = self.path_of(digest)
+            if target.is_file():
+                return self._store(target, digest, scope, ttl, False)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            tmp = target.with_name(f"{target.name}.in.{os.getpid()}.{threading.get_ident()}")
+            try:
+                got = None
+                # Windows: a cached file held open would stop `av gc` from removing the repository's name for it.
+                if os.name == "nt":
+                    got = _copy_hashed(source, tmp)
+                else:
+                    try:
+                        os.link(source, tmp)
+                    except OSError:  # another disk, or a file system without links
+                        got = _copy_hashed(source, tmp)
+                return self._store(tmp, digest, scope, ttl, True, got)
+            finally:
+                tmp.unlink(missing_ok=True)
+
+    def _store(self, source: Path, digest: str, scope: str, ttl: int, move: bool, got: str | None = None) -> Path:
+        """`got` is the hash of the bytes in `source` when the caller took it while writing them."""
         target = self.path_of(digest)
-        got = _hash_file(source)
+        got = got or _hash_file(source)
         trace.emit("arrive", digest, got)
         if got != digest:
             raise DriverError("integrity_failed", f"object {digest[:12]} does not match its hash")
@@ -234,11 +269,18 @@ class Cache:
                     tmp.replace(target)
                 finally:
                     tmp.unlink(missing_ok=True)
-                self._db.execute("insert or replace into objects(digest,size,atime,hits,mtime_ns,priority) "
-                                 "values(?,?,?,0,?,coalesce((select priority from preferred where digest=?),0))",
-                                 (digest, size, self._clock(), target.stat().st_mtime_ns, digest))
-            self._checked.add(digest)
-            self.grant(scope, digest, ttl)
+                row = (digest, size, self._clock(), target.stat().st_mtime_ns, digest)
+            else:
+                row = None
+            self._db.execute("begin")  # the object and the right to read it, written once
+            try:
+                if row is not None:
+                    self._db.execute("insert or replace into objects(digest,size,atime,hits,mtime_ns,priority) "
+                                     "values(?,?,?,0,?,coalesce((select priority from preferred where digest=?),0))", row)
+                self._checked.add(digest)
+                self.grant(scope, digest, ttl)
+            finally:
+                self._db.execute("commit")
             self._seal(digest, target)
         return target
 

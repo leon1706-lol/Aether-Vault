@@ -865,3 +865,25 @@ def test_driver_ipcframe_matches_the_lean_model(monkeypatch):
             continue
         assert expected is not None, (index, given)
         assert payload == bytes(expected["payload"]).decode("utf-8") and bytes(stream) == bytes(expected["rest"]), (index, given)
+
+
+def test_driver_fastpath_matches_the_lean_model():
+    from av_driver.rules import fastpath
+
+    try:
+        from av_driver import _fastread
+    except ImportError:  # not built here: the Python rule is still compared
+        _fastread = None
+    cases = load_cases("driver_fastpath")["cases"]
+    assert len(cases) >= 2000
+    for index, case in enumerate(cases):
+        given, expected = case["input"], case["expected"]
+        pieces = [(start, count) for start, count in given["pieces"]]
+        found = fastpath.covered(pieces, given["size"], given["offset"], given["length"])
+        assert (None if found is None else [list(step) for step in found]) == expected["steps"], (index, given)
+        if _fastread is not None:
+            built = _fastread.plan(pieces, given["size"], given["offset"], given["length"])
+            assert (None if built is None else [list(step) for step in built]) == expected["steps"], (index, given)
+        armed = fastpath.may_arm(given["writable"], given["strict"], given["always"], given["safe"], given["plain"], given["active"])
+        assert armed == expected["arm"], (index, given)
+        assert fastpath.expired(given["age"] / 1000) == expected["expired"], (index, given)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import threading
+import time
 from collections import OrderedDict
 from collections.abc import Mapping
 from concurrent.futures import Future
@@ -13,6 +14,7 @@ from av_driver.cache.store import Cache, Lease
 from av_driver.errors import DriverError
 from av_driver.io.engine import Engine
 from av_driver.rules import admission
+from av_sdk.storage import StorageError
 
 
 KEPT_OPEN = 16
@@ -26,6 +28,8 @@ class ObjectService:
         if engine.dest_dir != cache.partial_dir():
             raise DriverError("validation", "the engine must download into the cache's partial folder")
         self.cache, self.engine, self.scope, self.memory = cache, engine, scope, memory
+        # A torn file after a power cut is found by its hash, except where size and date are trusted (`verify=stamp`).
+        engine.durable = cache.verify == "stamp"
         self.hits = self.misses = 0  # for metrics; a lost count under load would not matter
         # Pieces read lately stay open with their lease (given up when the cache needs room), so that a program reading in small steps does not pay for opening
         # the file every time. Not with `verify=always`, which hashes the object each time it is opened.
@@ -41,12 +45,29 @@ class ObjectService:
             self.hits += 1
             return lease
         self.misses += 1
-        path = self.engine.submit(digest, size, cls).result(timeout)
-        self.cache.adopt(path, digest, self.scope, move=True)
+        if not self._take_local(digest, size):
+            path = self.engine.submit(digest, size, cls).result(timeout)
+            self.cache.adopt(path, digest, self.scope, move=True)
         lease = self.cache.open(self.scope, digest)
         if lease is None:
             raise DriverError("integrity_failed", f"object {digest[:12]} could not be read back from the cache")
         return lease
+
+    def _take_local(self, digest: str, size: int) -> bool:
+        """An object that lies as raw bytes in a local repository needs no transfer."""
+        raw = getattr(self.engine.source, "raw_path_or_none", None)
+        if raw is None:
+            return False
+        started = time.monotonic()
+        try:
+            path = raw(digest)
+            if path is None:
+                return False
+            self.cache.adopt_local(path, digest, self.scope)
+        except (OSError, StorageError):  # gone meanwhile, or not to be read: the transfer path says what is wrong
+            return False
+        self.engine.note_local(digest, size, time.monotonic() - started)
+        return True
 
     def read(self, digest: str, size: int, offset: int, length: int) -> bytes:
         """`length` bytes of the object from `offset`, cut at its end. Small pieces are kept in memory after the first read."""

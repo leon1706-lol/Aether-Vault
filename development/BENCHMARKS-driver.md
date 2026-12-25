@@ -134,3 +134,23 @@ this container does not have. Alluxio was not tried.
 
 48 tensors of 256 KiB read in a fixed shuffled order with 10 ms of work each, from a stand-in registry at 1 Gbit/s and 20 ms delay, empty cache every run
 (`tests/driver/performance/test_learned_gain.py -s`). First run 2.12 s, second 2.13 s, third (two runs learned) 0.59 s. It stays.
+
+## Compiled read path (2026-12-25)
+
+Same desktop. One 256 MiB file of a local repository through a mount, read by another process, unbuffered; median of four
+warm reads. "Python" is the same build with `AV_DRIVER_FASTREAD=off`.
+
+| Dokany, warm, MB/s | compiled | Python |
+|---|---|---|
+| 64 KiB blocks | 1,855 | 940 |
+| 1 MiB blocks | 1,600 | 1,480 |
+
+The mount stays below plain local files (about 4,400 MB/s): what is left is Dokany's own transfer.
+
+On Linux (container, FUSE, 512 MiB, warm Driver cache, cold page cache of the mount) three runs each gave 184, 221 and
+223 MB/s compiled against 184, 188 and 191 MB/s in Python: that read was bound by hydration, not by the read callback.
+
+**First read of a local repository.** Objects are no longer copied through the transfer engine and synced one by one:
+measured on the mount host, 109 to 740 MB/s on Linux (hard link, one hash) and about 220 to 235 MB/s on Windows, where
+each open of a new file is scanned.
+

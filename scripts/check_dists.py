@@ -62,8 +62,8 @@ def problems(dist_dir: Path) -> list[str]:
             found.append(f"no sdist starting with {prefix}")
     if driver and not any(n.startswith("aether_vault_driver-") for n in sdists):
         found.append("no sdist starting with aether_vault_driver-")
-    if len(driver) > 1:
-        found.append(f"expected at most one aether-vault-driver wheel, found {len(driver)}")
+    if len({w[1] for w in driver}) > 1:  # one version, built once per platform and Python
+        found.append(f"aether-vault-driver wheels of different versions: {sorted({w[1] for w in driver})}")
     if not lite or len(meta) != 1:
         return found
     _, version, requires, installed = meta[0]

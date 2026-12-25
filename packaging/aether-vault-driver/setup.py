@@ -1,5 +1,6 @@
 """`aether-vault-driver`: AV Driver. Its own version (the `VERSION` file) and release lifecycle, `driver-v*` tags.
 Depends on AV Lite; never on AV Main."""
+import os
 from pathlib import Path
 
 from setuptools import setup
@@ -26,6 +27,26 @@ def lite_floor() -> str:
     return lite.public if lite.is_devrelease and lite < Version(RELEASED_FLOOR) else RELEASED_FLOOR
 
 
+def native_modules() -> list:
+    """The compiled read path. Optional: without a compiler the Driver works, with every read answered by Python. Release
+    builds set AV_REQUIRE_DRIVER_NATIVE=1, so that a wheel never ships without it."""
+    required = os.environ.get("AV_REQUIRE_DRIVER_NATIVE", "").strip().lower() in ("1", "true", "yes")
+    try:
+        from pybind11.setup_helpers import Pybind11Extension
+    except ImportError:
+        if required:
+            raise
+        return []
+    flags = ["/O2", "/W3"] if os.name == "nt" else ["-O3", "-Wall", "-Wextra"]
+    extra = os.environ.get("AV_NATIVE_SANITIZE_FLAGS", "").split()
+    if os.environ.get("AV_COVERAGE") == "1" and os.name != "nt":
+        extra += ["--coverage", "-O0"]
+    module = Pybind11Extension("av_driver._fastread", ["native/src/fastread.cpp"], cxx_std=17, extra_compile_args=flags + extra,
+                               extra_link_args=extra)
+    module.optional = not required
+    return [module]
+
+
 class SdistWithFloor(sdist):
     def make_release_tree(self, base_dir, files):
         super().make_release_tree(base_dir, files)
@@ -36,4 +57,4 @@ if __name__ == "__main__":
     version = (HERE / "VERSION").read_text(encoding="utf-8").strip()
     # mfusepy: the FUSE binding of the Linux and macOS adapter; it loads the system's libfuse at run time
     setup(version=version, install_requires=[f"aether-vault-lite>={lite_floor()},<2", "mfusepy>=3.1,<4; sys_platform != 'win32'"],
-          cmdclass={"sdist": SdistWithFloor})
+          cmdclass={"sdist": SdistWithFloor}, ext_modules=native_modules())

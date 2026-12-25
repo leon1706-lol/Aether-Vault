@@ -16,6 +16,7 @@ from typing import Any
 from av_driver import errors
 from av_driver.core.files import driver_home
 from av_driver.errors import DriverError
+from av_driver.fs import fastpath
 from av_driver.fs.host import MountHost
 from av_driver.fs.tree import DIR, ROOT
 
@@ -187,6 +188,8 @@ def operations_for(host: MountHost, ready: Callable[[], None], load: Any = None)
             pass
 
     def close(_name: str, info: Any) -> None:
+        if host.fast is not None:
+            host.fast.drop(info.contents.Context)
         handle = contexts.pop(info.contents.Context, None)
         if handle is not None:
             host.release(handle)
@@ -198,8 +201,13 @@ def operations_for(host: MountHost, ready: Callable[[], None], load: Any = None)
             temp = None
             if handle is None:
                 temp = handle = host.open(resolve(host, name))
+            fast = None if temp is not None else host.fast
             try:
+                if fast is not None:
+                    fast.before(info.contents.Context)
                 data = host.read(handle, offset, length)
+                if fast is not None:
+                    fast.after(info.contents.Context, handle, offset, len(data))
             finally:
                 if temp is not None:
                     host.release(temp)
@@ -424,6 +432,11 @@ class DokanAdapter:
             options.Version = DOKAN_VERSION
             options.Options = OPT_MOUNT_MANAGER | OPT_CURRENT_SESSION | OPT_ALT_STREAM | (0 if getattr(host, "writable", False) else OPT_WRITE_PROTECT)
             options.MountPoint = point
+            module = fastpath.native()
+            if module is not None:
+                host.fast = fastpath.FastPath(host, module, ctypes.cast(operations.ReadFile, ctypes.c_void_p).value or 0)
+                options.GlobalContext = host.fast.mount
+                operations.ReadFile = dict(operations._fields_)["ReadFile"](module.dokan_read_address())
             options.Timeout = 30_000
             options.AllocationUnitSize = options.SectorSize = 4096
             instance = ctypes.c_void_p()
@@ -436,6 +449,8 @@ class DokanAdapter:
             lib.DokanCloseHandle(instance)
             del keep
         finally:
+            if host.fast is not None:
+                host.fast.close()
             lib.DokanShutdown()
             _libraries.give(lib)
 

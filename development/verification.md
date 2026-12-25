@@ -89,6 +89,7 @@ Columns: Lean spec (`formal/AetherVaultFormal/`), differential test (`tests/`), 
 | driver_fabric | DriverFabric | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/fabric.py | mutation |
 | driver_writeback | DriverWriteback | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/writeback.py | mutation |
 | driver_lake | DriverLake | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/lake.py | mutation |
+| driver_fastpath | DriverFastPath | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/fastpath.py | mutation |
 | driver_kernelpath | DriverKernel | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/kernelpath.py | mutation |
 | driver_lazyblocks | DriverLazyBlocks | test_formal_differential_driver.py | packaging/aether-vault-driver/av_driver/rules/lazyblocks.py | mutation |
 | driver_quiet | DriverQuiet | test_formal_differential_driver.py | python/av_cli/quiet_rules.py | mutation |

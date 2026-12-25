@@ -98,6 +98,7 @@ import AetherVaultFormal.DriverKernel
 import AetherVaultFormal.DriverLazyBlocks
 import AetherVaultFormal.DriverQuiet
 import AetherVaultFormal.DriverEndToEnd
+import AetherVaultFormal.DriverFastPath
 import AetherVaultFormal.DriverConcurrent
 import AetherVaultFormal.DriverProgress
 import AetherVaultFormal.DriverCrash

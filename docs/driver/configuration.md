@@ -50,6 +50,7 @@ Those files are then downloaded whole before the first byte can be read.
 | `AV_DRIVER_HOME` | Where settings, cache and state live (default `~/.aether-vault/driver`) |
 | `AV_DRIVER=off` | As if switched off |
 | `AV_DRIVER_CPU=scalar` | Portable processor kernels only |
+| `AV_DRIVER_FASTREAD=off` | Every mount read is answered by Python, not by the compiled read path |
 | `AV_DRIVER_GPU` | `off` loads on the processor; `cuda` or `hip` picks the backend; `auto` is the default |
 | `AV_DRIVER_ADAPTER` | Filesystem adapter when `--adapter` is not given (`dokany`, `projfs`, `kernel`, `fuse3`) |
 | `AV_DRIVER_LOG` | Log level of the runtime (`debug`, `info`, `warning`) |

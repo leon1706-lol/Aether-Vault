@@ -56,18 +56,45 @@ jobs:
           pytest tests/driver -q -rs -n auto
           python scripts/driver_soak.py --minutes 10
 
-      - name: Build the sdist and wheel
+      - name: Build the sdist
         run: |
           python -m pip install --require-hashes -r requirements/ci/tools-build.txt
-          python -m build packaging/aether-vault-driver --outdir dist
+          python -m build --sdist packaging/aether-vault-driver --outdir dist
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: driver-dist
           path: dist/*
 
-  publish-pypi:
+  # A wheel per platform and Python, with the compiled read path; a release never ships without it.
+  wheels:
     needs: check
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93 # v4.4.0
+        with:
+          package-dir: packaging/aether-vault-driver
+        env:
+          CIBW_ENVIRONMENT: AV_REQUIRE_DRIVER_NATIVE=1
+          CIBW_ENVIRONMENT_MACOS: AV_REQUIRE_DRIVER_NATIVE=1 MACOSX_DEPLOYMENT_TARGET=10.15
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: driver-wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
+
+  publish-pypi:
+    needs: [check, wheels]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: pypi
@@ -78,6 +105,12 @@ jobs:
         with:
           name: driver-dist
           path: dist
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: driver-wheels-*
+          path: dist
+          merge-multiple: true
 
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         if: github.ref_type == 'tag'

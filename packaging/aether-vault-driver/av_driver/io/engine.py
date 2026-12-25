@@ -65,6 +65,7 @@ class Engine:
         self.stats = Stats()
         self._decoding = threading.BoundedSemaphore(max(1, decoders))  # unpacking costs processor, unlike waiting for bytes
         self.placement: Callable[[int], None] | None = None  # pins a worker before a job (`compute.pools.Placement`)
+        self.durable = True  # a download is on the disk before it is named; a cache that hashes it again before use says no
         self.recent: deque[dict[str, Any]] = deque(maxlen=RECENT)  # what was fetched lately and where its time went
         self.connections = connections.start(self.workers)  # ranges asked for at once, learned as large objects arrive
         self._requests = threading.Semaphore(self.workers)  # every request to the source holds one
@@ -106,6 +107,13 @@ class Engine:
                 job.cls = min(job.cls, cls)
             self._cond.notify_all()
         return future
+
+    def note_local(self, digest: str, size: int, seconds: float) -> None:
+        """A piece taken from a local repository without a transfer counts and is explained like a fetched one."""
+        for name, amount in (("finished", 1), ("bytes", size), ("seconds", seconds)):
+            self.stats.add(name, amount)
+        with self._cond:
+            self.recent.append({"digest": digest, "bytes": size, "waited": 0.0, "checking": 0.0, "fetching": seconds, "compressed": False})
 
     def waiting(self) -> int:
         with self._cond:
@@ -310,7 +318,8 @@ class Engine:
                 out.write(block)
                 self.stats.add("bytes", len(block))
             out.flush()
-            os.fsync(out.fileno())
+            if self.durable:
+                os.fsync(out.fileno())
         if h.hexdigest() != job.digest:
             part.unlink(missing_ok=True)
             raise StorageError("integrity_failed", f"object {job.digest[:12]} does not match its hash", "hash_mismatch")
@@ -368,7 +377,8 @@ class Engine:
         with open(whole, "r+b") as written:
             while block := written.read(BLOCK):
                 h.update(block)
-            os.fsync(written.fileno())
+            if self.durable:
+                os.fsync(written.fileno())
         job.checking += time.perf_counter() - started
         if h.hexdigest() != job.digest:
             job.done = set()

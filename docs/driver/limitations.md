@@ -6,7 +6,10 @@
 - Agent rules do not stop a program of your own user from opening a mounted folder.
 - Linux mounts do not use FUSE passthrough: it needs libfuse's low-level interface. The optional kernel module serves
   complete files at disk speed instead.
-- Mounts are served by Python through ctypes; there is no compiled read path, and branch names the Driver makes are flat.
+- The compiled read path answers reads of already verified bytes on read-only mounts. Editable mounts, `strict` mounts,
+  `verify=always` and every first read of a piece go through Python.
+- Branch names are flat, as everywhere in `av`: `training-run-7`, not `training/run-7`.
+- On Windows the first read of a file through a new mount is slowed by the virus scanner opening each new cache file.
 - Commits made before block checksums download a whole piece before its first byte.
 - Data folders have no version history, and two writers of one file get a conflict copy.
 - A restarted Kubernetes node plugin remakes its mounts.

@@ -7,21 +7,23 @@ from __future__ import annotations
 import json
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Container, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from av_driver.cache.ranged import RangedReader
 from av_driver.cache.service import ObjectService
+from av_driver.core import safemode
 from av_driver.errors import DriverError, as_driver_error
 from av_driver.fs import archives, learn, provenance, why
 from av_driver.fs.archives import Archives
+from av_driver.fs.fastpath import FastPath
 from av_driver.fs.readahead import ReadAhead
 from av_driver.cache.hot import HotCopies
 from av_driver.fs.receipts import Receipt
 from av_driver.fs.tree import DIR, FILE, ROOT, Node, Tree
-from av_driver.rules import hotcopy, mountstate, readplan
+from av_driver.rules import fastpath, hotcopy, mountstate, readplan
 from av_sdk.storage import FileEntry, Snapshot, StorageError
 
 WRITE_FLAGS = 0o3 | 0o100 | 0o1000 | 0o2000  # O_WRONLY|O_RDWR, O_CREAT, O_TRUNC, O_APPEND (POSIX values)
@@ -71,6 +73,7 @@ class MountHost:
     every_open = False  # `--guarantee strict`: nothing may be answered from the kernel's memory
     provenance_folder = True
     hot: HotCopies | None = None  # set in the Performance profile, or with `cache.hot_copies`
+    fast: FastPath | None = None  # set by an adapter that has the compiled read path
 
     def __init__(self, snapshot: Snapshot, service: ObjectService, ranged: RangedReader | None = None,
                  on_idle: Callable[[], None] | None = None) -> None:
@@ -280,6 +283,47 @@ class MountHost:
         with self._lock:
             return len(set(self._open) - self._quiet)
 
+    # -- the compiled read path ------------------------------------------------------------------------------------
+
+    def fast_entry(self, handle: int) -> FileEntry | None:
+        """The file of `handle` when its reads may be answered without Python (`rules/fastpath.may_arm`)."""
+        ino = self._open.get(handle)
+        if ino is None:
+            return None
+        plain = ino < MEMBER and not (self.provenance_folder and ino >= VIRTUAL)
+        node = self.node(ino) if plain else None
+        entry = None if node is None else node.entry
+        if not fastpath.may_arm(self.writable, self.every_open, self.service.cache.verify == "always", safemode.active(),
+                                entry is not None, mountstate.may_start_read(self.state)):
+            return None
+        return entry
+
+    def fast_pieces(self, entry: FileEntry, offset: int, length: int, have: Container[int],
+                    room: int) -> Iterator[tuple[int, int, Any]]:
+        """(start, size, lease) of the pieces a read touched that are whole in the cache and this mount may read."""
+        for piece in entry.pieces:
+            if room <= 0 or piece.offset >= offset + length:
+                return
+            if piece.offset + piece.size <= offset or piece.offset in have or not piece.size:
+                continue
+            lease = self.service.cache.open(self.service.scope, piece.digest)
+            if lease is not None:
+                room -= 1
+                yield piece.offset, piece.size, lease
+
+    def fast_account(self, handle: int, ranges: list[tuple[int, int]]) -> None:
+        """What the compiled side served, for the totals, the receipt and read-ahead."""
+        ino = self._open.get(handle)
+        node = None if ino is None else self.node(ino)
+        if ino is None or node is None or node.entry is None:
+            return
+        for offset, length in ranges:
+            self.served += length
+            if self.receipt is not None:
+                self.receipt.note(self._commit_of(ino), node.entry, offset, length)
+            if self.readahead is not None:
+                self.readahead.observe(node.entry, offset, length)
+
     def read(self, handle: int, offset: int, length: int) -> bytes:
         with self._lock:
             ino = self._open.get(handle)
@@ -417,7 +461,10 @@ class MountHost:
             if self.state == mountstate.ACTIVE:
                 raise DriverError("mount_failed", "the overlay holds changes: commit or discard them first")
             self.state, _left = mountstate.finish_unmount(self.state, self._running, deadline_passed)
-            return self.state
+            state = self.state
+        if self.fast is not None:  # after unmount no read starts, on either path
+            self.fast.stop()
+        return state
 
     def finish_unmount(self, deadline_passed: bool = False) -> int:
         with self._lock:

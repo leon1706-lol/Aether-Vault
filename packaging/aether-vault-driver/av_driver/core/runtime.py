@@ -350,8 +350,30 @@ class Runtime:
         clear_files()
 
 
+IOPRIO_SET = {"x86_64": 251, "aarch64": 30}  # no libc function; the number is the processor's own
+IOPRIO_IDLE = 3 << 13  # the class that runs only when no other program wants the disk; 0 gives the system's choice back
+
+
+def _linux_priority(low: bool, threads: list[int], call: Callable[[int, int, int, int], object], number: int | None) -> None:
+    """Every thread to the batch scheduler and the idle disk class, or back. Both can be undone without privileges, which
+    `nice` cannot."""
+    for thread in threads:
+        try:
+            os.sched_setscheduler(thread, os.SCHED_BATCH if low else os.SCHED_OTHER, os.sched_param(0))
+        except OSError:  # the thread ended, or a sandbox forbids it: the work is paused all the same
+            pass
+        if number is not None:
+            call(number, 1, thread, IOPRIO_IDLE if low else 0)  # 1: IOPRIO_WHO_PROCESS, which is one thread here
+
+
 def low_priority(low: bool) -> None:
-    """Windows: below normal while quiet. Elsewhere a process could not raise itself again, so only the work pauses."""
+    """Windows: below normal while quiet. Linux: batch scheduling and idle disk access. macOS: only the work pauses."""
+    if sys.platform.startswith("linux"):  # threads that start later take over what their starter has
+        import ctypes
+        import platform
+
+        _linux_priority(low, [int(name) for name in os.listdir("/proc/self/task")], ctypes.CDLL(None).syscall,
+                        IOPRIO_SET.get(platform.machine()))
     if sys.platform == "win32":  # pragma: no cover - the combined run is on Linux; test_runtime covers it on Windows
         import ctypes
 

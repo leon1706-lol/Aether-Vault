@@ -116,3 +116,42 @@ def test_parse_list_refuses_non_json_and_accepts_a_good_one():
     data = bytes(10240)
     block, hashes = parse_list(make_list("o", data), "o", len(data))
     assert block == B and hashes[0] == hashlib.sha256(bytes(B)).hexdigest()
+
+
+def test_an_object_of_a_local_repository_is_taken_without_a_transfer(tmp_path):
+    held = tmp_path / "object"
+    held.write_bytes(b"the bytes of an object")
+    digest = digest_of(held.read_bytes())
+
+    class Local(FaultySource):
+        answer: object = held
+
+        def raw_path_or_none(self, wanted):
+            if isinstance(self.answer, Exception):
+                raise self.answer
+            return self.answer
+
+    source = Local()
+    source.add(held.read_bytes())
+    cache = Cache(tmp_path / "cache", budget_bytes=1 << 20)
+    engine = Engine(source, cache.partial_dir(), sleep=lambda s: None)
+    service = ObjectService(cache, engine, "alice")
+    try:
+        assert engine.durable is False
+        with service.get(digest, 22) as lease:
+            assert lease.path.read_bytes() == held.read_bytes() and lease.path != held
+        found = engine.stats.snapshot()  # counted and explained like a fetched piece
+        assert (found["bytes"], found["finished"], found["started"]) == (22, 1, 0) and engine.recent[-1]["digest"] == digest
+        cache.adopt_local(held, digest, "bob")  # there already: only the right to read is added
+        assert cache.may_read("bob", digest)
+        for answer in (None, OSError("gone")):  # compressed, or vanished: the ordinary way
+            source.answer = answer
+            assert service._take_local(digest, 22) is False
+        other = tmp_path / "damaged"
+        other.write_bytes(b"not what the name says")
+        with pytest.raises(DriverError, match="does not match"):
+            cache.adopt_local(other, "0" * 64, "alice")
+        assert not list((cache.root / "objects").rglob("*.in.*")) and other.exists()
+    finally:
+        engine.close()
+        cache.close()

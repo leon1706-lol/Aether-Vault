@@ -2044,6 +2044,7 @@ jobs:
         run: |
           python -m pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-server.txt -r requirements/ci/tools-cpp.txt
           python setup.py -q build_ext --inplace --build-temp cppbuild
+          (cd packaging/aether-vault-driver && AV_REQUIRE_DRIVER_NATIVE=1 python setup.py -q build_ext --inplace --build-temp cppbuild)
 
       - name: Run the native-code tests
         run: |
@@ -2051,12 +2052,16 @@ jobs:
             tests/test_properties_core.py tests/test_threads_determinism.py tests/test_native_core_errors.py \
             tests/test_launcher.py tests/test_launcher_native.py tests/test_launcher_native_posix_gap_paths.py tests/test_launcher_check.py tests/test_daemon.py \
             tests/lite/test_native_*.py tests/lite/test_journal.py -q -p no:randomly --no-cov
+          PYTHONPATH="$PWD:$PWD/python:$PWD/packaging/aether-vault:$PWD/packaging/aether-vault-driver" \
+            python -m pytest tests/driver/filesystem/test_fastpath.py -q -p no:randomly --no-cov
 
       - name: Report and gate
         run: |
           gcovr -r . --object-directory cppbuild --filter 'src/' --exclude 'src/json.hpp' --exclude 'src/launcher/' \
             --txt --fail-under-line 100 | tee cpp-coverage.txt
           gcovr -r . --object-directory cppbuild --filter 'src/launcher/' --txt --fail-under-line 100 | tee -a cpp-coverage.txt
+          (cd packaging/aether-vault-driver && gcovr -r . --object-directory cppbuild --filter 'native/src/' --txt --fail-under-line 100) \
+            | tee -a cpp-coverage.txt
           { echo "### C++ coverage"; echo '```'; cat cpp-coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   # AV Lite as users install it: its own locked dependencies, no server package, then the Lite tests.

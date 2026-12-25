@@ -7,6 +7,7 @@ import json
 import os
 import stat
 import sys
+import threading
 import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -14,6 +15,7 @@ from typing import Any
 
 from av_driver import errors
 from av_driver.errors import DriverError
+from av_driver.fs import fastpath
 from av_driver.fs.host import MountHost
 from av_driver.fs.tree import DIR, ROOT
 
@@ -88,7 +90,13 @@ def build_operations(host: MountHost) -> Any:
             return handle
 
         def read(self, path: str, size: int, offset: int, fh: int) -> bytes:
-            return bytes(self._wrap(lambda: host.read(fh, offset, size)))
+            fast = host.fast
+            if fast is not None:
+                fast.before(fh)
+            data = bytes(self._wrap(lambda: host.read(fh, offset, size)))
+            if fast is not None:
+                fast.after(fh, fh, offset, len(data))
+            return data
 
         def _attributes(self, path: str) -> dict[str, bytes]:
             ino = resolve(host, path)
@@ -110,6 +118,8 @@ def build_operations(host: MountHost) -> Any:
             return bytes(found[name][position:])
 
         def release(self, path: str, fh: int) -> int:
+            if host.fast is not None:
+                host.fast.drop(fh)
             host.release(fh)
             return 0
 
@@ -166,6 +176,45 @@ def build_operations(host: MountHost) -> Any:
     return Avfs()
 
 
+_starting = threading.local()  # the mount whose `fuse_main` this thread is about to enter
+_hooked = threading.Lock()
+
+
+def with_compiled_reads(mfusepy: Any, host: MountHost, module: Any) -> list[Any]:
+    """Arranges that the mount this thread starts next answers reads through the compiled path first. `mfusepy` builds the
+    table of callbacks inside its constructor and hands it straight to `fuse_main`, so the table is changed at that call.
+    Returns a list that keeps what the table points at alive, for as long as the mount runs."""
+    keep: list[Any] = []
+    with _hooked:
+        if not getattr(mfusepy.fuse_main_real, "av_hooked", False):
+            original = mfusepy.fuse_main_real
+
+            def fuse_main(argc: Any, argv: Any, operations: Any, size: Any, data: Any) -> Any:
+                change = getattr(_starting, "change", None)
+                if change is not None:
+                    _starting.change = None
+                    change(operations.contents)
+                return original(argc, argv, operations, size, data)
+
+            fuse_main.av_hooked = True  # type: ignore[attr-defined]
+            mfusepy.fuse_main_real = fuse_main
+
+    def change(table: Any) -> None:
+        kind = dict(field[:2] for field in type(table)._fields_)["read"]
+        answer = ctypes.cast(table.read, ctypes.c_void_p).value or 0
+        host.fast = fastpath.FastPath(host, module, answer)
+        address = module.fuse_read_address(host.fast.mount, mfusepy.fuse_file_info.fh.offset)
+        if address:
+            keep.append(kind(ctypes.cast(table.read, ctypes.c_void_p).value))  # Python's own callback stays callable
+            table.read = kind(address)
+        else:  # every entry point is taken: this mount answers in Python only
+            host.fast.close()
+            host.fast = None
+
+    _starting.change = change
+    return keep
+
+
 def _run_without_the_lock(command: list[str]) -> None:  # pragma: no cover - needs a real mount
     """Runs a program, quietly, without holding the interpreter lock while it starts. A starting child closes the files it
     inherited; for a file of our own mount the kernel then asks this process, and `subprocess` would keep the lock that
@@ -205,7 +254,6 @@ class FuseAdapter:
 
     def serve(self, host: MountHost, point: str, ready: Callable[[], None]) -> None:  # pragma: no cover - needs a real FUSE device; run in the Linux container tests
         import mfusepy
-        import threading
 
         shared = getattr(host, "shared", False)  # containers run as other users
         if shared and sys.platform != "darwin" and not may_share(os.getuid()):
@@ -219,8 +267,16 @@ class FuseAdapter:
                 time.sleep(0.05)
 
         threading.Thread(target=watch, daemon=True).start()
-        mfusepy.FUSE(build_operations(host), point, foreground=True, ro=not getattr(host, "writable", False), nosuid=True, nodev=True, fsname="aether-vault",
-                     allow_other=shared, nothreads=False, **cache_options(host))
+        module = fastpath.native() if sys.platform.startswith("linux") else None
+        keep = [] if module is None or getattr(host, "writable", False) else with_compiled_reads(mfusepy, host, module)
+        try:
+            mfusepy.FUSE(build_operations(host), point, foreground=True, ro=not getattr(host, "writable", False), nosuid=True,
+                         nodev=True, fsname="aether-vault", allow_other=shared, nothreads=False, **cache_options(host))
+        finally:
+            _starting.change = None
+            if host.fast is not None:
+                host.fast.close()
+            del keep[:]
 
     def unmount(self, point: str) -> None:  # pragma: no cover - needs a real mount
         import shutil

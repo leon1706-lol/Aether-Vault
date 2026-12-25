@@ -89,6 +89,16 @@ jobs:
           # same value nightly.yml's macOS jobs already use.
           CIBW_ENVIRONMENT_MACOS: AV_REQUIRE_LAUNCHER=1 MACOSX_DEPLOYMENT_TARGET=10.15
 
+      # AV Driver has a compiled read path, so it needs a wheel per platform and Python too. AV_REQUIRE_DRIVER_NATIVE=1:
+      # a released wheel never ships without it.
+      - uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93 # v4.4.0
+        with:
+          package-dir: packaging/aether-vault-driver
+        env:
+          CIBW_BUILD_VERBOSITY: 1
+          CIBW_ENVIRONMENT: AV_REQUIRE_DRIVER_NATIVE=1
+          CIBW_ENVIRONMENT_MACOS: AV_REQUIRE_DRIVER_NATIVE=1 MACOSX_DEPLOYMENT_TARGET=10.15
+
       # cibuildwheel can silently skip a CPython tag it doesn't recognize rather than
       # failing the build, so this asserts every supported tag actually got built.
       - name: Assert every supported CPython tag actually got built
@@ -157,7 +167,7 @@ jobs:
         run: |
           python -m pip install --require-hashes -r requirements/ci/tools-build.txt
           python -m build packaging/aether-vault --outdir dist-meta
-          python -m build packaging/aether-vault-driver --outdir dist-meta
+          python -m build --sdist packaging/aether-vault-driver --outdir dist-meta  # its wheels come from build-wheels
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

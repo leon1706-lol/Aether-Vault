@@ -1423,6 +1423,7 @@
    "parse_list": "excluded:tested"
   },
   "av_driver.cache.store": {
+   "_copy_hashed": "excluded:io",
    "_hash_file": "excluded:io"
   },
   "av_driver.cache.warm": {
@@ -1571,6 +1572,7 @@
    "dependents": "excluded:tested"
   },
   "av_driver.core.runtime": {
+   "_linux_priority": "excluded:io",
    "_targets": "excluded:tested",
    "another_runtime": "excluded:io",
    "beat_path": "excluded:io",
@@ -1713,7 +1715,8 @@
    "cache_options": "excluded:tested",
    "errno_of": "excluded:tested",
    "may_share": "excluded:io",
-   "resolve": "excluded:tested"
+   "resolve": "excluded:tested",
+   "with_compiled_reads": "excluded:io"
   },
   "av_driver.fs.adapters.projfs": {
    "_on_disk_state": "excluded:io",
@@ -1749,6 +1752,9 @@
    "build": "excluded:tested",
    "common_ancestor": "excluded:tested",
    "report": "excluded:tested"
+  },
+  "av_driver.fs.fastpath": {
+   "native": "excluded:io"
   },
   "av_driver.fs.host": {
    "read_entry": "excluded:tested"
@@ -2039,6 +2045,11 @@
    "may_serve": "excluded:tested",
    "member_state": "excluded:tested",
    "owners": "excluded:tested"
+  },
+  "av_driver.rules.fastpath": {
+   "covered": "excluded:tested",
+   "expired": "excluded:tested",
+   "may_arm": "excluded:tested"
   },
   "av_driver.rules.gguflayout": {
    "piece_sizes": "spec:GgufLayout"

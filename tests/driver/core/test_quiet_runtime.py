@@ -1,7 +1,12 @@
 """AV Driver in quiet mode: limits only go down and come back, and an unused runtime ends at once."""
 from __future__ import annotations
 
+import os
+import sys
+import threading
 from types import SimpleNamespace
+
+import pytest
 
 from av_driver.cache.memory import MemoryCache
 from av_driver.core import runtime
@@ -55,3 +60,20 @@ def test_a_host_without_read_ahead_or_memory_is_left_alone():
     manager._mounted = {"1": Mounted({"path": "p"}, SimpleNamespace(), None, SimpleNamespace(close=None), None, None)}
     manager.set_quiet(True)
     manager.set_quiet(False)
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="the Linux way of lowering priority")
+def test_linux_priority_goes_down_and_comes_back():
+    ended = threading.Thread(target=lambda: None)
+    ended.start()
+    ended.join()
+    try:
+        runtime.low_priority(True)
+        assert os.sched_getscheduler(0) == os.SCHED_BATCH
+    finally:
+        runtime.low_priority(False)
+    assert os.sched_getscheduler(0) == os.SCHED_OTHER
+    asked = []
+    runtime._linux_priority(True, [ended.native_id], lambda *a: asked.append(a), 251)  # a thread that is gone
+    runtime._linux_priority(True, [], lambda *a: asked.append(a), None)
+    assert asked == [(251, 1, ended.native_id, runtime.IOPRIO_IDLE)]
