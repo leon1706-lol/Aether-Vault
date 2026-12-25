@@ -139,3 +139,14 @@ def test_workload_train_sets_the_pattern_and_keeps_the_limits(home):  # noqa: F8
     for bad in ({"seed": -1}, {"seed": True}, {"shards": ""}):
         with pytest.raises(DriverError):
             workloads.register("three", **bad)
+
+
+def test_a_sequential_reader_marks_each_passed_piece_once():
+    ahead, service, _ = make(budget=30, pattern="sequential")
+    file = entry("f", 40)
+    for at in range(0, 400, 5):  # two reads for every piece
+        ahead.observe(file, at, 5)
+    assert service.passed == [f"f-{i}" for i in range(38)]
+    for at in range(0, 100, 10):  # a second pass from the start marks them again, once
+        ahead.observe(file, at, 10)
+    assert service.passed[38:] == [f"f-{i}" for i in range(8)]

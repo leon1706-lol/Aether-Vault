@@ -1,6 +1,8 @@
 """The Dokany adapter's pure parts, on every platform."""
 from __future__ import annotations
 
+import time
+
 import sys
 
 import pytest
@@ -113,3 +115,32 @@ def test_the_provenance_stream_of_a_file(mount):  # noqa: F811
     for bad in ("\\models\\deep\\b.txt:other", "\\models:av.provenance"):
         with pytest.raises(DriverError):
             w.resolve(host, bad)
+
+
+def test_dokany_is_told_again_about_a_read_that_still_waits():
+    from av_driver.fs.adapters import windows as w
+
+    told = []
+    waiting = w.Waiting(told.append, every=0.02)
+    with waiting.held("request"):
+        for _ in range(500):
+            if told:
+                break
+            time.sleep(0.01)
+        waiting.tick(time.monotonic() - 1)  # a request that has only just arrived is left alone
+    assert told and set(told) == {"request"}
+    count = len(told)
+    waiting.tick(time.monotonic() + 1)  # an ended request is never touched again
+    for _ in range(500):
+        if waiting._thread is None:
+            break
+        time.sleep(0.01)
+    assert len(told) == count and waiting._thread is None
+
+
+def test_without_the_dokany_call_reads_are_not_tracked():
+    from av_driver.fs.adapters import windows as w
+
+    waiting = w.Waiting(None)
+    with waiting.held("request"):
+        assert waiting._thread is None

@@ -72,6 +72,10 @@ def main(argv: list[str]) -> int:
     if watch(pid, beat) != "release":
         return 0
     hung = alive(pid)
+    # said before anything is ended: whoever looks at the log sees why the folders are about to go
+    print(f"watchdog: {time.strftime('%Y-%m-%d %H:%M:%S')} " +
+          (f"no heartbeat from the runtime {pid} for {CHECKS * INTERVAL:.0f} s; ending it" if hung else f"the runtime {pid} is gone"),
+          file=sys.stderr, flush=True)
     if hung:
         try:
             os.kill(pid, 9 if sys.platform != "win32" else 15)  # on Windows any signal ends the process

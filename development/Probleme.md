@@ -13,6 +13,30 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 353. A read that waited long was never announced to Dokany again
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem** The plan asked for the Dokany timeout to be reset while data is on its way, and no code did it, so a slow registry depended on Dokany's leniency (a 45 s read did still arrive).
+
+**Fix** Reads still waiting after 5 s are announced again with `DokanResetTimeout`; an ended request is never touched.
+
+**Verification** Unit tests of the keeper, the Dokany mount tests, and a real mount whose registry waited 45 s.
+
+---
+
+### 352. The sequential training hint made reading slower, up to twelve times on Linux
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem** Every read marked every piece already passed as first to evict, one database write each, so the cost grew with the square of the file (1 GiB: 52 s against 4 s on Linux, about 10 s against 3.7 s on Windows).
+
+**Fix** Each passed piece is marked once per pass.
+
+**Verification** A test counts the marks over two passes; a cold 1 GiB read on Windows took 3.4 to 3.6 s with the hint.
+
+---
+
 ### 351. Unmounting one folder from several callers crashed all but the first
 
 **Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)

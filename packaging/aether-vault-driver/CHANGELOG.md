@@ -6,6 +6,7 @@ The first release.
 
 - Mounts on Windows (Dokany, ProjFS), Linux (FUSE) and macOS (preview); overlay, write-back, data folders, difference and all-version folders.
 - Verified shared cache, scheduler, resumable downloads, block-level reads of large files.
+- Windows mounts tell Dokany that a slow read is still alive; the watchdog logs why it ends a runtime before doing so.
 - A compiled read path (`av_driver._fastread`) answers reads of verified bytes on read-only mounts without Python
   (Dokany and FUSE); objects of a local repository are taken into the cache without a transfer.
 - FUSE passthrough on Linux (`fs.passthrough`, off by default), for containers and Kubernetes.

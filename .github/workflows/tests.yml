@@ -1845,6 +1845,7 @@ jobs:
           tar -xz -C /usr/local/bin -f kubeconform-linux-amd64.tar.gz kubeconform
           rm kubeconform-linux-amd64.tar.gz
           # The schema host sometimes refuses a download, so the same manifests are asked about again.
+          # shellcheck disable=SC2016  # $pause belongs to the script being written
           printf '%s\n' '#!/bin/sh' 'cat > /tmp/manifests.yaml' \
             'for pause in 0 30 90; do sleep $pause; kubeconform -strict -summary /tmp/manifests.yaml && exit 0; done' 'exit 1' \
             > /usr/local/bin/conform

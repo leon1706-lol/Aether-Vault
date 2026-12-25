@@ -2,13 +2,14 @@
 folder, read-only, or writable through the overlay. Struct layouts follow dokan.h of Dokany 2.3."""
 from __future__ import annotations
 
+import contextlib
 import ctypes
 import os
 import shutil
 import sys
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from ctypes import wintypes
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,8 @@ from av_driver.fs.host import MountHost
 from av_driver.fs.tree import DIR, ROOT
 
 DOKAN_VERSION = 231
+TIMEOUT_MS = 30_000  # how long Dokany waits for one request before it gives up on it
+RESET_EVERY = 5.0  # seconds: a read still waiting this long is announced to Dokany again
 OPT_ALT_STREAM, OPT_WRITE_PROTECT, OPT_MOUNT_MANAGER, OPT_CURRENT_SESSION = 1 << 2, 1 << 3, 1 << 6, 1 << 7
 STREAM = "av.provenance"  # `FILE:av.provenance` names where the file's bytes came from
 ATTR_READONLY, ATTR_DIRECTORY, ATTR_NORMAL = 0x1, 0x10, 0x80
@@ -118,7 +121,51 @@ def _filetime(target: Any, seconds: float) -> None:
     target.dwLowDateTime, target.dwHighDateTime = value & 0xFFFFFFFF, value >> 32
 
 
-def operations_for(host: MountHost, ready: Callable[[], None], load: Any = None) -> Any:
+class Waiting:
+    """Reads that still wait for their data. Dokany is told again that they are alive, so that a slow registry does not make
+    it give up on them; how long a read may wait without progress is the download's own deadline."""
+
+    def __init__(self, reset: Callable[[Any], Any] | None, every: float = RESET_EVERY) -> None:
+        self._reset, self.every = reset, every
+        self._lock = threading.Lock()  # held while Dokany is told: a request that ended must not be touched any more
+        self._open: dict[int, tuple[float, Any]] = {}
+        self._thread: threading.Thread | None = None
+
+    @contextlib.contextmanager
+    def held(self, info: Any) -> Iterator[None]:
+        if self._reset is None:
+            yield
+            return
+        with self._lock:
+            key = id(info)
+            self._open[key] = (time.monotonic(), info)
+            if self._thread is None:
+                self._thread = threading.Thread(target=self._run, daemon=True, name="av-driver-waiting")
+                self._thread.start()
+        try:
+            yield
+        finally:
+            with self._lock:
+                self._open.pop(key, None)
+
+    def tick(self, now: float) -> None:
+        with self._lock:
+            for since, info in self._open.values():
+                if self._reset is not None and now - since >= self.every:
+                    self._reset(info)
+
+    def _run(self) -> None:
+        while True:
+            time.sleep(self.every)
+            with self._lock:
+                if not self._open:  # nothing waits: no thread is kept for it
+                    self._thread = None
+                    return
+            self.tick(time.monotonic())
+
+
+def operations_for(host: MountHost, ready: Callable[[], None], load: Any = None,
+                   reset: Callable[[Any], Any] | None = None) -> Any:
     """The DOKAN_OPERATIONS struct (plus the references that keep its callbacks alive) serving `host`. `load` is `ctypes.WinDLL`
     or a test double with the same call shape."""
     w = ctypes.WINFUNCTYPE
@@ -128,6 +175,7 @@ def operations_for(host: MountHost, ready: Callable[[], None], load: Any = None)
     counter = [0]
     lock = threading.Lock()
     writable = bool(getattr(host, "writable", False))
+    waiting = Waiting(reset)
 
     def guarded(call: Callable[[], int]) -> int:
         try:
@@ -211,7 +259,8 @@ def operations_for(host: MountHost, ready: Callable[[], None], load: Any = None)
             try:
                 if fast is not None:
                     fast.before(info.contents.Context)
-                data = host.read(handle, offset, length)
+                with waiting.held(info):
+                    data = host.read(handle, offset, length)
                 if fast is not None:
                     fast.after(info.contents.Context, handle, offset, len(data))
             finally:
@@ -433,7 +482,8 @@ class DokanAdapter:
         lib = _libraries.take()
         lib.DokanInit()
         try:
-            operations, keep = operations_for(host, ready)
+            lib.DokanResetTimeout.argtypes = [ctypes.c_uint32, ctypes.POINTER(FileInfo)]
+            operations, keep = operations_for(host, ready, reset=lambda info: lib.DokanResetTimeout(TIMEOUT_MS, info))
             options = Options()
             options.Version = DOKAN_VERSION
             options.Options = mount_options(host)
@@ -443,7 +493,7 @@ class DokanAdapter:
                 host.fast = fastpath.FastPath(host, module, ctypes.cast(operations.ReadFile, ctypes.c_void_p).value or 0)
                 options.GlobalContext = host.fast.mount
                 operations.ReadFile = dict(operations._fields_)["ReadFile"](module.dokan_read_address())
-            options.Timeout = 30_000
+            options.Timeout = TIMEOUT_MS
             options.AllocationUnitSize = options.SectorSize = 4096
             instance = ctypes.c_void_p()
             lib.DokanCreateFileSystem.argtypes = [ctypes.POINTER(Options), ctypes.POINTER(type(operations)), ctypes.POINTER(ctypes.c_void_p)]
