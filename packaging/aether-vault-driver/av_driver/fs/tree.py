@@ -1,7 +1,10 @@
 """The immutable node table of a mounted snapshot. Listing and `stat` never touch content."""
 from __future__ import annotations
 
-from collections.abc import Callable
+import contextlib
+import gc
+import threading
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 
 from av_driver.rules import names
@@ -9,6 +12,28 @@ from av_sdk.storage import FileEntry, Snapshot
 
 ROOT = 1
 DIR, FILE = "dir", "file"
+
+
+_paused, _were_on, _pausing = 0, False, threading.Lock()
+
+
+@contextlib.contextmanager
+def without_collecting() -> Iterator[None]:
+    """Reading and building a large tree makes hundreds of thousands of objects, and Python would look for garbage among them
+    again and again while none is garbage yet. Mounts that run at the same time share one pause."""
+    global _paused, _were_on
+    with _pausing:
+        if not _paused:
+            _were_on = gc.isenabled()
+            gc.disable()
+        _paused += 1
+    try:
+        yield
+    finally:
+        with _pausing:
+            _paused -= 1
+            if not _paused and _were_on:
+                gc.enable()
 
 
 @dataclass(frozen=True)

@@ -150,3 +150,23 @@ def test_a_sequential_reader_marks_each_passed_piece_once():
     for at in range(0, 100, 10):  # a second pass from the start marks them again, once
         ahead.observe(file, at, 10)
     assert service.passed[38:] == [f"f-{i}" for i in range(8)]
+
+
+def test_the_collector_pauses_once_for_mounts_that_overlap_and_comes_back():
+    import gc
+
+    from av_driver.fs.tree import without_collecting
+
+    assert gc.isenabled()
+    with without_collecting():
+        with without_collecting():
+            assert not gc.isenabled()
+        assert not gc.isenabled()  # the other mount is still building
+    assert gc.isenabled()
+    gc.disable()
+    try:
+        with without_collecting():
+            pass
+        assert not gc.isenabled()  # whoever had switched it off keeps it off
+    finally:
+        gc.enable()

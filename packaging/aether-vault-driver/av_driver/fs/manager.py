@@ -45,6 +45,7 @@ from av_driver.fs.archives import Archives, saved as saved_index
 from av_driver.fs.host import MountHost, read_entry
 from av_driver.fs.overlay import POINT_EVERY, Overlay, folder_for
 from av_driver.fs.readahead import ReadAhead
+from av_driver.fs.tree import without_collecting
 from av_driver.fs import why as explain_mod
 from av_driver.fs.receipts import Receipt
 from av_driver.io import limiter
@@ -378,8 +379,9 @@ class MountManager:
             allowed = bool(spec.get("allow_unverified_commit"))
 
             def pinned(name: str) -> Any:
-                return (repository.resolve(name, allow_unverified=allowed) if repo.get("kind") == "remote"
-                        else repository.resolve(name))
+                with without_collecting():
+                    return (repository.resolve(name, allow_unverified=allowed) if repo.get("kind") == "remote"
+                            else repository.resolve(name))
 
             if compared:
                 arranged = difftree.build(str(compared), pinned)
@@ -394,7 +396,8 @@ class MountManager:
                 name = spec.get("layout_name") or Path(repo.get("root") or repo.get("project") or "model").name
                 arranged = layouts.arrange(snapshot, str(layout), str(name), path)
                 snapshot, made = arranged.snapshot, arranged.made
-            snapshot, renamed = _showable(snapshot, system, rename, mode)
+            with without_collecting():
+                snapshot, renamed = _showable(snapshot, system, rename, mode)
         company = company_rules(repository, mode, "" if snapshot is None else snapshot.commit) if repo.get("kind") == "remote" else {}
         config = config_mod.load()
         limits, settings = config_mod.effective_limits(config), config_mod.effective_settings(config)
@@ -447,7 +450,8 @@ class MountManager:
                 root = folder_for(root.parent, str(spec["path"]), "|".join(str(repo.get(k) or "") for k in ("root", "url", "project")), mount_id)
             host = Overlay(snapshot, service, root, ranged, temporary=temporary, adopt=bool(branch or back))
         else:
-            host = MountHost(snapshot, service, ranged)
+            with without_collecting():
+                host = MountHost(snapshot, service, ranged)
         host.every_open = strict
         host.wants_passthrough = settings["fs.passthrough"] or os.environ.get("AV_DRIVER_PASSTHROUGH") == "1"
         absent: list[str] = []

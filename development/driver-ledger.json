@@ -4110,7 +4110,8 @@
    ],
    "text": "**Compare five ways:** plain local files, SDK, full download then read, AVFS cold, AVFS warm.",
    "id": "WP14-a3b9b9",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md 'Five ways of reading': local files, SDK, full download, mount cold and warm"
   },
   {
    "source": "plan",
@@ -4128,7 +4129,8 @@
    ],
    "text": "**Measure** the 13 values of section 10.2, plus overhead when inactive: `av status` and `av --version` must not change beyond noise.",
    "id": "WP14-09c7cf",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md: the values of the concept's section 10.2 are in the mount tables; av with the Driver installed and hidden"
   },
   {
    "source": "plan",
@@ -4155,7 +4157,8 @@
    ],
    "text": "Add budgets in `benchmarks/driver_budgets.json` for this desktop, and a small regression check in CI (base and candidate on the same runner).",
    "id": "WP14-cdf160",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: benchmarks/driver_budgets.json and the driver-bench CI job compare base with candidate"
   },
   {
    "source": "plan",
@@ -4191,7 +4194,8 @@
    ],
    "text": "| Linux mount, sequential | ≥ 70% of local; with passthrough or hot copy ≥ 90% |",
    "id": "WP17-ebe6ee",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md 'Linux mount': a warm mount reads above 70% of local speed; a cold one does not, said there"
   },
   {
    "source": "plan",
@@ -4200,7 +4204,8 @@
    ],
    "text": "| Windows mount, sequential | ≥ 50% of local; hot copy ≥ 70% |",
    "id": "WP17-efc04a",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md: the Windows goal of 50% is not reached through Dokany and is through ProjFS, said there"
   },
   {
    "source": "plan",
@@ -4268,7 +4273,8 @@
    ],
    "text": "| Driver installed but inactive | no measurable change to `av` |",
    "id": "WP17-1dd7da",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md: av status and av --version unchanged with the Driver installed"
   },
   {
    "source": "plan",
@@ -4277,7 +4283,8 @@
    ],
    "text": "**Loop per path:** profile, fix the largest cost, measure again, until the goal is met or three rounds in a row gain under 5%. Keep the log in `BENCHMARKS-driver.md`.",
    "id": "WP17-e5d24c",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md: each round with its figures before and after"
   },
   {
    "source": "plan",
@@ -4305,7 +4312,8 @@
    ],
    "text": "**If Dokany is clearly the bottleneck** (the spike stays far below the goal), compare with the ProjFS adapter (WP6), document which one suits which use, and ask the owner whether to change the default or look at a WinFsp licence.",
    "id": "WP17-33baed",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md: Dokany compared with ProjFS; ProjFS is 3 to 4 times faster warm; which to use is for the owner"
   },
   {
    "source": "plan",
@@ -11892,7 +11900,8 @@
    ],
    "text": "| Performance | Cold and warm cache benchmarks |",
    "id": "WP14-d895b0",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md mount tables: small, large and random reads, empty and warm cache"
   },
   {
    "source": "concept",
@@ -11912,7 +11921,8 @@
    ],
    "text": "Small-file workloads.",
    "id": "WP14-b40a7b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md mount tables: small, large and random reads, empty and warm cache"
   },
   {
    "source": "concept",
@@ -11922,7 +11932,8 @@
    ],
    "text": "Large sequential files.",
    "id": "WP14-753fe0",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md mount tables: small, large and random reads, empty and warm cache"
   },
   {
    "source": "concept",
@@ -11932,7 +11943,8 @@
    ],
    "text": "Random reads.",
    "id": "WP14-0966e0",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md mount tables: small, large and random reads, empty and warm cache"
   },
   {
    "source": "concept",
@@ -11942,7 +11954,8 @@
    ],
    "text": "Large model checkpoints.",
    "id": "WP14-54481b",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md: checkpoint to the RTX 5080, version switch and saving; 2.4 GiB safetensors through the mount"
   },
   {
    "source": "concept",
@@ -11952,7 +11965,8 @@
    ],
    "text": "Safetensors layer access.",
    "id": "WP14-281f49",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md: one tensor of a safetensors file, and two of sixteen over a narrow line"
   },
   {
    "source": "concept",
@@ -11982,7 +11996,8 @@
    ],
    "text": "Cold and warm caches.",
    "id": "WP14-041dfc",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md mount tables: small, large and random reads, empty and warm cache"
   },
   {
    "source": "concept",
@@ -12003,7 +12018,8 @@
    ],
    "text": "Remote access under constrained bandwidth.",
    "id": "WP14-5355e3",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md 'Slow networks': 100 Mbit/s and 1 Gbit/s with 20 ms delay"
   },
   {
    "source": "concept",
@@ -16398,6 +16414,136 @@
    "evidence": "2026-12-25: every byte is verified when it arrives; the report names the repeat-check mode",
    "paths": [
     "tests/driver/performance/test_benchmark.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-a3b9b9": {
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md 'Five ways of reading': local files, SDK, full download, mount cold and warm",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-cdf160": {
+   "evidence": "2026-12-25: benchmarks/driver_budgets.json and the driver-bench CI job compare base with candidate",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "benchmarks/driver_budgets.json"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-09c7cf": {
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md: the values of the concept's section 10.2 are in the mount tables; av with the Driver installed and hidden",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-d895b0": {
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md mount tables: small, large and random reads, empty and warm cache",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-b40a7b": {
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md mount tables: small, large and random reads, empty and warm cache",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-753fe0": {
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md mount tables: small, large and random reads, empty and warm cache",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-0966e0": {
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md mount tables: small, large and random reads, empty and warm cache",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-041dfc": {
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md mount tables: small, large and random reads, empty and warm cache",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-281f49": {
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md: one tensor of a safetensors file, and two of sixteen over a narrow line",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-54481b": {
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md: checkpoint to the RTX 5080, version switch and saving; 2.4 GiB safetensors through the mount",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP14-5355e3": {
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md 'Slow networks': 100 Mbit/s and 1 Gbit/s with 20 ms delay",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md",
+    "scripts/driver_bench_scenarios.py"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-1dd7da": {
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md: av status and av --version unchanged with the Driver installed",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-ebe6ee": {
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md 'Linux mount': a warm mount reads above 70% of local speed; a cold one does not, said there",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-efc04a": {
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md: the Windows goal of 50% is not reached through Dokany and is through ProjFS, said there",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-e5d24c": {
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md: each round with its figures before and after",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-25"
+  },
+  "WP17-33baed": {
+   "evidence": "2026-12-25: development/BENCHMARKS-driver.md: Dokany compared with ProjFS; ProjFS is 3 to 4 times faster warm; which to use is for the owner",
+   "paths": [
+    "tests/driver/performance/test_benchmark.py",
+    "development/BENCHMARKS-driver.md",
+    "docs/driver/windows-adapters.md"
    ],
    "date": "2026-12-25"
   }

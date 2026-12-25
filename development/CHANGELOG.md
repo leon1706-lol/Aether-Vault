@@ -14,6 +14,7 @@ AV Driver 1.0.0, an optional layer that shows any version as a folder, with on-d
 - **Containers and Kubernetes.** `av driver container run`, a CSI driver and per-pod workload credentials on the registry (migrations 0026-0027).
 - **Sharing.** Paired computers and a group cache (`fabric`), both off by default, and an optional GPL-2.0 Linux kernel module.
 - **Long reads and hints.** Windows mounts tell Dokany that a slow read is still alive, and the sequential training hint no longer slows a large file down.
+- **Large trees mount faster.** 100,000 files mount in about 1.1 s instead of 1.7 s.
 - **Quiet mode.** `av quiet` keeps background work out of the way during games, presentations and battery use.
 - **Desktop.** A Driver screen, a quiet switch and options to stop an idle local registry; the website has an AV Driver page.
 - **Ranges of compressed objects.** Objects are written as one zstd frame per 4 MiB block, so a range is read without decoding what lies before it, locally and as a `206` from the registry; av 1.14 still reads them.

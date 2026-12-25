@@ -2,11 +2,13 @@
 them with the list, or `--rename-conflicts` shows them under a changed name; the commit itself is never changed."""
 from __future__ import annotations
 
+import re
 import unicodedata
 from collections.abc import Iterable
 
 _DEVICES = {"con", "prn", "aux", "nul", *(f"{kind}{n}" for kind in ("com", "lpt") for n in range(10))}
 _FORBIDDEN = '<>:"|?*\\'
+_SUSPECT = re.compile(r'[<>:"|?*\\\x00-\x1f]|[. ]$')  # nearly every name has neither and needs no closer look
 
 
 def _fold(name: str, system: str) -> str:
@@ -19,7 +21,7 @@ def _fold(name: str, system: str) -> str:
 
 def _shown(name: str, system: str) -> str:
     """The name itself, or the closest one the system accepts."""
-    if system != "windows":
+    if system != "windows" or not (_SUSPECT.search(name) or name.partition(".")[0].rstrip(" ").casefold() in _DEVICES):
         return name
     clean = "".join("_" if c in _FORBIDDEN or ord(c) < 32 else c for c in name)
     kept = clean.rstrip(". ")

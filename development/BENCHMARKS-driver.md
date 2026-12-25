@@ -306,3 +306,12 @@ No measurable change: the differences are inside the spread.
 The Driver serves verified files through the page cache, where plain `pread` is 1.4 to 2 times faster, so `io_uring`
 stays out. It would only pay for reads that go around the cache, which the Driver does not do. Windows IoRing was not
 tried.
+
+## Mounting 100,000 files (2026-12-25, this PC, Dokany, under load)
+
+| Round | Mount, median of 5 | What changed |
+|---|---|---|
+| 1 | 1,740 ms | |
+| 2 | 1,095 ms | path and name checks without a loop over every character; no garbage collection while the tree is built |
+
+The goal of under 1 s is not reached under this load. No file content is read while mounting.
