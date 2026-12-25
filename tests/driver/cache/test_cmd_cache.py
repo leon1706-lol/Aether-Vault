@@ -233,3 +233,30 @@ def test_clear_and_stats_cover_hot_copies(vault):
     assert api.cache_stats()["hot_bytes"] == 10
     assert api.cache_clear()["freed_bytes"] == 10
     assert api.cache_stats()["hot_bytes"] == 0
+
+
+def test_a_priority_for_a_project_or_a_path_holds_for_what_is_fetched_later(vault):
+    from av_driver import api
+
+    files = storage.open_repository(vault).resolve("HEAD").files
+    model = {p.digest for p in files["model.safetensors"].pieces}
+    every = {p.digest for entry in files.values() for p in entry.pieces}
+    set_first = data(run("cache", "priority", "3", "--repo", str(vault), "--path", "model.safetensors", json_mode=True))
+    assert set(set_first["digests"]) == model
+
+    def priorities():
+        cache = api.open_cache()
+        try:
+            return {d: p for d, p in cache._db.execute("select digest,priority from objects").fetchall()}
+        finally:
+            cache.close()
+
+    run("cache", "warm", "--repo", str(vault), json_mode=True)
+    assert {d for d, p in priorities().items() if p == 3} == model
+    assert set(data(run("cache", "priority", "0", "--repo", str(vault), "--ref", "HEAD", json_mode=True))["digests"]) == every
+    assert not any(priorities().values())
+    run("cache", "clear", "--yes")
+    run("cache", "warm", "--repo", str(vault), json_mode=True)
+    assert not any(priorities().values())  # 0 forgot the earlier choice
+    assert run("cache", "priority", "1", json_mode=True).exit_code != 0
+    assert run("cache", "priority", "1", "--path", "data", json_mode=True).exit_code != 0

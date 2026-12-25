@@ -34,6 +34,7 @@ create table if not exists grants(scope text not null, digest text not null, exp
 create table if not exists pins(name text not null, digest text not null, expires integer, primary key(name, digest));
 create table if not exists quotas(scope text primary key, bytes integer not null);
 create table if not exists sealed(digest text primary key, measured blob not null);
+create table if not exists preferred(digest text primary key, priority integer not null);
 """
 
 
@@ -227,8 +228,9 @@ class Cache:
                     tmp.replace(target)
                 finally:
                     tmp.unlink(missing_ok=True)
-                self._db.execute("insert or replace into objects(digest,size,atime,hits,mtime_ns) values(?,?,?,0,?)",
-                                 (digest, size, self._clock(), target.stat().st_mtime_ns))
+                self._db.execute("insert or replace into objects(digest,size,atime,hits,mtime_ns,priority) "
+                                 "values(?,?,?,0,?,coalesce((select priority from preferred where digest=?),0))",
+                                 (digest, size, self._clock(), target.stat().st_mtime_ns, digest))
             self._checked.add(digest)
             self.grant(scope, digest, ttl)
             self._seal(digest, target)
@@ -372,6 +374,14 @@ class Cache:
             self._db.execute("delete from pins where name=?", (name,))
         else:
             self._db.execute("delete from pins where name=? and digest=?", (name, digest))
+
+    def prefer(self, digest: str, priority: int) -> None:
+        """The user's own priority for an object, kept for when it is fetched later too; 0 forgets it."""
+        if priority:
+            self._db.execute("insert or replace into preferred(digest,priority) values(?,?)", (digest, priority))
+        else:
+            self._db.execute("delete from preferred where digest=?", (digest,))
+        self.set_priority(digest, priority)
 
     def set_priority(self, digest: str, priority: int) -> None:
         self._db.execute("update objects set priority=? where digest=?", (priority, digest))

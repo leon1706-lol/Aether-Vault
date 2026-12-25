@@ -4202,7 +4202,7 @@
     "cache",
     "priority"
    ],
-   "help": "Evict these objects later (higher PRIORITY) or sooner (negative) than the rest.",
+   "help": "Evict objects later (higher PRIORITY) or sooner (negative) than the rest; 0 is the default again.",
    "params": [
     {
      "name": "priority",
@@ -4215,8 +4215,35 @@
      "name": "digests",
      "kind": "argument",
      "type": "text",
-     "required": true,
+     "required": false,
      "multiple": true
+    },
+    {
+     "name": "repo",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--repo",
+     "help": "Take every object of a version instead: a local folder, remote://NAME, or remote://REMOTE/NAME."
+    },
+    {
+     "name": "ref",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": false,
+     "flag": "--ref",
+     "help": "Branch, tag or commit of --repo. Default: HEAD of a local folder, main of a registry project."
+    },
+    {
+     "name": "paths",
+     "kind": "option",
+     "type": "text",
+     "required": false,
+     "multiple": true,
+     "flag": "--path",
+     "help": "Only these files or folders of --repo (globs allowed)."
     }
    ],
    "destructive": false,

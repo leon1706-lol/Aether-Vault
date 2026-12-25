@@ -322,13 +322,19 @@ def cache_quota(scope: str, size: int | None = None, remove: bool = False) -> di
         cache.close()
 
 
-def cache_priority(digests: list[str], priority: int) -> dict[str, Any]:
-    """Objects with a higher priority are evicted later (0 is the default)."""
+def cache_priority(digests: list[str], priority: int, repository: Any = None, ref: str = "HEAD",
+                   paths: list[str] | None = None) -> dict[str, Any]:
+    """Objects with a higher priority are evicted later (0 is the default). Name them one by one, or give a repository: then
+    every piece of `ref` counts, or of the `paths` in it."""
+    if repository is not None:
+        digests = [*digests, *warm_mod.pieces_for(repository.resolve(ref), paths or ())]
+    if not digests:
+        raise DriverError("validation", "name objects, or a repository with --repo (and --path for part of it)")
     cache = open_cache()
     try:
         for digest in digests:
             cache.path_of(digest)
-            cache.set_priority(digest, priority)
+            cache.prefer(digest, priority)
         return {"digests": digests, "priority": priority}
     finally:
         cache.close()

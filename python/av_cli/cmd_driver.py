@@ -333,11 +333,31 @@ def cache_quota_command(scope: str, size: str | None) -> None:
 
 @driver_cache.command("priority")
 @click.argument("priority", type=int)
-@click.argument("digests", nargs=-1, required=True)
-def cache_priority_command(priority: int, digests: tuple) -> None:
-    """Evict these objects later (higher PRIORITY) or sooner (negative) than the rest."""
-    data = _guard(lambda: require_driver().cache_priority(list(digests), priority))
-    _show(data, "driver cache priority", [f"Set priority {priority} on {len(digests)} objects."])
+@click.argument("digests", nargs=-1)
+@click.option("--repo", default=None, help="Take every object of a version instead: a local folder, remote://NAME, or remote://REMOTE/NAME.")
+@click.option("--ref", default=None, help="Branch, tag or commit of --repo. Default: HEAD of a local folder, main of a registry project.")
+@click.option("--path", "paths", multiple=True, help="Only these files or folders of --repo (globs allowed).")
+def cache_priority_command(priority: int, digests: tuple, repo: str | None, ref: str | None, paths: tuple) -> None:
+    """Evict objects later (higher PRIORITY) or sooner (negative) than the rest; 0 is the default again."""
+    from .driver_repo import open_spec
+
+    api = require_driver()
+
+    def run():
+        if repo is None:
+            if ref or paths:
+                fail(None, "validation", "--ref and --path need --repo")
+            return api.cache_priority(list(digests), priority)
+        repository, _ = open_spec(repo)
+        try:
+            return api.cache_priority(list(digests), priority, repository, ref or ("main" if repo.startswith("remote://") else "HEAD"), list(paths))
+        finally:
+            close = getattr(repository, "close", None)
+            if close:
+                close()
+
+    data = _guard(run)
+    _show(data, "driver cache priority", [f"Set priority {priority} on {len(data['digests'])} objects."])
 
 
 @driver_cache.command("unpin")

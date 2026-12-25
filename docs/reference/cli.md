@@ -2265,7 +2265,7 @@ Options:
 Commands:
   clear     Drop every cached object that is not pinned or in use.
   pin       Keep objects in the cache: they are never evicted while pinned under NAME.
-  priority  Evict these objects later (higher PRIORITY) or sooner (negative) than the rest.
+  priority  Evict objects later (higher PRIORITY) or sooner (negative) than the rest; 0 is the...
   quota     Show, set (SIZE like 20G) or lift (SIZE none) how much cache SCOPE, a workload or...
   stats     The same numbers as status, for scripts.
   status    Size, entries, pins, grants and damaged entries.
@@ -2307,12 +2307,17 @@ Options:
 Edition: AV Lite
 
 ```text
-Usage: av driver cache priority [OPTIONS] PRIORITY DIGESTS...
+Usage: av driver cache priority [OPTIONS] PRIORITY [DIGESTS]...
 
-  Evict these objects later (higher PRIORITY) or sooner (negative) than the rest.
+  Evict objects later (higher PRIORITY) or sooner (negative) than the rest; 0 is the default again.
 
 Options:
-  --help  Show this message and exit.
+  --repo TEXT  Take every object of a version instead: a local folder, remote://NAME, or
+               remote://REMOTE/NAME.
+  --ref TEXT   Branch, tag or commit of --repo. Default: HEAD of a local folder, main of a registry
+               project.
+  --path TEXT  Only these files or folders of --repo (globs allowed).
+  --help       Show this message and exit.
 ```
 
 #### `av driver cache quota`
