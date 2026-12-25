@@ -279,3 +279,15 @@ def test_a_refusal_from_below_while_indexing_is_passed_on_as_it_is():
     with pytest.raises(DriverError) as caught:
         archives.Archives(read).index(entry)
     assert caught.value is refused
+
+
+def test_zip64_records_and_utf8_names_are_read():
+    name = "données/模型.bin"
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as made:
+        with made.open(zipfile.ZipInfo(name), "w", force_zip64=True) as member:
+            member.write(BIG)
+    entry, found = entry_of(out.getvalue(), "z64.zip")
+    big = found.index(entry).members[tuple(name.split("/"))]
+    for offset, length in ((0, 16), (5_000_000, 70_000), (len(BIG) - 3, 10)):
+        assert found.read(entry, big, offset, length) == BIG[offset:offset + length]
