@@ -202,6 +202,19 @@ RAM to RTX 5080: 22.0 GB/s from pageable memory, 57.8 GB/s from pinned memory. M
 949 ms of 5 (1,206, 983, 924, 934, 949); in the plan-size run, after writing 30 GiB, 1.24 s. The goal of under 1 s is met
 on a quiet machine only.
 
+## Direct read API and the FUSE ceiling (2026-12-26, this PC)
+
+One 1 GiB file read in 1 MiB steps with warm caches, 5 runs, median.
+
+| Read | MB/s |
+|---|---|
+| The local file | 4,649 |
+| The direct API (`av://`, no mount) | 3,182 (68% of local; goal 90%, **not reached**) |
+| The direct API before Probleme #363 | 46 |
+
+The ceiling of a FUSE mount here, measured with a throwaway filesystem whose bytes cost nothing (Linux container, kernel
+6.18.58 WSL2, `dd` with 1 MiB direct reads): 5.9 to 6.3 GB/s.
+
 ## Memory mapping (tried, not used)
 
 On a 512 MiB local file, 9 runs each, on this PC: hashing through `mmap` took 429 ms against 349 ms with plain 1 MiB reads;

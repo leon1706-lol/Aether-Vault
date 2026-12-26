@@ -18,7 +18,7 @@ from av_driver.data.tensorfile import TensorFile
 from av_driver.errors import DriverError
 from av_driver.fs.host import read_entry
 from av_driver.io.engine import Engine
-from av_driver.rules import urls
+from av_driver.rules import readplan, urls
 from av_sdk import storage
 
 BLOCK = 4 << 20
@@ -41,12 +41,20 @@ class Version:
         self.ranged = RangedReader(self.service, objects)
 
     def read(self, entry: storage.FileEntry, offset: int = 0, length: int | None = None) -> bytes:
-        for piece in entry.pieces:  # found in a version this caller resolved, so cached bytes need no second download
-            self.service.know(piece.digest)
+        offset = max(0, offset)
+        length = entry.size if length is None else max(0, length)
+        # Found in a version this caller resolved, so cached bytes need no second download. Only the pieces this read
+        # touches: doing it for every piece of the file on every read made a large file slower the larger it was.
+        for index, _start, _count in readplan.plan_read([p.size for p in entry.pieces], offset, length):
+            piece = entry.pieces[index]
+            self._known(piece.digest)
             if piece.blocks:
-                self.service.know(piece.blocks)
-        length = entry.size if length is None else length
-        return read_entry(entry, self.service, self.ranged, max(0, offset), max(0, length))
+                self._known(piece.blocks)
+        return read_entry(entry, self.service, self.ranged, offset, length)
+
+    def _known(self, digest: str) -> None:
+        if not self.cache.may_read(self.service.scope, digest):  # asking is a read of the index, granting a write
+            self.service.know(digest)
 
     def blocks(self, entry: storage.FileEntry) -> Iterator[bytes]:
         for offset in range(0, entry.size, BLOCK):

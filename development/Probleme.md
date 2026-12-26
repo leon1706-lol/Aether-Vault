@@ -13,6 +13,18 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 363. Reading through `av://` was a hundred times slower than a local file
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem:** Every read registered all of the file's pieces in the cache index again, so the direct API, fsspec and the dataset loaders got slower the larger the file was: 46 MB/s on a 1 GiB file.
+
+**Fix:** A read registers only the pieces it touches, and only when the index does not have them yet.
+
+**Verification:** The same 1 GiB read before and after (46, then 3,182 MB/s; local file 4,649), and a test in `tests/driver/core/test_addresses.py`; found by measuring the goal that had never been measured.
+
+---
+
 ### 362. `av driver doctor` told you to fix things that were fine
 
 **Severity:** 2/10 · **Status:** 🟢 `fixed` (2026-12-26)

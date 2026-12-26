@@ -165,3 +165,19 @@ def test_areas_of_dead_processes_are_removed(driver_home):
         (driver_home / "tmp" / name).mkdir(parents=True)
     assert area.sweep(lambda pid: pid == 1) == ["2-b"]
     assert sorted(p.name for p in (driver_home / "tmp").iterdir()) == ["1-a", "x-c"]
+
+
+def test_a_read_registers_only_the_pieces_it_touches(project, monkeypatch):
+    repo, name, _commit = project
+    with Driver.open() as driver, driver.address(f"av://{name}@main/data/blob.bin") as blob:
+        version, entry = blob.version, blob.entry
+        piece = entry.pieces[0]
+        others = [type(piece)(digest=f"{n:064x}", offset=piece.size + n, size=1, name=f"later{n}") for n in range(50)]
+        longer = type(entry)(**{**{f: getattr(entry, f) for f in entry.__dataclass_fields__},
+                                "size": entry.size + 50, "pieces": (*entry.pieces, *others)})
+        asked: list[str] = []
+        know = version.service.know
+        monkeypatch.setattr(version.service, "know", lambda digest: asked.append(digest) or know(digest))
+        for _ in range(3):
+            assert version.read(longer, 0, 100) == DATA[:100]
+        assert set(asked) <= {piece.digest, piece.blocks} and asked.count(piece.digest) <= 1
