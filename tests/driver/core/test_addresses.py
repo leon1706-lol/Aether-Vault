@@ -175,9 +175,9 @@ def test_a_read_registers_only_the_pieces_it_touches(project, monkeypatch):
         others = [type(piece)(digest=f"{n:064x}", offset=piece.size + n, size=1, name=f"later{n}") for n in range(50)]
         longer = type(entry)(**{**{f: getattr(entry, f) for f in entry.__dataclass_fields__},
                                 "size": entry.size + 50, "pieces": (*entry.pieces, *others)})
-        asked: list[str] = []
-        know = version.service.know
-        monkeypatch.setattr(version.service, "know", lambda digest: asked.append(digest) or know(digest))
+        granted: list[str] = []
+        grant = version.cache.grant
+        monkeypatch.setattr(version.cache, "grant", lambda scope, digest, *ttl: granted.append(digest) or grant(scope, digest, *ttl))
         for _ in range(3):
             assert version.read(longer, 0, 100) == DATA[:100]
-        assert set(asked) <= {piece.digest, piece.blocks} and asked.count(piece.digest) <= 1
+        assert set(granted) <= {piece.digest, piece.blocks} and granted.count(piece.digest) <= 1

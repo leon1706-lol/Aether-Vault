@@ -306,5 +306,6 @@ class ObjectService:
         downloading again. False when they are not cached."""
         if not self.cache.path_of(digest).is_file():
             return False
-        self.cache.grant(self.scope, digest)
+        if not self.cache.may_read(self.scope, digest):  # asking is a read of the index, granting a write on every call
+            self.cache.grant(self.scope, digest)
         return True

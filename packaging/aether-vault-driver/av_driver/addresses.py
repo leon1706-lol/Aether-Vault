@@ -47,14 +47,10 @@ class Version:
         # touches: doing it for every piece of the file on every read made a large file slower the larger it was.
         for index, _start, _count in readplan.plan_read([p.size for p in entry.pieces], offset, length):
             piece = entry.pieces[index]
-            self._known(piece.digest)
+            self.service.know(piece.digest)
             if piece.blocks:
-                self._known(piece.blocks)
+                self.service.know(piece.blocks)
         return read_entry(entry, self.service, self.ranged, offset, length)
-
-    def _known(self, digest: str) -> None:
-        if not self.cache.may_read(self.service.scope, digest):  # asking is a read of the index, granting a write
-            self.service.know(digest)
 
     def blocks(self, entry: storage.FileEntry) -> Iterator[bytes]:
         for offset in range(0, entry.size, BLOCK):
