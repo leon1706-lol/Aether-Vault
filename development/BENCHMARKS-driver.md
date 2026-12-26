@@ -215,6 +215,13 @@ One 1 GiB file read in 1 MiB steps with warm caches, 5 runs, median.
 The ceiling of a FUSE mount here, measured with a throwaway filesystem whose bytes cost nothing (Linux container, kernel
 6.18.58 WSL2, `dd` with 1 MiB direct reads): 5.9 to 6.3 GB/s.
 
+## Ordinary programs on a mount (2026-12-26, this PC, Dokany)
+
+A read-only mount of a scratch repository with the installed Driver. All passed: `robocopy`, `cmd` copy, `certutil`,
+`findstr`, `tar.exe`, PowerShell `Expand-Archive`, image decoding, the Explorer shell listing, running a Python script
+from the mount, a Microsoft Defender scan, 7-Zip 26.06 (extract, and pack the whole mount), a refused write, and every
+file unchanged afterwards. **Not tried:** windows of Notepad, VS Code, image and video viewers, and Windows Search.
+
 ## Memory mapping (tried, not used)
 
 On a 512 MiB local file, 9 runs each, on this PC: hashing through `mmap` took 429 ms against 349 ms with plain 1 MiB reads;
