@@ -24,3 +24,27 @@ def test_only_a_fresh_signed_request_passes_once():
         assert server.authorize({"method": "ping"}) == "bad_mac"
     finally:
         server.server_close()
+
+
+def test_a_frame_that_is_not_an_object_only_closes_its_connection():
+    server = ipc.Server({}, SECRET)
+
+    class Stream:
+        sent, data = b"", bytearray(ipc.frame_encode([1, 2]))
+
+        def settimeout(self, seconds):
+            pass
+
+        def recv(self, count):
+            chunk, self.data = bytes(self.data[:count]), self.data[count:]
+            return chunk
+
+        def sendall(self, data):
+            self.sent += data
+
+    try:
+        stream = Stream()
+        ipc._Connection(server, stream).handle()
+        assert stream.sent == b""
+    finally:
+        server.server_close()

@@ -122,6 +122,8 @@ class _Connection:
                 request = frame_decode(self._read)
             except (StorageError, OSError):
                 return
+            if not isinstance(request, dict):
+                return
             self.server.on_activity()
             answer = self._answer(request)
             try:
