@@ -9,10 +9,10 @@
     },
     {
       "id": "main",
-      "label": "AV Lite + AV Main",
+      "label": "AV Lite + AV Main + AV Driver",
       "recommended": false,
       "command": "pip install aether-vault",
-      "note": "Adds the registry server, research tools, runs, policies and enterprise."
+      "note": "Everything in one install: registry server, research tools, runs, policies, and AV Driver (off until you enable it)."
     },
     {
       "id": "all",
@@ -23,5 +23,13 @@
     }
   ],
   "upgradeNote": "Upgrading from 1.13 or older: run pip uninstall -y aether-vault first, then install. If av no longer starts, run pip install --force-reinstall --no-deps aether-vault-lite.",
-  "switchNote": "Started with AV Lite? av edition --set main adds AV Main later; nothing in your repositories changes."
+  "switchNote": "Started with AV Lite? av edition --set main adds AV Main later; nothing in your repositories changes.",
+  "addons": [
+    {
+      "id": "driver",
+      "label": "AV Lite with AV Driver",
+      "command": "pip install \"aether-vault-lite[driver]\"",
+      "note": "Stay on Lite and mount versions as folders, with shared cache and GPU loading."
+    }
+  ]
 }

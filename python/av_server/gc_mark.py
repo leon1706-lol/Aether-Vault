@@ -20,6 +20,7 @@ class TreeRow(NamedTuple):
     object_hash: Optional[str]
     layers: Optional[list]
     chunks: Optional[list]
+    blocks: Optional[str] = None
 
 
 def _mark_from_root(root_hash: Optional[str], tree_map: Dict[str, list], visited: Set[str],
@@ -37,9 +38,13 @@ def _mark_from_root(root_hash: Optional[str], tree_map: Dict[str, list], visited
                 stack.append(entry.child_tree_hash)
             if entry.object_hash:
                 alive.add(entry.object_hash)
+            if entry.blocks:
+                alive.add(entry.blocks)
             for layer in entry.layers or ():
                 if isinstance(layer, dict) and "hash" in layer:
                     alive.add(layer["hash"])
+                    if isinstance(layer.get("blocks"), str):
+                        alive.add(layer["blocks"])
             # CDC chunk shards live as their own objects, like safetensors layer shards --
             # unmarked here, GC would reap the pieces a chunked checkpoint needs to reassemble.
             for chunk in entry.chunks or ():

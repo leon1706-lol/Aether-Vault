@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "driver-receipt-1.0",
+  "title": "What an AV Driver mount served",
+  "description": "Proves what the mount handed out, not what a program did with it. `complete` is false for a running or crashed mount.",
+  "type": "object",
+  "required": ["version", "schema", "mount", "repository", "commit", "complete", "files"],
+  "properties": {
+    "version": {"const": 1},
+    "schema": {"const": "driver-receipt-1.0"},
+    "mount": {"type": "string"},
+    "repository": {"type": ["string", "null"]},
+    "project": {"type": ["string", "null"]},
+    "ref": {"type": ["string", "null"]},
+    "commit": {"type": "string"},
+    "name": {"type": ["string", "null"]},
+    "labels": {"type": "array", "items": {"type": "string"}},
+    "workload": {"type": ["string", "null"]},
+    "started": {"type": "number"},
+    "written": {"type": "number"},
+    "complete": {"type": "boolean"},
+    "signature": {"type": "object", "required": ["algo", "public_key", "sig"]},
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["commit", "path", "hash", "size", "read", "bytes"],
+        "properties": {
+          "commit": {"type": "string"},
+          "path": {"type": "string"},
+          "hash": {"type": "string"},
+          "size": {"type": "integer", "minimum": 0},
+          "read": {"enum": ["full", "partial"]},
+          "bytes": {"type": "integer", "minimum": 0},
+          "ranges": {"type": "array", "items": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2}},
+          "first": {"type": "number"},
+          "last": {"type": "number"}
+        }
+      }
+    }
+  }
+}

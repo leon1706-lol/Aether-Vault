@@ -61,17 +61,21 @@ def _ordered_map(fn, items: list, workers: int):
                    "Existing objects are converted with `av gc --compress` / `--decompress`.")
 @click.option("--author", default=None,
               help="Name recorded as the author of commits in this repo (AV_AUTHOR overrides it; default: anonymous).")
+@click.option("--blocklists", type=click.Choice(["on", "off"]), default=None,
+              help="Store 1 MiB block checksums for large files, so a part can be verified on its own (default: off).")
 def config(value: int | None, remote_url: str | None, project_name: str | None, compression: str | None,
-           author: str | None) -> None:
+           author: str | None, blocklists: str | None) -> None:
     """Set the LFS threshold in MB, the remote registry URL, the project name and/or object compression.
 
     Run with no arguments to print the current configuration.
     """
+    from . import blocklist
+
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
     json_mode = current_output_mode() == "json"
 
-    if value is None and remote_url is None and project_name is None and compression is None and author is None:
+    if value is None and remote_url is None and project_name is None and compression is None and author is None and blocklists is None:
         if json_mode:
             emit_json(None, "config", data={
                 "lfs_threshold_mb": cfg.get("lfs_threshold_mb"),
@@ -80,6 +84,7 @@ def config(value: int | None, remote_url: str | None, project_name: str | None, 
                 "project_id": cfg.get("project_id"),
                 "compression": "on" if repo_compresses(cfg) else "off",
                 "author": cfg.get("author"),
+                "blocklists": "on" if blocklist.enabled(cfg.get("blocklists")) else "off",
             })
             return
         click.echo(f"LFS threshold : {cfg.get('lfs_threshold_mb')} MB")
@@ -88,6 +93,7 @@ def config(value: int | None, remote_url: str | None, project_name: str | None, 
         click.echo(f"Project ID    : {cfg.get('project_id')}")
         click.echo(f"Compression   : {'on' if repo_compresses(cfg) else 'off'}")
         click.echo(f"Author        : {cfg.get('author') or 'anonymous'}")
+        click.echo(f"Block lists   : {'on' if blocklist.enabled(cfg.get('blocklists')) else 'off'}")
         return
 
     changed = {}
@@ -121,6 +127,12 @@ def config(value: int | None, remote_url: str | None, project_name: str | None, 
         changed["author"] = cfg["author"]
         if not json_mode:
             click.secho(f"Configured author to {cfg['author'] or 'anonymous'}", fg="green")
+
+    if blocklists is not None:
+        cfg["blocklists"] = blocklists
+        changed["blocklists"] = blocklists
+        if not json_mode:
+            click.secho(f"Turned block checksums {blocklists} for new commits", fg="green")
 
     save_config(repo_root, cfg)
     if first_remote:

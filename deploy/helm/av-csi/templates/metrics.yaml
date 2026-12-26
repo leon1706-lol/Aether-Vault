@@ -1,0 +1,59 @@
+{{- if .Values.metrics.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-metrics
+  labels: {{- include "av-csi.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  selector: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: node}
+  ports: [{name: metrics, port: {{ .Values.metrics.port }}, targetPort: metrics}]
+{{- if .Values.metrics.serviceMonitor }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "av-csi.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels: {app.kubernetes.io/name: av-csi, app.kubernetes.io/instance: {{ .Release.Name }}}
+  endpoints:
+    - port: metrics
+      bearerTokenSecret: {name: {{ .Values.metrics.tokenSecret }}, key: token}
+{{- end }}
+{{- if .Values.metrics.alerts }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "av-csi.labels" . | nindent 4 }}
+spec:
+  groups:
+    - name: av-driver
+      rules:
+        - alert: AvDriverDamagedDownloads
+          expr: increase(av_driver_verification_failures_total[10m]) > 0
+          labels: {severity: critical}
+          annotations: {summary: "Downloads did not match their hash. They were not served; check the registry and the network."}
+        - alert: AvDriverTransfersFailing
+          expr: rate(av_driver_transfers_failed_total[10m]) > 0.1
+          for: 10m
+          labels: {severity: warning}
+          annotations: {summary: "Transfers from the registry keep failing."}
+{{- end }}
+{{- if .Values.metrics.dashboard }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-dashboard
+  labels:
+    grafana_dashboard: "1"
+    {{- include "av-csi.labels" . | nindent 4 }}
+data:
+  av-driver.json: |-
+{{ .Files.Get "dashboards/av-driver.json" | indent 4 }}
+{{- end }}
+{{- end }}

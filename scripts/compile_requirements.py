@@ -24,26 +24,35 @@ LOCKS = ROOT / "requirements" / "lock"
 META_DEPS = ROOT / "packaging" / "aether-vault" / "deps.json"
 
 # Profiles that resolve AV Lite alone (no Main dependencies).
-LITE_ONLY = ("lite", "lock-lite")
+LITE_ONLY = ("lite", "lock-lite", "csi")
 
 # profile -> (extras of pyproject.toml or packaging/aether-vault/deps.json, extra requirements)
+# What AV Driver needs on top of AV Lite (it is not on the index, so its requirements are named here).
+_FUSE = ("mfusepy>=3.1,<4; sys_platform != 'win32'",)
+_CONTAINER = ("grpcio>=1.60", "protobuf>=4.25")
+# What the Driver's integrations are tested with, so that none of them is skipped where coverage is measured.
+_INTEGRATIONS = ("torch>=2.9", "safetensors>=0.4", "fsspec>=2024.2", "datasets>=3", "webdataset>=0.2")
+
 PROFILES: dict[str, tuple[tuple[str, ...] | None, tuple[str, ...]]] = {
     "build": ((), ("setuptools>=70.1", "setuptools-scm>=8", "pybind11>=3.0.0", "wheel")),
     "runtime": ((), ()),
     "lite": ((), ()),
     "lite-test": ((), ("pytest>=7.4.0", "pytest-cov>=4.1.0", "hypothesis>=6.100")),
     "lock-lite": ((), ()),
-    "lock-main": ((), ()),
+    "lock-main": ((), _FUSE),
     "docs": ((), (f"-r {(ROOT / 'requirements' / 'docs.txt').as_posix()}",)),
     "fuzz": ((), (f"-r {(ROOT / 'requirements' / 'fuzz.txt').as_posix()}",)),
-    "dev": (("dev",), ()),
+    "dev": (("dev",), _FUSE + _CONTAINER),
     "dev-sign": (("dev", "sign", "sso", "ask", "s3", "azure"), ()),
-    "dev-server": (("dev", "sign", "sso", "saml", "ask", "s3", "azure"), ()),
+    "dev-server": (("dev", "sign", "sso", "saml", "ask", "s3", "azure"), _FUSE + _CONTAINER),
     "dev-sci": (("dev", "sci"), ()),
-    "dev-all": (("dev", "watch", "sci", "math", "quant", "sign", "sso", "ask", "s3", "azure"), ()),
+    "dev-all": (("dev", "watch", "sci", "math", "quant", "sign", "sso", "ask", "s3", "azure"), _FUSE + _CONTAINER),
     "dev-bench": (("dev", "benchmarks", "sign"), ()),
+    "dev-driver": (("dev", "watch", "sci", "math", "quant", "sign", "sso", "ask", "s3", "azure", "lightning", "transformers"), _FUSE + _CONTAINER + _INTEGRATIONS),
+    "dev-tf": (("dev",), ("tensorflow>=2.20", "fsspec>=2024.2")),  # the one adapter the other locks cannot carry
     "dev-plugins": (("dev", "lightning", "transformers", "mlflow", "pytorch", "sign", "ask", "s3", "azure"), ()),
-    "engine": (("sso", "saml", "sign", "s3", "azure"), ()),
+    "engine": (("sso", "saml", "sign", "s3", "azure"), _FUSE),
+    "csi": ((), _FUSE + _CONTAINER),  # the image of the Kubernetes driver and of the container helper
     "dev-audit": (("dev", "sign", "watch", "ask", "s3", "azure"), ()),
     "tools-lint": ((), ("ruff",)),
     "tools-types": ((), ("mypy", "types-PyYAML", "types-requests")),
@@ -66,12 +75,15 @@ def source_digest(profile: str) -> str:
 
 
 # Tool sets whose pinned versions need a newer interpreter than the product floor.
-PYTHON_FLOOR = {"docs": "3.12", "fuzz": "3.11", "dev-bench": "3.11", "tools-security": "3.11", "dev-plugins": "3.12", "engine": "3.12"}
+PYTHON_FLOOR = {"docs": "3.12", "fuzz": "3.11", "dev-bench": "3.11", "tools-security": "3.11", "dev-plugins": "3.12", "dev-driver": "3.14", "engine": "3.12", "csi": "3.12", "dev-tf": "3.12"}
 
 # Profiles resolved for one platform instead of universally: the CPU torch wheels exist only for it.
 PLATFORM_PROFILES = {
     "dev-plugins": ["--python-platform", "x86_64-manylinux_2_28", "--extra-index-url", "https://download.pytorch.org/whl/cpu", "--index-strategy", "unsafe-best-match"],
+    "dev-driver": ["--python-platform", "x86_64-manylinux_2_28", "--extra-index-url", "https://download.pytorch.org/whl/cpu", "--index-strategy", "unsafe-best-match"],
     "engine": ["--python-platform", "x86_64-manylinux_2_28"],
+    "dev-tf": ["--python-platform", "x86_64-manylinux_2_28"],
+    "csi": ["--python-platform", "x86_64-manylinux_2_28"],
 }
 
 
@@ -84,7 +96,7 @@ def requirement_lines(profile: str) -> list[str]:
 
     extras, reqs = PROFILES[profile]
     lines = list(reqs)
-    if not (extras or profile in ("runtime", "lite", "lock-lite", "lock-main")):
+    if not (extras or profile in ("runtime", "lite", "lock-lite", "lock-main", "csi")):
         return lines
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     meta = json.loads(META_DEPS.read_text(encoding="utf-8"))

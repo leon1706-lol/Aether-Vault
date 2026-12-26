@@ -242,3 +242,17 @@ def test_windows_memory_calls_reject_invalid_handles():
     if sys.platform != "win32":
         pytest.skip("Windows API")
     assert sysres._win_process_memory(0xDEAD) is None
+
+
+def test_a_container_memory_limit_caps_what_is_left(tmp_path, monkeypatch):
+    assert sysres._cgroup_room_mb(str(tmp_path)) is None
+    (tmp_path / "memory.max").write_text("max\n")
+    (tmp_path / "memory.current").write_text("0\n")
+    assert sysres._cgroup_room_mb(str(tmp_path)) is None
+    (tmp_path / "memory.max").write_text(f"{512 << 20}\n")
+    (tmp_path / "memory.current").write_text(f"{128 << 20}\n")
+    assert sysres._cgroup_room_mb(str(tmp_path)) == 384
+    monkeypatch.setattr(sysres.sys, "platform", "linux")
+    monkeypatch.setattr(sysres, "_meminfo_mb", lambda _key: 16000.0)
+    monkeypatch.setattr(sysres, "_cgroup_room_mb", lambda: 384.0)
+    assert sysres.available_mb() == 384.0

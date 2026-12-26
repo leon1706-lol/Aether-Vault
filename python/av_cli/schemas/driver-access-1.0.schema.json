@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "driver-access-1.0",
+  "title": "Agents and their access rules (agents.json)",
+  "description": "An agent gets a mode only if a rule allows it, and a deny wins. Only the hash of a token is kept.",
+  "type": "object",
+  "required": ["version", "agents", "rules"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"const": 1},
+    "agents": {"type": "object", "additionalProperties": {
+      "type": "object",
+      "required": ["hash", "created", "expires"],
+      "additionalProperties": false,
+      "properties": {"hash": {"type": "string"}, "created": {"type": "number"}, "expires": {"type": ["number", "null"]}, "improver": {"type": "string"}}
+    }},
+    "rules": {"type": "array", "items": {
+      "type": "object",
+      "required": ["agent", "mount", "allow", "mode"],
+      "additionalProperties": false,
+      "properties": {"agent": {"type": "string"}, "mount": {"type": "string"}, "allow": {"type": "boolean"},
+                     "mode": {"enum": ["read-only", "overlay", "commit", null]}}
+    }}
+  }
+}

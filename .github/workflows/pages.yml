@@ -48,7 +48,7 @@ jobs:
       - name: Build the product site and the documentation
         run: |
           python -m pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt -r requirements/ci/docs.txt
-          python -m pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          python -m pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
           python scripts/build_docs.py
           python scripts/build_site.py --out site
           mkdocs build --strict -d site/docs

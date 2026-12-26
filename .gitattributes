@@ -6,3 +6,7 @@ Dockerfile  text eol=lf
 *.conf      text eol=lf
 *.yml       text eol=lf
 *.yaml      text eol=lf
+*.cu        text eol=lf
+*.ptx       text eol=lf
+# the module is built and booted inside Linux
+packaging/aether-vault-kmod/** text eol=lf

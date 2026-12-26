@@ -21,10 +21,11 @@ from .core import (
 
 
 def _remote_target(repo_root, cfg: dict, remote_name: str | None) -> tuple[str, str | None]:
-    """(url, token) for `--remote NAME`; the default keeps the historical `.av/config` lookup."""
+    """(url, token) for `--remote NAME`; the default also honours a login, keyring or environment token."""
     if remote_name and remote_name != "origin":
         return resolve_remote(repo_root, cfg, remote=remote_name)
-    return require_remote(cfg), cfg.get("remote_api_token")
+    require_remote(cfg)
+    return resolve_remote(repo_root, cfg)
 
 
 def _receive_tags(repo_root, client, cfg: dict) -> list[str]:
@@ -436,7 +437,7 @@ def merge(target: str | None, message: str | None, policy_ours: bool, policy_the
             return None
 
     theirs = _resolve_target()
-    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
+    client = VaultClient(*resolve_remote(repo_root, cfg))
     if theirs is None and client.server_available():
         row = client.get_commit(target)
         if row:
@@ -680,7 +681,7 @@ def _merge_step(ctx, repo_root, cfg, *, target, message, resolve_path, continue_
         fail(ctx, "validation", "Use exactly one of --resolve PATH, --continue, --abort or --markers, without a branch.")
     if resolve_path and ours == theirs:
         fail(ctx, "validation", "--resolve needs exactly one of --ours or --theirs.")
-    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
+    client = VaultClient(*resolve_remote(repo_root, cfg))
     if markers:
         result = mergeflow.write_markers(repo_root, client, force=force)
         if output_is_json(ctx):

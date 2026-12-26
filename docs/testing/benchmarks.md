@@ -39,3 +39,14 @@ Captures use the median of five independent runs and a regression gate that need
 overhead it would remove is 0.4% of hashing time on 6000 small files.
 
 **Daemon soak (2026-12-15, one hour, Windows).** `scripts/daemon_soak.py --hours 1` kept a daemon serving commands and sampled its memory every 30 s: it stayed between 50.6 and 51.6 MB (peak +1 MB, budget 40 MB) and the run passed. The raw series is `development/daemon-soak.json`.
+
+## AV Driver
+
+Driver measurements are recorded separately; no speed is claimed without one. See [performance](../driver/io/performance.md).
+
+## AV Driver
+
+`av driver benchmark` reads the same data five ways: plain local files, the SDK, a full download first, and a mount with an
+empty and with a warm cache. It works in a scratch repository with a Driver folder of its own. `--quick` is a check;
+without it the data set is large and each value is the median of 10 runs. `--budgets benchmarks/driver_budgets.json` fails
+when a limit of this computer is missed. Recorded results: `development/BENCHMARKS-driver.md`.

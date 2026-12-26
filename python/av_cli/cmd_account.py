@@ -112,6 +112,7 @@ def remove(name: str) -> None:
         except Exception:
             pass  # offline: the session ends on its own
     accounts_store.remove(name)
+    _forget_driver_rights()
     _done("account remove", {"name": name}, f"Removed '{name}'.")
 
 
@@ -120,7 +121,14 @@ def remove(name: str) -> None:
 def lock(name: str) -> None:
     """Block online access until the PIN is entered. Commits keep saving locally."""
     name = accounts_store.lock(name)
+    _forget_driver_rights()
     _done("account lock", {"name": name}, f"'{name}' is locked.")
+
+
+def _forget_driver_rights() -> None:
+    from .cmd_driver import forget_cached_rights
+
+    forget_cached_rights()
 
 
 @account.command(name="unlock")

@@ -150,6 +150,22 @@
   },
   {
    "input": {
+    "code": "driver_required"
+   },
+   "expected": {
+    "exit": 28
+   }
+  },
+  {
+   "input": {
+    "code": "mount_failed"
+   },
+   "expected": {
+    "exit": 29
+   }
+  },
+  {
+   "input": {
     "code": "no_such_code"
    },
    "expected": {
@@ -173,5 +189,5 @@
    }
   }
  ],
- "spec_sha256": "ee06c7be218730339634208f01bde8fe178c6d24d930ac27adf64afc2a92d228"
+ "spec_sha256": "986f174fa5356fd1d6c49f72557cb0ef293b1f031b148eee95b7220c4b587b96"
 }

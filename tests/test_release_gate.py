@@ -443,3 +443,40 @@ def test_check_required_checks_green_propagates_a_fetch_error_immediately(tmp_pa
     )
     assert not ok
     assert "network exploded" in detail
+
+
+# check_driver_release
+
+def _driver_tree(root, version="1.0.0", changelog="## 1.0.0 (unreleased)\n", requirement="aether-vault-driver>=1,<2"):
+    folder = root / "packaging" / "aether-vault-driver"
+    folder.mkdir(parents=True)
+    (folder / "VERSION").write_text(version + "\n", encoding="utf-8")
+    (folder / "CHANGELOG.md").write_text(changelog, encoding="utf-8")
+    (root / "packaging" / "aether-vault").mkdir()
+    (root / "packaging" / "aether-vault" / "setup.py").write_text(f'x = "{requirement}"\n', encoding="utf-8")
+
+
+def test_the_driver_release_files_are_checked(tmp_path):
+    ok, detail = rg.check_driver_release(tmp_path)
+    assert not ok and "cannot read" in detail
+    _driver_tree(tmp_path)
+    ok, detail = rg.check_driver_release(tmp_path)
+    assert ok and "1.0.0" in detail
+
+
+def test_a_bad_driver_version_changelog_or_range_fails_the_gate(tmp_path):
+    for version, changelog, requirement, needle in (
+            ("1.0", "## 1.0\n", "aether-vault-driver>=1,<2", "must be X.Y.Z"),
+            ("1.0.0", "## 0.9.0\n", "aether-vault-driver>=1,<2", "no '## 1.0.0' entry"),
+            ("2.0.0", "## 2.0.0\n", "aether-vault-driver>=1,<2", "does not allow 2.0.0"),
+            ("1.0.0", "## 1.0.0\n", "aether-vault-driver", "does not allow")):
+        root = tmp_path / version.replace(".", "_") / needle[:6].replace(" ", "_").replace("'", "")
+        root.mkdir(parents=True)
+        _driver_tree(root, version, changelog, requirement)
+        ok, detail = rg.check_driver_release(root)
+        assert not ok and needle in detail, (version, detail)
+
+
+def test_this_repository_passes_its_own_driver_check():
+    ok, detail = rg.check_driver_release(Path(__file__).resolve().parents[1])
+    assert ok, detail

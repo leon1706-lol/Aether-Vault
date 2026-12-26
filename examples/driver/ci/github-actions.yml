@@ -1,0 +1,24 @@
+# A job step with sealed inputs. The runner needs FUSE (ubuntu runners have it).
+name: evaluate
+on: workflow_dispatch
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: sudo apt-get update && sudo apt-get install -y fuse3
+      - run: pip install aether-vault
+      - run: av driver enable && av driver enable fs
+      - run: av driver job seal --repo . --ref HEAD -o job.json --days 1
+      - run: av driver job run job.json -- python evaluate.py "{mount}"
+      - run: av driver job verify job.json --repo .
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sealed-inputs
+          path: |
+            job.json
+            job.receipt.json

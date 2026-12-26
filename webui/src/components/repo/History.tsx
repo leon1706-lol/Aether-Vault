@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { runArgv } from "@/lib/cli";
 import { DataView, Section } from "@/components/ui";
+import Link from "next/link";
 import { DiffView } from "@/components/repo/Diff";
 import type { Repo } from "@/components/repo/useRepo";
 
@@ -81,6 +82,12 @@ export function History({ repo, run, commits, more }: { repo: string; run: Repo[
           onClick={async () => setDiff((await runArgv(["diff", ...ordered], repo)).data)}>
           Compare the two selected
         </button>
+        {one && <Link className="btn btn-ghost" href={`/driver?repo=${encodeURIComponent(repo)}&ref=${one}`}>Mount this version</Link>}
+        {picked.length === 2 && (
+          <Link className="btn btn-ghost" href={`/driver?repo=${encodeURIComponent(repo)}&diff=${ordered.join("..")}`}>
+            Show differences as a folder
+          </Link>
+        )}
       </div>
       <DiffView data={diff} />
       <div className="button-row">

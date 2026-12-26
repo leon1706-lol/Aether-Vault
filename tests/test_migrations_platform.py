@@ -117,3 +117,21 @@ def test_the_app_role_sees_no_platform_table_without_the_bypass(scratch_database
         assert flags["relrowsecurity"] and flags["relforcerowsecurity"], table
     with pytest.raises(Exception, match="row-level security"):
         query(app_url, "INSERT INTO accounts (id, email) VALUES ('a2', 'y@example.org')")
+
+
+def test_the_app_role_sees_only_its_own_tenants_workload_rows(scratch_database):
+    url = scratch_database
+    migrate(url, "upgrade", "head")
+    for tenant in ("one", "two"):
+        query(url, f"INSERT INTO tenants (id, name, slug) VALUES ('{tenant}', '{tenant}', '{tenant}')")
+        query(url, f"INSERT INTO workload_issuers (id, tenant_id, name, issuer, audience, created_by) "
+                   f"VALUES ('{tenant}', '{tenant}', 'prod', 'https://{tenant}', 'av', 'test')")
+    parts = urlsplit(url)
+    app_url = parts._replace(netloc=f"av_app:av_app_password@{parts.hostname}:{parts.port}").geturl()
+    count = "SELECT id FROM workload_issuers"
+    assert query(app_url, count) == []
+    seen = query(app_url, "SELECT set_config('app.tenant_id', 'one', false)", count)
+    assert [row["id"] for row in seen] == ["one"]
+    with pytest.raises(Exception, match="row-level security"):
+        query(app_url, "SELECT set_config('app.tenant_id', 'one', false)",
+              "INSERT INTO workload_issuers (id, tenant_id, name, issuer, audience, created_by) VALUES ('x', 'two', 'n', 'https://x', 'av', 't')")

@@ -15,8 +15,8 @@ CONFIG_KEY = "edition"
 
 # Top-level commands of AV Lite. Everything not listed needs AV Main.
 LITE_COMMANDS = frozenset("""
-    account add auth billing branch capabilities checkout clone cloud commit completion config daemon diff doctor
-    edition fetch file fsck gc hardware help init list-meta log login logout ls-files ls-tree merge pull push reflog
+    account add auth billing branch capabilities checkout clone cloud commit completion config daemon diff doctor driver
+    edition fetch file fsck fs gc hardware help init list-meta log login logout ls-files ls-tree merge pull push quiet reflog
     remote reset restore revert rm show stash stats status switch tag trial unstage update upgrade verify whoami
 """.split())
 
@@ -34,11 +34,14 @@ MAIN_COMMANDS = frozenset("""
 MAIN_SUBCOMMANDS = {
     "auth": frozenset({"add-user", "list-users", "remove-user", "rotate"}),
     "billing": frozenset({"program", "referral", "service", "users"}),
+    "driver": frozenset({"kubernetes", "policy"}),
+    "driver workload": frozenset({"bind", "bindings", "issuer", "profile", "unbind"}),
 }
 
 # Options of Lite commands that need AV Main, for the docs and the CLI manifest (each command enforces its own).
 MAIN_OPTIONS = {
     "diff": ("--content",),
+    "fs": ("mount --profile-name",),
     "gc": ("(no flag: remote registry garbage collection)",),
 }
 
@@ -64,6 +67,19 @@ EDITION_TABLE = (
     ("Advanced research tools", "—", "Included"),
     ("Enterprise administration", "—", "Included"),
     ("Managed cloud plans", "Optional", "Available"),
+)
+
+
+# What AV Driver adds: (capability, AV Lite, AV Main, either with AV Driver).
+DRIVER_TABLE = (
+    ("Versioning, immutable snapshots, remotes", "Included", "Included", "Unchanged"),
+    ("Open a version as a folder", "—", "—", "Included"),
+    ("Download only what is read", "Layers on request", "Layers on request", "On every read"),
+    ("Verified cache shared by repositories", "—", "—", "Included"),
+    ("Load models into graphics memory", "—", "—", "Included"),
+    ("Containers", "—", "—", "Included"),
+    ("Kubernetes volumes with per-pod credentials", "—", "—", "With AV Main"),
+    ("Company rules for mounts", "—", "—", "With AV Main"),
 )
 
 
@@ -109,7 +125,7 @@ def is_lite() -> bool:
 
 
 def is_lite_command(name: str, subcommand: str | None = None) -> bool:
-    return name in LITE_COMMANDS and subcommand not in MAIN_SUBCOMMANDS.get(name, ())
+    return name in LITE_COMMANDS and subcommand not in MAIN_SUBCOMMANDS.get(name, ())  # nested groups gate themselves
 
 
 def requirement_message(what: str = "This command") -> str:

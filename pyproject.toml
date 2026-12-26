@@ -49,6 +49,10 @@ dependencies = [
 # distribution in packaging/aether-vault/deps.json. Only what developing and measuring this code needs lives here.
 # ed25519 signing is built into this distribution; the name stays so `[sign]` keeps resolving.
 sign = []
+# AV Driver (optional, off until enabled). `driver-compute` and `driver-container` add the heavier pieces its modules can use.
+driver = ["aether-vault-driver>=1,<2"]
+driver-compute = ["aether-vault-driver>=1,<2", "numpy>=1.26", "safetensors>=0.4", "torch>=2.0"]
+driver-container = ["aether-vault-driver>=1,<2", "grpcio>=1.60", "protobuf>=4.25"]
 # `build` (PEP 517 frontend): tests/test_wheel_packaging.py shells out to `python -m build --wheel` to inspect the real
 # artifact. `setuptools`/`setuptools-scm` are needed in the persistent environment for that build (`--no-isolation`) and
 # for tests/test_setup_launcher_fallback.py.
@@ -102,6 +106,7 @@ markers = [
     "serial: must not share the box with other tests (daemon, timing gates, live stack); `av test --workers` runs these alone after the parallel pass",
     "live_idp: needs a real OIDC provider (docker-compose.keycloak.yml); skipped unless AV_LIVE_IDP_URL is set",
     "live_k8s: needs a kind cluster with Calico (see the sandbox-k8s-live job); skipped unless AV_LIVE_K8S=1",
+    "gpu: needs an NVIDIA graphics card (run with -m gpu); skipped on a machine without one",
 ]
 
 # v1.3.4 (todo.md item 13, W2b): coverage gate with a real, measured minimum — see
@@ -112,7 +117,7 @@ markers = [
 [tool.ruff]
 line-length = 200
 target-version = "py310"
-extend-exclude = ["venv", "site", "formal/.lake", "build", "webui", "Aether-vault-Obsidian-Vault"]
+extend-exclude = ["venv", "site", "formal/.lake", "build", "webui", "Aether-vault-Obsidian-Vault", "*_pb2.py", "*_pb2_grpc.py"]
 
 [tool.ruff.lint]
 # Correctness rules only (syntax errors, pyflakes, bugbear). Star-imports in the CLI facade (F403/F405) and FastAPI's
@@ -147,8 +152,19 @@ disallow_untyped_defs = false
 disallow_incomplete_defs = false
 warn_return_any = false
 
+# Generated from the pinned csi.proto, and the one module that registers them.
+[[tool.mypy.overrides]]
+module = ["av_driver.container.csi.csi_pb2", "av_driver.container.csi.csi_pb2_grpc"]
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = "av_driver.container.csi.driver"
+disallow_untyped_calls = false
+disallow_subclassing_any = false
+disable_error_code = ["attr-defined"]  # the message classes are built at run time
+
 [tool.coverage.run]
-source = ["python", "scripts"]
+source = ["python", "scripts", "packaging/aether-vault-driver/av_driver"]
 # Branch coverage is measured and ratcheted; line coverage is the gate (see `fail_under`).
 branch = true
 # The server awaits the database through greenlets; without this the older tracer (Python < 3.14) loses those lines.
@@ -162,6 +178,8 @@ omit = [
     "python/av_server/migrations/versions/*",
     "python/av_cli/_version.py",
     "*_version.py",
+    "*_pb2.py",
+    "*_pb2_grpc.py",
     "*/__pycache__/*",
 ]
 
@@ -169,6 +187,7 @@ omit = [
 # Subprocess data records absolute paths (runner checkout dirs); `coverage combine` folds them onto the repo-relative names.
 python = ["python/", "*/python/", "*\\python\\"]
 scripts = ["scripts/", "*/scripts/", "*\\scripts\\"]
+driver = ["packaging/aether-vault-driver/av_driver/", "*/packaging/aether-vault-driver/av_driver/", "*\\packaging\\aether-vault-driver\\av_driver\\"]
 
 [tool.coverage.report]
 # Data from other checkouts can still name generated files that do not exist here; keep them out of the reports.
@@ -194,6 +213,8 @@ av_server = ["plans.json", "license_keys.json", "mail_templates/*.txt"]
 [tool.setuptools_scm]
 write_to = "python/av_cli/_version.py"
 fallback_version = "0.0.0.dev0"
+# `driver-v*` tags belong to AV Driver and must never become Aether-Vault's version.
+git_describe_command = ["git", "describe", "--dirty", "--tags", "--long", "--match", "v[0-9]*"]
 
 [tool.cibuildwheel]
 build = "cp310-* cp311-* cp312-* cp313-* cp314-*"

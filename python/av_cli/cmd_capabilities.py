@@ -4,6 +4,27 @@ from .core import configured_remote, current_output_mode, emit_json
 from . import editions, repoformat
 
 
+def driver_status_text() -> str:
+    """AV Driver's state for this table. Reads its small state file; never imports or starts the Driver."""
+    import importlib.util
+
+    if importlib.util.find_spec("av_driver") is None:
+        return 'Not installed (pip install "aether-vault-lite[driver]")'
+    import json
+    import os
+    from pathlib import Path
+
+    home = Path(os.environ["AV_DRIVER_HOME"]) if os.environ.get("AV_DRIVER_HOME") else Path.home() / ".aether-vault" / "driver"
+    try:
+        state = json.loads((home / "state.json").read_text(encoding="utf-8"))
+        phase, off = state.get("phase"), bool(state.get("off"))
+    except (OSError, ValueError, AttributeError):
+        phase, off = "not_installed", False
+    if phase == "active":
+        return "Switched off (av driver on)" if off else "Installed, active"
+    return "Installed, not enabled (av driver enable)"
+
+
 def software_layer() -> list[dict]:
     lite, installed = editions.is_lite(), editions.main_installed()
     rows = []
@@ -13,6 +34,7 @@ def software_layer() -> list[dict]:
         else:
             status = "Installed, not active (av edition --set main)" if installed else "Not installed"
         rows.append({"name": name, "edition": edition_of, "status": status})
+    rows.append({"name": "AV Driver (optional)", "edition": "lite", "status": driver_status_text()})
     return rows
 
 

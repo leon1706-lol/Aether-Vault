@@ -36,12 +36,36 @@ jobs:
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run full suite
         env:
           AV_DATA_DIR: ${{ runner.temp }}/av-data
         run: pytest tests/ -q
+
+  # AV Driver: half an hour of random mounts, edits, damage and killed runtimes.
+  driver-soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install FUSE
+        run: sudo apt-get update && sudo apt-get install -y fuse3 libfuse3-dev
+
+      - name: Install Aether-Vault
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+
+      - name: Soak
+        run: python scripts/driver_soak.py --minutes 30
 
   # The env-snapshot and CDC-chunking golden-hash fixtures assert cross-machine
   # determinism, but had only ever proven it across Windows/Linux, never macOS. Scoped
@@ -65,7 +89,7 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET: "10.15"
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Cross-OS golden-hash fixtures (env snapshot + CDC chunking)
         env:
@@ -165,7 +189,7 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: "DR drill (Phase U: backup -> destroy -> restore)"
         shell: bash
@@ -212,7 +236,7 @@ jobs:
       - name: Install Aether-Vault (current code)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Old-binary-vs-new-schema compatibility drill
         env:

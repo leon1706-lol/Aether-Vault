@@ -32,7 +32,7 @@ COPY requirements/ci/build.txt requirements/ci/engine.txt /build/requirements/ci
 COPY src /build/src
 COPY python /build/python
 WORKDIR /build
-# Two wheels are built: aether-vault-lite (all code) and aether-vault (AV Main: dependencies plus `av_main`).
+# Three wheels are built: aether-vault-lite (all code), aether-vault (AV Main: dependencies plus `av_main`) and aether-vault-driver (AV Driver, off until enabled).
 # Every dependency comes from the hash-locked requirements/ci/engine.txt (`aether-vault[sso,saml,sign,s3,azure]`
 # resolved for linux x86_64 / cp312), built here where build-essential + the xmlsec headers
 # exist, so the runtime stage installs from local wheels with zero network access.
@@ -40,7 +40,8 @@ RUN apt-get install -y --no-install-recommends libxml2-dev libxmlsec1-dev pkg-co
     && pip install --no-cache-dir --require-hashes -r requirements/ci/build.txt \
     && pip wheel --require-hashes --no-deps -r requirements/ci/engine.txt -w /wheels \
     && pip wheel --no-deps --no-build-isolation . -w /wheels \
-    && pip wheel --no-deps --no-build-isolation ./packaging/aether-vault -w /wheels
+    && pip wheel --no-deps --no-build-isolation ./packaging/aether-vault -w /wheels \
+    && pip wheel --no-deps --no-build-isolation ./packaging/aether-vault-driver -w /wheels
 
 # ── Stage 1b: node-runtime — source of the `node` binary shipped in the engine stage ──
 FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS node-runtime

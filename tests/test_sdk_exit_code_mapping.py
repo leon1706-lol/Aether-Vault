@@ -1,4 +1,4 @@
-"""C2: the SDK's typed exceptions mirror the CLI exit-code registry exactly (codes 10-27)."""
+"""C2: the SDK's typed exceptions mirror the CLI exit-code registry exactly (codes 10-29)."""
 import pytest
 
 from av_sdk import exceptions as sdk
@@ -14,9 +14,10 @@ def test_the_sdk_table_equals_the_cli_table():
         "tenant_denied": "TENANT_DENIED",
         "plan_required": "PLAN_REQUIRED", "account_locked": "ACCOUNT_LOCKED",
         "format_unsupported": "FORMAT_UNSUPPORTED", "integrity_failed": "INTEGRITY_FAILED",
-        "edition_required": "EDITION_REQUIRED"}.items()}
+        "edition_required": "EDITION_REQUIRED", "driver_required": "DRIVER_REQUIRED",
+        "mount_failed": "MOUNT_FAILED"}.items()}
     assert sdk.EXIT_CODES == core._EXIT_CODES
-    assert sorted(sdk.EXIT_CODES.values()) == list(range(10, 28))
+    assert sorted(sdk.EXIT_CODES.values()) == list(range(10, 30))
 
 
 @pytest.mark.parametrize("code,exit_code", sorted(sdk.EXIT_CODES.items(), key=lambda kv: kv[1]))

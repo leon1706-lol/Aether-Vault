@@ -798,13 +798,17 @@ def _main_only_command(path: str) -> click.Command:
 class EditionGroup(click.Group):
     """A Lite command group with some Main-only subcommands: in Lite those are hidden and answer `edition_required`."""
 
+    def __init__(self, *args, edition_key: str | None = None, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.edition_key = edition_key or self.name  # "driver workload" for a nested group
+
     def list_commands(self, ctx: click.Context) -> list[str]:
-        return [n for n in super().list_commands(ctx) if not (editions.is_lite() and n in editions.MAIN_SUBCOMMANDS[self.name])]
+        return [n for n in super().list_commands(ctx) if not (editions.is_lite() and n in editions.MAIN_SUBCOMMANDS[self.edition_key])]
 
     def get_command(self, ctx: click.Context, name: str):
         cmd = super().get_command(ctx, name)
-        if cmd is not None and name in editions.MAIN_SUBCOMMANDS[self.name] and editions.is_lite():
-            return _main_only_command(f"{self.name} {name}")
+        if cmd is not None and name in editions.MAIN_SUBCOMMANDS[self.edition_key] and editions.is_lite():
+            return _main_only_command(f"{self.edition_key} {name}")
         return cmd
 
 
@@ -1134,6 +1138,8 @@ def upload_commit_objects(
     Uploads are batch-checked then sent in parallel (small thread pool). When
     `.av/env_snapshot.json` exists it is uploaded through this same object flow.
     """
+    from . import blocklist
+
     candidates: dict[str, Path] = {}  # hash -> object file on disk, dedup'd
     scan_items = tree.items() if only_paths is None else (
         (rel_path, info) for rel_path, info in tree.items() if rel_path in only_paths
@@ -1145,6 +1151,10 @@ def upload_commit_objects(
             p_obj = repo_root / ".av" / "objects" / p_hash[:2] / p_hash[2:]
             if p_obj.exists():
                 candidates.setdefault(p_hash, p_obj)
+        for list_digest in blocklist.entry_digests(info):  # checksum lists ride along; a registry without them just ignores them
+            list_obj = repo_root / ".av" / "objects" / list_digest[:2] / list_digest[2:]
+            if list_obj.exists():
+                candidates.setdefault(list_digest, list_obj)
         # Layer-split safetensors and CDC-chunked checkpoints deliberately never upload a
         # whole-file blob (the shards carry all the bytes); only unsplit files do.
         if not parts:
@@ -1763,6 +1773,7 @@ def _compute_stage_result(
     file_type: str,
     existing_entry: dict | None,
     attr_flags: set | None = None,
+    write_pointer: bool = True,
 ) -> dict | None:
     """Pure per-file work for `av add`: hashing, safetensors layer-split, CDC chunking, CAS
     object writes, and pointer-file creation for one path. Touches nothing shared across
@@ -1800,16 +1811,16 @@ def _compute_stage_result(
         chunks: list[dict] = []
 
         aether_core = _get_aether_core()
-        if (
-            rel_path.endswith(".safetensors")
-            and "no-layer-split" not in attr_flags
-            and aether_core
-        ):
-            if _fused_staging_enabled() and hasattr(aether_core, "stage_safetensors"):
-                logger.info(f"Splitting safetensors layers (fused) for {rel_path}...")
+        kind = {".safetensors": "safetensors", ".gguf": "gguf"}.get(Path(rel_path).suffix.lower())
+        pending_layers = _start_layer_blocklists(repo_root, fpath) if kind == "safetensors" else {}
+        if kind and "no-layer-split" not in attr_flags and aether_core:
+            stage_layers = getattr(aether_core, f"stage_{kind}", None)
+            split_layers = getattr(aether_core, f"split_and_hash_{kind}", None)
+            if _fused_staging_enabled() and stage_layers:
+                logger.info(f"Splitting {kind} layers (fused) for {rel_path}...")
                 try:
                     objects_dir = repo_root / ".av" / "objects"
-                    stage_result = aether_core.stage_safetensors(
+                    stage_result = stage_layers(
                         str(fpath), str(objects_dir), _stage_buffer_cap_bytes()
                     )
                     file_hash = stage_result["whole_hash"]
@@ -1823,10 +1834,10 @@ def _compute_stage_result(
                     layers = []
                     file_hash = None  # must fall through to hash_file_safe() below
 
-            if not layers and hasattr(aether_core, "split_and_hash_safetensors"):
-                logger.info(f"Splitting safetensors layers for {rel_path}...")
+            if not layers and split_layers:
+                logger.info(f"Splitting {kind} layers for {rel_path}...")
                 try:
-                    layer_results = aether_core.split_and_hash_safetensors(str(fpath))
+                    layer_results = split_layers(str(fpath))
                     for lr in layer_results:
                         l_hash = lr["hash"]
                         l_size = lr["size"]
@@ -1908,6 +1919,9 @@ def _compute_stage_result(
                     logger.warning(f"Chunking failed for {rel_path}, falling back to whole-file: {exc}")
                     chunks = []
 
+        # The block hashes of a whole file are read in the pool while this thread hashes and copies the same bytes, so the list costs
+        # almost no wall time.
+        pending_blocks = _start_blocklist(repo_root, fpath, meta["size"]) if not layers and not chunks else None
         if file_hash is None:
             file_hash = hash_file_safe(str(fpath))
 
@@ -1918,11 +1932,13 @@ def _compute_stage_result(
             obj_path = repo_root / ".av" / "objects" / file_hash[:2] / file_hash[2:]
             _atomic_publish_object(obj_path, lambda tmp: shutil.copy2(fpath, tmp))
 
-        ptr_path = get_pointer_path(fpath)
-        ptr_content = create_pointer(fpath, file_hash, meta["size"])
-        with open(ptr_path, "w") as ptr_f:
-            ptr_f.write(ptr_content)
+        if write_pointer:
+            ptr_path = get_pointer_path(fpath)
+            ptr_content = create_pointer(fpath, file_hash, meta["size"])
+            with open(ptr_path, "w") as ptr_f:
+                ptr_f.write(ptr_content)
 
+        blocks = _attach_blocklists(repo_root, fpath, file_hash, meta["size"], layers, chunks, pending_blocks, pending_layers)
         split_desc = (
             f"{len(layers)} layers" if layers
             else (f"{len(chunks)} chunks" if chunks else "whole-file")
@@ -1930,7 +1946,7 @@ def _compute_stage_result(
         return {
             "rel_path": rel_path, "hash": file_hash, "size": meta["size"],
             "mtime_ns": meta["mtime_ns"], "file_type": file_type,
-            "pointer": rel_path + ".av-pointer", "layers": layers, "chunks": chunks,
+            "pointer": rel_path + ".av-pointer" if write_pointer else None, "layers": layers, "chunks": chunks, "blocks": blocks,
             "message": f"Staged [ARTIFACT] {rel_path} (LFS, {split_desc})",
         }
 
@@ -1941,9 +1957,95 @@ def _compute_stage_result(
     return {
         "rel_path": rel_path, "hash": file_hash, "size": meta["size"],
         "mtime_ns": meta["mtime_ns"], "file_type": file_type, "pointer": None,
-        "layers": [], "chunks": [],
+        "layers": [], "chunks": [], "blocks": _attach_blocklists(repo_root, fpath, file_hash, meta["size"], [], []),
         "message": f"Staged [{file_type.upper()}] {rel_path}",
     }
+
+
+def _start_blocklist(repo_root: Path, fpath: Path, size: int):
+    """Starts hashing the blocks of a whole file on a helper thread, or returns None when it needs no list."""
+    from . import blocklist
+
+    if not blocklist.wanted(size, load_config(repo_root).get("blocklists")):
+        return None
+    from concurrent.futures import ThreadPoolExecutor
+
+    pool = ThreadPoolExecutor(max_workers=1)
+    future = pool.submit(blocklist.hash_region, fpath, 0, size)
+    pool.shutdown(wait=False)
+    return future
+
+
+def _start_layer_blocklists(repo_root: Path, fpath: Path) -> dict:
+    """For a safetensors file: {(offset, size): block hashes being computed} of every large tensor, so that they are read
+    while the layers are staged and not a second time afterwards. Empty when lists are off or the header does not read."""
+    from . import blocklist
+
+    try:
+        if not blocklist.wanted(fpath.stat().st_size, load_config(repo_root).get("blocklists")):
+            return {}
+        with open(fpath, "rb") as handle:
+            length = int.from_bytes(handle.read(8), "little")
+            if length > blocklist.MAX_HEADER:
+                return {}
+            header = json.loads(handle.read(length))
+        regions = [(8 + length + begin, end - begin) for name, info in header.items() if name != "__metadata__"
+                   for begin, end in [info["data_offsets"]]]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}
+    from concurrent.futures import ThreadPoolExecutor
+
+    pool = ThreadPoolExecutor(max_workers=1)
+    futures = {(at, size): pool.submit(blocklist.hash_region, fpath, at, size) for at, size in regions if size > blocklist.MIN_SIZE}
+    pool.shutdown(wait=False)
+    return futures
+
+
+def _publish_blocklist(repo_root: Path, fpath: Path, object_id: str, offset: int, size: int, hashes=None,
+                       extra: dict | None = None) -> str | None:
+    """Stores the checksum list of one object region in the CAS and returns its digest, or None when it cannot be made: a
+    list is only a hint, so a failure here never fails staging. `hashes` is a started computation of the block hashes."""
+    from . import blocklist
+
+    try:
+        digest, data = blocklist.build(object_id, size, hashes.result() if hashes is not None else blocklist.hash_region(fpath, offset, size),
+                                       extra)
+        _atomic_publish_object(repo_root / ".av" / "objects" / digest[:2] / digest[2:], lambda tmp: Path(tmp).write_bytes(data))
+        return digest
+    except Exception as exc:
+        logger.warning(f"No checksum list for {fpath.name}: {exc}")
+        return None
+
+
+def _attach_blocklists(repo_root: Path, fpath: Path, file_hash: str, size: int, layers: list, chunks: list, pending=None, pending_layers=None) -> str | None:
+    """Gives every layer over the size limit a `blocks` key and returns the list digest for a whole file, if it needs one.
+    Chunks are at most 8 MiB and never get a list, but a chunked archive gets one for its member index, and a GGUF file one
+    for its tensor index, however it is split."""
+    from . import blocklist
+
+    setting = load_config(repo_root).get("blocklists")
+    archive = not layers and blocklist.wanted(size, setting) and blocklist.is_archive(fpath)
+    gguf = fpath.suffix.lower() == ".gguf" and blocklist.wanted(size, setting)
+    if (chunks and not (archive or gguf)) or not blocklist.enabled(setting):
+        return None
+    if layers:
+        offset = 0
+        for layer in layers:
+            if blocklist.wanted(layer["size"], setting):
+                digest = _publish_blocklist(repo_root, fpath, layer["hash"], offset, layer["size"],
+                                            (pending_layers or {}).get((offset, layer["size"])))
+                if digest:
+                    layer[blocklist.KEY] = digest
+            offset += layer["size"]
+        if not gguf:
+            return None
+    if not blocklist.wanted(size, setting):
+        return None
+    name = "gguf" if gguf else "archive"
+    index = blocklist.gguf_index(fpath) if gguf else blocklist.archive_index(fpath) if archive else None
+    if (chunks or layers) and index is None:
+        return None
+    return _publish_blocklist(repo_root, fpath, file_hash, 0, size, pending, None if index is None else {name: index})
 
 
 def apply_stage_result(idx: Index, result: dict, quiet: bool = False) -> None:
@@ -1951,6 +2053,12 @@ def apply_stage_result(idx: Index, result: dict, quiet: bool = False) -> None:
     the only part of staging that touches shared state, so callers (sequential or the
     parallel `add` in cmd_staging.py) always run this on the main thread, one result at a
     time, in whatever order they've chosen (V1.5.0: original sorted-input order)."""
+    old = idx.entries.get(result["rel_path"])
+    keep_old_shape = bool(old) and old.get("hash") == result["hash"] and not old.get("blocks") \
+        and not any(layer.get("blocks") for layer in old.get("layers") or [])
+    if keep_old_shape:
+        # The same bytes staged again must not become a new version only because they now get a checksum list.
+        result = {**result, "blocks": None, "layers": [{k: v for k, v in layer.items() if k != "blocks"} for layer in result["layers"]]}
     idx.add_entry(
         result["rel_path"], result["hash"], result["size"], result["mtime_ns"],
         result["file_type"], result["pointer"], auto_save=False,
@@ -1959,6 +2067,8 @@ def apply_stage_result(idx: Index, result: dict, quiet: bool = False) -> None:
         idx.entries[result["rel_path"]]["layers"] = result["layers"]
     if result["chunks"]:
         idx.entries[result["rel_path"]]["chunks"] = result["chunks"]
+    if result.get("blocks"):
+        idx.entries[result["rel_path"]]["blocks"] = result["blocks"]
     if not quiet and current_output_mode() != "json":
         click.secho(result["message"], fg="green")
 
@@ -2156,7 +2266,8 @@ def _finalize_commit(
 
     # Refs are namespaced as "<project_id>/<branch>" on the shared registry so two projects
     # can each have a branch named "main" without overwriting each other's ref.
-    remote_ref_name = f"{cfg['project_id']}/{ref_path.name}" if ref_path else None
+    branch_name = ref_path.relative_to(repo_root / ".av" / "refs" / "heads").as_posix() if ref_path else None
+    remote_ref_name = f"{cfg['project_id']}/{branch_name}" if ref_path else None
 
     # --- Persist locally ---
     local_only = configured_remote(cfg) is None  # nothing to queue or upload until a remote is added
@@ -2318,7 +2429,7 @@ def _finalize_commit(
                                 if result["ref_race"].get("current_run_id") else ""
                             click.secho(
                                 f"  Another agent{who} updated "
-                                f"'{ref_path.name if ref_path else remote_ref_name}' "
+                                f"'{branch_name or remote_ref_name}' "
                                 "first — commit queued for retry (run `av pull` then `av push`)",
                                 fg="yellow",
                             )
@@ -2441,6 +2552,7 @@ def _commit_staged_locked(
             "type": e["type"],
             "layers": e.get("layers", []),
             "chunks": e.get("chunks", []),
+            **({"blocks": e["blocks"]} if e.get("blocks") else {}),
         }
 
     head_path = repo_root / ".av" / "HEAD"
@@ -2492,6 +2604,132 @@ def _commit_staged_locked(
         result_sink=result_sink, defer_upload=defer_upload, outcome_sink=outcome_sink,
         changed_paths=changed_paths, on_persisted=lock.release,
     )
+
+
+class BranchMovedError(AetherVaultException):
+    """The branch is not where the caller saw it: nothing was written."""
+
+
+class NothingChangedError(AetherVaultException):
+    """The changes leave the tree as it was: nothing to commit."""
+
+
+class _MemoryIndex(Index):
+    """An index that lives only in memory: `_finalize_commit` clears its staged flags and saves it, which must not touch the
+    user's real index when the commit does not come from their working tree."""
+
+    def __init__(self, repo_root: Path, entries: dict) -> None:
+        self.repo_root, self.index_path, self.entries, self.removed = repo_root, repo_root / ".av" / "index", entries, []
+
+    def save(self) -> None:
+        return None
+
+
+def commit_tree_changes(
+    repo_root: Path,
+    *,
+    base: str | None,
+    branch: str,
+    changes: dict,
+    message: str,
+    run_id: str | None = None,
+    push: bool = False,
+    result_sink=None,
+    tags: tuple = (),
+) -> str:
+    """Commit `changes` on top of the commit `base` onto `branch`: THE seam for writers that do not own a working tree (the
+    Driver's overlay). `changes` maps a repository path to the file holding its new content, or None to delete it. Still the single
+    commit writer: staging is `_compute_stage_result`, the commit is `_finalize_commit`; the user's index is never read or written.
+    Raises BranchMovedError when `branch` no longer points at `base` (a new branch is always allowed) and nothing was written."""
+    from . import sync as _sync
+    from . import refs as _refs
+
+    try:
+        _refs.validate_ref_name(branch)
+    except ValueError as exc:
+        raise ValidationError(str(exc)) from None
+    if "/" in branch:  # the same rule as `av branch`: a slashed name breaks everything that lists branches
+        raise ValidationError(f"invalid branch name '{branch}': branches are flat (no '/')")
+    lock = RepoLock(repo_root).acquire()
+    try:
+        from . import mergeflow
+
+        if mergeflow.in_progress(repo_root):
+            raise mergeflow.MergeFlowError("A merge is in progress: `av merge --continue` or `av merge --abort` first.")
+        cfg = load_config(repo_root)
+        ref_path = repo_root / ".av" / "refs" / "heads" / branch
+        tip = ref_path.read_text(encoding="utf-8").strip() if ref_path.is_file() else ""
+        if tip and tip != (base or ""):
+            raise BranchMovedError(f"branch '{branch}' moved since the mount saw it; commit to another branch with --branch NAME")
+        head = (repo_root / ".av" / "HEAD").read_text(encoding="utf-8").strip() if (repo_root / ".av" / "HEAD").exists() else ""
+        checked_out = head == f"ref: refs/heads/{branch}"
+        work_idx = Index(repo_root) if checked_out else None
+        if work_idx is not None and (work_idx.removed or _collect_dirty_paths(repo_root, work_idx)):
+            raise BranchMovedError(f"branch '{branch}' is checked out here and has uncommitted changes; commit or stash them, "
+                                   "or commit to another branch with --branch NAME")
+        base_commit = _sync.load_local_commit(repo_root, base) if base else None
+        if base and base_commit is None:
+            raise ValidationError(f"the base commit {base[:12]} is not in this repository")
+        tree: dict = {path: dict(entry) for path, entry in ((base_commit or {}).get("tree") or {}).items()}
+        threshold_bytes = cfg.get("lfs_threshold_mb", 50) * 1024 * 1024
+        from .attributes import flags_for, load_attributes
+
+        rules, idx = load_attributes(repo_root), _MemoryIndex(repo_root, {})
+        changed: set[str] = set()
+        for rel, source in changes.items():
+            validate_tree_paths([rel])
+            if source is None:
+                tree.pop(rel, None)
+                continue
+            if isinstance(source, dict) and "__entry__" in source:  # an entry of another local commit, replayed as it was
+                tree[rel] = dict(source["__entry__"])
+                changed.add(rel)
+                continue
+            if isinstance(source, dict):  # a file of the base kept under a new name: its tree entry as it was
+                kept = ((base_commit or {}).get("tree") or {}).get(source["__base_entry__"])
+                if kept is None:
+                    raise ValidationError(f"{source['__base_entry__']} is not in the base commit")
+                tree[rel] = dict(kept)
+                continue
+            result = _compute_stage_result(repo_root, threshold_bytes, Path(source), rel, idx.classify_file(rel), None,
+                                           flags_for(rules, rel), write_pointer=False)
+            if result is None:
+                raise ValidationError(f"{rel} is a pointer file, not content")
+            tree[rel] = {"hash": result["hash"], "size": result["size"], "type": result["file_type"],
+                         "layers": result["layers"], "chunks": result["chunks"], **({"blocks": result["blocks"]} if result.get("blocks") else {})}
+            changed.add(rel)
+        if tree == ((base_commit or {}).get("tree") or {}):
+            raise NothingChangedError("the changes leave the tree as it was")
+        import datetime as _dt
+
+        commit_data: dict = {
+            "parents": [base] if base else [], "author": commit_author(cfg), "timestamp": _dt.datetime.now(_dt.timezone.utc).isoformat(),
+            "message": message, "tree": tree, "tags": list(tags), "metrics": {},
+            "project_id": cfg["project_id"], "project_name": cfg["project_name"],
+        }
+        run_id = resolve_run_id(repo_root, run_id)
+        if run_id:
+            commit_data["run_id"] = run_id
+            commit_data["tags"] = commit_data["tags"] + [f"run:{run_id}"]
+        idx.entries = {rel: {**entry, "staged": False} for rel, entry in tree.items()}
+        from .client import VaultClient
+
+        client = VaultClient(*resolve_remote(repo_root, cfg))
+        if work_idx is not None:  # an untracked file in the way is found before anything is written
+            blocked = _collect_dirty_paths(repo_root, work_idx, tree)
+            if blocked:
+                raise BranchMovedError(f"untracked files are in the way ({', '.join(sorted(blocked)[:5])}); commit to "
+                                       "another branch with --branch NAME")
+        commit_hash = _finalize_commit(
+            repo_root, cfg, client, commit_data=commit_data, tree=tree, ref_path=ref_path, head_path=repo_root / ".av" / "HEAD",
+            idx=idx, tags=tuple(commit_data["tags"]), result_sink=result_sink if result_sink is not None else (lambda _r: None),
+            defer_upload=not push, changed_paths=changed or None, on_persisted=None if work_idx is not None else lock.release,
+        )
+        if work_idx is not None:  # still under the lock: the working folder follows the branch it has checked out
+            _materialize_tree(repo_root, client, tree, work_idx)
+        return commit_hash
+    finally:
+        lock.release()
 
 
 def parse_metric_args(raw_metrics: tuple) -> dict:
@@ -2856,6 +3094,8 @@ def _materialize_tree(repo_root: Path, client: "VaultClient", tree: dict, idx: I
                 idx.entries[rel_path]["layers"] = layers
             if chunks:
                 idx.entries[rel_path]["chunks"] = chunks
+            if info.get("blocks"):
+                idx.entries[rel_path]["blocks"] = info["blocks"]
 
             # Restore every tracked file's content from the CAS, not just artifacts --
             # `code` files are written to .av/objects by `add()` too, so an older commit's
@@ -2912,6 +3152,8 @@ EXIT_ACCOUNT_LOCKED = 24          # the account's PIN lock is on; local work sti
 EXIT_FORMAT_UNSUPPORTED = 25      # the repository needs a newer av; reading still works
 EXIT_INTEGRITY_FAILED = 26        # stored or received data does not match its hash
 EXIT_EDITION_REQUIRED = 27        # the command needs AV Main
+EXIT_DRIVER_REQUIRED = 28         # AV Driver, one of its modules or the filesystem driver is missing or off
+EXIT_MOUNT_FAILED = 29            # a mount could not be made or kept
 
 _EXIT_CODES = {
     "not_a_repo": EXIT_NOT_A_REPO,
@@ -2932,6 +3174,8 @@ _EXIT_CODES = {
     "format_unsupported": EXIT_FORMAT_UNSUPPORTED,
     "integrity_failed": EXIT_INTEGRITY_FAILED,
     "edition_required": EXIT_EDITION_REQUIRED,
+    "driver_required": EXIT_DRIVER_REQUIRED,
+    "mount_failed": EXIT_MOUNT_FAILED,
 }
 
 
@@ -2990,6 +3234,8 @@ _CONTRACT_SCHEMA_NAMES = (
     # v1.3.2 enterprise readiness additions
     "backup-manifest-1.0",
     "tag-1.0", "show-1.0", "reflog-1.0",
+    # v1.15.0 AV Driver
+    "driver-ipc-1.0", "driver-capabilities-1.0",
 )
 
 

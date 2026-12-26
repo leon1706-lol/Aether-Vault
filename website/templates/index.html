@@ -1,13 +1,10 @@
 <main>
 <section class="hero"><div class="wrap">
   <a class="pill reveal" href="{{repo}}/releases/latest"><b>{{version}}</b> — out now</a>
-  <a class="pill reveal" href="lite.html"><b>New</b> — AV Lite: the lightweight way in</a>
+  <a class="pill reveal" href="driver.html"><b>AV Driver</b> — open any version as a folder</a>
   <h1 class="reveal" style="margin-top:1.5rem"><span class="l1">Version control for</span>
     <span class="l2"><span data-typewriter='["model checkpoints","datasets","training runs","autonomous agents"]'>model checkpoints</span><span class="cursor"></span></span></h1>
   <p class="lead reveal">Content-addressed storage for ML artifacts. {{hashing}} faster hashing than Git LFS, {{storage}} less storage across fine-tunes, and pushes that wait for the network instead of failing.</p>
-  <div class="actions reveal">
-{{hero_actions}}
-  </div>
   <div class="os-row muted mono" style="font-size:12px"><span>Windows</span><span>macOS</span><span>Linux</span></div>
   <div class="stats" data-stagger>
     <div><strong>{{hashing}}</strong><span>faster hashing than Git LFS</span></div>
@@ -66,12 +63,12 @@
 <b>$ av commit -m "epoch 12" --metric val_loss=0.031</b><br><span>[6cd567d] epoch 12</span><br>
 <b>$ av log</b><br><span>[d6a16ea] (HEAD, main) epoch 13</span><br><span>[6cd567d] epoch 12</span><br>
 <b>$ av diff</b><br><span>model.safetensors: 1/11 layers moved (9.1%) · 90% reused</span></div></div>
-  <p><a class="btn primary" href="#" data-copy="pip install aether-vault-lite">Install AV Lite</a> <a class="btn" href="lite.html">What is AV Lite?</a> <a class="btn" href="lite.html#compare">Compare with AV Main</a></p>
+  <p><a class="btn" href="lite.html">About AV Lite</a></p>
 </div></section>
 
 <section id="features"><div class="wrap">
   <p class="eyebrow">Features</p><h2 class="reveal">Built for the loop, not the repository.</h2>
-  <div class="feature reveal"><div class="text"><p class="eyebrow">01 · Storage</p><h3>Deduplicated down to the layer.</h3><p class="muted">Safetensors files are split into tensors and checkpoints into chunks, so a fine-tune stores only what moved.</p>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">01 · Storage</p><h3>Deduplicated down to the layer.</h3><p class="muted">Safetensors and GGUF files are split into tensors and checkpoints into chunks, so a fine-tune stores only what moved.</p>
     <ul><li>Content-addressed, verified on every read</li><li>Fetch one layer instead of the whole checkpoint</li><li>Cold clone and partial pull built in</li><li>Garbage collection that never touches live data</li></ul></div>
     <div class="art" data-title="storage — dedup"><b>model-v1.safetensors</b>  4.2 GB  new<br><b>model-v2.safetensors</b>  4.2 GB  <span>+0.4 GB stored</span><br><b>model-v3.safetensors</b>  4.2 GB  <span>+0.3 GB stored</span></div></div>
   <div class="feature reveal"><div class="text"><p class="eyebrow">02 · Agents</p><h3>Every command speaks JSON.</h3><p class="muted">Stable envelopes and exit codes, a Python SDK on the same commit path, and an idempotent daemon.</p>
@@ -83,6 +80,10 @@
   <div class="feature reveal"><div class="text"><p class="eyebrow">04 · Reproducibility</p><h3>Replay any run, bit for bit.</h3><p class="muted">Environment snapshots, code provenance and a replay recipe travel with every commit.</p>
     <ul><li>Git remote, sha and dirty state captured</li><li>CUDA, GPU and package versions recorded</li><li><code>av handoff</code> writes a replay file</li><li>Signed commits, verifiable anywhere</li></ul></div>
     <div class="art" data-title="ci — replay"><b>$ av replay --execute --target venv .env-replay</b><br><span>environment rebuilt · recipe finished</span></div></div>
+  <div class="feature reveal" id="driver"><div class="text"><p class="eyebrow">05 · AV Driver</p><h3>Your vault, as a folder.</h3><p class="muted">Open any version as an ordinary folder. Only what a program reads is downloaded, and every byte is checked against the commit.</p>
+    <ul><li>Any program reads it, nothing to change</li><li>Loads models onto the graphics card</li><li>Edit and commit, or keep it read-only</li><li>Off until you enable it</li></ul>
+    <p><a class="btn" href="driver.html">About AV Driver</a></p></div>
+    <div class="art" data-title="driver — mount"><b>$ av fs mount ./model --repo . --ref v1.2.0</b><br><span>./model shows v1.2.0, read-only</span><br><b>$ python train.py --data ./model</b><br><span>reads fetch what they touch</span></div></div>
 </div></section>
 
 <section id="teams"><div class="wrap">
@@ -112,6 +113,9 @@
 <section id="faq"><div class="wrap">
   <h2 class="reveal faq-title">FAQ</h2>
   <details><summary>What is AV Lite?</summary><p class="answer">The local-first edition of Aether Vault: versioning, deduplication, restore, integrity checks and a remote client, with no server, database or account. It uses the same repository format as AV Main, so it is a way in, not a trial.</p></details>
+  <details><summary>Do I need AV Driver?</summary><p class="answer">No. It comes with <code>pip install aether-vault</code> but stays off until you enable it. Use it when other programs should read versions as normal files. On AV Lite, add it with <code>aether-vault-lite[driver]</code>.</p></details>
+  <details><summary>Does it run in the background?</summary><p class="answer">Only while you use it. It stops by itself when nothing is mounted.</p></details>
+  <details><summary>Does AV Driver use memory while I play or work?</summary><p class="answer">No. When nothing is mounted, nothing runs. You can also switch it off completely.</p></details>
   <details><summary>Lite or Main?</summary><p class="answer">AV Lite is the local repository plus the remote client. AV Main adds the registry server, research tools, runs, policies and enterprise administration. The repository is the same either way. <a href="lite.html#compare">Compare them</a>.</p></details>
   <details><summary>Can I use a remote?</summary><p class="answer">Yes, with AV Lite too: <code>av remote add origin URL</code>, then push, pull, fetch or clone, against a hosted or a self-hosted registry. Hosting a registry needs AV Main.</p></details>
   <details><summary>Can I move from AV Lite to AV Main later?</summary><p class="answer">Yes. <code>av edition --set main</code> installs AV Main after you confirm, and <code>av upgrade check</code> reports what a repository needs. The <code>.av</code> directory, history, branches and tags stay as they are. <a href="docs/lite/upgrade-to-main/">Upgrade guide</a>.</p></details>
@@ -121,7 +125,7 @@
   <details><summary>Is there a cloud?</summary><p class="answer">{{cloud_answer}}</p></details>
   <details><summary>How do I cancel?</summary><p class="answer">Any month, to the end of the paid month, with <code>av billing cancel</code> or in the account page. See <a href="cancel.html">cancel contracts here</a>.</p></details>
   <details><summary>Does it work offline?</summary><p class="answer">Yes. Commits are local; pushes are queued in <code>.av/pending_push</code> and drained by <code>av push</code>.</p></details>
-  <details><summary>Which formats are understood?</summary><p class="answer">Safetensors files are split per tensor and get tensor-level semantic diffs. Checkpoints and arrays (.pt, .ckpt, NPZ, HDF5, ONNX and similar) get chunk-level deduplication. Everything else, GGUF and Parquet included, is stored whole.</p></details>
+  <details><summary>Which formats are understood?</summary><p class="answer">Safetensors and GGUF files are split per tensor and get tensor-level semantic diffs. Checkpoints and arrays (.pt, .ckpt, NPZ, HDF5, ONNX and similar) get chunk-level deduplication. Everything else, Parquet included, is stored whole.</p></details>
   <details><summary>Does my data leave my machine?</summary><p class="answer">Not with AV Lite unless you add a remote. Otherwise only to the registry you configure, or to the cloud if you switch cloud sync on; it is off by default. There is no telemetry.</p></details>
   <details><summary>Which systems does it run on?</summary><p class="answer">Windows, macOS and Linux, on Python 3.10 to 3.14, with a native C++ core and launcher.</p></details>
   <details><summary>I found a bug.</summary><p class="answer">Open an issue on GitHub. Known and fixed problems are listed on the <a href="problems.html">problems page</a>.</p></details>

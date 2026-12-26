@@ -6,7 +6,7 @@
   <strong>The version-control layer built for continuous & autonomous AI training.</strong>
 </p>
 
-<p align="center">Start with <a href="docs/lite/index.md"><strong>AV Lite</strong></a>: local, offline, no server. Grow into AV Main when you need it.</p>
+<p align="center">Start with <a href="docs/lite/index.md"><strong>AV Lite</strong></a>: local, offline, no server. Grow into AV Main when you need it. <a href="#av-driver"><strong>AV Driver</strong></a> opens any version as a folder.</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.10%2B-FF8C00?style=flat-square&labelColor=1A1A1A&logo=python&logoColor=white" alt="Python 3.10+">
@@ -14,6 +14,7 @@
   <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fleon1706-lol.github.io%2FAether-Vault%2Fbadges%2Ftests.json&style=flat-square&labelColor=1A1A1A" alt="Tests">
   <img src="https://img.shields.io/pypi/v/aether-vault?style=flat-square&labelColor=1A1A1A&label=pypi&logo=pypi&logoColor=white&color=FF8C00" alt="PyPI">
   <img src="https://img.shields.io/pypi/v/aether-vault-lite?style=flat-square&labelColor=1A1A1A&label=pypi%20lite&logo=pypi&logoColor=white&color=FF8C00" alt="PyPI (AV Lite)">
+  <img src="https://img.shields.io/pypi/v/aether-vault-driver?style=flat-square&labelColor=1A1A1A&label=pypi%20driver&logo=pypi&logoColor=white&color=FF8C00" alt="PyPI (AV Driver)">
   <img src="https://img.shields.io/badge/docker-ghcr.io%2Faether--vault--engine-2496ED?style=flat-square&labelColor=1A1A1A&logo=docker&logoColor=white" alt="Docker">
 </p>
 
@@ -46,17 +47,17 @@
   <img src="https://img.shields.io/badge/Material%20for%20MkDocs-4B5563?style=flat-square&labelColor=1A1A1A&logo=materialformkdocs&logoColor=white" alt="Material for MkDocs">
 </p>
 
-Aether-Vault is not git for big files. It is version control purpose-built for machine-learning work: **code + weights + datasets** in one atomic commit that checks out identically on any machine. It comes in two editions that share one engine and one repository format: **AV Lite** (`pip install aether-vault-lite`) is the local-first edition, with versioning, deduplication, layer splitting, history, restore, integrity checks and a remote client, and needs no server, account or background service; **AV Main** (`pip install aether-vault`) adds the registry server, research tools, runs, policies and enterprise administration. A repository made with AV Lite opens in AV Main without conversion. Throughput comes from a **C++17 core** that hashes multi-gigabyte files in parallel and splits safetensors into per-layer shards. Storage is **deduplicated by construction** — identical layers across fine-tune epochs and identical chunks across saves store once, locally and on the registry alike. In AV Main, the **FastAPI registry** serves any number of independent projects from a single Dockerized engine, backed by **PostgreSQL** Merkle trees and **RedisBloom** O(1) existence checks. Agents are first-class operators: stable **JSON envelopes**, a single-writer **Python SDK**, resumable **event streams**, and **.avh v2 context memory** so the next agent inherits intent without API calls. Start at [AGENTS.md](AGENTS.md). The pure decision logic (merge, policy and review gates, authorization, ignore rules, chunking, the audit chain and more) is specified in **Lean 4** and checked against the real Python and C++ on every test run; the website is at <https://leon1706-lol.github.io/Aether-Vault/> and the documentation under [/docs/](https://leon1706-lol.github.io/Aether-Vault/docs/).
+Aether-Vault is not git for big files. It is version control purpose-built for machine-learning work: **code + weights + datasets** in one atomic commit that checks out identically on any machine. It comes in two editions that share one engine and one repository format: **AV Lite** (`pip install aether-vault-lite`) is the local-first edition, with versioning, deduplication, layer splitting, history, restore, integrity checks and a remote client, and needs no server, account or background service; **AV Main** (`pip install aether-vault`) adds the registry server, research tools, runs, policies and enterprise administration. A repository made with AV Lite opens in AV Main without conversion. **AV Driver**, a core feature that installs with AV Main (`pip install "aether-vault-lite[driver]"` adds it to AV Lite), opens any version as an ordinary folder: programs read it as it is, only what they read is downloaded, and every byte is checked against the commit. It stays off until you enable it. Throughput comes from a **C++17 core** that hashes multi-gigabyte files in parallel and splits safetensors into per-layer shards. Storage is **deduplicated by construction** — identical layers across fine-tune epochs and identical chunks across saves store once, locally and on the registry alike. In AV Main, the **FastAPI registry** serves any number of independent projects from a single Dockerized engine, backed by **PostgreSQL** Merkle trees and **RedisBloom** O(1) existence checks. Agents are first-class operators: stable **JSON envelopes**, a single-writer **Python SDK**, resumable **event streams**, and **.avh v2 context memory** so the next agent inherits intent without API calls. Start at [AGENTS.md](AGENTS.md). The pure decision logic (merge, policy and review gates, authorization, ignore rules, chunking, the audit chain and more) is specified in **Lean 4** and checked against the real Python and C++ on every test run; the website is at <https://leon1706-lol.github.io/Aether-Vault/> and the documentation under [/docs/](https://leon1706-lol.github.io/Aether-Vault/docs/).
 
 <!-- AV:STATUS_START -->
 | At a glance | Count | Where to look |
 |---|---|---|
-| Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->50<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
-| Commands / exit codes | <!--fact:cli.commands-->364<!--/fact--> / <!--fact:exit_codes.count-->18<!--/fact--> | [CLI reference](docs/reference/cli.md) |
-| Published JSON schemas | <!--fact:schemas.count-->16<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
-| Test files | <!--fact:tests.files-->344<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
-| Formal specs / theorems | <!--fact:formal.specs-->37<!--/fact--> / <!--fact:formal.theorems-->340<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
-| Fuzz targets | <!--fact:fuzz.targets-->21<!--/fact--> Python, plus C++ libFuzzer | [`fuzz/`](fuzz/) |
+| Editions | AV Lite / AV Main, <!--fact:editions.lite_commands-->53<!--/fact--> Lite commands | [Editions](docs/reference/editions.md) |
+| Commands / exit codes | <!--fact:cli.commands-->472<!--/fact--> / <!--fact:exit_codes.count-->20<!--/fact--> | [CLI reference](docs/reference/cli.md) |
+| Published JSON schemas | <!--fact:schemas.count-->22<!--/fact--> | [JSON schemas](docs/reference/json-schemas.md) |
+| Test files | <!--fact:tests.files-->359<!--/fact--> | [`tests/`](tests/README.md); test count and coverage are the badges above |
+| Formal specs / theorems | <!--fact:formal.specs-->107<!--/fact--> / <!--fact:formal.theorems-->805<!--/fact--> | [`formal/`](formal/README.md) (Lean 4) |
+| Fuzz targets | <!--fact:fuzz.targets-->32<!--/fact--> Python, plus C++ libFuzzer | [`fuzz/`](fuzz/) |
 | Benchmarks | <!--fact:benchmarks.count-->9<!--/fact--> vs Git LFS, DVC, MLflow | [`BENCHMARKS.md`](development/BENCHMARKS.md) |
 <!-- AV:STATUS_END -->
 
@@ -67,6 +68,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
 | What | Try it |
 |---|---|
 | Start local with AV Lite: no server, no account, upgrade in place | `pip install aether-vault-lite` |
+| Open any version as a folder (AV Driver) | `av fs mount ./data --repo . --ref main` |
 | One commit for code, weights and data; offline-safe | `av commit -m "baseline" --metric val_loss=0.034` |
 | Several accounts on one computer, each with a PIN | `av account create work` |
 | A free shared project for three people on your own server | join code, then `av account add --url URL` |
@@ -80,7 +82,8 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
 ## Known Limitations
 
 - **The paid plans are not on sale yet.** Payments were only tested against a stand-in, never a provider's sandbox or live API.
-- **A 4-digit PIN protects against casual use**, not against someone who copies your files: there are only 10,000 combinations.
+- **The Windows kernel driver is not released.** Windows only loads a signed driver, so it can ship only after a code-signing certificate has been bought and Microsoft has signed it. AV Driver mounts work without it.
+- **AV Driver on other hardware:** macOS mounts are a preview, and AMD graphics loading has only run on the built-in Radeon of one Ryzen processor. See [all Driver limitations](docs/driver/limitations.md).
 - **License** — PolyForm Noncommercial, so the OpenSSF Best Practices "FLOSS license" criterion is deliberately unmet.
 
 ## Table of Contents
@@ -88,6 +91,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
 - [Headline features](#headline-features)
 - [Known Limitations](#known-limitations)
 - [AV Lite](#av-lite)
+- [AV Driver](#av-driver)
 - [Install](#install)
 - [Quickstart](#quickstart)
 - [Pricing](#pricing)
@@ -130,12 +134,14 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
     - [`av diff`](#av-diff)
     - [`av docs`](#av-docs)
     - [`av doctor`](#av-doctor)
+    - [`av driver`](#av-driver)
     - [`av edition`](#av-edition)
     - [`av env`](#av-env)
     - [`av eval`](#av-eval)
     - [`av fetch`](#av-fetch)
     - [`av file`](#av-file)
     - [`av freeze`](#av-freeze)
+    - [`av fs`](#av-fs)
     - [`av fsck`](#av-fsck)
     - [`av gc`](#av-gc)
     - [`av graph`](#av-graph)
@@ -171,6 +177,7 @@ The numbers above are computed from the repository by `scripts/docs_facts.py`; a
     - [`av pull`](#av-pull)
     - [`av push`](#av-push)
     - [`av quant`](#av-quant)
+    - [`av quiet`](#av-quiet)
     - [`av reflog`](#av-reflog)
     - [`av registry`](#av-registry)
     - [`av remote`](#av-remote)
@@ -248,11 +255,41 @@ change. Guide: [`docs/lite/`](docs/lite/index.md). Full command split: [Editions
 
 ---
 
+## AV Driver
+
+An optional part that shows any version as an ordinary folder. Programs read it like any other files; only what is read is
+downloaded, and every byte is checked against the commit. It stays off until you enable it, uses no memory when nothing is
+mounted, and `av driver off` switches it off completely.
+
+| Command | AV Lite | AV Main | AV Driver |
+|---|---|---|---|
+| `pip install aether-vault-lite` | yes | no | no |
+| `pip install "aether-vault-lite[driver]"` | yes | no | yes |
+| `pip install aether-vault` | yes | yes | yes, inactive |
+| `pip install "aether-vault[all]"` | yes | yes | yes, with the compute and container extras |
+
+```bash
+av driver enable fs
+av fs mount ./data --repo . --ref main
+av fs unmount ./data
+```
+
+| Platform | Mounts through | State |
+|---|---|---|
+| Windows | Dokany, or Projected File System (read-only) | tested |
+| Linux | FUSE; optional GPL-2.0 kernel module | tested |
+| macOS | macFUSE or FUSE-T | preview |
+
+Limits: AMD loading has only run on a built-in Radeon, the Windows filter driver is not released, and agent rules cannot stop a program of
+your own user from opening a mounted folder. Guide: [`docs/driver/`](docs/driver/index.md).
+
+---
+
 ## Install
 
 ```bash
 pip install aether-vault-lite                                 # AV Lite: local, no server
-pip install aether-vault                                      # AV Lite + AV Main: registry, research, enterprise
+pip install aether-vault                                      # AV Lite + AV Main + AV Driver: registry, research, enterprise
 pip install "aether-vault[all]"                               # everything, with all integrations
 docker pull ghcr.io/leon1706-lol/aether-vault-engine:latest   # engine image (registry + dashboard)
 docker pull 12leon/aether-vault-engine:latest                 # same image on Docker Hub
@@ -363,7 +400,7 @@ graph TD
 | `packaging/aether-vault/` | The `aether-vault` package: AV Main's dependencies and the `av_main` marker | [README](packaging/aether-vault/README.md) |
 | `docs/lite/` | AV Lite guide | [index](docs/lite/index.md) |
 | `src/` | C++17 core (`aether_core`): hashing, safetensors split, CDC chunker | [README](src/README.md) |
-| `tests/` | 5,462-test suite across 344 files | [README](tests/README.md) |
+| `tests/` | 7355-test suite across 359 files | [README](tests/README.md) |
 | `webui/` | Next.js dashboard incl. Weight Diff, Playwright E2E | [README](webui/README.md) |
 | `desktop/` | Tauri desktop app around the web UI, self-updating from GitHub Releases | [README](desktop/README.md) |
 | `benchmarks/` | Nine cross-tool benchmarks vs Git LFS / DVC / MLflow | [README](benchmarks/README.md) |
@@ -445,7 +482,7 @@ with AetherVaultCheckpointer("checkpoints/", tag="experiment-1", dataset_paths="
 
 ## Formal Verification
 
-- The pure decision logic is modeled in Lean 4 + Mathlib under [`formal/`](formal/README.md): <!--fact:formal.specs-->37<!--/fact--> specs, <!--fact:formal.theorems-->340<!--/fact--> theorems.
+- The pure decision logic is modeled in Lean 4 + Mathlib under [`formal/`](formal/README.md): <!--fact:formal.specs-->107<!--/fact--> specs, <!--fact:formal.theorems-->805<!--/fact--> theorems.
 - A function inventory classifies every top-level function as modeled or explained; generated cases run against the real Python and C++.
 - `av prove` builds the specs; `av test --formal` runs the differential, drift, no-`sorry` and inventory tests without Lean.
 - What covers what: [`development/verification.md`](development/verification.md).
@@ -454,7 +491,7 @@ with AetherVaultCheckpointer("checkpoints/", tag="experiment-1", dataset_paths="
 
 ## Test Suite
 
-The full suite (`av test` or `pytest tests/ -q`) runs 5,462 tests across 344 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
+The full suite (`av test` or `pytest tests/ -q`) runs 7355 tests across 359 files: CLI, C++ bindings, live registry, plugins, webui logic and the RSI control plane. A plain `av test` keeps these counts in sync; the test and coverage badges are fed by CI.
 
 | Test type | What it checks | Run | In CI |
 |---|---|---|---|
@@ -846,6 +883,52 @@ av doctor [OPTIONS]
 
 Diagnose common repo and environment problems. Read-only by default; pass --fix to repair what's safely recoverable, or --fix --dry-run to preview.
 
+#### `av driver`
+
+```text
+av driver [OPTIONS] COMMAND [ARGS]...
+```
+
+Optional AV Driver: open any version as a folder, with a shared verified cache. Off until you enable it.
+
+- **`access`:** What each agent may do.
+- **`agent`:** Agents that may use mounts, each with its own token.
+- **`benchmark`:** Read the same data five ways: local files, SDK, full download, mount with an empty and with a warm cache.
+- **`cache`:** The verified object cache.
+- **`capabilities`:** What AV Driver can do here, by layer: the Driver, the edition, this repository and its remote.
+- **`configure`:** Choose a profile or set single limits.
+- **`container`:** A version inside a Docker or Podman container.
+- **`disable`:** Disable the named modules, or all of AV Driver without names.
+- **`doctor`:** Check this machine in seven areas (repository, remote, permissions, cache, filesystem adapter, versions, storage...
+- **`enable`:** Enable AV Driver, or only the named modules.
+- **`explorer`:** Entries in the file manager's right-click menu (opt-in, only for you).
+- **`fabric`:** One cache across a group of computers.
+- **`fs`:** How the filesystem part sees stored files.
+- **`hardware`:** Show this machine's processor, memory and graphics card, and what AV Driver uses them for.
+- **`install`:** Install AV Driver.
+- **`job`:** Sealed job inputs: pin the exact files, run against them, and check afterwards what was read.
+- **`kernel`:** The optional Linux module that reads finished files straight from disk (GPL-2.0, packaged apart).
+- **`kubernetes`:** Versions as volumes (CSI driver; installed with the chart deploy/helm/av-csi).
+- **`learn`:** Fetch ahead what a workload read last time.
+- **`logs`:** Show the end of the runtime's log.
+- **`metrics`:** Numbers for operators in Prometheus form.
+- **`model`:** Models that running programs keep on the graphics card (sessions opened with a name).
+- **`modules`:** List the modules and whether each is enabled.
+- **`off`:** Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av driver on'.
+- **`on`:** Switch AV Driver on again; the earlier modules and settings come back.
+- **`open`:** Fetch the file (or tensor) an av:// address names, verified, without a mount.
+- **`peer`:** Share verified pieces with your own computers.
+- **`policy`:** The company's rules for mounts of the registry (`av policy company set` changes them).
+- **`repair`:** Re-check the cache and mounted repositories and repair what is damaged.
+- **`resolve`:** Say what an av:// address names, pinned to its commit.
+- **`restart`:** Stop the runtime and start it again.
+- **`safe-mode`:** Safe mode starts after three crashes in ten minutes: mounts are read-only and optional parts stay off.
+- **`start`:** Start the runtime now.
+- **`status`:** Show whether AV Driver is installed, active or switched off.
+- **`stop`:** End the runtime.
+- **`uninstall`:** Remove AV Driver's settings and state.
+- **`workload`:** Named workloads and their limits; a mount with --workload NAME takes them.
+
 #### `av edition`
 
 ```text
@@ -909,6 +992,30 @@ Global per-project kill-switch: freeze to stop all writes except rollback.
 - **`off`:** Unfreeze the project.
 - **`on`:** Freeze the project: only reads and rollback remain permitted.
 - **`status`:** Show whether this project is frozen.
+
+#### `av fs`
+
+```text
+av fs [OPTIONS] COMMAND [ARGS]...
+```
+
+Mount a version of a repository as a folder (AV Driver).
+
+- **`adopt`:** Commit a data folder (`fs mount --source`) into a repository.
+- **`commit`:** Turn an overlay's changes into one commit; the overlay then starts clean on it.
+- **`diff`:** List what an overlay has added, changed and removed since it was mounted.
+- **`discard`:** Throw away an overlay's changes.
+- **`mount`:** Mount a version of a repository (or other data) at PATH, as an ordinary folder.
+- **`mounts`:** List the mounts that are active now.
+- **`plan`:** Say what a mount or warm-up would download; nothing is fetched.
+- **`provenance`:** Show which commit and pieces a mounted file came from, and which were verified.
+- **`receipt`:** Write down what a mount served: `av fs receipt PATH`, or check one: `av fs receipt verify FILE`.
+- **`refresh`:** Look the ref (or the source's listing) up again.
+- **`restore-point`:** Earlier states of an editable folder: a mount in overlay or checkpoint mode.
+- **`status`:** Show one mount, or all of them.
+- **`sync`:** Commit and send what a write-back mount holds, now.
+- **`unmount`:** Unmount a mount (by path, name or id).
+- **`why`:** Explain the last slow reads of a mounted file.
 
 #### `av fsck`
 
@@ -1267,6 +1374,19 @@ Quantitative research: metrics, look-ahead audits, CV splits, overfitting contro
 - **`dsr`:** Deflated Sharpe ratio of the best of N trials, and optionally the probability of backtest overfitting.
 - **`leakage`:** Audit features against labels for look-ahead; exit 15 if a feature was observed after its decision time.
 - **`metrics`:** Sharpe, Sortino, drawdown, Calmar, hit rate, turnover, information ratio and IC from a returns file.
+
+#### `av quiet`
+
+```text
+av quiet [OPTIONS] COMMAND [ARGS]...
+```
+
+Keep background work and memory use down. `auto` (the default) does it by itself for full-screen programs, low memory and battery power.
+
+- **`auto`:** Quiet by itself when something asks for it (the default).
+- **`off`:** Never quiet.
+- **`on`:** Quiet now, until `av quiet auto` or `off`, or for the time given.
+- **`status`:** Whether quiet mode is active, and why.
 
 #### `av reflog`
 
@@ -1909,6 +2029,7 @@ Show the identity the currently configured registry resolves you as.
 ## Roadmap
 
 - Evaluate whether the shared engine can be licensed more permissively, after the legal review (decides AV Lite's licence long-term).
+- AV Driver: test add-in AMD graphics cards and macOS on real hardware, and sign the Windows filter driver.
 - Shipped milestones live in the [CHANGELOG](development/CHANGELOG.md) and GitHub Releases.
 - **Enterprise surface** (SSO, SCIM, RBAC, multi-tenancy, audit chain, HA, DR, metrics) is a functional demo of the architecture, not a sold or operated product. Still missing: Terraform/OpenTofu module, a drilled Kubernetes story (the Helm chart is schema-verified only), a hosted offering, and billing.
 

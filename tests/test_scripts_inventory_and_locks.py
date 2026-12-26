@@ -36,6 +36,7 @@ def fake_tree(tmp_path, monkeypatch):
         "async def async_fn(a):\n    return a\n")
     (pkg / "cmd_x.py").write_text("def skipped():\n    pass\n")
     monkeypatch.setattr(inv, "ROOT", tmp_path)
+    monkeypatch.setattr(inv, "SOURCES", ((tmp_path / "python", inv.PACKAGES),))
     monkeypatch.setattr(inv, "INVENTORY", tmp_path / "inventory.json")
     monkeypatch.setattr(inv, "LEAN_DIR", tmp_path / "lean")
     (tmp_path / "lean").mkdir()

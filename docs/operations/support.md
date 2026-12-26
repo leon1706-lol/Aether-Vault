@@ -61,3 +61,7 @@ incident response, HA failover, DR restore, tenant provisioning, and upgrade/rol
   consistency, pending-push queue).
 - `av doctor --speed` — a read-only timing snapshot if something feels slow.
 - `docs/operations/slo.md` — what "healthy" is supposed to look like, and how it's measured today.
+
+## AV Driver problems
+
+Run `av driver doctor` and include its output and `av driver logs` in a report. See [troubleshooting](../driver/troubleshooting.md).

@@ -8,4 +8,4 @@ PY="${PYTHON:-python}"
 av prove --check-sorry
 "$PY" scripts/docs_facts.py
 "$PY" scripts/build_docs.py --check
-"$PY" -m pytest tests/test_docs_links.py tests/test_formal_inventory.py -q -p no:randomly
+"$PY" -m pytest tests/test_docs_links.py tests/test_formal_inventory.py tests/driver/kernel/test_private_stays_private.py -q -p no:randomly

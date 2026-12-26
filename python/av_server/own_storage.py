@@ -345,7 +345,7 @@ async def needed_by_refs(db, tenant_id: str) -> tuple[set, set]:
 
     trees = [TreeRow(*row) for row in (await db.execute(select(
         DBTree.tenant_id, DBTree.tree_hash, DBTree.child_tree_hash, DBTree.object_hash, DBTree.layers,
-        DBTree.chunks).where(DBTree.tenant_id == tenant_id))).all()]
+        DBTree.chunks, DBTree.blocks).where(DBTree.tenant_id == tenant_id))).all()]
     every = [(tenant_id, root) for root in (await db.execute(
         select(DBCommit.root_tree_hash).where(DBCommit.tenant_id == tenant_id))).scalars()]
     tips = [(tenant_id, root) for root in (await db.execute(select(DBCommit.root_tree_hash).join(

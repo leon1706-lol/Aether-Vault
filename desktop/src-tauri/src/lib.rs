@@ -1,6 +1,7 @@
 mod accounts;
 mod bridge;
 mod device;
+mod registry;
 mod services;
 
 use std::io::{Read, Write};
@@ -54,6 +55,61 @@ async fn check_for_update(app: AppHandle, interactive: bool) {
                 app.dialog().message(format!("Update check failed: {err}")).show(|_| {});
             }
         }
+    }
+}
+
+struct QuietItem(tauri::menu::CheckMenuItem<tauri::Wry>);
+
+struct StopItems(tauri::menu::CheckMenuItem<tauri::Wry>, tauri::menu::CheckMenuItem<tauri::Wry>);
+
+fn desktop_flag(key: &str) -> bool {
+    user_file("desktop.json").and_then(|path| read_flag(&path, key)).unwrap_or(false)
+}
+
+/// Asked once, after the app first started the registry.
+fn ask_about_stopping(app: &tauri::AppHandle) {
+    use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
+    let Some(path) = user_file("desktop.json") else { return };
+    if read_flag(&path, "asked_stop_registry").is_some() {
+        return;
+    }
+    let stop = app
+        .dialog()
+        .message("The registry keeps using memory while it runs. Should it stop when you close this app? \
+                  It is left running while other devices or jobs use it. You can change this in the Backend menu.")
+        .buttons(MessageDialogButtons::OkCancelCustom("Stop it when I close".into(), "Keep it running".into()))
+        .blocking_show();
+    write_flag(&path, "stop_registry_on_close", stop);
+    write_flag(&path, "asked_stop_registry", true);
+    if let Some(items) = app.try_state::<StopItems>() {
+        let _ = items.0.set_checked(stop);
+    }
+}
+
+/// While the app is open and unused: looks once a minute, stops after 30 quiet minutes. Ends with the app.
+fn stop_when_idle(app: tauri::AppHandle) {
+    std::thread::spawn(move || {
+        let mut unused: u64 = 0;
+        loop {
+            std::thread::sleep(Duration::from_secs(60));
+            let focused = app.get_webview_window("main").and_then(|w| w.is_focused().ok()).unwrap_or(false);
+            unused = if focused { 0 } else { unused + 60 };
+            if unused >= registry::QUIET_WHILE_OPEN
+                && desktop_flag("stop_registry_idle")
+                && registry::may_stop(registry::health().as_deref().and_then(registry::others_idle), registry::QUIET_WHILE_OPEN)
+            {
+                stop_backend();
+                unused = 0;
+            }
+        }
+    });
+}
+
+fn stop_on_close() {
+    if desktop_flag("stop_registry_on_close")
+        && registry::may_stop(registry::health().as_deref().and_then(registry::others_idle), registry::QUIET_AT_CLOSE)
+    {
+        stop_backend();
     }
 }
 
@@ -154,6 +210,26 @@ pub(crate) fn output_of(program: &str, args: &[&str]) -> Option<String> {
 }
 
 /// Reads the auto-start choice, or stores a new one.
+/// The Driver's state and the quiet setting as the files say them: reading starts no `av` process.
+fn state_files(driver_home: Option<PathBuf>, quiet: Option<PathBuf>) -> String {
+    let read = |path: Option<PathBuf>| path.and_then(|p| std::fs::read_to_string(p).ok()).unwrap_or_default();
+    format!("{}\n{}", read(driver_home.map(|home| home.join("state.json"))), read(quiet))
+}
+
+#[tauri::command]
+fn driver_state() -> String {
+    let home = std::env::var_os("AV_DRIVER_HOME").map(PathBuf::from).or_else(|| user_file("driver"));
+    state_files(home, user_file("quiet.json"))
+}
+
+/// Whether the quiet setting is "on"; "auto" shows as unticked.
+fn quiet_on(path: Option<PathBuf>) -> bool {
+    path.and_then(|p| std::fs::read_to_string(p).ok())
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
+        .map(|value| value["mode"] == "on")
+        .unwrap_or(false)
+}
+
 #[tauri::command]
 async fn backend_autostart(value: Option<bool>) -> bool {
     if let Some(enabled) = value {
@@ -219,6 +295,25 @@ fn is_web_url(url: &str) -> bool {
 }
 
 #[cfg(test)]
+mod driver_state_tests {
+    use super::{quiet_on, state_files};
+
+    #[test]
+    fn missing_files_read_as_empty_and_only_on_counts() {
+        let dir = std::env::temp_dir().join(format!("av-driver-state-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let quiet = dir.join("quiet.json");
+        assert_eq!(state_files(Some(dir.clone()), Some(quiet.clone())), "\n");
+        assert!(!quiet_on(Some(quiet.clone())) && !quiet_on(None));
+        std::fs::write(dir.join("state.json"), "{}").unwrap();
+        std::fs::write(&quiet, r#"{"mode": "on"}"#).unwrap();
+        assert_eq!(state_files(Some(dir.clone()), Some(quiet.clone())), "{}\n{\"mode\": \"on\"}");
+        assert!(quiet_on(Some(quiet)));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+}
+
+#[cfg(test)]
 mod settings_tests {
     use super::{read_flag, write_flag};
 
@@ -259,7 +354,7 @@ pub fn run() {
             services::service_status, services::service_set, backend_autostart, bridge::av_run,
             device::device_hashes, accounts::account_list, accounts::account_add, accounts::account_use,
             accounts::account_remove, accounts::account_sign_out, accounts::account_lock, accounts::account_unlock,
-            accounts::account_set_pin, accounts::account_token, open_external
+            accounts::account_set_pin, accounts::account_token, open_external, driver_state, registry::service_memory
         ])
         .setup(|app| {
             let check = MenuItemBuilder::with_id("check-update", "Check for updates").build(app)?;
@@ -275,19 +370,42 @@ pub fn run() {
             let auto = CheckMenuItemBuilder::with_id("backend-autostart", "Start backend automatically")
                 .checked(stored_autostart().unwrap_or(true))
                 .build(app)?;
-            let backend = SubmenuBuilder::new(app, "Backend").item(&start).item(&stop).separator().item(&auto).build()?;
-            app.set_menu(MenuBuilder::new(app).item(&view).item(&backend).item(&help).build()?)?;
+            let on_close = CheckMenuItemBuilder::with_id("stop-on-close", "Stop the registry when I close the app")
+                .checked(desktop_flag("stop_registry_on_close"))
+                .build(app)?;
+            let when_idle = CheckMenuItemBuilder::with_id("stop-idle", "Stop the registry after 30 minutes without use")
+                .checked(desktop_flag("stop_registry_idle"))
+                .build(app)?;
+            let backend = SubmenuBuilder::new(app, "Backend").item(&start).item(&stop).separator().item(&auto)
+                .item(&on_close).item(&when_idle).build()?;
+            app.manage(StopItems(on_close, when_idle));
+            stop_when_idle(app.handle().clone());
+            let quiet = CheckMenuItemBuilder::with_id("quiet", "Quiet mode").checked(quiet_on(user_file("quiet.json"))).build(app)?;
+            let driver = SubmenuBuilder::new(app, "Driver").item(&quiet).build()?;
+            app.set_menu(MenuBuilder::new(app).item(&view).item(&backend).item(&driver).item(&help).build()?)?;
+            app.manage(QuietItem(quiet));
+            #[cfg(any(windows, target_os = "macos"))]
+            {
+                let choice = CheckMenuItemBuilder::with_id("quiet", "Quiet mode").checked(quiet_on(user_file("quiet.json"))).build(app)?;
+                let tray = tauri::menu::MenuBuilder::new(app).item(&choice).build()?;
+                let mut icon = tauri::tray::TrayIconBuilder::new().menu(&tray).tooltip("Aether-Vault");
+                if let Some(image) = app.default_window_icon() {
+                    icon = icon.icon(image.clone());
+                }
+                icon.build(app)?;
+            }
             app.manage(auto);
             app.manage(AutoUpdateItem(automatic));
             let handle = app.handle().clone();
             tauri::async_runtime::spawn(async move { check_for_update(handle, false).await });
             // Off the main thread: asking `av` for the edition starts a process.
             let choice = app.state::<tauri::menu::CheckMenuItem<tauri::Wry>>().inner().clone();
+            let handle_for_question = app.handle().clone();
             std::thread::spawn(move || {
                 let enabled = autostart_enabled();
                 let _ = choice.set_checked(enabled);
-                if enabled {
-                    start_backend();
+                if enabled && start_backend() {
+                    ask_about_stopping(&handle_for_question);
                 }
             });
             Ok(())
@@ -307,6 +425,24 @@ pub fn run() {
                 "auto-update" => {
                     if let (Some(item), Some(path)) = (handle.try_state::<AutoUpdateItem>(), user_file("config.json")) {
                         write_flag(&path, "auto_update", item.0.is_checked().unwrap_or(false));
+                    }
+                }
+                "quiet" => {
+                    // Two items share the id (menu and tray): the file says what it was, so a click turns it over.
+                    let on = !quiet_on(user_file("quiet.json"));
+                    if let Some(item) = handle.try_state::<QuietItem>() {
+                        let _ = item.0.set_checked(on);
+                    }
+                    std::thread::spawn(move || {
+                        let argv = ["quiet".to_string(), if on { "on" } else { "auto" }.to_string()];
+                        bridge::run("av", &argv, None, &std::collections::BTreeMap::new());
+                    });
+                }
+                "stop-on-close" | "stop-idle" => {
+                    if let (Some(items), Some(path)) = (handle.try_state::<StopItems>(), user_file("desktop.json")) {
+                        write_flag(&path, "stop_registry_on_close", items.0.is_checked().unwrap_or(false));
+                        write_flag(&path, "stop_registry_idle", items.1.is_checked().unwrap_or(false));
+                        write_flag(&path, "asked_stop_registry", true);
                     }
                 }
                 "backend-start" => {
@@ -330,6 +466,11 @@ pub fn run() {
                 _ => {}
             }
         })
-        .run(tauri::generate_context!())
-        .expect("error while running Aether-Vault");
+        .build(tauri::generate_context!())
+        .expect("error while running Aether-Vault")
+        .run(|_app, event| {
+            if let tauri::RunEvent::Exit = event {
+                stop_on_close();
+            }
+        });
 }

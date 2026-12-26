@@ -11,13 +11,14 @@ on:
       - "python/av_cli/**"
       - "python/av_server/refnames.py"
       - "src/**"
+      - "packaging/aether-vault-driver/native/src/**"
       - "requirements/fuzz.txt"
       - ".github/workflows/fuzz.yml"
   pull_request:
     paths:
       - "fuzz/**"
   schedule:
-    - cron: "23 4 * * 0"
+    - cron: "23 4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -34,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [audit_export_verify, avattributes, avignore, casobj_verify, commit_json, daemon_frame, env_file, gitignore, handoff_avh, json_envelope, pointer, policy_pack, ref_name, rev_parse, safetensors_header, scim_filter, sweep_spec, rel_path, objcodec_decode, tree_validate, read_object]
+        target: [audit_export_verify, avattributes, avignore, casobj_verify, commit_json, daemon_frame, env_file, gitignore, handoff_avh, json_envelope, pointer, policy_pack, ref_name, rev_parse, safetensors_header, scim_filter, sweep_spec, rel_path, objcodec_decode, tree_validate, read_object, peer_message, source_listing, av_address, overlay_journal, safetensors_view, archive_index, job_bundle, access_rules, volume_attributes]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -47,7 +48,7 @@ jobs:
       - name: Install Atheris and the targets' dependencies
         run: |
           python -m pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt -r requirements/ci/fuzz.txt
-          python -m pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          python -m pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Fuzz ${{ matrix.target }} for two minutes
         run: python fuzz/run_fuzz.py "${{ matrix.target }}" -max_total_time=120 -timeout=10 -rss_limit_mb=2048
@@ -75,6 +76,7 @@ jobs:
           - { target: http, sources: "src/net_http.cpp" }
           - { target: inflate, sources: "" }
           - { target: relpath, sources: "src/materialize.cpp" }
+          - { target: readplan, sources: "" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

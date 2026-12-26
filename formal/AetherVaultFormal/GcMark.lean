@@ -3,7 +3,7 @@ import Mathlib.Data.List.Basic
 /-!
 # `gc_mark._mark_from_root` / `mark_alive`: everything reachable from a root tree is kept
 
-A tree is a list of rows; a row may point at a child tree and holds an object hash, layer hashes and chunk hashes. The
+A tree is a list of rows; a row may point at a child tree and holds an object hash, layer hashes, chunk hashes and checksum-list hashes. The
 walk is depth-first with a visited list; `Reach` is the mathematical reachability it is meant to compute. Soundness (nothing
 unreachable is marked) is proved for the walk; completeness is shown on the specification and checked on random forests,
 cycles included, by the differential test.
@@ -16,10 +16,11 @@ structure Row where
   object : Option Nat
   layers : List Nat
   chunks : List Nat
+  blocks : List Nat := []  -- the entry's and its layers' checksum-list objects
 
 variable (tm : Nat → List Row)
 
-def rowHashes (r : Row) : List Nat := r.object.toList ++ r.layers ++ r.chunks
+def rowHashes (r : Row) : List Nat := r.object.toList ++ r.layers ++ r.chunks ++ r.blocks
 
 def rowsAlive (t : Nat) : List Nat := (tm t).flatMap rowHashes
 

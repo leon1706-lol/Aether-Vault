@@ -264,3 +264,29 @@ details[open]>summary::after{transform:rotate(45deg);color:var(--accent)}
 .tagline{font:500 11px var(--font-mono);letter-spacing:.22em;text-transform:uppercase}
 .lockup{display:flex;flex-direction:column;gap:2px;line-height:1.15}
 .slogan{font:500 8.5px var(--font-mono);letter-spacing:.17em;text-transform:uppercase;color:var(--muted-fg);white-space:nowrap}
+.menu{position:relative;border:0;padding:0}.menu summary{cursor:pointer;list-style:none;font-weight:400;gap:.3rem}.menu summary::after{content:"▾";color:inherit}.menu[open]>summary::after{transform:none;color:inherit}.menu summary:hover{color:var(--fg)}
+h2+.art,h2+.scroll{margin-top:2.5rem}
+.menu>div{position:absolute;top:2rem;left:0;z-index:60;display:grid;width:19rem;padding:.4rem;border:1px solid var(--border);border-radius:1rem;background:var(--bg)}
+.nav .menu>div a{display:block;padding:.55rem .7rem;border-radius:.6rem;color:var(--fg)}.nav .menu>div a:hover{background:var(--card)}
+.menu small{display:block;color:var(--muted-fg)}.menu em{margin-left:.4rem;font-style:normal;font-size:11px;color:var(--accent)}
+@media(max-width:900px){.menu>div{position:static;width:auto;border:0;padding:0 0 0 .8rem}}
+
+/* product pages: a calm headline block, centred section titles, room between parts */
+.page-hero{padding:11rem 0 0}
+.page-hero p.lead{margin-bottom:0}
+.page-hero+section{padding-top:clamp(5rem,8vw,7rem)}
+.pricing section{padding:clamp(4rem,7vw,6rem) 0}
+.pricing .page-hero{padding:11rem 0 0}
+.pricing h2,.pricing section:not(.page-hero) .eyebrow{text-align:center}
+.pricing h2+.muted{margin-left:auto;margin-right:auto;text-align:center}
+.pricing .switch,.pricing .filters{justify-content:center}
+.pricing .plans{margin-top:2.5rem;gap:1.25rem}
+.pricing .plan,.pricing .plans .card{border:1px solid var(--border);border-radius:1.25rem;padding:2rem;background:var(--card);transition:border-color .3s,transform .25s cubic-bezier(.22,1,.36,1),box-shadow .3s}
+.pricing .plan:hover,.pricing .plans .card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 45%,var(--border));box-shadow:0 24px 48px -32px rgba(0,0,0,.6)}
+.pricing .plan.highlight{border-color:var(--accent)}
+.pricing .calc{padding:2rem;border:1px solid var(--border);border-radius:1.25rem;background:var(--card)}
+.pricing .calc input,.pricing .calc select{background:var(--bg)}
+@media(prefers-reduced-motion:reduce){.pricing .plan:hover,.pricing .plans .card:hover{transform:none}}
+.product section:not(.page-hero){padding:clamp(3rem,6vw,4.5rem) 0}
+.product .feature{padding:3.5rem 0}
+.product .feature+.grid{margin-top:2rem}

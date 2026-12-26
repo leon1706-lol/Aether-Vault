@@ -15,7 +15,8 @@ def project_version() -> str:
                 return line[len("Version: "):].strip()
     from setuptools_scm import get_version
 
-    return get_version(root="../..", relative_to=__file__, fallback_version="0.0.0.dev0")
+    return get_version(root="../..", relative_to=__file__, fallback_version="0.0.0.dev0",
+                       git_describe_command=["git", "describe", "--dirty", "--tags", "--long", "--match", "v[0-9]*"])
 
 
 def requirements(version: str) -> tuple[list[str], dict[str, list[str]]]:
@@ -24,7 +25,8 @@ def requirements(version: str) -> tuple[list[str], dict[str, list[str]]]:
     for name, items in spec["extras"].items():
         extras[name] = [dep for item in items for dep in (spec["extras"][item[1:]] if item.startswith("@") else [item])]
     extras["all"] = sorted({dep for items in extras.values() for dep in items})
-    return [f"aether-vault-lite=={version}", *spec["main"]], extras
+    extras["driver"] = []  # AV Main already installs AV Driver; the extra only keeps `aether-vault[driver]` valid
+    return [f"aether-vault-lite=={version}", "aether-vault-driver>=1,<2", *spec["main"]], extras
 
 
 if __name__ == "__main__":

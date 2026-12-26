@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "driver-provenance-1.0",
+  "title": "Where the bytes of a mounted file came from",
+  "description": "A piece is `verified` only when the whole piece was read through the verifying cache of this mount. Asking reads nothing.",
+  "type": "object",
+  "required": ["schema", "file", "commit", "verified", "pieces"],
+  "properties": {
+    "schema": {"const": "driver-provenance-1.0"},
+    "file": {"type": "string"},
+    "commit": {"type": "string"},
+    "object": {"type": "string"},
+    "size": {"type": "integer"},
+    "verified": {"type": "boolean"},
+    "changed": {"type": "boolean", "description": "Written in an overlay: these bytes are not part of the commit."},
+    "pieces": {"type": "array", "items": {
+      "type": "object",
+      "required": ["name", "digest", "offset", "size", "state", "verified_at"],
+      "properties": {
+        "name": {"type": "string"},
+        "digest": {"type": "string"},
+        "offset": {"type": "integer"},
+        "size": {"type": "integer"},
+        "state": {"enum": ["verified", "partly verified", "not read yet"]},
+        "verified_at": {"type": ["string", "null"]}
+      }
+    }}
+  }
+}

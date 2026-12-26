@@ -223,13 +223,13 @@ def test_list_commands_matches_full_expected_surface_without_importing_anything(
         "import-lightning", "import-mlflow", "import-pytorch", "import-transformers",
         "improver", "incident", "init", "inspect", "lessons", "lineage", "list-meta", "list-users",
         "log", "login", "logout", "ls-files", "ls-tree", "math", "merge", "migrate", "physics", "plan", "policy", "promote", "prove", "pull", "push", "quant",
-        "reflog", "registry", "remote", "remove-user", "replay", "replay-actions", "repro", "reset", "restore", "revert", "review", "rm", "role", "run",
+        "quiet", "reflog", "registry", "remote", "remove-user", "replay", "replay-actions", "repro", "reset", "restore", "revert", "review", "rm", "role", "run",
         "sandbox", "scheduler", "scim", "search", "secrets", "show", "stash", "status", "strategy", "switch",
         "support-bundle", "sweep", "tag", "task", "tenant", "test", "token", "tools", "units", "unstage", "update",
         "user", "verify", "watch", "webhooks", "webui", "whoami",
         "account", "alerts", "ask", "billing", "cloud", "comment", "compliance", "device", "license", "owner", "page",
         "project", "stats", "storage", "support", "trash", "trial",
-        "capabilities", "edition", "fsck", "upgrade",
+        "capabilities", "driver", "edition", "fs", "fsck", "upgrade",
     ])
     result = _run(
         "import sys\n"

@@ -694,7 +694,7 @@ def verify_hardware(*, cpu_only: bool = False, quick: bool = False, torch_module
             loss = layer(x).float().pow(2).mean()
         loss.backward()
         finite = bool(torch.isfinite(layer.weight.grad).all())
-        checks.append(_result("bf16 autocast", "ok" if finite else "fail", f"loss {float(loss):.4f}"))
+        checks.append(_result("bf16 autocast", "ok" if finite else "fail", f"loss {loss.item():.4f}"))
     except Exception as error:  # a driver/arch fault surfaces as a RuntimeError of several kinds
         checks.append(_result("bf16 autocast", "fail", str(error)[:160]))
     return checks

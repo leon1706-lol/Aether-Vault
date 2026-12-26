@@ -1,0 +1,62 @@
+<main class="product">
+<section class="hero page-hero"><div class="wrap">
+  <p class="eyebrow reveal">AV Main · the full platform</p>
+  <h1 class="reveal">Everything a team runs on.</h1>
+  <p class="lead reveal">The registry server, research tools, policies and administration around the same repository AV Lite creates.</p>
+</div></section>
+
+<section id="deeper"><div class="wrap">
+  <p class="eyebrow">Registry</p><h2 class="reveal">One home for every project.</h2>
+  <p class="muted">A self-hosted engine that holds many independent projects, their history and their runs.</p>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">01 · Server</p><h3>Run it yourself.</h3><p class="muted">PostgreSQL keeps the trees, RedisBloom answers what already exists, and one Docker image starts it.</p>
+    <ul><li>Push and pull only what changed</li><li>Work queues offline and is sent later</li><li>Signed webhooks and a resumable event stream</li></ul></div>
+    <div class="art" data-title="registry"><b>$ av backend start</b><br><b>$ av remote add origin http://localhost:8000</b><br><b>$ av push</b></div></div>
+</div></section>
+
+<section id="research"><div class="wrap">
+  <p class="eyebrow">Research heads</p><h2 class="reveal">Tools that know your field.</h2>
+  <p class="muted">Four domains with their own commands. Results can be recorded with the commit they came from.</p>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">02 · Aerospace</p><h3><code>av aero</code></h3><p class="muted">Atmosphere, dimensionless numbers and an index of simulation cases.</p>
+    <ul><li>Standard atmosphere at any altitude</li><li>Reynolds, Mach and Knudsen numbers</li><li>Solver runs indexed with their convergence</li></ul></div>
+    <div class="art" data-title="aero"><b>$ av aero isa 11000</b><br><b>$ av aero nondim --velocity 68 --length 1.2 --altitude 3000</b><br><b>$ av aero sim cases/wing --commit</b></div></div>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">03 · Physics</p><h3><code>av physics</code></h3><p class="muted">Check surrogate models and simulations against reference data.</p>
+    <ul><li>Field errors with tolerances</li><li>Calibration of uncertainty</li><li>Conservation and boundary checks from a spec</li></ul></div>
+    <div class="art" data-title="physics"><b>$ av physics validate --pred pred.npz --ref truth.npz --strict</b><br><b>$ av physics uq --samples samples.npz --truth truth.npz</b><br><b>$ av physics check arrays.npz --spec checks.yaml</b></div></div>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">04 · Mathematics</p><h3><code>av math</code></h3><p class="muted">Formal proofs and symbolic checks beside the code they belong to.</p>
+    <ul><li>Build and compare Lean proofs</li><li>Test whether two expressions are equal</li><li>State assumptions and numeric samples</li></ul></div>
+    <div class="art" data-title="math"><b>$ av math lean formal/ --build</b><br><b>$ av math sympy "(x+1)**2" "x**2+2*x+1" --symbols x</b></div></div>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">05 · Quant</p><h3><code>av quant</code></h3><p class="muted">The checks a backtest should pass before anyone believes it.</p>
+    <ul><li>Returns, drawdown and risk metrics</li><li>Purged and walk-forward cross-validation</li><li>Deflated Sharpe ratio and leakage detection</li></ul></div>
+    <div class="art" data-title="quant"><b>$ av quant metrics returns.csv --freq daily</b><br><b>$ av quant dsr --sweep lookbacks</b><br><b>$ av quant leakage --features x.parquet --labels y.parquet</b></div></div>
+</div></section>
+
+<section id="tools"><div class="wrap">
+  <p class="eyebrow">Across domains</p><h2 class="reveal">Useful whatever you build.</h2>
+  <div class="grid" data-stagger>
+    <div class="card"><h4>Look inside files</h4><p>Arrays, shapes and statistics without loading a framework. <code>av inspect</code></p></div>
+    <div class="card"><h4>Sweeps and comparison</h4><p>Define a grid, then compare runs and commits side by side. <code>av sweep</code> <code>av compare</code></p></div>
+    <div class="card"><h4>Cards and reproduction</h4><p>Model and data cards from a commit, and a check that a result repeats. <code>av card</code> <code>av repro</code></p></div>
+    <div class="card"><h4>Units</h4><p>Convert and check units before they cost a run. <code>av units</code></p></div>
+  </div>
+  <p><a class="btn" href="docs/guide/research-toolkit/">The research toolkit</a></p>
+</div></section>
+
+<section id="control"><div class="wrap">
+  <p class="eyebrow">Control</p><h2 class="reveal">Decide what gets promoted.</h2>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">06 · Policies</p><h3>Gates that hold.</h3><p class="muted">The server decides whether a candidate may move into a branch, by metric, signature and review.</p>
+    <ul><li>Metric gates against a baseline</li><li>Reviewers approve or reject</li><li>Budgets and a freeze switch for autonomous runs</li></ul></div>
+    <div class="art" data-title="policy"><b>$ av policy set main val_loss "&lt;" --baseline-ref "main~1"</b><br><b>$ av promote cand-9 --into main</b></div></div>
+  <div class="grid" data-stagger>
+    <div class="card"><h4>Tenants</h4><p>Separate teams on one server, with their own limits. <code>av tenant</code></p></div>
+    <div class="card"><h4>Sign-in and roles</h4><p>SSO, SCIM, roles and scoped tokens. <code>av login</code></p></div>
+    <div class="card"><h4>Audit and evidence</h4><p>A hash-chained log and a signed evidence pack. <code>av compliance export</code></p></div>
+    <div class="card"><h4>Backup and restore</h4><p>Create, verify and restore backups of the registry. <code>av admin backup</code></p></div>
+  </div>
+  <p><a class="btn" href="docs/operations/enterprise-operator-guide/">Operator guide</a> <a class="btn" href="pricing.html">Plans</a></p>
+</div></section>
+
+<section id="install"><div class="wrap narrow">
+  <p class="eyebrow">Install</p><h2 class="reveal">One command.</h2>
+  <div class="art" data-title="install"><b>$ pip install aether-vault</b><br><span>AV Lite, AV Main and AV Driver</span></div>
+</div></section>
+</main>

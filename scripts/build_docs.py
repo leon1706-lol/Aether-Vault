@@ -117,9 +117,9 @@ def edition_line(words: list[str]) -> str:
     from av_cli import editions
 
     name = words[0]
-    if not editions.is_lite_command(*words[:2]):
+    if not editions.is_lite_command(*words[:2]) or (len(words) > 2 and words[2] in editions.MAIN_SUBCOMMANDS.get(" ".join(words[:2]), ())):
         return "Edition: AV Main"
-    extra = sorted(editions.MAIN_SUBCOMMANDS.get(name, ())) if len(words) == 1 else []
+    extra = sorted(editions.MAIN_SUBCOMMANDS.get(" ".join(words), ()))
     extra += list(editions.MAIN_OPTIONS.get(name, ())) if len(words) == 1 else []
     return "Edition: AV Lite" + (f" (needs AV Main: {', '.join(extra)})" if extra else "")
 
@@ -153,7 +153,9 @@ def editions_page() -> str:
             + "\n## Exit codes of the editions\n\n| Exit code | Error code | When |\n|---|---|---|\n"
             "| 25 | `format_unsupported` | The repository was written by a newer av |\n"
             "| 26 | `integrity_failed` | Stored or received data does not match its hash |\n"
-            "| 27 | `edition_required` | The command needs AV Main |\n")
+            "| 27 | `edition_required` | The command needs AV Main |\n"
+            "| 28 | `driver_required` | AV Driver or one of its parts is missing, off or switched off |\n"
+            "| 29 | `mount_failed` | A mount could not be made or kept |\n")
 
 
 SDK_PAGE = DOCS / "agents" / "sdk.md"
@@ -222,8 +224,24 @@ def http_page() -> str:
     return "".join(lines)
 
 
+def _api(path: str, *members: str) -> str:
+    listed = "".join(f"        - {name}\n" for name in members)
+    return f"\n::: {path}\n    options:\n      show_root_heading: true\n" + (f"      members:\n{listed}" if members else "")
+
+
+DRIVER_SDK = (
+    "\n## AV Driver\n\nMounts, cache and `av://` addresses from Python: `pip install \"aether-vault-lite[driver]\"`, then "
+    "`av driver enable`. Programs in other languages use the C ABI (`packaging/aether-vault-driver/native/include/av_driver.h`, "
+    "`av_driver.hpp`).\n"
+    + _api("av_driver", "Driver", "Mount", "Overlay", "Limits", "Workload", "MountInfo", "CacheStats", "DriverError")
+    + _api("av_driver.data.dataset", "open_dataset", "Files", "Shards")
+    + _api("av_driver.integrations.fsspec", "AvFileSystem")
+    + _api("av_driver.integrations.torch", "AvDataset", "AvIterableDataset")
+    + _api("av_driver.integrations.tensorflow", "tf_dataset"))
+
+
 def sdk_page() -> str:
-    return BANNER + "# Python SDK\n\n::: av_sdk\n    options:\n      members:\n        - Repo\n        - SDKError\n"
+    return (BANNER + "# Python SDK\n\n::: av_sdk\n    options:\n      members:\n        - Repo\n        - SDKError\n" + DRIVER_SDK)
 
 
 def plugins_page() -> str:

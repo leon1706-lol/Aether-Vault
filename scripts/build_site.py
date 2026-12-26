@@ -237,6 +237,11 @@ def plan_button(plan_id: str, paid: bool, config: dict) -> str:
     return buttons
 
 
+def amount(cents: int) -> str:
+    """The large price of a card; the page shows it with VAT to a private buyer and without to a company."""
+    return f'<span data-amount="{cents}">{money(cents)}</span>'
+
+
 def render_plan(plan_id: str, catalog: dict, config: dict, rate: int) -> str:
     plan, order = catalog["plans"][plan_id], catalog["order"]
     cents = plan["per_user"] or plan["base"]
@@ -244,11 +249,11 @@ def render_plan(plan_id: str, catalog: dict, config: dict, rate: int) -> str:
     if not cents:
         price, note = "Free", "self-hosted, on your own machines"
     else:
-        price = ("from " if plan_id == "enterprise_plus" else "") + money(cents)
+        price = ("from " if plan_id == "enterprise_plus" else "") + amount(cents)
         if plan["per_user"] and plan["base"]:
             note = (f"a month for {plan['included_users']} users, then {money(plan['per_user'])} per user · "
                     + price_line(plan["base"], rate, country))
-            price = money(plan["base"])
+            price = amount(plan["base"])
         else:
             unit = "per user a month, up to " + str(plan["max_users"]) + " users" if plan["per_user"] else "a month"
             note = f"{unit} · " + price_line(cents, rate, country)
@@ -317,6 +322,12 @@ def fill_legal(text: str, legal: dict) -> tuple[str, list[str]]:
 
 DESCRIPTION = ("Content-addressed version control for model checkpoints, datasets and training runs. "
                "Start local with AV Lite, grow into AV Main. Works offline.")
+DRIVER_DESCRIPTION = ("AV Driver: open any version of your Aether Vault data as a folder, read only what you need, verified. "
+                      "An optional part of AV Lite and AV Main.")
+MAIN_DESCRIPTION = ("AV Main: the registry server, research tools, policies and administration around your Aether Vault "
+                    "repositories.")
+INTEGRATIONS_DESCRIPTION = ("Aether Vault with PyTorch Lightning, Transformers, MLflow, containers, Kubernetes, own storage and "
+                            "single sign-on.")
 LITE_DESCRIPTION = ("AV Lite: local-first artifact version control for ML. No server, no account, same repository "
                     "format as AV Main.")
 
@@ -336,8 +347,6 @@ _OS_BUILDS = {
     "Linux": (("AppImage", "Aether-Vault_amd64.AppImage"), (".deb", "Aether-Vault_amd64.deb"),
               (".rpm", "Aether-Vault.x86_64.rpm")),
 }
-_ARROW = ('<svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-          'stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>')
 def copy_button(command: str, label: str = "", primary: bool = False) -> str:
     text = html.escape(command)
     return (f'<a class="btn{" primary" if primary else ""}" href="#" data-copy="{text}">'
@@ -352,6 +361,7 @@ def install_cards() -> str:
         f'{copy_button(o["command"], primary=o["recommended"])}<p class="muted">{html.escape(o["note"])}</p></div>'
         for o in INSTALL["options"])
     return (f'<div class="dl install" data-stagger>{cards}</div>'
+            f'{addon_cards()}'
             f'<p class="muted">Python 3.10 to 3.14 on Windows, macOS and Linux. {html.escape(INSTALL["switchNote"])}</p>'
             f'<details><summary>Upgrading from 1.13 or older?</summary><p class="answer">'
             f'{html.escape(INSTALL["upgradeNote"])}</p></details>')
@@ -373,15 +383,8 @@ _DOCKER = ('<div class="codebar"><code>docker pull ghcr.io/leon1706-lol/aether-v
            "<code>docker pull 12leon/aether-vault-engine:latest</code></div>")
 
 
-def download_parts(live: bool) -> tuple[str, str]:
-    """(hero buttons, download section). `live` only decides whether desktop installers are offered."""
-    lite = INSTALL["options"][0]
-    everything = '<a href="#download">All install options</a>'
-    links = "".join(
-        f'    <a class="btn primary" data-os-dl="{name}"{"" if name == "Windows" else " hidden"} '
-        f'href="{DOWNLOAD}{builds[0][1]}">Download for {name} {_ARROW}</a>\n'
-        for name, builds in _OS_BUILDS.items()) if live else ""
-    hero = f"{links}    {copy_button(lite['command'], lite['label'], primary=not live)}\n    {everything}"
+def download_section(live: bool) -> str:
+    """The one place to install from. `live` only decides whether desktop installers are offered."""
     desktop = (desktop_columns() + _USES_CLI + _UNSIGNED) if live else \
         '<p class="muted">Desktop installers are not published yet.</p>'
     body = ('<p class="eyebrow">Install</p><h2 class="reveal">'
@@ -390,7 +393,7 @@ def download_parts(live: bool) -> tuple[str, str]:
             + "<h3>2. Optional: the desktop app</h3>" + desktop
             + "<h3>3. Optional, AV Main: run your own registry</h3>" + _DOCKER
             + '<p class="muted">The registry is part of AV Main.</p>')
-    return hero, f'<section id="download"><div class="wrap">\n  {body}\n</div></section>'
+    return f'<section id="download"><div class="wrap">\n  {body}\n</div></section>'
 
 
 def edition_table() -> str:
@@ -398,6 +401,19 @@ def edition_table() -> str:
                    for name, lite, main in editions.EDITION_TABLE)
     return ('<div class="scroll"><table class="bench editions"><thead><tr><th></th><th scope=col>AV Lite</th>'
             f'<th scope=col>AV Main</th></tr></thead><tbody>{body}</tbody></table></div>')
+
+
+def driver_table() -> str:
+    body = "".join(f"<tr><th scope=row>{html.escape(name)}</th><td>{lite}</td><td>{main}</td><td>{driver}</td></tr>"
+                   for name, lite, main, driver in editions.DRIVER_TABLE)
+    return ('<div class="scroll"><table class="bench driver"><thead><tr><th></th><th scope=col>AV Lite</th>'
+            f'<th scope=col>AV Main</th><th scope=col>With AV Driver</th></tr></thead><tbody>{body}</tbody></table></div>')
+
+
+def addon_cards() -> str:
+    """Optional parts on top of an edition."""
+    return "".join(f'<p>{copy_button(o["command"])} <span class="muted">{html.escape(o["label"])}: '
+                   f'{html.escape(o["note"])}</span></p>' for o in INSTALL["addons"])
 
 
 def page(template: str, **values: str) -> str:
@@ -434,7 +450,6 @@ def build(out: Path, root: Path = ROOT, version: str | None = None) -> list[str]
     waitlist = html.escape(config["waitlist_url"])
     common["waitlist_link"] = "" if live else f'<a href="{waitlist}">Waitlist</a>'
     common["waitlist_button"] = "" if live else f' <a class="btn primary" href="{waitlist}">Join the cloud waitlist</a>'
-    hero, download_section = download_parts(config["downloads_live"])
     cloud_answer = ("Yes. Cloud sync is off until you switch it on with <code>av cloud on</code>." if live else
                     f'Not yet. It is built and will open later; <a href="{html.escape(config["waitlist_url"])}">join '
                     "the waitlist</a>. Self-hosting works today.")
@@ -446,16 +461,21 @@ def build(out: Path, root: Path = ROOT, version: str | None = None) -> list[str]
     pages = {
         "index.html": wrap("index", "Aether-Vault — version control for ML artifacts", page(
             read(templates / "index.html"), hashing=figures.get("hashing", "—"), storage=figures.get("storage", "—"),
-            clone=figures.get("clone", "—"), bench=render_bench(rows), hero_actions=hero,
-            download_section=download_section, trial_note=trial_note(catalog), cloud_answer=cloud_answer, **common)),
+            clone=figures.get("clone", "—"), bench=render_bench(rows),
+            download_section=download_section(config["downloads_live"]), trial_note=trial_note(catalog), cloud_answer=cloud_answer, **common)),
         "lite.html": wrap("lite", "AV Lite — Aether-Vault", page(
-            read(templates / "lite.html"), edition_table=edition_table(),
+            read(templates / "lite.html"), edition_table=edition_table(), driver_table=driver_table(),
             lite_command=copy_button(INSTALL["options"][0]["command"], primary=True),
             main_only=str(len(editions.MAIN_COMMANDS)), **common), LITE_DESCRIPTION),
+        "main.html": wrap("main", "AV Main — Aether-Vault", read(templates / "main.html"), MAIN_DESCRIPTION),
+        "integrations.html": wrap("integrations", "Integrations — Aether-Vault", read(templates / "integrations.html"),
+                                  INTEGRATIONS_DESCRIPTION),
+        "driver.html": wrap("driver", "AV Driver — Aether-Vault", page(
+            read(templates / "driver.html"), driver_table=driver_table(), **common), DRIVER_DESCRIPTION),
         "pricing.html": wrap("pricing", "Pricing — Aether-Vault", page(
             read(templates / "pricing.html"), status_note=status_note, trial_note=trial_note(catalog),
             overage=money(catalog["plans"]["pro"]["overage_cents_per_gb"]), edition_table=edition_table(),
-            compare=render_compare(catalog), programs=render_programs(catalog), services=render_services(catalog),
+            compare=render_compare(catalog), driver_table=driver_table(), programs=render_programs(catalog), services=render_services(catalog),
             plans_json=json.dumps({"plans": catalog["plans"], "vat": {
                 "name": config["vat_example"]["name"], "basis_points": rate}}).replace("<", "\\u003c"),
             **{group: "".join(render_plan(i, catalog, config, rate) for i in ids) for group, ids in GROUPS.items()},

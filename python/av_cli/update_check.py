@@ -14,6 +14,7 @@ import sys
 import time
 from collections.abc import Iterator
 from dataclasses import dataclass
+from pathlib import Path
 
 import click
 
@@ -29,7 +30,7 @@ except ImportError:
     )
 
 from . import __version__, editions
-from . import fsutil
+from . import fsutil, sysres
 from .fsutil import USER_CONFIG_DIR, atomic_write_json
 
 
@@ -201,6 +202,69 @@ def _editable_install() -> bool:
 
 
 PIP_TIMEOUT_SECONDS = 1800
+DRIVER_PACKAGE = "aether-vault-driver"
+_UPGRADE_PACKAGES = ("aether-vault", "aether-vault-lite", DRIVER_PACKAGE)
+
+
+def _installed_version(name: str) -> str | None:
+    from importlib import metadata
+
+    try:
+        return metadata.version(name)
+    except metadata.PackageNotFoundError:
+        return None
+
+
+def _process_running(pid: int) -> bool:
+    if os.name == "nt":  # pragma: no cover - the combined run is on Linux; the Windows job runs this file's tests
+        import ctypes
+
+        handle = sysres._win_open_process(pid)
+        if handle is None:
+            return False
+        code = ctypes.c_ulong()
+        ctypes.windll.kernel32.GetExitCodeProcess(ctypes.c_void_p(handle), ctypes.byref(code))
+        sysres._win_close_handle(handle)
+        return code.value == 259  # STILL_ACTIVE
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:  # pragma: no cover - a live process of another user; a runtime is always the user's own
+        return True
+    return True
+
+
+def _driver_mounts() -> int:
+    """How many mounts the AV Driver has open, read from its own file so that nothing of the Driver is imported. A
+    record a reboot or crash left behind, whose runtime is gone, does not count."""
+    home = os.environ.get("AV_DRIVER_HOME")
+    path = (Path(home) if home else Path.home() / ".aether-vault" / "driver") / "mounts.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return 0
+    mounts = data.get("mounts") if isinstance(data, dict) else None
+    if not isinstance(mounts, list):
+        return 0
+    owners = [record.get("runtime") if isinstance(record, dict) else None for record in mounts]
+    return sum(1 for pid in owners if not isinstance(pid, int) or pid <= 0 or _process_running(pid))
+
+
+def _stop_driver_runtime(directory: str) -> None:
+    """Windows locks the modules a running process has loaded, so the runtime goes first."""
+    try:
+        subprocess.run([sys.executable, "-m", "av_cli.main", "driver", "stop"], cwd=directory, timeout=60,
+                       capture_output=True, check=False)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+def _pip(args: list[str], directory: str) -> int | None:
+    try:
+        return subprocess.run([sys.executable, "-m", "pip", "install", *args], cwd=directory, timeout=PIP_TIMEOUT_SECONDS).returncode
+    except subprocess.TimeoutExpired:
+        return None
 
 
 def maybe_auto_update() -> bool:
@@ -227,21 +291,32 @@ def maybe_auto_update() -> bool:
     if result is None or not result.is_outdated:
         return False
 
-    click.secho(f"Auto-updating {package_name()} {result.current} -> {result.latest}...", fg="cyan")
+    before = {name: _installed_version(name) for name in _UPGRADE_PACKAGES}
+    driver_there = before[DRIVER_PACKAGE] is not None
+    if driver_there and _driver_mounts():
+        click.echo("Auto-update skipped: AV Driver has a folder mounted. Unmount it (av fs unmount) and it updates next time.")
+        return False
+
+    names = [package_name()] + ([DRIVER_PACKAGE] if driver_there else [])
+    click.secho(f"Auto-updating {' and '.join(names)} {result.current} -> {result.latest}...", fg="cyan")
     with tempfile.TemporaryDirectory() as clean:  # `python -m` would import a `pip.py` from the current directory
-        try:
-            proc = subprocess.run([sys.executable, "-m", "pip", "install", "--upgrade", package_name()], cwd=clean,
-                                  timeout=PIP_TIMEOUT_SECONDS)
-        except subprocess.TimeoutExpired:
+        if driver_there:
+            _stop_driver_runtime(clean)
+        code = _pip(["--upgrade", *names], clean)
+        if code is None:
             click.secho(f"Auto-update to {result.latest} stopped: pip ran longer than "
                         f"{PIP_TIMEOUT_SECONDS // 60} minutes.", fg="yellow")
             return False
-    if proc.returncode == 0:
-        click.secho(f"Updated to {result.latest}.", fg="green")
-        return True
+        if code == 0:
+            click.secho(f"Updated to {result.latest}.", fg="green")
+            return True
+        # The packages are versioned together; a half-finished upgrade must not leave a mix behind.
+        back = [f"{name}=={old}" for name, old in before.items() if old and _installed_version(name) != old]
+        if back and _pip(back, clean) == 0:
+            click.secho("The earlier versions were put back.", fg="yellow")
 
     click.secho(
-        f"Auto-update to {result.latest} failed (pip exited {proc.returncode}) — "
+        f"Auto-update to {result.latest} failed (pip exited {code}) — "
         "run `av update` manually to see why.",
         fg="yellow",
     )

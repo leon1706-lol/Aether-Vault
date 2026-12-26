@@ -211,7 +211,7 @@ def _copy_site(root, **config):
 def test_prices_come_from_the_plan_file(tmp_path):
     site.build(tmp_path, version="v1")
     text = (tmp_path / "pricing.html").read_text(encoding="utf-8")
-    for expected in ("€8 plus VAT · €9.52 incl. 19% VAT (Germany)", "€15", "€499", "from €2,990", "Join the waitlist",
+    for expected in ("€8 plus VAT · €9.52 incl. 19% VAT (Germany)", "€15", "€499", 'from <span data-amount="299000">€2,990</span>', "Join the waitlist",
                      "Founding customers", "€990 plus VAT", 'id="calculator"', "assets/pricing.js"):
         assert expected in text, expected
     assert "{{" not in text and "mailto:" not in text
@@ -219,6 +219,13 @@ def test_prices_come_from_the_plan_file(tmp_path):
     assert "(Coming soon)" in site.feature_label("sso", {"soon": ["sso"]})
     home = (tmp_path / "index.html").read_text(encoding="utf-8")
     assert "Join the cloud waitlist" in home and ">Waitlist</a>" in home.split("</header>")[0] and "{{" not in home
+
+
+def test_no_page_uses_an_id_twice(built):
+    """A section named like the price data silently switched off every button and the calculator."""
+    for name, page in built.items():
+        ids = re.findall(r'\sid="([^"]+)"', page)
+        assert sorted(ids) == sorted(set(ids)), name
 
 
 def test_the_live_cloud_needs_complete_legal_pages(tmp_path):
@@ -278,18 +285,17 @@ def test_main_and_entry_point(tmp_path, capsys, monkeypatch):
     assert stop.value.code == 0 and (tmp_path / "b" / "index.html").exists()
 
 
-def test_hero_has_one_fixed_link_per_os_and_only_windows_is_visible_without_script():
-    hero, _ = site.download_parts(True)
-    links = re.findall(r'<a class="btn primary" data-os-dl="(\w+)"( hidden)? href="(https://[^"]+)"', hero)
-    assert [name for name, _, _ in links] == ["Windows", "macOS", "Linux"]
-    assert [bool(hidden) for _, hidden, _ in links] == [False, True, True]
-    assert all(url.startswith(site.DOWNLOAD) for _, _, url in links)
-    assert "data-os-dl" not in site.download_parts(False)[0]
+def test_installing_is_offered_in_one_place_and_the_navigation(tmp_path):
+    site.build(tmp_path, version="v1")
+    home = (tmp_path / "index.html").read_text(encoding="utf-8")
+    hero = home.split('<section class="hero">')[1].split("</section>")[0]
+    assert 'class="btn' not in hero and "data-copy" not in hero
+    assert home.count('id="download"') == 1 and 'href="index.html#download"' in home.split("</header>")[0]
 
 
 # --- AV Lite (v1.14.0) -------------------------------------------------------------------------------------------
 
-LITE_HEADINGS = ["What is AV Lite?", "Who is it for?", "What can I do with it?", "How is it different from AV Main?"]
+LITE_HEADINGS = ["What is AV Lite?", "Who is it for?", "How is it different from AV Main?", "And with AV Driver?", "One command."]
 
 
 @pytest.fixture(scope="module")
@@ -301,20 +307,20 @@ def built(tmp_path_factory):
 
 @pytest.mark.parametrize("live", [True, False])
 def test_download_section_offers_the_three_packages_lite_first(live):
-    hero, section = site.download_parts(live)
+    section = site.download_section(live)
     commands = re.findall(r'data-copy="(pip install [^"]*)"', section)
-    assert [c.replace("&quot;", '"') for c in commands] == [o["command"] for o in site.INSTALL["options"]]
+    offered = [*site.INSTALL["options"], *site.INSTALL["addons"]]
+    assert [c.replace("&quot;", '"') for c in commands] == [o["command"] for o in offered]
     assert section.index("Recommended") < section.index("AV Lite + AV Main")
     assert "Upgrading from 1.13 or older?" in section and "AV Main: run your own registry" in section
     assert ("releases/latest/download" in section) is live
     assert ("Desktop installers are not published yet." in section) is not live
-    assert 'data-copy="pip install aether-vault-lite"' in hero and 'href="#download"' in hero
 
 
 def test_lite_page_is_a_short_overview(built):
     page = built["lite.html"]
     assert re.findall(r"<h2[^>]*>(.*?)</h2>", page) == LITE_HEADINGS
-    assert 'data-copy="pip install aether-vault-lite"' in page and 'href="#compare"' in page
+    assert 'data-copy="pip install aether-vault-lite"' in page and 'id="compare"' in page
     main = page.split("<footer>")[0]
     assert 'class="cols' not in main and "Upgrading from 1.13" not in main  # installing is the homepage's section
     assert not re.search(r"sign ?up|create an account", page, re.I)
@@ -325,7 +331,10 @@ def test_navigation_and_footer_on_every_page(built):
     for name, page in built.items():
         nav, footer = page.split("<footer>")
         for part in (nav, footer):
-            assert 'href="index.html">Home</a><a href="lite.html">AV Lite</a>' in part, name
+            assert 'href="index.html">Home</a>' in part and 'href="lite.html">AV Lite' in part, name
+            assert 'href="driver.html">AV Driver' in part, name
+            assert 'href="main.html">AV Main' in part and 'href="integrations.html">Integrations' in part, name
+            assert ">Features</a>" not in part, name
 
 
 def test_homepage_has_the_lite_section_and_faq(built):
@@ -369,8 +378,7 @@ def test_icon_addresses_change_with_the_logo(built):
 
 def test_edition_table_is_separate_from_plans_and_matches_editions(built):
     pricing = built["pricing.html"]
-    assert pricing.index("<h2>Editions</h2>") < pricing.index('data-tab="individual"')
-    assert "Install AV Lite" in pricing
+    assert pricing.index('data-tab="individual"') < pricing.index("<h2>Editions</h2>")  # prices first
     for page in (pricing, built["lite.html"]):
         table = re.search(r'<table class="bench editions">.*?</table>', page, re.S).group(0)
         rows = re.findall(r"<tr><th scope=row>(.*?)</th><td>(.*?)</td><td>(.*?)</td></tr>", table)
@@ -381,3 +389,14 @@ def test_the_product_is_only_ever_called_av_lite(built):
     for name, page in built.items():
         if name not in ("changelog.html", "problems.html"):
             assert not re.search(r"Aether Lite|Lite Edition|AV-Lite", page), name
+
+
+def test_the_driver_page_and_table(built):
+    page = built["driver.html"]
+    assert "Your vault, as a folder." in page and "{{" not in page
+    for name in ("driver.html", "lite.html", "pricing.html"):
+        table = re.search(r'<table class="bench driver">.*?</table>', built[name], re.S).group(0)
+        rows = re.findall(r"<tr><th scope=row>(.*?)</th><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>", table)
+        assert rows == [tuple(row) for row in site.editions.DRIVER_TABLE]
+    assert "open source and not a separate subscription" in page and "<b>AV Driver</b> — open any version" in built["index.html"]
+    assert "<b>New</b>" not in built["index.html"] and 'id="driver"' in built["index.html"]

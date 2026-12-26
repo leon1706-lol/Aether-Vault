@@ -5,6 +5,7 @@
 | Everything in this repository unless listed below | [PolyForm Noncommercial 1.0.0](LICENSE) (`LicenseRef-PolyForm-Noncommercial-1.0.0`) |
 | Companies of up to three people | an added permission for commercial use, [draft](docs/legal/small-company-exception.md) |
 | Larger companies | a paid plan or a [commercial license](docs/legal/commercial-license.md) (draft) |
+| `packaging/aether-vault-kmod/` (the optional Linux module `avfs_lite`, its own DKMS package; not part of the Python packages) | GPL-2.0-only; `avfs_rules.h` and `avfs_uapi.h` may also be used under the licence of the rest |
 | `src/json.hpp` (nlohmann/json 3.11.2, vendored, unmodified) | MIT, Niels Lohmann; the header carries its own SPDX tags |
 | The logo (`development/logo.png`, `docs/assets/logo.png`) | the same PolyForm Noncommercial license as the rest |
 
@@ -37,3 +38,13 @@ and FAQ pages of the website, and the `licenses` field of the PyPI metadata. A c
 
 AV Lite (`aether-vault-lite`) is under the same PolyForm Noncommercial 1.0.0 license as AV Main. It has no software
 paywall and no usage limits. Roadmap: evaluate a permissive license for the shared engine after the legal review.
+
+## AV Driver
+
+The Driver (`packaging/aether-vault-driver/`) has the same licence as Lite and Main. Dokany (Windows) and libfuse, macFUSE or
+FUSE-T (Linux, macOS) are not shipped: the user installs them, and they are loaded at run time, never linked. Dokany and
+libfuse are LGPL; macFUSE and FUSE-T have their own terms.
+
+GPU libraries (decided 2026-12-24): nvCOMP comes under NVIDIA's own terms, and nobody has confirmed that they allow our use,
+so it is not used and there is no extra for it: zstd is decompressed on the processor. For direct storage the user may install
+`kvikio` themselves; the Driver does not ship or require it. AMD's `libhipfile` (MIT) is treated the same way: the Driver declares its calls from the published header and loads it if present.

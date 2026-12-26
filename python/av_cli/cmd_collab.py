@@ -155,7 +155,14 @@ def company_show() -> None:
 @click.option("--rule", "checks", multiple=True, metavar="METRIC OP VALUE",
               help='For example "val_loss < previous" or "accuracy >= 0.9".')
 @click.option("--branch", "branches", multiple=True, help="Protected branches (default: main).")
-def company_set(require_review, require_canaries, require_signature, checks, branches) -> None:
+@click.option("--driver-mode", "driver_modes", multiple=True, type=click.Choice(["read-only", "overlay", "commit", "writeback"]),
+              help="AV Driver mounts may use these modes only.")
+@click.option("--driver-signed-only", is_flag=True, help="AV Driver mounts signed commits only.")
+@click.option("--driver-audit", is_flag=True, help="AV Driver reports mounts to the registry.")
+@click.option("--driver-cache-gb", type=click.FloatRange(min=0, min_open=True))
+@click.option("--driver-bandwidth-mbps", type=click.FloatRange(min=0, min_open=True))
+def company_set(require_review, require_canaries, require_signature, checks, branches, driver_modes, driver_signed_only,
+                driver_audit, driver_cache_gb, driver_bandwidth_mbps) -> None:
     """Replace the company rules."""
     promotion = []
     for text in checks:
@@ -173,6 +180,10 @@ def company_set(require_review, require_canaries, require_signature, checks, bra
             rules[name] = True
     if branches:
         rules["branches"] = list(branches)
+    block = {k: v for k, v in (("modes", list(driver_modes)), ("signed_only", driver_signed_only), ("audit_mounts", driver_audit),
+                               ("cache_gb", driver_cache_gb), ("bandwidth_mbps", driver_bandwidth_mbps)) if v}
+    if block:
+        rules["driver"] = block
     data = _call("policy company set", "PUT", "/api/org-rules", {"rules": rules})
     _done("policy company set", data, "Company rules saved. Projects can add to them, not loosen them.")
 

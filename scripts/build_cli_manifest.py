@@ -30,7 +30,7 @@ SECTIONS: dict[str, tuple[str, ...]] = {
              "comment", "alerts"),
     "Cloud and billing": ("cloud", "billing", "trial", "license", "support", "support-bundle", "device", "account",
                           "whoami", "logout", "project", "trash", "storage", "page"),
-    "Operations": ("admin", "backend", "daemon", "secrets", "webhooks", "registry", "audit", "compliance"),
+    "Operations": ("admin", "backend", "daemon", "driver", "fs", "quiet", "secrets", "webhooks", "registry", "audit", "compliance"),
     "Research": ("inspect", "card", "units", "aero", "physics", "math", "quant", "migrate", "import-lightning",
                  "import-mlflow", "import-pytorch", "import-transformers", "ask", "prove", "docs"),
 }
@@ -51,7 +51,7 @@ EXEMPT = {
 #: Asked in a native window before they run.
 DESTRUCTIVE_WORDS = {"delete", "remove", "revoke", "purge", "empty", "reset", "rm", "restore", "prune", "drop", "gc",
                      "clear", "suspend", "cancel", "disconnect", "rollback", "apply", "revert", "checkout", "incident",
-                     "remove-user", "stop", "pop", "rotate", "withdraw", "connect", "migrate", "publish", "upgrade"}
+                     "remove-user", "stop", "pop", "discard", "rotate", "withdraw", "connect", "migrate", "publish", "upgrade", "uninstall"}
 
 
 def exemption(path: list[str]) -> str | None:

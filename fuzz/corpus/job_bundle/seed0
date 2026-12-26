@@ -1,0 +1,1 @@
+{"version": 1, "schema": "driver-job-1.0", "job": "0000000000000000", "repo": ".", "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "files": [{"path": "a", "hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "size": 1}], "expires": 2000000000, "digest": "c"}

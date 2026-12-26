@@ -8,6 +8,9 @@ artifacts that already exist. Installed via extras:
 - `lightning.py` - `AetherVaultCallback` for PyTorch Lightning + `import_checkpoint()`.
 - `transformers.py` - `AetherVaultTrainerCallback` for HuggingFace Transformers +
   `import_checkpoint()`.
+- With AV Driver, `AetherVaultGpuCallback` (Lightning) and `AetherVaultGpuTrainerCallback` (Transformers) commit the model
+  straight from the graphics card every N steps (`path` is the safetensors file inside the repository); training waits only
+  for the copy.
 - `mlflow.py` - `import_run()` - pulls artifacts and metrics from an MLflow server.
 - `pytorch.py` - `AetherVaultCheckpointer` for vanilla PyTorch (no framework callback to
   hook, so this is an object the training loop calls explicitly) + `load_checkpoint()` /

@@ -10,7 +10,7 @@ pip install aether-vault-lite     # AV Lite only: local, no server, no account
 
 This package adds AV Main (registry server, research tools, runs, policies, enterprise administration) on top of
 [`aether-vault-lite`](https://pypi.org/project/aether-vault-lite/), which carries the `av` command, the storage engine
-and the Python SDK. Both use the same repository format: a repository made with AV Lite opens in AV Main unchanged.
+and the Python SDK. Both use the same repository format: a repository made with AV Lite opens in AV Main unchanged. **AV Driver**, a core feature, installs with it and opens any version as an ordinary folder that downloads only what a program reads; it stays off until you enable it.
 
 ## Upgrading from 1.13 or older
 
@@ -25,3 +25,8 @@ pip install aether-vault
 If `av` already fails after an in-place upgrade: `pip install --force-reinstall --no-deps aether-vault-lite`.
 
 Documentation: <https://leon1706-lol.github.io/Aether-Vault/>. License: PolyForm Noncommercial 1.0.0.
+
+## AV Driver
+
+Installing `aether-vault` also installs AV Driver, which shows any version as an ordinary folder. It stays off until you
+run `av driver enable`. See https://github.com/leon1706-lol/Aether-Vault/blob/master/docs/driver/index.md

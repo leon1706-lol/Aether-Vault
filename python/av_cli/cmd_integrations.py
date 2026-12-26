@@ -103,8 +103,7 @@ def _publish_avh(repo_root: Path, avh_path: Path) -> None:
              "run, so one must be active.")
 
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", ""),
-                         cfg.get("remote_api_token"))
+    client = VaultClient(*resolve_remote(repo_root, cfg))
     if not client.server_available():
         fail(None, "validation", f"Registry unreachable at {cfg.get('remote_url')} — "
              "could not publish (--publish does not queue; retry once reachable).")

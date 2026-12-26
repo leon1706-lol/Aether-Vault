@@ -8,6 +8,7 @@ import httpx
 import dataclasses
 import pytest
 from fastapi import HTTPException
+from starlette.datastructures import QueryParams
 
 from av_server import access, authz, edition, netguard
 from av_server.identity import Principal, env_principal
@@ -118,10 +119,11 @@ class FakeRequest:
         self.url = ns(path=path)
         self.method = method
         self.path_params = path_params or {}
-        self.query_params = query or {}
+        self.query_params = QueryParams(query or {})
         self.headers = {"content-type": content_type}
         self.state = ns(principal=principal, scopes=list(principal.scopes) if principal else None)
-        self.scope = {"route": ns(path=route or path)}
+        declared = ns(query_params=[ns(alias=key) for key in self.query_params.keys()])
+        self.scope = {"route": ns(path=route or path, dependant=declared)}
         self._body = body
 
     async def json(self):
@@ -220,20 +222,46 @@ def test_the_project_is_found_in_path_query_ref_body_and_rows(monkeypatch):
         return "from-row"
 
     monkeypatch.setattr(access, "_project_of_row", row)
-    assert run(access.project_of(FakeRequest(path_params={"project_id": "a"}))) == "a"
-    assert run(access.project_of(FakeRequest(query={"project_id": "b"}))) == "b"
-    assert run(access.project_of(FakeRequest(path_params={"ref_name": "c/main"}))) == "c"
-    assert run(access.project_of(FakeRequest(body={"project_id": "d"}))) == "d"
-    assert run(access.project_of(FakeRequest(body={"project_id": 7}))) is None
-    assert run(access.project_of(FakeRequest(body="not json"))) is None
-    assert run(access.project_of(FakeRequest(body=[1]))) is None
-    assert run(access.project_of(FakeRequest(body={"project_id": "e"}, content_type="application/octet-stream"))) is None
-    assert run(access.project_of(FakeRequest(method="GET", path_params={"run_id": "r1"}))) == "from-row"
+    assert run(access.projects_of(FakeRequest(path_params={"project_id": "a"}))) == ["a"]
+    assert run(access.projects_of(FakeRequest(query={"project_id": "b"}))) == ["b"]
+    assert run(access.projects_of(FakeRequest(path_params={"ref_name": "c/main"}))) == ["c"]
+    assert run(access.projects_of(FakeRequest(body={"project_id": "d"}))) == ["d"]
+    assert run(access.projects_of(FakeRequest(body={"project_id": 7}))) == []
+    assert run(access.projects_of(FakeRequest(body="not json"))) == []
+    assert run(access.projects_of(FakeRequest(body=[1]))) == []
+    assert run(access.named_project(FakeRequest(query={"project_id": "a"}, body={"project_id": "a"}))) == "a"
+    for two in (FakeRequest(query={"project_id": "a"}, body={"project_id": "b"}),
+                FakeRequest(query={"project_id": "a"}, path_params={"ref_name": "b/main"}),
+                FakeRequest(query=[("project_id", "a"), ("project_id", "b")])):
+        with pytest.raises(HTTPException) as refused:
+            run(access.named_project(two))
+        assert refused.value.status_code == 422
+    assert run(access.projects_of(FakeRequest(body={"project_id": "e"}, content_type="application/octet-stream"))) == []
+    assert run(access.projects_of(FakeRequest(method="GET", path_params={"run_id": "r1"}))) == ["from-row"]
     commit = FakeRequest(method="GET", path_params={"hash": "h"}, route="/api/commits/{hash}")
-    assert run(access.project_of(commit)) == "from-row"
+    assert run(access.projects_of(commit)) == ["from-row"]
     blob = FakeRequest(method="GET", path_params={"hash": "h"}, route="/api/objects/{hash}")
-    assert run(access.project_of(blob)) is None
+    assert run(access.projects_of(blob)) == []
     assert looked_up == [("DBRun", "id", "r1"), ("DBCommit", "hash", "h")]
+
+
+def test_a_record_decides_its_project_and_the_workspace_has_none(monkeypatch):
+    answers = {"DBRun": None, "DBWebhook": access.MISSING, "DBTrashItem": {"project_id": "gone"}}
+
+    async def row(model_name, column, value, tenant_id, read="project_id"):
+        return answers[model_name]
+
+    monkeypatch.setattr(access, "_project_of_row", row)
+    named = {"project_id": "mine"}
+    assert run(access.projects_of(FakeRequest(method="GET", path_params={"run_id": "r"}, query=named))) == []  # workspace-wide
+    assert run(access.projects_of(FakeRequest(method="GET", path_params={"webhook_id": "w"}, query=named))) == ["mine"]
+    assert run(access.projects_of(FakeRequest(method="GET", path_params={"webhook_id": "w"}))) == []
+    assert run(access.projects_of(FakeRequest(path="/api/trash/t/restore", path_params={"trash_id": "t"}, body=named))) == ["gone"]
+    for nothing in (access.MISSING, {}, None):
+        answers["DBTrashItem"] = nothing
+        assert run(access.projects_of(FakeRequest(path="/api/trash/t/restore", path_params={"trash_id": "t"}))) == []
+    assert run(access.projects_of(FakeRequest(path="/api/users", body=named))) == []
+    assert run(access.projects_of(FakeRequest(path="/api/freeze/mine", path_params={"project_id": "mine"}))) == ["mine"]
 
 
 def test_the_row_lookup_queries_the_model(monkeypatch):
@@ -250,11 +278,12 @@ def test_the_row_lookup_queries_the_model(monkeypatch):
 
         async def execute(self, query):
             asked.append(str(query))
-            return ns(scalars=lambda: ns(first=lambda: "proj"))
+            return ns(first=lambda: ("proj",) if len(asked) == 1 else None)
 
     monkeypatch.setattr(access, "async_session_factory", Session)
     assert run(access._project_of_row("DBRun", "id", "r1", "t")) == "proj" and "runs.project_id" in asked[0]
     assert Session.info == {"tenant_id": "t"}
+    assert run(access._project_of_row("DBRun", "id", "gone", "t")) == access.MISSING
 
 
 def test_platform_routes(monkeypatch):
@@ -285,3 +314,10 @@ def test_platform_routes(monkeypatch):
     with pytest.raises(HTTPException) as refused:
         passes("admin", boss, [])
     assert refused.value.detail == {"error": "two_step_required"}
+
+
+def test_the_address_rule_is_shared_with_the_data_sources():
+    from av_server import netaddress
+
+    assert netguard.is_public.__name__ == netaddress.is_public.__name__
+    assert netaddress.is_public("93.184.216.34") and not netaddress.is_public("::ffff:10.0.0.1")

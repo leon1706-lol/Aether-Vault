@@ -11,6 +11,7 @@ from pathlib import Path
 
 import click
 
+from .core import resolve_remote
 from .core import current_output_mode, emit_json, ensure_repo, iter_working_files, load_config
 
 _SENSITIVE_KEY_RE = re.compile(r"(token|password|secret|key)", re.IGNORECASE)
@@ -52,7 +53,7 @@ def support_bundle(output_dir: str | None) -> None:
 
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
+    client = VaultClient(*resolve_remote(repo_root, cfg))
 
     out = Path(output_dir or f"av-support-bundle-{datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}")
     out.mkdir(parents=True, exist_ok=True)

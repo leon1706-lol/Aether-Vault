@@ -537,6 +537,691 @@ python/av_server/server.py::_change_set_to_dict(). A structured self-edit propos
     }
     ```
 
+## `driver-access-1.0`
+
+An agent gets a mode only if a rule allows it, and a deny wins. Only the hash of a token is kept.
+
+??? note "Raw schema"
+
+    ```json
+    {
+      "$id": "driver-access-1.0",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "An agent gets a mode only if a rule allows it, and a deny wins. Only the hash of a token is kept.",
+      "properties": {
+        "agents": {
+          "additionalProperties": {
+            "additionalProperties": false,
+            "properties": {
+              "created": {
+                "type": "number"
+              },
+              "expires": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "hash": {
+                "type": "string"
+              },
+              "improver": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "hash",
+              "created",
+              "expires"
+            ],
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "rules": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "agent": {
+                "type": "string"
+              },
+              "allow": {
+                "type": "boolean"
+              },
+              "mode": {
+                "enum": [
+                  "read-only",
+                  "overlay",
+                  "commit",
+                  null
+                ]
+              },
+              "mount": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "agent",
+              "mount",
+              "allow",
+              "mode"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "version": {
+          "const": 1
+        }
+      },
+      "required": [
+        "version",
+        "agents",
+        "rules"
+      ],
+      "title": "Agents and their access rules (agents.json)",
+      "type": "object"
+    }
+    ```
+
+## `driver-capabilities-1.0`
+
+What AV Driver can do here, by layer. `level` is 0 (not at all), 1 (through a fallback) or 2 (fully); `effective` is the lowest level of all layers that apply.
+
+??? note "Raw schema"
+
+    ```json
+    {
+      "$id": "https://aether-vault.dev/schemas/driver-capabilities-1.0.json",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "description": "What AV Driver can do here, by layer. `level` is 0 (not at all), 1 (through a fallback) or 2 (fully); `effective` is the lowest level of all layers that apply.",
+      "properties": {
+        "capabilities": {
+          "items": {
+            "properties": {
+              "effective": {
+                "maximum": 2,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "layers": {
+                "additionalProperties": {
+                  "maximum": 2,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "driver",
+                    "edition",
+                    "repository",
+                    "remote"
+                  ]
+                },
+                "type": "object"
+              },
+              "name": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "layers",
+              "effective",
+              "note"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "driver": {
+          "properties": {
+            "filesystem": {
+              "additionalProperties": {
+                "type": "boolean"
+              },
+              "type": "object"
+            },
+            "modules": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "state": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "version",
+            "state",
+            "modules",
+            "filesystem"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "driver",
+        "capabilities"
+      ],
+      "title": "av driver capabilities --output json data (v1.15.0)",
+      "type": "object"
+    }
+    ```
+
+## `driver-ipc-1.0`
+
+Length-prefixed JSON frames (the daemon's framing) over loopback TCP. `mac` is hex HMAC-SHA256, keyed with the per-user secret, over `method \n canonical params \n nonce \n ts` for a request and over `id \n ok \n canonical payload` for an answer. A request is refused unless its MAC is valid, `ts` is within 30 s and `nonce` is new.
+
+??? note "Raw schema"
+
+    ```json
+    {
+      "$defs": {
+        "answer": {
+          "properties": {
+            "error": {
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "reason",
+                "message"
+              ],
+              "type": "object"
+            },
+            "id": {
+              "type": "integer"
+            },
+            "mac": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "ok": {
+              "type": "boolean"
+            },
+            "result": {},
+            "text": {
+              "description": "with `raw`: the canonical JSON the MAC covers, instead of result or error",
+              "type": "string"
+            }
+          },
+          "required": [
+            "ok",
+            "id",
+            "mac"
+          ],
+          "type": "object"
+        },
+        "request": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "mac": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "method": {
+              "type": "string"
+            },
+            "nonce": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "params": {
+              "type": "object"
+            },
+            "raw": {
+              "description": "ask for the signed payload as `text`",
+              "type": "boolean"
+            },
+            "ts": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "v": {
+              "const": 1
+            }
+          },
+          "required": [
+            "v",
+            "id",
+            "method",
+            "params",
+            "nonce",
+            "ts",
+            "mac"
+          ],
+          "type": "object"
+        }
+      },
+      "$id": "https://aether-vault.dev/schemas/driver-ipc-1.0.json",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "description": "Length-prefixed JSON frames (the daemon's framing) over loopback TCP. `mac` is hex HMAC-SHA256, keyed with the per-user secret, over `method \\n canonical params \\n nonce \\n ts` for a request and over `id \\n ok \\n canonical payload` for an answer. A request is refused unless its MAC is valid, `ts` is within 30 s and `nonce` is new.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/request"
+        },
+        {
+          "$ref": "#/$defs/answer"
+        }
+      ],
+      "title": "AV Driver runtime IPC (v1.15.0): one request and one answer frame",
+      "x-methods": {
+        "adopt": {
+          "agents": true,
+          "timeout_s": 3600
+        },
+        "commit": {
+          "agents": true,
+          "timeout_s": 600
+        },
+        "diff": {
+          "agents": true,
+          "timeout_s": 30
+        },
+        "discard": {
+          "agents": true,
+          "timeout_s": 30
+        },
+        "hint": {
+          "agents": true,
+          "timeout_s": 30
+        },
+        "info": {
+          "agents": true,
+          "timeout_s": 5
+        },
+        "metrics": {
+          "agents": false,
+          "timeout_s": 30
+        },
+        "mount": {
+          "agents": true,
+          "timeout_s": 120
+        },
+        "mounts": {
+          "agents": true,
+          "timeout_s": 5
+        },
+        "ping": {
+          "agents": true,
+          "timeout_s": 5
+        },
+        "provenance": {
+          "agents": true,
+          "timeout_s": 30
+        },
+        "receipt": {
+          "agents": true,
+          "timeout_s": 30
+        },
+        "refresh": {
+          "agents": true,
+          "timeout_s": 120
+        },
+        "restore": {
+          "agents": true,
+          "timeout_s": 120
+        },
+        "shutdown": {
+          "agents": false,
+          "timeout_s": 5
+        },
+        "sync": {
+          "agents": true,
+          "timeout_s": 600
+        },
+        "unmount": {
+          "agents": true,
+          "timeout_s": 60
+        },
+        "why": {
+          "agents": true,
+          "timeout_s": 30
+        }
+      }
+    }
+    ```
+
+## `driver-job-1.0`
+
+The exact files a job may read. `digest` is the SHA-256 of the canonical JSON of every field except `digest` and `signature`. Without a signature a change is only noticed on the computer that sealed it.
+
+??? note "Raw schema"
+
+    ```json
+    {
+      "$id": "driver-job-1.0",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "The exact files a job may read. `digest` is the SHA-256 of the canonical JSON of every field except `digest` and `signature`. Without a signature a change is only noticed on the computer that sealed it.",
+      "properties": {
+        "commit": {
+          "type": "string"
+        },
+        "created": {
+          "type": "integer"
+        },
+        "digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "expires": {
+          "type": "integer"
+        },
+        "files": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "hash": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "size": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "path",
+              "hash",
+              "size"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "job": {
+          "pattern": "^[0-9a-f]{16}$",
+          "type": "string"
+        },
+        "repo": {
+          "type": "string"
+        },
+        "schema": {
+          "const": "driver-job-1.0"
+        },
+        "signature": {
+          "type": "object"
+        },
+        "version": {
+          "const": 1
+        }
+      },
+      "required": [
+        "version",
+        "schema",
+        "job",
+        "repo",
+        "commit",
+        "files",
+        "created",
+        "expires",
+        "digest"
+      ],
+      "title": "Sealed job inputs",
+      "type": "object"
+    }
+    ```
+
+## `driver-provenance-1.0`
+
+A piece is `verified` only when the whole piece was read through the verifying cache of this mount. Asking reads nothing.
+
+??? note "Raw schema"
+
+    ```json
+    {
+      "$id": "driver-provenance-1.0",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "description": "A piece is `verified` only when the whole piece was read through the verifying cache of this mount. Asking reads nothing.",
+      "properties": {
+        "changed": {
+          "description": "Written in an overlay: these bytes are not part of the commit.",
+          "type": "boolean"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "object": {
+          "type": "string"
+        },
+        "pieces": {
+          "items": {
+            "properties": {
+              "digest": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "offset": {
+                "type": "integer"
+              },
+              "size": {
+                "type": "integer"
+              },
+              "state": {
+                "enum": [
+                  "verified",
+                  "partly verified",
+                  "not read yet"
+                ]
+              },
+              "verified_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "digest",
+              "offset",
+              "size",
+              "state",
+              "verified_at"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "schema": {
+          "const": "driver-provenance-1.0"
+        },
+        "size": {
+          "type": "integer"
+        },
+        "verified": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schema",
+        "file",
+        "commit",
+        "verified",
+        "pieces"
+      ],
+      "title": "Where the bytes of a mounted file came from",
+      "type": "object"
+    }
+    ```
+
+## `driver-receipt-1.0`
+
+Proves what the mount handed out, not what a program did with it. `complete` is false for a running or crashed mount.
+
+??? note "Raw schema"
+
+    ```json
+    {
+      "$id": "driver-receipt-1.0",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "description": "Proves what the mount handed out, not what a program did with it. `complete` is false for a running or crashed mount.",
+      "properties": {
+        "commit": {
+          "type": "string"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "files": {
+          "items": {
+            "properties": {
+              "bytes": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "commit": {
+                "type": "string"
+              },
+              "first": {
+                "type": "number"
+              },
+              "hash": {
+                "type": "string"
+              },
+              "last": {
+                "type": "number"
+              },
+              "path": {
+                "type": "string"
+              },
+              "ranges": {
+                "items": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "read": {
+                "enum": [
+                  "full",
+                  "partial"
+                ]
+              },
+              "size": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "commit",
+              "path",
+              "hash",
+              "size",
+              "read",
+              "bytes"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "labels": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "mount": {
+          "type": "string"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "project": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repository": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema": {
+          "const": "driver-receipt-1.0"
+        },
+        "signature": {
+          "required": [
+            "algo",
+            "public_key",
+            "sig"
+          ],
+          "type": "object"
+        },
+        "started": {
+          "type": "number"
+        },
+        "version": {
+          "const": 1
+        },
+        "workload": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "written": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "version",
+        "schema",
+        "mount",
+        "repository",
+        "commit",
+        "complete",
+        "files"
+      ],
+      "title": "What an AV Driver mount served",
+      "type": "object"
+    }
+    ```
+
 ## `envelope-1.0`
 
 The one response shape every `av --output json <command>` invocation returns, built by python/av_cli/core.py::json_envelope(). See docs/agents/contracts.md.

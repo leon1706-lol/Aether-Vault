@@ -347,6 +347,8 @@ const adminRoutes = {
   "GET /api/platform/tickets/k1": { subject: "Help" },
   "GET /api/platform/staff": [],
   "GET /api/platform/audit": [],
+  "GET /api/driver/profiles": [{ name: "train", project_id: "p1" }],
+  "GET /api/driver/mounts": [],
 };
 const adminChanges = [
   "POST /api/platform/accounts/c1/suspend", "DELETE /api/platform/accounts/c1", "PUT /api/platform/workspaces/w1/plan",
@@ -424,6 +426,8 @@ describe("admin dashboard", () => {
     await press("Take role away");
 
     await tab("Audit");
+    await tab("Driver");
+    expect(await screen.findByText("train")).toBeInTheDocument();
     await waitFor(() => {
       const sent = fetchMock.mock.calls.filter((c) => c[1]?.method !== "GET")
         .map((c) => `${c[1]!.method} ${new URL(String(c[0])).pathname}`);

@@ -159,6 +159,9 @@ def logout() -> None:
 
     if accounts_store.exists():
         accounts_store.sign_out()
+    from .cmd_driver import forget_cached_rights
+
+    forget_cached_rights()
     ctx = click.get_current_context(silent=True)
     if current_output_mode() == "json":
         emit_json(ctx, "logout", data={"logged_out": True})
