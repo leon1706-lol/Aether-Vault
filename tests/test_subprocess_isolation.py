@@ -57,3 +57,15 @@ def test_the_scanner_flags_a_bare_spawn_and_accepts_the_safe_forms():
     assert not violations("import subprocess, sys\nsubprocess.run([sys.executable, '-c', 'x'], env=e)\n")
     assert not violations("import subprocess\nsubprocess.run(['git', 'init'])\n")
     assert not violations("import subprocess, sys\nsubprocess.run([sys.executable, '-c', 'x'])  # isolation: ok - import probe\n")
+
+
+def test_a_test_cannot_reach_the_developers_registry():
+    import socket
+
+    import pytest
+    from conftest import LIVE_REGISTRY_ALLOWED
+
+    if LIVE_REGISTRY_ALLOWED:
+        pytest.skip("a live registry was asked for")
+    with pytest.raises(ConnectionRefusedError, match="AV_TEST_LIVE_REGISTRY"):
+        socket.create_connection(("127.0.0.1", 8000), timeout=2)

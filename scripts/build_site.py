@@ -237,6 +237,11 @@ def plan_button(plan_id: str, paid: bool, config: dict) -> str:
     return buttons
 
 
+def amount(cents: int) -> str:
+    """The large price of a card; the page shows it with VAT to a private buyer and without to a company."""
+    return f'<span data-amount="{cents}">{money(cents)}</span>'
+
+
 def render_plan(plan_id: str, catalog: dict, config: dict, rate: int) -> str:
     plan, order = catalog["plans"][plan_id], catalog["order"]
     cents = plan["per_user"] or plan["base"]
@@ -244,11 +249,11 @@ def render_plan(plan_id: str, catalog: dict, config: dict, rate: int) -> str:
     if not cents:
         price, note = "Free", "self-hosted, on your own machines"
     else:
-        price = ("from " if plan_id == "enterprise_plus" else "") + money(cents)
+        price = ("from " if plan_id == "enterprise_plus" else "") + amount(cents)
         if plan["per_user"] and plan["base"]:
             note = (f"a month for {plan['included_users']} users, then {money(plan['per_user'])} per user · "
                     + price_line(plan["base"], rate, country))
-            price = money(plan["base"])
+            price = amount(plan["base"])
         else:
             unit = "per user a month, up to " + str(plan["max_users"]) + " users" if plan["per_user"] else "a month"
             note = f"{unit} · " + price_line(cents, rate, country)

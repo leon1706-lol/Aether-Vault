@@ -211,7 +211,7 @@ def _copy_site(root, **config):
 def test_prices_come_from_the_plan_file(tmp_path):
     site.build(tmp_path, version="v1")
     text = (tmp_path / "pricing.html").read_text(encoding="utf-8")
-    for expected in ("€8 plus VAT · €9.52 incl. 19% VAT (Germany)", "€15", "€499", "from €2,990", "Join the waitlist",
+    for expected in ("€8 plus VAT · €9.52 incl. 19% VAT (Germany)", "€15", "€499", 'from <span data-amount="299000">€2,990</span>', "Join the waitlist",
                      "Founding customers", "€990 plus VAT", 'id="calculator"', "assets/pricing.js"):
         assert expected in text, expected
     assert "{{" not in text and "mailto:" not in text
@@ -219,6 +219,13 @@ def test_prices_come_from_the_plan_file(tmp_path):
     assert "(Coming soon)" in site.feature_label("sso", {"soon": ["sso"]})
     home = (tmp_path / "index.html").read_text(encoding="utf-8")
     assert "Join the cloud waitlist" in home and ">Waitlist</a>" in home.split("</header>")[0] and "{{" not in home
+
+
+def test_no_page_uses_an_id_twice(built):
+    """A section named like the price data silently switched off every button and the calculator."""
+    for name, page in built.items():
+        ids = re.findall(r'\sid="([^"]+)"', page)
+        assert sorted(ids) == sorted(set(ids)), name
 
 
 def test_the_live_cloud_needs_complete_legal_pages(tmp_path):

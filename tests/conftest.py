@@ -2,6 +2,7 @@ import threading
 import sys
 import importlib
 import os
+import socket
 import tempfile
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
@@ -110,6 +111,25 @@ def _isolate_user_config(isolated_home, monkeypatch):
     perfprofile.reset_cache()
     yield
     perfprofile.reset_cache()
+
+
+# A developer's own registry: `av init` names localhost:8000, so without this a test's commit is pushed to it. CI starts
+# its own throwaway registry there, and AV_TEST_LIVE_REGISTRY=1 asks for the live tests on purpose.
+LIVE_REGISTRY_ALLOWED = bool(os.environ.get("CI") or os.environ.get("AV_TEST_LIVE_REGISTRY"))
+
+
+@pytest.fixture(autouse=True)
+def _no_live_registry(monkeypatch):
+    if LIVE_REGISTRY_ALLOWED:
+        return
+    real = socket.socket.connect
+
+    def connect(self, address):
+        if isinstance(address, tuple) and address[1] == 8000 and address[0] in ("127.0.0.1", "::1"):
+            raise ConnectionRefusedError("tests do not reach a developer's registry (AV_TEST_LIVE_REGISTRY=1 allows it)")
+        return real(self, address)
+
+    monkeypatch.setattr(socket.socket, "connect", connect)
 
 
 @pytest.fixture

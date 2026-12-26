@@ -30,6 +30,10 @@
   function company() { var on = doc.querySelector('input[name="buyer"]:checked'); return !!on && on.value === "company"; }
 
   function prices() {
+    doc.querySelectorAll("[data-amount]").forEach(function (el) {
+      var net = Number(el.getAttribute("data-amount"));
+      el.textContent = euros(company() ? net : net + roundHalfUp(net * vat.basis_points, 10000));
+    });
     doc.querySelectorAll("[data-net]").forEach(function (el) {
       var net = Number(el.getAttribute("data-net"));
       var gross = net + roundHalfUp(net * vat.basis_points, 10000);
