@@ -310,19 +310,22 @@ process, so no network is in these times. One run, with soak tests running on th
 
 Many small files are slow to write through the mount (about 7 ms each); one large file is not.
 
-## Slow networks (2026-12-25, `scripts/driver_bench_scenarios.py --mbps N --delay-ms 20`, 3 runs)
+## Slow networks (2026-12-26, `scripts/driver_bench_scenarios.py --mbps N --delay-ms 20`, 3 runs)
 
-A stand-in registry on this PC that sends at most N MB/s per connection and waits 20 ms before each object. Measured while
-three soak containers ran.
+A stand-in registry on this PC that sends at most N MB/s per connection and waits 20 ms before each object. No soak ran
+alongside. The shuffled-epoch rows count the bytes the registry was asked for, the others what the runtime fetched.
 
 | Case | 100 Mbit/s: s | 1 Gbit/s: s | Fetched, MB |
 |---|---|---|---|
-| two tensors of sixteen | 1.568 | 0.317 | 16.8 |
-| the whole safetensors file | 6.784 | 0.587 | 71.3 |
-| one epoch of shards, no hint | 5.545 | 3.028 | 33.6 |
-| one epoch of shards, shard hint | 3.305 | 2.554 | 33.6 |
-| one member of an archive | 0.189 | 0.091 | 1.1 |
-| the whole archive | 5.917 | 1.542 | 33.8 |
+| two tensors of sixteen, mounted | 1.502 | 0.308 | 16.8 |
+| the whole safetensors file, mounted | 2.685 | 0.567 | 71.3 |
+| one epoch of shards, no hint | 5.391 | 3.008 | 33.6 |
+| one epoch of shards, shard hint | 3.234 | 2.537 | 33.6 |
+| sequential read of the whole file, sequential hint | 1.589 | 0.403 | 67.1 |
+| one shuffled epoch of items, no hint | 6.558 | 4.93 | 25.2 |
+| the same, random pattern | 3.385 | 3.325 | 25.2 |
+| one member of an archive | 0.157 | 0.085 | 1.1 |
+| the whole archive | 3.906 | 1.507 | 33.8 |
 
 ## Linux mount (2026-12-25, container on this PC, full data set, 5 runs, under load)
 
@@ -355,8 +358,14 @@ No measurable change: the differences are inside the spread.
 | Around the page cache (O_DIRECT), MB/s | 220 | 1,722 | 1,131 | 1,737 |
 
 The Driver serves verified files through the page cache, where plain `pread` is 1.4 to 2 times faster, so `io_uring`
-stays out. It would only pay for reads that go around the cache, which the Driver does not do. Windows IoRing was not
-tried.
+stays out. It would only pay for reads that go around the cache, which the Driver does not do.
+
+Windows IoRing (2026-12-26, one 1 GiB file read front to back) does not beat plain `ReadFile` either, so it stays out too:
+
+| Read, MB/s | 128 KiB: ReadFile | 128 KiB: IoRing | 1 MiB: ReadFile | 1 MiB: IoRing |
+|---|---|---|---|---|
+| From the page cache | 9,933 | 9,014 | 10,956 | 10,150 |
+| Around the page cache | 624 | 617 | 1,828 | 1,822 |
 
 ## Mounting 100,000 files (2026-12-25, this PC, Dokany, under load)
 

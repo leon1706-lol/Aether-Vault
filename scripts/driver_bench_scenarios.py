@@ -70,6 +70,17 @@ def fetched() -> float:
     return 0.0
 
 
+SERVED = [0]  # bytes of the objects the registry was asked for; the runtime's counter misses what a program reads itself
+
+
+def counted(fault):
+    def answer(handler, digest: str, data: bytes) -> bool:
+        SERVED[0] += len(data)
+        return fault(handler, digest, data)
+
+    return answer
+
+
 class Case:
     """A mount of the remote version with an empty cache."""
 
@@ -114,8 +125,13 @@ def shuffled_epoch(client: Path, hinted: bool) -> tuple[float, float]:
 
     api.stop()
     api.cache_clear()
-    before = fetched()
-    dataset = AvDataset("av://demo@main/items", repo=str(client))
+    before = SERVED[0]
+    outside = os.getcwd()
+    os.chdir(client)  # the remote of an address is looked up in the repository around the working folder
+    try:
+        dataset = AvDataset("av://demo@main/items", repo="remote://demo")
+    finally:
+        os.chdir(outside)
     if hinted:
         order = PrefetchSampler(dataset, seed=1, ahead=8)
     else:
@@ -130,7 +146,7 @@ def shuffled_epoch(client: Path, hinted: bool) -> tuple[float, float]:
 
     seconds = w.timed(read)
     time.sleep(1.0)
-    return seconds, (fetched() - before) / 1e6
+    return seconds, (SERVED[0] - before) / 1e6
 
 
 def one_member(folder: Path) -> None:
@@ -180,6 +196,7 @@ def main(argv: list[str] | None = None) -> int:
         server = FaultServer(base / "source")
         server.bytes_per_second = int(args.mbps * 1e6)
         server.delay_seconds = args.delay_ms / 1000
+        server.fault = counted(server.fault)
         client = base / "client"
         client.mkdir()
         w.av(client, "init", "--mode", "local", "--yes", "--no-repl")
