@@ -13,6 +13,18 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 364. The Windows filter crashed the computer on the first connection
+
+**Severity:** 9/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem:** `avfltr.sys` read the integrity level as a pointer to a label, but the kernel returns the level itself, so the first program that connected caused a blue screen (`0x3B`); the filter had been built and analysed but never loaded. Its VM test also installed with `rundll32`, which reports nothing when the install is refused, and left its test files unreadable for the second user.
+
+**Fix:** `IdentityOf` takes the returned value as the level. The test installs with `pnputil`, grants the second user read access and fails loudly when that user's program does not start.
+
+**Verification:** In a Hyper-V Windows 11 virtual machine with test signing and Driver Verifier's standard settings, `vm_test.py` passes from a clean uninstall (3,003 loads and unloads over the session, no bugcheck). Static analysis of the fixed source reports nothing.
+
+---
+
 ### 363. Reading through `av://` was a hundred times slower than a local file
 
 **Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-26)

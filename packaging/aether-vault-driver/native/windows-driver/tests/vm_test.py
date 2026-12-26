@@ -25,12 +25,14 @@ def read(path: Path) -> bytes:
 
 
 def main(folder: str) -> int:
-    run("rundll32", "setupapi.dll,InstallHinfSection", "DefaultInstall.NTamd64", "132", str(Path(folder) / "avfltr.inf"))
+    run("pnputil", "/add-driver", str(Path(folder) / "avfltr.inf"), "/install")  # needs a signed avfltr.cat
     for _ in range(1000):
         run("fltmc", "load", "avfltr")
         run("fltmc", "unload", "avfltr")
     run("fltmc", "load", "avfltr")
     base = Path(tempfile.mkdtemp())
+    # the other user must be able to read both files, or the check below proves nothing
+    run("icacls", str(base), "/grant", "*S-1-5-32-545:(OI)(CI)RX")
     source, target = base / "source.bin", base / "target.bin"
     source.write_bytes(b"from the mount")
     target.write_bytes(b"from the copy")
@@ -47,9 +49,10 @@ def main(folder: str) -> int:
         except Exception as error:  # noqa: BLE001
             assert "refused" in str(error), error
     other = subprocess.run(["powershell", "-NoProfile", "-Command",
+                            "$ErrorActionPreference = 'Stop';"  # a program that did not start fails the step
                             "$p = ConvertTo-SecureString $env:AVFLTR_PASSWORD -AsPlainText -Force;"
                             "$c = New-Object System.Management.Automation.PSCredential($env:AVFLTR_USER, $p);"
-                            f"Start-Process cmd -Credential $c -Wait -ArgumentList '/c type \"{source}\" > C:\\Users\\Public\\seen.txt'"],
+                            f"Start-Process cmd -Credential $c -Wait -WorkingDirectory $env:PUBLIC -ArgumentList '/c type \"{source}\" > C:\\Users\\Public\\seen.txt'"],
                            check=False)
     assert other.returncode == 0 and read(Path(os.environ["PUBLIC"]) / "seen.txt") == b"from the mount", "another user was redirected"
     connection.close()

@@ -80,12 +80,10 @@ static NTSTATUS IdentityOf(_In_ PACCESS_TOKEN Token, _Out_writes_bytes_(AVFLTR_M
     if (!NT_SUCCESS(status)) {
         return status;
     }
+    /* for this class the kernel returns the level itself in the pointer: not a label, and nothing to free */
     status = SeQueryInformationToken(Token, TokenIntegrityLevel, &level);
     if (NT_SUCCESS(status)) {
-        PSID label = ((PTOKEN_MANDATORY_LABEL)level)->Label.Sid;
-
-        *Integrity = *RtlSubAuthoritySid(label, (ULONG)(*RtlSubAuthorityCountSid(label) - 1));
-        ExFreePool(level);
+        *Integrity = (ULONG)(ULONG_PTR)level;
     }
     return status;
 }

@@ -3830,7 +3830,8 @@
    ],
    "text": "Built with the Windows Driver Kit and tested **only in a Hyper-V virtual machine**. Switching Hyper-V on and getting a Windows test image need the owner's click. `av driver kernel install` refuses an unsigned driver and never changes boot or signing settings.",
    "id": "WP12C-56fff9",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-26: avfltr.sys built with the kit's headers and tested in a Hyper-V Windows 11 VM with a checkpoint, test signing only inside it, Driver Verifier on: vm_test.py passes (Probleme #364)"
   },
   {
    "source": "plan",
@@ -5995,7 +5996,8 @@
    ],
    "text": "**VMs:** Linux with QEMU in a container (KVM where available); Windows in Hyper-V with a snapshot before each run, test signing only inside the VM. Check the Windows evaluation licence first.",
    "id": "WP12-ed4022",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-26: avfltr.sys built with the kit's headers and tested in a Hyper-V Windows 11 VM with a checkpoint, test signing only inside it, Driver Verifier on: vm_test.py passes (Probleme #364)"
   },
   {
    "source": "plan",
@@ -16704,6 +16706,22 @@
    "evidence": "2026-12-26: raw limits recorded: disk, SHA-256 on one and all cores, RAM to the card, an empty Dokany mount and an empty FUSE mount",
    "paths": [
     "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-26"
+  },
+  "WP12C-56fff9": {
+   "evidence": "2026-12-26: avfltr.sys built with the kit's headers and tested in a Hyper-V Windows 11 VM with a checkpoint, test signing only inside it, Driver Verifier on: vm_test.py passes (Probleme #364)",
+   "paths": [
+    "packaging/aether-vault-driver/native/windows-driver/avfltr.c",
+    "packaging/aether-vault-driver/native/windows-driver/tests/vm_test.py"
+   ],
+   "date": "2026-12-26"
+  },
+  "WP12-ed4022": {
+   "evidence": "2026-12-26: avfltr.sys built with the kit's headers and tested in a Hyper-V Windows 11 VM with a checkpoint, test signing only inside it, Driver Verifier on: vm_test.py passes (Probleme #364)",
+   "paths": [
+    "packaging/aether-vault-driver/native/windows-driver/avfltr.c",
+    "packaging/aether-vault-driver/native/windows-driver/tests/vm_test.py"
    ],
    "date": "2026-12-26"
   }

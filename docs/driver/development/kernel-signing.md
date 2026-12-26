@@ -8,9 +8,12 @@ test signing, which belongs in a disposable virtual machine and never on a compu
 1. In an elevated PowerShell: create a Hyper-V machine from a Windows evaluation image (check its licence), and take a
    checkpoint.
 2. Inside it: `bcdedit /set testsigning on`, restart, then `verifier /standard /driver avfltr.sys`.
-3. Build the driver (`native/windows-driver/build.py`), sign it with a test certificate (`New-SelfSignedCertificate`,
-   `signtool sign`, `inf2cat`), copy the folder in.
-4. `python vm_test.py <folder>`. Go back to the checkpoint afterwards.
+3. Build the driver (`native/windows-driver/build.py`) and copy `avfltr.sys` and `avfltr.inf` in. Sign `avfltr.sys` with a
+   test certificate that the machine trusts (`New-SelfSignedCertificate -Type CodeSigningCert`,
+   `Set-AuthenticodeSignature`), make the catalog from those two files (`New-FileCatalog -CatalogVersion 2.0`, named
+   `avfltr.cat`) and sign it the same way.
+4. From a signed-in desktop (not a remote session, which cannot start the second user's program), with `AVFLTR_USER` and
+   `AVFLTR_PASSWORD` set: `python vm_test.py <folder>`. Go back to the checkpoint afterwards.
 
 ## To release it
 
