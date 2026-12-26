@@ -19,6 +19,7 @@ from av_sdk.storage import FileEntry
 SCHEMA = "driver-receipt-1.0"
 VERSION = 1
 FLUSH_EVERY = 2.0
+WRITE_SHARE = 20  # the next write waits this many times as long as the last one took
 
 
 class Receipt:
@@ -26,7 +27,8 @@ class Receipt:
         self.path, self.header, self._clock = path, header, clock
         self._files: dict[tuple[str, str], dict[str, Any]] = {}
         self._lock = threading.Lock()
-        self._flushed = 0.0
+        self._writing = threading.Lock()  # one write at a time, so an older document never lands last
+        self._next = 0.0
 
     def note(self, commit: str, entry: FileEntry, offset: int, length: int) -> None:
         """`length` bytes from `offset` of `entry` were handed out (0 bytes of an empty file count as reading it)."""
@@ -37,7 +39,9 @@ class Receipt:
                 row = self._files[commit, entry.path] = {"hash": entry.hash, "size": entry.size, "ranges": [], "first": now}
             row["ranges"] = rule.add(row["ranges"], offset, min(offset + length, entry.size))
             row["last"] = now
-            due = now - self._flushed >= FLUSH_EVERY
+            due = now >= self._next
+            if due:
+                self._next = float("inf")  # this thread writes; the others go on
         if due:
             self.flush()
 
@@ -52,13 +56,17 @@ class Receipt:
 
     def flush(self, complete: bool = False) -> None:
         if self.path is None:
+            self._next = self._clock() + FLUSH_EVERY
             return
-        document = self.document(complete)
-        self._flushed = self._clock()
-        try:
-            atomic_write_json(self.path, document)
-        except OSError:
-            pass  # a full disk must never turn a read into an error; the next flush tries again
+        with self._writing:
+            started = self._clock()
+            try:
+                atomic_write_json(self.path, self.document(complete))
+            except OSError:
+                pass  # a full disk must never turn a read into an error; the next flush tries again
+            finally:  # a receipt of many files is slow to write: written less often, it never costs more than a twentieth
+                ended = self._clock()
+                self._next = ended + max(FLUSH_EVERY, (ended - started) * WRITE_SHARE)
 
 
 def load(path: Path) -> dict[str, Any]:

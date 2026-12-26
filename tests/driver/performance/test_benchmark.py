@@ -158,3 +158,26 @@ def test_a_failing_command_and_a_damaged_download_stop_the_benchmark(tmp_path, m
     monkeypatch.setattr(w.storage, "verify_file", lambda path, digest: False)
     with pytest.raises(RuntimeError, match="does not match its hash"):
         w.materialise(repository, ["a"], tmp_path / "out")
+
+
+def test_a_mount_that_died_does_not_hide_what_went_wrong(tmp_path, monkeypatch):
+    class Dying(FakeFs):
+        def unmount(self, path):
+            raise DriverError("not_found", "nothing is mounted")
+
+    fs = Dying()
+    monkeypatch.setattr(run.Driver, "open", classmethod(lambda cls: type("D", (), {"fs": fs})()))
+    for name in ("enable", "stop", "cache_clear"):
+        monkeypatch.setattr(api, name, lambda *a: None)
+    monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(api, "runtime_info", lambda: {"cpu_seconds": 0.0, "peak_memory_mb": 1.0})
+    monkeypatch.setattr(api, "metrics", lambda: {"text": ""})
+
+    def gone(folder, names, readers=1):
+        if "mount" in fs.calls:  # only once something is mounted, so the unmount that follows has a mount to miss
+            raise OSError("the folder stopped answering")
+        return 0
+
+    monkeypatch.setattr(w, "read_all", gone)
+    with pytest.raises(OSError, match="stopped answering"):
+        run.measure(tmp_path, TINY, 1, True)

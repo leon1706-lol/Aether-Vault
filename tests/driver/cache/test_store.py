@@ -383,3 +383,30 @@ def test_a_cache_folder_that_vanishes_is_filled_again(cache, tmp_path):
     assert put(cache, tmp_path, b"unplugged" * 10) == digest
     with cache.open("a", digest) as held:
         assert held.path.read_bytes() == b"unplugged" * 10
+
+
+def test_the_running_total_stays_the_sum_of_the_objects(cache, tmp_path):
+    def summed():
+        return cache._db.execute("select coalesce(sum(size),0) from objects").fetchone()[0]
+
+    first = put(cache, tmp_path, b"a" * 100)
+    put(cache, tmp_path, b"b" * 50)
+    put(cache, tmp_path, b"a" * 100, scope="other", name="again")
+    assert cache.used() == summed() == 150
+    cache.path_of(first).unlink()
+    assert cache.open("a", first) is None  # found gone: its row goes
+    assert cache.used() == summed() == 50
+    assert cache.rebuild_index() == 1 and cache.used() == summed() == 50
+    cache.evict(0)
+    assert cache.used() == summed() == 0
+
+
+def test_an_index_without_a_total_gets_one_from_what_it_holds(tmp_path, clock):
+    before = Cache(tmp_path / "cache", budget_bytes=10_000, clock=clock)
+    put(before, tmp_path, b"c" * 70)
+    for statement in ("drop trigger objects_added", "drop trigger objects_gone", "drop trigger objects_resized", "drop table total"):
+        before._db.execute(statement)
+    before.close()
+    after = Cache(tmp_path / "cache", budget_bytes=10_000, clock=clock)
+    assert after.used() == 70
+    after.close()

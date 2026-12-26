@@ -36,6 +36,13 @@ create table if not exists pins(name text not null, digest text not null, expire
 create table if not exists quotas(scope text primary key, bytes integer not null);
 create table if not exists sealed(digest text primary key, measured blob not null);
 create table if not exists preferred(digest text primary key, priority integer not null);
+-- the sum of objects.size, kept by the database: adding it up for every new object made each one dearer than the last
+create table if not exists total(one integer primary key check (one = 1), bytes integer not null);
+create trigger if not exists objects_added after insert on objects begin update total set bytes = bytes + new.size; end;
+create trigger if not exists objects_gone after delete on objects begin update total set bytes = bytes - old.size; end;
+create trigger if not exists objects_resized after update of size on objects
+  begin update total set bytes = bytes + new.size - old.size; end;
+insert or ignore into total select 1, coalesce(sum(size), 0) from objects;
 """
 
 
@@ -67,7 +74,7 @@ class _Index:
         with self._lock:
             self._connection.execute("pragma journal_mode=wal")
             self._connection.execute("pragma synchronous=normal")
-            self._connection.executescript(_SCHEMA)
+            self._connection.executescript(f"begin immediate;{_SCHEMA}commit;")  # no object slips in between
 
     def settle(self) -> None:
         """Puts everything written so far on the disk."""
@@ -176,7 +183,8 @@ class Cache:
                 digest = path.parent.name + path.name
                 if cacheindex.listed(len(digest), path.is_file()):
                     info = path.stat()
-                    self._db.execute("insert or replace into objects(digest,size,atime,mtime_ns) values(?,?,?,?)",
+                    self._db.execute("insert into objects(digest,size,atime,mtime_ns) values(?,?,?,?) on conflict(digest) "
+                                     "do update set size=excluded.size, atime=excluded.atime, mtime_ns=excluded.mtime_ns",
                                      (digest, info.st_size, self._clock(), info.st_mtime_ns))
                     found += 1
             return found
@@ -276,8 +284,10 @@ class Cache:
             self._db.execute("begin")  # the object and the right to read it, written once
             try:
                 if row is not None:
-                    self._db.execute("insert or replace into objects(digest,size,atime,hits,mtime_ns,priority) "
-                                     "values(?,?,?,0,?,coalesce((select priority from preferred where digest=?),0))", row)
+                    self._db.execute("insert into objects(digest,size,atime,hits,mtime_ns,priority) "
+                                     "values(?,?,?,0,?,coalesce((select priority from preferred where digest=?),0)) "
+                                     "on conflict(digest) do update set size=excluded.size, atime=excluded.atime, hits=0, "
+                                     "mtime_ns=excluded.mtime_ns, priority=excluded.priority", row)
                 self._checked.add(digest)
                 self.grant(scope, digest, ttl)
             finally:
@@ -445,7 +455,7 @@ class Cache:
     # -- space --------------------------------------------------------------------------------------------------
 
     def used(self) -> int:
-        return int(self._db.execute("select coalesce(sum(size),0) from objects").fetchone()[0])
+        return int(self._db.execute("select bytes from total").fetchone()[0])
 
     def evict(self, target: int) -> list[str]:
         """Drops entries until the total is at most `target`. Order: low priority first; within it, entries read once go before

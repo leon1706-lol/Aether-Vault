@@ -13,6 +13,18 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 356. A mount grew slower with every file read
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem:** With 100,000 small files a cold read fell from 147 to 55 files per second: the cache summed all its rows twice for every new object (20 ms at 100,000), and the read receipt (42 MB) was rewritten every 2 seconds, possibly by several threads at once.
+
+**Fix:** The database keeps the total with triggers, one thread writes a receipt, and the next write waits twenty times as long as the last one took.
+
+**Verification:** `tests/driver/cache/test_store.py` (the total stays the sum) and `tests/driver/filesystem/test_receipts.py` (spacing, one writer).
+
+---
+
 ### 355. Two runtimes started at once could both win the lock
 
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-26)

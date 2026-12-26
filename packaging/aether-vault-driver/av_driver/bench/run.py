@@ -1,6 +1,7 @@
 """Times the five ways of reading, several runs in mixed order, and keeps every raw value."""
 from __future__ import annotations
 
+import contextlib
 import platform
 import random
 import statistics
@@ -133,8 +134,9 @@ def measure(base: Path, size: w.Size, runs: int, mounts: bool, say: Callable[[st
                 readers.setdefault(str(count), []).append(len(small) / w.timed(partial(w.read_all, folder, small, count)))
     finally:
         if mounting is not None:
-            mounting.sample()
-            mounting.unmount()
+            with contextlib.suppress(DriverError):  # a mount that is already gone must not hide why
+                mounting.sample()
+                mounting.unmount()
             api.stop()
     partial_reads = None
     if mounts:
@@ -144,7 +146,8 @@ def measure(base: Path, size: w.Size, runs: int, mounts: bool, say: Callable[[st
         try:
             partial_reads = paths.measure(parts, size, runs, median_spread)
         finally:
-            parts.unmount()
+            with contextlib.suppress(DriverError):
+                parts.unmount()
             api.stop()
     bytes_of = {kind: sum((repo / n).stat().st_size for n in names_of(kind, names)) for kind in WORKLOADS}
     return {"version": 1, "driver": driver_version(), "machine": {"cpu": platform.processor(), "system": platform.platform()},

@@ -97,3 +97,32 @@ def test_the_signing_commands_say_when_there_is_no_key(repository):  # noqa: F81
     root, _ = repository
     assert storage.sign_document({"a": 1}, root) is None
     assert storage.verify_document({"a": 1})[0] is False
+
+
+def test_a_receipt_that_is_slow_to_write_is_written_less_often(tmp_path, monkeypatch):
+    now, written = [100.0], []
+
+    def slow(path, data):
+        written.append(now[0])
+        now[0] += 1.0  # this write took a second
+
+    monkeypatch.setattr("av_driver.fs.receipts.atomic_write_json", slow)
+    receipt = Receipt(tmp_path / "r.json", {}, clock=lambda: now[0])
+    for at in (100.0, 105.0, 120.0, 122.0):
+        now[0] = max(now[0], at)
+        receipt.note("c1", entry(), 0, 1)
+    assert written == [100.0, 122.0]  # the next one waits twenty times the second the first one took
+
+
+def test_only_one_thread_writes_a_receipt_that_is_due(tmp_path, monkeypatch):
+    written = []
+    receipt = Receipt(tmp_path / "r.json", {})
+
+    def while_writing(path, data):
+        written.append(1)
+        if len(written) == 1:
+            receipt.note("c1", entry("b.bin"), 0, 1)  # another reader, in the middle of the write
+
+    monkeypatch.setattr("av_driver.fs.receipts.atomic_write_json", while_writing)
+    receipt.note("c1", entry(), 0, 1)
+    assert written == [1]
