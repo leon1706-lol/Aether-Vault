@@ -1,6 +1,8 @@
-"""The cleanup after a crash can run late, after a new runtime has started: it takes nothing of the new one."""
+"""The cleanup after a crash can run late, after a new runtime has started: it takes nothing of the new one. And what a
+stalling runtime says before it is ended."""
 from __future__ import annotations
 
+import io
 import os
 import subprocess
 import sys
@@ -98,3 +100,24 @@ def test_a_lock_that_is_still_being_written_is_not_taken_over(driver_home, monke
     first.join(30)
     second.join(30)
     assert sorted(won) == [False, True]
+
+
+def test_a_stalled_heartbeat_writes_down_what_every_thread_was_doing(tmp_path):
+    code = ("import sys, threading, time\n"
+            "from av_driver.core import runtime\n"
+            "runtime.report_a_stall(True, after=0.3)\n"
+            "def stuck_here(): time.sleep(1.0)\n"
+            "stuck_here()\n"
+            "runtime.report_a_stall(True, after=0.3)\n"
+            "runtime.report_a_stall(False)\n"
+            "time.sleep(0.6)\n"
+            "print('done', file=sys.stderr)\n")
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120, check=True,
+                          stdin=subprocess.DEVNULL)
+    assert done.stderr.count("Timeout (") == 1 and "stuck_here" in done.stderr and done.stderr.endswith("done\n")
+
+
+def test_a_stderr_without_a_file_behind_it_is_no_trouble(monkeypatch):
+    monkeypatch.setattr(runtime.sys, "stderr", io.StringIO())
+    runtime.report_a_stall(True)
+    runtime.report_a_stall(False)

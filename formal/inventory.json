@@ -1621,6 +1621,7 @@
    "pid_alive": "excluded:io",
    "rotate_log": "excluded:io",
    "running": "excluded:tested",
+   "report_a_stall": "excluded:io",
    "spawn": "excluded:io",
    "start_watchdog": "excluded:io",
    "stop_runtime": "excluded:io",

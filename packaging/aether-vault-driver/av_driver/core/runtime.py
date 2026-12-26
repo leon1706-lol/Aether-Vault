@@ -5,6 +5,7 @@ off, and exits after `AV_DRIVER_IDLE_SECONDS` (default 300) with no request and 
 from __future__ import annotations
 
 import fnmatch
+import faulthandler
 import logging
 import os
 import shutil
@@ -29,6 +30,7 @@ from av_driver.rules import agents
 from av_sdk import storage
 
 IDLE_SECONDS = 300.0
+STALL_REPORT = 6.0  # the watchdog acts after eight
 TICK = 1.0
 QUIET_EVERY = 10.0
 QUIET_IDLE = 5.0  # in quiet mode an unused runtime ends this soon after its last request
@@ -574,11 +576,30 @@ class Heartbeat:
             self._starts += 1
 
     def run(self, stop: threading.Event, every: float = 1.0) -> None:
-        while not stop.wait(every):
-            try:
-                self.beat()
-            except OSError as error:  # pragma: no cover - a full disk; the watchdog then sees a still heartbeat
-                print(f"heartbeat: {error}", file=sys.stderr)
+        seen = self.counter
+        try:
+            while not stop.wait(every):
+                try:
+                    self.beat()
+                except OSError as error:  # pragma: no cover - a full disk; the watchdog then sees a still heartbeat
+                    print(f"heartbeat: {error}", file=sys.stderr)
+                if self.counter != seen:
+                    seen = self.counter
+                    report_a_stall(self._dog is not None)
+        finally:
+            report_a_stall(False)
+
+
+def report_a_stall(watched: bool, after: float = STALL_REPORT) -> None:
+    """While something is mounted: unless called again within `after` seconds, every thread's stack goes to the log,
+    before the watchdog ends the process. It is written by a thread that needs no Python lock."""
+    try:
+        if watched:
+            faulthandler.dump_traceback_later(after, file=sys.stderr)
+        else:
+            faulthandler.cancel_dump_traceback_later()
+    except (AttributeError, OSError, ValueError):  # a stderr with no file behind it
+        pass
 
 
 def start_watchdog() -> subprocess.Popen[bytes]:
