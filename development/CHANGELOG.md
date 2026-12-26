@@ -21,6 +21,7 @@ AV Driver 1.0.0, an optional layer that shows any version as a folder, with on-d
 - **Formal specifications** for the Driver's decision rules, compared with the Python by generated cases.
 
 ### Changed
+- **Website**: AV Lite, AV Main, AV Driver and Integrations each have a page of their own, pricing is rebuilt in the same style, and installing is offered in one place instead of under the headline.
 - **One install, three packages.** `aether-vault` now depends on `aether-vault-driver`; `av update` upgrades all of them together.
 - **Committing to the checked-out branch** from a tree change is allowed when the working folder is clean.
 - **Registry export** takes the checksum lists of large files along, so a restored registry keeps serving ranges.

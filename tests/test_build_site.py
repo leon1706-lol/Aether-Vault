@@ -278,18 +278,17 @@ def test_main_and_entry_point(tmp_path, capsys, monkeypatch):
     assert stop.value.code == 0 and (tmp_path / "b" / "index.html").exists()
 
 
-def test_hero_has_one_fixed_link_per_os_and_only_windows_is_visible_without_script():
-    hero, _ = site.download_parts(True)
-    links = re.findall(r'<a class="btn primary" data-os-dl="(\w+)"( hidden)? href="(https://[^"]+)"', hero)
-    assert [name for name, _, _ in links] == ["Windows", "macOS", "Linux"]
-    assert [bool(hidden) for _, hidden, _ in links] == [False, True, True]
-    assert all(url.startswith(site.DOWNLOAD) for _, _, url in links)
-    assert "data-os-dl" not in site.download_parts(False)[0]
+def test_installing_is_offered_in_one_place_and_the_navigation(tmp_path):
+    site.build(tmp_path, version="v1")
+    home = (tmp_path / "index.html").read_text(encoding="utf-8")
+    hero = home.split('<section class="hero">')[1].split("</section>")[0]
+    assert 'class="btn' not in hero and "data-copy" not in hero
+    assert home.count('id="download"') == 1 and 'href="index.html#download"' in home.split("</header>")[0]
 
 
 # --- AV Lite (v1.14.0) -------------------------------------------------------------------------------------------
 
-LITE_HEADINGS = ["What is AV Lite?", "Who is it for?", "What can I do with it?", "How is it different from AV Main?", "And with AV Driver?"]
+LITE_HEADINGS = ["What is AV Lite?", "Who is it for?", "How is it different from AV Main?", "And with AV Driver?", "One command."]
 
 
 @pytest.fixture(scope="module")
@@ -301,7 +300,7 @@ def built(tmp_path_factory):
 
 @pytest.mark.parametrize("live", [True, False])
 def test_download_section_offers_the_three_packages_lite_first(live):
-    hero, section = site.download_parts(live)
+    section = site.download_section(live)
     commands = re.findall(r'data-copy="(pip install [^"]*)"', section)
     offered = [*site.INSTALL["options"], *site.INSTALL["addons"]]
     assert [c.replace("&quot;", '"') for c in commands] == [o["command"] for o in offered]
@@ -309,13 +308,12 @@ def test_download_section_offers_the_three_packages_lite_first(live):
     assert "Upgrading from 1.13 or older?" in section and "AV Main: run your own registry" in section
     assert ("releases/latest/download" in section) is live
     assert ("Desktop installers are not published yet." in section) is not live
-    assert 'data-copy="pip install aether-vault-lite"' in hero and 'href="#download"' in hero
 
 
 def test_lite_page_is_a_short_overview(built):
     page = built["lite.html"]
     assert re.findall(r"<h2[^>]*>(.*?)</h2>", page) == LITE_HEADINGS
-    assert 'data-copy="pip install aether-vault-lite"' in page and 'href="#compare"' in page
+    assert 'data-copy="pip install aether-vault-lite"' in page and 'id="compare"' in page
     main = page.split("<footer>")[0]
     assert 'class="cols' not in main and "Upgrading from 1.13" not in main  # installing is the homepage's section
     assert not re.search(r"sign ?up|create an account", page, re.I)
@@ -328,6 +326,8 @@ def test_navigation_and_footer_on_every_page(built):
         for part in (nav, footer):
             assert 'href="index.html">Home</a>' in part and 'href="lite.html">AV Lite' in part, name
             assert 'href="driver.html">AV Driver' in part, name
+            assert 'href="main.html">AV Main' in part and 'href="integrations.html">Integrations' in part, name
+            assert ">Features</a>" not in part, name
 
 
 def test_homepage_has_the_lite_section_and_faq(built):
@@ -371,8 +371,7 @@ def test_icon_addresses_change_with_the_logo(built):
 
 def test_edition_table_is_separate_from_plans_and_matches_editions(built):
     pricing = built["pricing.html"]
-    assert pricing.index("<h2>Editions</h2>") < pricing.index('data-tab="individual"')
-    assert "Install AV Lite" in pricing
+    assert pricing.index('data-tab="individual"') < pricing.index("<h2>Editions</h2>")  # prices first
     for page in (pricing, built["lite.html"]):
         table = re.search(r'<table class="bench editions">.*?</table>', page, re.S).group(0)
         rows = re.findall(r"<tr><th scope=row>(.*?)</th><td>(.*?)</td><td>(.*?)</td></tr>", table)

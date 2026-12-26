@@ -1,8 +1,8 @@
-<section class="hero"><div class="wrap">
+<main class="product">
+<section class="hero page-hero"><div class="wrap">
   <p class="eyebrow reveal">AV Driver · part of Aether-Vault</p>
-  <h1 class="reveal" style="margin-top:1rem">Your vault, as a folder.</h1>
+  <h1 class="reveal">Your vault, as a folder.</h1>
   <p class="lead reveal">Access Aether Vault data directly from your applications and workloads, without sacrificing versioning, integrity or control.</p>
-  <div class="actions reveal"><a class="btn primary" href="#install">Install</a> <a class="btn" href="docs/driver/">Documentation</a></div>
 </div></section>
 
 <section id="what"><div class="wrap">
@@ -25,24 +25,14 @@
 </div></section>
 
 <section id="models"><div class="wrap">
-  <p class="eyebrow">Models</p><h2 class="reveal">Made for your models.</h2>
+  <p class="eyebrow">Models and jobs</p><h2 class="reveal">Made for your models.</h2>
   <p class="muted">Loading an 814 MiB model with 300 tensors onto an RTX 5080 took 86 ms, against 275 ms with <code>safetensors.torch.load_file</code>. <a href="docs/driver/gpu-models/">How it loads</a></p>
-  <div class="grid" data-stagger>
-    <div class="card"><h4>Switch versions in place</h4><p>A model on the graphics card changes to another version by loading only the tensors that differ.</p></div>
-    <div class="card"><h4>Save without stopping</h4><p>A checkpoint is copied, then written and committed while training continues.</p></div>
-    <div class="card"><h4>Your AI apps, unchanged</h4><p>Show a version as a Hugging Face cache, ComfyUI folders or an Ollama store.</p></div>
-    <div class="card"><h4>One model, many programs</h4><p>Programs of one user share one copy in graphics memory, where the graphics driver allows it.</p></div>
-  </div>
-</div></section>
-
-<section id="jobs"><div class="wrap">
-  <p class="eyebrow">Jobs and agents</p><h2 class="reveal">Built for jobs and agents.</h2>
-  <div class="grid" data-stagger>
-    <div class="card"><h4>Tell it how you train</h4><p>Sequential, shard or random reading, so the right parts arrive first.</p></div>
-    <div class="card"><h4>Know where every byte came from</h4><p>Per file: commit, pieces and verification, with signed receipts.</p></div>
-    <div class="card"><h4>No surprises mid-job</h4><p>Everything downloaded and verified before the start, or a clear failure.</p></div>
-    <div class="card"><h4>See only what changed</h4><p>Two versions as old and new folders with a list of differences.</p></div>
-  </div>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">04 · Graphics card</p><h3>Loaded straight onto the card.</h3><p class="muted">Switch a loaded model to another version by loading only the tensors that differ.</p>
+    <ul><li>Save a checkpoint while training continues</li><li>Show a version as a Hugging Face, ComfyUI or Ollama folder</li><li>Programs of one user can share one copy, where the graphics driver allows it</li></ul></div>
+    <div class="art" data-title="hardware"><b>$ av driver hardware</b><br><span>what was found, what was chosen and why</span></div></div>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">05 · Jobs and agents</p><h3>No surprises mid-job.</h3><p class="muted">Seal a job's inputs: everything is downloaded and verified before it starts, or it fails clearly.</p>
+    <ul><li>Per file: commit, pieces and verification</li><li>Signed receipts of what was read</li><li>Two versions as folders, with a list of differences</li></ul></div>
+    <div class="art" data-title="sealed job"><b>$ av driver job seal --repo . --ref v1 -o job.json</b><br><b>$ av driver job run job.json -- python train.py</b></div></div>
 </div></section>
 
 <section id="trust"><div class="wrap">
@@ -76,3 +66,4 @@
   <p class="muted">The same licence as AV Lite and AV Main: source available under PolyForm Noncommercial 1.0.0, free for noncommercial use and for companies of up to 3 people; larger commercial use needs a licence, which every paid plan includes. It is not open source and not a separate subscription. The optional Linux kernel module is GPL-2.0. Hosted prices and support are on the <a href="pricing.html">pricing page</a>.</p>
   <p class="muted">macOS is a preview, the Windows filter driver is not released, and agent rules cannot stop a program of your own user from opening a mounted folder. <a href="docs/driver/limitations/">All limitations</a>.</p>
 </div></section>
+</main>

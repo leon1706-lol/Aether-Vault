@@ -1,39 +1,49 @@
-<main><div class="wrap">
-<div class="page-head"><p class="eyebrow">AV Lite</p><h1>Start small. Keep everything.</h1></div>
-<h2>What is AV Lite?</h2>
-<p>AV Lite is the local-first edition of Aether Vault for developers, researchers and ML projects that need reliable version control for large artifacts. It needs no registry, database, Redis, account or background service, and it works offline. It is not a trial: it uses the same repository format and storage engine as AV Main.</p>
-<p>{{lite_command}} <a class="btn" href="#compare">Compare with AV Main</a></p>
+<main class="product">
+<section class="hero page-hero"><div class="wrap">
+  <p class="eyebrow reveal">AV Lite · part of Aether-Vault</p>
+  <h1 class="reveal">Start small. Keep everything.</h1>
+  <p class="lead reveal">Version control for models and datasets on your own machine. No server, no account, no background service.</p>
+</div></section>
 
-<h2>Who is it for?</h2>
-<ul>
-  <li><strong>ML practitioners</strong> who keep checkpoints by copying folders.</li>
-  <li><strong>Researchers and students</strong> who need to get back to an earlier result.</li>
-  <li><strong>Independent developers</strong> who track large binary files without running infrastructure.</li>
-  <li><strong>Small projects</strong> that share snapshots through a remote without adopting the whole platform.</li>
-  <li><strong>Git LFS and DVC users</strong> who want a simpler, artifact-focused workflow.</li>
-</ul>
+<section id="what"><div class="wrap">
+  <p class="eyebrow">What it is</p><h2 class="reveal">What is AV Lite?</h2>
+  <p class="muted">The local-first edition of Aether Vault. It uses the same repository format and storage engine as AV Main, so it is a way in, not a trial.</p>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">01 · Versioning</p><h3>Commit a model like code.</h3><p class="muted">Code, weights and datasets in one commit that checks out the same anywhere.</p>
+    <ul><li>Branches, tags and local merge</li><li>Ignore rules and metrics on each commit</li><li>Python SDK with the core methods</li></ul></div>
+    <div class="art" data-title="quickstart"><b>$ av init</b><br><b>$ av add model.safetensors</b><br><span>Staged [ARTIFACT] model.safetensors (LFS, 11 layers)</span><br><b>$ av commit -m "epoch 12" --metric val_loss=0.031</b><br><span>[6cd567d] epoch 12</span></div></div>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">02 · Storage</p><h3>Only what changed is stored.</h3><p class="muted">Safetensors and GGUF files are split into layers, checkpoints into chunks.</p>
+    <ul><li>Identical pieces are stored once</li><li>Diffs name the layers that moved</li><li>Local cleanup and statistics</li></ul></div>
+    <div class="art" data-title="diff"><b>$ av diff</b><br><span>model.safetensors: 1/11 layers moved (9.1%) · 90% reused</span></div></div>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">03 · Safety</p><h3>History you can trust.</h3><p class="muted">Restores are atomic, and every stored object can be checked against its hash.</p>
+    <ul><li>Works offline</li><li>Push, pull, fetch and clone when you add a remote</li><li>Upgrade to AV Main without converting anything</li></ul></div>
+    <div class="art" data-title="verify"><b>$ av fsck</b><br><b>$ av checkout v2</b><br><b>$ av remote add origin https://vault.example</b></div></div>
+</div></section>
 
-<h2>What can I do with it?</h2>
-<div class="scroll"><table class="bench"><thead><tr><th scope=col>Feature</th><th scope=col>Support</th></tr></thead><tbody>
-<tr><td>Local repository, no account or network</td><td>Full</td></tr>
-<tr><td>File and directory tracking with ignore rules</td><td>Full</td></tr>
-<tr><td>Content-addressed storage and deduplication</td><td>Full</td></tr>
-<tr><td>Content-defined chunking and safetensors layer splitting</td><td>Full</td></tr>
-<tr><td>Immutable, verifiable commit history</td><td>Full</td></tr>
-<tr><td>Status and artifact-aware diff</td><td>Full</td></tr>
-<tr><td>Atomic restore and checkout</td><td>Full</td></tr>
-<tr><td>Integrity verification (<code>av fsck</code>)</td><td>Full</td></tr>
-<tr><td>Branches, tags and local merge</td><td>Basic</td></tr>
-<tr><td>Local cleanup (<code>av gc --local</code>) and statistics</td><td>Basic</td></tr>
-<tr><td>Remote push, pull, fetch and clone</td><td>Full</td></tr>
-<tr><td>Python SDK</td><td>Core methods</td></tr>
-</tbody></table></div>
+<section id="who"><div class="wrap">
+  <p class="eyebrow">For</p><h2 class="reveal">Who is it for?</h2>
+  <div class="grid" data-stagger>
+    <div class="card"><h4>ML practitioners</h4><p>Who keep checkpoints by copying folders.</p></div>
+    <div class="card"><h4>Researchers and students</h4><p>Who need to get back to an earlier result.</p></div>
+    <div class="card"><h4>Independent developers</h4><p>Who track large files without running infrastructure.</p></div>
+    <div class="card"><h4>Git LFS and DVC users</h4><p>Who want a simpler workflow built around artifacts.</p></div>
+  </div>
+</div></section>
 
-<h2 id="compare">How is it different from AV Main?</h2>
-<p>The two editions differ in what is installed, never in the repositories they create.</p>
-{{edition_table}}
-<p><a href="docs/reference/editions/">{{main_only}} commands need AV Main</a>.</p>
-<h2>And with AV Driver?</h2>
-<p>An optional part that shows versions as folders. <a href="driver.html">About AV Driver</a>.</p>
-{{driver_table}}
-</div></main>
+<section id="compare"><div class="wrap narrow">
+  <p class="eyebrow">Editions</p><h2 class="reveal">How is it different from AV Main?</h2>
+  <p class="muted">The editions differ in what is installed, never in the repositories they create.</p>
+  {{edition_table}}
+  <p><a href="docs/reference/editions/">{{main_only}} commands need AV Main</a>. <a href="main.html">What AV Main adds</a>.</p>
+</div></section>
+
+<section id="driver"><div class="wrap narrow">
+  <p class="eyebrow">AV Driver</p><h2 class="reveal">And with AV Driver?</h2>
+  <p class="muted">A core feature that shows versions as folders. <a href="driver.html">About AV Driver</a>.</p>
+  {{driver_table}}
+</div></section>
+
+<section id="install"><div class="wrap narrow">
+  <p class="eyebrow">Install</p><h2 class="reveal">One command.</h2>
+  <p>{{lite_command}}</p>
+</div></section>
+</main>

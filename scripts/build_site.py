@@ -319,6 +319,10 @@ DESCRIPTION = ("Content-addressed version control for model checkpoints, dataset
                "Start local with AV Lite, grow into AV Main. Works offline.")
 DRIVER_DESCRIPTION = ("AV Driver: open any version of your Aether Vault data as a folder, read only what you need, verified. "
                       "An optional part of AV Lite and AV Main.")
+MAIN_DESCRIPTION = ("AV Main: the registry server, research tools, policies and administration around your Aether Vault "
+                    "repositories.")
+INTEGRATIONS_DESCRIPTION = ("Aether Vault with PyTorch Lightning, Transformers, MLflow, containers, Kubernetes, own storage and "
+                            "single sign-on.")
 LITE_DESCRIPTION = ("AV Lite: local-first artifact version control for ML. No server, no account, same repository "
                     "format as AV Main.")
 
@@ -338,8 +342,6 @@ _OS_BUILDS = {
     "Linux": (("AppImage", "Aether-Vault_amd64.AppImage"), (".deb", "Aether-Vault_amd64.deb"),
               (".rpm", "Aether-Vault.x86_64.rpm")),
 }
-_ARROW = ('<svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
-          'stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>')
 def copy_button(command: str, label: str = "", primary: bool = False) -> str:
     text = html.escape(command)
     return (f'<a class="btn{" primary" if primary else ""}" href="#" data-copy="{text}">'
@@ -376,15 +378,8 @@ _DOCKER = ('<div class="codebar"><code>docker pull ghcr.io/leon1706-lol/aether-v
            "<code>docker pull 12leon/aether-vault-engine:latest</code></div>")
 
 
-def download_parts(live: bool) -> tuple[str, str]:
-    """(hero buttons, download section). `live` only decides whether desktop installers are offered."""
-    lite = INSTALL["options"][0]
-    everything = '<a href="#download">All install options</a>'
-    links = "".join(
-        f'    <a class="btn primary" data-os-dl="{name}"{"" if name == "Windows" else " hidden"} '
-        f'href="{DOWNLOAD}{builds[0][1]}">Download for {name} {_ARROW}</a>\n'
-        for name, builds in _OS_BUILDS.items()) if live else ""
-    hero = f"{links}    {copy_button(lite['command'], lite['label'], primary=not live)}\n    {everything}"
+def download_section(live: bool) -> str:
+    """The one place to install from. `live` only decides whether desktop installers are offered."""
     desktop = (desktop_columns() + _USES_CLI + _UNSIGNED) if live else \
         '<p class="muted">Desktop installers are not published yet.</p>'
     body = ('<p class="eyebrow">Install</p><h2 class="reveal">'
@@ -393,7 +388,7 @@ def download_parts(live: bool) -> tuple[str, str]:
             + "<h3>2. Optional: the desktop app</h3>" + desktop
             + "<h3>3. Optional, AV Main: run your own registry</h3>" + _DOCKER
             + '<p class="muted">The registry is part of AV Main.</p>')
-    return hero, f'<section id="download"><div class="wrap">\n  {body}\n</div></section>'
+    return f'<section id="download"><div class="wrap">\n  {body}\n</div></section>'
 
 
 def edition_table() -> str:
@@ -450,7 +445,6 @@ def build(out: Path, root: Path = ROOT, version: str | None = None) -> list[str]
     waitlist = html.escape(config["waitlist_url"])
     common["waitlist_link"] = "" if live else f'<a href="{waitlist}">Waitlist</a>'
     common["waitlist_button"] = "" if live else f' <a class="btn primary" href="{waitlist}">Join the cloud waitlist</a>'
-    hero, download_section = download_parts(config["downloads_live"])
     cloud_answer = ("Yes. Cloud sync is off until you switch it on with <code>av cloud on</code>." if live else
                     f'Not yet. It is built and will open later; <a href="{html.escape(config["waitlist_url"])}">join '
                     "the waitlist</a>. Self-hosting works today.")
@@ -462,12 +456,15 @@ def build(out: Path, root: Path = ROOT, version: str | None = None) -> list[str]
     pages = {
         "index.html": wrap("index", "Aether-Vault — version control for ML artifacts", page(
             read(templates / "index.html"), hashing=figures.get("hashing", "—"), storage=figures.get("storage", "—"),
-            clone=figures.get("clone", "—"), bench=render_bench(rows), hero_actions=hero,
-            download_section=download_section, trial_note=trial_note(catalog), cloud_answer=cloud_answer, **common)),
+            clone=figures.get("clone", "—"), bench=render_bench(rows),
+            download_section=download_section(config["downloads_live"]), trial_note=trial_note(catalog), cloud_answer=cloud_answer, **common)),
         "lite.html": wrap("lite", "AV Lite — Aether-Vault", page(
             read(templates / "lite.html"), edition_table=edition_table(), driver_table=driver_table(),
             lite_command=copy_button(INSTALL["options"][0]["command"], primary=True),
             main_only=str(len(editions.MAIN_COMMANDS)), **common), LITE_DESCRIPTION),
+        "main.html": wrap("main", "AV Main — Aether-Vault", read(templates / "main.html"), MAIN_DESCRIPTION),
+        "integrations.html": wrap("integrations", "Integrations — Aether-Vault", read(templates / "integrations.html"),
+                                  INTEGRATIONS_DESCRIPTION),
         "driver.html": wrap("driver", "AV Driver — Aether-Vault", page(
             read(templates / "driver.html"), driver_table=driver_table(), **common), DRIVER_DESCRIPTION),
         "pricing.html": wrap("pricing", "Pricing — Aether-Vault", page(

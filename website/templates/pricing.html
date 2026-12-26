@@ -1,15 +1,12 @@
-<main><div class="wrap">
-<div class="page-head"><p class="eyebrow">Pricing</p><h1>Free on your own machine.</h1>
-<p>Everything local and self-hosted stays free for noncommercial use and for companies of up to 3 people. Paid plans add the cloud, a commercial license and support. <a href="https://github.com/leon1706-lol/Aether-Vault/blob/master/LICENSING.md">How the licensing works</a>. AV Lite and AV Main are both free to install; plans add the cloud, a commercial license and support. {{status_note}}</p></div>
+<main class="pricing">
+<section class="hero page-hero"><div class="wrap">
+  <p class="eyebrow reveal">Pricing</p>
+  <h1 class="reveal">Free on your own machine.</h1>
+  <p class="lead reveal">Local and self-hosted use stays free for noncommercial work and companies of up to 3 people. Paid plans add the cloud, a commercial license and support. {{status_note}}</p>
+</div></section>
 
-<h2>Editions</h2>
-<p class="muted">AV Lite and AV Main are what you install; Free, Pro, Team and Enterprise are what you rent. The two are independent.</p>
-{{edition_table}}
-<p>AV Driver is part of the software, not a separate subscription. <a href="driver.html">About AV Driver</a>.</p>
-{{driver_table}}
-
-<h2 style="margin-top:4rem">Plans</h2>
-
+<section id="plans"><div class="wrap">
+  <p class="eyebrow">Plans</p><h2 class="reveal">Pay for the cloud, not the tool.</h2>
 <div class="switch" role="group" aria-label="Buyer">
   <label><input type="radio" name="buyer" value="private" checked> For me</label>
   <label><input type="radio" name="buyer" value="company"> For my company</label>
@@ -21,11 +18,15 @@
 <div class="plans" data-panel="individual">{{individual}}</div>
 <div class="plans" data-panel="team">{{teamplans}}</div>
 <p class="muted">{{trial_note}} Extra storage costs {{overage}} per GB a month, only after you agree and up to the maximum you set. Monthly billing, cancel any month.</p>
+</div></section>
 
-<h2 style="margin-top:4rem">Compare</h2>
+<section id="compare-plans"><div class="wrap">
+  <p class="eyebrow">Compare</p><h2>What each plan includes.</h2>
 <div class="scroll">{{compare}}</div>
+</div></section>
 
-<h2 style="margin-top:4rem">Calculator</h2>
+<section id="calculator-section"><div class="wrap narrow">
+  <p class="eyebrow">Calculator</p><h2>What it would cost you.</h2>
 <noscript><p class="muted">The calculator needs scripting; the formula is: base price + extra users + extra storage, then VAT.</p></noscript>
 <form class="calc" id="calculator">
   <label>Plan<select name="plan"><option value="pro">Pro</option><option value="team" selected>Team</option><option value="enterprise">Enterprise</option></select></label>
@@ -34,12 +35,26 @@
   <label>Storage limit (&euro; a month)<input name="cap" type="number" min="0" value="" placeholder="no limit"></label>
   <output id="calc-result" aria-live="polite"></output>
 </form>
+</div></section>
 
-<h2 style="margin-top:4rem">Programs</h2>
+<section id="editions"><div class="wrap narrow">
+  <p class="eyebrow">Software</p><h2>Editions</h2>
+  <p class="muted">AV Lite and AV Main are what you install; plans are what you rent. The two are independent. <a href="https://github.com/leon1706-lol/Aether-Vault/blob/master/LICENSING.md">How the licensing works</a>.</p>
+{{edition_table}}
+<p>AV Driver is part of the software, not a separate subscription. <a href="driver.html">About AV Driver</a>.</p>
+{{driver_table}}
+</div></section>
+
+<section id="programs"><div class="wrap">
+  <p class="eyebrow">Programs</p><h2>Discounts.</h2>
 <div class="plans">{{programs}}</div>
+</div></section>
 
-<h2 style="margin-top:4rem">Services for companies</h2>
+<section id="services"><div class="wrap">
+  <p class="eyebrow">Companies</p><h2>Services.</h2>
 <div class="plans">{{services}}</div>
-<p class="muted" style="margin-bottom:4rem">Request them with <code>av billing service NAME</code>; they are invoiced separately, plus VAT.</p>
-</div></main>
+<p class="muted">Request them with <code>av billing service NAME</code>; they are invoiced separately, plus VAT.</p>
+</div></section>
+
+</main>
 <script type="application/json" id="plans">{{plans_json}}</script>

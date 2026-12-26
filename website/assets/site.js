@@ -57,12 +57,6 @@
     })();
   }
 
-  // detected OS for the hero download button
-  var hint = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
-  var os = /mac/i.test(hint) ? "macOS" : /win/i.test(hint) ? "Windows" : "Linux";
-  // every OS has its own fixed link in the page; the script only shows the one that matches
-  document.querySelectorAll("[data-os-dl]").forEach(function (a) { a.hidden = a.getAttribute("data-os-dl") !== os; });
-
   // copy to clipboard with a short confirmation
   document.querySelectorAll("[data-copy]").forEach(function (btn) {
     btn.addEventListener("click", function () {
