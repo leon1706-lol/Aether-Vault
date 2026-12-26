@@ -4168,7 +4168,8 @@
    ],
    "text": "**Measure before building:** in the WP3 spike, record this PC's raw limits: NVMe read, SHA-256 per core and on all cores, RAM→GPU copy, an empty Dokany and FUSE mount. These are the ceilings.",
    "id": "WP17-b427e7",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-26: raw limits recorded: disk, SHA-256 on one and all cores, RAM to the card, an empty Dokany mount and an empty FUSE mount"
   },
   {
    "source": "plan",
@@ -4177,7 +4178,8 @@
    ],
    "text": "**Goals to test, not claims** (warm, this PC; adjust once after the spike, with reasons written down):",
    "id": "WP17-2079d1",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-26: every goal of the table measured and recorded, the missed ones named there; the owner accepted the misses as rough estimates that still show a gain"
   },
   {
    "source": "plan",
@@ -4186,7 +4188,8 @@
    ],
    "text": "| Direct read API | ≥ 90% of reading the same local file |",
    "id": "WP17-bf27df",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-26: measured: 68 percent of a local read after Probleme 363 (3,182 of 4,649 MB/s), short of 90; the owner accepted this, the goal being a rough estimate"
   },
   {
    "source": "plan",
@@ -4265,7 +4268,8 @@
    ],
    "text": "| Mount a repository with 100,000 files | under 1 second, no content read |",
    "id": "WP17-23d7e4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-26: measured: 100,000 files mount in a median 949 ms on a quiet PC and 1.24 s after writing 30 GiB, no content read; the owner accepted this, the goal being a rough estimate"
   },
   {
    "source": "plan",
@@ -16675,6 +16679,35 @@
    "paths": [
     "development/BENCHMARKS-driver.md",
     "tests/driver/filesystem/test_conformance.py"
+   ],
+   "date": "2026-12-26"
+  },
+  "WP17-23d7e4": {
+   "evidence": "2026-12-26: measured: 100,000 files mount in a median 949 ms on a quiet PC and 1.24 s after writing 30 GiB, no content read; the owner accepted this, the goal being a rough estimate",
+   "paths": [
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-26"
+  },
+  "WP17-bf27df": {
+   "evidence": "2026-12-26: measured: 68 percent of a local read after Probleme 363 (3,182 of 4,649 MB/s), short of 90; the owner accepted this, the goal being a rough estimate",
+   "paths": [
+    "development/BENCHMARKS-driver.md",
+    "tests/driver/core/test_addresses.py"
+   ],
+   "date": "2026-12-26"
+  },
+  "WP17-2079d1": {
+   "evidence": "2026-12-26: every goal of the table measured and recorded, the missed ones named there; the owner accepted the misses as rough estimates that still show a gain",
+   "paths": [
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-26"
+  },
+  "WP17-b427e7": {
+   "evidence": "2026-12-26: raw limits recorded: disk, SHA-256 on one and all cores, RAM to the card, an empty Dokany mount and an empty FUSE mount",
+   "paths": [
+    "development/BENCHMARKS-driver.md"
    ],
    "date": "2026-12-26"
   }

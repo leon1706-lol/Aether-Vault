@@ -2118,7 +2118,7 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ### 149. `tests/test_daemon.py`'s full 53-test file never prints its own pytest summary line on this dev box (environmental, not a code bug)
 
-**Severity:** 1/10 · **Status:** 🟢 superseded by #152 (this diagnosis was wrong)
+**Severity:** 1/10 · **Status:** 🟢 `closed` (2026-12-26), superseded by #152 (this diagnosis was wrong)
 
 **Problem:** The full 53-test `tests/test_daemon.py` run printed no pytest summary on this dev box and was blamed on the sandbox's process supervisor; real Windows CI then hit the same symptom.
 **Fix:** None applied here; #152 found the actual cause, a racy watchdog test.
