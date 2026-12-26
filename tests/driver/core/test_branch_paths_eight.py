@@ -145,7 +145,7 @@ def test_the_project_of_a_workload_and_what_its_commits_hold(monkeypatch):
     assert asyncio.run(workload._project_name(Db(row), "p", "t1")) == "demo"
     assert asyncio.run(workload._project_name(Db(row), "p", "t2")) is None
     found: set[str] = set()
-    workload._collect([{"a": ["b" * 64]}], found)
+    workload._collect([{"a": {"layers": [{"hash": "b" * 64}]}}], found)
     assert found == {"b" * 64}
     monkeypatch.setattr(workload, "_reachable", type(workload._reachable)())
     for number in range(66):
