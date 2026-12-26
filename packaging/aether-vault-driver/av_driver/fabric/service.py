@@ -1,6 +1,7 @@
 """What a node answers, and the listener with its heartbeat inside the runtime."""
 from __future__ import annotations
 
+import shutil
 import sys
 import threading
 import time
@@ -129,6 +130,9 @@ def keep_copy(digest: str, blocks: Iterator[bytes]) -> None:
         try:
             with open(part, "wb") as out:
                 for block in blocks:
+                    # the size is unknown until the last block: a sender must not fill the disk past the user's floor
+                    if shutil.disk_usage(part.parent).free - len(block) < cache.min_free:
+                        raise DriverError("disk_full", "no room for another node's copy")
                     out.write(block)
             if not storage.verify_file(part, digest):
                 raise DriverError("integrity_failed", "another node sent other bytes")

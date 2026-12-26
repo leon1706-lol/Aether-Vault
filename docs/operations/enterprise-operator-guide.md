@@ -48,6 +48,10 @@ project instead of the whole tenant:
 av role grant user <alice-user-id> reviewer --project my-model-repo
 ```
 
+A project grant counts only for requests about that project: its refs, commits, runs and other records. It never adds
+anything to the workspace itself (users, tokens, roles, audit of other projects), and a request that names two different
+projects is refused. Before v1.15.0 it did reach further, so update a shared registry that uses project grants.
+
 `av role bindings` lists active grants; `av role revoke <binding-id>` removes one.
 `av user suspend <user-id>` immediately revokes that user's tokens and sessions —
 suspension, not deletion, so audit history survives.

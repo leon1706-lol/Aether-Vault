@@ -80,3 +80,19 @@ def test_a_node_serves_the_copy_it_keeps_itself():
     kept.parent.mkdir(parents=True, exist_ok=True)
     kept.write_bytes(b"kept here")
     assert service.FabricService()._have(digest) == kept
+
+
+def test_a_copy_stops_being_written_at_the_free_space_floor(tmp_path, monkeypatch):
+    """What is sent is only known to be wrong at its end: an endless sender must not fill the disk on the way there."""
+    from av_driver import api
+    from av_driver.cache.store import Cache
+
+    monkeypatch.setattr(api, "open_cache", lambda: Cache(tmp_path / "cache", budget_bytes=1 << 30, min_free_bytes=1 << 62))
+
+    def endless():
+        while True:
+            yield b"j" * 1024
+
+    with pytest.raises(DriverError) as caught:
+        service.keep_copy("a" * 64, endless())
+    assert caught.value.reason == "disk_full" and not list((tmp_path / "cache" / "partial").iterdir())
