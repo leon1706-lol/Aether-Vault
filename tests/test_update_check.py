@@ -429,7 +429,9 @@ def test_a_mount_record_whose_runtime_is_gone_does_not_block_updates(monkeypatch
     import subprocess
     import sys
 
-    ended = subprocess.Popen([sys.executable, "-c", ""])
+    from _isolated_env import subprocess_env
+
+    ended = subprocess.Popen([sys.executable, "-c", ""], env=subprocess_env(tmp_path))
     ended.wait()
     monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path))
     records = [{"path": "gone", "runtime": ended.pid}, {"path": "live", "runtime": os.getpid()}]

@@ -392,4 +392,5 @@ def test_the_driver_page_and_table(built):
         table = re.search(r'<table class="bench driver">.*?</table>', built[name], re.S).group(0)
         rows = re.findall(r"<tr><th scope=row>(.*?)</th><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>", table)
         assert rows == [tuple(row) for row in site.editions.DRIVER_TABLE]
-    assert "open source and not a separate subscription" in page and "AV Driver: open any version" in built["index.html"]
+    assert "open source and not a separate subscription" in page and "<b>AV Driver</b> — open any version" in built["index.html"]
+    assert "<b>New</b>" not in built["index.html"] and 'id="driver"' in built["index.html"]
