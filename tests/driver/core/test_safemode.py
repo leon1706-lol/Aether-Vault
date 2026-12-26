@@ -165,3 +165,19 @@ def test_a_clean_end_is_not_a_crash(monkeypatch):
     ending.heart.start()
     ending.shutdown()
     assert watchdog.watch(1, runtime.beat_path(), sleep=lambda _: None, is_alive=lambda p: False) == "end"
+
+
+def test_beats_after_the_first_go_through_a_mapping_and_the_last_says_it_is_meant(monkeypatch):
+    runtime.ipc.run_dir().mkdir(parents=True, exist_ok=True)
+    table = Manager()
+    beat = runtime.Heartbeat(table, Dog)
+    table.mounts = 1
+    beat.beat()
+    for name in ("write_bytes", "write_text"):  # the calls that wait while the system is behind with other writes
+        monkeypatch.setattr(runtime.Path, name, lambda *a, **k: pytest.fail("a beat wrote the file again"))
+    monkeypatch.setattr(runtime.os, "replace", lambda *a: pytest.fail("a beat replaced the file again"))
+    beat.beat()
+    beat.beat()
+    assert watchdog.read_beat(runtime.beat_path()) == (3, 1)
+    beat.end()
+    assert watchdog.read_beat(runtime.beat_path()) == (0, 0)

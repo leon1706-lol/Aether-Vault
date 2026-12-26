@@ -13,6 +13,18 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 358. The watchdog killed a healthy runtime while the disk was busy
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem:** After many gigabytes were written, the system held up the heartbeat's few-byte file write for up to 10.6 s; the watchdog took that for a hang, ended the runtime and took the mounted folders away, in the middle of reads.
+
+**Fix:** After the first beat the heartbeat is written through a memory mapping, which does not wait; a stall of 6 s now also writes every thread's stack to the log.
+
+**Verification:** A timing test of both writes under load (10.6 s against 0.00 s), the plan-size read that stalled before, and `tests/driver/core/test_safemode.py`.
+
+---
+
 ### 357. One unexpected error silently stopped write-back and checkpoint commits
 
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-26)

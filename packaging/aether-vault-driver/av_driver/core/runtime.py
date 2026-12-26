@@ -7,6 +7,7 @@ from __future__ import annotations
 import fnmatch
 import faulthandler
 import logging
+import mmap
 import os
 import shutil
 import signal
@@ -395,7 +396,7 @@ class Runtime:
             catalogue.MODULES[name].stop(part)
         self.manager.unmount_all()
         if self.heart is not None:  # tells a watchdog that this end is intended
-            beat_path().write_bytes(b"0 0")
+            self.beats.end()
         if self.server is not None:
             self.server.shutdown()
             self.server.server_close()
@@ -545,7 +546,10 @@ def clear_files() -> None:
 
 class Heartbeat:
     """Writes "<counter> <mounts>" once a second from its own thread, and only while the mount table can be locked: a
-    deadlock stops it as surely as a frozen process does. Keeps one watchdog running while something is mounted."""
+    deadlock stops it as surely as a frozen process does. Keeps one watchdog running while something is mounted.
+
+    After the first beat the file is written through a mapping: an ordinary write waits while the system is behind with
+    other writes, for longer than the watchdog waits."""
 
     def __init__(self, manager: Any, spawn_watchdog: Any = None) -> None:
         self.manager, self.counter = manager, 0
@@ -553,6 +557,7 @@ class Heartbeat:
         self._dog: Any = None
         self._starts = 0
         self._lock = threading.Lock()  # the heartbeat thread and a mount request both beat
+        self._view: mmap.mmap | None = None
 
     def beat(self) -> None:
         with self._lock:
@@ -563,17 +568,36 @@ class Heartbeat:
         if mounts is None:
             return
         self.counter += 1
-        partial = beat_path().with_suffix(".new")
-        partial.write_bytes(f"{self.counter} {mounts}".encode("ascii"))
-        try:
-            os.replace(partial, beat_path())
-        except OSError:  # pragma: no cover - Windows: the watchdog is reading it this very moment
+        if not self._write(self.counter, mounts):
             return
         if mounts == 0:
             self._dog, self._starts = None, 0
         elif self._dog is None or (self._dog.poll() is not None and self._starts < 2):  # restarted once if it dies
             self._dog = self._spawn()
             self._starts += 1
+
+    def _write(self, counter: int, mounts: int) -> bool:
+        text = f"{counter:020d} {mounts:010d}".encode("ascii")  # fixed width: rewritten in place
+        if self._view is not None:
+            self._view[:] = text
+            return True
+        partial = beat_path().with_suffix(".new")
+        partial.write_bytes(text)
+        try:
+            os.replace(partial, beat_path())
+        except OSError:  # pragma: no cover - Windows: the watchdog is reading it this very moment
+            return False
+        with open(beat_path(), "r+b") as handle:
+            self._view = mmap.mmap(handle.fileno(), len(text))
+        return True
+
+    def end(self) -> None:
+        """The last word, so that a watchdog knows this end is intended."""
+        with self._lock:
+            self._write(0, 0)
+            if self._view is not None:
+                self._view.close()
+                self._view = None
 
     def run(self, stop: threading.Event, every: float = 1.0) -> None:
         seen = self.counter
