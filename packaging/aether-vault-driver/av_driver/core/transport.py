@@ -198,6 +198,7 @@ else:
 
     class Listener(socketserver.ThreadingUnixStreamServer):
         daemon_threads = True
+        request_queue_size = 128  # callers that have connected and are not yet taken
 
         def __init__(self, directory: Path, handle: Handle) -> None:
             path = socket_path(directory)
@@ -221,9 +222,17 @@ else:
 
     def connect(address: str, timeout: float) -> Any:
         sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        deadline = time.monotonic() + timeout
         try:
             sock.settimeout(timeout)
-            sock.connect(address)
+            while True:
+                try:
+                    sock.connect(address)
+                    break
+                except BlockingIOError:  # Linux says at once that the queue is full instead of waiting for a place
+                    if time.monotonic() > deadline:
+                        raise
+                    time.sleep(0.01)
         except OSError:
             sock.close()
             raise

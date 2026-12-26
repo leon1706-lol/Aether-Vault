@@ -13,6 +13,18 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 361. On Linux, callers were turned away when many reached the Driver at once
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem:** The runtime's socket queued 5 callers, and Linux refuses a full queue at once ("Resource temporarily unavailable"): 57 of 64 simultaneous callers failed. The test passed anyway, because a caller that crashed did not count as wrong.
+
+**Fix:** The queue holds 128, and `connect` waits for a place until its time is up, as it does on Windows.
+
+**Verification:** The same 64 callers in a Linux container before and after (7, then 64 connected), and `tests/driver/core/test_transport.py`, which now counts the answered callers.
+
+---
+
 ### 360. A mount record left by a reboot stopped auto-update for good
 
 **Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-26)

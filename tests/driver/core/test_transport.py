@@ -48,6 +48,7 @@ def read(stream, count):
 def test_many_callers_at_once_get_their_own_bytes(tmp_path):
     listener, thread = serving(tmp_path / "run", echo)
     wrong: list[int] = []
+    answered: list[int] = []  # a caller that dies must not pass for one that was answered
 
     def caller(number):
         link = transport.connect(listener.address, 10)
@@ -57,17 +58,43 @@ def test_many_callers_at_once_get_their_own_bytes(tmp_path):
             sender.start()
             if read(link, len(sent)) != sent:
                 wrong.append(number)
+            answered.append(number)
             sender.join(10)
         finally:
             link.close()
 
-    callers = [threading.Thread(target=caller, args=(n,)) for n in range(12)]
+    callers = [threading.Thread(target=caller, args=(n,)) for n in range(64)]
     for one in callers:
         one.start()
     for one in callers:
         one.join(30)
     stop(listener, thread)
-    assert not wrong and not any(one.is_alive() for one in callers)
+    assert len(answered) == 64 and not wrong and not any(one.is_alive() for one in callers)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="a Unix socket's queue; the pipe has its own wait")
+def test_a_full_queue_is_waited_for_until_the_time_is_up(monkeypatch):
+    class Busy:
+        refusals, closed = 2, False
+
+        def settimeout(self, seconds):
+            pass
+
+        def connect(self, address):
+            if self.refusals:
+                self.refusals -= 1
+                raise BlockingIOError(11, "Resource temporarily unavailable")
+
+        def close(self):
+            self.closed = True
+
+    link = Busy()
+    monkeypatch.setattr(transport.socket, "socket", lambda *a: link)
+    assert transport.connect("ipc.sock", 5) is link and not link.refusals and not link.closed
+    link.refusals = 10**9
+    with pytest.raises(BlockingIOError):
+        transport.connect("ipc.sock", 0.03)
+    assert link.closed
 
 
 def test_a_silent_end_times_out_and_a_gone_listener_refuses(tmp_path):
