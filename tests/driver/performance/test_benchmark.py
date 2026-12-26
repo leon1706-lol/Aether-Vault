@@ -163,7 +163,9 @@ def test_a_failing_command_and_a_damaged_download_stop_the_benchmark(tmp_path, m
 def test_what_a_mount_reads_as_warm_was_read_since_the_cache_was_last_emptied(tmp_path, monkeypatch):
     class Apart(FakeFs):  # the same files under another name, so reads through the mount can be told from local ones
         def mount(self, mount):
-            return str(Path(super().mount(mount)) / "small" / "..")
+            mounted = Path(super().mount(mount))
+            (mounted / "small").mkdir(exist_ok=True)  # Linux resolves ".." only through a folder that is there
+            return str(mounted / "small" / "..")
 
     fs = Apart()
     workloads = type("W", (), {"register": lambda self, name, **_: None})()
