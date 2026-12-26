@@ -172,6 +172,35 @@ The latest version: 189 files, 38 MB, one PyTorch checkpoint. Read-only on the o
 | Original repository | all 268 files under `.av` identical before and after |
 | Idle mount, memory of runtime and watchdog | 78 MB (goal 60 MB, **not reached**) |
 | Graphics memory with a mount | unchanged |
+| The installed Driver's loader, 200 tensors (800 MiB) onto the card, best of 5 | 67 ms against 241 ms for `safetensors.torch.load_file`, bit for bit equal |
+
+## A real ML task against a full download (2026-12-26, the Quant repository, 189 files, 38.4 MB)
+
+A copy of it served by a stand-in registry on this PC (20 ms before each object, a set rate per connection), read through a
+mount of the remote version with an empty cache. 3 runs, median; the mount's time includes mounting.
+
+| Task | Files | 100 Mbit/s: s | 1 Gbit/s: s | Fetched, MB |
+|---|---|---|---|---|
+| Download the whole version, then read it | 189 | 8.57 | 5.89 | 38.4 |
+| Load the newest model (checkpoint and its folder) through the mount | 8 | 0.99 | 0.95 | 0.7 |
+| Evaluate it (model folder and its score tables) through the mount | 11 | 1.65 | 1.12 | 7.5 |
+
+This meets the plan's acceptance: a real workload that is faster and transfers clearly less than a full download. It holds
+for tasks that read part of a version; reading all of it through a mount is not faster.
+
+## Several programs at once, and copies to the card (2026-12-26, this PC; a kernel-module soak ran alongside some)
+
+Separate processes read the same 2.4 GB safetensors file, each all of it (MB/s together):
+
+| Programs | Plain local files | Warm Dokany mount |
+|---|---|---|
+| 1 | 4,046 | 1,764 |
+| 4 | 11,816 | 4,398 |
+| 8 | 16,284 | 5,934 |
+
+RAM to RTX 5080: 22.0 GB/s from pageable memory, 57.8 GB/s from pinned memory. Mounting 100,000 files again: median
+949 ms of 5 (1,206, 983, 924, 934, 949); in the plan-size run, after writing 30 GiB, 1.24 s. The goal of under 1 s is met
+on a quiet machine only.
 
 ## Memory mapping (tried, not used)
 

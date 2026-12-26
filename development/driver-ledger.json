@@ -4148,7 +4148,8 @@
    ],
    "text": "**Acceptance:** at least one real ML workload reproducibly faster or with clearly less data transferred than a full download. Otherwise report that openly and make no claim.",
    "id": "WP14-ca8a49",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-26: merit test on the owner's Quant repository: loading the newest model through a mount fetched 0.7 of 38.4 MB and took 1 s against 8.6 s for a full download at 100 Mbit/s"
   },
   {
    "source": "plan",
@@ -4441,7 +4442,8 @@
    ],
    "text": "Build the real wheels, install them into a clean environment, then into the owner's normal `av` install. Record how to undo it.",
    "id": "WP16-dbaa85",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-26: the three wheels built, installed into a clean venv (status: installed, inactive), then into the owner's av; undo: the previous wheels are in C:/Users/Administrator/aether-driver-undo, pip install --force-reinstall --no-deps those two and pip uninstall aether-vault-driver"
   },
   {
    "source": "plan",
@@ -4459,7 +4461,8 @@
    ],
    "text": "Run `av fsck` and compare all object hashes before and after. Then run the 8-hour soak.",
    "id": "WP16-ee5f39",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-26: av fsck sound before and after the overlay commit on the copy, none of 206 earlier objects changed; the 8-hour Driver soak passed earlier in the phase"
   },
   {
    "source": "plan",
@@ -4468,7 +4471,8 @@
    ],
    "text": "Then mount one of the owner's real repositories read-only, with their OK.",
    "id": "WP16-41ce97",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-26: the original Quant repository mounted read-only with the installed av, as the owner allowed: 189 of 189 files right, all 268 files under .av identical before and after"
   },
   {
    "source": "plan",
@@ -6103,7 +6107,8 @@
    ],
    "text": "**Data, fixed seed:** 100,000 × 4 KB; 8 GiB file; safetensors with 300 tensors and 6 GiB, and a version with 5% changed layers; tar with 50,000 members; GGUF 4 GiB. Networks: 100 Mbit/s and 1 Gbit/s with 20 ms delay.",
    "id": "WP14-25fe45",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-26: the plan-size data set (100,000 files, 8 GiB, 300 tensors of 20 MiB and a 5 percent changed version, 50,000 archive members, GGUF 4 GiB) and both network speeds with 20 ms delay"
   },
   {
    "source": "plan",
@@ -11983,7 +11988,8 @@
    ],
    "text": "Large datasets.",
    "id": "WP14-f78f32",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-26: the plan-size run ran through after Probleme 356 to 358: about 30 GiB of data, 100,000 files"
   },
   {
    "source": "concept",
@@ -11993,7 +11999,8 @@
    ],
    "text": "Multiple concurrent applications.",
    "id": "WP14-3aba34",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-26: 1, 4 and 8 processes reading one mount at once, measured; 64 threads and 16 processes in the conformance suite"
   },
   {
    "source": "concept",
@@ -16614,6 +16621,60 @@
    "paths": [
     "scripts/driver_soak.py",
     ".github/workflows"
+   ],
+   "date": "2026-12-26"
+  },
+  "WP14-ca8a49": {
+   "evidence": "2026-12-26: merit test on the owner's Quant repository: loading the newest model through a mount fetched 0.7 of 38.4 MB and took 1 s against 8.6 s for a full download at 100 Mbit/s",
+   "paths": [
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-26"
+  },
+  "WP16-dbaa85": {
+   "evidence": "2026-12-26: the three wheels built, installed into a clean venv (status: installed, inactive), then into the owner's av; undo: the previous wheels are in C:/Users/Administrator/aether-driver-undo, pip install --force-reinstall --no-deps those two and pip uninstall aether-vault-driver",
+   "paths": [
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-26"
+  },
+  "WP16-41ce97": {
+   "evidence": "2026-12-26: the original Quant repository mounted read-only with the installed av, as the owner allowed: 189 of 189 files right, all 268 files under .av identical before and after",
+   "paths": [
+    "development/BENCHMARKS-driver.md"
+   ],
+   "date": "2026-12-26"
+  },
+  "WP16-ee5f39": {
+   "evidence": "2026-12-26: av fsck sound before and after the overlay commit on the copy, none of 206 earlier objects changed; the 8-hour Driver soak passed earlier in the phase",
+   "paths": [
+    "development/BENCHMARKS-driver.md",
+    "scripts/driver_soak.py"
+   ],
+   "date": "2026-12-26"
+  },
+  "WP14-25fe45": {
+   "evidence": "2026-12-26: the plan-size data set (100,000 files, 8 GiB, 300 tensors of 20 MiB and a 5 percent changed version, 50,000 archive members, GGUF 4 GiB) and both network speeds with 20 ms delay",
+   "paths": [
+    "development/BENCHMARKS-driver.md",
+    "scripts/driver_bench_scenarios.py"
+   ],
+   "date": "2026-12-26"
+  },
+  "WP14-f78f32": {
+   "evidence": "2026-12-26: the plan-size run ran through after Probleme 356 to 358: about 30 GiB of data, 100,000 files",
+   "paths": [
+    "development/BENCHMARKS-driver.md",
+    "tests/driver/cache/test_store.py",
+    "tests/driver/core/test_safemode.py"
+   ],
+   "date": "2026-12-26"
+  },
+  "WP14-3aba34": {
+   "evidence": "2026-12-26: 1, 4 and 8 processes reading one mount at once, measured; 64 threads and 16 processes in the conformance suite",
+   "paths": [
+    "development/BENCHMARKS-driver.md",
+    "tests/driver/filesystem/test_conformance.py"
    ],
    "date": "2026-12-26"
   }
