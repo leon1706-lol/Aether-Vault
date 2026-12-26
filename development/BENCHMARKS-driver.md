@@ -158,6 +158,21 @@ at 105% (goal 50%, reached). Mounting 100,000 files takes 1.24 s (goal under 1 s
 the weak case. With an empty cache the large file reads at 21% of local speed. The sequential training hint made no
 measurable difference; the shard hint saved about a quarter of the time.
 
+## Real use on a real repository (2026-12-26, Quant repository on this PC, Driver installed from the built wheels)
+
+The latest version: 189 files, 38 MB, one PyTorch checkpoint. Read-only on the original; editing on a copy.
+
+| Check | Result |
+|---|---|
+| Mount | 0.55 to 1.2 s |
+| Every file against the commit | 189 compared, 0 wrong, 1.4 s |
+| pandas, Parquet, checkpoint onto the RTX 5080 from the mount | all load |
+| Write into the read-only mount | refused |
+| Edit through an overlay, commit, remount (copy) | kept; `fsck` clean; none of the 206 earlier objects changed |
+| Original repository | all 268 files under `.av` identical before and after |
+| Idle mount, memory of runtime and watchdog | 78 MB (goal 60 MB, **not reached**) |
+| Graphics memory with a mount | unchanged |
+
 ## Memory mapping (tried, not used)
 
 On a 512 MiB local file, 9 runs each, on this PC: hashing through `mmap` took 429 ms against 349 ms with plain 1 MiB reads;

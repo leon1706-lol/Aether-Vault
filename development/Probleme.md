@@ -13,6 +13,18 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 362. `av driver doctor` told you to fix things that were fine
+
+**Severity:** 2/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem:** The next step of a check was printed also when the check passed ("ok safe mode: off -> ... av driver safe-mode leave").
+
+**Fix:** The CLI prints it only for a failed check, as the app already did.
+
+**Verification:** `tests/driver/core/test_cmd_driver.py`; found by running `doctor` on the installed Driver.
+
+---
+
 ### 361. On Linux, callers were turned away when many reached the Driver at once
 
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-26)

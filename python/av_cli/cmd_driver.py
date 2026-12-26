@@ -818,7 +818,7 @@ def driver_doctor(fix: bool) -> None:
     for kind in data["classes"]:
         rows = [c for c in data["checks"] if c["class"] == kind]
         lines.append(f"{kind}:")
-        lines += [f"  {'ok  ' if c['ok'] else 'FAIL'} {c['name']}: {c['detail']}" + (f"  -> {c['fix']}" if c["fix"] else "") for c in rows]
+        lines += [f"  {'ok  ' if c['ok'] else 'FAIL'} {c['name']}: {c['detail']}" + (f"  -> {c['fix']}" if c["fix"] and not c["ok"] else "") for c in rows]
     lines += [f"fixed: {item}" for item in data["fixed"]]
     _show(data, "driver doctor", lines)
 

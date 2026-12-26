@@ -172,3 +172,12 @@ def test_start_stop_restart_and_logs_through_the_cli(monkeypatch):
     run("off")
     refused = run("start", json_mode=True)
     assert refused.exit_code == 28 and json.loads(refused.output)["error"]["code"] == "driver_required"
+
+
+def test_doctor_gives_advice_only_for_what_failed(monkeypatch):
+    checks = [{"class": "cache", "name": "space", "ok": True, "detail": "fine", "fix": "free some space", "blocking": False},
+              {"class": "cache", "name": "index", "ok": False, "detail": "damaged", "fix": "av driver doctor --fix", "blocking": True}]
+    report = {"classes": ["cache"], "checks": checks, "fixed": [], "ok": False}
+    monkeypatch.setattr("av_driver.api.doctor", lambda context, fix=False: report)
+    out = run("doctor").output
+    assert "av driver doctor --fix" in out and "free some space" not in out
