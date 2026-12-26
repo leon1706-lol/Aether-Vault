@@ -118,7 +118,7 @@ def test_managing_issuers_bindings_and_profiles(cluster):
     assert db.get("/api/workload/bindings").json()[0]["id"] == binding
     wrong = [
         ({"name": "prod", "issuer": ISSUER}, 409), ({"issuer": ISSUER}, 422), ({"name": "x y", "issuer": ISSUER}, 422),
-        ({"name": "x", "issuer": ISSUER, "jwks": {"keys": []}}, 422),
+        ({"name": "x", "issuer": ISSUER, "jwks": {"keys": []}}, 422), ({"name": "x", "issuer": ISSUER, "jwks_uri": {"a": 1}}, 422),
     ]
     assert [db.post("/api/workload/issuers", json=body).status_code for body, _ in wrong] == [s for _, s in wrong]
     base = {"issuer": "prod", "namespace": "ml", "service_account": "trainer", "project_id": "proj-a"}
