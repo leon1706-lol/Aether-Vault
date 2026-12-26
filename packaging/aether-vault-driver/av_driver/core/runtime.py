@@ -585,7 +585,7 @@ class Heartbeat:
         partial.write_bytes(text)
         try:
             os.replace(partial, beat_path())
-        except OSError:  # pragma: no cover - Windows: the watchdog is reading it this very moment
+        except OSError:  # Windows: the watchdog is reading it this very moment
             return False
         with open(beat_path(), "r+b") as handle:
             self._view = mmap.mmap(handle.fileno(), len(text))

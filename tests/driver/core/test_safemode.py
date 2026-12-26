@@ -181,3 +181,22 @@ def test_beats_after_the_first_go_through_a_mapping_and_the_last_says_it_is_mean
     assert watchdog.read_beat(runtime.beat_path()) == (3, 1)
     beat.end()
     assert watchdog.read_beat(runtime.beat_path()) == (0, 0)
+
+
+def test_a_first_beat_the_watchdog_is_in_the_way_of_is_tried_again(monkeypatch):
+    runtime.ipc.run_dir().mkdir(parents=True, exist_ok=True)
+    started: list[Dog] = []
+    table = Manager()
+    table.mounts = 1
+    beat = runtime.Heartbeat(table, lambda: started.append(Dog()) or started[-1])
+
+    def busy(*_):
+        raise PermissionError("the file is open")
+
+    with monkeypatch.context() as patched:
+        patched.setattr(runtime.os, "replace", busy)
+        beat.beat()
+    assert not started and watchdog.read_beat(runtime.beat_path()) != (1, 1)
+    beat.beat()
+    assert len(started) == 1 and watchdog.read_beat(runtime.beat_path()) == (2, 1)
+    beat.end()
