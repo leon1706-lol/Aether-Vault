@@ -8,12 +8,15 @@
 
 <p align="center">Start with <a href="docs/lite/index.md"><strong>AV Lite</strong></a>: local, offline, no server. Grow into AV Main when you need it.</p>
 
+<p align="center"><strong>New: <a href="#av-driver">AV Driver</a></strong> opens any version as a folder and fetches only what a program reads. A package of its own, part of this project: <a href="docs/driver/index.md">documentation</a>.</p>
+
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.10%2B-FF8C00?style=flat-square&labelColor=1A1A1A&logo=python&logoColor=white" alt="Python 3.10+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20NC-0097E8?style=flat-square&labelColor=1A1A1A" alt="PolyForm Noncommercial"></a>
   <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fleon1706-lol.github.io%2FAether-Vault%2Fbadges%2Ftests.json&style=flat-square&labelColor=1A1A1A" alt="Tests">
   <img src="https://img.shields.io/pypi/v/aether-vault?style=flat-square&labelColor=1A1A1A&label=pypi&logo=pypi&logoColor=white&color=FF8C00" alt="PyPI">
   <img src="https://img.shields.io/pypi/v/aether-vault-lite?style=flat-square&labelColor=1A1A1A&label=pypi%20lite&logo=pypi&logoColor=white&color=FF8C00" alt="PyPI (AV Lite)">
+  <img src="https://img.shields.io/pypi/v/aether-vault-driver?style=flat-square&labelColor=1A1A1A&label=pypi%20driver&logo=pypi&logoColor=white&color=FF8C00" alt="PyPI (AV Driver)">
   <img src="https://img.shields.io/badge/docker-ghcr.io%2Faether--vault--engine-2496ED?style=flat-square&labelColor=1A1A1A&logo=docker&logoColor=white" alt="Docker">
 </p>
 
