@@ -4391,7 +4391,8 @@
    ],
    "text": "| Faults | Kill the runtime at every marked step, disk full, network loss, server restart, permission changed or credential expired during a read, repository locked by another `av`, the reading program killed, Windows logoff and shutdown, clock jump, damaged index, unplugged cache folder |",
    "id": "WP15-ad7ecd",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-26: each fault has a test: marked steps, disk full, reset and restarted server, refused and expired rights, repository lock, killed reader, session end, clock jumps, damaged journal and index, vanished cache"
   },
   {
    "source": "plan",
@@ -4430,7 +4431,8 @@
    ],
    "text": "| Soak | `scripts/driver_soak.py`: random mounts, reads, overlays and failures, checking hashes, handles, memory and leftovers. 30 minutes nightly in CI, 8 hours once on this desktop before the commit |",
    "id": "WP15-3faac6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-26: scripts/driver_soak.py ran 480 minutes on this desktop, exit 0; 30 minutes nightly in CI"
   },
   {
    "source": "plan",
@@ -6113,7 +6115,8 @@
    ],
    "text": "| Every pull request | Unit, property, differential, conformance on Linux and Windows, security, install matrix, coverage, docs |",
    "id": "WP14-b96715",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-26: tests.yml runs on every pull request: unit, property, differential, conformance on Linux and Windows, security, install matrix, coverage, docs"
   },
   {
    "source": "plan",
@@ -11264,7 +11267,8 @@
    ],
    "text": "Local snapshot mounts.",
    "id": "WP17-55d2e6",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-26: local snapshot mounts: the conformance suite on Linux and on Windows (Dokany, ProjFS)"
   },
   {
    "source": "concept",
@@ -11759,7 +11763,8 @@
    ],
    "text": "| Installation | Clean installation and uninstall on every supported platform |",
    "id": "WP14-dc32c4",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-26: CI job driver-install: clean install, enable, disable, uninstall and removal on Linux, Windows and macOS, Lite and Main (passed on the pull request)"
   },
   {
    "source": "concept",
@@ -11890,7 +11895,8 @@
    ],
    "text": "| Recovery | Process crashes and system shutdown |",
    "id": "WP14-900cae",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-26: killed at every marked step (write-back, general folders, cache), a torn journal, and the Windows session ending"
   },
   {
    "source": "concept",
@@ -11911,7 +11917,8 @@
    ],
    "text": "| Cross-platform | Platform-specific filesystem tests |",
    "id": "WP14-7c50ba",
-   "status": "open"
+   "status": "done",
+   "evidence": "2026-12-26: CI jobs driver-linux, driver-windows and driver-arm run the platform filesystem tests; macOS is preview and its job does not gate"
   },
   {
    "source": "concept",
@@ -16546,6 +16553,69 @@
     "docs/driver/windows-adapters.md"
    ],
    "date": "2026-12-25"
+  },
+  "WP17-55d2e6": {
+   "evidence": "2026-12-26: local snapshot mounts: the conformance suite on Linux and on Windows (Dokany, ProjFS)",
+   "paths": [
+    "tests/driver/filesystem/test_conformance.py"
+   ],
+   "date": "2026-12-26"
+  },
+  "WP14-dc32c4": {
+   "evidence": "2026-12-26: CI job driver-install: clean install, enable, disable, uninstall and removal on Linux, Windows and macOS, Lite and Main (passed on the pull request)",
+   "paths": [
+    ".github/workflows/tests.yml",
+    "tests/driver/core/test_state_config.py"
+   ],
+   "date": "2026-12-26"
+  },
+  "WP14-900cae": {
+   "evidence": "2026-12-26: killed at every marked step (write-back, general folders, cache), a torn journal, and the Windows session ending",
+   "paths": [
+    "tests/driver/writeback/test_kill.py",
+    "tests/driver/lake/test_lake_kill.py",
+    "tests/driver/core/test_winsession.py",
+    "tests/driver/filesystem/test_overlay.py"
+   ],
+   "date": "2026-12-26"
+  },
+  "WP14-7c50ba": {
+   "evidence": "2026-12-26: CI jobs driver-linux, driver-windows and driver-arm run the platform filesystem tests; macOS is preview and its job does not gate",
+   "paths": [
+    "tests/driver/filesystem/test_linux_mount.py",
+    "tests/driver/filesystem/test_conformance.py",
+    ".github/workflows/tests.yml"
+   ],
+   "date": "2026-12-26"
+  },
+  "WP14-b96715": {
+   "evidence": "2026-12-26: tests.yml runs on every pull request: unit, property, differential, conformance on Linux and Windows, security, install matrix, coverage, docs",
+   "paths": [
+    ".github/workflows/tests.yml"
+   ],
+   "date": "2026-12-26"
+  },
+  "WP15-ad7ecd": {
+   "evidence": "2026-12-26: each fault has a test: marked steps, disk full, reset and restarted server, refused and expired rights, repository lock, killed reader, session end, clock jumps, damaged journal and index, vanished cache",
+   "paths": [
+    "tests/driver/writeback/test_kill.py",
+    "tests/driver/io/test_fault_server.py",
+    "tests/driver/security/test_rights_end.py",
+    "tests/driver/filesystem/test_manager.py",
+    "tests/driver/filesystem/test_linux_mount.py",
+    "tests/driver/core/test_winsession.py",
+    "tests/driver/cache/test_clock_jumps.py",
+    "tests/driver/cache/test_store.py"
+   ],
+   "date": "2026-12-26"
+  },
+  "WP15-3faac6": {
+   "evidence": "2026-12-26: scripts/driver_soak.py ran 480 minutes on this desktop, exit 0; 30 minutes nightly in CI",
+   "paths": [
+    "scripts/driver_soak.py",
+    ".github/workflows"
+   ],
+   "date": "2026-12-26"
   }
  }
 }
