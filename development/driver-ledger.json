@@ -3830,9 +3830,7 @@
    ],
    "text": "Built with the Windows Driver Kit and tested **only in a Hyper-V virtual machine**. Switching Hyper-V on and getting a Windows test image need the owner's click. `av driver kernel install` refuses an unsigned driver and never changes boot or signing settings.",
    "id": "WP12C-56fff9",
-   "status": "blocked",
-   "cause": "owner-click",
-   "reason": "Loading the filter needs a Windows test image in Hyper-V, which the owner has to provide. It builds with static analysis in CI."
+   "status": "open"
   },
   {
    "source": "plan",
@@ -5997,9 +5995,7 @@
    ],
    "text": "**VMs:** Linux with QEMU in a container (KVM where available); Windows in Hyper-V with a snapshot before each run, test signing only inside the VM. Check the Windows evaluation licence first.",
    "id": "WP12-ed4022",
-   "status": "blocked",
-   "cause": "owner-click",
-   "reason": "Linux VMs with QEMU run in CI. The Windows Hyper-V run needs a Windows evaluation image whose licence the owner accepts."
+   "status": "open"
   },
   {
    "source": "plan",
