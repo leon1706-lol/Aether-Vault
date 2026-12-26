@@ -14,6 +14,7 @@ The first release.
 - Containers, a Kubernetes CSI driver, paired computers and a group cache.
 - The runtime listens on a user-only Unix socket or an owner-only named pipe; no network port.
 - Off switch, quiet mode, safe mode, self-repair and restore points.
+- At a Windows logoff or shutdown the runtime unmounts tidily, and its log says why it stopped.
 - Modules with one interface (version, capabilities, start, stop, health); write-back, data folders and the kernel path are off until enabled.
 - `av driver benchmark` also reads parts of the data (patterns, one tensor, one archive member); `--plan-data` uses the large sizes.
 - The AI-app layouts are checked weekly against huggingface_hub, Ollama and ComfyUI.

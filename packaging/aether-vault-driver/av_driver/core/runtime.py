@@ -20,7 +20,7 @@ from typing import Any
 
 from av_driver import driver_version
 from av_driver.cache import area
-from av_driver.core import ipc, metrics, state
+from av_driver.core import ipc, metrics, state, winsession
 from av_driver.core import modules as catalogue
 from av_driver.core.files import driver_home
 from av_driver.errors import DriverError
@@ -136,7 +136,9 @@ class Runtime:
         self.last_activity = time.time()
 
     def request_stop(self, reason: str) -> None:
-        self.reason = self.reason or reason
+        if not self.reason:  # in the log, so an ending nobody asked for can be explained afterwards
+            self.reason = reason
+            print(f"{time.strftime('%Y-%m-%d %H:%M:%S')} the runtime {os.getpid()} stops: {reason}", flush=True)
         self.stop.set()
 
     def check_quiet(self, now: float | None = None) -> None:
@@ -316,6 +318,8 @@ class Runtime:
             return 0
         if threading.current_thread() is threading.main_thread():  # a shutdown or logoff: unmount and leave tidily
             signal.signal(signal.SIGTERM, lambda *_: self.request_stop("the system asked it to end"))
+        ended = threading.Event()  # Windows says a logoff to a window, not with a signal
+        session = winsession.watch(lambda: self.request_stop("the session is ending"), ended)
         try:
             area.sweep(pid_alive)
             secret = ipc.load_secret(create=True)
@@ -342,7 +346,12 @@ class Runtime:
                 self.self_repair()
             return 0
         finally:
-            self.shutdown()
+            try:
+                self.shutdown()
+            finally:
+                ended.set()
+                if session is not None:
+                    session.close()
 
     def shutdown(self) -> None:
         self.stop.set()

@@ -5,7 +5,7 @@ set -eu
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq >/dev/null
 apt-get install -y -qq --no-install-recommends linux-image-amd64 linux-headers-amd64 make gcc g++ libc6-dev qemu-system-x86 \
-	e2fsprogs kmod zstd xz-utils python3 python3-venv python3-dev >/dev/null 2>&1
+	e2fsprogs kmod zstd xz-utils python3 python3-venv python3-dev fuse3 libfuse3-dev >/dev/null 2>&1
 version=$(ls /lib/modules | sort -V | tail -1)
 work=$(mktemp -d)
 mkdir -p "$work/av"
@@ -24,6 +24,7 @@ mount -t sysfs sys /sys
 mount -t devtmpfs dev /dev 2>/dev/null
 mount -t tmpfs -o size=1g tmpfs /tmp
 export HOME=/tmp AV_DRIVER_HOME=/var/lib/avdriver AV_NO_DAEMON=1 PYTHONDONTWRITEBYTECODE=1
+/sbin/modprobe fuse
 /sbin/insmod /opt/avfs_lite.ko
 /opt/av/bin/python /opt/adapter_test.py || echo "AVFS: FAIL adapter"
 /sbin/rmmod avfs_lite && echo "AVFS: unloaded"

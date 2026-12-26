@@ -13,4 +13,5 @@ names the next step. `--fix` clears stale mounts and partial files. `av driver l
 | Linux: other users cannot see the folder | That is the default; sharing needs `user_allow_other` in `/etc/fuse.conf` |
 | Linux with SELinux: a service is refused access | FUSE folders carry one label for all files; allow it in the service's policy |
 | Reading is slow | `av fs why FILE` explains the last slow reads |
+| A mount is gone and nobody unmounted it | `av driver logs`: the runtime writes why it stopped (idle, switched off, the session ending), and the watchdog writes why it ended one |
 | The Driver keeps crashing | After three crashes it starts in [safe mode](safe-mode-and-repair.md) |

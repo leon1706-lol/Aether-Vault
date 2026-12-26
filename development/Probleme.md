@@ -13,6 +13,18 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 354. A role on one project could act on the whole workspace
+
+**Severity:** 9/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem** Since project roles arrived (v1.11.0), the role's permissions were added to a request that merely named the project, also on routes that have nothing to do with it; a second project named elsewhere in the request, or a record of another project reached by its id, was not checked either.
+
+**Fix** Project roles apply only on routes that act on a project, a record decides its own project (both sides of a comparison), and a request naming two projects is refused with 422.
+
+**Verification** `tests/test_server_access.py` against the real server: each case answered 200 or 201 before the fix and is refused now; 279 server tests pass.
+
+---
+
 ### 353. A read that waited long was never announced to Dokany again
 
 **Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)

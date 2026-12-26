@@ -31,6 +31,7 @@ TENSORS, TENSOR_BYTES = 16, 4 * MB
 SHARDS, SHARD_BYTES = 8, 4 * MB
 MEMBERS, MEMBER_BYTES = 512, 64 * 1024
 THINK = 0.3  # seconds a training step works on one shard
+ITEMS, ITEM_BYTES, ITEM_THINK = 64, 512 * 1024, 0.05
 
 
 def make_source(root: Path) -> None:
@@ -41,6 +42,9 @@ def make_source(root: Path) -> None:
     (root / "shards").mkdir()
     for number in range(SHARDS):
         (root / "shards" / f"{number:02}.bin").write_bytes(rng.randbytes(SHARD_BYTES))
+    (root / "items").mkdir()
+    for number in range(ITEMS):
+        (root / "items" / f"{number:03}.bin").write_bytes(rng.randbytes(ITEM_BYTES))
     with tarfile.open(root / "members.tar", "w") as archive:
         for number in range(MEMBERS):
             info = tarfile.TarInfo(f"m/{number:04}.bin")
@@ -101,6 +105,34 @@ def epoch(folder: Path) -> None:
         time.sleep(THINK)
 
 
+def shuffled_epoch(client: Path, hinted: bool) -> tuple[float, float]:
+    """One shuffled epoch of single items, as a map-style loader reads them: with or without the prefetch sampler, which is
+    what the random pattern does."""
+    from torch import Generator, randperm
+
+    from av_driver.integrations.torch import AvDataset, PrefetchSampler
+
+    api.stop()
+    api.cache_clear()
+    before = fetched()
+    dataset = AvDataset("av://demo@main/items", repo=str(client))
+    if hinted:
+        order = PrefetchSampler(dataset, seed=1, ahead=8)
+    else:
+        generator = Generator()
+        generator.manual_seed(1)
+        order = randperm(len(dataset), generator=generator).tolist()
+
+    def read() -> None:
+        for index in order:
+            assert len(dataset[index][1]) == ITEM_BYTES
+            time.sleep(ITEM_THINK)
+
+    seconds = w.timed(read)
+    time.sleep(1.0)
+    return seconds, (fetched() - before) / 1e6
+
+
 def one_member(folder: Path) -> None:
     assert (folder / "members.tar.contents" / "m" / "0300.bin").stat().st_size == MEMBER_BYTES
     (folder / "members.tar.contents" / "m" / "0300.bin").read_bytes()
@@ -124,6 +156,10 @@ def measure(client: Path, runs: int) -> dict[str, dict[str, float]]:
         once("the whole safetensors file, mounted", (), lambda folder: w.read_all(folder, ["model.safetensors"]))
         once("one epoch of shards, no hint", (), epoch)
         once("one epoch of shards, shard hint", (), epoch, "shard")
+        once("sequential read of the whole file, sequential hint", (),
+             lambda folder: w.read_all(folder, ["model.safetensors"]), "sequential")
+        for name, hinted in (("one shuffled epoch of items, no hint", False), ("the same, random pattern", True)):
+            found.setdefault(name, []).append(shuffled_epoch(client, hinted))
         once("one member of an archive", ("--archives",), one_member)
         once("the whole archive", (), lambda folder: w.read_all(folder, ["members.tar"]))
     return {name: {"seconds": round(statistics.median(s for s, _ in values), 3),

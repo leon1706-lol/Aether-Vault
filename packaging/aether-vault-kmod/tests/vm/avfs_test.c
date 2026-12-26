@@ -7,6 +7,7 @@
 #include <fcntl.h>
 #include <linux/fsverity.h>
 #include <pthread.h>
+#include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -471,6 +472,59 @@ static void soak(int seconds)
 	printf("AVFS: soak done, %lu mounts, %lu files\n", rounds, adds);
 }
 
+/* The process handing files over is killed at a random moment: whatever had arrived stays whole and readable, and the
+ * mount can still be sealed and taken down. */
+static void killed_while_adding(int times)
+{
+	unsigned seed = 23;
+	unsigned long arrived = 0;
+
+	where = "killed while adding";
+	for (int i = 0; i < times; i++) {
+		CHECK(mount("none", "/mnt", "avfs_lite", 0, "uid=0") == 0);
+		int dir = open("/mnt", O_RDONLY | O_DIRECTORY);
+		CHECK(dir >= 0);
+		pid_t child = fork();
+
+		CHECK(child >= 0);
+		if (!child) {
+			char path[32];
+
+			for (int f = 0; f < 4000; f++) {
+				snprintf(path, sizeof(path), "k/%d", f);
+				if (add_file(dir, path, "/tmp/copy", SIZE))
+					_exit(1);
+			}
+			pause();
+			_exit(0);
+		}
+		usleep(rand_r(&seed) % 20000);
+		CHECK(kill(child, SIGKILL) == 0);
+		int status;
+
+		CHECK(waitpid(child, &status, 0) == child && WIFSIGNALED(status));
+		CHECK(ioctl(dir, AVFS_IOC_SEAL) == 0);
+		DIR *listing = opendir("/mnt/k");
+
+		if (listing) {
+			for (struct dirent *entry; (entry = readdir(listing));) {
+				char path[300];
+
+				if (entry->d_name[0] == '.')
+					continue;
+				snprintf(path, sizeof(path), "/mnt/k/%s", entry->d_name);
+				if (arrived++ % 16 == 0)
+					same(path, content, SIZE);
+			}
+			closedir(listing);
+		}
+		close(dir);
+		CHECK(umount("/mnt") == 0);
+	}
+	CHECK(arrived > 0);
+	printf("AVFS: killed while adding %d times, %lu files stayed whole\n", times, arrived);
+}
+
 static void modules_again_and_again(int times)
 {
 	static unsigned char image[4u << 20];
@@ -512,6 +566,7 @@ int main(void)
 	verity();
 	write_file("/tmp/copy", content, SIZE);
 	fuzz(200000);
+	killed_while_adding(200);
 	soak(seconds);
 	where = "further test";
 	if (access("/extra", X_OK) == 0) { /* a module's own further test; it prints its own lines */

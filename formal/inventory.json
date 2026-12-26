@@ -1659,6 +1659,9 @@
    "read_beat": "excluded:io",
    "watch": "excluded:io"
   },
+  "av_driver.core.winsession": {
+   "watch": "excluded:io"
+  },
   "av_driver.core.workloads": {
    "_checked": "excluded:tested",
    "_save": "excluded:tested",
@@ -2443,13 +2446,15 @@
    "_json_body": "excluded:io",
    "_principal": "excluded:io",
    "_project_of_row": "excluded:io",
+   "_referenced_projects": "excluded:tested",
    "_refuse_outside_projects": "excluded:io",
+   "_takes_a_project": "excluded:tested",
    "admin_user_ids": "excluded:io",
    "enforce_access": "excluded:io",
    "enforce_plan_state": "excluded:tested",
    "named_project": "excluded:io",
-   "project_of": "excluded:io",
    "project_of_ref": "excluded:io",
+   "projects_of": "excluded:tested",
    "refuse_losing_last_admin": "excluded:io",
    "require_platform": "excluded:io"
   },

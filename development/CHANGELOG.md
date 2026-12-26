@@ -28,6 +28,10 @@ AV Driver 1.0.0, an optional layer that shows any version as a folder, with on-d
 - **Workload token exchanges are rate limited** per client (300 a minute, `AV_WORKLOAD_TOKEN_LIMIT`), since the route takes no credential.
 - **Website:** AV Driver has its own section on the home page and a rebuilt page; the Products menu lines up again.
 
+### Fixed
+- **Security: project roles stay inside their project.** A role on one project could be used on routes about the whole workspace, and on another project's records; update a shared registry that uses project roles.
+- **Cluster logins:** one tenant's issuer can no longer disturb the key lookup of another's.
+
 ## v1.14.0 — 2026-12-19 · Phase 85
 AV Lite, a local-first edition on the same engine and repository format, plus native commit, clone, pull and fetch.
 

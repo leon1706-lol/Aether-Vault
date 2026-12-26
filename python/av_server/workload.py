@@ -32,7 +32,7 @@ EVENTS = ("mount", "unmount", "denied", "overlay-commit")
 MODES = ("read-only", "overlay")
 _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 _HEX = re.compile(r"^[a-f0-9]{64}$")
-_keys: dict[str, tuple[float, dict]] = {}
+_keys: dict[tuple[str, str], tuple[float, dict]] = {}  # (key address, issuer): tenants do not share a lookup
 _reachable: OrderedDict[str, frozenset[str]] = OrderedDict()
 
 
@@ -85,7 +85,7 @@ async def _get_json(url: str) -> dict:
 async def _jwks_of(issuer: DBWorkloadIssuer) -> dict:
     if issuer.jwks:
         return dict(issuer.jwks)
-    place = str(issuer.jwks_uri or issuer.issuer)
+    place = (str(issuer.jwks_uri or ""), str(issuer.issuer))
     cached = _keys.get(place)
     if cached and time.time() < cached[0]:
         return cached[1]
@@ -200,14 +200,17 @@ async def resolve(token: str) -> tuple[Principal, str] | None:
 
 
 def _collect(node: Any, found: set[str]) -> None:
+    """Every object id in a tree: the `hash` of a file, layer or chunk and its `blocks` list, never a name that looks alike."""
     if isinstance(node, dict):
-        for value in node.values():
-            _collect(value, found)
+        for key, value in node.items():
+            if key in ("hash", "blocks") and isinstance(value, str):
+                if _HEX.match(value):
+                    found.add(value)
+            else:
+                _collect(value, found)
     elif isinstance(node, list):
         for value in node:
             _collect(value, found)
-    elif isinstance(node, str) and _HEX.match(node):
-        found.add(node)
 
 
 async def reachable(db, commit: DBCommit, resolve_tree) -> frozenset[str]:
@@ -282,6 +285,8 @@ async def add_issuer(request: Request, body: dict = Body(...), db=Depends(get_se
     name = _need(body, "name", _NAME)
     url = _need(body, "issuer")
     jwks = body.get("jwks")
+    if body.get("jwks_uri") is not None:
+        _need(body, "jwks_uri")
     if jwks is not None and not (isinstance(jwks, dict) and isinstance(jwks.get("keys"), list) and jwks["keys"]):
         raise HTTPException(status_code=422, detail="jwks is a key set with at least one key")
     existing = (await db.execute(select(DBWorkloadIssuer.id).where(DBWorkloadIssuer.tenant_id == tenant_id,
@@ -289,7 +294,7 @@ async def add_issuer(request: Request, body: dict = Body(...), db=Depends(get_se
     if existing:
         raise HTTPException(status_code=409, detail=f"there is an issuer '{name}' already")
     row = DBWorkloadIssuer(id=str(uuid.uuid4()), tenant_id=tenant_id, name=name, issuer=url,
-                           audience=str(body.get("audience") or "aether-vault"), jwks_uri=body.get("jwks_uri"), jwks=jwks,
+                           audience=str(body.get("audience") or "aether-vault"), jwks_uri=body.get("jwks_uri") or None, jwks=jwks,
                            created_by=who)
     db.add(row)
     _audit(db, who, "workload.issuer.add", tenant_id, {"name": name, "issuer": url})

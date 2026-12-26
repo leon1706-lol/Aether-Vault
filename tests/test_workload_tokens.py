@@ -272,6 +272,7 @@ def test_suspended_tenants_expired_credentials_and_other_tenants(cluster):
         db.portal.call(run)
 
     change(add=DBTenant(id=other, slug="other", name="other", status="suspended"))
+    change(update(DBTenant).where(DBTenant.id == other).values(status="suspended"))  # the row may be from an earlier run
     change(update(DBWorkloadToken).values(tenant_id=other), update(DBWorkloadBinding).values(tenant_id=other))
     assert db.get("/api/projects", headers=auth).status_code == 401
     assert exchange(db, cluster_token()).status_code == 401
@@ -290,3 +291,14 @@ def test_exchanges_are_limited_for_each_client_without_any_setting(db, monkeypat
     monkeypatch.setattr(workload, "_limiter", rate_limit.WindowRateLimiter({"workload": rate_limit.parse_limit("2/minute")}))
     answers = [db.post("/api/workload/token", json={"token": "no", "project_id": "p"}) for _ in range(3)]
     assert [a.status_code for a in answers] == [401, 401, 429] and int(answers[-1].headers["Retry-After"]) > 0
+
+
+def test_only_object_ids_count_as_held_by_a_commit():
+    """A layer or file name that looks like a hash opens nothing."""
+    from python.av_server import workload
+
+    named, held, piece, listed = ("1" * 64), ("2" * 64), ("3" * 64), ("4" * 64)
+    found: set[str] = set()
+    workload._collect({named: {"hash": held, "blocks": listed, "layers": [{"name": named, "hash": piece}], "type": named},
+                       "bad": {"hash": "not-an-id"}}, found)
+    assert found == {held, piece, listed}
