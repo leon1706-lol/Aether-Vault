@@ -213,3 +213,14 @@ def test_a_system_wide_data_folder_is_shown_to_every_user(data, tmp_path_factory
         record = manager.mount({"path": str(point), "source": str(data), "name": name, "system": system})
         assert getattr(adapter.hosts[record["path"]], "shared", False) is system
     manager.unmount_all()
+
+
+@pytest.mark.parametrize("path", ["..\\..\\x", "C:/x", "sub/a?.txt", "sub/nul"])
+def test_a_windows_mount_refuses_a_name_it_could_not_open(tmp_path, path):
+    tree = ListingTree(tmp_path / "listing.sqlite", 0.0)
+    try:
+        with pytest.raises(DriverError, match="cannot show"):
+            tree.fill([SimpleNamespace(path=path, size=1, version="v")], fold_case=True)
+        tree.fill([SimpleNamespace(path=path, size=1, version="v")], fold_case=False)  # fine where the system allows it
+    finally:
+        tree.close()

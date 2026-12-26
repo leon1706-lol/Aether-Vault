@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from av_driver.errors import DriverError
+from av_driver.fs import naming
 from av_driver.fs.tree import DIR, FILE, ROOT, Node
 from av_driver.rules import names
 from av_sdk.storage import FileEntry
@@ -43,7 +44,8 @@ class ListingTree:
             next_ino = ROOT
             for item in entries:
                 parts = item.path.split("/")
-                if not names.good_path(tuple(parts)):
+                # `fold_case` is the Windows kind of mount, which also refuses characters such as `\` and `:`
+                if not names.good_path(tuple(parts)) or (fold_case and not all(naming.showable(p, "windows") for p in parts)):
                     raise DriverError("validation", f"the source holds a name the mount cannot show: {item.path!r}")
                 parent = ROOT
                 for depth in range(1, len(parts) + 1):

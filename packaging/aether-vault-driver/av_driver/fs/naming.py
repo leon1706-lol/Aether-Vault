@@ -30,6 +30,11 @@ def _shown(name: str, system: str) -> str:
     return f"{stem}_{dot}{rest}" if stem.rstrip(" ").casefold() in _DEVICES else clean
 
 
+def showable(name: str, system: str) -> bool:
+    """Whether the system can show this one name unchanged."""
+    return _shown(name, system) == name
+
+
 def _numbered(name: str, n: int) -> str:
     stem, dot, rest = name.rpartition(".")
     return f"{stem} ({n}).{rest}" if dot and stem else f"{name} ({n})"

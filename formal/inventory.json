@@ -1852,7 +1852,8 @@
    "_fold": "excluded:tested",
    "_numbered": "excluded:tested",
    "_shown": "excluded:tested",
-   "plan": "excluded:tested"
+   "plan": "excluded:tested",
+   "showable": "excluded:tested"
   },
   "av_driver.fs.overlay": {
    "_join": "excluded:tested",
