@@ -13,6 +13,18 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 355. Two runtimes started at once could both win the lock
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem** A starter created the lock file and then wrote its process number; another one arriving in between read an empty file, called the lock abandoned and took it (seen as a failed CI job on ARM).
+
+**Fix** Starters, and the cleanup after a dead runtime, look at the lock one at a time under a file lock.
+
+**Verification** A test that holds the first starter between creating and writing, and the runtime tests.
+
+---
+
 ### 354. A role on one project could act on the whole workspace
 
 **Severity:** 9/10 · **Status:** 🟢 `fixed` (2026-12-26)

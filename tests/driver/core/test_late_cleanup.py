@@ -70,3 +70,31 @@ def test_each_runtime_has_its_own_heartbeat_and_old_ones_are_cleared(alive, gone
     assert len(list(ipc.run_dir().glob("heartbeat-*"))) == 4
     runtime.drop_old_beats(now=4e9)
     assert sorted(path.name for path in ipc.run_dir().glob("heartbeat-*")) == sorted([f"heartbeat-{alive}", "heartbeat-x"])
+
+
+def test_a_lock_that_is_still_being_written_is_not_taken_over(driver_home, monkeypatch):
+    """A starter has created the lock and not yet written into it: another one must not read that as abandoned."""
+    import threading
+    import time
+
+    writing, go = threading.Event(), threading.Event()
+    real = runtime.os.fdopen
+
+    def slow(*args, **kwargs):
+        writing.set()
+        go.wait(20)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(runtime.os, "fdopen", slow)
+    won: list[bool] = []
+    first = threading.Thread(target=lambda: won.append(runtime.take_lock()))
+    first.start()
+    assert writing.wait(20)
+    monkeypatch.setattr(runtime.os, "fdopen", real)
+    second = threading.Thread(target=lambda: won.append(runtime.take_lock()))
+    second.start()
+    time.sleep(0.3)
+    go.set()
+    first.join(30)
+    second.join(30)
+    assert sorted(won) == [False, True]

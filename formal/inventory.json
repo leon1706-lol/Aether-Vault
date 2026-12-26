@@ -1601,7 +1601,9 @@
    "require": "excluded:tested"
   },
   "av_driver.core.runtime": {
+   "_claim_lock": "excluded:io",
    "_linux_priority": "excluded:io",
+   "_one_starter": "excluded:io",
    "_targets": "excluded:tested",
    "another_runtime": "excluded:io",
    "beat_path": "excluded:io",

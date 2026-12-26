@@ -13,7 +13,8 @@ import subprocess
 import sys
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -69,9 +70,36 @@ def lock_path() -> Path:
     return ipc.run_dir() / "runtime.lock"
 
 
+@contextmanager
+def _one_starter(path: Path) -> Iterator[None]:
+    """Only one process at a time looks at the lock file and changes it: one that is just being written looks abandoned, and
+    two starters taking over a dead one would otherwise each remove the other's."""
+    with open(path, "a+b") as handle:
+        if sys.platform == "win32":  # pragma: no cover - the combined run is on Linux; the Driver tests cover it on Windows
+            import msvcrt
+
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+            try:
+                yield
+            finally:
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(handle, fcntl.LOCK_EX)  # given up when the file is closed
+            yield
+
+
 def take_lock() -> bool:
     """Exactly one runtime wins: an exclusive create of the lock file. A lock whose process is gone is taken over."""
     ipc.run_dir().mkdir(parents=True, exist_ok=True)
+    with _one_starter(ipc.run_dir() / "runtime.starting"):
+        return _claim_lock()
+
+
+def _claim_lock() -> bool:
     for _ in range(2):
         try:
             handle = os.open(lock_path(), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -496,18 +524,21 @@ def drop_old_beats(now: float | None = None, keep: float = 60.0) -> None:
 
 def clear_files() -> None:
     """The endpoint and lock of a runtime that is gone. A late cleanup never takes those of the runtime started since."""
-    endpoint = ipc.read_endpoint()
-    try:
-        holder = int(lock_path().read_text(encoding="ascii").strip() or "0")
-    except (OSError, ValueError):
-        holder = 0
-    for path, owner in ((ipc.run_dir() / "endpoint.json", int((endpoint or {}).get("pid", 0))), (lock_path(), holder)):
-        if another_runtime(owner):
-            continue
+    if not ipc.run_dir().is_dir():
+        return
+    with _one_starter(ipc.run_dir() / "runtime.starting"):  # no runtime takes the lock between the look and the removal
+        endpoint = ipc.read_endpoint()
         try:
-            path.unlink()
-        except OSError:
-            pass
+            holder = int(lock_path().read_text(encoding="ascii").strip() or "0")
+        except (OSError, ValueError):
+            holder = 0
+        for path, owner in ((ipc.run_dir() / "endpoint.json", int((endpoint or {}).get("pid", 0))), (lock_path(), holder)):
+            if another_runtime(owner):
+                continue
+            try:
+                path.unlink()
+            except OSError:
+                pass
 
 
 class Heartbeat:
