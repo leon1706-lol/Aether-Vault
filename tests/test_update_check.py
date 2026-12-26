@@ -1,3 +1,5 @@
+import json
+import os
 import time
 
 import pytest
@@ -421,6 +423,18 @@ def test_the_driver_is_named_explicitly_and_its_runtime_stopped_first(monkeypatc
     assert update_check.maybe_auto_update() is True
     assert calls[0][-2:] == ["driver", "stop"]
     assert calls[1][-4:] == ["install", "--upgrade", "aether-vault", "aether-vault-driver"]
+
+
+def test_a_mount_record_whose_runtime_is_gone_does_not_block_updates(monkeypatch, tmp_path):
+    import subprocess
+    import sys
+
+    ended = subprocess.Popen([sys.executable, "-c", ""])
+    ended.wait()
+    monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path))
+    records = [{"path": "gone", "runtime": ended.pid}, {"path": "live", "runtime": os.getpid()}]
+    (tmp_path / "mounts.json").write_text(json.dumps({"mounts": records}))
+    assert update_check._driver_mounts() == 1
 
 
 def test_nothing_is_upgraded_while_the_driver_has_a_mount(monkeypatch, tmp_path, capsys):

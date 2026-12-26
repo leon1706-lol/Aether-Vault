@@ -107,6 +107,57 @@ AV Driver 1.0.0, Windows-11-10.0.26300-SP0, 3 runs, median ± median deviation, 
 One large file through a warm mount reads at 39% of local speed here (goal 50%, not reached). Many small files are the
 weak case: a warm mount serves them at less than a fifth of local speed, and an empty cache at under a twenty-fifth.
 
+## Mounts, plan-size data (2026-12-26: 100,000 files of 4 KiB, 8 GiB, 300 tensors of 20 MiB)
+
+`av driver benchmark --plan-data --runs 3`. No soak or other benchmark of this phase ran alongside. The first run of this
+table measured the warm random read and the single reader on an empty cache (Probleme #359); those four rows are from a
+second run on the same kind of data. The Driver's log has no watchdog entry and no traceback.
+
+AV Driver 1.0.0, Windows-11-10.0.26300-SP0, 3 runs, median ± median deviation, mixed order. "Empty cache" means the Driver's own caches; the operating system may still hold the files. Bytes are verified when they arrive; cached bytes are checked again: session set by default.
+
+| Throughput, MB/s | many small files | one large file | safetensors file |
+|---|---|---|---|
+| Plain local files | 1.347 ± 0.039 | 1626.72 ± 154.799 | 1641.71 ± 50.809 |
+| SDK | 11.408 ± 0.136 | 537.761 ± 131.991 | 1134.59 ± 121.436 |
+| Full download, then read | 1.08 ± 0.006 | 463.959 ± 28.603 | 591.22 ± 32.555 |
+| Mount, empty cache | 0.627 ± 0.002 | 344.218 ± 7.797 | 742.148 ± 24.239 |
+| Mount, warm cache | 1.137 ± 0.01 | 1017.64 ± 42.043 | 1722.89 ± 97.237 |
+
+| Measure | Value |
+|---|---|
+| Time to mount | 1240.9 ms ± 50.257 |
+| First byte, plain local files | 0.145 ms ± 0.01 |
+| First byte, mount, empty cache | 40.437 ms ± 21.306 |
+| Random 4 KiB read, plain local files | 0.187 ms ± 0.013 |
+| Random 4 KiB read, mount, warm cache | 0.725 ms ± 0.007 (measured again) |
+| Small files per second, 1 readers | 277.722 ± 0.8 (measured again) |
+| Small files per second, 4 readers | 839.38 ± 5.879 (measured again) |
+| Small files per second, 16 readers | 1023.938 ± 6.922 (measured again) |
+| CPU seconds of the Driver per GB served, its starts included | 26.545 |
+| Peak memory of the Driver, MB | 747.5 |
+| Cache hit rate | 0.624 |
+| Served to programs, MB | 148689 |
+| Fetched from the source, MB | 72097.1 |
+| `av version` with the Driver idle | 87.479 ms ± 0.656 |
+| `av status` with the Driver idle | 1049.16 ms ± 7.84 |
+
+| Reading part of the data, empty cache | Seconds | Fetched, MB |
+|---|---|---|
+| sequential reading | 30.088 ± 4.837 | 8605.05 ± 2.687 |
+| sequential reading, with the hint | 33.447 ± 9.062 | 8574.82 ± 0 |
+| shard reading | 20.72 ± 3.329 | 5379.81 ± 17.577 |
+| shard reading, with the hint | 15.379 ± 1.095 | 5254.63 ± 12.703 |
+| random reading | 3.8 ± 0.027 | 1739.46 ± 0 |
+| random reading, with the hint | 3.666 ± 0.038 | 1739.46 ± 0 |
+| one tensor of the safetensors file | 0.121 ± 0.012 | 23.094 ± 0 |
+| one member of the archive | 6.208 ± 0.009 | 1.049 ± 0 |
+| shards after 5% changed, the first version cached | 8.283 ± 0.274 | 2.06 ± 0 |
+
+Against the goals of the plan on this PC: a warm mount reads one large file at 63% of local speed and the safetensors file
+at 105% (goal 50%, reached). Mounting 100,000 files takes 1.24 s (goal under 1 s, **not reached**). Many small files stay
+the weak case. With an empty cache the large file reads at 21% of local speed. The sequential training hint made no
+measurable difference; the shard hint saved about a quarter of the time.
+
 ## Memory mapping (tried, not used)
 
 On a 512 MiB local file, 9 runs each, on this PC: hashing through `mmap` took 429 ms against 349 ms with plain 1 MiB reads;

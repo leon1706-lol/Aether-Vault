@@ -1152,6 +1152,7 @@
    "_is_outdated": "spec:UpdateCheck",
    "_no_update_check_env": "excluded:io",
    "_pip": "excluded:io",
+   "_process_running": "excluded:io",
    "_single_flight": "excluded:io",
    "_stop_driver_runtime": "excluded:io",
    "check_for_update": "excluded:io",

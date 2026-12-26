@@ -127,8 +127,11 @@ def measure(base: Path, size: w.Size, runs: int, mounts: bool, say: Callable[[st
             if mounting is not None:
                 if not mounting.path:  # pragma: no cover - every run so far leaves it mounted
                     mounting.mount()
+                w.read_all(Path(mounting.path), ["large.bin"])  # a later cold run has emptied the cache since it was read
                 latency["mount_warm"].append(statistics.median(w.random_reads(Path(mounting.path) / "large.bin", size.random_reads)))
             small = names_of("small", names)
+            if mounting is not None:
+                w.read_all(Path(mounting.path), small)  # or only the first count of readers would read them cold
             for count in (1, 4, 16):
                 folder = Path(mounting.path) if mounting is not None else repo
                 readers.setdefault(str(count), []).append(len(small) / w.timed(partial(w.read_all, folder, small, count)))

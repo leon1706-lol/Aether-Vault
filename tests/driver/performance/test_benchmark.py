@@ -160,6 +160,42 @@ def test_a_failing_command_and_a_damaged_download_stop_the_benchmark(tmp_path, m
         w.materialise(repository, ["a"], tmp_path / "out")
 
 
+def test_what_a_mount_reads_as_warm_was_read_since_the_cache_was_last_emptied(tmp_path, monkeypatch):
+    class Apart(FakeFs):  # the same files under another name, so reads through the mount can be told from local ones
+        def mount(self, mount):
+            return str(Path(super().mount(mount)) / "small" / "..")
+
+    fs = Apart()
+    workloads = type("W", (), {"register": lambda self, name, **_: None})()
+    monkeypatch.setattr(run.Driver, "open", classmethod(lambda cls: type("D", (), {"fs": fs, "workloads": workloads})()))
+    cached: set[str] = set()
+    for name in ("enable", "stop"):
+        monkeypatch.setattr(api, name, lambda *a: None)
+    monkeypatch.setattr(api, "cache_clear", cached.clear)
+    monkeypatch.setenv("AV_DRIVER_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(api, "runtime_info", lambda: {"cpu_seconds": 0.0, "peak_memory_mb": 1.0})
+    monkeypatch.setattr(api, "metrics", lambda: {"text": ""})
+    read_all, random_reads = w.read_all, w.random_reads
+
+    def reading(folder, names, readers=None):
+        if folder.name == "..":
+            if readers == 1 and names[0].startswith("small/"):  # the timed read with one reader
+                timed.append(set(names) <= cached)
+            cached.update(names)
+        return read_all(folder, names, readers or 1)
+
+    def randomly(path, count):
+        if path.parent == tmp_path / "repo" / "small" / "..":
+            timed.append("large.bin" in cached)
+        return random_reads(path, count)
+
+    timed: list[bool] = []
+    monkeypatch.setattr(w, "read_all", reading)
+    monkeypatch.setattr(w, "random_reads", randomly)
+    run.measure(tmp_path, TINY, 3, True)
+    assert timed == [True] * 6  # random reads and the single reader, in each of three runs
+
+
 def test_a_mount_that_died_does_not_hide_what_went_wrong(tmp_path, monkeypatch):
     class Dying(FakeFs):
         def unmount(self, path):

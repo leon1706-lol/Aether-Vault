@@ -30,7 +30,7 @@ except ImportError:
     )
 
 from . import __version__, editions
-from . import fsutil
+from . import fsutil, sysres
 from .fsutil import USER_CONFIG_DIR, atomic_write_json
 
 
@@ -215,8 +215,29 @@ def _installed_version(name: str) -> str | None:
         return None
 
 
+def _process_running(pid: int) -> bool:
+    if os.name == "nt":  # pragma: no cover - the combined run is on Linux; the Windows job runs this file's tests
+        import ctypes
+
+        handle = sysres._win_open_process(pid)
+        if handle is None:
+            return False
+        code = ctypes.c_ulong()
+        ctypes.windll.kernel32.GetExitCodeProcess(ctypes.c_void_p(handle), ctypes.byref(code))
+        sysres._win_close_handle(handle)
+        return code.value == 259  # STILL_ACTIVE
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:  # pragma: no cover - a live process of another user; a runtime is always the user's own
+        return True
+    return True
+
+
 def _driver_mounts() -> int:
-    """How many mounts the AV Driver has open, read from its own file so that nothing of the Driver is imported."""
+    """How many mounts the AV Driver has open, read from its own file so that nothing of the Driver is imported. A
+    record a reboot or crash left behind, whose runtime is gone, does not count."""
     home = os.environ.get("AV_DRIVER_HOME")
     path = (Path(home) if home else Path.home() / ".aether-vault" / "driver") / "mounts.json"
     try:
@@ -224,7 +245,10 @@ def _driver_mounts() -> int:
     except (OSError, ValueError):
         return 0
     mounts = data.get("mounts") if isinstance(data, dict) else None
-    return len(mounts) if isinstance(mounts, list) else 0
+    if not isinstance(mounts, list):
+        return 0
+    owners = [record.get("runtime") if isinstance(record, dict) else None for record in mounts]
+    return sum(1 for pid in owners if not isinstance(pid, int) or pid <= 0 or _process_running(pid))
 
 
 def _stop_driver_runtime(directory: str) -> None:

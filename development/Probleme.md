@@ -13,6 +13,30 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 360. A mount record left by a reboot stopped auto-update for good
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem:** Auto-update skips while the Driver has a mount, and it counted every line of `mounts.json`, also those whose runtime a reboot or crash had ended; it then skipped every time and asked the user to unmount.
+
+**Fix:** A record counts only while the runtime that made it is running.
+
+**Verification:** `tests/test_update_check.py` with one record of an ended process and one of a live one (found in the code review).
+
+---
+
+### 359. The benchmark reported cold reads as warm ones
+
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem:** A later workload's cold run emptied the cache, so "random 4 KiB read, warm cache" and "small files per second, 1 reader" were measured on data no longer cached (10.8 ms and 136 files/s on the plan-size data).
+
+**Fix:** Both are read once before they are timed.
+
+**Verification:** A test in `tests/driver/performance/test_benchmark.py` that fails without the fix, and a second measurement of both on the plan-size data.
+
+---
+
 ### 358. The watchdog killed a healthy runtime while the disk was busy
 
 **Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-26)
