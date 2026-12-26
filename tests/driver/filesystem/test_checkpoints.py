@@ -15,7 +15,7 @@ from tests.driver.listing import listdir
 from av_driver.cache.service import ObjectService
 from av_driver.cache.store import Cache
 from av_driver.errors import DriverError
-from av_driver.fs import checkpoints
+from av_driver.fs import checkpoints, writeback
 from av_driver.fs.adapters import default_adapter
 from av_driver.fs.manager import MountManager
 from av_driver.fs.overlay import Overlay
@@ -225,3 +225,28 @@ def test_a_killed_runtime_leaves_no_dead_folder(repository, tmp_path):  # noqa: 
         assert not (point / "sub").exists() and runtime.running() is None
     finally:
         runtime.stop_runtime()
+
+
+def test_a_fault_nobody_foresaw_is_reported_and_the_commits_go_on(folder, monkeypatch):
+    root, overlay, committer, _ = folder
+    real, calls = committer.run_once, []
+
+    def faulty(final: bool = False):
+        calls.append(final)
+        if len(calls) == 1:
+            raise RuntimeError("something odd")
+        return real(final)
+
+    monkeypatch.setattr(committer, "run_once", faulty)
+    put(overlay, "a.bin", b"a")
+    committer.start(every=0.05)
+    end = time.time() + 30
+    while not committer.commits and time.time() < end:
+        time.sleep(0.05)
+    committer.stop()
+    assert committer.commits and len(calls) > 1
+
+    writer = writeback.Writer(overlay, str(root), "written-back", name="m")
+    monkeypatch.setattr(writer, "run_once", lambda: (_ for _ in ()).throw(RuntimeError("something odd")))
+    writer._guarded()  # the loop's one round: it must come back
+    assert writer.status()["last_error"] == "RuntimeError: something odd"

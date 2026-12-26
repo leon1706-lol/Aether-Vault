@@ -13,6 +13,18 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 357. One unexpected error silently stopped write-back and checkpoint commits
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem:** Both background threads caught only storage, Driver and file errors; anything else ended the thread, so later writes were never committed or uploaded and `status` showed no error.
+
+**Fix:** The loop catches any fault, releases the frozen files, records it in `last_error` and goes on.
+
+**Verification:** `tests/driver/filesystem/test_checkpoints.py` (a fault nobody foresaw).
+
+---
+
 ### 356. A mount grew slower with every file read
 
 **Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-26)

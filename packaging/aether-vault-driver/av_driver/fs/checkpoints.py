@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import struct
 import threading
+import traceback
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -131,7 +132,12 @@ class Committer:
     def start(self, every: float = 1.0) -> None:
         def loop() -> None:
             while not self._stop.wait(every):
-                self.run_once()
+                try:
+                    self.run_once()
+                except Exception as error:  # a fault nobody foresaw must not end the folder's commits without a word
+                    self.overlay.thaw()
+                    self.last_error = f"{type(error).__name__}: {error}"
+                    traceback.print_exc()
 
         self._thread = threading.Thread(target=loop, name="checkpoints", daemon=True)
         self._thread.start()

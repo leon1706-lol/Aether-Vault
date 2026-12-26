@@ -6,6 +6,7 @@ from __future__ import annotations
 import datetime
 import threading
 import time
+import traceback
 from collections.abc import Callable
 from typing import Any
 
@@ -212,13 +213,21 @@ class Writer:
     def start(self, every: float = 1.0) -> None:
         def loop() -> None:
             if not self.paused:
-                self.run_once()  # what an earlier run could not send goes first
+                self._guarded()  # what an earlier run could not send goes first
             while not self._stop.wait(every):
                 if not self.paused or self.unsent_bytes() * 2 >= self.limit:
-                    self.run_once()
+                    self._guarded()
 
         self._thread = threading.Thread(target=loop, name="write-back", daemon=True)
         self._thread.start()
+
+    def _guarded(self) -> None:
+        try:
+            self.run_once()
+        except Exception as error:  # a fault nobody foresaw must not end write-back without a word
+            self.overlay.thaw()
+            self.last_error = f"{type(error).__name__}: {error}"
+            traceback.print_exc()
 
     def stop(self, final: bool = True) -> None:
         self._stop.set()
