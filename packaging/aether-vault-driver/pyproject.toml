@@ -38,3 +38,8 @@ include = ["av_driver", "av_driver.*"]
 
 [tool.setuptools.package-data]
 av_driver = ["accel/kernels/*.cu", "accel/kernels/*.ptx", "accel/kernels/*.json"]
+
+# The same interpreters and platforms as AV Lite (the root pyproject.toml): a Driver wheel without a Lite wheel helps nobody.
+[tool.cibuildwheel]
+build = "cp310-* cp311-* cp312-* cp313-* cp314-*"
+skip = "*-musllinux* pp*"

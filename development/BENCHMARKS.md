@@ -206,7 +206,6 @@ Time to run `av gc` on the remote CAS server after committing and pushing 20 sma
 
 | Date | Version | Index.save() | Index.load() | load_config() | iter_working_files() | Storage stats | semdiff.diff_trees() | commit_staged() | compute_status() | log() |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2026-09-11 | 1.4.1.dev0+ga73ebdeb2.d20260911 | 14.2 ms | 29.7 ms | 16.4 ms | 661.1 ms | 619.8 ms | 20.4 ms | 105.3 ms | 1311.2 ms | 4126.7 ms |
 | 2026-11-05 | 1.7.0 | 12.6 ms | 20.4 ms | 13.0 ms | 14.3 ms | 245.3 ms | 5.0 ms | 89.9 ms | 283.0 ms | 1802.1 ms |
 | 2026-11-06 | 1.7.1 | 16.3 ms | 22.1 ms | 13.4 ms | 32.1 ms | 459.2 ms | 13.6 ms | 134.4 ms | 604.2 ms | 3101.8 ms |
 | 2026-12-07 | 1.8.0 | 13.8 ms | 19.9 ms | 11.5 ms | 31.7 ms | 312.4 ms | 19.5 ms | 111.2 ms | 446.4 ms | 2677.3 ms |
@@ -216,7 +215,8 @@ Time to run `av gc` on the remote CAS server after committing and pushing 20 sma
 | 2026-12-18 | 1.12.0 | 3.5 ms | 3.9 ms | 4.2 ms | 2.8 ms | 18.0 ms | 1.2 ms | 26.6 ms | 27.7 ms | 384.1 ms |
 | 2026-12-19 | 1.13.0 | 4.7 ms | 0.3 ms | 3.6 ms | 2.9 ms | 10.8 ms | 1.4 ms | 21.5 ms | 47.2 ms | 3.4 ms |
 | 2026-12-20 | 1.14.0 | 3.6 ms | 3.8 ms | 4.3 ms | 2.7 ms | 17.0 ms | 1.1 ms | 20.6 ms | 298.4 ms | 365.4 ms |
+| 2026-12-27 | 1.15.0 | 3.3 ms | 2.8 ms | 4.1 ms | 2.7 ms | 19.4 ms | 1.2 ms | 22.5 ms | 312.5 ms | 367.3 ms |
 
-15 capture(s) total, showing the most recent 10. Machine varies across captures (see each entry's `os`/`python` in `development/perf-history.json`) — read this as a rough trend, not an apples-to-apples benchmark; `av test --speed` / the perf gate (`tests/test_perf_gate.py`) are the authoritative regression check for a single machine.
+16 capture(s) total, showing the most recent 10. Machine varies across captures (see each entry's `os`/`python` in `development/perf-history.json`) — read this as a rough trend, not an apples-to-apples benchmark; `av test --speed` / the perf gate (`tests/test_perf_gate.py`) are the authoritative regression check for a single machine.
 
 <!-- PERF-HISTORY:END -->

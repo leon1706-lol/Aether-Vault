@@ -81,3 +81,11 @@ def test_driver_wheels_of_two_versions_are_refused(tmp_path):
     driver_wheel(tmp_path, version="1.0.1")
     (tmp_path / "aether_vault_driver-1.0.0.tar.gz").write_bytes(b"x")
     assert "wheels of different versions" in " | ".join(check_dists.problems(tmp_path))
+
+
+def test_version_bounds_in_the_order_a_built_wheel_writes_them(tmp_path):
+    good(tmp_path)
+    wheel(tmp_path, "aether-vault", "1.0.0", ["aether-vault-lite==1.0.0", "aether-vault-driver<2,>=1", "fastapi"], {"av_main/__init__.py": ""})
+    assert check_dists.problems(tmp_path) == []
+    wheel(tmp_path, "aether-vault-lite", "1.0.0", ["aether-vault-driver<2,>=1"], {"av_cli/x.py": ""})
+    assert any("lite requires the driver" in p for p in check_dists.problems(tmp_path))

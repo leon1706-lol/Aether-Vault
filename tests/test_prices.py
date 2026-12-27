@@ -294,10 +294,11 @@ def test_a_live_cloud_or_server_flag_uses_the_server(checkout_copy, monkeypatch)
     assert ("POST", "/api/platform/prices/undo") in calls
 
 
-def test_the_text_editor_refuses_what_it_cannot_change():
+def test_the_text_editor_refuses_what_it_cannot_change(monkeypatch):
     text = '{"plans": {"pro": {"title": "Pro", "base": 800}}}'
     with pytest.raises(cmd_owner_price.price_rules.PriceError):
         cmd_owner_price.edit_catalog_text(text, [{"key": "plan:pro", "new": {"per_user": 1}}])
     with pytest.raises(cmd_owner_price.price_rules.PriceError):
         cmd_owner_price.edit_catalog_text('{"plans": {"pro": {"base": 1', [{"key": "plan:pro", "new": {"base": 2}}])
+    monkeypatch.chdir(ROOT)  # it looks up from the current folder, which an earlier test may have left
     assert cmd_owner_price._checkout() is not None
