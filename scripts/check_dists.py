@@ -36,6 +36,16 @@ def _name(requirement: str) -> str:
     return re.match(r"[A-Za-z0-9._-]+", requirement).group(0).lower().replace("_", "-")
 
 
+def _requires(requirements: list[str], wanted: str) -> bool:
+    """Whether `wanted` is among them; built metadata writes the version bounds in another order (`<2,>=1`)."""
+    def parts(requirement: str) -> tuple[str, set[str]]:
+        text = requirement.replace(" ", "")
+        name = _name(text)
+        return name, set(text[len(name):].split(","))
+
+    return parts(wanted) in [parts(r) for r in requirements]
+
+
 def read_wheel(path: Path) -> tuple[str, str, list[str], list[str]]:
     """(distribution name, version, requirements without extras, installed file paths)."""
     with zipfile.ZipFile(path) as wheel:
@@ -67,7 +77,7 @@ def problems(dist_dir: Path) -> list[str]:
     if not lite or len(meta) != 1:
         return found
     _, version, requires, installed = meta[0]
-    if DRIVER_RANGE not in [r.replace(" ", "") for r in requires]:
+    if not _requires(requires, DRIVER_RANGE):
         found.append(f"aether-vault does not require {DRIVER_RANGE}: {requires}")
     if any(w[1] != version for w in lite):
         found.append(f"versions differ: aether-vault {version}, lite {sorted({w[1] for w in lite})}")
@@ -83,7 +93,7 @@ def problems(dist_dir: Path) -> list[str]:
         shared = sorted(set(lite_installed) & set(installed))
         if shared:
             found.append(f"both distributions install: {shared[:5]}")
-        if DRIVER_RANGE in [r.replace(" ", "") for r in lite_requires]:
+        if _name(DRIVER_RANGE) in {_name(r) for r in lite_requires}:
             found.append("aether-vault-lite requires the driver; it must stay optional (extra `driver`)")
     for _, _, driver_requires, driver_installed in driver:
         if not any(_is_lite_range(r) for r in driver_requires):

@@ -101,7 +101,10 @@ jobs:
           cd "$RUNNER_TEMP/base"
           "$RUNNER_TEMP/base-venv/bin/pip" install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-bench.txt
           packages=(-e .)
-          if [ -d packaging/aether-vault ]; then packages+=(-e packaging/aether-vault -e packaging/aether-vault-driver); fi
+          # an older base commit may not have every package yet
+          for extra in packaging/aether-vault packaging/aether-vault-driver; do
+            if [ -d "$extra" ]; then packages+=(-e "$extra"); fi
+          done
           "$RUNNER_TEMP/base-venv/bin/pip" install --no-deps --no-build-isolation "${packages[@]}"
 
       - name: Capture the base commit (first pair)
