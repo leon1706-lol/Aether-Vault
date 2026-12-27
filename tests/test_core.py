@@ -762,6 +762,13 @@ def test_hash_and_copy_missing_source_raises(tmp_path):
 _KNOWN_BACKENDS = {"scalar", "sha-ni", "arm-sha2"}
 
 
+def test_the_arm_kernel_names_a_target_that_gcc_12_accepts():
+    # GCC 12 declares the SHA-2 intrinsics under `+crypto` only; the engine image and Debian 12 build with it
+    with open(os.path.join(os.path.dirname(__file__), "..", "src", "sha256_arm.cpp"), encoding="utf-8") as handle:
+        source = handle.read()
+    assert '__attribute__((target("+crypto")))' in source
+
+
 def test_hash_backend_is_a_known_value():
     assert aether_core.hash_backend() in _KNOWN_BACKENDS
 

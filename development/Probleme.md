@@ -13,6 +13,26 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
+### 366. The release would have refused its own packages
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-27)
+
+**Problem:** `check_dists.py` compared `aether-vault-driver>=1,<2` as text, but a built wheel writes the bounds as `<2,>=1`, so the v1.15.0 release would have stopped before publishing.
+**Fix:** The bounds are compared as a set.
+**Verification:** `tests/test_check_dists.py`, and the check run on the real 1.15.0 packages.
+
+---
+
+### 365. The engine image did not build for ARM
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-27)
+
+**Problem:** The new ARM SHA-2 kernel asked for the target `+sha2`, which GCC 12 does not accept for these intrinsics; CI's ARM job uses GCC 13.
+**Fix:** The GCC target is `+crypto`; the processor is still checked for SHA-2 before the kernel is used.
+**Verification:** Compiled with GCC 12 for arm64, the arm64 image built and its hashes matched `hashlib`; `tests/test_core.py`.
+
+---
+
 ### 364. The Windows filter crashed the computer on the first connection
 
 **Severity:** 9/10 · **Status:** 🟢 `fixed` (2026-12-26)

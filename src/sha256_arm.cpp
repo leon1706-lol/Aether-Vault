@@ -17,7 +17,8 @@
 #if defined(__clang__)
 #define AV_TARGET_SHA2 __attribute__((target("sha2")))
 #else
-#define AV_TARGET_SHA2 __attribute__((target("+sha2")))
+// GCC 12 and older declare the SHA-2 intrinsics under `+crypto` only
+#define AV_TARGET_SHA2 __attribute__((target("+crypto")))
 #endif
 #endif
 
