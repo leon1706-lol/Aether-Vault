@@ -296,6 +296,58 @@ class VaultClient:
                 return False
         return False  # pragma: no cover - the second attempt always returns or raises
 
+    def open_object(self, sha256_hash: str, start: int | None = None, end: int | None = None,
+                    chunk_size: int = 1024 * 1024):
+        """Streams the raw, UNVERIFIED bytes of an object, or of bytes `[start, end)` of it; the caller hashes what it
+        needs. A registry that ignores the range answers 200: the prefix is skipped here and `ranges_ignored` is set,
+        so a caller can stop asking. Raises `MissingObjectError` (404) or `NetworkError`; a 401 raises as usual."""
+        from .exceptions import MissingObjectError, NetworkError
+
+        headers: dict = {}
+        ranged = start is not None or end is not None
+        lo = start or 0
+        if ranged:
+            headers["Range"] = f"bytes={lo}-" + ("" if end is None else str(end - 1))
+        try:
+            with self.session.get(f"{self.server_url}/api/objects/{sha256_hash}", stream=True, timeout=self._timeout,
+                                  headers=headers) as resp:
+                self._raise_for_auth(resp)
+                if resp.status_code == 404:
+                    raise MissingObjectError(f"object {sha256_hash[:12]} is not on the registry")
+                if resp.status_code == 416:
+                    return
+                if resp.status_code not in (200, 206):
+                    if resp.status_code == 503:
+                        self._say_restoring(sha256_hash, resp)
+                    refused = NetworkError(f"registry answered {resp.status_code} for object {sha256_hash[:12]}")
+                    asked = resp.headers.get("Retry-After", "")
+                    refused.retry_after = float(asked) if asked.isdigit() else 0.0  # the date form is left to our own schedule
+                    raise refused
+                skip, left = 0, None
+                if ranged and resp.status_code == 206:
+                    served = resp.headers.get("Content-Range", "")
+                    if not served.startswith(f"bytes {lo}-"):
+                        raise NetworkError(f"registry answered the wrong range for object {sha256_hash[:12]}: {served!r}")
+                elif ranged:
+                    self.ranges_ignored = True
+                    skip = lo
+                    left = None if end is None else max(end - lo, 0)
+                for block in resp.iter_content(chunk_size=chunk_size):
+                    if skip:
+                        cut = min(skip, len(block))
+                        block, skip = block[cut:], skip - cut
+                    if left is not None:
+                        block = block[:left]
+                        left -= len(block)
+                    if block:
+                        yield block
+                    if left == 0:
+                        return
+        except requests.exceptions.RequestException as e:
+            raise NetworkError(f"could not read object {sha256_hash[:12]} from the registry: {e}") from e
+
+    ranges_ignored = False
+
     @staticmethod
     def _write_hashing(chunks, sink) -> str:
         """Writes `chunks` to `sink` and returns their SHA-256. From the second chunk on, hashing runs on its own thread
@@ -437,14 +489,17 @@ class VaultClient:
         except requests.exceptions.RequestException:
             return None
 
-    def update_ref(self, ref_name: str, commit_hash: str, expected_hash: str | None = None) -> bool:
+    def update_ref(self, ref_name: str, commit_hash: str, expected_hash: str | None = None, create: bool = False) -> bool:
         """Advances `ref_name` to `commit_hash`. `expected_hash` (optional) requests
         compare-and-swap; a lost race (server returns 409) raises `RefRaceError` rather
-        than a bare False, so it's distinguishable from an ordinary network failure."""
+        than a bare False, so it's distinguishable from an ordinary network failure. A branch
+        the registry doesn't have yet is created, whatever `expected_hash` says."""
         url = f"{self.server_url}/api/refs/{ref_name}"
         payload: dict = {"commit_hash": commit_hash}
         if expected_hash is not None:
             payload["expected_hash"] = expected_hash
+        if create:
+            payload["create"] = True
         try:
             resp = self.session.put(url, json=payload, timeout=self._timeout)
             self._raise_for_auth(resp)
@@ -454,6 +509,9 @@ class VaultClient:
                     detail = resp.json().get("detail") or {}
                 except ValueError:
                     pass
+                if expected_hash is not None and detail.get("error") == "ref_race" and detail.get("current") is None:
+                    # A new branch: its parent is on another one. `create` keeps a second writer from being overwritten.
+                    return self.update_ref(ref_name, commit_hash, create=True)
                 raise RefRaceError(ref_name, detail.get("current"), expected_hash or "")
             return resp.status_code == 200
         except requests.exceptions.RequestException:

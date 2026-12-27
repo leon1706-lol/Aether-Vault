@@ -11,6 +11,7 @@ const SERVICES = ["postgres", "redis", "engine"] as const;
 const load = async () => ({
   running: await invoke<Record<string, boolean>>("service_status"),
   autostart: await invoke<boolean>("backend_autostart", {}),
+  memory: await invoke<Record<string, string>>("service_memory"),
 });
 
 /** Desktop only: a switch for each backend service, auto-start and logs. */
@@ -38,7 +39,7 @@ export function BackendPanel() {
               <input type="checkbox" role="switch" checked={on} disabled={busy || !state.data}
                 onChange={() => flip(service, !on)} />
               <span>{service}</span>
-              <small>{on ? "running" : "stopped"}</small>
+              <small>{on ? "running" : "stopped"}{state.data?.memory?.[`aether-vault-${service === "postgres" ? "db" : service}`] ? `, ${state.data.memory[`aether-vault-${service === "postgres" ? "db" : service}`]} memory` : ""}</small>
             </label>
             <button type="button" className="btn btn-ghost" onClick={async () => setLogs(await runArgv(["backend", "logs", service], ""))}>
               Logs of {service}
@@ -57,6 +58,10 @@ export function BackendPanel() {
           }} />
         <span>Start the backend with the app</span>
       </label>
+      <p className="muted">
+        The Backend menu can stop the registry when you close the app, or after 30 minutes without use. Docker Desktop and
+        WSL keep memory of their own: quit Docker Desktop, or run <code>wsl --shutdown</code>, when no other containers need them.
+      </p>
       {status}
       {logs && <ResultView result={logs} />}
     </div>

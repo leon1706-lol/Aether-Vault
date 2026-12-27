@@ -205,7 +205,7 @@ _LEGACY_COLUMNS = {
     # Harmless today (no code path yet creates a second tenant_id for these two tables),
     # left as a documented, deliberate gap rather than in scope for this ADD-COLUMN tool.
     "objects": {"tenant_id": _TENANT_ID_DDL},
-    "trees": {"chunks": "JSON", "tenant_id": _TENANT_ID_DDL},
+    "trees": {"chunks": "JSON", "blocks": "TEXT", "tenant_id": _TENANT_ID_DDL},
     "refs": {"tenant_id": _TENANT_ID_DDL, "deleted_at": "TIMESTAMP"},
     "users": {"account_id": "TEXT"},
     "sessions": {"account_id": "TEXT", "family": "TEXT"},

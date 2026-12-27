@@ -87,7 +87,7 @@ async def run_gc(db, storage, cache, *, grace_seconds: int, isolation: str, even
 
     tree_stream = await db.stream(
         select(DBTree.tenant_id, DBTree.tree_hash, DBTree.child_tree_hash, DBTree.object_hash,
-               DBTree.layers, DBTree.chunks).execution_options(yield_per=2000)
+               DBTree.layers, DBTree.chunks, DBTree.blocks).execution_options(yield_per=2000)
     )
     tree_rows = [TreeRow(*row) async for row in tree_stream]
     commit_stream = await db.stream(

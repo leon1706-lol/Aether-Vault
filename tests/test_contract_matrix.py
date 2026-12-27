@@ -28,7 +28,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 # full (name, subcommand, ...) tuple for finer-grained exemption within one group.
 _LEAKAGE_EXEMPT = {"watch", "test", "benchmark", "prove", "webui", "import-lightning",
                     "import-transformers", "import-mlflow", "import-pytorch",
-                    ("daemon", "start"), ("daemon", "restart")}
+                    ("daemon", "start"), ("daemon", "restart"),
+                    ("driver", "benchmark")}  # minutes of real reading; its envelope: tests/driver/performance
 
 
 def _iter_command_paths():
@@ -151,6 +152,8 @@ EXIT_CODE_REGISTRY = {
     "format_unsupported": 25,
     "integrity_failed": 26,
     "edition_required": 27,
+    "driver_required": 28,
+    "mount_failed": 29,
 }
 
 # 13 (unreachable_queued) is real in the registry but `commit`/`push` deliberately exit 0

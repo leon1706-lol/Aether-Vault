@@ -162,7 +162,7 @@ def _recover_index(repo_root: Path, tree: dict) -> None:
             rel: {"hash": info["hash"], "size": info.get("size", 0), "mtime_ns": 0,
                   "type": info.get("type", "artifact"), "staged": False,
                   "pointer": rel + ".av-pointer" if info.get("type") == "artifact" else None,
-                  **{k: info[k] for k in ("layers", "chunks") if info.get(k)}}
+                  **{k: info[k] for k in ("layers", "chunks", "blocks") if info.get(k)}}
             for rel, info in tree.items()}})
         return
     stale = [e for rel, e in idx.entries.items() if e.get("staged") and tree.get(rel, {}).get("hash") == e.get("hash")]

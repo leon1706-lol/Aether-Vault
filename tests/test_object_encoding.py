@@ -123,3 +123,16 @@ def test_decoded_size_counts_against_the_plan_limit(db, monkeypatch):
     digest = hashlib.sha256(zeros).hexdigest()
     resp = db.post(f"/api/objects/{digest}", content=encoded(zeros), headers=HEADERS)
     assert resp.status_code in (402, 403, 413) and db.head(f"/api/objects/{digest}").status_code == 404
+
+
+def test_a_range_of_a_compressed_object_is_answered_from_the_middle(db):
+    raw = raw_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    assert db.post(f"/api/objects/{digest}", content=encoded(raw), headers=HEADERS).status_code == 201
+    stored = server_module.storage.get_object_path(digest, None)
+    assert objcodec.compress_file(Path(stored), force=True) in ("compressed", "skipped")
+    for header, start, end in (("bytes=100-199", 100, 200), ("bytes=299000-", 299000, len(raw)), ("bytes=0-999999999", 0, len(raw))):
+        answer = db.get(f"/api/objects/{digest}", headers={"Range": header})
+        assert answer.content == raw[start:end]
+        if objcodec.is_encoded(Path(stored)):
+            assert answer.status_code == 206 and answer.headers["content-range"] == f"bytes {start}-{end - 1}/{len(raw)}"

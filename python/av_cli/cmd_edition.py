@@ -15,7 +15,7 @@ def package_versions() -> dict:
     from importlib.metadata import PackageNotFoundError, version
 
     found = {}
-    for name in ("aether-vault-lite", "aether-vault"):
+    for name in ("aether-vault-lite", "aether-vault", "aether-vault-driver"):
         try:
             found[name] = version(name)
         except PackageNotFoundError:

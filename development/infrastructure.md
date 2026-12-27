@@ -108,6 +108,7 @@ AV_WEBHOOK_DISABLE_AFTER  20   (default; 0 = off)
 AV_ENGINE_ROLE  all   (container-side default)
                 Engine dispatch: all | server | webui. Unset means all.
 AV_AUTH_RATE_LIMIT  20/minute   (default; "off" or empty disables)
+AV_WORKLOAD_TOKEN_LIMIT  300/minute per client address for /api/workload/token ("off" disables)
                 Failed authentications per client per window; over the limit the answer
                 is 429 with Retry-After (Redis when available, in memory otherwise).
 AV_TOKEN_DEFAULT_TTL_DAYS  90   (default; 0 = never)
@@ -307,10 +308,30 @@ AV_COMPRESS  (unset = off; CLI-side)
 AV_SERVER_COMPRESS  (unset = off; server-side)
                1 → the registry stores uploaded objects of 1 MiB or more compressed on its own disk. Downloads and
                object ids are unchanged, quotas count the raw size, and a workspace's own bucket gets raw bytes.
+AV_QUIET  (unset = the `av quiet` setting; on | off overrides it, for scripts and tests)
+AV_WORKLOAD_ISSUER_ALLOW  (unset = public addresses only; host names of cluster token issuers the server may reach)
+AV_DRIVER_CPU  (unset = auto; AV Driver) `scalar` uses only the portable processor kernels and one hashing thread.
+
+AV_DRIVER_FASTREAD  (unset = on; AV Driver) `off` answers every mount read in Python instead of the compiled read path.
+AV_DRIVER_PASSTHROUGH  (unset = the `fs.passthrough` setting; AV Driver, Linux) `1` hands whole cached files to the kernel.
+AV_REQUIRE_DRIVER_NATIVE  (build only) `1` fails a Driver build whose compiled read path does not compile; release builds set it.
+AV_DRIVER_TRACE  (test only, source checkout only) the cache appends what it did with each object to this file,
+checked by av_driver.core.trace.check.
+
+AV_DRIVER_HOME  (unset = ~/.aether-vault/driver; AV Driver)
+               Moves the Driver's folder (config.json, state.json, cache, overlays, logs, and the runtime's endpoint and
+               secret). Tests always set it; the Driver never touches a repository's `.av`.
+AV_DRIVER  (unset = normal; AV Driver)
+               off → the Driver never starts and every starter refuses with exit 28, whatever its saved state says.
+AV_DRIVER_IDLE_SECONDS  (unset = 300; AV Driver)
+               How long the runtime waits with no request and no mount before it ends by itself.
 AV_NO_DAEMON  (unset = normal; CLI-side)
                1/true/yes → the daemon path is never even considered, this invocation and
                every spawn decision (`enabled_mode()` returns "never" unconditionally,
                overriding everything below). The one hard, unconditional escape hatch.
+AV_BLOCKLISTS  (unset = off; CLI-side)
+               on → files over 16 MiB get a per-block checksum list at commit, so AV Driver can verify and fetch them in parts.
+               Off by default: staging a 256 MiB file is about 10% slower with lists. Also per repository: `av config --blocklists on`.
 AV_DAEMON  (unset = per-repo default; CLI-side)
                0/false/no → "use_only" (use an already-running daemon for this repo, but
                never auto-spawn one). 1/true/yes → "auto_spawn" this invocation regardless
@@ -671,6 +692,18 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 | Sdist compile-install smoke (Windows venv, MSVC path) | `smoke-sdist-windows` |
 | WebUI browser E2E: dashboard, weight-diff, token gate | `webui-e2e` |
 | Helm chart schema verification: `helm template \| kubeconform -strict` across 4 value permutations — NOT a real cluster deploy | `helm-lint` |
+| AV Driver on a real kind cluster: two namespaces and projects, pod and node-plugin restarts, wrong token (`scripts/csi_e2e.sh`) | `driver-k8s-live` |
+| The optional Linux module in virtual machines: two long-term kernels and the newest one with KASAN and lockdep, load cycles, refusals, fuzzing, soak, and the Driver serving through it | `driver-kmod` |
+| The optional Windows filter driver builds with static analysis (never loaded in CI) | `driver-avfltr` |
+| A real mount on macOS through FUSE-T (not gating; mounts are labelled preview until it passes) | `driver-macos` |
+| The whole Driver suite with real FUSE mounts and a 5-minute soak | `driver-linux` |
+| The same with real Dokany mounts on Windows | `driver-windows` |
+| The Driver suite on ARM Linux | `driver-arm` |
+| The `tf.data` adapter with TensorFlow itself, on Python 3.12 | `driver-tensorflow` |
+| The C ABI client under AddressSanitizer and UBSan | `driver-sanitizers` |
+| Clean install and uninstall on three OSes, Lite and Main | `driver-install` |
+| The quick Driver benchmark runs end to end; numbers are kept, and a clear loss against the base commit on the same runner fails | `driver-bench` |
+| Commits with checksum lists through a real 1.14 registry and client (`scripts/compat_114.sh`) | `compat-1-14` |
 | HA drill: real 2-replica compose topology, killed replica mid-load, webhook double-delivery + rate-limit proofs | `ha-drill` (`scripts/ha_drill.sh`) |
 | Peak-RSS budgets (`AV_MEMORY_GATE=1 tests/test_memory_gate.py`) + `scripts/rss_scoreboard.py` capture as an artifact and run-summary table — warn-only (`continue-on-error`), never a merge gate | `memory-budget` |
 | CI duration/budget dashboard, `.github/ci-budgets.yml`-driven, posts a PR comment | `ci-summary` |
@@ -687,12 +720,20 @@ naming a job that no longer exists, both fail CI. Keep this table's job-id backt
 |---|---|
 | Lean 4 + Mathlib build, no `sorry`, case files regenerated and diffed, axiom check, function inventory | `prove` |
 
-**`fuzz.yml`** — push to `master` on `fuzz/**`/`python/av_cli/**`/`src/**`, PR on `fuzz/**`, weekly cron:
+**`fuzz.yml`** — push to `master` on `fuzz/**`/`python/av_cli/**`/`src/**`, PR on `fuzz/**`, nightly cron:
 
 | Surface | Job(s) |
 |---|---|
 | Atheris over every target in `fuzz/targets.py`, 120 s each | `atheris` matrix |
 | libFuzzer C++ harnesses in `fuzz/cpp/` (SHA-256, the CDC cutter), 120 s each | `libfuzzer-cpp` matrix |
+
+**`driver-nightly.yml`** — nightly and weekly cron + dispatch:
+
+| Surface | Job(s) |
+|---|---|
+| 30 minutes of random mounts, reads, overlays and failures with real mounts (nightly) | `soak` |
+| AV Driver filesystem tests over FUSE-T on macOS, a preview (nightly) | `macos` |
+| AI-app layouts against the newest huggingface_hub, Ollama and ComfyUI (Mondays) | `apps` |
 
 **`mutation.yml`** — weekly cron + dispatch:
 
@@ -739,6 +780,7 @@ from the release gate):
 |---|---|
 | In-between Pythons 3.11–3.13 | `compat` |
 | C++ core builds on macOS (golden-hash cross-OS fixtures) | `golden-fixtures-macos` |
+| AV Driver: 30 minutes of random mounts, edits, damage and killed runtimes (`scripts/driver_soak.py`) | `driver-soak` |
 | macOS wheel install smoke | `macos-install-smoke` |
 | Backup → destroy → restore drill, `av admin backup` | `dr-drill` |
 | Old-binary-vs-new-schema rolling-upgrade drill, self-calibrating (see `scripts/compat_drill.sh`) | `compat-drill` |

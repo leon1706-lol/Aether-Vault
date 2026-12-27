@@ -3,7 +3,7 @@
 High-performance artifact version control for machine learning: models and datasets, content-addressed and chunked, with
 semantic diffs, runs and lineage, policy-gated promotion, and a JSON/SDK surface built for autonomous training loops.
 
-It comes in two editions that share one engine and one repository format: **AV Lite** (`pip install aether-vault-lite`) is the local-first edition, with versioning, deduplication, layer splitting, history, restore, integrity checks and a remote client, and needs no server, account or background service; **AV Main** (`pip install aether-vault`) adds the registry server, research tools, runs, policies and enterprise administration. A repository made with AV Lite opens in AV Main without conversion.
+It comes in two editions that share one engine and one repository format: **AV Lite** (`pip install aether-vault-lite`) is the local-first edition, with versioning, deduplication, layer splitting, history, restore, integrity checks and a remote client, and needs no server, account or background service; **AV Main** (`pip install aether-vault`) adds the registry server, research tools, runs, policies and enterprise administration. A repository made with AV Lite opens in AV Main without conversion. **[AV Driver](driver/index.md)**, a core feature that installs with AV Main (`pip install "aether-vault-lite[driver]"` adds it to AV Lite), opens any version as an ordinary folder: only what a program reads is downloaded, and every byte is checked against the commit.
 
 ```bash
 pip install aether-vault-lite

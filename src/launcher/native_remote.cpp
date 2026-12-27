@@ -225,6 +225,7 @@ struct Entry {
     std::string hash, type = "file";
     long long size = 0;
     Json layers = Json::array(), chunks = Json::array();
+    std::string blocks;  // the checksum list of the whole file, when it has one
     std::vector<files::Piece> pieces;  // in file order
 };
 
@@ -247,6 +248,7 @@ std::map<std::string, Entry> read_tree(const Json &commit) {
         e.type = info.value("type", std::string("file"));
         e.layers = info.value("layers", Json::array());
         e.chunks = info.value("chunks", Json::array());
+        if (info.contains("blocks") && info["blocks"].is_string()) e.blocks = info["blocks"].get<std::string>();
         std::vector<Json> parts;
         for (const Json &p : e.layers.empty() ? e.chunks : e.layers) parts.push_back(p);
         if (e.layers.empty())
@@ -295,6 +297,7 @@ Json materialize(const fs::path &repo, const std::map<std::string, Entry> &tree)
                       {"pointer", e.type == "artifact" ? Json(path + ".av-pointer") : Json(nullptr)}};
         if (!e.layers.empty()) entry["layers"] = e.layers;
         if (!e.chunks.empty()) entry["chunks"] = e.chunks;
+        if (!e.blocks.empty()) entry["blocks"] = e.blocks;
         entries[path] = std::move(entry);
     }
     return entries;
@@ -904,6 +907,8 @@ Outcome commit(const Args &args, const std::string &version) {
         staged = staged || e.value("staged", false);
         tree[it.key()] = {{"hash", e.at("hash")}, {"size", e.at("size")}, {"type", e.at("type")},
                           {"layers", e.value("layers", Json::array())}, {"chunks", e.value("chunks", Json::array())}};
+        if (e.contains("blocks") && e["blocks"].is_string() && !e["blocks"].get<std::string>().empty())
+            tree[it.key()]["blocks"] = e["blocks"];
     }
     if (!staged) fall_back("nothing is staged");
 
@@ -998,6 +1003,11 @@ void collect_objects(const fs::path &repo, const Json &commit, std::set<std::str
         for (const Json &p : entry.layers) parts.push_back(p.at("hash").get<std::string>());
         for (const Json &p : entry.chunks) parts.push_back(p.at("hash").get<std::string>());
         if (parts.empty()) parts.push_back(entry.hash);
+        // Checksum lists ride along (blocklist.entry_digests); one that is missing here is simply not sent.
+        if (files::is_object_id(entry.blocks)) parts.push_back(entry.blocks);
+        for (const Json &p : entry.layers)
+            if (p.contains("blocks") && p["blocks"].is_string() && files::is_object_id(p["blocks"].get<std::string>()))
+                parts.push_back(p["blocks"].get<std::string>());
         for (const std::string &hash : parts)
             if (have_object(repo, hash)) wanted.insert(hash);
     }

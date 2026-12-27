@@ -75,6 +75,14 @@ def _save_state(out_path, kind: str, state: dict) -> None:
     atomic_write_json(_state_path(out_path, kind), state)
 
 
+def _collect_checksum_lists(commits: list[dict]) -> set[str]:
+    """The checksum-list objects the commits name (`blocklist`), so that a restored registry still serves ranges."""
+    from . import blocklist
+
+    return {digest for commit in commits for info in (commit.get("tree") or {}).values() if isinstance(info, dict)
+            for digest in blocklist.entry_digests(info)}
+
+
 def _collect_exportable_object_hashes(commits: list[dict]) -> set[str]:
     """Every object hash export should actually request from the server, across every
     commit's tree.
@@ -186,9 +194,10 @@ def export(out_dir: str, project_id: str | None, resume: bool, sign_key: str | N
         manifest["runs"] = []
 
     hashes = _collect_exportable_object_hashes(manifest["commits"])
+    lists = _collect_checksum_lists(manifest["commits"]) - hashes  # exported when the registry has them
 
     ok = failed = skipped = 0
-    sorted_hashes = sorted(hashes)
+    sorted_hashes = sorted(hashes | lists)
     # Progress bar over objects (the expensive part of an export), suppressed in JSON
     # mode -- an agent wants one clean envelope, not a progress bar mixed into it.
     with (click.progressbar(sorted_hashes, label="Downloading objects") if not json_mode
@@ -211,6 +220,8 @@ def export(out_dir: str, project_id: str | None, resume: bool, sign_key: str | N
                 if client.download_object(h, dest):
                     ok += 1
                     this_ok = True
+                elif h in lists:
+                    continue  # a missing list is never an error: readers then use whole pieces
                 else:
                     failed += 1
                     if not json_mode:

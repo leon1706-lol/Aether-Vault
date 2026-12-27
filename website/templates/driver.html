@@ -1,0 +1,69 @@
+<main class="product">
+<section class="hero page-hero"><div class="wrap">
+  <p class="eyebrow reveal">AV Driver · part of Aether-Vault</p>
+  <h1 class="reveal">Your vault, as a folder.</h1>
+  <p class="lead reveal">Access Aether Vault data directly from your applications and workloads, without sacrificing versioning, integrity or control.</p>
+</div></section>
+
+<section id="what"><div class="wrap">
+  <p class="eyebrow">What it is</p><h2 class="reveal">Any version, opened like a folder.</h2>
+  <p class="muted">An optional system layer for AV Lite and AV Main. It shows one version of a repository as an ordinary folder, so any program can read it, and it downloads only what is read.</p>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">01 · On demand</p><h3>Folders that load as they are read.</h3><p class="muted">Without it, a program gets data by downloading whole files first. A training job that needs a few layers or shards should not wait for all of it.</p>
+    <ul><li>Listing a mounted version downloads nothing</li><li>Reading fetches the pieces that are touched</li><li>A push or a moved branch changes nothing until you ask</li></ul></div>
+    <div class="art" data-title="driver — mount"><b>$ av driver enable fs</b><br><b>$ av fs mount ./model --repo . --ref v1.2.0</b><br><span>./model shows v1.2.0, read-only</span></div></div>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">02 · Cache</p><h3>Fast paths and an intelligent cache.</h3><p class="muted">One scheduler for all reads, resumed downloads, and a verified cache shared by your repositories.</p>
+    <ul><li>Fetches ahead from how a program reads</li><li>Pins, quotas and priorities</li><li>Cached data only reaches a repository that may read it</li></ul></div>
+    <div class="art" data-title="driver — cache"><b>$ av driver cache warm --repo . --ref v1.2.0</b><br><b>$ av driver cache stats</b><br><span>what is cached, and for which repository</span></div></div>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">03 · Editing</p><h3>Change files, then commit them.</h3><p class="muted">An editable mount keeps your changes beside the version. Nothing in the repository moves until you commit.</p>
+    <ul><li>See the differences before you commit</li><li>Restore points while you work</li><li>Unsaved changes come back after a crash</li></ul></div>
+    <div class="art" data-title="driver — edit"><b>$ av fs mount ./work --repo . --ref main --mode overlay</b><br><b>$ av fs diff ./work</b><br><b>$ av fs commit ./work -m "fix the config"</b></div></div>
+</div></section>
+
+<section id="editions"><div class="wrap">
+  <p class="eyebrow">Editions</p><h2 class="reveal">What it adds to Lite and Main.</h2>
+  {{driver_table}}
+</div></section>
+
+<section id="models"><div class="wrap">
+  <p class="eyebrow">Models and jobs</p><h2 class="reveal">Made for your models.</h2>
+  <p class="muted">Loading an 814 MiB model with 300 tensors onto an RTX 5080 took 86 ms, against 275 ms with <code>safetensors.torch.load_file</code>. <a href="docs/driver/gpu-models/">How it loads</a></p>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">04 · Graphics card</p><h3>Loaded straight onto the card.</h3><p class="muted">Switch a loaded model to another version by loading only the tensors that differ.</p>
+    <ul><li>Save a checkpoint while training continues</li><li>Show a version as a Hugging Face, ComfyUI or Ollama folder</li><li>Programs of one user can share one copy, where the graphics driver allows it</li></ul></div>
+    <div class="art" data-title="hardware"><b>$ av driver hardware</b><br><span>what was found, what was chosen and why</span></div></div>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">05 · Jobs and agents</p><h3>No surprises mid-job.</h3><p class="muted">Seal a job's inputs: everything is downloaded and verified before it starts, or it fails clearly.</p>
+    <ul><li>Per file: commit, pieces and verification</li><li>Signed receipts of what was read</li><li>Two versions as folders, with a list of differences</li></ul></div>
+    <div class="art" data-title="sealed job"><b>$ av driver job seal --repo . --ref v1 -o job.json</b><br><b>$ av driver job run job.json -- python train.py</b></div></div>
+</div></section>
+
+<section id="trust"><div class="wrap">
+  <p class="eyebrow">Trust</p><h2 class="reveal">Verified before it is served.</h2>
+  <div class="grid" data-stagger>
+    <div class="card"><h4>Hashes first</h4><p>Nothing is served before its hash matches the commit.</p></div>
+    <div class="card"><h4>Proven rules</h4><p>The decision rules are proven in Lean 4. The proofs do not cover operating system calls or drivers.</p></div>
+    <div class="card"><h4>Stays out of the way</h4><p>When nothing is mounted, nothing runs. <code>av driver off</code> switches it off completely.</p></div>
+    <div class="card"><h4>Adapts to the machine</h4><p>It uses only what passes its self-test and measures faster, and says why. AMD loading has only run on a built-in Radeon.</p></div>
+  </div>
+</div></section>
+
+<section id="platforms"><div class="wrap narrow">
+  <p class="eyebrow">Platforms</p><h2 class="reveal">Where it runs.</h2>
+  <div class="scroll"><table class="bench"><thead><tr><th scope=col>System</th><th scope=col>Mounts through</th><th scope=col>State</th></tr></thead><tbody>
+  <tr><td>Windows</td><td>Dokany, or the built-in Projected File System (read-only)</td><td>Tested</td></tr>
+  <tr><td>Linux</td><td>FUSE; optional open kernel module</td><td>Tested</td></tr>
+  <tr><td>macOS</td><td>macFUSE or FUSE-T</td><td>Preview</td></tr>
+  <tr><td>Docker, Podman, Kubernetes</td><td>Bind, helper container, staged copies, CSI driver</td><td>Tested in CI</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<section id="install"><div class="wrap narrow">
+  <p class="eyebrow">Install</p><h2 class="reveal">One command, off until you want it.</h2>
+  <div class="art" data-title="install"><b>$ pip install aether-vault</b><br><span>AV Lite, AV Main and AV Driver</span><br><b>$ pip install "aether-vault-lite[driver]"</b><br><span>stay on AV Lite</span><br><b>$ av driver install --filesystem</b><br><span>adds your system's filesystem driver, for mounting</span></div>
+  <p class="muted">It stays off until you run <code>av driver enable fs</code>.</p>
+</div></section>
+
+<section id="licence"><div class="wrap narrow">
+  <p class="eyebrow">Licence and limits</p><h2 class="reveal">What to know first.</h2>
+  <p class="muted">The same licence as AV Lite and AV Main: source available under PolyForm Noncommercial 1.0.0, free for noncommercial use and for companies of up to 3 people; larger commercial use needs a licence, which every paid plan includes. It is not open source and not a separate subscription. The optional Linux kernel module is GPL-2.0. Hosted prices and support are on the <a href="pricing.html">pricing page</a>.</p>
+  <p class="muted">macOS is a preview, the Windows filter driver is not released, and agent rules cannot stop a program of your own user from opening a mounted folder. <a href="docs/driver/limitations/">All limitations</a>.</p>
+</div></section>
+</main>

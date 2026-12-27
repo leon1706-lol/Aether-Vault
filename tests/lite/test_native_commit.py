@@ -143,3 +143,19 @@ def test_the_extension_writer_matches_the_python_writer(tmp_path, monkeypatch):
         results.append((repo, *head(repo)))
     a, b = (comparable(*r) for r in results)
     assert a == b
+
+
+def test_checksum_lists_come_out_the_same_both_ways(env, tmp_path):
+    repo, twin = prepare(env, tmp_path, remote="")
+    size = 17 << 20  # over the limit for a list
+    header = json.dumps({"w": {"dtype": "U8", "shape": [size], "data_offsets": [0, size]}}).encode()
+    weights = len(header).to_bytes(8, "little") + header + bytes(range(256)) * (size // 256)
+    listed = {**env, "AV_BLOCKLISTS": "on"}
+    for each in (repo, twin):
+        (each / "w.safetensors").write_bytes(weights)
+        run(listed, each, "add", ".", native=False)
+    _, trace = run(listed, repo, "commit", "-m", "weights")
+    assert took_native(trace, "commit"), trace
+    run(listed, twin, "commit", "-m", "weights", native=False)
+    (_, native), (_, python) = head(repo), head(twin)
+    assert native["tree"] == python["tree"] and '"blocks"' in json.dumps(native["tree"])

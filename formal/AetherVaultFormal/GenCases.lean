@@ -780,13 +780,18 @@ def gcMarkCases : Gen Json := do
         let mut ks : List Nat := []
         for _ in [0:nk] do
           ks := ks ++ [300 + (← nextNat 6)]
-        rows := rows ++ [{ child := child, object := obj, layers := ls, chunks := ks }]
+        let nb ← nextNat 3
+        let mut bs : List Nat := []
+        for _ in [0:nb] do
+          bs := bs ++ [400 + (← nextNat 6)]
+        rows := rows ++ [{ child := child, object := obj, layers := ls, chunks := ks, blocks := bs }]
       trees := trees ++ [rows]
     let tm : Nat → List Row := fun t => trees.getD t []
     let root ← nextNat (n + 1)
     let alive := ((markWalk tm 500 [root] [] []).2).eraseDups.mergeSort (· ≤ ·)
     let rowJson (r : Row) : Json := Json.mkObj [("child", match r.child with | some c => toJson c | none => Json.null),
-      ("object", match r.object with | some o => toJson o | none => Json.null), ("layers", toJson r.layers), ("chunks", toJson r.chunks)]
+      ("object", match r.object with | some o => toJson o | none => Json.null), ("layers", toJson r.layers), ("chunks", toJson r.chunks),
+      ("blocks", toJson r.blocks)]
     cases := cases ++ [Json.mkObj [("input", Json.mkObj [("trees", Json.arr (trees.map fun rows => Json.arr (rows.map rowJson).toArray).toArray),
         ("root", toJson root)]),
       ("expected", Json.mkObj [("alive", toJson alive)])]]

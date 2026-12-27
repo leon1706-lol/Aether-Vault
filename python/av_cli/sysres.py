@@ -230,6 +230,15 @@ def _meminfo_mb(key: str) -> float | None:
     return None
 
 
+def _cgroup_room_mb(root: str = "/sys/fs/cgroup") -> float | None:
+    """What a cgroup memory limit still allows, or None without one."""
+    try:
+        with open(f"{root}/memory.max", encoding="ascii") as limit, open(f"{root}/memory.current", encoding="ascii") as used:
+            return max(0, int(limit.read()) - int(used.read())) / _MIB
+    except (OSError, ValueError):  # no cgroup, or "max"
+        return None
+
+
 def _darwin_rss_mb(pid: int) -> float | None:
     import subprocess
 
@@ -326,6 +335,9 @@ def available_mb() -> float | None:
             avail = _darwin_available_mb()
             return round(avail, 1) if avail is not None else None
         avail = _meminfo_mb("MemAvailable")
+        room = _cgroup_room_mb()  # a container's memory limit is what is really left
+        if avail is not None and room is not None:
+            avail = min(avail, room)
         return round(avail, 1) if avail is not None else None
     except Exception:
         return None

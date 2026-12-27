@@ -7,7 +7,7 @@ import json
 from collections.abc import Iterator
 from pathlib import Path
 
-from . import objstore, semdiff
+from . import gguf_header, objstore, semdiff
 
 TEXT_DIFF_MAX_BYTES = 2 * 1024 * 1024
 TEXT_DIFF_MAX_LINES = 400
@@ -57,12 +57,14 @@ def first_difference(repo_root: Path, old: dict, new: dict) -> int | None:
 
 
 def _header(repo_root: Path, entry: dict) -> dict:
-    """{tensor: (dtype, shape)} from the stored safetensors header layer ({} when unavailable)."""
+    """{tensor: (dtype, shape)} from the stored safetensors or GGUF header layer ({} when unavailable)."""
     digest = next((u["hash"] for u in entry.get("layers") or [] if u.get("name") == HEADER_LAYER), None)
     if digest is None or _stored(repo_root, digest) is None:
         return {}
     try:
         raw = b"".join(objstore.iter_object(objstore.object_file(repo_root, digest)))
+        if raw.startswith(gguf_header.MAGIC):
+            return gguf_header.tensors(raw)
         header = json.loads(raw[8:])
         return {name: (info["dtype"], info["shape"]) for name, info in header.items() if name != "__metadata__"}
     except (ValueError, KeyError, TypeError, AttributeError):
@@ -70,7 +72,7 @@ def _header(repo_root: Path, entry: dict) -> dict:
 
 
 def tensor_changes(repo_root: Path, old: dict, new: dict) -> dict | None:
-    """Per-tensor comparison of two layer-split safetensors entries."""
+    """Per-tensor comparison of two layer-split entries (safetensors or GGUF)."""
     if not (old.get("layers") or new.get("layers")):
         return None
     before = {u["name"]: u for u in old.get("layers") or [] if u["name"] != HEADER_LAYER}

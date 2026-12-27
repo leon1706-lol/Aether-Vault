@@ -229,7 +229,7 @@ def init(mode: str | None, yes: bool, no_repl: bool, protected_flag: bool, join_
 
         try:
             docker_runtime.ensure_local_backend_running(
-                _root._find_source_root(), open_browser=False, api_token=cfg.get("remote_api_token"),
+                _root._find_source_root(), open_browser=False, api_token=resolve_remote(repo_root, cfg)[1],
             )
         except Exception as exc:
             click.secho(

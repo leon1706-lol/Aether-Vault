@@ -12,7 +12,8 @@ MAX_DEPTH = 64
 
 _DRIVE = re.compile(r"^[A-Za-z]:")
 _WIN_RESERVED = re.compile(r"^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$", re.IGNORECASE)
-_WIN_BAD_CHARS = set('<>:"|?*')
+_WIN_BAD_CHARS = re.compile(r'[<>:"|?*]')
+_CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 
 
 def rel_path_problem(rel: object, *, windows: bool | None = None, max_len: int = MAX_PATH_LEN,
@@ -27,7 +28,7 @@ def rel_path_problem(rel: object, *, windows: bool | None = None, max_len: int =
         return "not a non-empty string"
     if len(rel) > max_len:
         return f"longer than {max_len} characters"
-    if any(ord(c) < 0x20 or ord(c) == 0x7F for c in rel):
+    if _CONTROL.search(rel):  # a pattern, not a loop: a mount checks every path of a large tree
         return "control or NUL character"
     if "\\" in rel:
         return "backslash separator"
@@ -39,9 +40,9 @@ def rel_path_problem(rel: object, *, windows: bool | None = None, max_len: int =
     for part in parts:
         if part in ("", ".", ".."):
             return "empty, '.' or '..' component"
-        if len(part.encode("utf-8", "surrogatepass")) > max_component:
+        if len(part) * 4 > max_component and len(part.encode("utf-8", "surrogatepass")) > max_component:  # 4 bytes a character at most
             return f"component longer than {max_component} bytes"
-        if win and (_WIN_BAD_CHARS & set(part) or part[-1] in " ." or _WIN_RESERVED.match(part)):
+        if win and (_WIN_BAD_CHARS.search(part) or part[-1] in " ." or _WIN_RESERVED.match(part)):
             return "not a valid Windows file name"
     if parts[0].lower() == ".av":
         return "inside the repository's own .av directory"

@@ -7,3 +7,47 @@
       members:
         - Repo
         - SDKError
+
+## AV Driver
+
+Mounts, cache and `av://` addresses from Python: `pip install "aether-vault-lite[driver]"`, then `av driver enable`. Programs in other languages use the C ABI (`packaging/aether-vault-driver/native/include/av_driver.h`, `av_driver.hpp`).
+
+::: av_driver
+    options:
+      show_root_heading: true
+      members:
+        - Driver
+        - Mount
+        - Overlay
+        - Limits
+        - Workload
+        - MountInfo
+        - CacheStats
+        - DriverError
+
+::: av_driver.data.dataset
+    options:
+      show_root_heading: true
+      members:
+        - open_dataset
+        - Files
+        - Shards
+
+::: av_driver.integrations.fsspec
+    options:
+      show_root_heading: true
+      members:
+        - AvFileSystem
+
+::: av_driver.integrations.torch
+    options:
+      show_root_heading: true
+      members:
+        - AvDataset
+        - AvIterableDataset
+
+::: av_driver.integrations.tensorflow
+    options:
+      show_root_heading: true
+      members:
+        - tf_dataset

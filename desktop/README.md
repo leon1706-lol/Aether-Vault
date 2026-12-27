@@ -50,3 +50,8 @@ choose **More info > Run anyway**. On macOS, right-click the app and choose **Op
 
 At start the app asks `av edition`. In AV Lite it opens the Overview, starts no containers and lists only
 Lite commands. It does not bundle `av`: install `aether-vault-lite` or `aether-vault` with pip.
+
+## AV Driver
+
+The app reads `~/.aether-vault/driver/state.json` through `driver_state` and runs Driver commands through the normal bridge.
+`registry.rs` stops an idle local registry when the user chose that.

@@ -165,6 +165,7 @@ def _patch_checks(monkeypatch, ok=True):
 
 def test_main_passes_and_writes_a_report(tmp_path, monkeypatch, capsys):
     _patch_checks(monkeypatch)
+    monkeypatch.setattr(rg, "check_driver_release", lambda *a, **k: (True, "detail"))
     report = tmp_path / "gate.md"
     monkeypatch.setattr(sys, "argv", ["gate", "--tag", "v1.0.0", "--repo-root", str(tmp_path), "--report", str(report)])
     monkeypatch.setenv("GITHUB_TOKEN", "t")

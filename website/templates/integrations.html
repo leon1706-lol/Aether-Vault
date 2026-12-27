@@ -1,0 +1,39 @@
+<main class="product">
+<section class="hero page-hero"><div class="wrap">
+  <p class="eyebrow reveal">Integrations</p>
+  <h1 class="reveal">Fits what you already run.</h1>
+  <p class="lead reveal">Training frameworks, containers, storage and sign-in, around one history.</p>
+</div></section>
+
+<section id="frameworks"><div class="wrap">
+  <p class="eyebrow">Frameworks</p><h2 class="reveal">Checkpoints commit themselves.</h2>
+  <p class="muted">Plugins use the same commit path as the command line, so a checkpoint from a trainer is a commit like any other. Needs AV Main.</p>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">01 · Training</p><h3>One callback.</h3><p class="muted">PyTorch Lightning, Hugging Face Transformers, MLflow and plain PyTorch.</p>
+    <ul><li>Commits on every save, with metrics</li><li>Leaves what you staged untouched</li><li>Queues offline and sends at the end</li></ul></div>
+    <div class="art" data-title="lightning"><b>from av_plugins.lightning import AetherVaultCallback</b><br><br><span>trainer = Trainer(callbacks=[AetherVaultCallback(repo=".", metrics=["val_loss"])])</span></div></div>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">02 · Existing work</p><h3>Bring earlier runs in.</h3><p class="muted">Import checkpoints you already have.</p>
+    <ul><li>Lightning checkpoints and Transformers folders</li><li>MLflow runs and PyTorch files</li></ul></div>
+    <div class="art" data-title="import"><b>$ av import-lightning checkpoints/epoch=12.ckpt</b><br><b>$ av import-transformers output/checkpoint-500</b></div></div>
+</div></section>
+
+<section id="read"><div class="wrap">
+  <p class="eyebrow">Reading</p><h2 class="reveal">Data arrives where code runs.</h2>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">03 · Python</p><h3>Read without downloading it all.</h3><p class="muted">With AV Driver: adapters for PyTorch, TensorFlow and fsspec, so pandas, Dask and PyArrow read <code>av://</code> addresses.</p>
+    <p><a class="btn" href="docs/driver/integrations/python/">Python adapters</a></p></div>
+    <div class="art" data-title="python"><b>from av_driver import Driver, Mount</b><br><br><span>with Driver.open() as driver:</span><br><span>&nbsp;&nbsp;driver.fs.mount(Mount(repo="./models", ref="main", mode="read-only", path="./m"))</span></div></div>
+  <div class="feature reveal"><div class="text"><p class="eyebrow">04 · Containers</p><h3>Docker, Podman and Kubernetes.</h3><p class="muted">A pinned version appears inside the container, read-only. Kubernetes uses a CSI driver.</p>
+    <p><a class="btn" href="docs/driver/integrations/containers/">Containers</a> <a class="btn" href="docs/driver/integrations/kubernetes/">Kubernetes</a></p></div>
+    <div class="art" data-title="containers"><b>$ av driver container run --image python:3.12 --repo . --ref v1 --at /data -- python train.py</b></div></div>
+</div></section>
+
+<section id="stack"><div class="wrap">
+  <p class="eyebrow">Around your stack</p><h2 class="reveal">The rest of it.</h2>
+  <div class="grid" data-stagger>
+    <div class="card"><h4>Your own storage</h4><p>Keep file data in S3-compatible or Azure buckets. <code>av storage connect</code></p></div>
+    <div class="card"><h4>Identity</h4><p>OIDC and SAML sign-in, SCIM user management. <code>av idp add</code></p></div>
+    <div class="card"><h4>Webhooks and events</h4><p>Signed deliveries with retries, and a resumable event feed. <code>av webhooks add</code></p></div>
+    <div class="card"><h4>Assistants and agents</h4><p>Ask your history with your own Claude or local model; JSON on every command. <code>av ask</code></p></div>
+  </div>
+  <p><a class="btn" href="docs/guide/plugins/">Plugin guide</a></p>
+</div></section>
+</main>

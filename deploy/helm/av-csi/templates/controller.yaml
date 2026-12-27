@@ -1,0 +1,67 @@
+{{- if .Values.controller.enabled }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ .Release.Name }}-controller
+  labels: {{- include "av-csi.labels" . | nindent 4 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ .Release.Name }}-provisioner
+  labels: {{- include "av-csi.labels" . | nindent 4 }}
+rules:
+  - {apiGroups: [""], resources: [persistentvolumes], verbs: [get, list, watch, create, delete, patch]}
+  - {apiGroups: [""], resources: [persistentvolumeclaims], verbs: [get, list, watch, update]}
+  - {apiGroups: [storage.k8s.io], resources: [storageclasses, csinodes], verbs: [get, list, watch]}
+  - {apiGroups: [""], resources: [nodes], verbs: [get, list, watch]}
+  - {apiGroups: [""], resources: [events], verbs: [list, watch, create, update, patch]}
+  - {apiGroups: [""], resources: [secrets], verbs: [get]}   # the provisioner secret named by a StorageClass
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ .Release.Name }}-provisioner
+  labels: {{- include "av-csi.labels" . | nindent 4 }}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: {{ .Release.Name }}-provisioner}
+subjects:
+  - {kind: ServiceAccount, name: {{ .Release.Name }}-controller, namespace: {{ .Release.Namespace }}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-controller
+  labels: {{- include "av-csi.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: controller}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: controller
+        {{- include "av-csi.labels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ .Release.Name }}-controller
+      containers:
+        - name: av-csi
+          image: {{ include "av-csi.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - --controller
+            - --endpoint=unix:///csi/csi.sock
+            {{- range .Values.node.allowInsecureRegistries }}
+            - --allow-insecure={{ . }}
+            {{- end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources: {{- toYaml .Values.controller.resources | nindent 12 }}
+          volumeMounts: [{name: socket, mountPath: /csi}]
+        - name: provisioner
+          image: {{ .Values.sidecars.provisioner }}
+          args: [--csi-address=/csi/csi.sock]
+          volumeMounts: [{name: socket, mountPath: /csi}]
+      volumes:
+        - {name: socket, emptyDir: {}}
+{{- end }}

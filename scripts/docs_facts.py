@@ -50,7 +50,7 @@ def _lite_command_count() -> int:
 
 
 def _lean_specs() -> list[Path]:
-    return sorted(p for p in (ROOT / "formal" / "AetherVaultFormal").glob("*.lean") if p.stem not in ("GenCases", "Smoke"))
+    return sorted(p for p in (ROOT / "formal" / "AetherVaultFormal").glob("*.lean") if p.stem not in ("GenCases", "GenDriverCases", "Smoke"))
 
 
 _RELEASE = re.compile(r"^## (?:v(\d+\.\d+\.\d+)\b|Phase \d+ .*?\(v(\d+\.\d+\.\d+)\))", re.M)

@@ -49,8 +49,8 @@ av commit -m "second model" --metric val_loss=0.027
 av log
 ```
 
-Safetensors files are split into layers, so only changed layers are stored again. Checkpoints and arrays (`.pt`, `.ckpt`,
-`.npz`, `.h5`, `.onnx`, `.bin` and similar) are split into chunks from 50 MB. Everything else, GGUF and Parquet included,
+Safetensors and GGUF files are split into layers, so only changed layers are stored again. Checkpoints and arrays (`.pt`, `.ckpt`,
+`.npz`, `.h5`, `.onnx`, `.bin` and similar) are split into chunks from 50 MB. Everything else, Parquet included,
 is stored whole, and so is a smaller file.
 
 `av diff --working` compares your files as they are now with the last commit, before you add them.

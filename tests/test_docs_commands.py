@@ -187,6 +187,8 @@ def test_documented_command_and_flags_exist_in_the_live_cli(doc, line_no, raw):
             "a subcommand — likely a typo'd or removed subcommand name"
         )
 
+    if "--" in remaining:  # what follows belongs to the program the command starts
+        remaining = remaining[:remaining.index("--")]
     for token in remaining:
         if not token.startswith("-") or token in ("--help", "-h"):
             continue  # a positional argument, an option's value, or click's built-in help

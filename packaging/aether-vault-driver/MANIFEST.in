@@ -1,0 +1,3 @@
+include VERSION CHANGELOG.md
+recursive-include av_driver/accel/kernels *.cu *.ptx *.json
+recursive-include native *.cpp *.c *.h *.hpp

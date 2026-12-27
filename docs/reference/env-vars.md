@@ -50,6 +50,7 @@ AV_WEBHOOK_DISABLE_AFTER  20   (default; 0 = off)
 AV_ENGINE_ROLE  all   (container-side default)
                 Engine dispatch: all | server | webui. Unset means all.
 AV_AUTH_RATE_LIMIT  20/minute   (default; "off" or empty disables)
+AV_WORKLOAD_TOKEN_LIMIT  300/minute per client address for /api/workload/token ("off" disables)
                 Failed authentications per client per window; over the limit the answer
                 is 429 with Retry-After (Redis when available, in memory otherwise).
 AV_TOKEN_DEFAULT_TTL_DAYS  90   (default; 0 = never)
@@ -249,10 +250,30 @@ AV_COMPRESS  (unset = off; CLI-side)
 AV_SERVER_COMPRESS  (unset = off; server-side)
                1 → the registry stores uploaded objects of 1 MiB or more compressed on its own disk. Downloads and
                object ids are unchanged, quotas count the raw size, and a workspace's own bucket gets raw bytes.
+AV_QUIET  (unset = the `av quiet` setting; on | off overrides it, for scripts and tests)
+AV_WORKLOAD_ISSUER_ALLOW  (unset = public addresses only; host names of cluster token issuers the server may reach)
+AV_DRIVER_CPU  (unset = auto; AV Driver) `scalar` uses only the portable processor kernels and one hashing thread.
+
+AV_DRIVER_FASTREAD  (unset = on; AV Driver) `off` answers every mount read in Python instead of the compiled read path.
+AV_DRIVER_PASSTHROUGH  (unset = the `fs.passthrough` setting; AV Driver, Linux) `1` hands whole cached files to the kernel.
+AV_REQUIRE_DRIVER_NATIVE  (build only) `1` fails a Driver build whose compiled read path does not compile; release builds set it.
+AV_DRIVER_TRACE  (test only, source checkout only) the cache appends what it did with each object to this file,
+checked by av_driver.core.trace.check.
+
+AV_DRIVER_HOME  (unset = ~/.aether-vault/driver; AV Driver)
+               Moves the Driver's folder (config.json, state.json, cache, overlays, logs, and the runtime's endpoint and
+               secret). Tests always set it; the Driver never touches a repository's `.av`.
+AV_DRIVER  (unset = normal; AV Driver)
+               off → the Driver never starts and every starter refuses with exit 28, whatever its saved state says.
+AV_DRIVER_IDLE_SECONDS  (unset = 300; AV Driver)
+               How long the runtime waits with no request and no mount before it ends by itself.
 AV_NO_DAEMON  (unset = normal; CLI-side)
                1/true/yes → the daemon path is never even considered, this invocation and
                every spawn decision (`enabled_mode()` returns "never" unconditionally,
                overriding everything below). The one hard, unconditional escape hatch.
+AV_BLOCKLISTS  (unset = off; CLI-side)
+               on → files over 16 MiB get a per-block checksum list at commit, so AV Driver can verify and fetch them in parts.
+               Off by default: staging a 256 MiB file is about 10% slower with lists. Also per repository: `av config --blocklists on`.
 AV_DAEMON  (unset = per-repo default; CLI-side)
                0/false/no → "use_only" (use an already-running daemon for this repo, but
                never auto-spawn one). 1/true/yes → "auto_spawn" this invocation regardless

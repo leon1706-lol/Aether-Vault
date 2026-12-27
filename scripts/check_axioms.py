@@ -31,7 +31,7 @@ def theorems(root: Path = FORMAL) -> list[str]:
     names: list[str] = []
     for path in sorted((root / "AetherVaultFormal").glob("*.lean")):
         text = path.read_text(encoding="utf-8")
-        if path.name in ("GenCases.lean", "Axioms.lean"):
+        if path.name in ("GenCases.lean", "GenDriverCases.lean", "Axioms.lean"):
             continue
         for match in THEOREM.finditer(text):  # THEOREM is anchored at a line start, so a `private theorem` never matches
             prefix = namespace_at(text, match.start())

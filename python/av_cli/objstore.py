@@ -84,6 +84,11 @@ def decompress_object(path: Path) -> bool:
         tmp.unlink(missing_ok=True)
 
 
+def iter_range(path: Path, start: int, end: int | None = None):
+    """Raw bytes `start` to `end` of an object file, compressed or not."""
+    return objcodec.iter_range(path, start, end)
+
+
 def _pieces(entry: dict) -> list[str]:
     parts = [p["hash"] for p in (entry.get("layers") or entry.get("chunks") or [])]
     return parts or [entry["hash"]]

@@ -23,3 +23,8 @@ Report a vulnerability as described in [Security](../about/security.md).
 - The PIN lock protects against casual use, not against someone who copies your files.
 
 The full list of threats is in `development/threat-model.md` in the repository.
+
+## AV Driver
+
+The Driver serves only verified bytes, over an authenticated loopback channel, with rights per repository. Its agent rules do not
+stop a program of the same operating system user. See [Driver security](../driver/security.md).

@@ -56,3 +56,7 @@ av doctor
 av daemon status
 av --output json status
 ```
+
+## AV Driver
+
+The Driver sits above the storage contract `av_sdk.storage` and adds no second storage engine. See [its architecture](../driver/architecture.md).

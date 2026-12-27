@@ -6,7 +6,7 @@ Usage:
 """
 from pathlib import Path
 
-from ._shared import commit_scoped, filter_existing_files, push_pending, resolve_repo_root
+from ._shared import GpuSaver, commit_scoped, filter_existing_files, push_pending, resolve_repo_root
 
 try:
     from lightning.pytorch.callbacks import Callback
@@ -87,6 +87,29 @@ class AetherVaultCallback(Callback):
             return
         repo_root = resolve_repo_root(Path(paths[0]).parent)
         push_pending(repo_root)
+
+
+class AetherVaultGpuCallback(Callback):
+    """Commits the model every `every_n_steps` steps straight from the graphics card, without a Lightning checkpoint file
+    (needs AV Driver). `on_busy` says what a save does while the last one still runs: "wait" or "skip"."""
+
+    def __init__(self, path: str, every_n_steps: int = 500, on_busy: str = "wait", tag: str | None = None):
+        if every_n_steps < 1:
+            raise ValueError("every_n_steps must be at least 1")
+        self.every_n_steps, self._done = every_n_steps, 0
+        self.saver = GpuSaver(path, on_busy, (tag,) if tag else ())
+
+    def on_train_batch_end(self, trainer, pl_module, outputs, batch, batch_idx) -> None:
+        step = trainer.global_step
+        if step % self.every_n_steps or step == self._done or not trainer.is_global_zero:
+            return
+        self._done = step
+        metrics = {k: v.item() if hasattr(v, "item") else v for k, v in trainer.callback_metrics.items()}
+        self.saver.save(pl_module.state_dict(), f"epoch={trainer.current_epoch} step={step}", metrics)
+
+    def on_train_end(self, trainer, pl_module) -> None:
+        if trainer.is_global_zero:
+            self.saver.finish()
 
 
 def import_checkpoint(
