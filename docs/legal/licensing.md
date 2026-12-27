@@ -24,6 +24,20 @@ For companies with more than three people:
 A paid plan or license key includes the [commercial license](commercial-license.md) (draft). It is arranged with the maintainer; a commercially licensed deployment can then use the
 per-tenant plan controls described below.
 
+## AV Driver
+
+AV Driver is part of the software under the same license, not a separate subscription. Five things stay apart:
+
+- **Source:** its source is in the public repository and may be read, as the license says. It is source-available, not open
+  source.
+- **Right to use:** noncommercial use and companies of up to three people, as above.
+- **Commercial rights:** larger companies need the commercial license, as for AV Lite and AV Main.
+- **Hosted prices:** they cover the cloud service, not the Driver on your own machines.
+- **Support:** optional, and arranged separately.
+
+The small Linux kernel module in `packaging/aether-vault-kmod/` is the one exception: it is GPL-2.0-only. Dokany and libfuse
+are LGPL and installed separately.
+
 ## What the license does not change
 
 - Your data and models stay yours; the license covers the software, not what you store in it.

@@ -114,6 +114,9 @@ def check(repo_root: Path, *, quick: bool = False, has_remote: bool = False) -> 
         if target not in commits:
             absent("ref", name, f"points at {target[:7]}, which is not here")
 
-    return {"sound": not corrupt and not missing, "quick": quick,
+    from . import blocklist
+
+    lists = blocklist.check_lists(repo_root, [c.get("tree") or {} for c in commits.values() if "code" not in (c.get("tree") or {})], quick)
+    return {"sound": not corrupt and not missing, "quick": quick, "lists": lists,
             "checked": {"objects": len(present), "commits": len(commits), "refs": refs},
             "unverified_commits": unverified, "corrupt": corrupt, "missing": missing, "remote_only": remote_only}

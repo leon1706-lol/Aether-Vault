@@ -245,7 +245,7 @@ AV_API_TOKEN = os.environ.get("AV_API_TOKEN", "").strip()
 # and the Swagger/ReDoc docs have no way to attach our custom Bearer header anyway.
 _DOC_PATHS = {"/docs", "/openapi.json", "/redoc"}
 # The cloud edition serves no interactive docs.
-_AUTH_EXEMPT_PATHS = {"/api/health", "/api/ready", "/api/pricing"} | (set() if edition.is_cloud() else _DOC_PATHS)
+_AUTH_EXEMPT_PATHS = {"/api/health", "/api/ready", "/api/pricing", "/api/workload/token"} | (set() if edition.is_cloud() else _DOC_PATHS)
 # Login-flow routes a caller reaches BEFORE holding any credential; each authenticates the
 # request itself (state cookie, signed assertion, device code). SAML SLS is open only for a GET carrying a
 # SAMLRequest, which the handler accepts on the IdP's signature alone; naming a NameID still needs a credential.
@@ -396,6 +396,16 @@ async def require_token(request: Request, call_next):
     # branch: the two DB lookups below only ever run when a Bearer token is actually on
     # the request, and TTL-cache a "not found" result too, so a repeated bad/foreign
     # token doesn't re-query every request either (identity.py::AUTH_CACHE_TTL_SECS).
+    if supplied.startswith(workload.PREFIX):
+        # A cluster workload's credential: its own allow-list decides, never the ordinary scopes.
+        resolved = await workload.resolve(supplied)
+        if resolved is None:
+            return await _deny_401(request)
+        principal, project_id = resolved
+        request.state.username, request.state.scopes, request.state.principal = principal.username, principal.scopes, principal
+        refused = await workload.guard(request, principal, project_id, async_session_factory, resolve_tree)
+        return refused if refused is not None else await call_next(request)
+
     identity = _resolve_identity(supplied)
     if identity is not None:
         scopes = _scopes_for_identity(identity)
@@ -646,9 +656,17 @@ async def limit_commit_body(request: Request, call_next):
 # registration order -- deliberately the OUTERMOST layer, so it observes every request
 # end to end. Adds no response header and never touches the body -- purely read-only
 # bookkeeping around `call_next`.
+# The desktop app may stop an idle local registry; its own requests and health probes are not use.
+_APP_ORIGINS = {"tauri://localhost", "http://tauri.localhost", "https://tauri.localhost"}
+_last_other_request = time.monotonic()
+
+
 @app.middleware("http")
 async def collect_metrics(request: Request, call_next):
+    global _last_other_request
     start = time.monotonic()
+    if request.url.path not in ("/api/health", "/api/ready", "/metrics") and request.headers.get("origin") not in _APP_ORIGINS:
+        _last_other_request = start
     response = await call_next(request)
     duration = time.monotonic() - start
 
@@ -786,6 +804,8 @@ class RefUpdate(BaseModel):
     kind: Optional[str] = None
     meta: Optional[Dict[str, Any]] = None
     force: bool = False
+    # v1.15.0, additive: advance only if the ref does not exist yet; otherwise 409 ref_race.
+    create: bool = False
 
 
 # Ref names end up as filesystem paths in the legacy CASStorage fallback
@@ -819,6 +839,8 @@ def _piece_problem(piece: Any, with_offset: bool) -> str | None:
         return "a layer or chunk with an invalid offset"
     if "name" in piece and (not isinstance(piece["name"], str) or len(piece["name"]) > 1024):
         return "a layer with an invalid name"
+    if "blocks" in piece and not (isinstance(piece["blocks"], str) and _HEX64.match(piece["blocks"])):
+        return "a layer or chunk with an invalid checksum list"
     return None
 
 
@@ -848,6 +870,8 @@ def tree_problem(tree: Any) -> str | None:
             return f"entry {path[:80]!r}: invalid size"
         if "type" in info and (not isinstance(info["type"], str) or len(info["type"]) > 32):
             return f"entry {path[:80]!r}: invalid type"
+        if "blocks" in info and not (isinstance(info["blocks"], str) and _HEX64.match(info["blocks"])):
+            return f"entry {path[:80]!r}: invalid blocks"
         for key in ("layers", "chunks"):
             pieces = info.get(key, [])
             if not isinstance(pieces, list) or len(pieces) > MAX_PIECES:
@@ -893,6 +917,8 @@ def _file_entry(name: str, info: Any) -> Dict[str, Any]:
         "size": info.get("size", 0),
         "layers": info.get("layers", []),
         "chunks": info.get("chunks", []),
+        # Only when present, so the tree hash of an entry without a checksum list is the one it always had.
+        **({"blocks": info["blocks"]} if info.get("blocks") else {}),
     }
 
 
@@ -955,6 +981,7 @@ async def _store_tree(db: AsyncSession, entries: List[Dict[str, Any]], cas_tenan
                     size=entry["size"],
                     layers=entry.get("layers", []),
                     chunks=entry.get("chunks", []),
+                    blocks=entry.get("blocks"),
                 )
             )
         await db.flush()
@@ -980,7 +1007,9 @@ def health_check() -> dict:
     NOT add any dependency check here — VaultClient.server_available() and every CI
     probe key off this staying reachable even when the server is otherwise unhealthy
     (e.g. an unwritable AV_DATA_DIR — see /api/ready for that check)."""
-    return {"status": "ok", "version": _installed_version(), "object_encodings": [objcodec.ENCODING]}
+    return {"status": "ok", "version": _installed_version(), "object_encodings": [objcodec.ENCODING],
+            "others_idle_seconds": int(time.monotonic() - _last_other_request),
+            "driver": {"range_reads": True, "batch_download": True, "workload_tokens": True, "driver_policy": True, "fabric": True}}
 
 
 @app.get("/api/ready")
@@ -1195,7 +1224,14 @@ async def download_object(hash: str, request: Request) -> Response:
             return StreamingResponse(_drain(packed), media_type="application/octet-stream", headers=headers)
         headers["ETag"] = f'"{hash}"'
     if encoded:
-        headers["Content-Length"] = str(objcodec.decoded_size(obj_path))
+        size = objcodec.decoded_size(obj_path)
+        wanted = _one_range(request.headers.get("range", ""), size)
+        if wanted is not None:  # a compressed object is read from the middle too, by its frames
+            start, end = wanted
+            headers.update({"Content-Range": f"bytes {start}-{end - 1}/{size}", "Content-Length": str(end - start)})
+            return StreamingResponse(objcodec.iter_range(obj_path, start, end), status_code=206,
+                                     media_type="application/octet-stream", headers=headers)
+        headers["Content-Length"] = str(size)
         return StreamingResponse(objcodec.iter_object(obj_path), media_type="application/octet-stream", headers=headers)
     return _LargeChunkFileResponse(obj_path, media_type="application/octet-stream", headers=headers)
 
@@ -1218,6 +1254,16 @@ def _pack_for_download(path: Path):
             return None
     packed.seek(0)
     return packed
+
+
+def _one_range(header: str, size: int) -> tuple[int, int] | None:
+    """(start, end) of a single `bytes=a-b` or `bytes=a-` request inside an object of `size` bytes; None otherwise, and the
+    whole object is then sent."""
+    found = re.match(r"^bytes=(\d+)-(\d*)$", header)
+    if found is None:
+        return None
+    start, last = int(found[1]), int(found[2]) if found[2] else size - 1
+    return (start, min(last + 1, size)) if start < size and start <= last else None
 
 
 def _drain(handle):
@@ -1522,6 +1568,7 @@ async def resolve_trees(db: AsyncSession, root_hashes: list) -> dict:
                         "type": entry.type,
                         "layers": entry.layers or [],
                         "chunks": getattr(entry, "chunks", None) or [],
+                        **({"blocks": entry.blocks} if getattr(entry, "blocks", None) else {}),
                     }
         frontier = next_frontier
     return results
@@ -1687,7 +1734,7 @@ async def update_ref(
         await db.commit()
         raise HTTPException(status_code=409, detail={"error": "tag_exists", "ref": ref_name,
                                                      "current": current_hash})
-    if payload.expected_hash is not None and current_hash != payload.expected_hash:
+    if (payload.create and ref is not None) or (payload.expected_hash is not None and current_hash != payload.expected_hash):
         _audit(db, _identity(request), "ref.update", project_id,
                {"ref": ref_name, "commit_hash": payload.commit_hash,
                 "expected_hash": payload.expected_hash, "current_hash": current_hash},
@@ -2520,6 +2567,10 @@ AUDIT_EXEMPT_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/auth/handoff"),
     ("POST", "/api/auth/handoff/redeem"),
     ("POST", "/api/auth/handoff/refresh"),
+    # Every few seconds per node: only its address and when it was seen. Joining and revoking are audited.
+    ("POST", "/api/fabric/heartbeat"),
+    # A short-lived statement of read access the caller already has, asked for before reading from a neighbour.
+    ("POST", "/api/fabric/grant"),
 })
 
 
@@ -5952,6 +6003,10 @@ from . import licenses  # noqa: E402
 
 app.include_router(licenses.router)
 
+from . import fabric_routes  # noqa: E402
+
+app.include_router(fabric_routes.router)
+
 from . import platform_admin, support  # noqa: E402
 
 app.include_router(platform_admin.router)
@@ -5965,11 +6020,12 @@ from . import trash  # noqa: E402
 
 app.include_router(trash.router)
 
-from . import alerts, backends, collab, compliance, org_rules, own_storage, public_pages  # noqa: E402
+from . import alerts, backends, collab, compliance, org_rules, own_storage, public_pages, workload  # noqa: E402
 
 app.include_router(collab.router)
 app.include_router(alerts.router)
 app.include_router(org_rules.router)
+app.include_router(workload.router)
 app.include_router(compliance.router)
 app.include_router(own_storage.router)
 app.include_router(public_pages.router)

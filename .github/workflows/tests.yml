@@ -41,7 +41,7 @@ jobs:
         # actual event-driven path, not just its polling fallback.
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run test suite
         # Output tee'd to a log so the freshness check below can re-parse this same
@@ -109,7 +109,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Memory gate (opt-in, warn-only)
         env:
@@ -135,7 +135,7 @@ jobs:
   # deploys containers on), plus the coverage gate and slowest-tests report.
   test-linux:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25  # the Driver's tests run here too: a slow runner took over 15
     strategy:
       fail-fast: false
       matrix:
@@ -151,7 +151,7 @@ jobs:
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run test suite (coverage-gated, slowest 25 reported)
         env:
@@ -214,7 +214,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run only registered-flaky tests (non-gating)
         # pytest exits 5 ("no tests collected") when the -m filter matches nothing,
@@ -244,7 +244,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Contract matrix + exit codes + CI policy
         env:
@@ -266,7 +266,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Measure and gate
         run: |
@@ -303,7 +303,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Per-revision upgrade -> downgrade -> re-upgrade drill
         env:
@@ -347,7 +347,7 @@ jobs:
         # diagnostic. Same flag release.yml sets for the same reason.
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
         env:
           AV_REQUIRE_LAUNCHER: "1"
 
@@ -422,7 +422,7 @@ jobs:
         # on CPU). [sign] so the signed-commit gate (tests/test_signing.py) runs here rather than skipping.
         run: |
           pip install --require-hashes --extra-index-url https://download.pytorch.org/whl/cpu -r requirements/ci/build.txt -r requirements/ci/dev-plugins.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run framework-plugin tests (+ signed-commit gate)
         run: pytest tests/test_plugins.py tests/test_signing.py -v --cov=python --cov-fail-under=0
@@ -486,7 +486,7 @@ jobs:
 
   server-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     services:
       postgres:
         image: postgres:15-alpine@sha256:fe0737ba566a2c5b2a28f34433c0a423261900ec17b9bf7ad115e1aae7e57f1b
@@ -527,7 +527,7 @@ jobs:
         # against live Postgres+Redis -- test_server.py importorskip()s it when absent.
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-server.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Start aether-vault-server (for the real-wire test)
         env:
@@ -564,7 +564,7 @@ jobs:
         run: |
           # The file list is meant to split into one argument per file.
           # shellcheck disable=SC2046
-          pytest tests/test_server.py $(grep -lE "from test_(server|accounts) import" tests/test_*.py) -v --cov=python --cov-fail-under=0
+          pytest tests/test_server.py $(grep -lE "from test_(server|accounts) import" tests/test_*.py tests/driver/writeback/test_*.py) -v --cov=python --cov=packaging/aether-vault-driver/av_driver --cov-fail-under=0
 
       # pytest-cov leaves one combined `.coverage`, which the upload pattern would miss.
       - name: Name the coverage data for upload
@@ -638,7 +638,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Install xmlsec1 (pysaml2 verifies assertion signatures with it)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xmlsec1
@@ -668,7 +668,7 @@ jobs:
       - name: Install Aether-Vault
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Create a kind cluster without the default CNI
         uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
@@ -694,6 +694,385 @@ jobs:
       - name: Cluster state on failure
         if: failure()
         run: kubectl get pods,networkpolicy -A || true
+
+  # AV Driver for Kubernetes on a real cluster: two teams read their own versions only, pods come and go, the plugin restarts.
+  driver-k8s-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Build the engine and CSI images
+        run: |
+          docker build --target engine -t aether-vault-engine:1.15.0 --build-arg AV_VERSION=1.15.0 .
+          docker build -f packaging/aether-vault-driver/Dockerfile.csi -t aether-vault-csi:1.15.0 --build-arg AV_VERSION=1.15.0 .
+
+      - name: Install kind
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with:
+          version: v0.24.0
+          install_only: true
+
+      - name: Install Helm
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+
+      - name: Run the Kubernetes end-to-end test
+        run: bash scripts/csi_e2e.sh
+
+  # The whole Driver suite with real FUSE mounts, and a short soak.
+  driver-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install FUSE
+        run: sudo apt-get update && sudo apt-get install -y fuse3 libfuse3-dev
+
+      - name: Install Aether-Vault
+        run: |
+          pip install --require-hashes --extra-index-url https://download.pytorch.org/whl/cpu -r requirements/ci/build.txt -r requirements/ci/dev-driver.txt
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+
+      # S3, Azure and Google Cloud Storage as local containers, so the data-folder clients run against real servers.
+      - name: Storage stand-ins
+        run: bash scripts/storage_standins.sh up >> "$GITHUB_ENV"
+
+      - name: The C client also builds with Clang
+        run: CC=clang CXX=clang++ pytest tests/driver/core/test_c_abi.py -q -rs
+
+      - name: Driver tests with real mounts
+        run: pytest tests/driver -q -rs -n auto -o faulthandler_timeout=300 --cov --cov-config=.coveragerc-driver --cov-fail-under=0 --cov-report=
+
+      - name: Name the coverage data for upload
+        if: always()
+        run: if [ -f .coverage ]; then mv .coverage .coverage.covdata-driver-linux; fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: covdata-driver-linux
+          path: .coverage.*
+          include-hidden-files: true
+          retention-days: 7
+
+      # The CSI project's own conformance suite, against the driver with a stand-in registry.
+      - name: CSI sanity
+        run: |
+          # the CSI mounts are shared with containers; the node plugin runs as root in a cluster, this runner does not
+          echo user_allow_other | sudo tee -a /etc/fuse.conf > /dev/null
+          GOBIN="$RUNNER_TEMP/bin" go install github.com/kubernetes-csi/csi-test/v5/cmd/csi-sanity@v5.3.1
+          CSI_SANITY="$RUNNER_TEMP/bin/csi-sanity" python scripts/csi_sanity.py
+
+      - name: Short soak
+        run: python scripts/driver_soak.py --minutes 5
+
+      - name: Kill and freeze drill
+        run: python scripts/watchdog_drill.py --rounds 20
+
+  # The same with real Dokany mounts.
+  driver-windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install Dokany (checksum-verified)
+        shell: bash
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/Dokan_x64.msi" https://github.com/dokan-dev/dokany/releases/download/v2.3.1.1000/Dokan_x64.msi
+          echo "69ff8cb37bfec3a75921c85ffd1c6370b50a9ec4ecef2cf3a009d488dcbf5465  $RUNNER_TEMP/Dokan_x64.msi" | sha256sum -c -
+          MSYS_NO_PATHCONV=1 msiexec /i "$(cygpath -w "$RUNNER_TEMP/Dokan_x64.msi")" /qn /norestart
+
+      - name: Install Aether-Vault
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+
+      - name: Driver tests with real mounts
+        run: pytest tests/driver -q -rs -n auto -o faulthandler_timeout=300 --cov --cov-config=.coveragerc-driver --cov-fail-under=0 --cov-report=
+
+      - name: Name the coverage data for upload
+        if: always()
+        shell: bash
+        run: if [ -f .coverage ]; then mv .coverage .coverage.covdata-driver-windows; fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: covdata-driver-windows
+          path: .coverage.*
+          include-hidden-files: true
+          retention-days: 7
+
+      - name: Short soak
+        run: python scripts/driver_soak.py --minutes 5
+
+      - name: Kill and freeze drill
+        run: python scripts/watchdog_drill.py --rounds 20
+
+  driver-arm:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install FUSE
+        run: sudo apt-get update && sudo apt-get install -y fuse3 libfuse3-dev
+
+      - name: Install Aether-Vault
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+
+      - name: Driver tests on ARM
+        run: pytest tests/driver -q -rs -n auto -o faulthandler_timeout=300
+
+  # TensorFlow has no wheel for the Python the other Driver jobs use, so its adapter is run on its own.
+  driver-tensorflow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Aether-Vault and TensorFlow
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-tf.txt
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+
+      - name: The adapter with TensorFlow itself
+        run: |
+          python -c "import tensorflow"  # a missing module must fail here, not skip the test
+          pytest tests/driver/core/test_tensorflow_real.py -q -rs
+
+  # The C ABI client under AddressSanitizer and UBSan, against a real runtime.
+  driver-sanitizers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install Aether-Vault
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+
+      - name: C ABI under sanitizers
+        env:
+          CC: gcc -fsanitize=address,undefined -fno-sanitize-recover=all
+          CXX: g++ -fsanitize=address,undefined -fno-sanitize-recover=all
+        run: pytest tests/driver/core/test_c_abi.py -q -rs
+
+      - name: Compiled read path under AddressSanitizer and UBSan, then ThreadSanitizer
+        run: |
+          for kind in address,undefined thread; do
+            (cd packaging/aether-vault-driver && AV_REQUIRE_DRIVER_NATIVE=1 AV_NATIVE_SANITIZE_FLAGS="-fsanitize=$kind -fno-sanitize-recover=all -g" python setup.py -q build_ext --inplace --force)
+            lib=libasan.so
+            if [ "$kind" = thread ]; then lib=libtsan.so; fi
+            preload="$(gcc -print-file-name="$lib")"
+            # setarch -R: ThreadSanitizer cannot map its memory with this much address randomisation
+            ASAN_OPTIONS=detect_leaks=0 TSAN_OPTIONS=report_signal_unsafe=0 setarch "$(uname -m)" -R \
+              env LD_PRELOAD="$preload:$(gcc -print-file-name=libstdc++.so)" python -m pytest tests/driver/filesystem/test_fastpath.py -q -rs -p no:cacheprovider
+          done
+
+  # A clean install and uninstall on three systems, with AV Lite alone and with AV Main.
+  driver-install:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        edition: [lite, main]
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "10.15"
+      EDITION: ${{ matrix.edition }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install into a new environment, look, remove
+        shell: bash
+        run: |
+          python -m venv "$RUNNER_TEMP/clean"
+          if [ -d "$RUNNER_TEMP/clean/Scripts" ]; then bin="$RUNNER_TEMP/clean/Scripts"; else bin="$RUNNER_TEMP/clean/bin"; fi
+          packages=(. packaging/aether-vault-driver)
+          if [ "$EDITION" = main ]; then packages+=(packaging/aether-vault); fi
+          for package in "${packages[@]}"; do "$bin/python" -m pip wheel --no-deps -w ./dist/ "$package"; done
+          "$bin/python" -m pip install ./dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$bin/av" driver status
+          "$bin/av" driver doctor || true
+          "$bin/av" driver enable
+          "$bin/av" driver disable
+          "$bin/av" driver uninstall --purge-cache --yes
+          "$bin/python" -m pip uninstall -y aether-vault-driver
+          "$bin/av" --version
+          "$bin/av" driver status
+
+  # The benchmark runs end to end; its numbers on a shared runner are kept, not judged.
+  driver-bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install FUSE
+        run: sudo apt-get update && sudo apt-get install -y fuse3 libfuse3-dev
+
+      - name: Install Aether-Vault
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+
+      - name: Quick benchmark
+        run: av driver benchmark --quick --save-json driver-bench.json
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: driver-bench
+          path: driver-bench.json
+
+      - name: Compare with the base commit on this runner
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if ! git cat-file -e "$BASE:packaging/aether-vault-driver/av_driver/bench/run.py" 2>/dev/null; then
+            echo "::notice::the base commit has no Driver benchmark, nothing to compare with"
+            exit 0
+          fi
+          git worktree add ../base "$BASE"
+          pip install --no-deps --no-build-isolation -e ../base -e ../base/packaging/aether-vault -e ../base/packaging/aether-vault-driver
+          (cd .. && av driver benchmark --quick --save-json "$GITHUB_WORKSPACE/driver-bench-base.json")
+          python scripts/driver_bench_compare.py driver-bench-base.json driver-bench.json
+
+  # Commits with checksum lists through a real AV 1.14 registry and client, both ways.
+  compat-1-14:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Build the current engine image
+        run: docker build --target engine -t aether-vault-engine:1.15.0 --build-arg AV_VERSION=1.15.0 .
+
+      - name: Round trip with 1.14.0
+        run: bash scripts/compat_114.sh
+
+  # The optional Linux module: built for and booted in two long-term kernels and the newest one (a debug kernel with
+  # KASAN and lockdep), then the real Driver is run against it.
+  driver-kmod:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["debian:bookworm", "ubuntu:24.04", "fedora:latest"]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Build, boot and test the module
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          sudo chmod 666 /dev/kvm || true
+          device=()
+          if [ -e /dev/kvm ]; then device=(--device /dev/kvm); fi
+          docker run --rm "${device[@]}" -v "$PWD/packaging/aether-vault-kmod:/kmod:ro" "$IMAGE" sh /kmod/tests/vm/run.sh 300
+
+      - name: Serve a version through the module with the real Driver
+        if: matrix.image == 'debian:bookworm'
+        run: |
+          device=()
+          if [ -e /dev/kvm ]; then device=(--device /dev/kvm); fi
+          docker run --rm "${device[@]}" -v "$PWD:/src:ro" debian:trixie sh /src/packaging/aether-vault-kmod/tests/vm/adapter.sh
+
+  # The optional Windows filter driver: built unsigned with static analysis; it is only ever loaded in a virtual machine.
+  driver-avfltr:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Build and analyse with the driver kit package
+        shell: bash
+        run: |
+          curl -sSfL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/wdk.nupkg" https://api.nuget.org/v3-flatcontainer/microsoft.windows.wdk.x64/10.0.26100.6584/microsoft.windows.wdk.x64.10.0.26100.6584.nupkg
+          echo "c393d03dfb640b5c92f546b32f6770ef68cd3aaf691956e7d66d8e2c28a1b55e *$RUNNER_TEMP/wdk.nupkg" | sha256sum -c -
+          7z x -y -bd "$RUNNER_TEMP/wdk.nupkg" -o"$RUNNER_TEMP/wdk" 'c/Include/*' 'c/Lib/*' -r > /dev/null
+          python packaging/aether-vault-driver/native/windows-driver/build.py --wdk "$RUNNER_TEMP/wdk/c" --out "$RUNNER_TEMP/avfltr" --analyze
+
+  # A real mount on macOS through FUSE-T. Not gating: while it has not passed unattended, macOS mounts are "preview".
+  driver-macos:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "10.15"
+      FUSE_LIBRARY_PATH: /usr/local/lib/libfuse-t.dylib
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
+      - name: Install FUSE-T
+        run: brew tap macos-fuse-t/homebrew-cask && brew install fuse-t
+
+      - name: Install Aether-Vault
+        run: |
+          pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-all.txt
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
+
+      - name: Mount for real
+        timeout-minutes: 10
+        run: |
+          python -c "from av_driver.fs.adapters import default_adapter; assert default_adapter(), 'no FUSE library found'"
+          pytest tests/driver/filesystem -q -rs
 
   # Hosted identity providers (Okta, Microsoft Entra ID). Runs only when a tenant's secrets are configured; without
   # them the job passes with a warning instead of failing, so a fork or a fresh clone stays green.
@@ -750,7 +1129,7 @@ jobs:
         if: steps.tenants.outputs.enabled == 'true'
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run the hosted-IdP tests
         if: steps.tenants.outputs.enabled == 'true'
@@ -826,7 +1205,7 @@ jobs:
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run av_server tests against live native Postgres + Memurai
         shell: pwsh
@@ -891,7 +1270,7 @@ jobs:
         # [sign] so e2e Phase J (signed roundtrip) runs; cryptography is a small wheel.
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sign.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run end-to-end scenario suite (real CLI ↔ real server)
         shell: bash
@@ -952,7 +1331,7 @@ jobs:
       - name: Install Aether-Vault (builds the C++ core via pybind11)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run end-to-end scenario suite with chaos drills (Phases A-N)
         shell: bash
@@ -1154,7 +1533,7 @@ jobs:
       - name: Install Aether-Vault (for the av CLI used by release_smoke.sh)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Build the engine image locally (no push)
         run: docker build --target engine -t aether-vault-engine:preview .
@@ -1197,6 +1576,7 @@ jobs:
           pip install --require-hashes -r requirements/ci/tools-build.txt
           python -m build
           python -m build packaging/aether-vault --outdir dist-meta
+          python -m build packaging/aether-vault-driver --outdir dist-meta
           twine check dist/* dist-meta/*
 
       - name: Upload dist artifacts
@@ -1344,7 +1724,7 @@ jobs:
       - name: Install Aether-Vault (for the av CLI used by webui/e2e/seed_data.py)
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Start aether-vault-server
         env:
@@ -1402,7 +1782,7 @@ jobs:
 
       - name: Run Playwright E2E tests (anonymous-mode specs)
         working-directory: webui
-        run: npx playwright test dashboard.spec.ts weight-diff.spec.ts runs.spec.ts desktop.spec.ts repo.spec.ts
+        run: npx playwright test dashboard.spec.ts weight-diff.spec.ts runs.spec.ts desktop.spec.ts repo.spec.ts driver.spec.ts
 
       # Browser-level Protected-mode coverage: restart the same server in Protected mode
       # (same DB/data, seeded content stays visible), then drive the ?av_token= handoff.
@@ -1464,6 +1844,12 @@ jobs:
           echo "9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883  kubeconform-linux-amd64.tar.gz" | sha256sum -c -
           tar -xz -C /usr/local/bin -f kubeconform-linux-amd64.tar.gz kubeconform
           rm kubeconform-linux-amd64.tar.gz
+          # The schema host sometimes refuses a download, so the same manifests are asked about again.
+          # shellcheck disable=SC2016  # $pause belongs to the script being written
+          printf '%s\n' '#!/bin/sh' 'cat > /tmp/manifests.yaml' \
+            'for pause in 0 30 90; do sleep $pause; kubeconform -strict -summary /tmp/manifests.yaml && exit 0; done' 'exit 1' \
+            > /usr/local/bin/conform
+          chmod +x /usr/local/bin/conform
 
       - name: helm lint (default + a representative override set)
         run: |
@@ -1474,9 +1860,15 @@ jobs:
             --set ingress.enabled=true --set autoscaling.enabled=true --set replicaCount=3 \
             --set rateLimit.backend=redis --set authSpike.backend=redis
 
+      - name: helm lint (AV Driver's CSI chart)
+        run: |
+          helm lint deploy/helm/av-csi
+          helm template t deploy/helm/av-csi --set metrics.enabled=true --set metrics.tokenSecret=s \
+            --set metrics.serviceMonitor=true --set metrics.alerts=true --set metrics.dashboard=true > /dev/null
+
       - name: helm template | kubeconform -strict (default values)
         run: |
-          helm template av deploy/helm/aether-vault | kubeconform -strict -summary
+          helm template av deploy/helm/aether-vault | conform
 
       - name: helm template | kubeconform -strict (ingress + autoscaling + 3 replicas)
         run: |
@@ -1484,14 +1876,14 @@ jobs:
             --set database.url=postgresql+asyncpg://u:p@h:5432/d --set redis.url=redis://h:6379/0 \
             --set ingress.enabled=true --set autoscaling.enabled=true --set replicaCount=3 \
             --set rateLimit.backend=redis --set authSpike.backend=redis \
-            | kubeconform -strict -summary
+            | conform
 
       - name: helm template | kubeconform -strict (existingSecret + tenancy + redis backends)
         run: |
           helm template av deploy/helm/aether-vault \
             --set database.existingSecret=my-secret \
             --set tenancy.enforce=true --set tenancy.casIsolation=isolated --set rateLimit.backend=redis --set authSpike.backend=redis \
-            | kubeconform -strict -summary
+            | conform
 
   # The real HA proof — brings up docker-compose.ha.yml (nginx LB + 2 engine replicas +
   # Postgres/Redis primary/replica), kills one engine replica mid-load, and asserts zero
@@ -1572,7 +1964,7 @@ jobs:
 
       - run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/runtime.txt -r requirements/ci/docs.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Generated reference pages and nav are fresh
         run: python scripts/build_docs.py --check
@@ -1592,10 +1984,13 @@ jobs:
 
       - run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt -r requirements/ci/docs.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Repo guards (links, facts, module-has-test, verification matrix, CI map, badges)
         run: python -m pytest tests/test_docs_links.py tests/test_docs_facts.py tests/test_module_has_test.py tests/test_verification_matrix.py tests/test_build_docs.py tests/test_badge_scripts.py tests/test_readme_badges.py tests/test_ci_map.py tests/test_ci_policy.py -q -p no:randomly
+
+      - name: The committed GPU kernels are what their source gives
+        run: python scripts/build_gpu_kernels.py --check
 
   formal-differential:
     # No Lean needed: the real code against the committed model outputs, the spec/case drift check, no sorry, the inventory.
@@ -1610,7 +2005,7 @@ jobs:
 
       - run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-sci.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Differential, drift, no-sorry and inventory tests
         run: python -m pytest tests/test_formal_*.py -q -p no:randomly
@@ -1620,7 +2015,7 @@ jobs:
   coverage:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: [test, test-linux, plugin-tests, server-tests, server-tests-windows]
+    needs: [test, test-linux, plugin-tests, server-tests, server-tests-windows, driver-linux, driver-windows]
     if: always() && !cancelled()
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -1709,6 +2104,7 @@ jobs:
         run: |
           python -m pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-server.txt -r requirements/ci/tools-cpp.txt
           python setup.py -q build_ext --inplace --build-temp cppbuild
+          (cd packaging/aether-vault-driver && AV_REQUIRE_DRIVER_NATIVE=1 python setup.py -q build_ext --inplace --build-temp cppbuild)
 
       - name: Run the native-code tests
         run: |
@@ -1716,12 +2112,16 @@ jobs:
             tests/test_properties_core.py tests/test_threads_determinism.py tests/test_native_core_errors.py \
             tests/test_launcher.py tests/test_launcher_native.py tests/test_launcher_native_posix_gap_paths.py tests/test_launcher_check.py tests/test_daemon.py \
             tests/lite/test_native_*.py tests/lite/test_journal.py -q -p no:randomly --no-cov
+          PYTHONPATH="$PWD:$PWD/python:$PWD/packaging/aether-vault:$PWD/packaging/aether-vault-driver" \
+            python -m pytest tests/driver/filesystem/test_fastpath.py -q -p no:randomly --no-cov
 
       - name: Report and gate
         run: |
           gcovr -r . --object-directory cppbuild --filter 'src/' --exclude 'src/json.hpp' --exclude 'src/launcher/' \
             --txt --fail-under-line 100 | tee cpp-coverage.txt
           gcovr -r . --object-directory cppbuild --filter 'src/launcher/' --txt --fail-under-line 100 | tee -a cpp-coverage.txt
+          (cd packaging/aether-vault-driver && gcovr -r . --object-directory cppbuild --filter 'native/src/' --txt --fail-under-line 100) \
+            | tee -a cpp-coverage.txt
           { echo "### C++ coverage"; echo '```'; cat cpp-coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   # AV Lite as users install it: its own locked dependencies, no server package, then the Lite tests.
@@ -1749,7 +2149,7 @@ jobs:
       - name: Build both wheels
         run: |
           python -m pip install --require-hashes -r requirements/ci/build.txt
-          python -m pip wheel --no-deps --no-build-isolation -w wheelhouse . ./packaging/aether-vault
+          python -m pip wheel --no-deps --no-build-isolation -w wheelhouse . ./packaging/aether-vault ./packaging/aether-vault-driver
 
       - name: Install AV Lite into its own virtualenv
         run: |
@@ -1790,7 +2190,7 @@ jobs:
       - name: Build both wheels
         run: |
           python -m pip install --require-hashes -r requirements/ci/build.txt
-          python -m pip wheel --no-deps --no-build-isolation -w wheelhouse . ./packaging/aether-vault
+          python -m pip wheel --no-deps --no-build-isolation -w wheelhouse . ./packaging/aether-vault ./packaging/aether-vault-driver
 
       - name: AV Main from the wheelhouse, plain and with every extra
         env:
@@ -1843,7 +2243,7 @@ jobs:
       - name: Build both wheels
         run: |
           python -m pip install --require-hashes -r requirements/ci/build.txt
-          python -m pip wheel --no-deps --no-build-isolation -w wheelhouse . ./packaging/aether-vault
+          python -m pip wheel --no-deps --no-build-isolation -w wheelhouse . ./packaging/aether-vault ./packaging/aether-vault-driver
 
       - name: A registry from an AV Main virtualenv
         env:
@@ -1879,7 +2279,7 @@ jobs:
       - name: Record AV Lite's footprint and timings (budgets hold on the owner's desktop, not here)
         run: |
           python -m pip install --require-hashes -r requirements/ci/dev.txt
-          python -m pip install --no-deps --no-build-isolation -e . -e ./packaging/aether-vault
+          python -m pip install --no-deps --no-build-isolation -e . -e ./packaging/aether-vault -e ./packaging/aether-vault-driver
           python -m venv "$RUNNER_TEMP/measure" && "$RUNNER_TEMP/measure/bin/pip" install wheelhouse/aether_vault_lite-*.whl
           av benchmark --lite --record-only --repeat 1 --venv "$RUNNER_TEMP/measure" --save-json lite-budgets-ci.json \
             | tee -a "$GITHUB_STEP_SUMMARY"
@@ -1911,6 +2311,10 @@ jobs:
       - server-tests
       - live-idp
       - opentofu
+      - driver-k8s-live
+      - driver-kmod
+      - driver-avfltr
+      - driver-macos
       - server-tests-windows
       - e2e-suite
       - chaos-drills
@@ -1989,7 +2393,7 @@ jobs:
           AV_SANITIZE: ${{ matrix.sanitizer }}
         run: |
           python -m pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev.txt
-          python -m pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          python -m pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       - name: Run the native-core tests under the sanitizer
         env:

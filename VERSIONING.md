@@ -673,6 +673,13 @@ Additive: exit codes 25 `format_unsupported`, 26 `integrity_failed`, 27 `edition
 `Range`. `av diff REF` now compares REF with its parent (it was ignored before). Tokens are no longer sent over plain
 http to another machine without `--allow-insecure-auth`. A repository may hold `.av/journal`.
 
+## v1.15.0 additive surfaces (AV Driver 1.0.0)
+
+- New commands `av driver`, `av fs` and `av quiet`; exit codes 28 `driver_required` and 29 `mount_failed`.
+- `av_sdk.storage` contract 1.0; Driver IPC protocol 1; `driver-*-1.0` schemas.
+- Commit entries may carry `blocks`; older clients and registries ignore it.
+- The Driver has its own version and `driver-v*` tags and works with `aether-vault-lite>=1.15,<2`.
+
 ## Editions and packages
 
 Two distributions share every version number. `aether-vault-lite` holds all the code and only the local dependencies.

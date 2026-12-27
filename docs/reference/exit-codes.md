@@ -24,3 +24,5 @@
 | 25 | `format_unsupported` |
 | 26 | `integrity_failed` |
 | 27 | `edition_required` |
+| 28 | `driver_required` |
+| 29 | `mount_failed` |

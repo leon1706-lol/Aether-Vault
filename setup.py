@@ -77,6 +77,7 @@ ext_modules = [
             "src/sha256_backend.cpp",
             "src/sha256_shani.cpp",
             "src/sha256_arm.cpp",
+            "src/ungroup.cpp",
         ],
         include_dirs=["src/"],
         cxx_std=17,
@@ -84,10 +85,8 @@ ext_modules = [
         # whose exact CPU is unknown, so hardware-specific acceleration (x86 SHA-NI) is
         # runtime-dispatched (sha256_backend.cpp, gated per-function via GCC/Clang's
         # __attribute__((target(...))), needing no extension-wide flag at all) rather than
-        # baked in at compile time. sha256_arm.cpp is capability-detection-only for now (see
-        # that file) and needs no special flag yet either; a real ARM64 crypto kernel will
-        # need one when it lands, since AArch64 GCC/Clang lack a portable per-function
-        # target-attribute equivalent to x86's -- tracked alongside that follow-up work.
+        # baked in at compile time. The ARM SHA-2 kernel (sha256_arm.cpp) and the AVX2 byte
+        # ungrouping (ungroup.cpp) are selected the same way.
         # -Wall -Wextra / /W3: warnings on, never -Werror (a new compiler must not break a user's install).
         extra_compile_args=(["/O2", "/W3"] if _IS_MSVC else ((_SAN_ARGS or ["-O3"]) + ["-Wall", "-Wextra"]))
         + _NET_COMPILE,

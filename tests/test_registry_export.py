@@ -163,3 +163,12 @@ def test_export_and_restore_carry_tags(repo, monkeypatch, tmp_path):
     assert json.loads(result.output)["data"]["tags"] == 1
     tag_put = [body for url, body in puts if url.endswith("/proj/tags/v1")][0]
     assert tag_put["kind"] == "tag" and tag_put["meta"] == meta
+
+
+def test_a_checksum_list_the_registry_lacks_is_no_error(repo, monkeypatch, tmp_path):
+    client, h, _blob = _fake_registry(monkeypatch)
+    client.session.routes["/api/commits"]["commits"][0]["tree"]["model.bin"]["blocks"] = "f" * 64
+    res = CliRunner().invoke(cli, ["--output", "json", "registry", "export", str(tmp_path / "archive")])
+    assert res.exit_code == 0, res.output
+    data = json.loads(res.output)["data"]
+    assert data["objects_failed"] == 0 and data["objects_ok"] == 1 and set(client.downloads) == {h, "f" * 64}

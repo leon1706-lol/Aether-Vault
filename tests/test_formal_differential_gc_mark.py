@@ -13,7 +13,9 @@ def _rows(trees):
             SimpleNamespace(
                 child_tree_hash=None if r["child"] is None else f"t{r['child']}",
                 object_hash=None if r["object"] is None else f"h{r['object']}",
-                layers=[{"hash": f"h{x}"} for x in r["layers"]],
+                # the first checksum list sits on the entry, the rest on layers of their own
+                blocks=f"h{r['blocks'][0]}" if r["blocks"] else None,
+                layers=[{"hash": f"h{x}"} for x in r["layers"]] + [{"hash": f"h{x}", "blocks": f"h{x}"} for x in r["blocks"][1:]],
                 chunks=[{"hash": f"h{x}"} for x in r["chunks"]],
             ) for r in rows
         ] for i, rows in enumerate(trees)
@@ -35,6 +37,7 @@ def _oracle(trees, root):
                 alive.add(r["object"])
             alive.update(r["layers"])
             alive.update(r["chunks"])
+            alive.update(r["blocks"])
     return alive
 
 

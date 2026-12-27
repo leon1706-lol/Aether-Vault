@@ -20,6 +20,7 @@ def test_scope_rules():
     assert not authz.has_scope(["read"], "admin")
     assert authz.can_grant(["read", "review"], ["read"]) and not authz.can_grant(["read"], ["admin"])
     assert authz.unknown_scopes(["read", "bogus", "*"]) == ["*", "bogus"]
+    assert not authz.is_read_only([], None) and authz.is_read_only([], None, strict=True)  # self-hosted keeps writing
     assert authz.effective_scopes(["read", "admin"], ["read", "x"]) == ["read"]
 
 

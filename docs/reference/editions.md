@@ -33,9 +33,11 @@ AV Lite and AV Main share one engine and one repository format. They differ in w
 | `av daemon` | Manage the optional `av` background daemon (opt-in; off by default). |
 | `av diff` | Compare two commits: `av diff` (HEAD with its parent), `av diff B` (B with its parent),... |
 | `av doctor` | Diagnose common repo and environment problems. |
+| `av driver` | Optional AV Driver: open any version as a folder, with a shared verified cache. |
 | `av edition` | Show which edition is in effect (AV Lite or AV Main), or switch it. |
 | `av fetch` | Download the objects one or more tracked paths need at HEAD into `.av/objects`, without... |
 | `av file` | Generate scaffold files (.avignore, .avattributes) in the repo root. |
+| `av fs` | Mount a version of a repository as a folder (AV Driver). |
 | `av fsck` | Verify local objects, commits, branches and tags. |
 | `av gc` | Delete unused data. |
 | `av hardware` | What this machine can do, and the performance profile that suits it. |
@@ -50,6 +52,7 @@ AV Lite and AV Main share one engine and one repository format. They differ in w
 | `av merge` | Merge another branch or commit into the current branch. |
 | `av pull` | Fetch the current branch from the registry and fast-forward onto it. |
 | `av push` | Retry pushing locally committed but not-yet-synced commits (and tags) to the registry. |
+| `av quiet` | Keep background work and memory use down. |
 | `av reflog` | Show where HEAD (or a branch) has pointed, newest first: the way back after a reset. |
 | `av remote` | Manage named registries (origin is the repo's own). |
 | `av reset` | Move the current branch to REV. |
@@ -157,6 +160,9 @@ AV Lite and AV Main share one engine and one repository format. They differ in w
 | `av auth` | `add-user`, `list-users`, `remove-user`, `rotate` |
 | `av billing` | `program`, `referral`, `service`, `users` |
 | `av diff` | `--content` |
+| `av driver` | `kubernetes`, `policy` |
+| `av driver workload` | `bind`, `bindings`, `issuer`, `profile`, `unbind` |
+| `av fs` | `mount --profile-name` |
 | `av gc` | `(no flag: remote registry garbage collection)` |
 
 ## Installed capabilities
@@ -224,3 +230,5 @@ What a repository can contain, and which edition uses it. Neither edition delete
 | 25 | `format_unsupported` | The repository was written by a newer av |
 | 26 | `integrity_failed` | Stored or received data does not match its hash |
 | 27 | `edition_required` | The command needs AV Main |
+| 28 | `driver_required` | AV Driver or one of its parts is missing, off or switched off |
+| 29 | `mount_failed` | A mount could not be made or kept |

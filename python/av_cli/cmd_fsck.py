@@ -22,6 +22,10 @@ def fsck(quick: bool) -> None:
     click.echo(f"Checked {checked['objects']} object(s), {checked['commits']} commit(s), {checked['refs']} ref(s).")
     for item in problems:
         click.secho(f"  {item['kind']} {item['id'][:12]}: {item['detail']}", fg="red")
+    lists = report["lists"]
+    if lists["missing"] or lists["invalid"]:
+        click.echo(f"{len(lists['missing'])} checksum list(s) missing and {len(lists['invalid'])} not matching their data; "
+                   "they are only hints and can be rebuilt by adding the file again.")
     if report["remote_only"]:
         click.echo(f"{len(report['remote_only'])} item(s) are on the remote only (fetched on demand).")
     if report["unverified_commits"]:

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Checks the release artifacts of the two distributions against each other before they are published.
+"""Checks the release artifacts of the distributions against each other before they are published.
 
     python scripts/check_dists.py DIST_DIR
 
 `aether-vault-lite` must carry the code and no AV Main dependency; `aether-vault` must be only the `av_main` marker,
-pin exactly the same version of the lite distribution, and share no installed file with it."""
+pin exactly the same version of the lite distribution, require `aether-vault-driver>=1,<2` and share no installed file
+with it. When an `aether-vault-driver` wheel is present it must have its own version, require only AV Lite (never AV Main),
+install only `av_driver` and `av_driver_core`, and share no file with the others."""
 from __future__ import annotations
 
 import json
@@ -15,7 +17,19 @@ from email.parser import Parser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+DRIVER_RANGE = "aether-vault-driver>=1,<2"
+LITE_RANGE = "aether-vault-lite>=1.15,<2"
 MAIN_DEPS = json.loads((ROOT / "packaging" / "aether-vault" / "deps.json").read_text(encoding="utf-8"))["main"]
+
+
+def _is_lite_range(requirement: str) -> bool:
+    """`aether-vault-lite>=1.15,<2`; a build before the 1.15 tag asks for its own unreleased AV Lite instead."""
+    text = requirement.replace(" ", "")
+    if not text.startswith("aether-vault-lite"):
+        return False
+    bounds = set(text[len("aether-vault-lite"):].split(","))
+    floors = [b[2:] for b in bounds if b.startswith(">=")]
+    return len(bounds) == 2 and "<2" in bounds and len(floors) == 1 and (floors[0] == "1.15" or ".dev" in floors[0])
 
 
 def _name(requirement: str) -> str:
@@ -36,6 +50,7 @@ def problems(dist_dir: Path) -> list[str]:
     wheels = [read_wheel(p) for p in sorted(dist_dir.glob("*.whl"))]
     lite = [w for w in wheels if w[0] == "aether-vault-lite"]
     meta = [w for w in wheels if w[0] == "aether-vault"]
+    driver = [w for w in wheels if w[0] == "aether-vault-driver"]
     found: list[str] = []
     if not lite:
         found.append("no aether-vault-lite wheel")
@@ -45,9 +60,15 @@ def problems(dist_dir: Path) -> list[str]:
     for prefix in ("aether_vault_lite-", "aether_vault-"):
         if not any(n.startswith(prefix) for n in sdists):
             found.append(f"no sdist starting with {prefix}")
+    if driver and not any(n.startswith("aether_vault_driver-") for n in sdists):
+        found.append("no sdist starting with aether_vault_driver-")
+    if len({w[1] for w in driver}) > 1:  # one version, built once per platform and Python
+        found.append(f"aether-vault-driver wheels of different versions: {sorted({w[1] for w in driver})}")
     if not lite or len(meta) != 1:
         return found
     _, version, requires, installed = meta[0]
+    if DRIVER_RANGE not in [r.replace(" ", "") for r in requires]:
+        found.append(f"aether-vault does not require {DRIVER_RANGE}: {requires}")
     if any(w[1] != version for w in lite):
         found.append(f"versions differ: aether-vault {version}, lite {sorted({w[1] for w in lite})}")
     if f"aether-vault-lite=={version}" not in [r.replace(" ", "") for r in requires]:
@@ -62,6 +83,19 @@ def problems(dist_dir: Path) -> list[str]:
         shared = sorted(set(lite_installed) & set(installed))
         if shared:
             found.append(f"both distributions install: {shared[:5]}")
+        if DRIVER_RANGE in [r.replace(" ", "") for r in lite_requires]:
+            found.append("aether-vault-lite requires the driver; it must stay optional (extra `driver`)")
+    for _, _, driver_requires, driver_installed in driver:
+        if not any(_is_lite_range(r) for r in driver_requires):
+            found.append(f"aether-vault-driver does not require {LITE_RANGE}: {driver_requires}")
+        if any(_name(r) == "aether-vault" for r in driver_requires):
+            found.append("aether-vault-driver requires AV Main; it must depend on AV Lite only")
+        stray = [n for n in driver_installed if not (n.startswith("av_driver/") or n.startswith("av_driver_core"))]
+        if stray:
+            found.append(f"aether-vault-driver installs more than av_driver: {stray[:5]}")
+        shared = sorted(set(driver_installed) & (set(installed) | {n for w in lite for n in w[3]}))
+        if shared:
+            found.append(f"the driver shares files with another distribution: {shared[:5]}")
     return found
 
 

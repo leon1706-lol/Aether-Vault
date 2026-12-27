@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchHealth, type HealthResponse, type Project } from "@/lib/api";
 import { useClientValue } from "@/hooks/useClientValue";
 import { selectProject, storedProject } from "@/lib/recent";
@@ -70,11 +70,23 @@ export function AppShell(props: ShellProps) {
     window.localStorage.setItem(SIDEBAR_STORAGE_KEY, JSON.stringify(next));
   }, []);
 
+  // An answer that arrives after the shell is gone is dropped.
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+
   const check = useCallback(() => {
     setChecking(true);
-    fetchHealth()
-      .then(setHealth, () => setHealth(null))
-      .finally(() => setChecking(false));
+    const answered = (next: HealthResponse | null) => {
+      if (!alive.current) return;
+      setHealth(next);
+      setChecking(false);
+    };
+    fetchHealth().then(answered, () => answered(null));
   }, []);
 
   const bare = props.bare ?? false;

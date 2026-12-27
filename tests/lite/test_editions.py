@@ -101,7 +101,7 @@ def test_package_versions_of_missing_distribution(monkeypatch):
         raise metadata.PackageNotFoundError(name)
 
     monkeypatch.setattr(metadata, "version", missing)
-    assert cmd_edition.package_versions() == {"aether-vault-lite": None, "aether-vault": None}
+    assert cmd_edition.package_versions() == {"aether-vault-lite": None, "aether-vault": None, "aether-vault-driver": None}
     assert cmd_edition.install_command()[-1] == "aether-vault"
 
 

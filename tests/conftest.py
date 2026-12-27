@@ -1,6 +1,8 @@
 import threading
 import sys
+import importlib
 import os
+import socket
 import tempfile
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
@@ -32,6 +34,8 @@ os.environ["AV_APP_DATABASE_URL"] = os.environ.get("AV_TEST_APP_DATABASE_URL", u
 # braces). tests/test_daemon.py drives daemon_client/daemon.py directly and needs the real
 # path enabled for that, so it clears this per-test via its own autouse fixture.
 os.environ.setdefault("AV_NO_DAEMON", "1")
+# Quiet mode looks at the real machine (a game, the battery); tests decide for themselves.
+os.environ.setdefault("AV_QUIET", "off")
 
 # No background job loop in tests: they call the jobs themselves with a fixed clock.
 os.environ.setdefault("AV_JOBS", "0")
@@ -61,6 +65,7 @@ _SERIAL_FILES = {
     "test_server_auth_hardening.py", "test_entitlements.py",  # live database: rows and token caches would race
     "test_benchmark_lowmem.py", "test_lowmem_tests.py",
     "test_wheel_packaging.py",  # concurrent wheel builds fight over build/
+    "test_writeback.py", "test_workload_tokens.py", "test_fabric_registry.py",  # the same live database
 }
 
 
@@ -100,10 +105,31 @@ def _isolate_user_config(isolated_home, monkeypatch):
         monkeypatch.delenv(var, raising=False)
     from python.av_cli import fsutil, perfprofile
 
-    monkeypatch.setattr(fsutil, "USER_CONFIG_DIR", isolated_home / ".aether-vault")
+    # `av_cli` and `python.av_cli` are separate module objects, each with its own copy of the path.
+    for module in (fsutil, importlib.import_module("av_cli.fsutil")):
+        monkeypatch.setattr(module, "USER_CONFIG_DIR", isolated_home / ".aether-vault")
     perfprofile.reset_cache()
     yield
     perfprofile.reset_cache()
+
+
+# A developer's own registry: `av init` names localhost:8000, so without this a test's commit is pushed to it. CI starts
+# its own throwaway registry there, and AV_TEST_LIVE_REGISTRY=1 asks for the live tests on purpose.
+LIVE_REGISTRY_ALLOWED = bool(os.environ.get("CI") or os.environ.get("AV_TEST_LIVE_REGISTRY"))
+
+
+@pytest.fixture(autouse=True)
+def _no_live_registry(monkeypatch):
+    if LIVE_REGISTRY_ALLOWED:
+        return
+    real = socket.socket.connect
+
+    def connect(self, address):
+        if isinstance(address, tuple) and address[1] == 8000 and address[0] in ("127.0.0.1", "::1"):
+            raise ConnectionRefusedError("tests do not reach a developer's registry (AV_TEST_LIVE_REGISTRY=1 allows it)")
+        return real(self, address)
+
+    monkeypatch.setattr(socket.socket, "connect", connect)
 
 
 @pytest.fixture

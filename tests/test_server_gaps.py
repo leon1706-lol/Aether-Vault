@@ -2,6 +2,7 @@
 """Live-server tests for runs, sandbox, webhooks, tokens, tenants, users, roles, SSO providers and audit filters."""
 import base64
 import hashlib
+import io
 import sys
 import uuid
 from pathlib import Path
@@ -332,3 +333,16 @@ def test_large_object_download_roundtrips_in_large_chunks(db):
     assert got.headers["etag"] == f'"{h}"'
     ranged = db.get(f"/api/objects/{h}", headers={"Range": "bytes=10-19"})
     assert ranged.status_code == 206 and ranged.content == body[10:20]
+
+
+def test_a_range_of_an_object_stored_compressed(db, monkeypatch):
+    monkeypatch.setenv("AV_SERVER_COMPRESS", "1")  # uploads are stored raw otherwise
+    body = bytes(range(256)) * 5_000  # over the size below which nothing is compressed
+    h = hashlib.sha256(body).hexdigest()
+    packed = io.BytesIO()
+    server_module.objcodec.encode_stream(io.BytesIO(body), len(body), packed, 1)
+    sent = db.post(f"/api/objects/{h}", content=packed.getvalue(), headers={"X-AV-Object-Encoding": "avz1"})
+    assert sent.status_code in (200, 201, 409), sent.text
+    ranged = db.get(f"/api/objects/{h}", headers={"Range": "bytes=500-599"})
+    assert ranged.status_code == 206 and ranged.content == body[500:600]
+    assert ranged.headers["content-range"] == f"bytes 500-599/{len(body)}"

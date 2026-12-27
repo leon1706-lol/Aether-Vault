@@ -1676,6 +1676,8 @@ Options:
                           `--decompress`.
   --author TEXT           Name recorded as the author of commits in this repo (AV_AUTHOR overrides
                           it; default: anonymous).
+  --blocklists [on|off]   Store 1 MiB block checksums for large files, so a part can be verified on
+                          its own (default: off).
   --help                  Show this message and exit.
 ```
 
@@ -2049,6 +2051,1671 @@ Options:
   --help       Show this message and exit.
 ```
 
+## `av driver`
+
+Edition: AV Lite (needs AV Main: kubernetes, policy)
+
+```text
+Usage: av driver [OPTIONS] COMMAND [ARGS]...
+
+  Optional AV Driver: open any version as a folder, with a shared verified cache. Off until you
+  enable it.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  access        What each agent may do.
+  agent         Agents that may use mounts, each with its own token.
+  benchmark     Read the same data five ways: local files, SDK, full download, mount with an...
+  cache         The verified object cache.
+  capabilities  What AV Driver can do here, by layer: the Driver, the edition, this repository...
+  configure     Choose a profile or set single limits.
+  container     A version inside a Docker or Podman container.
+  disable       Disable the named modules, or all of AV Driver without names.
+  doctor        Check this machine in seven areas (repository, remote, permissions, cache,...
+  enable        Enable AV Driver, or only the named modules.
+  explorer      Entries in the file manager's right-click menu (opt-in, only for you).
+  fabric        One cache across a group of computers.
+  fs            How the filesystem part sees stored files.
+  hardware      Show this machine's processor, memory and graphics card, and what AV Driver...
+  install       Install AV Driver.
+  job           Sealed job inputs: pin the exact files, run against them, and check afterwards...
+  kernel        The optional Linux module that reads finished files straight from disk...
+  kubernetes    Versions as volumes (CSI driver; installed with the chart deploy/helm/av-csi).
+  learn         Fetch ahead what a workload read last time.
+  logs          Show the end of the runtime's log.
+  metrics       Numbers for operators in Prometheus form.
+  model         Models that running programs keep on the graphics card (sessions opened with a...
+  modules       List the modules and whether each is enabled.
+  off           Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av...
+  on            Switch AV Driver on again; the earlier modules and settings come back.
+  open          Fetch the file (or tensor) an av:// address names, verified, without a mount.
+  peer          Share verified pieces with your own computers.
+  policy        The company's rules for mounts of the registry (`av policy company set` changes...
+  repair        Re-check the cache and mounted repositories and repair what is damaged.
+  resolve       Say what an av:// address names, pinned to its commit.
+  restart       Stop the runtime and start it again.
+  safe-mode     Safe mode starts after three crashes in ten minutes: mounts are read-only and...
+  start         Start the runtime now.
+  status        Show whether AV Driver is installed, active or switched off.
+  stop          End the runtime.
+  uninstall     Remove AV Driver's settings and state.
+  workload      Named workloads and their limits; a mount with --workload NAME takes them.
+```
+
+### `av driver access`
+
+Edition: AV Lite
+
+```text
+Usage: av driver access [OPTIONS] COMMAND [ARGS]...
+
+  What each agent may do. Nothing is allowed until a rule says so; a deny wins.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  allow  Let AGENT use a mount.
+  deny   Keep AGENT away from a mount.
+  list   List the rules.
+```
+
+#### `av driver access allow`
+
+Edition: AV Lite
+
+```text
+Usage: av driver access allow [OPTIONS] AGENT
+
+  Let AGENT use a mount.
+
+Options:
+  --mount TEXT                    A mount's name, label (team=vision), path, av:// address or a
+                                  pattern.  [required]
+  --mode [read-only|overlay|commit]
+                                  Allow up to this; deny from this on. Default: everything.
+  --help                          Show this message and exit.
+```
+
+#### `av driver access deny`
+
+Edition: AV Lite
+
+```text
+Usage: av driver access deny [OPTIONS] AGENT
+
+  Keep AGENT away from a mount.
+
+Options:
+  --mount TEXT                    A mount's name, label (team=vision), path, av:// address or a
+                                  pattern.  [required]
+  --mode [read-only|overlay|commit]
+                                  Allow up to this; deny from this on. Default: everything.
+  --help                          Show this message and exit.
+```
+
+#### `av driver access list`
+
+Edition: AV Lite
+
+```text
+Usage: av driver access list [OPTIONS]
+
+  List the rules.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver agent`
+
+Edition: AV Lite
+
+```text
+Usage: av driver agent [OPTIONS] COMMAND [ARGS]...
+
+  Agents that may use mounts, each with its own token.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  create  Make an agent NAME.
+  list    List the agents.
+  revoke  End the agent's token and remove its rules.
+```
+
+#### `av driver agent create`
+
+Edition: AV Lite
+
+```text
+Usage: av driver agent create [OPTIONS] NAME
+
+  Make an agent NAME. Its token is shown once; the agent sends it in AV_AGENT_TOKEN.
+
+Options:
+  --expires-days FLOAT RANGE  The token stops working after this many days.  [x>0]
+  --improver TEXT             An improver version (av improver): writable mounts only where its tool
+                              manifest allows.
+  --help                      Show this message and exit.
+```
+
+#### `av driver agent list`
+
+Edition: AV Lite
+
+```text
+Usage: av driver agent list [OPTIONS]
+
+  List the agents.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver agent revoke`
+
+Edition: AV Lite
+
+```text
+Usage: av driver agent revoke [OPTIONS] NAME
+
+  End the agent's token and remove its rules.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver benchmark`
+
+Edition: AV Lite
+
+```text
+Usage: av driver benchmark [OPTIONS]
+
+  Read the same data five ways: local files, SDK, full download, mount with an empty and with a warm
+  cache.
+
+  Uses a scratch repository and a Driver folder of its own; your cache and mounts are not touched.
+
+Options:
+  --quick               A small data set and 3 runs: a check, not a result to publish.
+  --runs INTEGER RANGE  Runs per measurement (default 10, quick 3).  [x>=1]
+  --plan-data           The large data set: about 30 GiB of free disk and hours of time.
+  --save-json FILE      Keep every raw value in this file.
+  --markdown FILE       Write the tables to this file.
+  --budgets FILE        Fail when a budget of this file is missed.
+  --help                Show this message and exit.
+```
+
+### `av driver cache`
+
+Edition: AV Lite
+
+```text
+Usage: av driver cache [OPTIONS] COMMAND [ARGS]...
+
+  The verified object cache.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  clear     Drop every cached object that is not pinned or in use.
+  pin       Keep objects in the cache: they are never evicted while pinned under NAME.
+  priority  Evict objects later (higher PRIORITY) or sooner (negative) than the rest; 0 is the...
+  quota     Show, set (SIZE like 20G) or lift (SIZE none) how much cache SCOPE, a workload or...
+  stats     The same numbers as status, for scripts.
+  status    Size, entries, pins, grants and damaged entries.
+  unpin     Let objects be evicted again.
+  verify    Re-hash every cached object and set damaged ones aside.
+  warm      Download a version's data into the cache ahead of time.
+```
+
+#### `av driver cache clear`
+
+Edition: AV Lite
+
+```text
+Usage: av driver cache clear [OPTIONS]
+
+  Drop every cached object that is not pinned or in use. Your repositories are not touched.
+
+Options:
+  --yes   Do not ask for confirmation.
+  --help  Show this message and exit.
+```
+
+#### `av driver cache pin`
+
+Edition: AV Lite
+
+```text
+Usage: av driver cache pin [OPTIONS] NAME DIGESTS...
+
+  Keep objects in the cache: they are never evicted while pinned under NAME.
+
+Options:
+  --for TEXT  End the pin by itself after this long, for example 2h or 90m.
+  --help      Show this message and exit.
+```
+
+#### `av driver cache priority`
+
+Edition: AV Lite
+
+```text
+Usage: av driver cache priority [OPTIONS] PRIORITY [DIGESTS]...
+
+  Evict objects later (higher PRIORITY) or sooner (negative) than the rest; 0 is the default again.
+
+Options:
+  --repo TEXT  Take every object of a version instead: a local folder, remote://NAME, or
+               remote://REMOTE/NAME.
+  --ref TEXT   Branch, tag or commit of --repo. Default: HEAD of a local folder, main of a registry
+               project.
+  --path TEXT  Only these files or folders of --repo (globs allowed).
+  --help       Show this message and exit.
+```
+
+#### `av driver cache quota`
+
+Edition: AV Lite
+
+```text
+Usage: av driver cache quota [OPTIONS] SCOPE [SIZE]
+
+  Show, set (SIZE like 20G) or lift (SIZE none) how much cache SCOPE, a workload or user, may hold.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver cache stats`
+
+Edition: AV Lite
+
+```text
+Usage: av driver cache stats [OPTIONS]
+
+  The same numbers as status, for scripts.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver cache status`
+
+Edition: AV Lite
+
+```text
+Usage: av driver cache status [OPTIONS]
+
+  Size, entries, pins, grants and damaged entries.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver cache unpin`
+
+Edition: AV Lite
+
+```text
+Usage: av driver cache unpin [OPTIONS] NAME [DIGESTS]...
+
+  Let objects be evicted again. Without digests, everything pinned under NAME.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver cache verify`
+
+Edition: AV Lite
+
+```text
+Usage: av driver cache verify [OPTIONS]
+
+  Re-hash every cached object and set damaged ones aside.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver cache warm`
+
+Edition: AV Lite
+
+```text
+Usage: av driver cache warm [OPTIONS]
+
+  Download a version's data into the cache ahead of time.
+
+Options:
+  --repo TEXT   A local folder, remote://NAME, or remote://REMOTE/NAME.  [required]
+  --ref TEXT    Branch, tag or commit. Default: HEAD of a local folder, main of a registry project.
+  --path TEXT   Only these files or folders (globs allowed).
+  --layer TEXT  Only these layers of layered files such as safetensors.
+  --archives    Also read the member list of .zip and .tar files once, so mounts with --archives
+                open them at once.
+  --help        Show this message and exit.
+```
+
+### `av driver capabilities`
+
+Edition: AV Lite
+
+```text
+Usage: av driver capabilities [OPTIONS]
+
+  What AV Driver can do here, by layer: the Driver, the edition, this repository and its remote.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver configure`
+
+Edition: AV Lite
+
+```text
+Usage: av driver configure [OPTIONS]
+
+  Choose a profile or set single limits. Without options, shows the current values.
+
+Options:
+  --profile [minimal|balanced|performance|custom]
+  --set KEY=VALUE                 A limit or setting, for example disk_cache_gb=50.
+  --start-at-login / --no-start-at-login
+                                  Start the Driver when you log in (your own account only). Off by
+                                  default.
+  --yes                           Confirm a setting that lowers safety checks.
+  --help                          Show this message and exit.
+```
+
+### `av driver container`
+
+Edition: AV Lite
+
+```text
+Usage: av driver container [OPTIONS] COMMAND [ARGS]...
+
+  A version inside a Docker or Podman container.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  cleanup  Remove what jobs left behind, for example after a crash.
+  mount    Make a version ready for your own `docker run`; it stays until `av driver container...
+  run      Run COMMAND in IMAGE with a version at --at; everything made for it is removed...
+```
+
+#### `av driver container cleanup`
+
+Edition: AV Lite
+
+```text
+Usage: av driver container cleanup [OPTIONS]
+
+  Remove what jobs left behind, for example after a crash. Other containers are never touched.
+
+Options:
+  --job TEXT                Remove this job's containers and volume.
+  --all                     Remove every job, running ones too.
+  --engine [docker|podman]
+  --help                    Show this message and exit.
+```
+
+#### `av driver container mount`
+
+Edition: AV Lite
+
+```text
+Usage: av driver container mount [OPTIONS]
+
+  Make a version ready for your own `docker run`; it stays until `av driver container cleanup --job
+  ID`.
+
+Options:
+  --image TEXT                    The image to run.  [required]
+  --repo TEXT                     A repository folder or remote://NAME.  [required]
+  --ref TEXT                      [default: HEAD]
+  --mode [auto|bind|helper|staged]
+                                  [default: auto]
+  --engine [docker|podman]
+  --helper-image TEXT             The image of helper mode. Default: aether-vault-csi.
+  --guarantee [on-demand|strict|offline|complete]
+  --cache-limit TEXT              Cache of this job, like 2G.
+  --bandwidth TEXT                Download limit of this job, like 100MB/s.
+  --help                          Show this message and exit.
+```
+
+#### `av driver container run`
+
+Edition: AV Lite
+
+```text
+Usage: av driver container run [OPTIONS] [COMMAND]...
+
+  Run COMMAND in IMAGE with a version at --at; everything made for it is removed afterwards.
+
+Options:
+  --image TEXT                    The image to run.  [required]
+  --repo TEXT                     A repository folder or remote://NAME.  [required]
+  --ref TEXT                      [default: HEAD]
+  --mode [auto|bind|helper|staged]
+                                  [default: auto]
+  --engine [docker|podman]
+  --helper-image TEXT             The image of helper mode. Default: aether-vault-csi.
+  --guarantee [on-demand|strict|offline|complete]
+  --cache-limit TEXT              Cache of this job, like 2G.
+  --bandwidth TEXT                Download limit of this job, like 100MB/s.
+  --at TEXT                       Where the version appears inside the container, like /data.
+                                  [required]
+  --engine-arg TEXT               Passed to `docker run`, one value each.
+  --help                          Show this message and exit.
+```
+
+### `av driver disable`
+
+Edition: AV Lite
+
+```text
+Usage: av driver disable [OPTIONS] [MODULES]...
+
+  Disable the named modules, or all of AV Driver without names.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver doctor`
+
+Edition: AV Lite
+
+```text
+Usage: av driver doctor [OPTIONS]
+
+  Check this machine in seven areas (repository, remote, permissions, cache, filesystem adapter,
+  versions, storage format) and say what to do about each problem.
+
+Options:
+  --fix   Clear what is safe to clear: a stale runtime endpoint and old partial downloads.
+  --help  Show this message and exit.
+```
+
+### `av driver enable`
+
+Edition: AV Lite
+
+```text
+Usage: av driver enable [OPTIONS] [MODULES]...
+
+  Enable AV Driver, or only the named modules. Without names: core io security cache data.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver explorer`
+
+Edition: AV Lite
+
+```text
+Usage: av driver explorer [OPTIONS] COMMAND [ARGS]...
+
+  Entries in the file manager's right-click menu (opt-in, only for you).
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  install  Add "Mount this version", "Show differences" and "Unmount" to folders, and "Where...
+  remove   Take the entries away again.
+  run      What a menu entry runs.
+```
+
+#### `av driver explorer install`
+
+Edition: AV Lite
+
+```text
+Usage: av driver explorer install [OPTIONS]
+
+  Add "Mount this version", "Show differences" and "Unmount" to folders, and "Where did this come
+  from?" to files.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver explorer remove`
+
+Edition: AV Lite
+
+```text
+Usage: av driver explorer remove [OPTIONS]
+
+  Take the entries away again.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver explorer run`
+
+Edition: AV Lite
+
+```text
+Usage: av driver explorer run [OPTIONS] {mount|differences|origin|unmount} PATH
+
+  What a menu entry runs. It waits for Enter, so that the window can be read.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver fabric`
+
+Edition: AV Lite
+
+```text
+Usage: av driver fabric [OPTIONS] COMMAND [ARGS]...
+
+  One cache across a group of computers. Off until you enable the fabric module.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  create  Start a group with this computer as its authority.
+  join    Join a group with its TOKEN, or the registry's group with --registry.
+  leave   Leave the group and drop its certificate.
+  revoke  Put a node out of the group at once.
+  status  This computer's place in the group and the health of the others.
+  token   A one-time token with which another computer joins, valid for ten minutes.
+```
+
+#### `av driver fabric create`
+
+Edition: AV Lite
+
+```text
+Usage: av driver fabric create [OPTIONS]
+
+  Start a group with this computer as its authority. It serves the projects you share (av driver
+  peer share).
+
+Options:
+  --listen ADDRESS:PORT   Where the other nodes reach this computer.  [required]
+  --name TEXT             This node's name. Default: the computer's name.
+  --copies INTEGER RANGE  Homes of each object.  [default: 2; 1<=x<=3]
+  --help                  Show this message and exit.
+```
+
+#### `av driver fabric join`
+
+Edition: AV Lite
+
+```text
+Usage: av driver fabric join [OPTIONS] [TOKEN]
+
+  Join a group with its TOKEN, or the registry's group with --registry.
+
+Options:
+  --listen ADDRESS:PORT  Where the other nodes reach this computer.  [required]
+  --registry URL         Join the group a registry keeps (AV Main), as an admin.
+  --name TEXT            This node's name. Default: the computer's name.
+  --help                 Show this message and exit.
+```
+
+#### `av driver fabric leave`
+
+Edition: AV Lite
+
+```text
+Usage: av driver fabric leave [OPTIONS]
+
+  Leave the group and drop its certificate. When the owner leaves, the group has no authority any
+  more.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver fabric revoke`
+
+Edition: AV Lite
+
+```text
+Usage: av driver fabric revoke [OPTIONS] NAME
+
+  Put a node out of the group at once.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver fabric status`
+
+Edition: AV Lite
+
+```text
+Usage: av driver fabric status [OPTIONS]
+
+  This computer's place in the group and the health of the others.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver fabric token`
+
+Edition: AV Lite
+
+```text
+Usage: av driver fabric token [OPTIONS]
+
+  A one-time token with which another computer joins, valid for ten minutes.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver fs`
+
+Edition: AV Lite
+
+```text
+Usage: av driver fs [OPTIONS] COMMAND [ARGS]...
+
+  How the filesystem part sees stored files.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  inspect  Say how one file of a version is stored and what can be read without the rest of it.
+```
+
+#### `av driver fs inspect`
+
+Edition: AV Lite
+
+```text
+Usage: av driver fs inspect [OPTIONS] PATH
+
+  Say how one file of a version is stored and what can be read without the rest of it.
+
+Options:
+  --repo TEXT  A local folder or remote://NAME.  [default: .]
+  --ref TEXT   Branch, tag or commit. Default: HEAD of a local folder, main of a registry project.
+  --help       Show this message and exit.
+```
+
+### `av driver hardware`
+
+Edition: AV Lite
+
+```text
+Usage: av driver hardware [OPTIONS]
+
+  Show this machine's processor, memory and graphics card, and what AV Driver uses them for.
+
+Options:
+  --tune          Measure this machine (under a minute) and keep the fastest correct choices.
+  --show-choices  Say in plain words what was chosen for each job and why.
+  --help          Show this message and exit.
+```
+
+### `av driver install`
+
+Edition: AV Lite
+
+```text
+Usage: av driver install [OPTIONS]
+
+  Install AV Driver. It stays inactive until you run 'av driver enable'.
+
+Options:
+  --filesystem  Also install the operating system's filesystem driver (asks first; needs
+                administrator rights).
+  --yes         Do not ask for confirmation.
+  --help        Show this message and exit.
+```
+
+### `av driver job`
+
+Edition: AV Lite
+
+```text
+Usage: av driver job [OPTIONS] COMMAND [ARGS]...
+
+  Sealed job inputs: pin the exact files, run against them, and check afterwards what was read.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  release  Free the protected space.
+  run      Run COMMAND against exactly the sealed files: av driver job run job.json -- python...
+  seal     Pin a version, download and verify its files, protect them, and write the job file.
+  verify   Check the job file and the receipt beside it.
+```
+
+#### `av driver job release`
+
+Edition: AV Lite
+
+```text
+Usage: av driver job release [OPTIONS] BUNDLE
+
+  Free the protected space. A released job cannot run again.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver job run`
+
+Edition: AV Lite
+
+```text
+Usage: av driver job run [OPTIONS] BUNDLE COMMAND...
+
+  Run COMMAND against exactly the sealed files: av driver job run job.json -- python train.py
+  {mount}
+
+Options:
+  --repo TEXT          Where to read from, when it is not where the job was sealed.
+  --at DIRECTORY       Mount folder. Default: a folder of the Driver's own.
+  --require-signed
+  --signer PUBLIC_KEY  Run only a job signed with this key.
+  --help               Show this message and exit.
+```
+
+#### `av driver job seal`
+
+Edition: AV Lite
+
+```text
+Usage: av driver job seal [OPTIONS]
+
+  Pin a version, download and verify its files, protect them, and write the job file.
+
+Options:
+  --repo TEXT     A local folder or remote://NAME.  [required]
+  --ref TEXT      [required]
+  -o, --out FILE  The job file to write.  [required]
+  --days FLOAT    The job expires after this long.  [default: 30]
+  --help          Show this message and exit.
+```
+
+#### `av driver job verify`
+
+Edition: AV Lite
+
+```text
+Usage: av driver job verify [OPTIONS] BUNDLE
+
+  Check the job file and the receipt beside it.
+
+Options:
+  --repo TEXT          Also check the version against this repository.
+  --require-signed
+  --signer PUBLIC_KEY
+  --help               Show this message and exit.
+```
+
+### `av driver kernel`
+
+Edition: AV Lite
+
+```text
+Usage: av driver kernel [OPTIONS] COMMAND [ARGS]...
+
+  The optional Linux module that reads finished files straight from disk (GPL-2.0, packaged apart).
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  install  Build and load the module with DKMS (Linux, needs root).
+  remove   Unload and remove the module.
+  status   Whether the module is installed and loaded.
+```
+
+#### `av driver kernel install`
+
+Edition: AV Lite
+
+```text
+Usage: av driver kernel install [OPTIONS]
+
+  Build and load the module with DKMS (Linux, needs root).
+
+Options:
+  --source DIRECTORY  The aether-vault-kmod folder.
+  --yes               Do not ask.
+  --help              Show this message and exit.
+```
+
+#### `av driver kernel remove`
+
+Edition: AV Lite
+
+```text
+Usage: av driver kernel remove [OPTIONS]
+
+  Unload and remove the module.
+
+Options:
+  --yes   Do not ask.
+  --help  Show this message and exit.
+```
+
+#### `av driver kernel status`
+
+Edition: AV Lite
+
+```text
+Usage: av driver kernel status [OPTIONS]
+
+  Whether the module is installed and loaded. Every mount works without it.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver kubernetes`
+
+Edition: AV Main
+
+```text
+Usage: av driver kubernetes [OPTIONS] COMMAND [ARGS]...
+
+  Versions as volumes (CSI driver; installed with the chart deploy/helm/av-csi).
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  manifest  Print a pod that reads a version.
+  status    Whether the CSI driver runs in the cluster.
+```
+
+#### `av driver kubernetes manifest`
+
+Edition: AV Main
+
+```text
+Usage: av driver kubernetes manifest [OPTIONS]
+
+  Print a pod that reads a version.
+
+Options:
+  --server TEXT           The registry as the cluster reaches it.  [required]
+  --ref TEXT              [default: main]
+  --project TEXT          Needed when the service account is bound to several projects.
+  --service-account TEXT  [default: default]
+  --at TEXT               [default: /data]
+  --image TEXT            [default: busybox:1.36]
+  --help                  Show this message and exit.
+```
+
+#### `av driver kubernetes status`
+
+Edition: AV Main
+
+```text
+Usage: av driver kubernetes status [OPTIONS]
+
+  Whether the CSI driver runs in the cluster.
+
+Options:
+  --context TEXT  The kubectl context. Default: the current one.
+  --help          Show this message and exit.
+```
+
+### `av driver learn`
+
+Edition: AV Lite
+
+```text
+Usage: av driver learn [OPTIONS] [status|on|off|clear]
+
+  Fetch ahead what a workload read last time. Off unless you switch it on; what is learned stays on
+  this PC.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver logs`
+
+Edition: AV Lite
+
+```text
+Usage: av driver logs [OPTIONS]
+
+  Show the end of the runtime's log.
+
+Options:
+  --lines INTEGER  How many of the last lines to show.  [default: 50]
+  --help           Show this message and exit.
+```
+
+### `av driver metrics`
+
+Edition: AV Lite
+
+```text
+Usage: av driver metrics [OPTIONS]
+
+  Numbers for operators in Prometheus form. Off unless you switch them on.
+
+Options:
+  --listen HOST:PORT  Serve /metrics there, for example 127.0.0.1:9477. Another host needs the token
+                      shown.
+  --off               Stop serving metrics.
+  --help              Show this message and exit.
+```
+
+### `av driver model`
+
+Edition: AV Lite
+
+```text
+Usage: av driver model [OPTIONS] COMMAND [ARGS]...
+
+  Models that running programs keep on the graphics card (sessions opened with a name).
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  list     List the named model sessions of this user.
+  release  Free the graphics memory of SESSION; the program must switch again before it uses...
+  switch   Switch SESSION to another version; only the tensors that differ are loaded.
+```
+
+#### `av driver model list`
+
+Edition: AV Lite
+
+```text
+Usage: av driver model list [OPTIONS]
+
+  List the named model sessions of this user.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver model release`
+
+Edition: AV Lite
+
+```text
+Usage: av driver model release [OPTIONS] SESSION
+
+  Free the graphics memory of SESSION; the program must switch again before it uses the model.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver model switch`
+
+Edition: AV Lite
+
+```text
+Usage: av driver model switch [OPTIONS] SESSION
+
+  Switch SESSION to another version; only the tensors that differ are loaded.
+
+Options:
+  --ref TEXT  The version to switch to: a branch, tag or commit.  [required]
+  --help      Show this message and exit.
+```
+
+### `av driver modules`
+
+Edition: AV Lite
+
+```text
+Usage: av driver modules [OPTIONS]
+
+  List the modules and whether each is enabled.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver off`
+
+Edition: AV Lite
+
+```text
+Usage: av driver off [OPTIONS]
+
+  Switch AV Driver off completely: nothing runs, nothing uses memory, until 'av driver on'.
+
+Options:
+  --free-cache  Also free the disk cache.
+  --help        Show this message and exit.
+```
+
+### `av driver on`
+
+Edition: AV Lite
+
+```text
+Usage: av driver on [OPTIONS]
+
+  Switch AV Driver on again; the earlier modules and settings come back.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver open`
+
+Edition: AV Lite
+
+```text
+Usage: av driver open [OPTIONS] URL
+
+  Fetch the file (or tensor) an av:// address names, verified, without a mount.
+
+Options:
+  -o, --output FILE  Write to this file instead of the standard output.
+  --repo TEXT        The repository to use: a folder or remote://NAME (default: this folder's, else
+                     origin).
+  --ref TEXT         For a digest in a registry project: the version to look in (default main).
+  --require-pinned   Refuse addresses that can move (branches and tags).
+  --help             Show this message and exit.
+```
+
+### `av driver peer`
+
+Edition: AV Lite
+
+```text
+Usage: av driver peer [OPTIONS] COMMAND [ARGS]...
+
+  Share verified pieces with your own computers. Off until you enable the peer module.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  list     Paired computers and what you share.
+  pair     Without CODE: print a one-time code.
+  revoke   End a computer's access at once.
+  share    Let paired computers ask for objects of this repository's commits.
+  unshare  Stop sharing a project (its id or its folder).
+```
+
+#### `av driver peer list`
+
+Edition: AV Lite
+
+```text
+Usage: av driver peer list [OPTIONS]
+
+  Paired computers and what you share.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver peer pair`
+
+Edition: AV Lite
+
+```text
+Usage: av driver peer pair [OPTIONS] [CODE]
+
+  Without CODE: print a one-time code. With the other computer's CODE: pair with it.
+
+Options:
+  --listen ADDRESS:PORT  Where this computer can be reached: a private address.
+  --at ADDRESS:PORT      Reach the other computer here instead, through a forwarded port.
+  --yes                  Pair without asking.
+  --help                 Show this message and exit.
+```
+
+#### `av driver peer revoke`
+
+Edition: AV Lite
+
+```text
+Usage: av driver peer revoke [OPTIONS] NAME
+
+  End a computer's access at once.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver peer share`
+
+Edition: AV Lite
+
+```text
+Usage: av driver peer share [OPTIONS] REPOSITORY
+
+  Let paired computers ask for objects of this repository's commits.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver peer unshare`
+
+Edition: AV Lite
+
+```text
+Usage: av driver peer unshare [OPTIONS] PROJECT
+
+  Stop sharing a project (its id or its folder).
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver policy`
+
+Edition: AV Main
+
+```text
+Usage: av driver policy [OPTIONS] [show]
+
+  The company's rules for mounts of the registry (`av policy company set` changes them).
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver repair`
+
+Edition: AV Lite
+
+```text
+Usage: av driver repair [OPTIONS] COMMAND [ARGS]...
+
+  Re-check the cache and mounted repositories and repair what is damaged.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  off     No background checks.
+  on      Check in the background once a week, on mains power, while the PC is idle.
+  run     Check everything now.
+  status  When the last check ran and what it found.
+```
+
+#### `av driver repair off`
+
+Edition: AV Lite
+
+```text
+Usage: av driver repair off [OPTIONS]
+
+  No background checks.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver repair on`
+
+Edition: AV Lite
+
+```text
+Usage: av driver repair on [OPTIONS]
+
+  Check in the background once a week, on mains power, while the PC is idle.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver repair run`
+
+Edition: AV Lite
+
+```text
+Usage: av driver repair run [OPTIONS]
+
+  Check everything now.
+
+Options:
+  --repo TEXT  Check this repository only.
+  --help       Show this message and exit.
+```
+
+#### `av driver repair status`
+
+Edition: AV Lite
+
+```text
+Usage: av driver repair status [OPTIONS]
+
+  When the last check ran and what it found.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver resolve`
+
+Edition: AV Lite
+
+```text
+Usage: av driver resolve [OPTIONS] URL
+
+  Say what an av:// address names, pinned to its commit. Downloads no file content.
+
+Options:
+  --repo TEXT       The repository to use: a folder or remote://NAME (default: this folder's, else
+                    origin).
+  --ref TEXT        For a digest in a registry project: the version to look in (default main).
+  --require-pinned  Refuse addresses that can move (branches and tags).
+  --help            Show this message and exit.
+```
+
+### `av driver restart`
+
+Edition: AV Lite
+
+```text
+Usage: av driver restart [OPTIONS]
+
+  Stop the runtime and start it again.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver safe-mode`
+
+Edition: AV Lite
+
+```text
+Usage: av driver safe-mode [OPTIONS] COMMAND [ARGS]...
+
+  Safe mode starts after three crashes in ten minutes: mounts are read-only and optional parts stay
+  off.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  leave   Leave safe mode.
+  status  Is safe mode on, and why.
+```
+
+#### `av driver safe-mode leave`
+
+Edition: AV Lite
+
+```text
+Usage: av driver safe-mode leave [OPTIONS]
+
+  Leave safe mode. Only you can.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver safe-mode status`
+
+Edition: AV Lite
+
+```text
+Usage: av driver safe-mode status [OPTIONS]
+
+  Is safe mode on, and why.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver start`
+
+Edition: AV Lite
+
+```text
+Usage: av driver start [OPTIONS]
+
+  Start the runtime now. It also starts by itself when something needs it, and ends when nothing
+  does.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver status`
+
+Edition: AV Lite
+
+```text
+Usage: av driver status [OPTIONS]
+
+  Show whether AV Driver is installed, active or switched off. Starts nothing.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver stop`
+
+Edition: AV Lite
+
+```text
+Usage: av driver stop [OPTIONS]
+
+  End the runtime. Nothing in the repository or the cache changes.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av driver uninstall`
+
+Edition: AV Lite
+
+```text
+Usage: av driver uninstall [OPTIONS]
+
+  Remove AV Driver's settings and state. Your repositories are never touched.
+
+Options:
+  --purge-cache  Also delete the disk cache.
+  --yes          Do not ask for confirmation.
+  --help         Show this message and exit.
+```
+
+### `av driver workload`
+
+Edition: AV Lite (needs AV Main: bind, bindings, issuer, profile, unbind)
+
+```text
+Usage: av driver workload [OPTIONS] COMMAND [ARGS]...
+
+  Named workloads and their limits; a mount with --workload NAME takes them.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  bind      Let a service account read one project.
+  bindings  List which service accounts may read what.
+  issuer    Clusters whose service-account tokens the registry accepts.
+  limits    Show the limits of NAME, or change the ones given (0 removes one).
+  list      List the workloads.
+  profile   Named mount settings kept on the registry.
+  register  Add the workload NAME, or replace its limits.
+  remove    Remove the workload NAME.
+  train     Say how the workload NAME reads while training, so the right parts are fetched ahead.
+  unbind    End a binding and the credentials made from it.
+```
+
+#### `av driver workload bind`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload bind [OPTIONS]
+
+  Let a service account read one project.
+
+Options:
+  --issuer TEXT                 [required]
+  --namespace TEXT              [required]
+  --service-account TEXT        [required]
+  --project TEXT                The project id it may read.  [required]
+  --cache-gb FLOAT RANGE        [x>0]
+  --bandwidth-mbps FLOAT RANGE  [x>0]
+  --help                        Show this message and exit.
+```
+
+#### `av driver workload bindings`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload bindings [OPTIONS]
+
+  List which service accounts may read what.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver workload issuer`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload issuer [OPTIONS] COMMAND [ARGS]...
+
+  Clusters whose service-account tokens the registry accepts.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  add     Accept tokens of a cluster under NAME.
+  list    List the issuers.
+  remove  Remove an issuer and its bindings.
+```
+
+##### `av driver workload issuer add`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload issuer add [OPTIONS] NAME
+
+  Accept tokens of a cluster under NAME.
+
+Options:
+  --issuer TEXT     The cluster's issuer URL, as in its tokens.  [required]
+  --audience TEXT   [default: aether-vault]
+  --jwks-uri TEXT   Where its keys are. Default: found through the issuer.
+  --jwks-file FILE  Its keys, for a cluster the registry cannot reach.
+  --help            Show this message and exit.
+```
+
+##### `av driver workload issuer list`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload issuer list [OPTIONS]
+
+  List the issuers.
+
+Options:
+  --help  Show this message and exit.
+```
+
+##### `av driver workload issuer remove`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload issuer remove [OPTIONS] NAME
+
+  Remove an issuer and its bindings.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver workload limits`
+
+Edition: AV Lite
+
+```text
+Usage: av driver workload limits [OPTIONS] NAME
+
+  Show the limits of NAME, or change the ones given (0 removes one).
+
+Options:
+  --bandwidth-mbps FLOAT          Most it may download, in Mbit/s.
+  --cache-gb FLOAT                Most it may keep in the cache, in GiB.
+  --pattern [sequential|shard|random]
+                                  How it reads.
+  --help                          Show this message and exit.
+```
+
+#### `av driver workload list`
+
+Edition: AV Lite
+
+```text
+Usage: av driver workload list [OPTIONS]
+
+  List the workloads.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver workload profile`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload profile [OPTIONS] COMMAND [ARGS]...
+
+  Named mount settings kept on the registry.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  list    List the profiles.
+  remove  Remove a profile.
+  set     Create or replace the profile NAME.
+```
+
+##### `av driver workload profile list`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload profile list [OPTIONS]
+
+  List the profiles.
+
+Options:
+  --help  Show this message and exit.
+```
+
+##### `av driver workload profile remove`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload profile remove [OPTIONS] NAME
+
+  Remove a profile.
+
+Options:
+  --help  Show this message and exit.
+```
+
+##### `av driver workload profile set`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload profile set [OPTIONS] NAME
+
+  Create or replace the profile NAME.
+
+Options:
+  --project TEXT                [required]
+  --ref TEXT                    A branch or tag it may mount; repeat for more.  [required]
+  --mode [read-only|overlay]    [default: read-only]
+  --cache-gb FLOAT RANGE        [x>0]
+  --bandwidth-mbps FLOAT RANGE  [x>0]
+  --help                        Show this message and exit.
+```
+
+#### `av driver workload register`
+
+Edition: AV Lite
+
+```text
+Usage: av driver workload register [OPTIONS] NAME
+
+  Add the workload NAME, or replace its limits.
+
+Options:
+  --bandwidth-mbps FLOAT          Most it may download, in Mbit/s.
+  --cache-gb FLOAT                Most it may keep in the cache, in GiB.
+  --pattern [sequential|shard|random]
+                                  How it reads.
+  --help                          Show this message and exit.
+```
+
+#### `av driver workload remove`
+
+Edition: AV Lite
+
+```text
+Usage: av driver workload remove [OPTIONS] NAME
+
+  Remove the workload NAME.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av driver workload train`
+
+Edition: AV Lite
+
+```text
+Usage: av driver workload train [OPTIONS] NAME
+
+  Say how the workload NAME reads while training, so the right parts are fetched ahead.
+
+Options:
+  --pattern [sequential|shard|random]
+                                  How training reads.  [required]
+  --mount TEXT                    Also tell this running mount.
+  --seed INTEGER RANGE            The shuffle seed, for the PyTorch prefetch sampler.  [x>=0]
+  --shards TEXT                   Which files are shards, like 'data/*.tar' (default: files beside
+                                  each other with one suffix).
+  --help                          Show this message and exit.
+```
+
+#### `av driver workload unbind`
+
+Edition: AV Main
+
+```text
+Usage: av driver workload unbind [OPTIONS] BINDING_ID
+
+  End a binding and the credentials made from it.
+
+Options:
+  --help  Show this message and exit.
+```
+
 ## `av edition`
 
 Edition: AV Lite
@@ -2394,6 +4061,335 @@ Edition: AV Main
 Usage: av freeze status [OPTIONS]
 
   Show whether this project is frozen.
+
+Options:
+  --help  Show this message and exit.
+```
+
+## `av fs`
+
+Edition: AV Lite (needs AV Main: mount --profile-name)
+
+```text
+Usage: av fs [OPTIONS] COMMAND [ARGS]...
+
+  Mount a version of a repository as a folder (AV Driver).
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  adopt          Commit a data folder (`fs mount --source`) into a repository.
+  commit         Turn an overlay's changes into one commit; the overlay then starts clean on it.
+  diff           List what an overlay has added, changed and removed since it was mounted.
+  discard        Throw away an overlay's changes.
+  mount          Mount a version of a repository (or other data) at PATH, as an ordinary folder.
+  mounts         List the mounts that are active now.
+  plan           Say what a mount or warm-up would download; nothing is fetched.
+  provenance     Show which commit and pieces a mounted file came from, and which were verified.
+  receipt        Write down what a mount served: `av fs receipt PATH`, or check one: `av fs...
+  refresh        Look the ref (or the source's listing) up again.
+  restore-point  Earlier states of an editable folder: a mount in overlay or checkpoint mode.
+  status         Show one mount, or all of them.
+  sync           Commit and send what a write-back mount holds, now.
+  unmount        Unmount a mount (by path, name or id).
+  why            Explain the last slow reads of a mounted file.
+```
+
+### `av fs adopt`
+
+Edition: AV Lite
+
+```text
+Usage: av fs adopt [OPTIONS] TARGET
+
+  Commit a data folder (`fs mount --source`) into a repository.
+
+Options:
+  --into REPO         The local repository that gets the commit.  [required]
+  -m, --message TEXT  [required]
+  --branch TEXT       Default: adopt-NAME. The checked-out branch needs a folder without uncommitted
+                      changes.
+  --push              Send the commit to the registry.
+  --help              Show this message and exit.
+```
+
+### `av fs commit`
+
+Edition: AV Lite
+
+```text
+Usage: av fs commit [OPTIONS] TARGET
+
+  Turn an overlay's changes into one commit; the overlay then starts clean on it.
+
+Options:
+  -m, --message TEXT  The commit message.  [required]
+  --branch TEXT       Branch to commit to (default: overlay-<mount name>).
+  --push              Push to the registry right away.
+  --allow-open        Commit although files are open in the mount.
+  --help              Show this message and exit.
+```
+
+### `av fs diff`
+
+Edition: AV Lite
+
+```text
+Usage: av fs diff [OPTIONS] TARGET
+
+  List what an overlay has added, changed and removed since it was mounted.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av fs discard`
+
+Edition: AV Lite
+
+```text
+Usage: av fs discard [OPTIONS] TARGET
+
+  Throw away an overlay's changes.
+
+Options:
+  --yes   Confirm: the changes are lost.
+  --help  Show this message and exit.
+```
+
+### `av fs mount`
+
+Edition: AV Lite
+
+```text
+Usage: av fs mount [OPTIONS] PATH
+
+  Mount a version of a repository (or other data) at PATH, as an ordinary folder.
+
+Options:
+  --repo TEXT                     A local folder, remote://NAME, or remote://REMOTE/NAME.
+  --ref TEXT                      Branch, tag or commit to mount. Default: the current branch.
+  --mode [read-only|overlay|writeback]
+                                  [default: read-only]
+  --all-versions                  Show every branch, tag and commit as folders.
+  --checkpoints BRANCH            An overlay that commits each finished checkpoint to BRANCH.
+  --settle FLOAT RANGE            With --checkpoints: seconds a file must be unchanged.  [x>=0]
+  --diff A..B                     Show only what changed between two versions.
+  --source URL                    Mount data that is not in a repository (s3://, az://, gs://,
+                                  https://, or a folder).
+  --allow-private                 With --source: the address may be an internal one.
+  --layout [huggingface|comfyui|ollama]
+                                  Show the version the way an app expects it.
+  --layout-name TEXT              With --layout: the model's name in the app (Hugging Face: org--
+                                  model).
+  --workload TEXT                 The workload this mount is for: it takes the workload's limits.
+  --guarantee [on-demand|strict|offline|complete]
+                                  [default: on-demand]
+  --adapter [dokany|projfs|kernel]
+                                  dokany or projfs (Windows); kernel (Linux with the avfs_lite
+                                  module, read-only, downloads everything first).
+  --allow-unverified-commit       Mount a commit the registry cannot verify.
+  --name TEXT                     A name that can be used instead of the path.
+  --label KEY=VALUE
+  --archives                      Show the contents of .zip and .tar files as folders.
+  --rename-conflicts              Add a visible suffix to names this platform cannot show side by
+                                  side.
+  --cache-limit TEXT              Disk cache limit for this mount, for example 10GB.
+  --bandwidth TEXT                Bandwidth limit for this mount, for example 50MB/s.
+  --system                        A mount other users can see (needs an administrator and --yes).
+  --yes                           Confirm --system.
+  --temporary                     Delete overlay changes when unmounted.
+  --sync                          Write-back: fsync returns only when the registry has the data.
+  --profile-name TEXT             Mount with the settings the registry keeps under this name (AV
+                                  Main).
+  --allow-protected               Write-back to main or master (a company must allow it too).
+  --unsent-limit TEXT             Write-back: writes wait when this much is not sent yet, for
+                                  example 10GB.
+  --help                          Show this message and exit.
+```
+
+### `av fs mounts`
+
+Edition: AV Lite
+
+```text
+Usage: av fs mounts [OPTIONS]
+
+  List the mounts that are active now.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av fs plan`
+
+Edition: AV Lite
+
+```text
+Usage: av fs plan [OPTIONS]
+
+  Say what a mount or warm-up would download; nothing is fetched.
+
+Options:
+  --repo TEXT  A local folder, remote://NAME, or remote://REMOTE/NAME.  [default: .]
+  --ref TEXT   Branch, tag or commit. Default: HEAD of a local folder, main of a registry project.
+  --path TEXT  Only these files or folders (globs allowed).
+  --help       Show this message and exit.
+```
+
+### `av fs provenance`
+
+Edition: AV Lite
+
+```text
+Usage: av fs provenance [OPTIONS] FILE
+
+  Show which commit and pieces a mounted file came from, and which were verified.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av fs receipt`
+
+Edition: AV Lite
+
+```text
+Usage: av fs receipt [OPTIONS] TARGET [FILE]
+
+  Write down what a mount served: `av fs receipt PATH`, or check one: `av fs receipt verify FILE`.
+
+Options:
+  -o, --output-file TEXT  Write the receipt to this file.
+  --sign                  Fail when the repository has no signing key (it is signed anyway when
+                          there is one).
+  --repo TEXT             With verify: the repository to check the files against.
+  --attach-run ID         Commit the receipt under this run (AV Main).
+  --help                  Show this message and exit.
+```
+
+### `av fs refresh`
+
+Edition: AV Lite
+
+```text
+Usage: av fs refresh [OPTIONS] TARGET
+
+  Look the ref (or the source's listing) up again. Refused while files of the mount are open.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av fs restore-point`
+
+Edition: AV Lite
+
+```text
+Usage: av fs restore-point [OPTIONS] COMMAND [ARGS]...
+
+  Earlier states of an editable folder: a mount in overlay or checkpoint mode. They stay on this PC.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  create   Remember the folder as it is now.
+  list     The points of the folder, newest first.
+  restore  Put the folder back to a restore point.
+```
+
+#### `av fs restore-point create`
+
+Edition: AV Lite
+
+```text
+Usage: av fs restore-point create [OPTIONS] TARGET
+
+  Remember the folder as it is now.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av fs restore-point list`
+
+Edition: AV Lite
+
+```text
+Usage: av fs restore-point list [OPTIONS] TARGET
+
+  The points of the folder, newest first.
+
+Options:
+  --help  Show this message and exit.
+```
+
+#### `av fs restore-point restore`
+
+Edition: AV Lite
+
+```text
+Usage: av fs restore-point restore [OPTIONS] TARGET
+
+  Put the folder back to a restore point.
+
+Options:
+  --point INTEGER RANGE  The number from `list`; the newest one without it.  [x>=1]
+  --yes                  Confirm: the folder goes back. The present state is saved as a point first.
+  --help                 Show this message and exit.
+```
+
+### `av fs status`
+
+Edition: AV Lite
+
+```text
+Usage: av fs status [OPTIONS] [TARGET]
+
+  Show one mount, or all of them.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av fs sync`
+
+Edition: AV Lite
+
+```text
+Usage: av fs sync [OPTIONS] TARGET
+
+  Commit and send what a write-back mount holds, now.
+
+Options:
+  --wait  Return only when the registry has everything.
+  --help  Show this message and exit.
+```
+
+### `av fs unmount`
+
+Edition: AV Lite
+
+```text
+Usage: av fs unmount [OPTIONS] TARGET
+
+  Unmount a mount (by path, name or id). Running reads finish first.
+
+Options:
+  --discard  Drop overlay changes that were not committed.
+  --help     Show this message and exit.
+```
+
+### `av fs why`
+
+Edition: AV Lite
+
+```text
+Usage: av fs why [OPTIONS] FILE
+
+  Explain the last slow reads of a mounted file.
 
 Options:
   --help  Show this message and exit.
@@ -4122,9 +6118,16 @@ Options:
   --require-review
   --require-canaries
   --require-signature
-  --rule METRIC OP VALUE  For example "val_loss < previous" or "accuracy >= 0.9".
-  --branch TEXT           Protected branches (default: main).
-  --help                  Show this message and exit.
+  --rule METRIC OP VALUE          For example "val_loss < previous" or "accuracy >= 0.9".
+  --branch TEXT                   Protected branches (default: main).
+  --driver-mode [read-only|overlay|commit|writeback]
+                                  AV Driver mounts may use these modes only.
+  --driver-signed-only            AV Driver mounts signed commits only.
+  --driver-audit                  AV Driver reports mounts to the registry.
+  --driver-cache-gb FLOAT RANGE   [x>0]
+  --driver-bandwidth-mbps FLOAT RANGE
+                                  [x>0]
+  --help                          Show this message and exit.
 ```
 
 #### `av policy company show`
@@ -4323,6 +6326,8 @@ Usage: av prove [OPTIONS]
 
 Options:
   --regen-cases  Also rewrite tests/formal_cases/ from the Lean models (needed after any spec edit).
+  --driver-only  With --regen-cases: rewrite only the AV Driver cases (about 5 seconds instead of 4
+                 minutes).
   --check-sorry  Only scan formal/ for sorry/admit; needs no Lean install.
   --module TEXT  Build one spec (e.g. Merge) instead of the whole library.
   --list         List the spec files and exit.
@@ -4519,6 +6524,81 @@ Options:
   --record              Commit the numbers as quant.* metrics (policy-gateable).
   --report TEXT         With --record: where the report is written.
   --help                Show this message and exit.
+```
+
+## `av quiet`
+
+Edition: AV Lite
+
+```text
+Usage: av quiet [OPTIONS] COMMAND [ARGS]...
+
+  Keep background work and memory use down. `auto` (the default) does it by itself for full-screen
+  programs, low memory and battery power.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  auto    Quiet by itself when something asks for it (the default).
+  off     Never quiet.
+  on      Quiet now, until `av quiet auto` or `off`, or for the time given.
+  status  Whether quiet mode is active, and why.
+```
+
+### `av quiet auto`
+
+Edition: AV Lite
+
+```text
+Usage: av quiet auto [OPTIONS]
+
+  Quiet by itself when something asks for it (the default).
+
+Options:
+  --add TEXT     A program that asks for quiet while it runs, for example game.exe.
+  --remove TEXT  Take a program off the list.
+  --help         Show this message and exit.
+```
+
+### `av quiet off`
+
+Edition: AV Lite
+
+```text
+Usage: av quiet off [OPTIONS]
+
+  Never quiet.
+
+Options:
+  --help  Show this message and exit.
+```
+
+### `av quiet on`
+
+Edition: AV Lite
+
+```text
+Usage: av quiet on [OPTIONS]
+
+  Quiet now, until `av quiet auto` or `off`, or for the time given.
+
+Options:
+  --for TEXT  Only this long, for example 30m or 2h.
+  --help      Show this message and exit.
+```
+
+### `av quiet status`
+
+Edition: AV Lite
+
+```text
+Usage: av quiet status [OPTIONS]
+
+  Whether quiet mode is active, and why.
+
+Options:
+  --help  Show this message and exit.
 ```
 
 ## `av reflog`

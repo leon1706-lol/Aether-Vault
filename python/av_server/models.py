@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 import uuid
 
-from sqlalchemy import BigInteger, Boolean, Column, Date, DateTime, Float, ForeignKey, Index, Integer, JSON, LargeBinary, String, Text
+from sqlalchemy import BigInteger, Boolean, Column, Date, DateTime, Float, ForeignKey, Index, Integer, JSON, LargeBinary, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import declarative_base
 
@@ -57,6 +57,8 @@ class DBTree(Base):
     # Mirrors `layers` — same storage pattern, same create_all migration caveat for existing
     # DBs (`ALTER TABLE trees ADD COLUMN chunks JSON;` or drop/recreate).
     chunks = Column(JSON, default=list)
+    # Digest of the checksum-list object of a large whole file (see av_cli/blocklist.py); layers carry theirs inside the layer.
+    blocks = Column(String, nullable=True)
 
 
 class DBCommit(Base):
@@ -1401,6 +1403,86 @@ class DBOrgRules(Base):
     updated_at = Column(DateTime, default=utcnow_naive, onupdate=utcnow_naive)
 
 
+class DBWorkloadIssuer(Base):
+    """A cluster (or other OIDC issuer) whose service-account tokens may be exchanged."""
+    __tablename__ = "workload_issuers"
+
+    id = Column(String, primary_key=True)
+    tenant_id = Column(String, ForeignKey("tenants.id"), nullable=False, index=True)
+    name = Column(String, nullable=False)
+    issuer = Column(String, nullable=False)
+    audience = Column(String, nullable=False)
+    jwks_uri = Column(String, nullable=True)
+    jwks = Column(JSON, nullable=True)  # static keys, for a cluster the registry cannot reach
+    created_by = Column(String, nullable=False)
+    created_at = _created()
+    __table_args__ = (UniqueConstraint("tenant_id", "name", name="uq_workload_issuers_name"),)
+
+
+class DBWorkloadBinding(Base):
+    __tablename__ = "workload_bindings"
+
+    id = Column(String, primary_key=True)
+    tenant_id = Column(String, ForeignKey("tenants.id"), nullable=False, index=True)
+    issuer_id = Column(String, ForeignKey("workload_issuers.id", ondelete="CASCADE"), nullable=False)
+    namespace = Column(String, nullable=False)
+    service_account = Column(String, nullable=False)
+    project_id = Column(String, nullable=False)
+    limits = Column(JSON, nullable=True)
+    created_by = Column(String, nullable=False)
+    created_at = _created()
+    __table_args__ = (UniqueConstraint("issuer_id", "namespace", "service_account", "project_id", name="uq_workload_binding"),)
+
+
+class DBWorkloadProfile(Base):
+    __tablename__ = "workload_profiles"
+
+    tenant_id = Column(String, ForeignKey("tenants.id"), primary_key=True)
+    name = Column(String, primary_key=True)
+    project_id = Column(String, nullable=False)
+    refs = Column(JSON, nullable=False)
+    mode = Column(String, nullable=False)
+    limits = Column(JSON, nullable=True)
+    created_by = Column(String, nullable=False)
+    created_at = _created()
+
+
+class DBFabricAuthority(Base):
+    """A tenant's cache fabric: its certificate authority and the key that signs grants (both encrypted)."""
+    __tablename__ = "fabric_authorities"
+
+    tenant_id = Column(String, ForeignKey("tenants.id"), primary_key=True)
+    ca_cert = Column(Text, nullable=False)
+    ca_key = Column(Text, nullable=False)
+    signer = Column(Text, nullable=False)
+    signer_public = Column(String, nullable=False)
+
+
+class DBFabricMember(Base):
+    __tablename__ = "fabric_members"
+
+    tenant_id = Column(String, ForeignKey("tenants.id"), primary_key=True)
+    name = Column(String, primary_key=True)
+    address = Column(String, nullable=False)
+    fingerprint = Column(String, nullable=False)
+    seen_at = Column(DateTime, nullable=False)
+    revoked = Column(Boolean, nullable=False, default=False)
+    created_by = Column(String, nullable=False)
+
+
+class DBWorkloadToken(Base):
+    """A read-only credential made from a cluster token; only its hash is kept."""
+    __tablename__ = "workload_tokens"
+
+    token_hash = Column(String, primary_key=True)
+    tenant_id = Column(String, ForeignKey("tenants.id"), nullable=False, index=True)
+    binding_id = Column(String, ForeignKey("workload_bindings.id", ondelete="CASCADE"), nullable=False)
+    project_id = Column(String, nullable=False)
+    subject = Column(String, nullable=False)
+    expires_at = Column(DateTime, nullable=False, index=True)
+    created_at = _created()
+
+
 #: Readable only with `app.bypass_rls` set (see migrations 0020-0021).
 PLATFORM_TABLES = (
     "accounts", "account_identities", "email_tokens", "email_outbox", "spent_refresh_tokens", "devices",
@@ -1412,4 +1494,6 @@ WORKSPACE_TABLES = (
     "workspace_invites", "subscriptions", "licenses", "support_tickets", "support_messages", "support_grants",
     "tenant_usage", "usage_daily", "discounts", "comments", "mentions", "notification_rules", "storage_backends",
     "object_locations", "trash", "public_pages", "org_rules",
+    "workload_issuers", "workload_bindings", "workload_profiles", "workload_tokens",
+    "fabric_authorities", "fabric_members",
 )

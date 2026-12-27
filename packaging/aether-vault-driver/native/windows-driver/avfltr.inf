@@ -1,0 +1,52 @@
+; avfltr.sys for a test machine. The altitude is a placeholder: Microsoft assigns real ones on request.
+[Version]
+Signature   = "$Windows NT$"
+Class       = "ActivityMonitor"
+ClassGuid   = {b86dff51-a31e-4bac-b3cf-e8cfe75c9fc2}
+Provider    = %Company%
+DriverVer   = 12/24/2026,1.0.0.0
+CatalogFile = avfltr.cat
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 12
+Files          = 12
+
+[DefaultInstall.NTamd64]
+OptionDesc = %Description%
+CopyFiles  = Files
+
+[DefaultInstall.NTamd64.Services]
+AddService = avfltr,,Service
+
+[Files]
+avfltr.sys
+
+[Service]
+DisplayName    = %Name%
+Description    = %Description%
+ServiceBinary  = %12%\avfltr.sys
+Dependencies   = "FltMgr"
+ServiceType    = 2  ; file system driver
+StartType      = 3  ; only when asked
+ErrorControl   = 1
+LoadOrderGroup = "FSFilter Activity Monitor"
+AddReg         = Instances
+
+[Instances]
+HKR,Parameters\Instances,DefaultInstance,0x00000000,%Instance%
+HKR,Parameters\Instances\%Instance%,Altitude,0x00000000,"370030"
+HKR,Parameters\Instances\%Instance%,Flags,0x00010001,0x0
+
+[SourceDisksNames]
+1 = %Disk%
+
+[SourceDisksFiles]
+avfltr.sys = 1
+
+[Strings]
+Company     = "Aether-Vault"
+Name        = "Aether-Vault redirection filter"
+Description = "Opens finished, verified files of AV Driver mounts from their local copy"
+Instance    = "avfltr Instance"
+Disk        = "avfltr"

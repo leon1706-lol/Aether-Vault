@@ -193,6 +193,24 @@ def _load_capabilities(group: click.Group) -> None:
     group.add_command(capabilities)
 
 
+def _load_driver(group: click.Group) -> None:
+    from .cmd_driver import driver
+
+    group.add_command(driver)
+
+
+def _load_quiet(group: click.Group) -> None:
+    from .cmd_quiet import quiet
+
+    group.add_command(quiet)
+
+
+def _load_fs(group: click.Group) -> None:
+    from .cmd_fs import fs
+
+    group.add_command(fs)
+
+
 def _load_upgrade(group: click.Group) -> None:
     from .cmd_upgrade import upgrade
 
@@ -650,6 +668,9 @@ _LOADERS_BY_NAMES: list[tuple[tuple[str, ...], object]] = [
     (("commit", "branch", "checkout", "switch", "restore", "log", "stash", "list-meta", "push"), _load_history),
     (("edition",), _load_edition),
     (("capabilities",), _load_capabilities),
+    (("driver",), _load_driver),
+    (("fs",), _load_fs),
+    (("quiet",), _load_quiet),
     (("upgrade",), _load_upgrade),
     (("fsck",), _load_fsck),
     (("clone", "pull", "merge", "fetch"), _load_sync),

@@ -5,12 +5,13 @@ so a name cannot answer differently the second time. Redirects are never followe
 from __future__ import annotations
 
 import asyncio
-import ipaddress
 import socket
 from dataclasses import dataclass
 from urllib.parse import urlsplit, urlunsplit
 
 import httpx
+
+from .netaddress import is_public
 
 
 class BlockedURL(ValueError):
@@ -24,15 +25,6 @@ class Target:
     host: str
     port: int
     address: str
-
-
-def is_public(address: str) -> bool:
-    """False for private, loopback, link-local (cloud metadata), shared, reserved and multicast addresses."""
-    ip = ipaddress.ip_address(address.split("%", 1)[0])
-    mapped = getattr(ip, "ipv4_mapped", None) or getattr(ip, "sixtofour", None)
-    if mapped is not None:
-        ip = mapped
-    return ip.is_global and not ip.is_multicast
 
 
 def resolve(host: str, port: int) -> list[str]:

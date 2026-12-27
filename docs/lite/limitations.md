@@ -69,3 +69,8 @@ A repository opens in both editions. AV Lite keeps what AV Main wrote and never 
 
 If a newer `av` wrote a format that yours does not know, commands that only read still work. Commands that write stop
 with exit code 25 before they touch anything. Update `av` with `av update`.
+
+## AV Driver on Lite
+
+The Driver works on Lite. Kubernetes volumes and company mount rules need AV Main. Driver limits are listed
+[here](../driver/limitations.md).

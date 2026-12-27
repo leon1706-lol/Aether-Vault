@@ -242,7 +242,7 @@ def _checkout(repo_root, target: str, force: bool) -> dict:
     from .client import VaultClient
 
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
+    client = VaultClient(*resolve_remote(repo_root, cfg))
     return worktree.checkout(repo_root, client, target, force=force)
 
 
@@ -289,7 +289,7 @@ def restore(source: str, force: bool, paths: tuple) -> None:
 
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
+    client = VaultClient(*resolve_remote(repo_root, cfg))
     try:
         result = worktree.restore(repo_root, client, source, paths, force=force)
     except worktree.WorktreeError as exc:
@@ -414,7 +414,7 @@ def _stash_push(message: str | None, include_untracked: bool = False) -> None:
     _refuse_during_merge(repo_root)
     idx = Index(repo_root)
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
+    client = VaultClient(*resolve_remote(repo_root, cfg))
     threshold_bytes = cfg.get("lfs_threshold_mb", 50) * 1024 * 1024
     json_mode = current_output_mode() == "json"
 
@@ -462,10 +462,11 @@ def _stash_push(message: str | None, include_untracked: bool = False) -> None:
             # missing file with no error, since the whole-object branch found no local
             # blob and the server was never asked for one under the right hash either.
             "chunks": entry.get("chunks", []),
+            "blocks": entry.get("blocks"),
             "pointer": entry.get("pointer"),
             "was_staged": was_staged,
             "base": head_tree.get(rel_path, {}).get("hash"),  # what pop expects to find
-            **({"added": {k: added.get(k) for k in ("hash", "size", "type", "pointer", "layers", "chunks")}}
+            **({"added": {k: added.get(k) for k in ("hash", "size", "type", "pointer", "layers", "chunks", "blocks")}}
                if added else {}),
         })
 
@@ -485,6 +486,8 @@ def _stash_push(message: str | None, include_untracked: bool = False) -> None:
                 new_entry["layers"] = head_data["layers"]
             if head_data.get("chunks"):
                 new_entry["chunks"] = head_data["chunks"]
+            if head_data.get("blocks"):
+                new_entry["blocks"] = head_data["blocks"]
             idx.entries[rel_path] = new_entry
             # Re-stat now that HEAD's content has actually been written to disk, so the index
             # matches the real (clean) file instead of the 0 placeholder above — otherwise
@@ -509,14 +512,14 @@ def _stash_push(message: str | None, include_untracked: bool = False) -> None:
         entry = {"hash": head_data["hash"], "size": meta["size"], "mtime_ns": meta["mtime_ns"],
                  "type": head_data["type"], "staged": False,
                  "pointer": rel_path + ".av-pointer" if head_data["type"] == "artifact" else None}
-        entry.update({k: head_data[k] for k in ("layers", "chunks") if head_data.get(k)})
+        entry.update({k: head_data[k] for k in ("layers", "chunks", "blocks") if head_data.get(k)})
         idx.entries[rel_path] = entry
 
     def capture(rel_path: str) -> dict:
         stage_one_file(repo_root, idx, threshold_bytes, repo_root / rel_path, rel_path,
                        attributes.flags_for(attr_rules, rel_path), quiet=True)
         entry = idx.entries[rel_path]
-        return {k: entry.get(k) for k in ("hash", "size", "type", "pointer", "layers", "chunks")}
+        return {k: entry.get(k) for k in ("hash", "size", "type", "pointer", "layers", "chunks", "blocks")}
 
     for rel_path in deleted:  # deleted from disk, not staged
         if rel_path not in head_tree or rel_path in dirty_paths:
@@ -605,7 +608,7 @@ def _stash_apply_or_pop(stash_id: str | None, delete_after: bool, force: bool = 
         record = json.load(f)
 
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
+    client = VaultClient(*resolve_remote(repo_root, cfg))
     idx = Index(repo_root)
     head_tree = resolve_head_tree(repo_root)  # only needed for was_staged=False entries below
 
@@ -656,6 +659,8 @@ def _stash_apply_or_pop(stash_id: str | None, delete_after: bool, force: bool = 
             new_entry["layers"] = layers
         if chunks:
             new_entry["chunks"] = chunks
+        if entry.get("blocks"):
+            new_entry["blocks"] = entry["blocks"]
         if added := entry.get("added"):  # staged version in the index, the later edit stays in the file
             new_entry = {**{k: v for k, v in added.items() if v}, "pointer": added.get("pointer"),
                          "mtime_ns": 0, "staged": True}

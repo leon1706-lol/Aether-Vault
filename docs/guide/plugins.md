@@ -37,3 +37,7 @@ working directory or calls `av_cli.core` directly, and a test (`tests/test_plugi
 
 The commit your plugin makes is the same commit the CLI and the SDK make: same payload, run id, environment snapshot id and
 queued-when-offline behaviour. That parity is pinned by the "seam" tests in `tests/test_plugins.py`.
+
+## Without the plugins: AV Driver
+
+Frameworks can also read versions directly with the Driver's [PyTorch, TensorFlow and fsspec adapters](../driver/integrations/python.md).

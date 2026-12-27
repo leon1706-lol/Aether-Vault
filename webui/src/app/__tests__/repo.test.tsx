@@ -363,11 +363,13 @@ describe("editions", () => {
     await waitFor(() => expect(assign).toHaveBeenCalledWith("/"));
   });
 
-  it("lists the three installs with copy buttons", async () => {
+  it("lists the three editions and the Driver add-on with copy buttons", async () => {
     const write = vi.fn();
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: write } });
     render(<InstallPanel />);
-    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    expect(screen.getAllByRole("listitem")).toHaveLength(4);
+    await click("Copy AV Lite with AV Driver command");
+    expect(write).toHaveBeenCalledWith('pip install "aether-vault-lite[driver]"');
     await click("Copy AV Lite command");
     expect(write).toHaveBeenCalledWith("pip install aether-vault-lite");
   });

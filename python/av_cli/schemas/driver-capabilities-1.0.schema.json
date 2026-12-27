@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aether-vault.dev/schemas/driver-capabilities-1.0.json",
+  "title": "av driver capabilities --output json data (v1.15.0)",
+  "description": "What AV Driver can do here, by layer. `level` is 0 (not at all), 1 (through a fallback) or 2 (fully); `effective` is the lowest level of all layers that apply.",
+  "type": "object",
+  "required": [
+    "driver",
+    "capabilities"
+  ],
+  "properties": {
+    "driver": {
+      "type": "object",
+      "required": [
+        "version",
+        "state",
+        "modules",
+        "filesystem"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "filesystem": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "layers",
+          "effective",
+          "note"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "layers": {
+            "type": "object",
+            "propertyNames": {
+              "enum": [
+                "driver",
+                "edition",
+                "repository",
+                "remote"
+              ]
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            }
+          },
+          "effective": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

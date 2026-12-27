@@ -64,7 +64,7 @@ def gc(compress: bool, decompress: bool, local: bool, dry_run: bool, grace: str)
     require_main("Remote registry garbage collection", "gc",
                  "To clean up this computer's repository: av gc --local --dry-run")
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
+    client = VaultClient(*resolve_remote(repo_root, cfg))
 
     if not client.server_available():
         if json_mode:
@@ -151,6 +151,8 @@ def _edition_checks(repo_root: Path, cfg: dict, ok, warn) -> None:
     elif info["main_installed"] and versions.get("aether-vault") not in (None, versions.get("aether-vault-lite")):
         warn(f"`aether-vault` {versions['aether-vault']} and `aether-vault-lite` {versions['aether-vault-lite']} "
              "differ: run `pip install --upgrade aether-vault`")
+    if versions.get("aether-vault-driver"):
+        ok(f"AV Driver {versions['aether-vault-driver']} is installed (it stays off until `av driver enable`)")
     hint = low_memory_hint()
     if hint:
         ok(hint)
@@ -173,7 +175,7 @@ def doctor(fix: bool, dry_run: bool, speed: bool, resources: bool) -> None:
 
     repo_root = ensure_repo()
     cfg = load_config(repo_root)
-    client = VaultClient(cfg.get("remote_url", ""), cfg.get("remote_api_token"))
+    client = VaultClient(*resolve_remote(repo_root, cfg))
     av_dir = repo_root / ".av"
 
     json_mode = current_output_mode() == "json"

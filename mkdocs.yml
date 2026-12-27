@@ -46,7 +46,7 @@ plugins:
   - mkdocstrings:
       handlers:
         python:
-          paths: [python]
+          paths: [python, packaging/aether-vault-driver]
           options:
             docstring_style: google
             show_source: false
@@ -85,6 +85,70 @@ nav:
       - Remotes: lite/remotes.md
       - Limitations: lite/limitations.md
       - Upgrade to AV Main: lite/upgrade-to-main.md
+  - AV Driver:
+      - What it is: driver/index.md
+      - Install: driver/installation.md
+      - Mounts: driver/filesystem/mounts.md
+      - Basics:
+          - Compatibility with Lite and Main: driver/compatibility.md
+          - Configuration: driver/configuration.md
+          - Security: driver/security.md
+          - Architecture: driver/architecture.md
+          - Quiet mode: driver/quiet-mode.md
+          - Troubleshooting: driver/troubleshooting.md
+          - Limitations: driver/limitations.md
+      - Filesystem:
+          - AVFS: driver/filesystem/avfs-overview.md
+          - Snapshot consistency: driver/filesystem/snapshot-consistency.md
+          - Remote hydration: driver/filesystem/remote-hydration.md
+          - Writable overlay: driver/filesystem/writable-overlay.md
+          - Windows adapters: driver/windows-adapters.md
+      - I/O, cache, compute:
+          - Lifecycle: driver/core/lifecycle.md
+          - Local protocol: driver/core/ipc.md
+          - Resources: driver/core/resource-management.md
+          - Scheduler: driver/io/scheduler.md
+          - Transfers: driver/io/transfers.md
+          - Performance: driver/io/performance.md
+          - Cache: driver/cache/architecture.md
+          - Cache settings: driver/cache/configuration.md
+          - Eviction: driver/cache/eviction.md
+          - Processor: driver/compute/cpu-optimization.md
+          - Memory nodes and cache groups: driver/compute/numa.md
+          - Graphics cards: driver/compute/accelerator.md
+          - Models on the GPU: driver/gpu-models.md
+      - Features:
+          - More features: driver/extras.md
+          - Training patterns: driver/training-patterns.md
+          - Streaming datasets: driver/streaming-datasets.md
+          - 'av:// addresses': driver/addresses.md
+          - Agents and access: driver/agents-and-access.md
+          - Provenance and receipts: driver/provenance-and-receipts.md
+          - Guarantees: driver/guarantees.md
+          - Sealed jobs: driver/sealed-jobs.md
+          - Metrics: driver/metrics.md
+          - Archives: driver/archives.md
+          - Differences as a folder: driver/diff-mounts.md
+          - AI apps unchanged: driver/ai-apps.md
+          - Safe mode and self-repair: driver/safe-mode-and-repair.md
+          - Restore points: driver/restore-points.md
+      - Sharing and data:
+          - Sharing between your own computers: driver/peer-sharing.md
+          - 'Fabric: one cache for a group': driver/fabric.md
+          - Write-back: driver/write-back.md
+          - Data folders: driver/data-folders.md
+          - Linux kernel module (optional): driver/linux-kernel-module.md
+          - Windows filter driver (not released): driver/windows-kernel-driver.md
+      - Integrations:
+          - Python: driver/integrations/python.md
+          - Docker and Podman: driver/integrations/containers.md
+          - Kubernetes: driver/integrations/kubernetes.md
+      - Development:
+          - Public API: driver/development/public-api.md
+          - Writing a module: driver/development/module-development.md
+          - Platform adapters: driver/development/platform-adapters.md
+          - Testing: driver/development/testing.md
+          - Signing the Windows filter driver: driver/development/kernel-signing.md
   - Getting started:
       - Install: getting-started/install.md
       - 15-minute path: getting-started/15-minute-path.md

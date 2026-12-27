@@ -25,6 +25,7 @@ export const NAV: NavItem[] = [
   { id: "commits", label: "Versions", group: "Version control", href: "/?tab=commits", tab: "commits", inLite: true, lite: "/repo?view=history" },
   { id: "branches", label: "Branches", group: "Version control", href: "/?tab=branches", tab: "branches", inLite: true, lite: "/repo?view=branches" },
   { id: "storage", label: "Storage", group: "Version control", href: "/?tab=storage", tab: "storage", inLite: true, lite: "/repo?view=maintenance" },
+  { id: "driver", label: "AV Driver", group: "Version control", href: "/driver", desktop: true, inLite: true },
   { id: "models", label: "Models & Checkpoints", group: "Models", href: "/?tab=models", tab: "models" },
   { id: "weight-diff", label: "Weight Diff", group: "Models", href: "/?tab=weight-diff", tab: "weight-diff" },
   { id: "runs", label: "Runs", group: "Experiments", href: "/?tab=runs", tab: "runs" },

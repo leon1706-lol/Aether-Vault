@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <deque>
+#include <set>
 #include "sha256.h"
 #include "thread_pool.h"
 #include "hash_ahead.h"
@@ -17,6 +18,7 @@
 #include "net_http.h"
 #include "inflate.h"
 #include "py_json.h"
+#include "ungroup.h"
 
 using json = nlohmann::json;
 
@@ -218,6 +220,55 @@ std::string hash_file_parallel(const std::string& path, size_t chunk_size = 8 * 
     return final_sha.hexdigest();
 }
 
+// The checksum list of a large object: the SHA-256 of every `block`-sized piece of [offset, offset + length), the last piece
+// shorter. Read in parallel, at most a few blocks in flight; the list is in file order.
+std::vector<std::string> hash_blocks(const std::string& path, uint64_t offset, uint64_t length, uint64_t block) {
+    if (block == 0) throw std::invalid_argument("block size must be positive");
+    if (!fs::exists(to_path(path))) throw std::runtime_error("File not found: " + path);
+    uintmax_t file_size = fs::file_size(to_path(path));
+    if (offset > file_size || length > file_size - offset) throw std::runtime_error("Range is outside the file: " + path);
+    const size_t count = static_cast<size_t>((length + block - 1) / block);
+    std::vector<std::string> out;
+    out.reserve(count);
+    ThreadPool& pool = shared_pool(0);
+    auto hash_one = [path, offset, length, block](size_t i) {
+        const uint64_t start = static_cast<uint64_t>(i) * block;
+        const size_t to_read = static_cast<size_t>(std::min<uint64_t>(block, length - start));
+        std::ifstream file(to_path(path), std::ios::binary);
+        std::vector<char> buffer(to_read);
+        file.seekg(static_cast<std::streamoff>(offset + start));
+        if (!file.read(buffer.data(), to_read) || static_cast<size_t>(file.gcount()) != to_read) {
+            // GCOVR_EXCL_START I/O failure after a successful size check (file changed mid-call); not reproducible deterministically
+            throw std::runtime_error("Failed to read block at offset " + std::to_string(offset + start));
+            // GCOVR_EXCL_STOP
+        }
+        SHA256 sha;
+        sha.update(reinterpret_cast<const uint8_t*>(buffer.data()), to_read);
+        return sha.hexdigest();
+    };
+    const size_t window = std::min<size_t>(std::max<size_t>(pool.size(), 1), 8);
+    std::deque<std::future<std::string>> in_flight;
+    size_t next = 0;
+    try {
+        while (next < count || !in_flight.empty()) {
+            while (next < count && in_flight.size() < window) {
+                in_flight.push_back(pool.enqueue(hash_one, next));
+                ++next;
+            }
+            out.push_back(in_flight.front().get());
+            in_flight.pop_front();
+        }
+    // GCOVR_EXCL_START a failing block read after the size check; not reproducible deterministically
+    } catch (...) {
+        for (auto& fut : in_flight) {
+            try { fut.wait(); } catch (...) {}
+        }
+        throw;
+    }
+    // GCOVR_EXCL_STOP
+    return out;
+}
+
 std::string hash_bytes(const std::string& data) {
     return SHA256::hash_bytes(data);
 }
@@ -310,6 +361,16 @@ struct LayerResult {
     uint64_t offset;
 };
 
+struct LayerSpec {
+    std::string name;
+    uint64_t abs_start;
+    uint64_t size;
+};
+
+// Hashes each layer's byte range on the shared pool; results keep the order of `layers`.
+std::vector<LayerResult> hash_layers(const std::string& path, const std::vector<LayerSpec>& layers);
+std::vector<LayerSpec> gguf_layers(const std::string& path);
+
 // Pure-C++ compute: no py:: types touched, safe to run under a released GIL. Split out of
 // the pybind11-facing wrapper below specifically so that wrapper can release the GIL around
 // this call -- adding py::call_guard directly to a py::list-returning def would be undefined
@@ -344,11 +405,6 @@ std::vector<LayerResult> split_and_hash_safetensors_core(const std::string& path
 
     uint64_t base_offset = 8 + header_size;
     
-    struct LayerSpec {
-        std::string name;
-        uint64_t abs_start;
-        uint64_t size;
-    };
     std::vector<LayerSpec> layers;
     // Layer 1: the 8-byte length prefix + JSON header itself
     layers.push_back({"__header__", 0, base_offset});
@@ -377,6 +433,10 @@ std::vector<LayerResult> split_and_hash_safetensors_core(const std::string& path
         return a.abs_start < b.abs_start;
     });
 
+    return hash_layers(path, layers);
+}
+
+std::vector<LayerResult> hash_layers(const std::string& path, const std::vector<LayerSpec>& layers) {
     ThreadPool& pool = shared_pool();
     std::vector<std::future<LayerResult>> futures;
     auto cancel_flag = std::make_shared<std::atomic<bool>>(false);
@@ -444,16 +504,9 @@ std::vector<LayerResult> split_and_hash_safetensors_core(const std::string& path
     return results;
 }
 
-// pybind11-facing wrapper: releases the GIL only around the pure-C++ compute above, then
-// builds the py::list (touches Python objects) with the GIL held again -- the two must
-// never overlap. This is what py::call_guard<gil_scoped_release> cannot safely express for
-// a py::list-returning def; see split_and_hash_safetensors_core's comment.
-py::list split_and_hash_safetensors(const std::string& path) {
-    std::vector<LayerResult> layer_results;
-    {
-        py::gil_scoped_release release;
-        layer_results = split_and_hash_safetensors_core(path);
-    }
+// pybind11-facing wrappers: the GIL is released only around the pure-C++ compute, then the result
+// is built with it held again. `py::call_guard` cannot express that for a list-returning def.
+py::list layer_list(const std::vector<LayerResult>& layer_results) {
     py::list results;
     for (auto& lr : layer_results) {
         py::dict d;
@@ -464,6 +517,24 @@ py::list split_and_hash_safetensors(const std::string& path) {
         results.append(d);
     }
     return results;
+}
+
+py::list split_and_hash_safetensors(const std::string& path) {
+    std::vector<LayerResult> layer_results;
+    {
+        py::gil_scoped_release release;
+        layer_results = split_and_hash_safetensors_core(path);
+    }
+    return layer_list(layer_results);
+}
+
+py::list split_and_hash_gguf(const std::string& path) {
+    std::vector<LayerResult> layer_results;
+    {
+        py::gil_scoped_release release;
+        layer_results = hash_layers(path, gguf_layers(path));
+    }
+    return layer_list(layer_results);
 }
 
 // ---------------------------------------------------------------------------
@@ -780,163 +851,11 @@ py::dict stage_cdc(const std::string& path, const std::string& objects_dir,
 }
 
 
-// V1.6.0 (WS4.1, second half): fused single-read staging for safetensors checkpoints --
-// the counterpart to stage_cdc above, same motivation. `split_and_hash_safetensors_core`
-// hashes every layer in parallel but each of its worker tasks re-opens and re-reads the
-// file independently (N layers = N extra full-length seeks/reads of the shared file
-// object, though never more than the file's own length combined since layers don't
-// overlap); Python's own per-layer `_write_layer` in `_compute_stage_result` then reads
-// the file a SECOND time, once per layer, to slice out and write each layer's bytes. This
-// does the header parse, per-layer (and whole-file) hashing, AND the CAS write in ONE
-// sequential pass from the front of the file to its end.
-//
-// Unlike stage_cdc's rolling-hash cut points (unknown until the byte that produces one is
-// actually read), safetensors layer boundaries are fully known upfront from the header --
-// there is no online decision to make, only a known list of [start, end) ranges to walk in
-// order. That structural difference is exactly why this can be a single un-parallelized
-// sequential read (once you know where every boundary is, splitting a single ifstream's
-// forward progress into "gap" and "layer" spans costs nothing beyond bookkeeping) while
-// still being correct -- there's no work happening per-layer that isn't already forced to
-// happen once, in order, by reading the file at all.
-//
-// Deliberately conservative on the one case this design cannot represent: OVERLAPPING
-// declared layer ranges. A single sequential pass hashes each byte into exactly one
-// concurrently-open layer hash (plus the whole-file hash); two layers claiming the same
-// byte would need that byte fed into two independent SHA-256 states at once, which the
-// legacy fully-parallel per-layer re-read handles for free (each layer just re-reads that
-// byte from its own independent file handle) but this fused path structurally can't.
-// Real, adversarially-crafted safetensors headers could claim this (see
-// split_and_hash_safetensors_core's own bounds-checking comment on the header being
-// attacker-controllable) -- rather than pick an arbitrary "whichever layer we see it in
-// first" semantic that could silently diverge from the legacy oracle, this throws and lets
-// the Python caller fall back to the legacy path for that one file, exactly like stage_cdc
-// falls back on any other exception.
-//
-// Memory envelope: a layer whose declared size is <= buffer_cap_bytes accumulates in a
-// single in-memory buffer (like stage_cdc's chunk_buffer) and is published via
-// publish_object_bytes once complete; a layer LARGER than the cap streams straight to
-// `objects_dir/.stage-tmp.<counter>` as its bytes arrive (its hash isn't known until the
-// last byte, so the final content-addressed path can't be chosen upfront) and is renamed
-// into place (or discarded, on a dedup hit) only once its hash is final -- the same
-// temp-then-publish shape as publish_object_bytes itself, just spread out over the read
-// loop instead of one bulk write. This bounds per-file memory to `buffer_cap_bytes` times
-// the number of small/medium layers concurrently in flight (at most 1 for this single
-// sequential function; the "concurrently" case is multiple FILES staging in parallel via
-// the Python-side worker pool, i.e. buffer_cap_bytes * pool_size in the worst case) instead
-// of needing the full size of every large tensor layer in memory at once.
-std::vector<StagedPart> stage_safetensors_core_parts_only(const std::string& path,
-                                                           const std::string& objects_dir_str,
-                                                           uint64_t buffer_cap_bytes,
-                                                           std::string* out_whole_hash,
-                                                           uint64_t* out_bytes_written) {
-    if (!fs::exists(to_path(path))) throw std::runtime_error("File not found: " + path);
-    uint64_t total_size = static_cast<uint64_t>(fs::file_size(to_path(path)));
-    if (total_size < 8) throw std::runtime_error("File too small to be a safetensors file: " + path);
-
-    std::ifstream file(to_path(path), std::ios::binary);
-    if (!file) throw std::runtime_error("Cannot open file: " + path);
-
-    // Header parse -- identical validation to split_and_hash_safetensors_core (same
-    // attacker-controllable-length guard: a malformed/hostile file must not make us
-    // allocate an arbitrarily large buffer).
-    uint64_t header_size = 0;
-    file.read(reinterpret_cast<char*>(&header_size), 8);
-    if (file.gcount() != 8) throw std::runtime_error("Failed to read header size");
-    if (header_size > total_size - 8)
-        throw std::runtime_error("Invalid safetensors header size (exceeds file): " + path);
-
-    // The header is held ONCE (V1.6.3): the raw `8-byte length + JSON` bytes go straight
-    // into `header_raw` (the exact bytes the __header__ pseudo-layer hashes/publishes),
-    // the JSON is parsed in place from that buffer, and the parsed document is dropped as
-    // soon as the layer table is built. Previously the header existed three times at
-    // once (char buffer, std::string copy, raw copy) plus the DOM -- a 100 MB header
-    // (large multi-shard indexes) cost 400 MB before the first tensor byte was read.
-    uint64_t base_offset = 8 + header_size;
-    std::vector<uint8_t> header_raw(static_cast<size_t>(base_offset));
-    {
-        const uint8_t* len_bytes = reinterpret_cast<const uint8_t*>(&header_size);
-        std::copy(len_bytes, len_bytes + 8, header_raw.begin());
-    }
-    file.read(reinterpret_cast<char*>(header_raw.data() + 8), header_size);
-    if (static_cast<uint64_t>(file.gcount()) != header_size)
-        // GCOVR_EXCL_START I/O failure after a successful size/exists check (file changed mid-call); not reproducible deterministically
-        throw std::runtime_error("Failed to read JSON header");
-        // GCOVR_EXCL_STOP
-
-    struct LayerSpec {
-        std::string name;
-        uint64_t abs_start;
-        uint64_t size;
-    };
-    std::vector<LayerSpec> layers;
-    layers.push_back({"__header__", 0, base_offset});
-
-    {
-        json header = json::parse(header_raw.begin() + 8, header_raw.end());
-        for (auto& el : header.items()) {
-            if (el.key() == "__metadata__") continue;
-            auto& val = el.value();
-            if (val.contains("data_offsets")) {
-                auto offsets = val["data_offsets"];
-                if (offsets.size() == 2) {
-                    uint64_t start = offsets[0].get<uint64_t>();
-                    uint64_t end = offsets[1].get<uint64_t>();
-                    if (end < start)
-                        throw std::runtime_error("Invalid data_offsets (end < start) for layer '" + el.key() + "' in " + path);
-                    if (base_offset + end > total_size)
-                        throw std::runtime_error("Layer '" + el.key() + "' data_offsets exceed file size in " + path);
-                    layers.push_back({el.key(), base_offset + start, end - start});
-                }
-            }
-        }
-    }  // parsed header DOM freed here; only the raw bytes stay until published below
-
-    std::sort(layers.begin(), layers.end(), [](const LayerSpec& a, const LayerSpec& b) {
-        return a.abs_start < b.abs_start;
-    });
-
-    // Overlap check -- see this function's header comment for why the fused path refuses
-    // rather than guessing at a semantic the legacy oracle doesn't share.
-    for (size_t i = 0; i + 1 < layers.size(); ++i) {
-        if (layers[i + 1].abs_start < layers[i].abs_start + layers[i].size) {
-            throw std::runtime_error("Overlapping safetensors layer ranges in " + path +
-                                      " (unsupported by fused staging, falls back to legacy)");
-        }
-    }
-
-    fs::path objects_dir = to_path(objects_dir_str);
-    fs::create_directories(objects_dir);
-
-    SHA256 whole_sha;
-    uint64_t bytes_written = 0;
-    std::vector<StagedPart> parts;
-    parts.reserve(layers.size());
-
-    // The "__header__" pseudo-layer's bytes (the 8-byte length prefix + the header JSON)
-    // were ALREADY consumed above to parse the header -- the ifstream's read position now
-    // sits at base_offset. Hashing/publishing it must use the bytes already in memory
-    // (header_buf) rather than reading from the file again, which would read the WRONG
-    // bytes (whatever comes right after the header, not the header itself). This is why
-    // the walk below starts at layers[1] (guaranteed to be __header__ at index 0 -- it's
-    // the only layer with abs_start == 0, since every real tensor's abs_start is
-    // base_offset-or-later) with cursor initialized to base_offset, not 0.
-    {
-        whole_sha.update(header_raw.data(), header_raw.size());
-        SHA256 header_sha;
-        header_sha.update(header_raw.data(), header_raw.size());
-        std::string header_hash = header_sha.hexdigest();
-        bool header_written = publish_object_bytes(objects_dir, header_hash, header_raw.data(), header_raw.size());
-        if (header_written) bytes_written += header_raw.size();
-        StagedPart header_part;
-        header_part.name = "__header__";
-        header_part.hash = header_hash;
-        header_part.size = base_offset;
-        header_part.offset = 0;
-        header_part.written = header_written;
-        parts.push_back(std::move(header_part));
-        std::vector<uint8_t>().swap(header_raw);  // published: release before the layer walk
-    }
-
+// Reads forward from `cursor` once, feeding the whole-file hash with everything and publishing each layer from `first` on as its
+// own object. The file is positioned at `cursor`.
+void walk_layers(std::ifstream& file, const std::string& path, const fs::path& objects_dir, const std::vector<LayerSpec>& layers,
+                 size_t first, uint64_t cursor, uint64_t total_size, uint64_t buffer_cap_bytes, SHA256& whole_sha,
+                 uint64_t& bytes_written, std::vector<StagedPart>& parts) {
     const size_t READ_BUF = 1 * 1024 * 1024;
     // Two blocks in turn: one is being hashed for the whole file while the other is read into.
     std::vector<char> blocks[2] = {std::vector<char>(READ_BUF), std::vector<char>(READ_BUF)};
@@ -1062,8 +981,7 @@ std::vector<StagedPart> stage_safetensors_core_parts_only(const std::string& pat
         parts.push_back(std::move(part));
     };
 
-    uint64_t cursor = base_offset;
-    for (size_t i = 1; i < layers.size(); ++i) {
+    for (size_t i = first; i < layers.size(); ++i) {
         const auto& layer = layers[i];
         if (layer.abs_start > cursor) consume_gap(layer.abs_start - cursor);
         consume_layer(layer);
@@ -1072,22 +990,327 @@ std::vector<StagedPart> stage_safetensors_core_parts_only(const std::string& pat
     if (cursor < total_size) consume_gap(total_size - cursor);
 
     whole.wait();
+}
+
+// -- GGUF -----------------------------------------------------------------------------------------------------
+
+// Sizes of the header piece and one piece per tensor, covering the file exactly (padding belongs to the piece before it); empty
+// when the description does not fit the file. Modelled in `formal/AetherVaultFormal/GgufLayout.lean`.
+std::vector<uint64_t> gguf_piece_sizes(uint64_t header_end, uint64_t alignment, uint64_t total, std::vector<uint64_t> offsets) {
+    if (alignment == 0 || (alignment & (alignment - 1)) != 0 || offsets.empty() || header_end > total) return {};
+    for (uint64_t offset : offsets)
+        if (offset % alignment != 0 || offset >= total) return {};
+    std::sort(offsets.begin(), offsets.end());
+    const uint64_t pad = (alignment - header_end % alignment) % alignment;
+    if (pad > total - header_end) return {};
+    const uint64_t start = header_end + pad;
+    std::vector<uint64_t> sizes;
+    sizes.reserve(offsets.size() + 1);
+    uint64_t previous = 0;
+    for (uint64_t offset : offsets) {
+        if (offset >= total - start || start + offset <= previous) return {};
+        sizes.push_back(start + offset - previous);
+        previous = start + offset;
+    }
+    sizes.push_back(total - previous);
+    return sizes;
+}
+
+// Reads a GGUF header without ever trusting a length or count beyond what is left in the file.
+class GgufReader {
+public:
+    GgufReader(std::ifstream& file, uint64_t total) : file_(file), total_(total) {}
+    uint64_t position() const { return position_; }
+    uint64_t left() const { return total_ - position_; }
+
+    uint64_t number(unsigned bytes) {
+        need(bytes);
+        unsigned char raw[8] = {0};
+        file_.read(reinterpret_cast<char*>(raw), bytes);
+        position_ += bytes;
+        uint64_t value = 0;
+        for (unsigned i = bytes; i-- > 0;) value = (value << 8) | raw[i];
+        return value;
+    }
+
+    void skip(uint64_t bytes) {
+        need(bytes);
+        if (bytes < 65536) file_.ignore(static_cast<std::streamsize>(bytes));
+        else file_.seekg(static_cast<std::streamoff>(position_ + bytes));
+        position_ += bytes;
+    }
+
+    std::string text(uint64_t limit) {
+        const uint64_t length = number(8);
+        if (length > limit) throw std::runtime_error("GGUF name is too long");
+        need(length);
+        std::string value(static_cast<size_t>(length), '\0');
+        if (length) file_.read(&value[0], static_cast<std::streamsize>(length));
+        position_ += length;
+        return value;
+    }
+
+    // One metadata value of `type`; arrays may hold arrays, a few levels deep.
+    void skip_value(uint32_t type, unsigned depth) {
+        static const unsigned fixed[13] = {1, 1, 2, 2, 4, 4, 4, 1, 0, 0, 8, 8, 8};
+        if (type > 12 || depth > 4) throw std::runtime_error("Unsupported GGUF metadata value");
+        if (type == 8) {
+            skip(number(8));
+        } else if (type == 9) {
+            const uint32_t element = static_cast<uint32_t>(number(4));
+            const uint64_t count = number(8);
+            if (element > 12) throw std::runtime_error("Unsupported GGUF metadata value");
+            if (fixed[element]) {
+                if (count > left() / fixed[element]) throw std::runtime_error("GGUF array is larger than the file");
+                skip(count * fixed[element]);
+            } else {
+                if (count > left() / 8) throw std::runtime_error("GGUF array is larger than the file");
+                for (uint64_t i = 0; i < count; ++i) skip_value(element, depth + 1);
+            }
+        } else {
+            skip(fixed[type]);
+        }
+    }
+
+private:
+    void need(uint64_t bytes) {
+        if (bytes > total_ - position_ || !file_) throw std::runtime_error("GGUF header is longer than the file");
+    }
+    std::ifstream& file_;
+    uint64_t total_;
+    uint64_t position_ = 0;
+};
+
+// The header piece and one layer per tensor, or an exception when the file is not a GGUF this build understands.
+std::vector<LayerSpec> gguf_layers(const std::string& path) {
+    if (!fs::exists(to_path(path))) throw std::runtime_error("File not found: " + path);
+    const uint64_t total = static_cast<uint64_t>(fs::file_size(to_path(path)));
+    std::ifstream file(to_path(path), std::ios::binary);
+    if (!file) throw std::runtime_error("Cannot open file: " + path);
+    GgufReader in(file, total);
+    if (in.number(4) != 0x46554747) throw std::runtime_error("Not a GGUF file: " + path);
+    const uint64_t version = in.number(4);
+    if (version != 2 && version != 3) throw std::runtime_error("Unsupported GGUF version in " + path);
+    const uint64_t tensors = in.number(8);
+    const uint64_t keys = in.number(8);
+    // the smallest tensor entry takes 24 bytes and the smallest key 13, so larger counts cannot be true
+    if (tensors > in.left() / 24 || keys > in.left() / 13) throw std::runtime_error("GGUF counts exceed the file size: " + path);
+    uint64_t alignment = 32;
+    for (uint64_t i = 0; i < keys; ++i) {
+        const std::string key = in.text(65535);
+        const uint32_t type = static_cast<uint32_t>(in.number(4));
+        if (key == "general.alignment" && type == 4) alignment = in.number(4);
+        else in.skip_value(type, 0);
+    }
+    std::vector<std::pair<uint64_t, std::string>> found;
+    std::set<std::string> names{"__header__"};
+    for (uint64_t i = 0; i < tensors; ++i) {
+        std::string name = in.text(65535);
+        const uint64_t dims = in.number(4);
+        if (dims > 4) throw std::runtime_error("GGUF tensor has too many dimensions: " + path);
+        in.skip(dims * 8);
+        const uint64_t kind = in.number(4);
+        // the ggml types `av_cli/gguf_header.py` knows; 4, 5, 31-33 and 36-38 were removed or never assigned
+        if (kind > 41 || kind == 4 || kind == 5 || (kind > 30 && kind < 34) || (kind > 35 && kind < 39))
+            throw std::runtime_error("Unknown GGUF tensor type in " + path);
+        const uint64_t offset = in.number(8);
+        if (!names.insert(name).second) throw std::runtime_error("Repeated GGUF tensor name in " + path);
+        found.emplace_back(offset, std::move(name));
+    }
+    std::sort(found.begin(), found.end());
+    std::vector<uint64_t> offsets;
+    offsets.reserve(found.size());
+    for (const auto& entry : found) offsets.push_back(entry.first);
+    const std::vector<uint64_t> sizes = gguf_piece_sizes(in.position(), alignment, total, offsets);
+    if (sizes.empty()) throw std::runtime_error("GGUF tensor offsets do not fit the file: " + path);
+    std::vector<LayerSpec> layers{{"__header__", 0, sizes[0]}};
+    uint64_t cursor = sizes[0];
+    for (size_t i = 0; i < found.size(); ++i) {
+        layers.push_back({found[i].second, cursor, sizes[i + 1]});
+        cursor += sizes[i + 1];
+    }
+    return layers;
+}
+
+std::vector<StagedPart> stage_gguf_core_parts_only(const std::string& path, const std::string& objects_dir_str,
+                                                    uint64_t buffer_cap_bytes, std::string* out_whole_hash,
+                                                    uint64_t* out_bytes_written) {
+    const std::vector<LayerSpec> layers = gguf_layers(path);
+    const uint64_t total_size = layers.back().abs_start + layers.back().size;
+    std::ifstream file(to_path(path), std::ios::binary);
+    if (!file) throw std::runtime_error("Cannot open file: " + path);
+    fs::path objects_dir = to_path(objects_dir_str);
+    fs::create_directories(objects_dir);
+    SHA256 whole_sha;
+    uint64_t bytes_written = 0;
+    std::vector<StagedPart> parts;
+    parts.reserve(layers.size());
+    walk_layers(file, path, objects_dir, layers, 0, 0, total_size, buffer_cap_bytes, whole_sha, bytes_written, parts);
+    *out_whole_hash = whole_sha.hexdigest();
+    *out_bytes_written = bytes_written;
+    return parts;
+}
+
+// V1.6.0 (WS4.1, second half): fused single-read staging for safetensors checkpoints --
+// the counterpart to stage_cdc above, same motivation. `split_and_hash_safetensors_core`
+// hashes every layer in parallel but each of its worker tasks re-opens and re-reads the
+// file independently (N layers = N extra full-length seeks/reads of the shared file
+// object, though never more than the file's own length combined since layers don't
+// overlap); Python's own per-layer `_write_layer` in `_compute_stage_result` then reads
+// the file a SECOND time, once per layer, to slice out and write each layer's bytes. This
+// does the header parse, per-layer (and whole-file) hashing, AND the CAS write in ONE
+// sequential pass from the front of the file to its end.
+//
+// Unlike stage_cdc's rolling-hash cut points (unknown until the byte that produces one is
+// actually read), safetensors layer boundaries are fully known upfront from the header --
+// there is no online decision to make, only a known list of [start, end) ranges to walk in
+// order. That structural difference is exactly why this can be a single un-parallelized
+// sequential read (once you know where every boundary is, splitting a single ifstream's
+// forward progress into "gap" and "layer" spans costs nothing beyond bookkeeping) while
+// still being correct -- there's no work happening per-layer that isn't already forced to
+// happen once, in order, by reading the file at all.
+//
+// Deliberately conservative on the one case this design cannot represent: OVERLAPPING
+// declared layer ranges. A single sequential pass hashes each byte into exactly one
+// concurrently-open layer hash (plus the whole-file hash); two layers claiming the same
+// byte would need that byte fed into two independent SHA-256 states at once, which the
+// legacy fully-parallel per-layer re-read handles for free (each layer just re-reads that
+// byte from its own independent file handle) but this fused path structurally can't.
+// Real, adversarially-crafted safetensors headers could claim this (see
+// split_and_hash_safetensors_core's own bounds-checking comment on the header being
+// attacker-controllable) -- rather than pick an arbitrary "whichever layer we see it in
+// first" semantic that could silently diverge from the legacy oracle, this throws and lets
+// the Python caller fall back to the legacy path for that one file, exactly like stage_cdc
+// falls back on any other exception.
+//
+// Memory envelope: a layer whose declared size is <= buffer_cap_bytes accumulates in a
+// single in-memory buffer (like stage_cdc's chunk_buffer) and is published via
+// publish_object_bytes once complete; a layer LARGER than the cap streams straight to
+// `objects_dir/.stage-tmp.<counter>` as its bytes arrive (its hash isn't known until the
+// last byte, so the final content-addressed path can't be chosen upfront) and is renamed
+// into place (or discarded, on a dedup hit) only once its hash is final -- the same
+// temp-then-publish shape as publish_object_bytes itself, just spread out over the read
+// loop instead of one bulk write. This bounds per-file memory to `buffer_cap_bytes` times
+// the number of small/medium layers concurrently in flight (at most 1 for this single
+// sequential function; the "concurrently" case is multiple FILES staging in parallel via
+// the Python-side worker pool, i.e. buffer_cap_bytes * pool_size in the worst case) instead
+// of needing the full size of every large tensor layer in memory at once.
+std::vector<StagedPart> stage_safetensors_core_parts_only(const std::string& path,
+                                                           const std::string& objects_dir_str,
+                                                           uint64_t buffer_cap_bytes,
+                                                           std::string* out_whole_hash,
+                                                           uint64_t* out_bytes_written) {
+    if (!fs::exists(to_path(path))) throw std::runtime_error("File not found: " + path);
+    uint64_t total_size = static_cast<uint64_t>(fs::file_size(to_path(path)));
+    if (total_size < 8) throw std::runtime_error("File too small to be a safetensors file: " + path);
+
+    std::ifstream file(to_path(path), std::ios::binary);
+    if (!file) throw std::runtime_error("Cannot open file: " + path);
+
+    // Header parse -- identical validation to split_and_hash_safetensors_core (same
+    // attacker-controllable-length guard: a malformed/hostile file must not make us
+    // allocate an arbitrarily large buffer).
+    uint64_t header_size = 0;
+    file.read(reinterpret_cast<char*>(&header_size), 8);
+    if (file.gcount() != 8) throw std::runtime_error("Failed to read header size");
+    if (header_size > total_size - 8)
+        throw std::runtime_error("Invalid safetensors header size (exceeds file): " + path);
+
+    // The header is held ONCE (V1.6.3): the raw `8-byte length + JSON` bytes go straight
+    // into `header_raw` (the exact bytes the __header__ pseudo-layer hashes/publishes),
+    // the JSON is parsed in place from that buffer, and the parsed document is dropped as
+    // soon as the layer table is built. Previously the header existed three times at
+    // once (char buffer, std::string copy, raw copy) plus the DOM -- a 100 MB header
+    // (large multi-shard indexes) cost 400 MB before the first tensor byte was read.
+    uint64_t base_offset = 8 + header_size;
+    std::vector<uint8_t> header_raw(static_cast<size_t>(base_offset));
+    {
+        const uint8_t* len_bytes = reinterpret_cast<const uint8_t*>(&header_size);
+        std::copy(len_bytes, len_bytes + 8, header_raw.begin());
+    }
+    file.read(reinterpret_cast<char*>(header_raw.data() + 8), header_size);
+    if (static_cast<uint64_t>(file.gcount()) != header_size)
+        // GCOVR_EXCL_START I/O failure after a successful size/exists check (file changed mid-call); not reproducible deterministically
+        throw std::runtime_error("Failed to read JSON header");
+        // GCOVR_EXCL_STOP
+
+    std::vector<LayerSpec> layers;
+    layers.push_back({"__header__", 0, base_offset});
+
+    {
+        json header = json::parse(header_raw.begin() + 8, header_raw.end());
+        for (auto& el : header.items()) {
+            if (el.key() == "__metadata__") continue;
+            auto& val = el.value();
+            if (val.contains("data_offsets")) {
+                auto offsets = val["data_offsets"];
+                if (offsets.size() == 2) {
+                    uint64_t start = offsets[0].get<uint64_t>();
+                    uint64_t end = offsets[1].get<uint64_t>();
+                    if (end < start)
+                        throw std::runtime_error("Invalid data_offsets (end < start) for layer '" + el.key() + "' in " + path);
+                    if (base_offset + end > total_size)
+                        throw std::runtime_error("Layer '" + el.key() + "' data_offsets exceed file size in " + path);
+                    layers.push_back({el.key(), base_offset + start, end - start});
+                }
+            }
+        }
+    }  // parsed header DOM freed here; only the raw bytes stay until published below
+
+    std::sort(layers.begin(), layers.end(), [](const LayerSpec& a, const LayerSpec& b) {
+        return a.abs_start < b.abs_start;
+    });
+
+    // Overlap check -- see this function's header comment for why the fused path refuses
+    // rather than guessing at a semantic the legacy oracle doesn't share.
+    for (size_t i = 0; i + 1 < layers.size(); ++i) {
+        if (layers[i + 1].abs_start < layers[i].abs_start + layers[i].size) {
+            throw std::runtime_error("Overlapping safetensors layer ranges in " + path +
+                                      " (unsupported by fused staging, falls back to legacy)");
+        }
+    }
+
+    fs::path objects_dir = to_path(objects_dir_str);
+    fs::create_directories(objects_dir);
+
+    SHA256 whole_sha;
+    uint64_t bytes_written = 0;
+    std::vector<StagedPart> parts;
+    parts.reserve(layers.size());
+
+    // The "__header__" pseudo-layer's bytes (the 8-byte length prefix + the header JSON)
+    // were ALREADY consumed above to parse the header -- the ifstream's read position now
+    // sits at base_offset. Hashing/publishing it must use the bytes already in memory
+    // (header_buf) rather than reading from the file again, which would read the WRONG
+    // bytes (whatever comes right after the header, not the header itself). This is why
+    // the walk below starts at layers[1] (guaranteed to be __header__ at index 0 -- it's
+    // the only layer with abs_start == 0, since every real tensor's abs_start is
+    // base_offset-or-later) with cursor initialized to base_offset, not 0.
+    {
+        whole_sha.update(header_raw.data(), header_raw.size());
+        SHA256 header_sha;
+        header_sha.update(header_raw.data(), header_raw.size());
+        std::string header_hash = header_sha.hexdigest();
+        bool header_written = publish_object_bytes(objects_dir, header_hash, header_raw.data(), header_raw.size());
+        if (header_written) bytes_written += header_raw.size();
+        StagedPart header_part;
+        header_part.name = "__header__";
+        header_part.hash = header_hash;
+        header_part.size = base_offset;
+        header_part.offset = 0;
+        header_part.written = header_written;
+        parts.push_back(std::move(header_part));
+        std::vector<uint8_t>().swap(header_raw);  // published: release before the layer walk
+    }
+
+    walk_layers(file, path, objects_dir, layers, 1, base_offset, total_size, buffer_cap_bytes, whole_sha, bytes_written, parts);
     *out_whole_hash = whole_sha.hexdigest();
     *out_bytes_written = bytes_written;
     return parts;
 }
 
 // pybind11-facing wrapper -- same GIL-release pattern as stage_cdc/split_and_hash_safetensors.
-py::dict stage_safetensors(const std::string& path, const std::string& objects_dir,
-                            uint64_t buffer_cap_bytes = 32ULL * 1024 * 1024) {
-    std::vector<StagedPart> parts;
-    std::string whole_hash;
-    uint64_t bytes_written = 0;
-    {
-        py::gil_scoped_release release;
-        parts = stage_safetensors_core_parts_only(path, objects_dir, buffer_cap_bytes,
-                                                   &whole_hash, &bytes_written);
-    }
+py::dict parts_dict(const std::vector<StagedPart>& parts, const std::string& whole_hash, uint64_t bytes_written) {
     py::dict result;
     result["whole_hash"] = whole_hash;
     result["bytes_written"] = bytes_written;
@@ -1105,6 +1328,30 @@ py::dict stage_safetensors(const std::string& path, const std::string& objects_d
     return result;
 }
 
+py::dict stage_safetensors(const std::string& path, const std::string& objects_dir,
+                            uint64_t buffer_cap_bytes = 32ULL * 1024 * 1024) {
+    std::vector<StagedPart> parts;
+    std::string whole_hash;
+    uint64_t bytes_written = 0;
+    {
+        py::gil_scoped_release release;
+        parts = stage_safetensors_core_parts_only(path, objects_dir, buffer_cap_bytes,
+                                                   &whole_hash, &bytes_written);
+    }
+    return parts_dict(parts, whole_hash, bytes_written);
+}
+
+py::dict stage_gguf(const std::string& path, const std::string& objects_dir,
+                    uint64_t buffer_cap_bytes = 32ULL * 1024 * 1024) {
+    std::vector<StagedPart> parts;
+    std::string whole_hash;
+    uint64_t bytes_written = 0;
+    {
+        py::gil_scoped_release release;
+        parts = stage_gguf_core_parts_only(path, objects_dir, buffer_cap_bytes, &whole_hash, &bytes_written);
+    }
+    return parts_dict(parts, whole_hash, bytes_written);
+}
 
 PYBIND11_MODULE(aether_core, m) {
     m.doc() = "Aether-Vault C++ performance core";
@@ -1171,6 +1418,8 @@ PYBIND11_MODULE(aether_core, m) {
     m.def("hash_file", &hash_file_sequential, py::arg("path"), py::call_guard<py::gil_scoped_release>(), "Canonical whole-file SHA-256 (content-addressing object id)");
     m.def("hash_file_tree", &hash_file_parallel, py::arg("path"), py::arg("chunk_size") = 8388608, py::arg("num_threads") = 0, py::call_guard<py::gil_scoped_release>(), "Parallel chunked SHA-256 *tree* hash (NOT a canonical file hash)");
     m.def("hash_file_sequential", &hash_file_sequential, py::arg("path"), py::call_guard<py::gil_scoped_release>(), "Compute standard sequential SHA-256 hash of a file");
+    m.def("hash_blocks", &hash_blocks, py::arg("path"), py::arg("offset"), py::arg("length"), py::arg("block"), py::call_guard<py::gil_scoped_release>(),
+          "SHA-256 of every block of a byte range, in order: the checksum list of a large object.");
     m.def("hash_bytes", &hash_bytes, py::arg("data"), py::call_guard<py::gil_scoped_release>(), "Compute SHA-256 hash of byte string");
     m.def("hash_and_copy", &hash_and_copy, py::arg("src_path"), py::arg("dest_path"), py::call_guard<py::gil_scoped_release>(),
           "Read src_path once, hashing and writing to dest_path in the same pass. Returns "
@@ -1207,6 +1456,30 @@ PYBIND11_MODULE(aether_core, m) {
           "[{\"name\",\"hash\",\"size\",\"offset\",\"written\"}]} in file order -- "
           "byte-identical to split_and_hash_safetensors's per-layer hashes -- see "
           "tests/test_core.py's determinism tests against it as the oracle.");
+    m.def("split_and_hash_gguf", &split_and_hash_gguf, py::arg("path"), "Parse and hash GGUF layers (header plus one per tensor)");
+    m.def("stage_gguf", &stage_gguf, py::arg("path"), py::arg("objects_dir"),
+          py::arg("buffer_cap_bytes") = 32ULL * 1024 * 1024, "stage_safetensors for GGUF files; the pieces cover the file exactly");
+    m.def("gguf_layout", [](uint64_t header_end, uint64_t alignment, uint64_t total, const std::vector<uint64_t>& offsets) -> py::object {
+        const std::vector<uint64_t> sizes = gguf_piece_sizes(header_end, alignment, total, offsets);
+        if (sizes.empty()) return py::none();
+        return py::cast(sizes);
+    }, py::arg("header_end"), py::arg("alignment"), py::arg("total"), py::arg("offsets"));
+    m.def("ungroup", [](const py::bytes& block, unsigned stride, const std::string& backend) -> py::bytes {
+        char* data = nullptr;
+        Py_ssize_t size = 0;
+        PyBytes_AsStringAndSize(block.ptr(), &data, &size);
+        std::string out(static_cast<size_t>(size), '\0');
+        bool done;
+        {
+            py::gil_scoped_release release;
+            done = av_ungroup(reinterpret_cast<const uint8_t*>(data), reinterpret_cast<uint8_t*>(out.data()),
+                              static_cast<size_t>(size), stride, backend.c_str());
+        }
+        if (!done) throw std::invalid_argument("this build or processor has no '" + backend + "' byte ungrouping for stride " +
+                                               std::to_string(stride));
+        return py::bytes(out);
+    }, py::arg("block"), py::arg("stride"), py::arg("backend") = "auto", "Inverse of objcodec.group");
+    m.def("ungroup_backend", [] { return std::string(av_ungroup_backend()); });
     m.def("chunk_and_hash_file", &chunk_and_hash_file, py::arg("path"),
           py::arg("min_chunk") = 512 * 1024, py::arg("avg_chunk") = 2ULL * 1024 * 1024,
           py::arg("max_chunk") = 8ULL * 1024 * 1024,

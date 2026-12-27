@@ -13,13 +13,674 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
-### 298. A test key on an unmerged branch failed the secret scan of every pull request
+### 364. The Windows filter crashed the computer on the first connection
+
+**Severity:** 9/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem:** `avfltr.sys` read the integrity level as a pointer to a label, but the kernel returns the level itself, so the first program that connected caused a blue screen (`0x3B`); the filter had been built and analysed but never loaded. Its VM test also installed with `rundll32`, which reports nothing when the install is refused, and left its test files unreadable for the second user.
+
+**Fix:** `IdentityOf` takes the returned value as the level. The test installs with `pnputil`, grants the second user read access and fails loudly when that user's program does not start.
+
+**Verification:** In a Hyper-V Windows 11 virtual machine with test signing and Driver Verifier's standard settings, `vm_test.py` passes from a clean uninstall (3,003 loads and unloads over the session, no bugcheck). Static analysis of the fixed source reports nothing.
+
+---
+
+### 363. Reading through `av://` was a hundred times slower than a local file
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem:** Every read registered all of the file's pieces in the cache index again, so the direct API, fsspec and the dataset loaders got slower the larger the file was: 46 MB/s on a 1 GiB file.
+
+**Fix:** A read registers only the pieces it touches, and only when the index does not have them yet.
+
+**Verification:** The same 1 GiB read before and after (46, then 3,182 MB/s; local file 4,649), and a test in `tests/driver/core/test_addresses.py`; found by measuring the goal that had never been measured.
+
+---
+
+### 362. `av driver doctor` told you to fix things that were fine
+
+**Severity:** 2/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem:** The next step of a check was printed also when the check passed ("ok safe mode: off -> ... av driver safe-mode leave").
+
+**Fix:** The CLI prints it only for a failed check, as the app already did.
+
+**Verification:** `tests/driver/core/test_cmd_driver.py`; found by running `doctor` on the installed Driver.
+
+---
+
+### 361. On Linux, callers were turned away when many reached the Driver at once
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem:** The runtime's socket queued 5 callers, and Linux refuses a full queue at once ("Resource temporarily unavailable"): 57 of 64 simultaneous callers failed. The test passed anyway, because a caller that crashed did not count as wrong.
+
+**Fix:** The queue holds 128, and `connect` waits for a place until its time is up, as it does on Windows.
+
+**Verification:** The same 64 callers in a Linux container before and after (7, then 64 connected), and `tests/driver/core/test_transport.py`, which now counts the answered callers.
+
+---
+
+### 360. A mount record left by a reboot stopped auto-update for good
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem:** Auto-update skips while the Driver has a mount, and it counted every line of `mounts.json`, also those whose runtime a reboot or crash had ended; it then skipped every time and asked the user to unmount.
+
+**Fix:** A record counts only while the runtime that made it is running.
+
+**Verification:** `tests/test_update_check.py` with one record of an ended process and one of a live one (found in the code review).
+
+---
+
+### 359. The benchmark reported cold reads as warm ones
+
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem:** A later workload's cold run emptied the cache, so "random 4 KiB read, warm cache" and "small files per second, 1 reader" were measured on data no longer cached (10.8 ms and 136 files/s on the plan-size data).
+
+**Fix:** Both are read once before they are timed.
+
+**Verification:** A test in `tests/driver/performance/test_benchmark.py` that fails without the fix, and a second measurement of both on the plan-size data.
+
+---
+
+### 358. The watchdog killed a healthy runtime while the disk was busy
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem:** After many gigabytes were written, the system held up the heartbeat's few-byte file write for up to 10.6 s; the watchdog took that for a hang, ended the runtime and took the mounted folders away, in the middle of reads.
+
+**Fix:** After the first beat the heartbeat is written through a memory mapping, which does not wait; a stall of 6 s now also writes every thread's stack to the log.
+
+**Verification:** A timing test of both writes under load (10.6 s against 0.00 s), the plan-size read that stalled before, and `tests/driver/core/test_safemode.py`.
+
+---
+
+### 357. One unexpected error silently stopped write-back and checkpoint commits
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem:** Both background threads caught only storage, Driver and file errors; anything else ended the thread, so later writes were never committed or uploaded and `status` showed no error.
+
+**Fix:** The loop catches any fault, releases the frozen files, records it in `last_error` and goes on.
+
+**Verification:** `tests/driver/filesystem/test_checkpoints.py` (a fault nobody foresaw).
+
+---
+
+### 356. A mount grew slower with every file read
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem:** With 100,000 small files a cold read fell from 147 to 55 files per second: the cache summed all its rows twice for every new object (20 ms at 100,000), and the read receipt (42 MB) was rewritten every 2 seconds, possibly by several threads at once.
+
+**Fix:** The database keeps the total with triggers, one thread writes a receipt, and the next write waits twenty times as long as the last one took.
+
+**Verification:** `tests/driver/cache/test_store.py` (the total stays the sum) and `tests/driver/filesystem/test_receipts.py` (spacing, one writer).
+
+---
+
+### 355. Two runtimes started at once could both win the lock
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem** A starter created the lock file and then wrote its process number; another one arriving in between read an empty file, called the lock abandoned and took it (seen as a failed CI job on ARM).
+
+**Fix** Starters, and the cleanup after a dead runtime, look at the lock one at a time under a file lock.
+
+**Verification** A test that holds the first starter between creating and writing, and the runtime tests.
+
+---
+
+### 354. A role on one project could act on the whole workspace
+
+**Severity:** 9/10 · **Status:** 🟢 `fixed` (2026-12-26)
+
+**Problem** Since project roles arrived (v1.11.0), the role's permissions were added to a request that merely named the project, also on routes that have nothing to do with it; a second project named elsewhere in the request, or a record of another project reached by its id, was not checked either.
+
+**Fix** Project roles apply only on routes that act on a project, a record decides its own project (both sides of a comparison), and a request naming two projects is refused with 422.
+
+**Verification** `tests/test_server_access.py` against the real server: each case answered 200 or 201 before the fix and is refused now; 279 server tests pass.
+
+---
+
+### 353. A read that waited long was never announced to Dokany again
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem** The plan asked for the Dokany timeout to be reset while data is on its way, and no code did it, so a slow registry depended on Dokany's leniency (a 45 s read did still arrive).
+
+**Fix** Reads still waiting after 5 s are announced again with `DokanResetTimeout`; an ended request is never touched.
+
+**Verification** Unit tests of the keeper, the Dokany mount tests, and a real mount whose registry waited 45 s.
+
+---
+
+### 352. The sequential training hint made reading slower, up to twelve times on Linux
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem** Every read marked every piece already passed as first to evict, one database write each, so the cost grew with the square of the file (1 GiB: 52 s against 4 s on Linux, about 10 s against 3.7 s on Windows).
+
+**Fix** Each passed piece is marked once per pass.
+
+**Verification** A test counts the marks over two passes; a cold 1 GiB read on Windows took 3.4 to 3.6 s with the hint.
+
+---
+
+### 351. Unmounting one folder from several callers crashed all but the first
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** Every caller ran the cleanup, so later ones used the cache the first had closed; the race test only counted successes and missed the crashes.
+**Fix:** One caller takes a mount down; the others are told it is being unmounted.
+**Verification:** The race test now requires an answer for every caller; it failed before the change.
+
+---
+
+### 350. A read-only token could not use the fabric or be audited
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** `POST /api/fabric/grant` and `POST /api/driver/events` counted as writes, so a node with a read-only token got no grant, and with `audit_mounts` on its mounts were never recorded.
+**Fix:** Both are on the lists of POSTs that readers and read-only workspaces may call; project restrictions still apply.
+**Verification:** A test with a read-only token got 403 before; it now gets a grant and records an event, and still cannot move a node.
+
+---
+
+### 349. A stranger on the network could keep every peer connection
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** A client certificate is optional for pairing, so a computer without one could send request after request, or a 16 GiB upload that was read to its end, and hold all 8 slots; a malformed list also printed a traceback.
+**Fix:** A caller without a certificate gets one answer and is disconnected without anything more being read; malformed values close the connection quietly.
+**Verification:** Three tests against the real TLS server failed before the change and pass after it.
+
+---
+
+### 348. Readers of a local repository copied the same piece several times
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** Threads that missed the same local piece together each copied and hashed it; four 4 MiB shards were copied 67 MB.
+**Fix:** One reader takes the piece while the others wait and find it in the cache.
+**Verification:** A test with four readers, and the same shard read now fetches 16.8 MB.
+
+---
+
+### 347. The website's Products menu sat below the other links
+
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** The menu is a `details` element and took the FAQ's border and padding, on every page.
+**Fix:** The menu resets them; headings before a terminal box or table also get space.
+**Verification:** Screenshots of the built site at 1280 and 390 px, with no overflow or script errors.
+
+---
+
+### 346. macOS could not name the program holding a file open
+
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** The name was read from `/proc`, which macOS does not have, so messages showed only a number.
+**Fix:** macOS asks `proc_name` from the system library.
+**Verification:** `tests/driver/filesystem/test_scanners.py`; the CI `driver-macos` job.
+
+---
+
+### 345. Write-back, data folders and the kernel path worked without being switched on
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** The plan makes them separate modules that are off by default, but they were not modules, so `av driver disable` could not turn them off.
+**Fix:** `writeback`, `lake` and `kernel` are modules; a mount that uses one needs it enabled. Every module now states version, capabilities, start, stop and health.
+**Verification:** `tests/driver/core/test_modules.py` and the lake and write-back suites.
+
+---
+
+### 344. `aether-vault[all]` left out the Driver's container libraries
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** AV Main had no `driver-compute` or `driver-container` extra, so `[all]` installed no `grpcio`; Lite's `driver-compute` also lacked `torch`.
+**Fix:** Both editions declare both extras with the same libraries.
+**Verification:** `tests/driver/core/test_packaging.py`, and a dry-run install of `aether-vault[all]` from built wheels.
+
+---
+
+### 343. A mount that took more than 10 seconds to appear on Linux was reported as failed
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** The adapter stopped looking for the mount after 10 s, while the manager waits 30 s, so a slow machine failed (CI on ARM).
+**Fix:** The adapter looks for as long as it runs; only the manager decides how long to wait.
+**Verification:** Linux container mount tests; the CI `driver-arm` job.
+
+---
+
+### 342. Mounts ending at the same moment lost each other's records
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** `mounts.json` was read, changed and written without a lock, so records were lost, and on Windows the replace failed with "Access is denied".
+**Fix:** One lock around the whole step, and the replace is retried while another program holds the file open.
+**Verification:** `tests/driver/filesystem/test_manager.py` (40 records at once; 200 mounts).
+
+---
+
+### 341. `av fs mount --system` was accepted and ignored
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** Nothing read the flag, so it silently made an ordinary private mount.
+**Fix:** It needs an administrator and `--yes`, shares the mount with every user, and is always read-only.
+**Verification:** `tests/driver/filesystem/test_manager.py`, and on Linux as two users (only `--system` is readable by the other one).
+
+---
+
+### 340. Two requests at once could mount one folder twice
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** A mount checked for a taken folder or name, then registered itself only when it was ready, so a second request in between passed the check.
+**Fix:** A mount claims its folder and name before it starts.
+**Verification:** `tests/driver/security/test_mount_races.py` (four requests at once, four unmounts at once).
+
+---
+
+### 339. A shutdown or logoff killed the Driver without unmounting
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** The runtime had no handler for the signal the system sends at shutdown, so mounts were left dead until the watchdog released them.
+**Fix:** `SIGTERM` now unmounts and ends the runtime the normal way.
+**Verification:** `tests/driver/filesystem/test_linux_mount.py` (unmounted, and the overlay's unsaved file is there again).
+
+---
+
+### 338. `df` failed on a data-folder mount
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** A `--source` mount's listing had no length, so asking the folder for its size and free space (`statfs`) returned an error.
+**Fix:** The listing counts its entries.
+**Verification:** `tests/driver/lake`; found in the macOS CI log.
+
+---
+
+### 337. Block reads ignored the bandwidth limit
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** Reads of single blocks through a checksum list went straight to the source, so `--bandwidth`, retries, the request cap and the transfer metrics did not apply to them.
+**Fix:** They go through the engine (`Engine.read_range`) like whole pieces.
+**Verification:** `tests/driver/cache/test_ranged.py`; found by `scripts/driver_bench_scenarios.py`, which showed 0 MB fetched.
+
+---
+
+### 336. Metrics could stay reachable after `av driver metrics --off`
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** The runtime's startup and a client's request could both create the metrics server; Windows lets two listen on one port, so one was never closed.
+**Fix:** Applying the settings is locked, and Windows no longer reuses a port that is in use.
+**Verification:** `tests/driver/core/test_metrics.py` (four threads at once, and a port in use).
+
+---
+
+### 335. The native commit dropped a file's checksum list
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** The launcher's commit and checkout left out `blocks`, and its push did not send the list objects.
+**Fix:** `native_remote.cpp` carries the key through tree and index and uploads the lists.
+**Verification:** `tests/lite/test_native_commit.py::test_checksum_lists_come_out_the_same_both_ways`.
+
+### 334. `av config --blocklists on` did nothing
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** Only `AV_BLOCKLISTS` turned lists on, and the help and `av config` claimed they were on by default.
+**Fix:** The repository setting counts when the variable is unset; help, output and docs say the default is off.
+**Verification:** `tests/test_blocklist.py::test_the_environment_wins_over_the_repository_setting`.
+
+### 333. The configured bandwidth limit applied to each mount on its own
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** Every mount had its own limiter, so two mounts downloaded at twice `bandwidth_mbps`.
+**Fix:** The mounts of one runtime share one limiter for the setting, on top of their own.
+**Verification:** `tests/driver/io/test_total_limit.py`.
+
+### 332. An object larger than the cache could not be read
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** A piece bigger than the whole cache budget failed with `disk_full`, although the disk had room.
+**Fix:** It is downloaded and verified into a temporary file of that reader, deleted on close and not counted.
+**Verification:** `tests/driver/cache/test_oversize.py`.
+
+### 331. A sign-out, a lock or a refused credential did not end cached rights
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** `Cache.revoke` had no caller, so cached registry data stayed readable for the grant's seven days.
+**Fix:** A 401/403 during a fetch revokes that reader; `logout`, `account lock` and `account remove` revoke every registry reader.
+**Verification:** `tests/driver/security/test_rights_end.py`.
+
+### 330. A fresh install reported AV Driver as "not installed"
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** With no state file the state was `not_installed`, so `pip install aether-vault` or an upgrade from 1.14 said the Driver was missing although it was there.
+**Fix:** With no state file it is installed and inactive; `driver uninstall` removes its settings and says the package stays.
+**Verification:** `scripts/upgrade_drill.sh` upgrades 1.14 in a clean environment and requires "installed, inactive".
+
+### 329. Loading to an AMD card crashed the program when PyTorch was built for NVIDIA
+
+**Severity:** 9/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** A `hip:0` load made its PyTorch tensor on the NVIDIA card and let HIP copy into that address: access violation. The AMD test hid PyTorch, so it never ran this way.
+**Fix:** PyTorch tensors are used only when its build matches the card's make; otherwise the result is a `DeviceTensor`, and `load_into` refuses clearly.
+**Verification:** `test_loading_on_an_amd_card_reads_back_bit_for_bit` on this PC's Radeon with CUDA PyTorch installed, and `test_pytorch_is_used_only_for_the_make_of_card_it_was_built_for`.
+
+### 328. A file parked by FUSE could be committed on macOS
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** FUSE renames a removed but still open file to `.fuse_hidden…`; editable mounts showed it and `fs commit` would have taken it.
+**Fix:** Such names, unless the commit itself has them, are neither listed nor committed.
+**Verification:** `tests/driver/filesystem/test_overlay.py::test_a_file_parked_by_fuse_is_neither_shown_nor_committed`; the `driver-macos` job.
+
+### 327. A test key on an unmerged branch failed the secret scan of every pull request
 
 **Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-25)
 
 **Problem:** gitleaks scans the history of every fetched branch, so the made-up Azurite stand-in key committed on `phase-86` failed the required `gitleaks` check on all other pull requests.
 **Fix:** `master` allowlists that one literal (base64 of `av-stand-in-test-key-not-a-secret`), with the same lines `phase-86` carries.
 **Verification:** The `gitleaks` job of the pull request and of the two Dependabot pull requests.
+
+---
+
+### 326. Other users of a Linux machine could read the Driver's cache
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** The Driver folder and its cache were created with the default umask, so with a 755 home folder another user could read cached objects.
+**Fix:** Both are created (and reset) to 0700.
+**Verification:** `tests/driver/security/test_two_users.py` runs a second user in a Linux container: reading, listing and connecting are refused.
+
+### 325. Registry export lost the checksum lists of large files
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** `av registry export` collected pieces only, so a restored registry could no longer serve ranges of large files.
+**Fix:** The lists a commit names are exported too; one the registry does not have is skipped.
+**Verification:** `tests/test_blocklist.py::test_an_export_takes_the_checksum_lists_along`.
+
+### 324. A replaced ctypes callback was freed while FUSE still called it
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** Swapping an entry of the Linux operations table dropped the only reference to the old Python callback, which the new one still called (use after free; a hang in tests).
+**Fix:** The adapter keeps every replaced callback alive with the table.
+**Verification:** `tests/driver/filesystem/test_passthrough.py` collects garbage and checks the callback survives; the Linux mount suite passes with passthrough on.
+
+### 323. Case-only renames and `fs commit --allow-open` failed in editable folders
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** On Windows, renaming `note.txt` to `Note.txt` was refused as a collision. `--allow-open` committed and then raised "files are open", so the folder stayed on the old commit and the mount record was wrong.
+
+**Fix:** A rename onto the same file under another case is a rename; after a commit the copies programs still hold stay in the folder, so later writes are kept.
+
+**Verification:** `tests/driver/filesystem/test_overlay_editors.py` (editor save patterns on a real mount).
+
+### 322. Safe mode left optional parts running
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** After three crashes only editable mounts, hot copies, read-ahead and learning stopped; the graphics card, the kernel path, paired computers and the group cache kept running. Self-repair skipped paired computers, and the Explorer menu lacked "Where did this come from?".
+
+**Fix:** Every optional part asks `safemode.allows`, repair borrows a verified copy from a paired computer before the registry, and files have the menu entry.
+
+**Verification:** `tests/driver/core/test_safe_mode_parts.py`, `tests/driver/filesystem/test_repair.py`, `tests/driver/core/test_explorer.py`.
+
+### 321. Mounted folders read far slower than they should
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** A data folder read 77 MB/s where rclone read 378, and 43 small files a second against 798: every 128 KiB request read a whole 4 MiB block, the cache index synchronised on every write, and Linux mounts dropped the kernel's page cache at each open.
+
+**Fix:** Only the asked bytes are read, the index uses `synchronous=normal` (a revocation is still flushed), and read-only, non-strict Linux mounts use `auto_cache`.
+
+**Verification:** The same container comparison: 240 MB/s first and 23 GB/s repeat for the large file, 674 and 2,080 files a second; Linux mount tests 284 passed. The first large read stays slower than rclone.
+
+### 320. The Driver ignored per-layer checksum lists
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** A large layer's own `blocks` list was stored and uploaded but never read, so reading a few bytes of that layer fetched all of it, and `commit_digests` left the list out of what a peer may ask for. A file over 16 MiB but under the splitting threshold got no list at all.
+
+**Fix:** `Piece.blocks` in `av_sdk.storage` carries the list, the mount and `av://` read paths use it, `commit_digests` includes it, and plain staging writes lists too.
+
+**Verification:** `tests/driver/core/test_branch_paths_eight.py` reads 100 bytes of a 3 MiB layer and asserts that exactly one 1 MiB block was requested.
+
+### 319. A mount point with a NUL character crashed
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** The API and IPC could pass a path with `\0`, and the mount point check raised `ValueError` instead of refusing it.
+
+**Fix:** The check names the problem.
+
+**Verification:** Found by the new `mount_path` fuzz target; its corpus keeps the case.
+
+---
+
+### 318. Two misleading Driver messages
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** A switched-off Driver refused a mount with "enable the fs module", and `av fs why` reported a 13 ms read as slow and advised a faster disk.
+
+**Fix:** The off state is reported first; under 0.1 s of the Driver's own time, `why` says nothing was slow.
+
+**Verification:** Found with the built wheels; `test_cmd_fs.py`, `test_why.py`.
+
+---
+
+### 317. An overlay commit broke `av log`
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** The Driver named its branches `overlay/…`, `adopt/…` and `writeback/…`, but branches are flat, so the ref became a folder and `av log` failed with `PermissionError`.
+
+**Fix:** The names use `-`, and the Driver's commit path refuses a slashed or invalid branch name.
+
+**Verification:** Found with the built wheels; `test_commit_changes.py`.
+
+---
+
+### 316. `av driver doctor` always reported a missing compiled part
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** The Driver ships no compiled module, yet `doctor` failed on its absence, advised a reinstall, and every mount capability was reported as a fallback.
+
+**Fix:** The check and the `native` field are gone; a mount depends on the `fs` module and a filesystem driver.
+
+**Verification:** Found and re-checked with the built wheels in a clean environment; `test_capabilities.py`.
+
+### 315. Mounting onto a new folder or a drive letter failed on Windows
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** A missing folder was accepted but never created, so Dokany refused with code -4; `Q:` was rejected because a drive has no parent folder.
+
+**Fix:** The mount manager creates the folder (and removes it if the mount fails), and a free drive letter is accepted.
+
+**Verification:** Both mounted with the real CLI and Dokany; `test_mount_points.py`.
+
+### 314. The Driver's background processes opened terminal windows on the desktop
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** On Windows they were started with `DETACHED_PROCESS`, which cancels "no window", so the Python behind the virtual environment's launcher opened a visible console; closing it killed the Driver and its mounts.
+**Fix:** The runtime, the GPU sharing process and the helper daemon start with a hidden console instead.
+**Verification:** No console window appears while the runtime runs; `tests/driver/core/test_no_window.py`; 24 benchmark rounds pass where about one run in three failed before.
+
+---
+
+### 313. Several Driver settings were saved and never applied
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** `verify.limit`, `io.use_for_cli`, the request limit, hot copies and three documented environment variables had no effect.
+**Fix:** Each is now read where it decides something; a trusted stamp is checked again after a week.
+**Verification:** Tests for each setting (`test_repeat_check.py`, `test_hot_mount.py`, `test_env_choices.py`, `test_cli_bridge.py`).
+
+---
+
+### 312. A shared mount by an ordinary user failed without saying why
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** A mount for other users (the CSI plugin's) by a non-root user failed with a bare error 4 unless `/etc/fuse.conf` allows it.
+**Fix:** The mount is refused with the setting to add.
+**Verification:** `test_may_share.py`; the CSI sanity check reproduced as non-root, failing before and passing after.
+
+---
+
+### 311. A quick runtime restart released the new runtime's mounts and counted a crash
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** All runtimes shared one heartbeat file, so after a stop and start within a second the old watchdog read the new runtime's beat, took the old one for dead and released every mount. The CI soak and benchmark hit it before release.
+**Fix:** One heartbeat file per runtime, and the cleanup after a crash leaves the mounts, endpoint and lock of a runtime that is alive.
+**Verification:** A restart repro in Linux mounts fails before and passes after; `tests/driver/core/test_late_cleanup.py`.
+
+---
+
+### 310. A frozen runtime could leave a new mount stuck, and unsaved changes were unreachable after a crash
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** The watchdog started up to a second after a mount, so a runtime that froze at once left the folder stuck for good. After a crash, the changes of an unnamed editable mount stayed on disk but no mount could reach them. Found by the new kill drill, before release.
+**Fix:** A mount request starts the watchdog before it answers, and an editable mount at the same place picks up its unsaved changes again.
+**Verification:** `scripts/watchdog_drill.py --rounds 100` on Windows and Linux; `tests/driver/filesystem/test_overlay.py`.
+
+---
+
+### 309. Committing an editable folder failed after a large file was changed and then deleted
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** Deleting a partly copied large file removed its upper file but kept it on the list of copies to finish, so the next commit failed with `FileNotFoundError`. Found by the soak in CI, before release.
+**Fix:** Removing unused upper files also forgets their unfinished copies.
+**Verification:** `tests/driver/filesystem/test_overlay.py`; `scripts/driver_soak.py --seed 839545952`, which failed every time before.
+
+---
+
+### 308. Unmounting on Linux could deadlock the process serving the mount
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** When the serving process itself had a file of its mount open, the child started for `fusermount3` asked it to flush that file while `subprocess` held the interpreter lock; CI hung for 30 minutes on Python 3.14.
+**Fix:** The unmount tool is started through `ctypes`, which releases the lock.
+**Verification:** `test_unmounting_while_programs_read_ends_cleanly` 30 times in a row on 3.14; it hung on the first or second run before.
+
+---
+
+### 307. Cluster nodes did not trust each other when Helm was built with Go 1.25
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** A node certificate named its authority's key by SHA-1, while newer Helm names the authority's own key by SHA-256, so every neighbour handshake failed and nodes fell back to the registry. A replaced authority also left the old node certificate in use; both found before release.
+**Fix:** The certificate copies the authority's own key identifier and is signed again when the authority changed.
+**Verification:** `tests/driver/peer/test_cluster.py` with an authority carrying a foreign identifier; the `driver-k8s-live` job.
+
+---
+
+### 306. The Driver did not work on newer Linux distributions or with a deep home folder
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** libfuse 3.17 ships `libfuse3.so.4`, so mounting was refused as "no filesystem driver"; a dead runtime that its long-lived starter had not reaped still counted as running; and GPU sharing and model sessions failed where the socket path exceeded 108 bytes. Found by the first full Linux run, before release.
+**Fix:** Any libfuse 3 version is found, the starter reaps the runtime it spawned, and a deep Driver folder gets a private short socket folder.
+**Verification:** Full `tests/driver` and `scripts/driver_soak.py` in a Debian container; `tests/driver/core/test_capabilities.py`, `test_runtime.py`, `accel/test_sharing.py`, `accel/test_control.py`.
+
+---
+
+### 305. `av pull` and several other commands ignore a login or environment token
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
+
+**Problem:** For the default remote, `av pull` and some history, maintenance and webhook commands read only the token in `.av/config`, so a repository signed in through `av login`, the keyring or `AV_ACCESS_TOKEN` gets "needs a valid access token" while `av push` works. Older than this release.
+**Fix:** All of them use `resolve_remote`, the lookup `push` uses.
+**Verification:** `tests/test_token_sources.py`, which also refuses a new client built from the config token alone.
+
+---
+
+### 304. Storing a receipt with a run moved the branch to a commit holding only the receipt
+
+**Severity:** 8/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** `av fs receipt --attach-run` committed through the scoped-paths seam, so the checked-out branch advanced to a tree without the repository's other files. Found by the compatibility matrix test, before release.
+**Fix:** The receipt is committed on `receipts-<run>`, a branch starting at the mounted commit; no other branch moves.
+**Verification:** `tests/driver/compatibility/test_lite_main_compat.py`, `tests/driver/core/test_plan_inspect.py`.
+
+---
+
+### 303. Damaged or hostile local files reached Driver code unchecked
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** A crafted job file could make `release` write a JSON file outside the job folder, and damaged journals, access rules or zip files raised raw exceptions; zip member checksums were not checked. Found by the new fuzz targets before release.
+**Fix:** Job fields are validated on load, the other three are refused with a Driver error that leaves the files alone, and a member read to its end is compared with its CRC.
+**Verification:** `tests/driver/security/test_damaged_state.py`, `tests/driver/filesystem/test_archives.py`, `tests/test_fuzz_targets.py`.
+
+---
+
+### 302. Mounting over an existing mount stalled the whole Driver for 30 s
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** CPython lists a folder without releasing the interpreter lock, so when the runtime checked whether a mount point was empty and it was one of its own mounts, no request could be answered until Dokany gave up. It also made tests slow and left test mounts behind. Found before release.
+**Fix:** A path that is, or lies inside, a mount of this runtime is refused by name before anything looks into it; tests list mounts from another process.
+**Verification:** `tests/driver/filesystem/test_manager.py::test_a_folder_of_this_process_is_never_looked_into_again`; no test mount was left after the filesystem tests.
+
+---
+
+### 301. Every read of a mount wrote to the cache index
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** Each read updated the entry's last-read time in SQLite, which was 70% of the time of a 1 MiB read. Found by the first Driver benchmark, before release.
+**Fix:** Reads are remembered and written together every 2 s or 256 objects, and before eviction and close. Revoking a right is still written at once.
+**Verification:** The profiled 96 MiB read fell from 230 ms to 61 ms; `tests/driver/cache` checks the eviction order.
+
+---
+
+### 300. A Windows mount that came up after the wait was left behind
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** When a mount was not ready in time, it was taken down before Dokany had created it; the folder appeared later with no owner. Found before release, while looking into test mounts left behind; whether it caused those is not shown.
+**Fix:** The abandoned mount is marked and taken down the moment it arrives.
+**Verification:** `tests/driver/filesystem/test_manager.py::test_a_mount_that_arrives_after_it_was_given_up_is_taken_down`.
+
+---
+
+### 299. A branch with a slash was pushed under its last part
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** `av branch` allows no slash, but overlay and checkpoint commits make branches such as `overlay/x`, and pushing one updated the registry's branch `x`, possibly an unrelated one.
+**Fix:** The commit path names the registry ref by the branch's full path under `refs/heads`. Found before AV Driver was released.
+**Verification:** `tests/driver/writeback/test_writeback.py::test_a_branch_with_a_slash_keeps_its_name_on_the_registry`.
+
+---
+
+### 298. A new branch could never be pushed
+
+**Severity:** 7/10 · **Status:** 🟢 `fixed` (2026-12-24)
+
+**Problem:** The first commit on a branch the registry did not have yet sent its parent as the expected tip, got `ref_race` against no tip, and stayed queued through every `av push`.
+**Fix:** `VaultClient.update_ref` then creates the branch with the new, additive `create` flag, which the registry refuses if the branch exists by now.
+**Verification:** A real CLI run that branches, commits and pushes against the registry app, kept as `tests/test_server.py::test_a_new_branch_is_pushed_and_a_second_creator_loses`.
 
 ---
 
@@ -379,11 +1040,11 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ### 261. Fourteen code-scanning alerts (CodeQL 10, Scorecard 4)
 
-**Severity:** 5/10 · **Status:** 🟡 `partial` (2026-12-19)
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (2026-12-25)
 
 **Problem:** redirects built from request data (#121, #94), a template and a ref path built from names (#111, #96), exception text in a response (#108), an HMAC where a plain key sufficed (#112), a secret-named constant in a manifest (#93), URL substring checks (#109, #110), DOM text into an `href` (#107), repository code after a cache restore in Pages (#92), unpinned images (#98) and old dependency floors (#30).
 **Fix:** each flow now ends in fixed data (route table, stored record, listed templates, contained path, fixed reasons) or the offending construct is gone; images are digest-pinned; #88 is handled by enforcing admins and requiring PRs, and dismissed for the two settings a single maintainer cannot use.
-**Verification:** a regression test per fix; the alert list must read empty after the PR's CodeQL run and the next Scorecard run.
+**Verification:** a regression test per fix; the code-scanning alert list reads empty (2026-12-25).
 
 ### 260. A hostile registry could make a checkout write or delete outside the repository
 
@@ -537,66 +1198,66 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ---
 
-### 242. `av inspect` died on an empty OFF mesh instead of returning an envelope
-
-**Severity:** 4/10 · **Status:** 🟢 `fixed` (v1.10.0)
-
-**Problem:** meshio's OFF reader prints its error and calls `sys.exit(1)`, which escaped the reader wrapper (`except Exception`), ended the process and wrote plain text in `--output json` mode.
-**Fix:** `open_container` captures the reader's output and turns `SystemExit` into the usual `validation` error.
-**Verification:** `tests/test_inspect_failure_modes.py` feeds empty, garbage and truncated files for every claimed extension and requires a clean envelope.
-
----
-
-### 241. Test-only: the shared registry client leaked between tests through two module aliases
-
-**Severity:** 3/10 · **Status:** 🟢 `fixed` (v1.10.0)
-
-**Problem:** `av_cli.client` and `python.av_cli.client` are separate module objects with a cache each, so a client built by one test answered another test's request, and a stub module without the cache function crashed teardown.
-**Fix:** An autouse fixture clears both caches and tolerates a stubbed module.
-**Verification:** The suite passes in any order; `tests/test_benchmark_lowmem.py` no longer errors at teardown.
-
----
-
-### 240. The improver promotion gate ran only in the client
-
-**Severity:** 6/10 · **Status:** 🟢 `fixed` (v1.10.0)
-
-**Problem:** `av improver promote` evaluated the policy locally, so a caller with a registry token could promote by skipping the CLI.
-**Fix:** The registry decides: `POST /api/improvers/{id}/promote` checks the policy pack, and the CLI and SDK defer to it; decisions are listed at `GET /api/improver-promotions`.
-**Verification:** `tests/test_server_rsi_api.py` promotes through the route with and without a passing policy and with a missing scope.
-
----
-
-### 239. The agent action log was never written
-
-**Severity:** 5/10 · **Status:** 🟢 `fixed` (v1.10.0)
-
-**Problem:** `av replay-actions` and the tool manifest assumed an action log, but no command recorded one, so there was nothing to replay.
-**Fix:** Every mutating command and SDK call appends to `.av/actions.jsonl` (`AV_ACTION_LOG=0` turns it off) and `av run finish` publishes it.
-**Verification:** `tests/test_action_log_audit.py` enumerates the mutating commands and requires a record for each.
-
----
-
-### 238. A fresh Helm install hung on its own migration hook
-
-**Severity:** 6/10 · **Status:** 🟢 `fixed` (v1.10.0)
-
-**Problem:** The migration hook read the Secret before the chart had created it, so `helm install` waited forever.
-**Fix:** The Secret is a pre-install hook that runs before the migration job.
-**Verification:** A real kind cluster install and the pod-kill drill (`scripts/k8s_ha_drill.sh`) pass.
-
----
-
-### 237. Webhook secrets, backups and exports were stored or shipped unprotected
-
-**Severity:** 6/10 · **Status:** 🟢 `fixed` (v1.10.0)
-
-**Problem:** Threat-model rows T2, T3, T4, T6, T8, T11, T13, T16, T17 and T21 were open residual risks: plaintext `.env` tokens, no auth rate limit, tokens that never expire, fixed payload caps, plaintext webhook secrets, an audit chain only in the database, unsigned exports, unencrypted backups, slow revocation across replicas and email-based SSO linking.
-**Fix:** `av secrets`, an auth rate limit, 90-day default tokens, `AV_MAX_*` caps, encrypted webhook secrets (migration 0019), `av audit anchor`, signed exports and backups with `--encrypt`, Redis revocation broadcast and `email_verified` linking.
-**Verification:** New tests for each, including a two-replica Redis revocation test and a live Keycloak run for the SSO rule; `development/threat-model.md` lists each as mitigated.
-
----
-
+### 242. `av inspect` died on an empty OFF mesh instead of returning an envelope
+
+**Severity:** 4/10 · **Status:** 🟢 `fixed` (v1.10.0)
+
+**Problem:** meshio's OFF reader prints its error and calls `sys.exit(1)`, which escaped the reader wrapper (`except Exception`), ended the process and wrote plain text in `--output json` mode.
+**Fix:** `open_container` captures the reader's output and turns `SystemExit` into the usual `validation` error.
+**Verification:** `tests/test_inspect_failure_modes.py` feeds empty, garbage and truncated files for every claimed extension and requires a clean envelope.
+
+---
+
+### 241. Test-only: the shared registry client leaked between tests through two module aliases
+
+**Severity:** 3/10 · **Status:** 🟢 `fixed` (v1.10.0)
+
+**Problem:** `av_cli.client` and `python.av_cli.client` are separate module objects with a cache each, so a client built by one test answered another test's request, and a stub module without the cache function crashed teardown.
+**Fix:** An autouse fixture clears both caches and tolerates a stubbed module.
+**Verification:** The suite passes in any order; `tests/test_benchmark_lowmem.py` no longer errors at teardown.
+
+---
+
+### 240. The improver promotion gate ran only in the client
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (v1.10.0)
+
+**Problem:** `av improver promote` evaluated the policy locally, so a caller with a registry token could promote by skipping the CLI.
+**Fix:** The registry decides: `POST /api/improvers/{id}/promote` checks the policy pack, and the CLI and SDK defer to it; decisions are listed at `GET /api/improver-promotions`.
+**Verification:** `tests/test_server_rsi_api.py` promotes through the route with and without a passing policy and with a missing scope.
+
+---
+
+### 239. The agent action log was never written
+
+**Severity:** 5/10 · **Status:** 🟢 `fixed` (v1.10.0)
+
+**Problem:** `av replay-actions` and the tool manifest assumed an action log, but no command recorded one, so there was nothing to replay.
+**Fix:** Every mutating command and SDK call appends to `.av/actions.jsonl` (`AV_ACTION_LOG=0` turns it off) and `av run finish` publishes it.
+**Verification:** `tests/test_action_log_audit.py` enumerates the mutating commands and requires a record for each.
+
+---
+
+### 238. A fresh Helm install hung on its own migration hook
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (v1.10.0)
+
+**Problem:** The migration hook read the Secret before the chart had created it, so `helm install` waited forever.
+**Fix:** The Secret is a pre-install hook that runs before the migration job.
+**Verification:** A real kind cluster install and the pod-kill drill (`scripts/k8s_ha_drill.sh`) pass.
+
+---
+
+### 237. Webhook secrets, backups and exports were stored or shipped unprotected
+
+**Severity:** 6/10 · **Status:** 🟢 `fixed` (v1.10.0)
+
+**Problem:** Threat-model rows T2, T3, T4, T6, T8, T11, T13, T16, T17 and T21 were open residual risks: plaintext `.env` tokens, no auth rate limit, tokens that never expire, fixed payload caps, plaintext webhook secrets, an audit chain only in the database, unsigned exports, unencrypted backups, slow revocation across replicas and email-based SSO linking.
+**Fix:** `av secrets`, an auth rate limit, 90-day default tokens, `AV_MAX_*` caps, encrypted webhook secrets (migration 0019), `av audit anchor`, signed exports and backups with `--encrypt`, Redis revocation broadcast and `email_verified` linking.
+**Verification:** New tests for each, including a two-replica Redis revocation test and a live Keycloak run for the SSO rule; `development/threat-model.md` lists each as mitigated.
+
+---
+
 ### 236. V1.9.1 CI: Windows suite cancelled, docs page and lock digests stale on Linux
 
 **Severity:** 4/10 (red CI, no product impact) · **Status:** 🟢 `fixed`
@@ -1469,7 +2130,7 @@ Every entry follows **Problem** → **Fix** → **Verification** (real CLI runs 
 
 ### 149. `tests/test_daemon.py`'s full 53-test file never prints its own pytest summary line on this dev box (environmental, not a code bug)
 
-**Severity:** 1/10 · **Status:** 🟢 superseded by #152 (this diagnosis was wrong)
+**Severity:** 1/10 · **Status:** 🟢 `closed` (2026-12-26), superseded by #152 (this diagnosis was wrong)
 
 **Problem:** The full 53-test `tests/test_daemon.py` run printed no pytest summary on this dev box and was blamed on the sandbox's process supervisor; real Windows CI then hit the same symptom.
 **Fix:** None applied here; #152 found the actual cause, a racy watchdog test.

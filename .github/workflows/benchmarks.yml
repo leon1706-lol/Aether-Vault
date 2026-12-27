@@ -81,7 +81,7 @@ jobs:
         # that aren't already covered by the git-lfs step above.
         run: |
           pip install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-bench.txt
-          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault
+          pip install --no-deps --no-build-isolation -e . -e packaging/aether-vault -e packaging/aether-vault-driver
 
       # The regression gate compares against the base commit captured on this same runner, alternating base and
       # candidate: a stored baseline from another machine made a slower runner fail every row.
@@ -101,7 +101,7 @@ jobs:
           cd "$RUNNER_TEMP/base"
           "$RUNNER_TEMP/base-venv/bin/pip" install --require-hashes -r requirements/ci/build.txt -r requirements/ci/dev-bench.txt
           packages=(-e .)
-          if [ -d packaging/aether-vault ]; then packages+=(-e packaging/aether-vault); fi
+          if [ -d packaging/aether-vault ]; then packages+=(-e packaging/aether-vault -e packaging/aether-vault-driver); fi
           "$RUNNER_TEMP/base-venv/bin/pip" install --no-deps --no-build-isolation "${packages[@]}"
 
       - name: Capture the base commit (first pair)

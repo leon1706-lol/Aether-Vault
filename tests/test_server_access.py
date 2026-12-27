@@ -159,6 +159,25 @@ def test_a_project_role_stays_in_its_project(db, scoped_users):
     assert db.post("/api/commits", json=commit_body("beta", "d"), headers=headers).status_code == 403
     assert db.put("/api/refs/beta/main", json={"commit_hash": "b" * 64}, headers=headers).status_code == 403
     assert db.put("/api/refs/alpha/main", json={"commit_hash": "a" * 64}, headers=headers).status_code == 200
+    # naming your own project in one place never opens another one named elsewhere in the same request
+    assert db.post("/api/commits?project_id=alpha", json=commit_body("beta", "f"), headers=headers).status_code == 422
+    assert db.put("/api/refs/beta/main?project_id=alpha", json={"commit_hash": "b" * 64}, headers=headers).status_code == 422
+    assert db.get("/api/refs/beta/main?project_id=alpha", headers=headers).status_code == 422
+    assert db.post("/api/fabric/grant?project_id=alpha", json={"project_id": "beta", "commit": "b" * 64},
+                   headers=headers).status_code == 422
+    assert db.get(f"/api/commits/{'f' * 64}", headers=ROOT).status_code == 404  # nothing was stored
+    # an id says which project it belongs to, whatever else the request claims
+    assert db.get(f"/api/commits/{'b' * 64}?project_id=alpha", headers=headers).status_code == 404
+    run = db.post("/api/runs", json={"project_id": "beta", "run_id": "beta-run", "name": "r"}, headers=ROOT)
+    assert run.status_code in (200, 201), run.text
+    beta_run = run.json().get("id") or run.json()["run_id"]
+    assert db.get(f"/api/runs/{beta_run}?project_id=alpha", headers=headers).status_code == 404
+    assert db.get(f"/api/runs/{beta_run}", headers=ROOT).status_code == 200
+    assert db.get("/api/runs/no-such-run?project_id=alpha", headers=headers).status_code == 404
+    # both sides of a comparison are checked, not only the first
+    assert db.get(f"/api/commits/{'a' * 64}/diff/{'b' * 64}", headers=headers).status_code == 404
+    assert db.get(f"/api/commits/{'b' * 64}/diff/{'a' * 64}", headers=headers).status_code == 404
+    assert db.get(f"/api/commits/{'a' * 64}/diff/{'a' * 64}", headers=headers).status_code == 200
 
 
 def test_no_read_route_shows_another_workspaces_data(two_tenants, tenancy_enforced, db):
@@ -200,3 +219,72 @@ def test_no_read_route_shows_another_workspaces_data(two_tenants, tenancy_enforc
     assert not leaks, leaks
     assert db.put(f"/api/refs/{project}/main", json={"commit_hash": "f" * 64}, headers=theirs).status_code == 403
     assert db.post("/api/runs", json={"project_id": project, "name": "x"}, headers=theirs).status_code == 403
+
+
+def test_a_project_role_never_reaches_the_workspace(db, scoped_users):
+    """An admin of one project, naming that project on a route about the whole workspace, gets nothing from the role."""
+    assert db.post("/api/commits", json=commit_body("alpha", "a"), headers=ROOT).status_code in (200, 201)
+    token = mint(db, "alpha-admin").json()
+    assert bind(db, "token", token["id"], "admin", scope_type="project", scope_id="alpha").status_code == 200
+    forget_cached_principals()
+    headers = {"Authorization": f"Bearer {token['token']}"}
+    for method, path, body in [("GET", "/api/users", None), ("POST", "/api/users", {"username": "x", "project_id": "alpha"}),
+                               ("GET", "/api/tokens", None), ("POST", "/api/tokens", {"name": "more", "project_id": "alpha"}),
+                               ("GET", "/api/role-bindings", None), ("GET", "/api/webhooks", None),
+                               ("GET", "/api/workload/issuers", None), ("DELETE", "/api/fabric/members/x", None),
+                               ("GET", "/api/admin/webhook-deliveries", None)]:
+        for suffix in ("", "?project_id=alpha"):
+            answer = db.request(method, path + suffix, json=body, headers=headers)
+            assert answer.status_code == 403, (method, path + suffix, answer.text)
+    # a webhook of the whole workspace is not one of alpha's
+    everywhere = db.post("/api/webhooks", json={"url": "https://example.com/hook", "secret": "s"}, headers=ROOT)
+    assert everywhere.status_code in (200, 201), everywhere.text
+    hook = everywhere.json().get("id") or everywhere.json()["webhook"]["id"]
+    assert db.delete(f"/api/webhooks/{hook}?project_id=alpha", headers=headers).status_code == 403
+    # what the role is for still works
+    assert db.get("/api/admin/audit?project_id=alpha", headers=headers).status_code == 200
+    assert db.post("/api/webhooks", json={"url": "https://example.com/a", "secret": "s", "project_id": "alpha"},
+                   headers=headers).status_code in (200, 201)
+
+
+def test_a_project_role_cannot_point_at_another_projects_records(db, scoped_users):
+    """Creating something in your own project that refers to another project's record changes that record's standing."""
+    import hashlib
+
+    for project, letter in (("alpha", "a"), ("beta", "b")):
+        assert db.post("/api/commits", json=commit_body(project, letter), headers=ROOT).status_code in (200, 201)
+    content = b"a change"
+    digest = hashlib.sha256(content).hexdigest()
+    assert db.post(f"/api/objects/{digest}", content=content, headers=ROOT).status_code in (200, 201)
+    sets = {}
+    for project in ("alpha", "beta"):
+        made = db.post("/api/change-sets", json={"project_id": project, "object_id": digest, "kind": "config"}, headers=ROOT)
+        assert made.status_code in (200, 201), made.text
+        sets[project] = made.json()["id"]
+    token = mint(db, "alpha-reviewer").json()
+    assert bind(db, "token", token["id"], "admin", scope_type="project", scope_id="alpha").status_code == 200
+    forget_cached_principals()
+    headers = {"Authorization": f"Bearer {token['token']}"}
+
+    def review(project, **extra):
+        return db.post("/api/reviews", headers=headers,
+                       json={"target_type": "change_set", "target_id": sets[project], "decision": "approve", **extra})
+
+    assert review("beta", project_id="alpha").status_code == 403  # the target decides, not the claim
+    assert review("beta").status_code == 403
+    assert review("alpha").status_code in (200, 201)
+
+    def link(commit):
+        return db.post("/api/causal-links", headers=headers,
+                       json={"project_id": "alpha", "cause_type": "commit", "cause_ref": commit, "effect_metric": "loss"})
+
+    assert link("b" * 64).status_code == 403
+    assert link("a" * 64).status_code in (200, 201)
+    # and a record attached to one of your own has to be yours as well
+    digest_of = hashlib.sha256(content).hexdigest()
+    plan = db.post("/api/plans", json={"project_id": "beta", "object_id": digest_of}, headers=ROOT)
+    assert plan.status_code in (200, 201), plan.text
+    own = db.post("/api/runs", json={"project_id": "alpha", "name": "mine"}, headers=ROOT).json()
+    own_run = own.get("id") or own["run_id"]
+    attach = db.post(f"/api/runs/{own_run}/plan", json={"plan_id": plan.json()["id"]}, headers=headers)
+    assert attach.status_code == 403, attach.text
