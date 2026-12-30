@@ -48,4 +48,6 @@ regexes = [
   '''wrong-key-123''',
   '''third-key-1234''',
   '''fourth-key-1234''',
+  # tests/integrations/test_connections.py: a made-up secret whose absence from files and output is what the test checks.
+  '''tok-9f3c1a-very-secret''',
 ]
