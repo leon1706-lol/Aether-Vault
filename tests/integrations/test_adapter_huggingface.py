@@ -48,7 +48,7 @@ class Hub(BaseHTTPRequestHandler):
         data = body if isinstance(body, bytes) else json.dumps(body).encode()
         self.send_response(status)
         for key, value in headers:
-            self.send_header(key, value)
+            self.send_header(key, str(value).replace("\r", "").replace("\n", ""))
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
